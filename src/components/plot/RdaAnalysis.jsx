@@ -43,15 +43,9 @@ const CheckboxGroup = Checkbox.Group;
 const colorsList = coloArr;
 
 const maintitleFont = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
+  { name: "serif", value: "serif" },
+  { name: "sans", value: "sans" },
+  { name: "mono", value: "mono" }
 ];
 const maintitleFontsize = [
   "5",
@@ -156,34 +150,34 @@ class RdaAnalysis extends Component {
       },
       themeParam: {
         main_title: "",
-        main_title_font: "Arial",
+        main_title_font: "serif",
         main_title_size: "12",
         main_title_color: "#000000"
       },
       xaxisParam: {
         x_title: "",
-        x_title_font: "Arial",
+        x_title_font: "serif",
         x_title_size: "12",
         x_title_color: "#000000",
-        x_text_font: "Arial",
+        x_text_font: "serif",
         x_text_size: "12",
         x_text_color: "#000000"
       },
       yaxisParam: {
         y_title: "",
-        y_title_font: "Arial",
+        y_title_font: "serif",
         y_title_size: "12",
         y_title_color: "#000000",
-        y_text_font: "Arial",
+        y_text_font: "serif",
         y_text_size: "12",
         y_text_color: "#000000"
       },
       legendParam: {
         legend_title: "",
-        legend_title_font: "Arial",
+        legend_title_font: "serif",
         legend_title_size: "12",
         legend_title_color: "#000000",
-        legend_text_font: "Arial",
+        legend_text_font: "serif",
         legend_text_size: "12",
         legend_text_color: "#000000"
       },
@@ -289,156 +283,161 @@ class RdaAnalysis extends Component {
       });
     } else {
       if (this.props.location.state) {
-        storageFn("tab", 1);
-        this.chartOpen = true;
-        let {
-          chartParam,
-          themeParam,
-          xaxisParam,
-          yaxisParam,
-          parameterParam,
-          legendParam
-        } = this.state;
-        let param = {
-          chartParam: chartParam,
-          themeParam: themeParam,
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          parameterParam: parameterParam,
-          legendParam: legendParam
-        };
-        handleFetchPostJson("/plottool/rda_preview/", {
-          project_id: this.props.location.state.project_id
-        }).then(res => {
-          if (res.data.code === 2000) {
-            let resource = res.data;
-            let plot_file_path = resource.data_file.path,
-              plot_file_path2 = resource.factor_file.path,
-              plot_file_path3 = resource.group_file.path;
-            let table = dataReorganization(resource.data_file.show_data),
-              table2 = dataReorganization(resource.factor_file.show_data),
-              table3 = dataReorganization(resource.group_file.show_data);
-            let project_path = resource.plot_data.png.preview;
-
-            const download_obj = { png: "", pdf: "" };
-            download_obj["pdf"] = resource.plot_data.pdf.down_url;
-            download_obj["png"] = resource.plot_data.png.down_url;
-            for (let key in resource.param_data) {
-              let value = resource.param_data[key];
-              if (key == "color_tip" || key == "color" || key == "plot_type") {
-                param["chartParam"][key] = value;
-              }
-              if (
-                key == "stand_species" ||
-                key == "scale_scores" ||
-                key == "show_species" ||
-                key == "show_factor" ||
-                key == "num_species" ||
-                key == "sort_species" ||
-                key == "show_label" ||
-                key == "confidence_ellipse" ||
-                key == "select_group" ||
-                key == "select_factor"
-              ) {
-                param["parameterParam"][key] = value;
-              }
-              if (key.split("_")[0] == "main") {
-                param["themeParam"][key] = value;
-              }
-              if (key.split("_")[0] == "x") {
-                param["xaxisParam"][key] = value;
-              }
-              if (key.split("_")[0] == "y") {
-                param["yaxisParam"][key] = value;
-              }
-              if (key.split("_")[0] == "legend") {
-                param["legendParam"][key] = value;
-              }
-            }
-
-            const checkedList = resource.param_data.select_factor.split(","),
-              checkedList2 = resource.param_data.select_group.split(",");
-
-            const first_factor = [...resource.factor_file.show_data[0]];
-            first_factor.shift();
-
-            let second_group = [],
-              backup_group = [];
-            table3.data.forEach(item => {
-              backup_group.push(item.Group);
-            });
-            second_group = [...new Set(backup_group)];
-
-            let indeterminate2, checkAll2, indeterminate, checkAll;
-            if (checkedList.length < first_factor.length) {
-              indeterminate = true;
-              checkAll = false;
-            } else {
-              indeterminate = false;
-              checkAll = true;
-            }
-            if (checkedList2.length < second_group.length) {
-              indeterminate2 = true;
-              checkAll2 = false;
-            } else {
-              indeterminate2 = false;
-              checkAll2 = true;
-            }
-
-            const selected = this.state.selected;
-            const typeArr = ["none", "hull", "ellipse"];
-            typeArr.forEach((item, index) => {
-              if (item == resource.param_data.plot_type) {
-                selected[index] = true;
-              } else {
-                selected[index] = false;
-              }
-            });
-            this.setState(
-              {
-                ...param,
-                isFactor: !param.show_factor,
-                is_show_species: resource.param_data.show_species,
-                isFontweight: true,
-                isFontweight2: true,
-                isFontweight3: true,
-                checkAll: checkAll,
-                checkAll2: checkAll2,
-                indeterminate: indeterminate,
-                indeterminate2: indeterminate2,
-                plainOptions: first_factor,
-                plainOptions2: second_group,
-                checkedList: checkedList,
-                checkedList2: checkedList2,
-                plot_file_path: plot_file_path,
-                plot_file_path2: plot_file_path2,
-                plot_file_path3: plot_file_path3,
-                data: table.data,
-                columns: table.columns,
-                data2: table2.data,
-                columns2: table2.columns,
-                data3: table3.data,
-                columns3: table3.columns,
-                project_path: project_path,
-
-                selected: selected,
-                download_obj: download_obj,
-                submitState: 2,
-                updateState: 2,
-                tab: 1,
-                project_id: this.props.location.state.project_id
-              },
-              () => {
-                this.saveArg();
-              }
-            );
-          }
-        });
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
         this.sampleFn(false);
       }
     }
   }
+
+  previewData = project_id => {
+    storageFn("tab", 1);
+    this.chartOpen = true;
+    let {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      parameterParam,
+      legendParam
+    } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      parameterParam: parameterParam,
+      legendParam: legendParam
+    };
+    handleFetchPostJson("/plottool/rda_preview/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data;
+        let plot_file_path = resource.data_file.path,
+          plot_file_path2 = resource.factor_file.path,
+          plot_file_path3 = resource.group_file.path;
+        let table = dataReorganization(resource.data_file.show_data),
+          table2 = dataReorganization(resource.factor_file.show_data),
+          table3 = dataReorganization(resource.group_file.show_data);
+        let project_path = resource.plot_data.png.preview;
+
+        const download_obj = { png: "", pdf: "" };
+        download_obj["pdf"] = resource.plot_data.pdf.down_url;
+        download_obj["png"] = resource.plot_data.png.down_url;
+        for (let key in resource.param_data) {
+          let value = resource.param_data[key];
+          if (key == "color_tip" || key == "color" || key == "plot_type") {
+            param["chartParam"][key] = value;
+          }
+          if (
+            key == "stand_species" ||
+            key == "scale_scores" ||
+            key == "show_species" ||
+            key == "show_factor" ||
+            key == "num_species" ||
+            key == "sort_species" ||
+            key == "show_label" ||
+            key == "confidence_ellipse" ||
+            key == "select_group" ||
+            key == "select_factor"
+          ) {
+            param["parameterParam"][key] = value;
+          }
+          if (key.split("_")[0] == "main") {
+            param["themeParam"][key] = value;
+          }
+          if (key.split("_")[0] == "x") {
+            param["xaxisParam"][key] = value;
+          }
+          if (key.split("_")[0] == "y") {
+            param["yaxisParam"][key] = value;
+          }
+          if (key.split("_")[0] == "legend") {
+            param["legendParam"][key] = value;
+          }
+        }
+
+        const checkedList = resource.param_data.select_factor.split(","),
+          checkedList2 = resource.param_data.select_group.split(",");
+
+        const first_factor = [...resource.factor_file.show_data[0]];
+        first_factor.shift();
+
+        let second_group = [],
+          backup_group = [];
+        table3.data.forEach(item => {
+          backup_group.push(item.Group);
+        });
+        second_group = [...new Set(backup_group)];
+
+        let indeterminate2, checkAll2, indeterminate, checkAll;
+        if (checkedList.length < first_factor.length) {
+          indeterminate = true;
+          checkAll = false;
+        } else {
+          indeterminate = false;
+          checkAll = true;
+        }
+        if (checkedList2.length < second_group.length) {
+          indeterminate2 = true;
+          checkAll2 = false;
+        } else {
+          indeterminate2 = false;
+          checkAll2 = true;
+        }
+
+        const selected = this.state.selected;
+        const typeArr = ["none", "hull", "ellipse"];
+        typeArr.forEach((item, index) => {
+          if (item == resource.param_data.plot_type) {
+            selected[index] = true;
+          } else {
+            selected[index] = false;
+          }
+        });
+        this.setState(
+          {
+            ...param,
+            isFactor: !param.show_factor,
+            is_show_species: resource.param_data.show_species,
+            isFontweight: true,
+            isFontweight2: true,
+            isFontweight3: true,
+            checkAll: checkAll,
+            checkAll2: checkAll2,
+            indeterminate: indeterminate,
+            indeterminate2: indeterminate2,
+            plainOptions: first_factor,
+            plainOptions2: second_group,
+            checkedList: checkedList,
+            checkedList2: checkedList2,
+            plot_file_path: plot_file_path,
+            plot_file_path2: plot_file_path2,
+            plot_file_path3: plot_file_path3,
+            data: table.data,
+            columns: table.columns,
+            data2: table2.data,
+            columns2: table2.columns,
+            data3: table3.data,
+            columns3: table3.columns,
+            project_path: project_path,
+
+            selected: selected,
+            download_obj: download_obj,
+            submitState: 2,
+            updateState: 2,
+            tab: 1,
+            project_id: this.props.location.state.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      }
+    });
+  };
 
   componentDidUpdate() {
     if (this.state.cloudFile && this.props.args.path) {

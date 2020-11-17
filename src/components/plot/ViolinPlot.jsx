@@ -150,68 +150,72 @@ class ViolinPlot extends Component {
       );
     } else {
       if (this.props.location.state) {
-        this.chartOpen = true;
-        let { chartParam, xaxisParam, yaxisParam } = this.state;
-        let param = {
-          chartParam: chartParam,
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam
-        };
         let project_id = this.props.location.state.project_id;
-        handleFetchPostJson("/plottool/violin_preview/", {
-          project_id: project_id
-        }).then(res => {
-          if (res.data.code === 2000) {
-            let data_file = res.data.data_file,
-              param_data = res.data.param_data,
-              chartData = res.data.plot_data;
-            for (let key in param_data) {
-              let value = param_data[key];
-              if (
-                key == "add_box" ||
-                key == "color_name" ||
-                key == "opacity_scale" ||
-                key == "banwidth_scale"
-              ) {
-                param["chartParam"][key] = value;
-              }
-              if (key.split("_")[0] == "x") {
-                param["xaxisParam"][key] = value;
-              }
-              if (key.split("_")[0] == "y") {
-                param["yaxisParam"][key] = value;
-              }
-            }
-            let data = dataReorganization(data_file.show_data);
-            this.setState(
-              {
-                ...param,
-                submitState: 1,
-                project_id: project_id,
-                plot_file_path: data_file.path,
-                data: data.data,
-                columns: data.columns,
-                tab: 1,
-                chartData: chartData,
-                group: chartData
-                  ? chartData[0].group !== undefined
-                    ? "true"
-                    : "false"
-                  : "none"
-              },
-              () => {
-                this.resizeChange();
-              }
-            );
-          } else {
-            message.warning(res.data.message);
-          }
-        });
+        this.previewData(project_id);
       } else {
         this.sampleFn();
       }
     }
   }
+
+  previewData = project_id => {
+    this.chartOpen = true;
+    let { chartParam, xaxisParam, yaxisParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam
+    };
+    handleFetchPostJson("/plottool/violin_preview/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          chartData = res.data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (
+            key == "add_box" ||
+            key == "color_name" ||
+            key == "opacity_scale" ||
+            key == "banwidth_scale"
+          ) {
+            param["chartParam"][key] = value;
+          }
+          if (key.split("_")[0] == "x") {
+            param["xaxisParam"][key] = value;
+          }
+          if (key.split("_")[0] == "y") {
+            param["yaxisParam"][key] = value;
+          }
+        }
+        let data = dataReorganization(data_file.show_data);
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            chartData: chartData,
+            group: chartData
+              ? chartData[0].group !== undefined
+                ? "true"
+                : "false"
+              : "none"
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
@@ -485,7 +489,6 @@ class ViolinPlot extends Component {
       this.props.args.showPopup(1);
       return false;
     }
-    this.paramsFn();
     if (this.state.submitState !== 0) {
       return false;
     }

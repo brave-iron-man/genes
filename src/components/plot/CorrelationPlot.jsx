@@ -225,133 +225,136 @@ class CorrelationPlot extends Component {
     } else {
       if (this.props.location.state) {
         //此处为项目中心的详情跳转过来的 需要进行一些调整
-        this.chartOpen = true;
-        let {
-          chartParam,
-          themeParam,
-          xaxisParam,
-          yaxisParam,
-          parameterParam
-        } = this.state;
-        let param = {
-          chartParam: chartParam,
-          themeParam: themeParam,
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          parameterParam: parameterParam
-        };
         let project_id = this.props.location.state.project_id;
-        handleFetchPostJson("/plottool/icormap_preview/", {
-          project_id: project_id
-        }).then(res => {
-          if (res.data.code === 2000) {
-            let data_file = res.data.data_file,
-              group_file = res.data.group_file,
-              param_data = res.data.param_data,
-              plot_data = res.data.plot_data;
-            for (let key in param_data) {
-              let value = param_data[key];
-              if (
-                key == "color_name" ||
-                key == "group_color" ||
-                key == "type" ||
-                key == "rows_name" ||
-                key == "cols_name" ||
-                key == "show_group" ||
-                key == "show_name" ||
-                key == "clustering" ||
-                key == "latin_italics"
-              ) {
-                param["chartParam"][key] = value;
-              }
-              if (key.split("_")[0] == "main") {
-                param["themeParam"][key] = value;
-              }
-              if (key.split("_")[0] == "x") {
-                param["xaxisParam"][key] = value;
-              }
-              if (key.split("_")[0] == "y") {
-                param["yaxisParam"][key] = value;
-              }
-              if (
-                key == "cor_method" ||
-                key == "clustering_method" ||
-                key == "clustering_distance" ||
-                key == "scale"
-              ) {
-                param["parameterParam"][key] = value;
-              }
-            }
-            let data1 = dataReorganization(data_file.show_data);
-            let data2 = dataReorganization(group_file.show_data);
-            let dataJson = plot_data;
-            let data;
-            if (dataJson.grouporder) {
-              data = dataJsonMethod(dataJson, dataJson.grouporder);
-            } else {
-              data = dataJsonMethod(dataJson);
-            }
-            let yLabel_length = [],
-              xLabel_length = [];
-            data.yLabel.forEach(item => {
-              yLabel_length.push(item.length);
-            });
-            data.xLabel.forEach(item => {
-              xLabel_length.push(item.length);
-            });
-            let max_length = d3.max(yLabel_length, d => {
-              return d;
-            });
-            let max_x_length = d3.max(xLabel_length, d => {
-              return d;
-            });
-            let group_max_length = d3.max(data.groupArr, d => {
-              return d.group.length;
-            });
-            this.state.margin.right =
-              max_length * 10 + group_max_length * 16 + 100;
-            this.state.margin.bottom = max_x_length * 10 + 50;
-            chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-            this.setState(
-              {
-                ...param,
-                submitState: 1,
-                project_id: project_id,
-                plot_file_path: data_file.path,
-                plot_file_path2: group_file.path,
-                dataSource: data1.data,
-                columns: data1.columns,
-                dataSource2: data2.data,
-                columns2: data2.columns,
-                tab: 1,
-                yLines: data.yLabel,
-                xLines: data.xLabel,
-                heatMapData: data.heatMapData,
-                colJSON: data.colJSON,
-                rowJSON: data.rowJSON,
-                groupArr: data.groupArr,
-                uniqueArr: data.uniqueArr,
-                max_length: max_length,
-                max_x_length: max_x_length,
-                group_max_length: group_max_length,
-                renameArr: data.xLabel,
-                chartParam: chartParam,
-                is_group: dataJson.group.length == 0 ? true : false,
-                groupHeight: dataJson.group.length == 0 ? -2 : 20
-              },
-              () => {
-                this.resizeChange();
-              }
-            );
-          } else {
-            message.warning(res.data.message);
-          }
-        });
+        this.previewData(project_id);
       } else {
         this.sampleFn(false);
       }
     }
   }
+
+  previewData = project_id => {
+    this.chartOpen = true;
+    let {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      parameterParam
+    } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      parameterParam: parameterParam
+    };
+    handleFetchPostJson("/plottool/icormap_preview/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          group_file = res.data.group_file,
+          param_data = res.data.param_data,
+          plot_data = res.data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (
+            key == "color_name" ||
+            key == "group_color" ||
+            key == "type" ||
+            key == "rows_name" ||
+            key == "cols_name" ||
+            key == "show_group" ||
+            key == "show_name" ||
+            key == "clustering" ||
+            key == "latin_italics"
+          ) {
+            param["chartParam"][key] = value;
+          }
+          if (key.split("_")[0] == "main") {
+            param["themeParam"][key] = value;
+          }
+          if (key.split("_")[0] == "x") {
+            param["xaxisParam"][key] = value;
+          }
+          if (key.split("_")[0] == "y") {
+            param["yaxisParam"][key] = value;
+          }
+          if (
+            key == "cor_method" ||
+            key == "clustering_method" ||
+            key == "clustering_distance" ||
+            key == "scale"
+          ) {
+            param["parameterParam"][key] = value;
+          }
+        }
+        let data1 = dataReorganization(data_file.show_data);
+        let data2 = dataReorganization(group_file.show_data);
+        let dataJson = plot_data;
+        let data;
+        if (dataJson.grouporder) {
+          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        } else {
+          data = dataJsonMethod(dataJson);
+        }
+        let yLabel_length = [],
+          xLabel_length = [];
+        data.yLabel.forEach(item => {
+          yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
+        });
+        let max_length = d3.max(yLabel_length, d => {
+          return d;
+        });
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
+        this.state.margin.bottom = max_x_length * 10 + 80;
+        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            plot_file_path2: group_file.path,
+            dataSource: data1.data,
+            columns: data1.columns,
+            dataSource2: data2.data,
+            columns2: data2.columns,
+            tab: 1,
+            yLines: data.yLabel,
+            xLines: data.xLabel,
+            heatMapData: data.heatMapData,
+            colJSON: data.colJSON,
+            rowJSON: data.rowJSON,
+            groupArr: data.groupArr,
+            uniqueArr: data.uniqueArr,
+            max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
+            renameArr: data.xLabel,
+            chartParam: chartParam,
+            is_group: dataJson.group.length == 0 ? true : false,
+            groupHeight: dataJson.group.length == 0 ? -2 : 20
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
@@ -361,7 +364,7 @@ class CorrelationPlot extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.right =
           this.state.max_length * 12 + this.state.group_max_length * 16 + 100;
-        this.state.bottom = this.state.max_x_length * 10 + 20;
+        this.state.bottom = this.state.max_x_length * 10 + 80;
         this.setState(
           {
             width: Number.parseInt(
@@ -662,8 +665,7 @@ class CorrelationPlot extends Component {
   };
 
   submitFn = () => {
-    let params;
-    params = this.paramsFn();
+    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
@@ -1759,7 +1761,7 @@ class CorrelationPlot extends Component {
         "transform",
         `translate(${
           (width - margin.left - margin.right) / 2 + margin.left + toRight
-        } ${height + toBottom - 40})`
+        } ${height + toBottom - 60})`
       )
       .attr("text-anchor", "middle")
       .text(xaxisParam.x_title)
@@ -2503,7 +2505,8 @@ class CorrelationPlot extends Component {
               id="plot-content-img-box"
               style={{
                 position: "relative",
-                textAlign: "center"
+                textAlign: "center",
+                marginTop: "20px"
               }}
             >
               <div className="plot-content-img-download">
