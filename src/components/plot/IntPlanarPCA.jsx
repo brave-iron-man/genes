@@ -425,7 +425,7 @@ export default class VFDB extends Component {
           stateObj.downloadUrl = data.data.data_path;
           stateObj.downloadUrl2 = data.group.group_path;
         } else {
-          if (tpye === "preview") {
+          if (type === "preview") {
             message.error(data.message);
             return;
           }
@@ -441,7 +441,7 @@ export default class VFDB extends Component {
         this.setState(stateObj, () => {
           if (type === "default") {
             if (!data.json.list || !data.json.list.length) {
-              message.error("分组或样品数据不满足要求！");
+              message.error("暂无数据！");
               return;
             } else if (d3.select(".svg-pca").empty()) {
               this.drawPCA();
@@ -2370,7 +2370,7 @@ export default class VFDB extends Component {
             },
             () => {
               if (!data.plot_data.list || !data.plot_data.list.length) {
-                message.error("分组或样品数据不满足要求！");
+                message.error("暂无数据！");
                 return;
               } else if (d3.select(".svg-pca").empty()) {
                 this.drawPCA();

@@ -17,5 +17,10 @@ export default {
   ipca: "plottool/ipca/", // 交互PCA分析提交绘图
   ipca_sample: "plottool/ipca_sample/", // 示例数据获取
   ipca_update: "plottool/ipca_update/", // 交互PCA分析更新绘图
-  ipca_preview: "plottool/ipca_preview/" // 交互PCA分析结果预览
+  ipca_preview: "plottool/ipca_preview/", // 交互PCA分析结果预览
+
+  // 关联网络分析
+  asso_preview: "plottool/asso_preview/", // 结果预览
+  asso_net: "plottool/asso_net/", // 提交绘图、更新绘图
+  asso_sample: "plottool/asso_sample/" // 示例数据获取
 };

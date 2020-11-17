@@ -88,6 +88,9 @@ const AsyncGoEnrichmentPlot = asyncComponent(() =>
 const AsyncRadarChart = asyncComponent(() =>
   import("../components/plot/RadarChart")
 );
+const AsyncAssoNetWorkPlot = asyncComponent(() =>
+  import("../components/plot/AssoNetWorkPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -149,6 +152,11 @@ class ChartRouter extends React.Component {
           component={AsyncGoEnrichmentPlot}
         />
         <Route path="/chart/radarChart" exact component={AsyncRadarChart} />
+        <Route
+          path="/chart/AssoNetWorkPlot"
+          exact
+          component={AsyncAssoNetWorkPlot}
+        />
       </Switch>
     );
   }
