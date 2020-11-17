@@ -340,7 +340,8 @@ class TfDistribution extends Component {
       },
       series: [
         {
-          data: barData
+          data: barData,
+          turboThreshold: 20000
         }
       ],
       noData: {

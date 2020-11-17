@@ -651,6 +651,7 @@ class Transcript extends Component {
       // },
       plotOptions: {
         column: {
+          turboThreshold: 20000,
           stacking: plotStyle[chartSet.index].stacking
         },
         series: {
@@ -819,7 +820,8 @@ class Transcript extends Component {
       },
       series: [
         {
-          data: plotData
+          data: plotData,
+          turboThreshold: 20000
         }
       ],
       noData: {

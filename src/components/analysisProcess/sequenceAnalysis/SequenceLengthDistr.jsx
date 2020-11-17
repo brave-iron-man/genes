@@ -241,6 +241,7 @@ class SequentialDenoising extends Component {
   // 绘图方法
   highchartsFn = index => {
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
+    console.log(this.state.plotData);
     Highcharts.error = function(code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
