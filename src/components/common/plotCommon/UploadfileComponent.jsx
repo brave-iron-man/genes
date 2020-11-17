@@ -84,11 +84,6 @@ class UploadfileComponent extends Component {
                 <Upload
                   disabled={storageFn("token") ? false : true}
                   {...this.props.uploadProps}
-                  // beforeUpload={this.beforeUpload}
-                  // onChange={this.fileChange}
-                  // showUploadList={false}
-                  // action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                  // accept=".txt, .csv, .tsv"
                 >
                   <div
                     className={`local${
@@ -184,9 +179,11 @@ class UploadfileComponent extends Component {
             columns={this.props.columns}
             dataSource={this.props.data}
             align="center"
+            rowKey={(record, index) => `tableKey${index}`}
           />
         </div>
         {/* 提交绘图 */}
+
         <div className="submit-box">
           {!this.props.isElse ? (
             <div

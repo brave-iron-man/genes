@@ -11,7 +11,7 @@ import {
   Tabs
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import {
   columnsData,
   storageFn,
@@ -21,9 +21,10 @@ import {
 import {
   colorRgb,
   dataConversion,
-  debounce,
+  debounceOther,
   removeColPickMethod,
-  stripscript
+  stripscript,
+  dataReorganization
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -34,12 +35,13 @@ import {
   ThemeSet,
   XaxisSet,
   YaxisSet,
-  LegendSet
+  LegendSet,
+  ParameterSet
 } from "../common/plotCommon/SetComponent";
 import {
   handleFetchPostJson,
-  GETSERIALIZE,
-  handleFetchGet
+  handleFetchGet,
+  handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
 import api from "../../fetch/fetch";
@@ -87,16 +89,12 @@ const circle_size_arr = [
   "2.8",
   "3.2"
 ];
-let timer = null; //定时器
-
-const sampleData = require("./sampleData.json");
 
 class VolcanoPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
       downloadUrl: "",
-      previewBool: false,
       project_id: "",
       plotTitle: "交互火山图示例",
       tab: -1,
@@ -108,10 +106,11 @@ class VolcanoPlot extends Component {
       submitState: 0,
       uploadState: false,
       columns: [],
-      dataSource: [],
+      data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false, //图表设置
+      parameterState: false,
       themeState: false, //主标题设置
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
@@ -123,6 +122,11 @@ class VolcanoPlot extends Component {
         down_color: "#0000FF",
         nodiff_color: "#c0c0c0",
         up_color: "#FF0000"
+      },
+      parameterParam: {
+        FC: "2",
+        sigLevel: "0.05",
+        ylimit: ""
       },
       themeParam: {
         main_title: "",
@@ -179,68 +183,14 @@ class VolcanoPlot extends Component {
       hline: 0,
       vline: 0,
 
-      selectValue: "first-image",
-      columns_chart: [],
-      samples: [],
-      dataSource_chart: [],
-      eventsArr: []
+      selectValue: "first-image"
     };
-    this.chartOpen = true; //默认是false
-    this.timeOut = null;
+    this.chartOpen = false; //默认是false
+    this.timer = null; //定时器
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-
-    const plot_data = sampleData.res.plot_data;
-    let chartData = [],
-      regulationArr = [];
-    for (let key in plot_data) {
-      let obj = {};
-      obj["name"] = key;
-      obj["A"] = plot_data[key]["A"];
-      obj["X"] = plot_data[key]["x"];
-      obj["Y"] = plot_data[key]["y"];
-      obj["Regu"] = plot_data[key]["Regu"];
-      regulationArr.push(plot_data[key]["Regu"]);
-      chartData.push(obj);
-    }
-    const A_max = d3.max(chartData, d => {
-        return d.A;
-      }),
-      A_min = d3.min(chartData, d => {
-        return d.A;
-      }),
-      X_max = d3.max(chartData, d => {
-        return d.X;
-      }),
-      X_min = d3.min(chartData, d => {
-        return d.X;
-      }),
-      Y_max = d3.max(chartData, d => {
-        return d.Y;
-      }),
-      Y_min = d3.min(chartData, d => {
-        return d.Y;
-      });
-
-    this.setState(
-      {
-        chartData: chartData,
-        A_max: A_max,
-        A_min: A_min,
-        Y_max: Y_max,
-        Y_min: Y_min,
-        X_max: X_max,
-        X_min: X_min,
-        regulationArr: [...new Set(regulationArr)],
-        vline: sampleData.res.vline,
-        hline: sampleData.res.hline
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
 
     this.colorSelectWrap();
     this.setState({
@@ -249,24 +199,147 @@ class VolcanoPlot extends Component {
 
     if (storageFn("VolcanoPlot")) {
       var plot = JSON.parse(storageFn("VolcanoPlot"));
-      // this.chartOpen = plot.noState.chartOpen;
-      // this.setState(
-      //   {
-      //     ...plot.submit,
-      //     ...plot.other
-      //   },
-      //   () => {
-      //     this.drawChart();
-      //   }
-      // );
+      this.chartOpen = plot.noState.chartOpen;
+      plot.submit.parameterParam["ylimit"] =
+        plot.submit.parameterParam["ylimit"] == "None"
+          ? ""
+          : plot.submit.parameterParam["ylimit"];
+      this.setState(
+        {
+          ...plot.submit,
+          ...plot.other
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
     } else {
       if (this.props.location.state) {
-        // this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
-        // this.sampleFn();
+        this.sampleFn();
       }
     }
   }
+
+  previewData = project_id => {
+    this.chartOpen = true;
+    let {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      parameterParam,
+      legendParam
+    } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      legendParam: legendParam,
+      parameterParam: parameterParam
+    };
+
+    handleFetchPostJson("/plottool/volc_preview/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          resource = res.data.plot_data,
+          param_data = res.data.param_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (
+            key == "color_name" ||
+            key == "circle_size" ||
+            key == "add_border" ||
+            key == "down_color" ||
+            key == "nodiff_color" ||
+            key == "up_color"
+          ) {
+            param["chartParam"][key] = value;
+          }
+          if (key.split("_")[0] == "main") {
+            param["themeParam"][key] = value;
+          }
+          if (key.split("_")[0] == "x") {
+            param["xaxisParam"][key] = value;
+          }
+          if (key.split("_")[0] == "y") {
+            param["yaxisParam"][key] = value;
+          }
+          if (key.split("_")[0] == "legend") {
+            param["legendParam"][key] = value;
+          }
+          if (key == "FC" || key == "sigLevel" || key == "ylimit") {
+            param["parameterParam"][key] =
+              key == "ylimit" ? (value == "None" ? "" : value) : value;
+          }
+        }
+        const plot_data = resource.plot_data;
+        let chartData = [],
+          regulationArr = [];
+        for (let key in plot_data) {
+          let obj = {};
+          obj["name"] = key;
+          obj["A"] = plot_data[key]["A"];
+          obj["X"] = plot_data[key]["x"];
+          obj["Y"] = plot_data[key]["y"];
+          obj["Regu"] = plot_data[key]["Regu"];
+          regulationArr.push(plot_data[key]["Regu"]);
+          chartData.push(obj);
+        }
+        const A_max = d3.max(chartData, d => {
+            return d.A;
+          }),
+          A_min = d3.min(chartData, d => {
+            return d.A;
+          }),
+          X_max = d3.max(chartData, d => {
+            return d.X;
+          }),
+          X_min = d3.min(chartData, d => {
+            return d.X;
+          }),
+          Y_max = d3.max(chartData, d => {
+            return d.Y;
+          }),
+          Y_min = d3.min(chartData, d => {
+            return d.Y;
+          });
+        let data = dataReorganization(data_file.show_data);
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+
+            chartData: chartData,
+            A_max: A_max,
+            A_min: A_min,
+            Y_max: Y_max,
+            Y_min: Y_min,
+            X_max: X_max,
+            X_min: X_min,
+            regulationArr: [...new Set(regulationArr)],
+            vline: resource.vline,
+            hline: resource.hline
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
@@ -288,102 +361,131 @@ class VolcanoPlot extends Component {
   };
 
   componentDidUpdate() {
-    // if (this.state.cloudFile && this.props.args.path) {
-    //   this.setState(
-    //     {
-    //       cloudFile: false
-    //     },
-    //     () => {
-    //       this.barPlotYun(this.props.args.path);
-    //     }
-    //   );
-    // }
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false,
+          submitState: 0,
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.getShowTable(this.props.args.path, "data_file");
+        }
+      );
+    }
   }
+
+  getShowTable = path => {
+    handleFetchPostJson("plot/show_file/", { path: path }).then(res => {
+      if (res.data.code === 2000) {
+        let data = dataReorganization(
+          res.data.show_data.length > 51
+            ? res.data.show_data.slice(0, 51)
+            : res.data.show_data
+        );
+        this.setState(
+          {
+            data: data.data,
+            columns: data.columns,
+            error: "文件上传成功",
+            uploadState: true,
+            isFontweight: true
+          },
+          () => {
+            this.timer = setTimeout(() => {
+              this.setState({
+                uploadState: false,
+                error: ""
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   componentWillUnmount() {
     removeColPickMethod();
     storageDel("tab");
     storageDel("VolcanoPlot");
-    clearTimeout(timer);
-    clearTimeout(this.timeOut);
+    clearTimeout(this.timer);
   }
 
-  sampleFn = index => {
-    // GETSERIALIZE("plot/strip_sample/").then(res => {
-    //   if (res.data.code === 2000) {
-    //     var data = columnsData(res.data);
-    //     let dataSource = [...res.data.plot_data.dataSource];
-    //     dataSource = dataConversion(dataSource);
-    //     const legend_max_length =
-    //       d3.max(res.data.plot_data.columns, d => {
-    //         return d.length;
-    //       }) *
-    //         7.5 +
-    //       15;
-    //     const groupDetail = getGroupMethod(
-    //       res.data.plot_data.columns.length,
-    //       21,
-    //       legend_max_length,
-    //       legend_max_length
-    //     );
-    //     const margin = this.state.margin;
-    //     const columnLength = res.data.plot_data
-    //       ? res.data.plot_data.columns.length
-    //       : 0;
-    //     groupDetail.arr.forEach((item, index) => {
-    //       if (index == 0) {
-    //         if (columnLength <= item.all) {
-    //           margin["right"] = item.marginRight + 10;
-    //         }
-    //       } else {
-    //         if (
-    //           columnLength > groupDetail.arr[index - 1].all &&
-    //           columnLength <= item.all
-    //         ) {
-    //           margin["right"] = item.marginRight + 10;
-    //         }
-    //       }
-    //     });
-    //     let samples_arr = res.data.plot_data.samples;
-    //     let max_length = d3.max(samples_arr, d => {
-    //       return d.length;
-    //     });
-    //     this.setState(
-    //       {
-    //         dataSource: data.data,
-    //         columns: data.columns,
-    //         plot_file_path: res.data.sample_filepath,
-    //         submitState: 0,
-    //         error: "",
-    //         downloadUrl: res.data.sample_filepath,
-    //         dataSource_chart: dataSource,
-    //         columns_chart: res.data.plot_data.samples,
-    //         samples: [...res.data.plot_data.columns],
-    //         eventsArr: [...res.data.plot_data.columns],
-    //         groupDetail: groupDetail,
-    //         max_length: max_length,
-    //         legend_max_length: legend_max_length
-    //       },
-    //       () => {
-    //         if (index === 3) {
-    //           this.setState({
-    //             isFontweight: true
-    //           });
-    //         } else {
-    //           this.setState({
-    //             isFontweight: false
-    //           });
-    //           this.drawChart();
-    //         }
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       downloadUrl: "",
-    //       error: (res && res.data && res.data.message) || "示例文件出错啦"
-    //     });
-    //   }
-    // });
+  sampleFn = isFontweight => {
+    handleFetchGet("/plottool/volc_sample/").then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        const resource = res.data.json;
+        const plot_data = resource.plot_data;
+        let chartData = [],
+          regulationArr = [];
+        for (let key in plot_data) {
+          let obj = {};
+          obj["name"] = key;
+          obj["A"] = plot_data[key]["A"];
+          obj["X"] = plot_data[key]["x"];
+          obj["Y"] = plot_data[key]["y"];
+          obj["Regu"] = plot_data[key]["Regu"];
+          regulationArr.push(plot_data[key]["Regu"]);
+          chartData.push(obj);
+        }
+        const A_max = d3.max(chartData, d => {
+            return d.A;
+          }),
+          A_min = d3.min(chartData, d => {
+            return d.A;
+          }),
+          X_max = d3.max(chartData, d => {
+            return d.X;
+          }),
+          X_min = d3.min(chartData, d => {
+            return d.X;
+          }),
+          Y_max = d3.max(chartData, d => {
+            return d.Y;
+          }),
+          Y_min = d3.min(chartData, d => {
+            return d.Y;
+          });
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+
+            chartData: chartData,
+            A_max: A_max,
+            A_min: A_min,
+            Y_max: Y_max,
+            Y_min: Y_min,
+            X_max: X_max,
+            X_min: X_min,
+            regulationArr: [...new Set(regulationArr)],
+            vline: resource.vline,
+            hline: resource.hline
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   showUpload = () => {
@@ -437,7 +539,8 @@ class VolcanoPlot extends Component {
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      parameterState
     } = this.state;
     switch (name) {
       case "graph":
@@ -459,9 +562,15 @@ class VolcanoPlot extends Component {
         this.setState(() => ({
           yaxisState: !yaxisState
         }));
+        break;
       case "legend":
         this.setState(() => ({
           legendState: !legendState
+        }));
+        break;
+      case "parameter":
+        this.setState(() => ({
+          parameterState: !parameterState
         }));
         break;
     }
@@ -473,11 +582,14 @@ class VolcanoPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      parameterParam
     } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       this.createVolcanoChart();
+    } else if (param == "parameterParam") {
+      parameterParam[name] = value;
     } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
@@ -497,14 +609,20 @@ class VolcanoPlot extends Component {
         this.updateMethodTag(param);
       }
     }
-    this.setState({
-      chartParam: chartParam,
-      themeParam: themeParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
-      legendParam: legendParam
-    });
-    // this.updateFn(false);
+    this.setState(
+      {
+        chartParam: chartParam,
+        themeParam: themeParam,
+        xaxisParam: xaxisParam,
+        yaxisParam: yaxisParam,
+        legendParam: legendParam,
+        parameterParam: parameterParam,
+        isParameter: param == "parameterParam" ? true : false
+      },
+      () => {
+        this.updateFn();
+      }
+    );
   };
 
   updateMethodTag = type => {
@@ -588,13 +706,14 @@ class VolcanoPlot extends Component {
     chartParam["add_border"] = e.target.checked;
     this.setState(
       {
-        chartParam: chartParam
+        chartParam: chartParam,
+        isParameter: false
       },
       () => {
         this.createVolcanoChart();
+        this.updateFn();
       }
     );
-    // this.updateFn(false);
   };
 
   colorSelectWrap = () => {
@@ -685,261 +804,284 @@ class VolcanoPlot extends Component {
           this.createVolcanoChart();
         }
 
-        this.setState({
-          themeParam: themeParam,
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          legendParam: legendParam,
-          chartParam: chartParam
-        });
-        // this.updateFn(false);
+        this.setState(
+          {
+            themeParam: themeParam,
+            xaxisParam: xaxisParam,
+            yaxisParam: yaxisParam,
+            legendParam: legendParam,
+            chartParam: chartParam,
+            isParameter: false
+          },
+          () => {
+            this.updateFn();
+          }
+        );
         $(el).colpickHide();
       }
     });
   };
 
-  submitImg = () => {
-    //   if (!storageFn("token")) {
-    //     this.props.args.showPopup(1);
-    //     return false;
-    //   } else if (this.state.submitState) {
-    //     return false;
-    //   }
-    //   this.setState(
-    //     {
-    //       previewBool: true
-    //     },
-    //     () => {
-    //       this.updateFn(true);
-    //     }
-    //   );
+  updateFn = debounceOther(() => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      project_id,
+      parameterParam,
+      isParameter
+    } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      parameterParam
+    );
+    plot_param["ylimit"] =
+      parameterParam.ylimit.trim() === "" ? "None" : parameterParam.ylimit;
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/volcano/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        const resource = res.data.plot_data;
+        const plot_data = resource.plot_data;
+        let chartData = [],
+          regulationArr = [];
+        for (let key in plot_data) {
+          let obj = {};
+          obj["name"] = key;
+          obj["A"] = plot_data[key]["A"];
+          obj["X"] = plot_data[key]["x"];
+          obj["Y"] = plot_data[key]["y"];
+          obj["Regu"] = plot_data[key]["Regu"];
+          regulationArr.push(plot_data[key]["Regu"]);
+          chartData.push(obj);
+        }
+        const A_max = d3.max(chartData, d => {
+            return d.A;
+          }),
+          A_min = d3.min(chartData, d => {
+            return d.A;
+          }),
+          X_max = d3.max(chartData, d => {
+            return d.X;
+          }),
+          X_min = d3.min(chartData, d => {
+            return d.X;
+          }),
+          Y_max = d3.max(chartData, d => {
+            return d.Y;
+          }),
+          Y_min = d3.min(chartData, d => {
+            return d.Y;
+          });
+        this.setState(
+          {
+            plotTitle: "火山图",
+            submitState: 1
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+
+        this.setState(
+          {
+            plotTitle: "火山图",
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: chartData,
+            A_max: A_max,
+            A_min: A_min,
+            Y_max: Y_max,
+            Y_min: Y_min,
+            X_max: X_max,
+            X_min: X_min,
+            regulationArr: [...new Set(regulationArr)],
+            vline: resource.vline,
+            hline: resource.hline
+          },
+          () => {
+            this.saveArg();
+            if (isParameter) {
+              this.resizeChange();
+            }
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
+
+  paramsFn = () => {
+    const {
+      chartParam,
+      parameterParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      plot_file_path
+    } = this.state;
+    let params = {};
+    const plot_param = Object.assign(
+      {},
+      chartParam,
+      parameterParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    );
+    plot_param["ylimit"] =
+      parameterParam.ylimit.trim() === "" ? "None" : parameterParam.ylimit;
+    params["data_file"] = plot_file_path;
+    params["plot_param"] = plot_param;
+    return params;
   };
 
-  // updateFn = debounce(isRender => {
-  //   let params;
-  //   if (this.state.project_id) {
-  //     params = Object.assign(this.paramsFn(), {
-  //       project_id: this.state.project_id
-  //     });
-  //   } else if (
-  //     !this.state.previewBool &&
-  //     this.props.location.state &&
-  //     this.props.location.state.project_id
-  //   ) {
-  //     params = Object.assign(this.paramsFn(), {
-  //       project_id: this.props.location.state.project_id
-  //     });
-  //   } else {
-  //     params = this.paramsFn();
-  //   }
-  //   handleFetchPostJson("plot/strip/", params).then(res => {
-  //     if (res.data.code === 2000) {
-  //       this.state.project_id = res.data.project_id;
-  //       this.chartOpen = true;
-  //       this.setState(
-  //         {
-  //           plotTitle: "交互带状条形图",
-  //           submitState: 1,
-  //           tab: 1,
-  //           eventsArr: [...this.state.samples]
-  //         },
-  //         () => {
-  //           this.saveArg();
-  //           if (isRender) {
-  //             this.drawChart();
-  //           }
-  //         }
-  //       );
-  //     } else {
-  //       message.error(res.data.message);
-  //     }
-  //   });
-  // }, 800);
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/volcano/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        const resource = res.data.plot_data;
+        const plot_data = resource.plot_data;
+        let chartData = [],
+          regulationArr = [];
+        for (let key in plot_data) {
+          let obj = {};
+          obj["name"] = key;
+          obj["A"] = plot_data[key]["A"];
+          obj["X"] = plot_data[key]["x"];
+          obj["Y"] = plot_data[key]["y"];
+          obj["Regu"] = plot_data[key]["Regu"];
+          regulationArr.push(plot_data[key]["Regu"]);
+          chartData.push(obj);
+        }
+        const A_max = d3.max(chartData, d => {
+            return d.A;
+          }),
+          A_min = d3.min(chartData, d => {
+            return d.A;
+          }),
+          X_max = d3.max(chartData, d => {
+            return d.X;
+          }),
+          X_min = d3.min(chartData, d => {
+            return d.X;
+          }),
+          Y_max = d3.max(chartData, d => {
+            return d.Y;
+          }),
+          Y_min = d3.min(chartData, d => {
+            return d.Y;
+          });
+        this.setState(
+          {
+            plotTitle: "火山图",
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: chartData,
+            A_max: A_max,
+            A_min: A_min,
+            Y_max: Y_max,
+            Y_min: Y_min,
+            X_max: X_max,
+            X_min: X_min,
+            regulationArr: [...new Set(regulationArr)],
+            vline: resource.vline,
+            hline: resource.hline
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
 
-  // paramsFn = () => {
-  //   const {
-  //     chartParam,
-  //     themeParam,
-  //     xaxisParam,
-  //     yaxisParam,
-  //     plot_file_path
-  //   } = this.state;
-  //   const params = Object.assign(
-  //     {},
-  //     chartParam,
-  //     themeParam,
-  //     xaxisParam,
-  //     yaxisParam
-  //   );
-  //   params["plot_filepath"] = plot_file_path;
-  //   params["project_state"] = "successed";
-  //   return params;
-  // };
+  saveArg = () => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      parameterParam
+    } = this.state;
+    const stateValue = this.state;
+    const plotparams = {
+      submit: {
+        chartParam: chartParam,
+        themeParam: themeParam,
+        xaxisParam: xaxisParam,
+        yaxisParam: yaxisParam,
+        legendParam: legendParam,
+        parameterParam: parameterParam
+      },
+      other: {
+        data: stateValue.data,
+        columns: stateValue.columns,
+        plotTitle: stateValue.plotTitle,
+        fileState: stateValue.fileState,
+        graphState: stateValue.graphState,
+        themeState: stateValue.themeState,
+        xaxisState: stateValue.xaxisState,
+        yaxisState: stateValue.yaxisState,
+        parameterState: stateValue.parameterState,
+        legendState: stateValue.legendState,
+        submitState: stateValue.submitState,
+        project_id: stateValue.project_id,
 
-  // saveArg = () => {
-  //   const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
-  //   const stateValue = this.state;
-  //   const plotparams = {
-  //     submit: {
-  //       chartParam: chartParam,
-  //       themeParam: themeParam,
-  //       xaxisParam: xaxisParam,
-  //       yaxisParam: yaxisParam
-  //     },
-  //     other: {
-  //       dataSource: stateValue.dataSource,
-  //       columns: stateValue.columns,
-  //       dataSource_chart: stateValue.dataSource_chart,
-  //       columns_chart: stateValue.columns_chart,
-  //       samples: [...stateValue.samples],
-  //       eventsArr: [...stateValue.samples],
-  //       plotTitle: stateValue.plotTitle,
-  //       fileState: stateValue.fileState,
-  //       graphState: stateValue.graphState,
-  //       themeState: stateValue.themeState,
-  //       xaxisState: stateValue.xaxisState,
-  //       yaxisState: stateValue.yaxisState,
-  //       submitState: stateValue.submitState,
-  //       project_id: stateValue.project_id,
-  //       groupDetail: stateValue.groupDetail,
-  //       legend_max_length: stateValue.legend_max_length
-  //     },
-  //     noState: {
-  //       chartOpen: this.chartOpen
-  //     }
-  //   };
-  //   storageFn("VolcanoPlot", JSON.stringify(plotparams));
-  // };
-
-  // barPlotYun = (path, type) => {
-  //   handleFetchPostJson("plot/strip_yun/", { yun_data_path: path }).then(
-  //     res => {
-  //       if (res.data.code === 2000) {
-  //         var data = columnsData(res.data);
-  //         let dataSource = [...res.data.plot_data.dataSource];
-  //         dataSource = dataConversion(dataSource);
-  //         const legend_max_length =
-  //           d3.max(res.data.plot_data.columns, d => {
-  //             return d.length;
-  //           }) *
-  //             7.5 +
-  //           15;
-
-  //         const groupDetail = getGroupMethod(
-  //           res.data.plot_data.columns.length,
-  //           21,
-  //           legend_max_length,
-  //           legend_max_length
-  //         );
-  //         const margin = this.state.margin;
-  //         const columnLength = res.data.plot_data
-  //           ? res.data.plot_data.columns.length
-  //           : 0;
-  //         groupDetail.arr.forEach((item, index) => {
-  //           if (index == 0) {
-  //             if (columnLength <= item.all) {
-  //               margin["right"] = item.marginRight + 10;
-  //             }
-  //           } else {
-  //             if (
-  //               columnLength > groupDetail.arr[index - 1].all &&
-  //               columnLength <= item.all
-  //             ) {
-  //               margin["right"] = item.marginRight + 10;
-  //             }
-  //           }
-  //         });
-
-  //         let samples_arr = res.data.plot_data.samples;
-  //         let max_length = d3.max(samples_arr, d => {
-  //           return d.length;
-  //         });
-
-  //         let params = type
-  //           ? {
-  //               tab: 1,
-  //               project_id: "",
-  //               submitState: 1,
-  //               plotTitle: "交互带状条形图",
-  //               dataSource_chart: dataSource,
-  //               columns_chart: res.data.plot_data.samples,
-  //               samples: [...res.data.plot_data.columns],
-  //               eventsArr: [...res.data.plot_data.columns],
-
-  //               max_length: max_length,
-  //               legend_max_length: legend_max_length,
-  //               groupDetail: groupDetail
-  //             }
-  //           : {
-  //               submitState: 0
-  //             };
-  //         let param = {
-  //           chartParam: this.state.chartParam,
-  //           themeParam: this.state.themeParam,
-  //           xaxisParam: this.state.xaxisParam,
-  //           yaxisParam: this.state.yaxisParam
-  //         };
-  //         type &&
-  //           this.props.location.state &&
-  //           this.props.location.state.params.forEach(item => {
-  //             if (item.en_name == "color" || item.en_name == "type") {
-  //               param["chartParam"][item.en_name] = item.value;
-  //             }
-  //             if (
-  //               item.en_name == "maintitle" ||
-  //               item.en_name.split("_")[0] == "maintitle"
-  //             ) {
-  //               param["themeParam"][item.en_name] = item.value;
-  //             }
-  //             if (item.en_name.split("_")[0] == "x") {
-  //               param["xaxisParam"][item.en_name] = item.value;
-  //             }
-  //             if (item.en_name.split("_")[0] == "y") {
-  //               param["yaxisParam"][item.en_name] = item.value;
-  //             }
-  //           });
-  //         this.setState(
-  //           {
-  //             ...params,
-  //             ...param,
-  //             dataSource: data.data,
-  //             uploadState: true,
-  //             columns: data.columns,
-  //             plot_file_path: res.data.yun_data_path,
-  //             isFontweight: true,
-  //             dataSource_chart: dataSource,
-  //             columns_chart: res.data.plot_data.samples,
-  //             samples: [...res.data.plot_data.columns],
-  //             eventsArr: [...res.data.plot_data.samples],
-  //             error: "文件上传成功",
-
-  //             max_length: max_length,
-  //             legend_max_length: legend_max_length,
-  //             groupDetail: groupDetail
-  //           },
-  //           () => {
-  //             timer = setTimeout(() => {
-  //               this.setState({
-  //                 error: "",
-  //                 uploadState: false
-  //               });
-  //             }, 3000);
-  //             if (type) {
-  //               this.chartOpen = true;
-  //               this.colorSelectWrap();
-  //               this.drawChart();
-  //               this.updateFn(true);
-  //             }
-  //           }
-  //         );
-  //       } else {
-  //         this.setState({
-  //           error: res.data.message
-  //         });
-  //       }
-  //     }
-  //   );
-  // };
+        chartData: stateValue.chartData,
+        A_max: stateValue.A_max,
+        A_min: stateValue.A_min,
+        Y_max: stateValue.Y_max,
+        Y_min: stateValue.Y_min,
+        X_max: stateValue.X_max,
+        X_min: stateValue.X_min,
+        regulationArr: [...new Set(stateValue.regulationArr)],
+        vline: stateValue.vline,
+        hline: stateValue.hline
+      },
+      noState: {
+        chartOpen: this.chartOpen
+      }
+    };
+    storageFn("VolcanoPlot", JSON.stringify(plotparams));
+  };
 
   createVolcanoChart = () => {
     const {
@@ -1328,7 +1470,7 @@ class VolcanoPlot extends Component {
       fileState,
       uploadState,
       columns,
-      dataSource,
+      data,
       submitState,
       submitTxt,
       isFontweight,
@@ -1338,7 +1480,8 @@ class VolcanoPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      parameterParam
     } = this.state;
 
     const downMenu = (
@@ -1398,23 +1541,18 @@ class VolcanoPlot extends Component {
                       var data = columnsData(res.data);
                       let dataSource = [...res.data.plot_data.dataSource];
                       dataSource = dataConversion(dataSource);
-
                       this.setState(
                         {
                           submitState: 0,
-                          dataSource: data.data,
+                          data: data.data,
                           uploadState: true,
                           columns: data.columns,
                           plot_file_path: res.data.local_filepath,
                           isFontweight: true,
-                          error: "文件上传成功",
-                          dataSource_chart: dataSource,
-                          columns_chart: res.data.plot_data.samples,
-                          samples: [...res.data.plot_data.columns],
-                          eventsArr: [...res.data.plot_data.columns]
+                          error: "文件上传成功"
                         },
                         () => {
-                          timer = setTimeout(() => {
+                          this.timer = setTimeout(() => {
                             this.setState({
                               error: "",
                               uploadState: false
@@ -1517,7 +1655,7 @@ class VolcanoPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponent
+            <UploadfileComponentOther
               tab={tab}
               downloadUrl={this.state.downloadUrl}
               plot_file_path={plot_file_path}
@@ -1529,11 +1667,10 @@ class VolcanoPlot extends Component {
               uploadState={uploadState}
               error={error}
               columns={columns}
-              data={dataSource}
+              data={data}
               submitState={submitState}
               submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
               isFontweight={isFontweight}
             />
 
@@ -1665,6 +1802,78 @@ class VolcanoPlot extends Component {
                         </Option>
                       ))}
                     </Select>
+                  </div>
+                </ItemListContainer>
+
+                {/*参数调整 */}
+                <ParameterSet
+                  parameterState={this.state.parameterState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
+                <ItemListContainer tips={this.state.parameterState}>
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-color-item1"
+                      style={{ width: "70px" }}
+                    >
+                      差异倍数
+                    </div>
+                    <Input
+                      value={parameterParam.FC}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "FC",
+                          "parameterParam"
+                        )
+                      }
+                      placeholder="处理组/对照组的表达差异倍数[1,100]"
+                      className="caption-item2"
+                    />
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-color-item1"
+                      style={{ width: "70px" }}
+                    >
+                      显著性水平
+                    </div>
+                    <Input
+                      value={parameterParam.sigLevel}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "sigLevel",
+                          "parameterParam"
+                        )
+                      }
+                      placeholder="[0,1] 最多三位小数"
+                      className="caption-item2"
+                    />
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-style-item1"
+                      style={{ width: "70px" }}
+                    >
+                      y轴限度
+                    </div>
+                    <Input
+                      value={parameterParam.ylimit}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "ylimit",
+                          "parameterParam"
+                        )
+                      }
+                      placeholder="整数值或不填"
+                      className="caption-item2"
+                      type="number"
+                    />
                   </div>
                 </ItemListContainer>
 
@@ -2062,6 +2271,7 @@ class VolcanoPlot extends Component {
                 <LegendSet
                   legendState={this.state.legendState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.legendState}>
                   <div className="third-title">标签样式</div>
