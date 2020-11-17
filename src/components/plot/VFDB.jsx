@@ -129,8 +129,9 @@ export default class VFDB extends Component {
       });
     } else if (state && state.project_id) {
       this.cardPreview(state.project_id);
+      this.cardSample("preview");
     } else {
-      this.cardSample();
+      this.cardSample("default");
     }
   }
 
@@ -153,7 +154,7 @@ export default class VFDB extends Component {
   }
 
   // 示例文件接口
-  cardSample = () => {
+  cardSample = type => {
     this.setState({
       loading: true
     });
@@ -163,12 +164,14 @@ export default class VFDB extends Component {
           this.setState({
             sample_path: data.input_demo.path
           });
-          this.tableData(
-            data.output_demo.annotation,
-            data.output_demo.compare,
-            data.input_demo.path,
-            data.input_demo.show_data
-          );
+          if (type !== "preview") {
+            this.tableData(
+              data.output_demo.annotation,
+              data.output_demo.compare,
+              data.input_demo.path,
+              data.input_demo.show_data
+            );
+          }
         } else {
           message.error(data.message);
         }
@@ -228,6 +231,7 @@ export default class VFDB extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
+            tab: 1,
             ...data.param_data
           });
           this.tableData(
@@ -240,6 +244,8 @@ export default class VFDB extends Component {
           message.error(data.message);
         }
         this.setState({
+          submitState: 2,
+          updateState: 2,
           loading: false
         });
       })
@@ -418,10 +424,11 @@ export default class VFDB extends Component {
 
   // 参数处理
   paramsFn = () => {
-    const { evalue, identity, gap_ratio, aln_ratio } = this.state;
+    const { evalue, identity, gap_ratio, aln_ratio, project_id } = this.state;
 
     return {
       identity,
+      project_id,
       evalue:
         evalue.charAt(evalue.length - 1) === "."
           ? evalue.substr(0, evalue.length - 1)

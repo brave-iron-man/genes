@@ -2304,7 +2304,6 @@ export default class VFDB extends Component {
       fileState,
       fileState2,
       cloudFile,
-      project_id,
       cloudFile2,
       dataSource,
       submitState,
