@@ -1465,7 +1465,7 @@ class RdaAnalysis extends Component {
           {/* 左侧内容  */}
           <div className="plot-content-item1">
             <div className="title">
-              {this.state.updateState ? "RDA冗余分析图" : "RDA冗余分析图示例"}
+              {this.state.updateState ? "RDA冗余分析" : "RDA冗余分析示例"}
             </div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}

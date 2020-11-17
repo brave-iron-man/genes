@@ -244,7 +244,7 @@ class ViolinPlot extends Component {
           plot_file_path: this.props.args.path
         },
         () => {
-          this.getShowTable(this.props.args.path, "data_file");
+          this.getShowTable(this.props.args.path);
         }
       );
     }
