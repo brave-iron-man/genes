@@ -20,7 +20,6 @@ import {
 } from "../../utils/utils";
 import {
   colorRgb,
-  dataConversion,
   debounceOther,
   removeColPickMethod,
   stripscript,
@@ -369,7 +368,7 @@ class VolcanoPlot extends Component {
           plot_file_path: this.props.args.path
         },
         () => {
-          this.getShowTable(this.props.args.path, "data_file");
+          this.getShowTable(this.props.args.path);
         }
       );
     }
@@ -500,7 +499,7 @@ class VolcanoPlot extends Component {
     if (!storageFn("token") && index !== 3) {
       return false;
     } else if (index === 3) {
-      this.sampleFn(index);
+      this.sampleFn(true);
     }
     if (index === 2) {
       this.props.args.cloudFile(1);
@@ -1539,8 +1538,6 @@ class VolcanoPlot extends Component {
                   .then(res => {
                     if (res.data.code === 2000) {
                       var data = columnsData(res.data);
-                      let dataSource = [...res.data.plot_data.dataSource];
-                      dataSource = dataConversion(dataSource);
                       this.setState(
                         {
                           submitState: 0,

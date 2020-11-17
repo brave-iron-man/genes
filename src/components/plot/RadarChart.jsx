@@ -13,7 +13,7 @@ import {
   InputNumber
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import {
   columnsData,
   storageFn,
@@ -22,8 +22,7 @@ import {
 } from "../../utils/utils";
 import {
   colorRgb,
-  dataConversion,
-  debounce,
+  debounceOther,
   removeColPickMethod
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
@@ -110,7 +109,45 @@ let lineShapeArr = [
     )
   }
 ];
-let timer = null; //定时器
+
+const series = [
+  {
+    name: "A",
+    data: [42, 11, 63, 34, 16, 107, 35, 64]
+  },
+  {
+    name: "B",
+    data: [56, 38, 47, 32, 23, 102, 23, 63]
+  },
+  {
+    name: "C",
+    data: [34, 13, 62, 23, 84, 95, 56, 92]
+  },
+  {
+    name: "D",
+    data: [29, 38, 82, 36, 41, 63, 33, 62]
+  },
+  {
+    name: "E",
+    data: [32, 56, 21, 76, 51, 64, 45, 78]
+  },
+  {
+    name: "F",
+    data: [54, 45, 55, 45, 88, 43, 21, 88]
+  }
+];
+
+const categories = [
+  "Sales",
+  "Marketing",
+  "Development",
+  "Customer Support",
+  "Information Technology",
+  "Administration",
+  "stration",
+  "Technology"
+];
+
 class RadarChart extends Component {
   constructor(...props) {
     super(...props);
@@ -127,7 +164,7 @@ class RadarChart extends Component {
       submitState: 0,
       uploadState: false,
       columns: [],
-      dataSource: [],
+      data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false, //图表设置
@@ -164,33 +201,41 @@ class RadarChart extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.resizeChange();
-
     this.colorSelectWrap();
     this.setState({
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
-
     if (storageFn("RadarChart")) {
       var plot = JSON.parse(storageFn("RadarChart"));
-      // this.chartOpen = plot.noState.chartOpen;
-      // this.setState(
-      //   {
-      //     ...plot.submit,
-      //     ...plot.other
-      //   },
-      //   () => {
-      //     this.drawChart();
-      //   }
-      // );
+      this.chartOpen = plot.noState.chartOpen;
+      this.setState(
+        {
+          ...plot.submit,
+          ...plot.other
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
     } else {
       if (this.props.location.state) {
-        // this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
-        // this.sampleFn();
+        this.sampleFn();
       }
     }
   }
+
+  previewData = project_id => {
+    this.chartOpen = true;
+    let { chartParam, themeParam, xaxisParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam
+    };
+  };
 
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
@@ -211,23 +256,56 @@ class RadarChart extends Component {
   };
 
   componentDidUpdate() {
-    // if (this.state.cloudFile && this.props.args.path) {
-    //   this.setState(
-    //     {
-    //       cloudFile: false
-    //     },
-    //     () => {
-    //       this.barPlotYun(this.props.args.path);
-    //     }
-    //   );
-    // }
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false,
+          submitState: 0,
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.getShowTable(this.props.args.path);
+        }
+      );
+    }
   }
+
+  getShowTable = path => {
+    handleFetchPostJson("plot/show_file/", { path: path }).then(res => {
+      if (res.data.code === 2000) {
+        let data = dataReorganization(
+          res.data.show_data.length > 51
+            ? res.data.show_data.slice(0, 51)
+            : res.data.show_data
+        );
+        this.setState(
+          {
+            data: data.data,
+            columns: data.columns,
+            error: "文件上传成功",
+            uploadState: true,
+            isFontweight: true
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                uploadState: false,
+                error: ""
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
 
   componentWillUnmount() {
     removeColPickMethod();
     storageDel("tab");
     storageDel("RadarChart");
-    clearTimeout(timer);
+    clearTimeout(this.timeOut);
   }
 
   createRadarChart = () => {
@@ -256,14 +334,7 @@ class RadarChart extends Component {
         enabled: false
       },
       xAxis: {
-        categories: [
-          "Sales",
-          "Marketing",
-          "Development",
-          "Customer Support",
-          "Information Technology",
-          "Administration"
-        ],
+        categories: categories,
         tickmarkPlacement: "on",
         lineWidth: 0,
         gridLineColor: "#999999",
@@ -305,103 +376,8 @@ class RadarChart extends Component {
           }
         }
       },
-      series: [
-        {
-          name: "A",
-          data: [4, 1, 6, 3, 1, 10]
-        },
-        {
-          name: "B",
-          data: [5, 3, 4, 3, 2, 10]
-        },
-        {
-          name: "C",
-          data: [3, 1, 6, 2, 8, 9]
-        },
-        {
-          name: "D",
-          data: [9, 8, 2, 6, 1, 3]
-        }
-      ]
+      series: series
     });
-  };
-
-  sampleFn = index => {
-    // GETSERIALIZE("plot/strip_sample/").then(res => {
-    //   if (res.data.code === 2000) {
-    //     var data = columnsData(res.data);
-    //     let dataSource = [...res.data.plot_data.dataSource];
-    //     dataSource = dataConversion(dataSource);
-    //     const legend_max_length =
-    //       d3.max(res.data.plot_data.columns, d => {
-    //         return d.length;
-    //       }) *
-    //         7.5 +
-    //       15;
-    //     const groupDetail = getGroupMethod(
-    //       res.data.plot_data.columns.length,
-    //       21,
-    //       legend_max_length,
-    //       legend_max_length
-    //     );
-    //     const margin = this.state.margin;
-    //     const columnLength = res.data.plot_data
-    //       ? res.data.plot_data.columns.length
-    //       : 0;
-    //     groupDetail.arr.forEach((item, index) => {
-    //       if (index == 0) {
-    //         if (columnLength <= item.all) {
-    //           margin["right"] = item.marginRight + 10;
-    //         }
-    //       } else {
-    //         if (
-    //           columnLength > groupDetail.arr[index - 1].all &&
-    //           columnLength <= item.all
-    //         ) {
-    //           margin["right"] = item.marginRight + 10;
-    //         }
-    //       }
-    //     });
-    //     let samples_arr = res.data.plot_data.samples;
-    //     let max_length = d3.max(samples_arr, d => {
-    //       return d.length;
-    //     });
-    //     this.setState(
-    //       {
-    //         dataSource: data.data,
-    //         columns: data.columns,
-    //         plot_file_path: res.data.sample_filepath,
-    //         submitState: 0,
-    //         error: "",
-    //         downloadUrl: res.data.sample_filepath,
-    //         dataSource_chart: dataSource,
-    //         columns_chart: res.data.plot_data.samples,
-    //         samples: [...res.data.plot_data.columns],
-    //         eventsArr: [...res.data.plot_data.columns],
-    //         groupDetail: groupDetail,
-    //         max_length: max_length,
-    //         legend_max_length: legend_max_length
-    //       },
-    //       () => {
-    //         if (index === 3) {
-    //           this.setState({
-    //             isFontweight: true
-    //           });
-    //         } else {
-    //           this.setState({
-    //             isFontweight: false
-    //           });
-    //           this.drawChart();
-    //         }
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       downloadUrl: "",
-    //       error: (res && res.data && res.data.message) || "示例文件出错啦"
-    //     });
-    //   }
-    // });
   };
 
   showUpload = () => {
@@ -416,7 +392,7 @@ class RadarChart extends Component {
     if (!storageFn("token") && index !== 3) {
       return false;
     } else if (index === 3) {
-      this.sampleFn(index);
+      this.sampleFn(true);
     }
     if (index === 2) {
       this.props.args.cloudFile(1);
@@ -478,7 +454,7 @@ class RadarChart extends Component {
     });
   };
 
-  formValueChange = (value, name, param, types) => {
+  formValueChange = (value, name, param) => {
     const { chartParam, themeParam, xaxisParam } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
@@ -640,260 +616,76 @@ class RadarChart extends Component {
     });
   };
 
-  submitImg = () => {
-    //   if (!storageFn("token")) {
-    //     this.props.args.showPopup(1);
-    //     return false;
-    //   } else if (this.state.submitState) {
-    //     return false;
-    //   }
-    //   this.setState(
-    //     {
-    //       previewBool: true
-    //     },
-    //     () => {
-    //       this.updateFn(true);
-    //     }
-    //   );
+  submitImg = () => {};
+
+  updateFn = debounceOther(() => {});
+
+  sampleFn = isFontweight => {
+    this.resizeChange();
   };
 
-  // updateFn = debounce(isRender => {
-  //   let params;
-  //   if (this.state.project_id) {
-  //     params = Object.assign(this.paramsFn(), {
-  //       project_id: this.state.project_id
-  //     });
-  //   } else if (
-  //     !this.state.previewBool &&
-  //     this.props.location.state &&
-  //     this.props.location.state.project_id
-  //   ) {
-  //     params = Object.assign(this.paramsFn(), {
-  //       project_id: this.props.location.state.project_id
-  //     });
-  //   } else {
-  //     params = this.paramsFn();
-  //   }
-  //   handleFetchPostJson("plot/strip/", params).then(res => {
-  //     if (res.data.code === 2000) {
-  //       this.state.project_id = res.data.project_id;
-  //       this.chartOpen = true;
-  //       this.setState(
-  //         {
-  //           plotTitle: "交互带状条形图",
-  //           submitState: 1,
-  //           tab: 1,
-  //           eventsArr: [...this.state.samples]
-  //         },
-  //         () => {
-  //           this.saveArg();
-  //           if (isRender) {
-  //             this.drawChart();
-  //           }
-  //         }
-  //       );
-  //     } else {
-  //       message.error(res.data.message);
-  //     }
-  //   });
-  // }, 800);
+  paramsFn = () => {
+    const { chartParam, themeParam, xaxisParam, plot_file_path } = this.state;
+    const plot_param = Object.assign({}, chartParam, themeParam, xaxisParam);
+    params["data_file"] = plot_file_path;
+    params["plot_param"] = plot_param;
+    return params;
+  };
 
-  // paramsFn = () => {
-  //   const {
-  //     chartParam,
-  //     themeParam,
-  //     xaxisParam,
-  //     yaxisParam,
-  //     plot_file_path
-  //   } = this.state;
-  //   const params = Object.assign(
-  //     {},
-  //     chartParam,
-  //     themeParam,
-  //     xaxisParam,
-  //     yaxisParam
-  //   );
-  //   params["plot_filepath"] = plot_file_path;
-  //   params["project_state"] = "successed";
-  //   return params;
-  // };
-
-  // saveArg = () => {
-  //   const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
-  //   const stateValue = this.state;
-  //   const plotparams = {
-  //     submit: {
-  //       chartParam: chartParam,
-  //       themeParam: themeParam,
-  //       xaxisParam: xaxisParam,
-  //       yaxisParam: yaxisParam
-  //     },
-  //     other: {
-  //       dataSource: stateValue.dataSource,
-  //       columns: stateValue.columns,
-  //       dataSource_chart: stateValue.dataSource_chart,
-  //       columns_chart: stateValue.columns_chart,
-  //       samples: [...stateValue.samples],
-  //       eventsArr: [...stateValue.samples],
-  //       plotTitle: stateValue.plotTitle,
-  //       fileState: stateValue.fileState,
-  //       graphState: stateValue.graphState,
-  //       themeState: stateValue.themeState,
-  //       xaxisState: stateValue.xaxisState,
-  //       yaxisState: stateValue.yaxisState,
-  //       submitState: stateValue.submitState,
-  //       project_id: stateValue.project_id,
-  //       groupDetail: stateValue.groupDetail,
-  //       legend_max_length: stateValue.legend_max_length
-  //     },
-  //     noState: {
-  //       chartOpen: this.chartOpen
-  //     }
-  //   };
-  //   storageFn("RadarChart", JSON.stringify(plotparams));
-  // };
-
-  // barPlotYun = (path, type) => {
-  //   handleFetchPostJson("plot/strip_yun/", { yun_data_path: path }).then(
-  //     res => {
-  //       if (res.data.code === 2000) {
-  //         var data = columnsData(res.data);
-  //         let dataSource = [...res.data.plot_data.dataSource];
-  //         dataSource = dataConversion(dataSource);
-  //         const legend_max_length =
-  //           d3.max(res.data.plot_data.columns, d => {
-  //             return d.length;
-  //           }) *
-  //             7.5 +
-  //           15;
-
-  //         const groupDetail = getGroupMethod(
-  //           res.data.plot_data.columns.length,
-  //           21,
-  //           legend_max_length,
-  //           legend_max_length
-  //         );
-  //         const margin = this.state.margin;
-  //         const columnLength = res.data.plot_data
-  //           ? res.data.plot_data.columns.length
-  //           : 0;
-  //         groupDetail.arr.forEach((item, index) => {
-  //           if (index == 0) {
-  //             if (columnLength <= item.all) {
-  //               margin["right"] = item.marginRight + 10;
-  //             }
-  //           } else {
-  //             if (
-  //               columnLength > groupDetail.arr[index - 1].all &&
-  //               columnLength <= item.all
-  //             ) {
-  //               margin["right"] = item.marginRight + 10;
-  //             }
-  //           }
-  //         });
-
-  //         let samples_arr = res.data.plot_data.samples;
-  //         let max_length = d3.max(samples_arr, d => {
-  //           return d.length;
-  //         });
-
-  //         let params = type
-  //           ? {
-  //               tab: 1,
-  //               project_id: "",
-  //               submitState: 1,
-  //               plotTitle: "交互带状条形图",
-  //               dataSource_chart: dataSource,
-  //               columns_chart: res.data.plot_data.samples,
-  //               samples: [...res.data.plot_data.columns],
-  //               eventsArr: [...res.data.plot_data.columns],
-
-  //               max_length: max_length,
-  //               legend_max_length: legend_max_length,
-  //               groupDetail: groupDetail
-  //             }
-  //           : {
-  //               submitState: 0
-  //             };
-  //         let param = {
-  //           chartParam: this.state.chartParam,
-  //           themeParam: this.state.themeParam,
-  //           xaxisParam: this.state.xaxisParam,
-  //           yaxisParam: this.state.yaxisParam
-  //         };
-  //         type &&
-  //           this.props.location.state &&
-  //           this.props.location.state.params.forEach(item => {
-  //             if (item.en_name == "color" || item.en_name == "type") {
-  //               param["chartParam"][item.en_name] = item.value;
-  //             }
-  //             if (
-  //               item.en_name == "maintitle" ||
-  //               item.en_name.split("_")[0] == "maintitle"
-  //             ) {
-  //               param["themeParam"][item.en_name] = item.value;
-  //             }
-  //             if (item.en_name.split("_")[0] == "x") {
-  //               param["xaxisParam"][item.en_name] = item.value;
-  //             }
-  //             if (item.en_name.split("_")[0] == "y") {
-  //               param["yaxisParam"][item.en_name] = item.value;
-  //             }
-  //           });
-  //         this.setState(
-  //           {
-  //             ...params,
-  //             ...param,
-  //             dataSource: data.data,
-  //             uploadState: true,
-  //             columns: data.columns,
-  //             plot_file_path: res.data.yun_data_path,
-  //             isFontweight: true,
-  //             dataSource_chart: dataSource,
-  //             columns_chart: res.data.plot_data.samples,
-  //             samples: [...res.data.plot_data.columns],
-  //             eventsArr: [...res.data.plot_data.samples],
-  //             error: "文件上传成功",
-
-  //             max_length: max_length,
-  //             legend_max_length: legend_max_length,
-  //             groupDetail: groupDetail
-  //           },
-  //           () => {
-  //             timer = setTimeout(() => {
-  //               this.setState({
-  //                 error: "",
-  //                 uploadState: false
-  //               });
-  //             }, 3000);
-  //             if (type) {
-  //               this.chartOpen = true;
-  //               this.colorSelectWrap();
-  //               this.drawChart();
-  //               this.updateFn(true);
-  //             }
-  //           }
-  //         );
-  //       } else {
-  //         this.setState({
-  //           error: res.data.message
-  //         });
-  //       }
-  //     }
-  //   );
-  // };
+  saveArg = () => {
+    const { chartParam, themeParam, xaxisParam } = this.state;
+    const stateValue = this.state;
+    const plotparams = {
+      submit: {
+        chartParam: chartParam,
+        themeParam: themeParam,
+        xaxisParam: xaxisParam
+      },
+      other: {
+        data: stateValue.data,
+        columns: stateValue.columns,
+        plotTitle: stateValue.plotTitle,
+        fileState: stateValue.fileState,
+        graphState: stateValue.graphState,
+        themeState: stateValue.themeState,
+        xaxisState: stateValue.xaxisState,
+        submitState: stateValue.submitState,
+        project_id: stateValue.project_id
+      },
+      noState: {
+        chartOpen: this.chartOpen
+      }
+    };
+    storageFn("RadarChart", JSON.stringify(plotparams));
+  };
 
   downloadButton = value => {
-    // const { selectValue, width, height } = this.state;
-    // const xml = new XMLSerializer().serializeToString(svg);
-    // handleFetchPostJson("transformer/svg", {
-    //   source: xml,
-    //   prefix: selectValue == "first-image" ? "volcano" : "MA",
-    //   type: value,
-    //   size: [width, height]
-    // }).then(res => {
-    //   window.location.href = res.data.file_url;
-    // });
+    const svg = document.querySelector(".highcharts-root");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "雷达图",
+      type: value,
+      size: [width, height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
   };
 
   render() {
@@ -905,7 +697,7 @@ class RadarChart extends Component {
       fileState,
       uploadState,
       columns,
-      dataSource,
+      data,
       submitState,
       submitTxt,
       isFontweight,
@@ -971,13 +763,10 @@ class RadarChart extends Component {
                   .then(res => {
                     if (res.data.code === 2000) {
                       var data = columnsData(res.data);
-                      let dataSource = [...res.data.plot_data.dataSource];
-                      dataSource = dataConversion(dataSource);
-
                       this.setState(
                         {
                           submitState: 0,
-                          dataSource: data.data,
+                          data: data.data,
                           uploadState: true,
                           columns: data.columns,
                           plot_file_path: res.data.local_filepath,
@@ -985,7 +774,7 @@ class RadarChart extends Component {
                           error: "文件上传成功"
                         },
                         () => {
-                          timer = setTimeout(() => {
+                          this.timeOut = setTimeout(() => {
                             this.setState({
                               error: "",
                               uploadState: false
@@ -1036,7 +825,11 @@ class RadarChart extends Component {
               </div>
               <div
                 id="container"
-                style={{ width: this.state.width, height: this.state.height }}
+                style={{
+                  width: this.state.width,
+                  height: this.state.height,
+                  marginTop: "20px"
+                }}
               ></div>
             </div>
           </div>
@@ -1044,7 +837,7 @@ class RadarChart extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponent
+            <UploadfileComponentOther
               tab={tab}
               downloadUrl={this.state.downloadUrl}
               plot_file_path={plot_file_path}
@@ -1056,11 +849,10 @@ class RadarChart extends Component {
               uploadState={uploadState}
               error={error}
               columns={columns}
-              data={dataSource}
+              data={data}
               submitState={submitState}
               submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
               isFontweight={isFontweight}
             />
 
