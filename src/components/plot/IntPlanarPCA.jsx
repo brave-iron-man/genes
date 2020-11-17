@@ -187,8 +187,8 @@ export default class VFDB extends Component {
     main_title_color: "#000000",
 
     x_title: "PC1",
-    x_title_size: "12",
     x_text_size: "12",
+    x_title_size: "12",
     x_text_font: "Arial",
     x_title_font: "Arial",
     x_text_color: "#000000",
@@ -213,6 +213,7 @@ export default class VFDB extends Component {
         },
         () => {
           this.drawPCA();
+          this.chartUpdate();
         }
       );
     } else if (state && state.project_id) {
@@ -374,9 +375,9 @@ export default class VFDB extends Component {
       selectRightValue: "circle",
       checkedAll: !!obj.list.length,
       selectLeftValue: obj.list[0].group,
-      topValue: topArr.length ? topArr[0].name : "",
       initialData: this.dataTransform(obj.list),
       immutableData: this.dataTransform(obj.list),
+      topValue: topArr.length ? topArr[0].name : "",
       bottomValue: topArr.length ? topArr[0].input : "",
       placeholder: topArr.length ? topArr[0].placeholder : "暂无数据"
     };
@@ -1869,7 +1870,6 @@ export default class VFDB extends Component {
     });
   };
 
-  // 参数调整
   selectChange = (value, type, panel, subType) => {
     const {
       symbolObj,
@@ -1989,6 +1989,7 @@ export default class VFDB extends Component {
     });
   };
 
+  // 参数调整
   selectOtherChange = (value, type) => {
     let obj = {};
     const { selectX, selectY, x_title, y_title } = this.state;
@@ -2010,12 +2011,12 @@ export default class VFDB extends Component {
       }
       obj = {
         [type]: value,
-        axisType: value + "_" + selectX,
+        axisType: selectX + "_" + value,
         endIndex: value === "PC1" ? 0 : value === "PC2" ? 1 : 2,
         y_title: xyThreeArr.indexOf(y_title) !== -1 ? value : y_title
       };
     } else {
-      obj[tpye] = value;
+      obj[type] = value;
     }
     this.setState(obj, () => {
       this.chartUpdate();
@@ -2660,17 +2661,16 @@ export default class VFDB extends Component {
               helpTitle="查看帮助"
               helpBool={true}
             />
-            <DownloadMenuComponent
-              downloadStyle={{
-                top: 80,
-                right: 50,
-                zIndex: 1
-              }}
-              downloadArr={downloadArr}
-              downloadButton={this.downloadButton}
-            />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
+              <DownloadMenuComponent
+                downloadStyle={{
+                  top: 10,
+                  right: 15
+                }}
+                downloadArr={downloadArr}
+                downloadButton={this.downloadButton}
+              />
               <div
                 id="pc-img-box-svg"
                 className="pc-img-box-svg"
