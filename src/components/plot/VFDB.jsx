@@ -468,8 +468,8 @@ export default class VFDB extends Component {
         if (data.code === 2000) {
           this.setState({
             tab: 1,
-            updateTitle: "",
             updateState: 2,
+            updateTitle: "",
             project_id: data.project_id
           });
           cloudPlotMsgSuccess(data.project_id);

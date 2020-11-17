@@ -21,6 +21,468 @@ import { colorRgb } from "../../../utils/tableMethods";
 import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
 
+// 离散颜色
+const discreteColorsArr = [
+  {
+    name: "Science",
+    value: "Science",
+    icon: "icon-aaas"
+  },
+  {
+    name: "NPG",
+    value: "NPG",
+    icon: "icon-npg"
+  },
+  {
+    name: "Lancet",
+    value: "Lancet",
+    icon: "icon-lancet"
+  },
+  {
+    name: "NEJM",
+    value: "NEJM",
+    icon: "icon-nejm"
+  },
+  {
+    name: "JAMA",
+    value: "JAMA",
+    icon: "icon-jama"
+  },
+  {
+    name: "Report1",
+    value: "Report",
+    icon: "icon-report"
+  },
+  {
+    name: "Report2",
+    value: "DEF",
+    icon: "icon-def-"
+  }
+];
+
+// 离散颜色集合
+const discreteColorsCollection = {
+  Science: [
+    "#3A4892",
+    "#ED0000",
+    "#008B45",
+    "#631879",
+    "#00817F",
+    "#BA0020",
+    "#5F549A",
+    "#A10055",
+    "#7F807F",
+    "#A93B52",
+    "#9F6D25",
+    "#545A62",
+    "#50557D",
+    "#8A5C4E",
+    "#9A3C5D",
+    "#883A77",
+    "#96546A",
+    "#626489",
+    "#7E4372",
+    "#C85113",
+    "#407354",
+    "#5C3B7B",
+    "#657167",
+    "#AC293F",
+    "#774989",
+    "#9D3860",
+    "#727285",
+    "#CC2C31",
+    "#6E7E35",
+    "#5E3F6D",
+    "#3C6C7E",
+    "#A54137",
+    "#83497B",
+    "#962866",
+    "#8D6B75",
+    "#51568D",
+    "#666D92",
+    "#ED7777",
+    "#468B68",
+    "#6E4979",
+    "#418180",
+    "#BA5D6D",
+    "#7D779A",
+    "#A1517B",
+    "#808080",
+    "#A9727D",
+    "#9F8662",
+    "#5B5E62",
+    "#67697D",
+    "#8A736C"
+  ],
+  Lancet: [
+    "#00468B",
+    "#EC0000",
+    "#41B43F",
+    "#0099B3",
+    "#925E9F",
+    "#FDAE91",
+    "#AC002A",
+    "#ACB6B6",
+    "#9E3B4F",
+    "#B2811E",
+    "#40A67D",
+    "#6B7EA9",
+    "#C98599",
+    "#D7675A",
+    "#B86E6B",
+    "#6A7BA1",
+    "#6E4D6D",
+    "#D1793E",
+    "#5EAD73",
+    "#6694AE",
+    "#AE80A1",
+    "#EAA392",
+    "#B46264",
+    "#949CAB",
+    "#C65356",
+    "#8D9D4B",
+    "#4D9F9B",
+    "#8A7CA4",
+    "#E3ABA9",
+    "#C26161",
+    "#B69C9A",
+    "#596D96",
+    "#46688B",
+    "#EC7676",
+    "#7BB47A",
+    "#5AA6B3",
+    "#997F9F",
+    "#FDD6C7",
+    "#AC566B",
+    "#B1B6B6",
+    "#9E6D76",
+    "#B29A68",
+    "#73A692",
+    "#8A93A9",
+    "#C9A7B1",
+    "#D79F99",
+    "#B89392",
+    "#868EA1",
+    "#6E5E6E",
+    "#D1A588"
+  ],
+  NEJM: [
+    "#BB3B28",
+    "#0072B4",
+    "#E08626",
+    "#1F854D",
+    "#7876B1",
+    "#6E99AC",
+    "#DC91FF",
+    "#ED4C97",
+    "#905B6E",
+    "#A07C74",
+    "#928A3C",
+    "#587F7F",
+    "#7487AF",
+    "#A897D5",
+    "#E970C9",
+    "#D6435F",
+    "#A86463",
+    "#7C7E95",
+    "#BA9554",
+    "#52826E",
+    "#858BB0",
+    "#99A2C1",
+    "#E39AE4",
+    "#E26E95",
+    "#747291",
+    "#C2916E",
+    "#6E8856",
+    "#758298",
+    "#8198AE",
+    "#CCAAEA",
+    "#EC82BF",
+    "#C96265",
+    "#BB7B72",
+    "#5A93B4",
+    "#E0B383",
+    "#528569",
+    "#9494B1",
+    "#8DA3AC",
+    "#EEC8FF",
+    "#ED9DC2",
+    "#90767F",
+    "#A08E8A",
+    "#928E67",
+    "#6C7F7F",
+    "#929BAF",
+    "#BFB6D5",
+    "#E9ACD9",
+    "#D68D9B",
+    "#A88686",
+    "#898A95"
+  ],
+  JAMA: [
+    "#374D54",
+    "#DF8E44",
+    "#00A0D4",
+    "#B24645",
+    "#79AE97",
+    "#6A6599",
+    "#7F796B",
+    "#8E6E4F",
+    "#A7988E",
+    "#91778A",
+    "#A07F6C",
+    "#748998",
+    "#776E82",
+    "#5C6360",
+    "#655E52",
+    "#C6946A",
+    "#6F8CAF",
+    "#AB6558",
+    "#779C98",
+    "#71698D",
+    "#6E6D65",
+    "#B67E4A",
+    "#7B9DB1",
+    "#A56167",
+    "#919781",
+    "#6F7798",
+    "#7C7376",
+    "#49585A",
+    "#465154",
+    "#DFB792",
+    "#6ABAD4",
+    "#B27C7B",
+    "#93AEA3",
+    "#827F99",
+    "#7F7C75",
+    "#8E7E6F",
+    "#A7A09B",
+    "#91848E",
+    "#A09086",
+    "#869198",
+    "#7D7882",
+    "#606362",
+    "#65625C",
+    "#C6AD98",
+    "#8F9EAF",
+    "#AB8882",
+    "#8A9C9A",
+    "#7F7B8D",
+    "#6E6E6A",
+    "#B69A80"
+  ],
+  report: [
+    "#BF5A17",
+    "#F0017F",
+    "#386CB0",
+    "#FDBF85",
+    "#BEADD3",
+    "#7FC97F",
+    "#FA7F72",
+    "#666666",
+    "#B4B1B1",
+    "#D8434F",
+    "#A95597",
+    "#AA949D",
+    "#E1B6AD",
+    "#A2BCAA",
+    "#C7A978",
+    "#B1746C",
+    "#8C8A8A",
+    "#C28665",
+    "#CC5036",
+    "#CE3F8A",
+    "#7B7FA7",
+    "#EFBB9A",
+    "#B1B5BF",
+    "#A7BA7B",
+    "#D67A6F",
+    "#787878",
+    "#BE9B8A",
+    "#E42F67",
+    "#7D63A3",
+    "#D4A992",
+    "#D0B2C1",
+    "#92C394",
+    "#E29675",
+    "#8C6D69",
+    "#A09D9D",
+    "#C27140",
+    "#BF8C6B",
+    "#F079B7",
+    "#748EB0",
+    "#FDDEC1",
+    "#C9C0D3",
+    "#A4C9A4",
+    "#FABCB6",
+    "#666666",
+    "#B4B3B3",
+    "#D88D93",
+    "#A97FA0",
+    "#AA9FA3",
+    "#E1CCC7",
+    "#AFBCB3"
+  ],
+  DEF: [
+    "#FF6600",
+    "#FFFF66",
+    "#009966",
+    "#FF6666",
+    "#666600",
+    "#CCFFCC",
+    "#669933",
+    "#339966",
+    "#FFB637",
+    "#9ACB68",
+    "#A78A65",
+    "#B26B39",
+    "#9BAF69",
+    "#99CA7E",
+    "#52984E",
+    "#B0893E",
+    "#FFAC57",
+    "#D3E587",
+    "#7A9371",
+    "#D88671",
+    "#83894D",
+    "#BEE4B4",
+    "#6C9857",
+    "#849262",
+    "#FFE47A",
+    "#77B27A",
+    "#D49281",
+    "#8C723C",
+    "#BDD6A8",
+    "#8BB16F",
+    "#5A986A",
+    "#D99353",
+    "#FFB380",
+    "#FFFFB3",
+    "#4D9980",
+    "#FFB3B3",
+    "#666633",
+    "#E6FFE6",
+    "#809966",
+    "#669980",
+    "#FFDB9B",
+    "#B3CB9A",
+    "#A79986",
+    "#B28F76",
+    "#A5AF8C",
+    "#B2CAA4",
+    "#759873",
+    "#B09C77",
+    "#FFD6AB",
+    "#DCE5B6"
+  ],
+  NPG: [
+    "#E54B34",
+    "#4CBAD4",
+    "#009F86",
+    "#3B5387",
+    "#F29A7F",
+    "#8491B3",
+    "#91D1C1",
+    "#DC0000",
+    "#7E6047",
+    "#CCCCCC",
+    "#BC8B83",
+    "#33ADAD",
+    "#347988",
+    "#9F7685",
+    "#C1969A",
+    "#8BB0BB",
+    "#CE8662",
+    "#B04929",
+    "#A59487",
+    "#E3907E",
+    "#D46F5B",
+    "#41B4C1",
+    "#278C87",
+    "#726486",
+    "#DA988C",
+    "#88A0B7",
+    "#B9AC91",
+    "#C63517",
+    "#927A66",
+    "#DBAEA4",
+    "#97A4AB",
+    "#21A69A",
+    "#3A6688",
+    "#C98882",
+    "#A593A7",
+    "#8EC0BE",
+    "#D85935",
+    "#985738",
+    "#B9AFA9",
+    "#E67059",
+    "#E5BFB9",
+    "#B2CED4",
+    "#779F99",
+    "#747A87",
+    "#F2DCD5",
+    "#A7ABB3",
+    "#C1D1CD",
+    "#DCA5A5",
+    "#7E7770",
+    "#CCCCCC"
+  ]
+};
+
+// 渐变颜色
+const gradientColorsArr = [
+  {
+    name: "BrBG",
+    value: "BrBG",
+    icon: "icon-brbg"
+  },
+  {
+    name: "PiYG",
+    value: "PiYG",
+    icon: "icon-piyg"
+  },
+  {
+    name: "RdBu",
+    value: "RdBu",
+    icon: "icon-rdbu"
+  },
+  {
+    name: "bl2rd",
+    value: "bl2rd",
+    icon: "icon-blrd"
+  },
+  {
+    name: "gnbu",
+    value: "gnbu",
+    icon: "icon-gnbu"
+  },
+  {
+    name: "Gwr",
+    value: "Gwr",
+    icon: "icon-gwr"
+  },
+  {
+    name: "matlablike",
+    value: "matlablike",
+    icon: "icon-matlablike"
+  },
+  {
+    name: "Bwr",
+    value: "Bwr",
+    icon: "icon-bwr"
+  }
+];
+// 渐变颜色集合
+const gradientColorsCollection = {
+  Bwr: ["#3399CC", "#ffffff", "#FF6666"],
+  Gwr: ["#0000FF", "#ffffff", "#FF0000"],
+  BrBG: ["#8C510A", "#F5F1E7", "#01665E"],
+  PiYG: ["#C51B7D", "#F8F0F4", "#4D9221"],
+  RdBu: ["#B2182B", "#F8EFE9", "#2166AC"],
+  gnbu: ["#084081", "#6AC1C8", "#F7FCF0"],
+  bl2rd: ["#0000FF", "#0CE2F2", "#FF0000"],
+  matlablike: ["#0000AA", "#A1FFDB", "#AA0000"]
+};
+
 // 云图汇文件上传和表格展示组件
 class FileUploadComponent extends Component {
   state = {
@@ -1266,6 +1728,63 @@ class ChartColorsComponent extends Component {
     );
   }
 }
+// 图表颜色
+class ChartColorsOtherComponent extends Component {
+  render() {
+    const {
+      labelName,
+      selectArr,
+      selectValue,
+      selectChange,
+      chartColorsBox,
+      labelNameStyle,
+      defaultValueBool
+    } = this.props;
+    const valueObj = defaultValueBool
+      ? {
+          defaultValue: selectValue
+        }
+      : {
+          value: selectValue
+        };
+    return (
+      <div
+        className="chart-colors-component-style"
+        style={{ ...chartColorsBox }}
+      >
+        <span
+          className="cc-component-style-label"
+          style={{ ...labelNameStyle }}
+        >
+          {labelName || "图表颜色"}
+        </span>
+        <Select
+          {...valueObj}
+          onChange={selectChange}
+          className="cc-component-style-select"
+        >
+          {(selectArr || discreteColorsArr).map((item, index) => (
+            <Select.Option value={item.value} key={item.value}>
+              <span
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  height: 20
+                }}
+              >
+                <IconFontSymbol
+                  icon={item.icon}
+                  style={{ fontSize: "100px" }}
+                />
+                <span style={{ marginLeft: 10 }}>{item.name}</span>
+              </span>
+            </Select.Option>
+          ))}
+        </Select>
+      </div>
+    );
+  }
+}
 
 // 图表类型
 class ChartTypeComponent extends Component {
@@ -1389,6 +1908,9 @@ class LineStyleComponent extends Component {
   }
 }
 export {
+  ChartColorsOtherComponent,
+  discreteColorsCollection,
+  gradientColorsCollection,
   MoreFileUploadComponent,
   PureFileUploadComponent,
   ThemeSetRotateComponent,
@@ -1401,6 +1923,8 @@ export {
   ChartTypeComponent,
   LineStyleComponent,
   ThemeSetComponent,
+  discreteColorsArr,
+  gradientColorsArr,
   TooltipComponent,
   SelectComponent
 };
