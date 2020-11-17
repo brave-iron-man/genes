@@ -889,7 +889,8 @@ export default class AssoNetWorkPlot extends Component {
                       this.selectChange(value, "node_color")
                     }
                     labelNameStyle={{
-                      marginRight: 30
+                      marginRight: 30,
+                      whiteSpace: "nowrap"
                     }}
                   />
                   <ChartColorsOtherComponent
@@ -900,7 +901,8 @@ export default class AssoNetWorkPlot extends Component {
                       this.selectChange(value, "edge_color")
                     }
                     labelNameStyle={{
-                      marginRight: 30
+                      marginRight: 30,
+                      whiteSpace: "nowrap"
                     }}
                   />
                 </Panel>
@@ -914,6 +916,7 @@ export default class AssoNetWorkPlot extends Component {
                     inputValue={freq_num}
                     labelNameStyle={{
                       fontSize: 14,
+                      whiteSpace: "nowrap",
                       fontFamily: "PingFang"
                     }}
                     inputStyle={{
@@ -937,6 +940,7 @@ export default class AssoNetWorkPlot extends Component {
                     }
                     labelNameStyle={{
                       fontSize: 14,
+                      whiteSpace: "nowrap",
                       fontFamily: "PingFang"
                     }}
                     selectStyle={{
@@ -954,6 +958,7 @@ export default class AssoNetWorkPlot extends Component {
                     inputValue={coef_cutoff}
                     labelNameStyle={{
                       fontSize: 14,
+                      whiteSpace: "nowrap",
                       fontFamily: "PingFang"
                     }}
                     inputStyle={{
@@ -975,6 +980,7 @@ export default class AssoNetWorkPlot extends Component {
                     inputValue={pval_cutoff}
                     labelNameStyle={{
                       fontSize: 14,
+                      whiteSpace: "nowrap",
                       fontFamily: "PingFang"
                     }}
                     inputStyle={{
@@ -996,6 +1002,7 @@ export default class AssoNetWorkPlot extends Component {
                     inputValue={qval_cutoff}
                     labelNameStyle={{
                       fontSize: 14,
+                      whiteSpace: "nowrap",
                       fontFamily: "PingFang"
                     }}
                     inputStyle={{
@@ -1017,6 +1024,7 @@ export default class AssoNetWorkPlot extends Component {
                     inputValue={top_num}
                     labelNameStyle={{
                       fontSize: 14,
+                      whiteSpace: "nowrap",
                       fontFamily: "PingFang"
                     }}
                     inputStyle={{
@@ -1040,6 +1048,7 @@ export default class AssoNetWorkPlot extends Component {
                     ]}
                     labelNameStyle={{
                       fontSize: 14,
+                      whiteSpace: "nowrap",
                       fontFamily: "PingFang"
                     }}
                     radioGroupStyle={{
@@ -1057,6 +1066,7 @@ export default class AssoNetWorkPlot extends Component {
                     inputValue={node_size}
                     labelNameStyle={{
                       fontSize: 14,
+                      whiteSpace: "nowrap",
                       fontFamily: "PingFang"
                     }}
                     inputStyle={{
@@ -1078,6 +1088,7 @@ export default class AssoNetWorkPlot extends Component {
                     inputValue={edge_width}
                     labelNameStyle={{
                       fontSize: 14,
+                      whiteSpace: "nowrap",
                       fontFamily: "PingFang"
                     }}
                     inputStyle={{
