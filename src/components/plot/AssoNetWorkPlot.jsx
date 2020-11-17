@@ -881,7 +881,7 @@ export default class AssoNetWorkPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsOtherComponent
                     selectValue={node_color}
@@ -907,7 +907,7 @@ export default class AssoNetWorkPlot extends Component {
                 <Panel
                   key="paramsSet"
                   header={<TooltipComponent status={submitState} />}
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <InputAddonComponent
                     labelName="数据过滤"
@@ -1098,7 +1098,7 @@ export default class AssoNetWorkPlot extends Component {
                   header={
                     <TooltipComponent content="节点标签" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <RadioWordwrap
                     value={show_label}
@@ -1152,7 +1152,7 @@ export default class AssoNetWorkPlot extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <MultiSelectComponent
                     labelName="字体"
