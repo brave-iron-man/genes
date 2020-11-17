@@ -25,7 +25,7 @@ import "../../../style/plotComponent";
 const discreteColorsArr = [
   {
     name: "Science",
-    value: "Science",
+    value: "AAAS",
     icon: "icon-aaas"
   },
   {
@@ -62,7 +62,7 @@ const discreteColorsArr = [
 
 // 离散颜色集合
 const discreteColorsCollection = {
-  Science: [
+  AAAS: [
     "#3A4892",
     "#ED0000",
     "#008B45",

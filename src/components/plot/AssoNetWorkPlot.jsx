@@ -61,7 +61,7 @@ const { Panel } = Collapse;
 let timer = null;
 let timerResize = null;
 let timerInput = null;
-const fontFamilyArr = ["ans", "serif", "mono"];
+const fontFamilyArr = ["sans", "serif", "mono"];
 const fontSizeArr = [
   "10",
   "11",
@@ -128,7 +128,7 @@ export default class AssoNetWorkPlot extends Component {
     downloadUrlObj: {},
 
     edge_color: "BrBG",
-    node_color: "Science",
+    node_color: "AAAS",
 
     freq_num: "5",
     top_num: "100",
@@ -140,13 +140,13 @@ export default class AssoNetWorkPlot extends Component {
     node_anno: "module",
     corr_coef: "spearman",
 
-    show_label: "TRUE",
+    show_label: true,
     node_text_size: "12",
-    node_text_font: "Arial",
+    node_text_font: "sans",
 
     legend_pos: "right",
     legend_text_size: "12",
-    legend_text_font: "Arial"
+    legend_text_font: "sans"
   };
 
   componentDidMount() {
@@ -1104,8 +1104,8 @@ export default class AssoNetWorkPlot extends Component {
                     value={show_label}
                     labelName="节点名"
                     radioArr={[
-                      { name: "显示", value: "TRUE" },
-                      { name: "隐藏", value: "FALSE" }
+                      { name: "显示", value: true },
+                      { name: "隐藏", value: false }
                     ]}
                     labelNameStyle={{
                       fontSize: 14,
