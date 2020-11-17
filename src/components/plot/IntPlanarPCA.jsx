@@ -2415,11 +2415,8 @@ export default class VFDB extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          sessionStorage.setItem(
-            "intPlanarPCA",
-            JSON.stringify(this.state)
-          );
-        } 
+          sessionStorage.setItem("intPlanarPCA", JSON.stringify(this.state));
+        }
       })
       .catch(err => {
         message.error("更新失败！");
@@ -2656,23 +2653,24 @@ export default class VFDB extends Component {
     return (
       <div className="plot">
         <div className="plot-content">
-          <div className="plot-content-item1">
+          <div className="plot-content-item1" style={{ position: "relative" }}>
             {/* 绘图标题 */}
             <CloudTitleComponent
               title="交互二维PCA图"
               helpTitle="查看帮助"
               helpBool={true}
             />
+            <DownloadMenuComponent
+              downloadStyle={{
+                top: 80,
+                right: 50,
+                zIndex: 1
+              }}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
-              <DownloadMenuComponent
-                downloadStyle={{
-                  top: 10,
-                  right: 15
-                }}
-                downloadArr={downloadArr}
-                downloadButton={this.downloadButton}
-              />
               <div
                 id="pc-img-box-svg"
                 className="pc-img-box-svg"
@@ -2880,7 +2878,7 @@ export default class VFDB extends Component {
                   <SelectComponent
                     value={selectY}
                     labelName="Y轴"
-                    selectArr={xyTwoArr}
+                    selectArr={xyAxis ? xyThreeArr : xyTwoArr}
                     selectBox={{ marginTop: 25 }}
                     labelNameStyle={{ marginRight: 46 }}
                     selectChange={value =>

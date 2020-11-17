@@ -179,14 +179,14 @@ export const columnsData = arg => {
     json = {};
   arg.show_data[0].forEach((val, index) => {
     columns.push({
-      title: val,
-      dataIndex: val,
-      key: val
+      title: val || "#",
+      dataIndex: val || "#",
+      key: val || "#"
     });
   });
   arg.show_data.slice(1).forEach((val, index) => {
     for (let i = 0; i < val.length; i++) {
-      json[arg.show_data[0][i]] = val[i];
+      json[arg.show_data[0][i] || "#"] = val[i];
     }
     json["key"] = index;
     data.push(json);
