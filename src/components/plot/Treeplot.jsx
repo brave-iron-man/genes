@@ -758,7 +758,8 @@ export default class Treeplot extends Component {
           {/* 左侧内容  */}
           <div className="plot-content-item1">
             <div className="title">
-              {this.state.updateState ? "树状图" : "树状图示例"}
+              树状图
+              {/* {this.state.updateState ? "树状图" : "树状图示例"} */}
             </div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}

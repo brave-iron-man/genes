@@ -154,7 +154,7 @@ export default class VFDB extends Component {
         <div className="plot-content">
           <div className="plot-content-item1">
             {/* 绘图标题 */}
-            <CloudTitleComponent title="关系网络分析示例" />
+            <CloudTitleComponent title="关系网络分析" />
             {/* 表格数据 */}
             <div className="plot-content-img-box"></div>
           </div>

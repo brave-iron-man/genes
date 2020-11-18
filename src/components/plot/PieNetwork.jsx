@@ -1259,7 +1259,8 @@ export default class PieNetwork extends Component {
           {/* 左侧内容  */}
           <div className="plot-content-item1">
             <div className="title">
-              {this.state.updateState ? "饼状网络图" : "饼状网络图示例"}
+              饼状网络图
+              {/* {this.state.updateState ? "饼状网络图" : "饼状网络图示例"} */}
             </div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}

@@ -32,7 +32,7 @@ export default class Pieplot extends Component {
       downloadUrl: "",
       previewBool: false,
       cloudFile: false,
-      plotTitle: "饼状图示例", //图形title
+      plotTitle: "饼状图", //图形title
       tab: -1, //图表切换0：图表数据，1：图表调整
       fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
       submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交

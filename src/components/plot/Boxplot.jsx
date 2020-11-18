@@ -932,7 +932,8 @@ export default class Boxplot extends Component {
           {/* 左侧内容  */}
           <div className="plot-content-item1">
             <div className="title">
-              {this.state.updateState ? "盒形图" : "盒形图示例"}
+              盒形图
+              {/* {this.state.updateState ? "盒形图" : "盒形图示例"} */}
             </div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}

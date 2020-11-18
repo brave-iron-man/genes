@@ -987,7 +987,8 @@ export default class Pca3d extends Component {
           {/* 左侧内容  */}
           <div className="plot-content-item1">
             <div className="title">
-              {this.state.updateState ? "3D主成分图" : "3D主成分图示例"}
+              3D主成分图
+              {/* {this.state.updateState ? "3D主成分图" : "3D主成分图示例"} */}
             </div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}

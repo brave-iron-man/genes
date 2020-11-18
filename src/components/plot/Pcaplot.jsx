@@ -935,7 +935,8 @@ export default class Pcaplot extends Component {
           {/* 左侧内容 */}
           <div className="plot-content-item1">
             <div className="title">
-              {this.state.updateState ? "PCA图" : "PCA图示例"}
+              PCA图
+              {/* {this.state.updateState ? "PCA图" : "PCA图示例"} */}
             </div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}

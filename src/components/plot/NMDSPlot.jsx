@@ -847,7 +847,8 @@ export default class NMDSPlot extends Component {
           {/* 左侧内容  */}
           <div className="plot-content-item1">
             <div className="title">
-              {this.state.updateState ? "NMDS图" : "NMDS图示例"}
+              NMDS图
+              {/* {this.state.updateState ? "NMDS图" : "NMDS图示例"} */}
             </div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}

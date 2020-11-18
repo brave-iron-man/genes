@@ -165,7 +165,7 @@ export default class Barplot extends PureComponent {
       previewBool: false,
       cloudFile: false,
       submitTxt: "提交绘图",
-      plotTitle: "交互散点图示例", //图形title
+      plotTitle: "交互散点图", //图形title
       tab: -1, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，2：禁止提交
       fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例

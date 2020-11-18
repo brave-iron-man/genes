@@ -89,7 +89,7 @@ class GoEnrichmentPlot extends Component {
       imageType: true, //factor=>false   bar=>true
       downloadUrl2: "",
       project_id: "",
-      plotTitle: "GO富集分析示例",
+      plotTitle: "GO富集分析",
       tab: -1,
       plot_file_path: "",
       plot_file_path2: "", // 分组文件显示的string
@@ -1435,7 +1435,7 @@ class GoEnrichmentPlot extends Component {
         series: {
           stacking: chartParam.chart_type ? null : "normal",
           events: {
-            legendItemClick: function () {
+            legendItemClick: function() {
               return false;
             }
           }
@@ -1443,7 +1443,7 @@ class GoEnrichmentPlot extends Component {
       },
       tooltip: {
         useHTML: true,
-        formatter: function () {
+        formatter: function() {
           let style = "line-height: 30px;display: block;";
           return `<div style=${style}>${this.x}</div>
           <div style=${style}><span>category: </span>${this.point.options.category}</div>
@@ -1464,11 +1464,9 @@ class GoEnrichmentPlot extends Component {
         labelFormatter() {
           let str = "";
           newArr.forEach(item => {
-            str += `<div style=${legendStyleContainer}><span style=${
-              legendStyleDetail +
+            str += `<div style=${legendStyleContainer}><span style=${legendStyleDetail +
               ";background:" +
-              colorArr[newArr.indexOf(item)]
-            }></span>${item}</div>`;
+              colorArr[newArr.indexOf(item)]}></span>${item}</div>`;
           });
           return str;
         }
@@ -1500,7 +1498,10 @@ class GoEnrichmentPlot extends Component {
     const point_size = 8;
     const colors = heatMapColor[chartParam.color_name2];
     const data_tip = [0, 0.5, 1];
-    const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
+    const colorScale = d3
+      .scaleLinear()
+      .domain(data_tip)
+      .range(colors);
     const point_data = [];
 
     let max_number1 = 0,
@@ -1533,7 +1534,9 @@ class GoEnrichmentPlot extends Component {
 
     let number_tip = [max_number1, max_number2, max_number3];
 
-    d3.selectAll(".charts2").select("svg").remove();
+    d3.selectAll(".charts2")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts2")
       .append("svg")
@@ -1605,9 +1608,8 @@ class GoEnrichmentPlot extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${
-          (widthSecond - margin.left - margin.right) / 2 + margin.left
-        },${margin.top / 2})`
+        `translate(${(widthSecond - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeParam.main_title2)
@@ -1622,9 +1624,8 @@ class GoEnrichmentPlot extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(widthSecond - margin.right) / 2 +
+          margin.left / 2},${height - margin.bottom / 2 + 20})`
       )
       .append("text")
       .text(xaxisParam.x_title2)
@@ -1639,9 +1640,8 @@ class GoEnrichmentPlot extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(20,${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(20,${(height - margin.top - margin.bottom) / 2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(yaxisParam.y_title2)
@@ -1674,7 +1674,7 @@ class GoEnrichmentPlot extends Component {
         return d.color;
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         // d3.select(".tips-content1")
         //   .style("display", "block")
         //   .style(
@@ -1694,7 +1694,7 @@ class GoEnrichmentPlot extends Component {
         // );
         // d3.select(".group-tips1").text(e.name);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         // d3.select(".tips-content1").style("display", "none");
       });
 

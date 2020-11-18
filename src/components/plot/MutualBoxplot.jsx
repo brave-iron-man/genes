@@ -106,7 +106,8 @@ export default class MutualBoxplot extends Component {
       downloadUrl: "",
       cloudFile: false,
       previewBool: false, // 判断是不是新的项目
-      plotTitle: plot ? plot.other.plotTitle : "交互盒形图示例", //图形title
+      plotTitle: "交互盒形图", //图形title
+      // plotTitle: plot ? plot.other.plotTitle : "交互盒形图", //图形title
       tabMB: storageFn("tabMB") ? Number(storageFn("tabMB")) : 0, //图表切换0：图表数据，1：图表调整
       submitState: plot ? plot.other.submitState : 0, //提交绘图0：提交，2：禁止提交
       fileState: plot ? plot.other.fileSate : 0, //上传文件类型状态1：本地，2：云端，3：示例
