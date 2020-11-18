@@ -112,7 +112,7 @@ export default class AssoNetWorkPlot extends Component {
     edge_width: "5",
     coef_cutoff: "0.6",
     pval_cutoff: "0.05",
-    qval_cutoff: "0.05",
+    qval_cutoff: "1",
     node_anno: "module",
     corr_coef: "spearman",
 
@@ -405,8 +405,6 @@ export default class AssoNetWorkPlot extends Component {
   };
 
   selectChange = (value, type) => {
-    console.log(value);
-    console.log(type);
     this.setState({
       [type]: value
     });
@@ -505,6 +503,9 @@ export default class AssoNetWorkPlot extends Component {
     } else if (!top_num.length) {
       message.warning("丰度数目不能为空！");
       return true;
+    } else if (top_num < 2) {
+      message.warning("请输入正确的丰度数目！");
+      return true;
     } else if (!node_size.length) {
       message.warning("节点大小不能为空！");
       return true;
@@ -579,7 +580,6 @@ export default class AssoNetWorkPlot extends Component {
   // 更新
   updateFn = () => {
     const { project_id } = this.state;
-    if (!project_id) return;
     if (this.chartParams()) return;
     this.setState({
       updateState: 1,
@@ -907,7 +907,7 @@ export default class AssoNetWorkPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsOtherComponent
                     selectValue={node_color}
@@ -935,7 +935,7 @@ export default class AssoNetWorkPlot extends Component {
                 <Panel
                   key="paramsSet"
                   header={<TooltipComponent status={submitState} />}
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <InputAddonComponent
                     labelName="数据过滤"
@@ -1061,7 +1061,7 @@ export default class AssoNetWorkPlot extends Component {
                       paddingLeft: 30,
                       marginBottom: 25
                     }}
-                    placeholder="默认100 ，取值范围1-100"
+                    placeholder="默认100 ，取值范围2-100"
                     onChange={e => this.inputChange(e.target.value, "top_num")}
                   />
 
@@ -1135,7 +1135,7 @@ export default class AssoNetWorkPlot extends Component {
                   header={
                     <TooltipComponent content="节点标签" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <RadioWordwrap
                     value={show_label}
@@ -1189,7 +1189,7 @@ export default class AssoNetWorkPlot extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <MultiSelectComponent
                     labelName="字体"
