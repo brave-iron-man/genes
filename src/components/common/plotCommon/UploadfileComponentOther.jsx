@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { Input, Table, Upload, message } from "antd";
 import api from "../../../fetch/fetch";
-import { handleFetchPostJson } from "../../../request/request";
+import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
 
 class UploadfileComponentOther extends Component {
@@ -43,6 +43,61 @@ class UploadfileComponentOther extends Component {
     }
   };
   render() {
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          this.props.callBackFile({ error: "文件格式不正确！" }, false);
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.props.callBackFile({ error: "文件最大不超过2M！" }, false);
+          return false;
+        }
+      },
+      onError() {
+        this.props.callBackFile({ error: "文件上传失败" }, false);
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage)
+          .then(res => {
+            if (res.data.code === 2000) {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson("plot/uploadlocal/", formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      this.props.callBackFile(res.data, true);
+                    } else {
+                      this.props.callBackFile(
+                        {
+                          error:
+                            (res && res.data && res.data.message) ||
+                            "文件格式有问题，请重新上传！"
+                        },
+                        false
+                      );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
+              }
+            }
+          })
+          .catch(err => {
+            message.error(err);
+          });
+      }
+    };
     return (
       <div
         className={`chart-data chart-tab-left ${
@@ -83,7 +138,7 @@ class UploadfileComponentOther extends Component {
               >
                 <Upload
                   disabled={storageFn("token") ? false : true}
-                  {...this.props.uploadProps}
+                  {...uploadProps}
                 >
                   <div
                     className={`local${

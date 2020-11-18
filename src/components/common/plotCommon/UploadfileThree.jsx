@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { Input, Table, Upload, message } from "antd";
 import api from "../../../fetch/fetch";
-import { handleFetchPostJson } from "../../../request/request";
+import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
 import "../../../style/pca3d";
 
@@ -163,13 +163,231 @@ class UploadfileThree extends Component {
   };
 
   render() {
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          this.props.callBackFile(
+            { error: "文件格式不正确！" },
+            false,
+            "first_props"
+          );
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.props.callBackFile(
+            { error: "文件最大不超过2M！" },
+            false,
+            "first_props"
+          );
+          return false;
+        }
+      },
+      onError() {
+        this.props.callBackFile(
+          { error: "文件上传失败" },
+          false,
+          "first_props"
+        );
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage)
+          .then(res => {
+            if (res.data.code === 2000) {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.uploadlocal, formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      this.props.callBackFile(res.data, true, "first_props");
+                    } else {
+                      this.props.callBackFile(
+                        {
+                          error:
+                            (res && res.data && res.data.message) ||
+                            "文件格式有问题，请重新上传！"
+                        },
+                        false,
+                        "first_props"
+                      );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
+              }
+            }
+          })
+          .catch(() => {
+            message.error("网络错误！");
+          });
+      }
+    };
+
+    const uploadProps2 = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          this.props.callBackFile(
+            {
+              error: "文件格式不正确！"
+            },
+            false,
+            "second_props"
+          );
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.props.callBackFile(
+            {
+              error: "文件最大不超过2M！"
+            },
+            false,
+            "second_props"
+          );
+          return false;
+        }
+      },
+      onError() {
+        this.props.callBackFile(
+          {
+            error: "文件上传失败"
+          },
+          false,
+          "second_props"
+        );
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage)
+          .then(res => {
+            if (res.data.code === 2000) {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.uploadlocal, formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      this.props.callBackFile(res.data, true, "second_props");
+                    } else {
+                      this.props.callBackFile(
+                        {
+                          error2:
+                            (res && res.data && res.data.message) ||
+                            "文件格式有问题，请重新上传！"
+                        },
+                        false,
+                        "second_props"
+                      );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
+              }
+            }
+          })
+          .catch(() => {
+            message.error("网络错误！");
+          });
+      }
+    };
+
+    const uploadProps3 = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          this.props.callBackFile(
+            {
+              error: "文件格式不正确！"
+            },
+            false,
+            "third_props"
+          );
+          return false;
+        } else if (file.size / 1024 / 1024 > 2) {
+          this.props.callBackFile(
+            {
+              error: "文件最大不超过2M！"
+            },
+            false,
+            "third_props"
+          );
+          return false;
+        }
+      },
+      onError() {
+        this.props.callBackFile(
+          {
+            error: "文件上传失败"
+          },
+          false,
+          "third_props"
+        );
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage)
+          .then(res => {
+            if (res.data.code === 2000) {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson(api.uploadlocal, formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      this.props.callBackFile(res.data, true, "third_props");
+                    } else {
+                      this.props.callBackFile(
+                        {
+                          error2:
+                            (res && res.data && res.data.message) ||
+                            "文件格式有问题，请重新上传！"
+                        },
+                        false,
+                        "third_props"
+                      );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
+              }
+            }
+          })
+          .catch(() => {
+            message.error("网络错误！");
+          });
+      }
+    };
     return (
       <div
         className={`chart-data chart-tab-left ${
           this.props.tab === 0 ? " show" : " hide"
         }`}
       >
-        <div>
+        <div style={{ height: "80px" }}>
           <div className="upload" style={{ marginTop: "-10px" }}>
             <div className="upload-item1">
               <div
@@ -227,7 +445,7 @@ class UploadfileThree extends Component {
                 >
                   <Upload
                     disabled={storageFn("token") ? false : true}
-                    {...this.props.uploadProps}
+                    {...uploadProps}
                   >
                     <div
                       className={`local${
@@ -319,7 +537,7 @@ class UploadfileThree extends Component {
         
         */}
 
-        <div>
+        <div style={{ height: "80px" }}>
           <div className="upload" style={{ marginTop: "-15px" }}>
             <div className="upload-item1">
               <div
@@ -379,7 +597,7 @@ class UploadfileThree extends Component {
                 >
                   <Upload
                     disabled={storageFn("token") ? false : true}
-                    {...this.props.uploadProps2}
+                    {...uploadProps2}
                   >
                     <div
                       className={`local${
@@ -469,7 +687,7 @@ class UploadfileThree extends Component {
         
         */}
 
-        <div>
+        <div style={{ height: "80px" }}>
           <div className="upload" style={{ marginTop: "-15px" }}>
             <div className="upload-item1">
               <div
@@ -529,7 +747,7 @@ class UploadfileThree extends Component {
                 >
                   <Upload
                     disabled={storageFn("token") ? false : true}
-                    {...this.props.uploadProps3}
+                    {...uploadProps3}
                   >
                     <div
                       className={`local${

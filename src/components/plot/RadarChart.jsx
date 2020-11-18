@@ -14,12 +14,7 @@ import {
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import {
-  columnsData,
-  storageFn,
-  storageDel,
-  colorPrefix
-} from "../../utils/utils";
+import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import {
   colorRgb,
   debounceOther,
@@ -42,8 +37,8 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
-import api from "../../fetch/fetch";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
@@ -281,40 +276,28 @@ class RadarChart extends Component {
           plot_file_path: this.props.args.path
         },
         () => {
-          this.getShowTable(this.props.args.path);
+          this.getCloudData(this.props.args.path);
         }
       );
     }
   }
 
-  getShowTable = path => {
-    handleFetchPostJson("plot/show_file/", { path: path }).then(res => {
-      if (res.data.code === 2000) {
-        let data = dataReorganization(
-          res.data.show_data.length > 51
-            ? res.data.show_data.slice(0, 51)
-            : res.data.show_data
-        );
-        this.setState(
-          {
-            data: data.data,
-            columns: data.columns,
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        message.error(res.data.message);
-      }
+  getCloudData = path => {
+    getShowTableResponse(path).then(res => {
+      let obj = getShowTable(res);
+      this.setState(
+        {
+          ...obj
+        },
+        () => {
+          this.timeOut = setTimeout(() => {
+            this.setState({
+              uploadState: false,
+              error: ""
+            });
+          }, 3000);
+        }
+      );
     });
   };
 
@@ -798,6 +781,37 @@ class RadarChart extends Component {
       });
   };
 
+  callBackFile = (obj, success) => {
+    if (success) {
+      const dataSource = dataReorganization(
+        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
+      );
+      this.setState(
+        {
+          submitState: 0,
+          data: dataSource.data,
+          uploadState: true,
+          columns: dataSource.columns,
+          plot_file_path: obj.file_save_path,
+          isFontweight: true,
+          error: "文件上传成功"
+        },
+        () => {
+          this.timeOut = setTimeout(() => {
+            this.setState({
+              error: "",
+              uploadState: false
+            });
+          }, 3000);
+        }
+      );
+    } else {
+      this.setState({
+        error: obj.error
+      });
+    }
+  };
+
   render() {
     const {
       tab,
@@ -834,83 +848,6 @@ class RadarChart extends Component {
         </Menu.Item>
       </Menu>
     );
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson("plot/strip_local/", formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      var data = columnsData(res.data);
-                      this.setState(
-                        {
-                          submitState: 0,
-                          data: data.data,
-                          uploadState: true,
-                          columns: data.columns,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true,
-                          error: "文件上传成功"
-                        },
-                        () => {
-                          this.timeOut = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    } else {
-                      this.setState({
-                        error:
-                          (res && res.data && res.data.message) ||
-                          "文件格式有问题，请重新上传！"
-                      });
-                    }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
-            }
-          })
-          .catch(err => {
-            message.error(err);
-          });
-      }
-    };
 
     return (
       <div className="plot bar-plot">
@@ -954,7 +891,7 @@ class RadarChart extends Component {
               showUpload={this.showUpload}
               select={select}
               fileTab={this.fileTab}
-              uploadProps={uploadProps}
+              callBackFile={this.callBackFile}
               fileState={fileState}
               uploadState={uploadState}
               error={error}

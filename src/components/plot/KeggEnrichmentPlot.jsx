@@ -89,7 +89,7 @@ class KeggEnrichmentPlot extends Component {
       imageType: true, //factor=>false   bar=>true
       downloadUrl2: "",
       project_id: "",
-      plotTitle: "KEGG富集分析示例",
+      plotTitle: "KEGG富集分析",
       tab: -1,
       plot_file_path: "",
       plot_file_path2: "", // 分组文件显示的string
@@ -766,7 +766,6 @@ class KeggEnrichmentPlot extends Component {
     //         chartParam: chartParam,
     //         is_group: dataJson.group.length == 0 ? true : false,
     //         groupHeight: dataJson.group.length == 0 ? -2 : 20,
-    //         plotTitle: "KEGG富集分析",
     //         submitState: 1,
     //         submitTxt: "提交绘图",
     //         tab: 1
@@ -857,7 +856,6 @@ class KeggEnrichmentPlot extends Component {
     //         chartParam: chartParam,
     //         is_group: dataJson.group.length == 0 ? true : false,
     //         groupHeight: dataJson.group.length == 0 ? -2 : 20,
-    //         plotTitle: "KEGG富集分析",
     //         submitState: 1,
     //         tab: 1
     //       },
@@ -900,7 +898,6 @@ class KeggEnrichmentPlot extends Component {
     //     max_x_length: state.max_x_length,
     //     group_max_length: state.group_max_length,
     //     renameArr: state.xLines,
-    //     plotTitle: state.plotTitle,
     //     fileState: state.fileState,
     //     fileState2: state.fileState2,
     //     graphState: state.graphState,
