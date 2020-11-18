@@ -1464,11 +1464,7 @@ class CcaAnalysis extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            <div className="title">
-              {this.state.updateState
-                ? "CCA典型对应分析图"
-                : "CCA典型对应分析示例"}
-            </div>
+            <div className="title">CCA典型对应分析图</div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">

@@ -73,7 +73,7 @@ class ViolinPlot extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      plotTitle: "小提琴图示例",
+      plotTitle: "小提琴图",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -507,7 +507,6 @@ class ViolinPlot extends Component {
         this.chartOpen = true;
         this.setState(
           {
-            plotTitle: "小提琴图",
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
@@ -564,7 +563,6 @@ class ViolinPlot extends Component {
       other: {
         data: stateValue.data,
         columns: stateValue.columns,
-        plotTitle: stateValue.plotTitle,
         fileState: stateValue.fileState,
         graphState: stateValue.graphState,
         xaxisState: stateValue.xaxisState,
@@ -603,7 +601,6 @@ class ViolinPlot extends Component {
         this.setState(
           {
             project_id: res.data.project_id,
-            plotTitle: "小提琴图",
             submitState: 1,
             tab: 1
           },
