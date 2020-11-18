@@ -411,8 +411,6 @@ export default class AssoNetWorkPlot extends Component {
   };
 
   inputChange = (value, type) => {
-    console.log(value);
-    console.log(type);
     if (type === "freq_num") {
       if (value.length && !freRe.test(value)) return;
     } else if (type === "coef_cutoff") {

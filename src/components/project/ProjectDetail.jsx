@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-11-09 15:44:21
+ * @Last Modified time: 2020-11-18 19:32:33
  */
 
 import React, { Component } from "react";
@@ -75,7 +75,8 @@ const plotRoute = [
   "CCA",
   "ViolinPlot",
   "Volcano",
-  "InteRadar"
+  "InteRadar",
+  "AssoNetWorkPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
