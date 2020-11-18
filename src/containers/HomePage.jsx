@@ -141,6 +141,37 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
+            <div className="h-carousel-one carousel1">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <img
+                    src={require("../image/add_copy.png")}
+                    alt=""
+                    className="hc-one-left-item1"
+                  />
+                  <div
+                    className="hc-one-left-item2"
+                    style={{ position: "relative", top: 8, fontSize: 24 }}
+                  >
+                    RDA分析、交互火山图、小提琴图、PCA图、VFDB等
+                  </div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("chart")}
+                    style={{ position: "relative", top: 20 }}
+                  >
+                    点击查看
+                  </div>
+                </div>
+                <div style={{ position: "relative", textAlign: "right" }}>
+                  <img
+                    src={require("../image/new_banner.png")}
+                    alt="new_banner.png"
+                    style={{ width: "75%", display: "inline-block" }}
+                  />
+                </div>
+              </div>
+            </div>
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -219,7 +250,7 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
-            <div className="h-carousel-one carousel0">
+            {/* <div className="h-carousel-one carousel0">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
@@ -248,7 +279,7 @@ class HomePage extends Component {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
             <div className="h-carousel-one carousel1">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">

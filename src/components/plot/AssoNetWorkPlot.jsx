@@ -32,7 +32,11 @@ import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 const { Panel } = Collapse;
 let timer = null;
-const freRe = /^\d{1,2}$/;
+const freRe = /^([1-9][0-9]?)$/;
+const coeRe = /^((0\.?[1-9]?)|[1])$/;
+const pvaRe = /^((0(\.[0-9]{0,2})?)|[1])$/;
+const topRe = /^(([1-9][0-9]?)|100)$/;
+const nodRe = /^([1-9]|10)$/;
 const fontFamilyArr = ["sans", "serif", "mono"];
 const fontSizeArr = [
   "10",
@@ -411,10 +415,17 @@ export default class AssoNetWorkPlot extends Component {
   inputChange = (value, type) => {
     console.log(value);
     console.log(type);
-    // if (type === "freq_num") {
-    //   if (!(!value.length || (value >= 5 && value <= 20 && freRe.test(value))))
-    //     return;
-    // }
+    if (type === "freq_num") {
+      if (value.length && !freRe.test(value)) return;
+    } else if (type === "coef_cutoff") {
+      if (value.length && !coeRe.test(value)) return;
+    } else if (type === "pval_cutoff" || type === "qval_cutoff") {
+      if (value.length && !pvaRe.test(value)) return;
+    } else if (type === "top_num") {
+      if (value.length && !topRe.test(value)) return;
+    } else if (type === "node_size" || type === "edge_width") {
+      if (value.length && !nodRe.test(value)) return;
+    }
     this.setState({
       [type]: value
     });
@@ -466,6 +477,43 @@ export default class AssoNetWorkPlot extends Component {
     }
   };
 
+  chartParams = () => {
+    const {
+      freq_num,
+      coef_cutoff,
+      pval_cutoff,
+      qval_cutoff,
+      top_num,
+      node_size,
+      edge_width
+    } = this.state;
+    if (!freq_num) {
+      message.warning("数据过滤不能为空！");
+      return true;
+    } else if (!(freq_num >= 5 && freq_num <= 20)) {
+      message.warning("请输入正确的数据过滤！");
+      return true;
+    } else if (!coef_cutoff.length) {
+      message.warning("相似度阈值不能为空！");
+      return true;
+    } else if (!pval_cutoff.length) {
+      message.warning("P显著性水平不能为空！");
+      return true;
+    } else if (!qval_cutoff.length) {
+      message.warning("Q显著性水平不能为空！");
+      return true;
+    } else if (!top_num.length) {
+      message.warning("丰度数目不能为空！");
+      return true;
+    } else if (!node_size.length) {
+      message.warning("节点大小不能为空！");
+      return true;
+    } else if (!edge_width.length) {
+      message.warning("线条宽度不能为空！");
+      return true;
+    }
+  };
+
   // 提交分析
   submitImg = () => {
     const { submitState, plot_file_path, plot_file_path2 } = this.state;
@@ -480,7 +528,7 @@ export default class AssoNetWorkPlot extends Component {
     } else if (!plot_file_path2) {
       message.warning("请上传分组文件！");
       return;
-    }
+    } else if (this.chartParams()) return;
     this.setState({
       submitState: 1,
       submitTxt: "绘图中..."
@@ -532,7 +580,7 @@ export default class AssoNetWorkPlot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-
+    if (this.chartParams()) return;
     this.setState({
       updateState: 1,
       updateTxt: "更新中..."
