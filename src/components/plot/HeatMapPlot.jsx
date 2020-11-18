@@ -23,7 +23,8 @@ import {
   dataJsonMethod,
   stripscript,
   debounceOther,
-  removeColPickMethod
+  removeColPickMethod,
+  dataReorganization
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -42,13 +43,8 @@ import {
   heatMapColor
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
-import {
-  handleFetchPostJson,
-  GETSERIALIZE,
-  handleFetchGet
-} from "../../request/request";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
-import api from "../../fetch/fetch";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
@@ -197,7 +193,7 @@ class HeatMapPlot extends Component {
       is_group: false
     };
     this.chartOpen = false; //原来是false
-    this.uploadTimeout = null;
+    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -421,11 +417,11 @@ class HeatMapPlot extends Component {
     removeColPickMethod();
     storageDel("tab");
     storageDel("HeatMapPlot");
-    clearTimeout(this.uploadTimeout);
+    clearTimeout(this.timeOut);
   }
 
   sampleFn = (index, isOther) => {
-    GETSERIALIZE("plot/iheatmap_sample/").then(res => {
+    handleFetchGet("plot/iheatmap_sample/").then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.data.show_data };
         let data_origin2 = { show_data: res.data.group.show_group };
@@ -2075,6 +2071,65 @@ class HeatMapPlot extends Component {
     }
   };
 
+  callBackFile = (obj, success, type) => {
+    if (success) {
+      const dataSource = dataReorganization(
+        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
+      );
+      if (type == "first_props") {
+        this.setState(
+          {
+            submitState: 0,
+            dataSource: dataSource.data,
+            uploadState: true,
+            columns: dataSource.columns,
+            plot_file_path: obj.file_save_path,
+            isFontweight: true,
+            error: "文件上传成功"
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                error: "",
+                uploadState: false
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        this.setState(
+          {
+            submitState: 0,
+            dataSource2: dataSource.data,
+            uploadState2: true,
+            columns2: dataSource.columns,
+            plot_file_path2: obj.file_save_path,
+            isFontweight2: true,
+            error2: "文件上传成功"
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                error2: "",
+                uploadState2: false
+              });
+            }, 3000);
+          }
+        );
+      }
+    } else {
+      if (type == "first_props") {
+        this.setState({
+          error: obj.error
+        });
+      } else {
+        this.setState({
+          error2: obj.error
+        });
+      }
+    }
+  };
+
   render() {
     const {
       tab,
@@ -2120,154 +2175,6 @@ class HeatMapPlot extends Component {
         </Menu.Item>
       </Menu>
     );
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError: () => {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson("plot/uploadlocal/", formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    var data = columnsData(res.data);
-                    this.setState(
-                      {
-                        submitState: 0,
-                        dataSource: data.data,
-                        uploadState: true,
-                        columns: data.columns,
-                        plot_file_path: res.data.file_save_path,
-                        plot_file_path2: "",
-                        // isFontweight: true,
-                        error: "文件上传成功"
-                      },
-                      () => {
-                        this.uploadTimeout = setTimeout(() => {
-                          this.setState({
-                            error: "",
-                            uploadState: false
-                          });
-                        }, 3000);
-                      }
-                    );
-                  } else {
-                    this.setState({
-                      error:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
-
-    const uploadProps2 = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error2: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error2: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError: () => {
-        this.setState({
-          error2: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson("plot/uploadlocal/", formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    var data = columnsData(res.data);
-                    this.setState(
-                      {
-                        submitState: 0,
-                        dataSource2: data.data,
-                        uploadState2: true,
-                        columns2: data.columns,
-                        plot_file_path2: res.data.file_save_path,
-                        // isFontweight2: true,
-                        error2: "文件上传成功"
-                      },
-                      () => {
-                        this.uploadTimeout = setTimeout(() => {
-                          this.setState({
-                            error2: "",
-                            uploadState2: false
-                          });
-                        }, 3000);
-                      }
-                    );
-                  } else {
-                    this.setState({
-                      error2:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
 
     return (
       <div className="plot bar-plot">
@@ -2326,7 +2233,6 @@ class HeatMapPlot extends Component {
               showUpload={this.showUpload}
               select={select}
               fileTab={this.fileTab}
-              uploadProps={uploadProps}
               fileState={fileState}
               uploadState={uploadState}
               error={error}
@@ -2336,6 +2242,7 @@ class HeatMapPlot extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
+              callBackFile={this.callBackFile}
               /*********** 
                
                
@@ -2350,7 +2257,6 @@ class HeatMapPlot extends Component {
               showUpload2={this.showUpload2}
               select2={select2}
               fileTab2={this.fileTab2}
-              uploadProps2={uploadProps2}
               fileState2={fileState2}
               uploadState2={uploadState2}
               error2={error2}

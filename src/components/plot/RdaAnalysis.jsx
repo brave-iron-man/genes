@@ -33,8 +33,8 @@ import {
   removeColPickMethod,
   dataReorganization
 } from "../../utils/tableMethods";
+import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
-import api from "../../fetch/fetch";
 import $ from "jquery";
 import Zmage from "react-zmage";
 import "../../style/flowerplot";
@@ -135,11 +135,11 @@ class RdaAnalysis extends Component {
       fileState3: 0, //上传文件类型状态1：本地，2：云端，3：示例
       select3: false, //上传文件下拉true：显示，false：隐藏
 
-      chartState: false, //图表类型
-      graphState: false, //图表设置
-      themeState: false, //主标题设置
-      xaxisState: false, //X轴设置
-      yaxisState: false, //Y轴设置
+      chartState: false,
+      graphState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
       legendState: false,
       parameterState: false,
 
@@ -214,7 +214,6 @@ class RdaAnalysis extends Component {
       ],
       selected: [true, false, false],
 
-      timer: null, //定时器
       downloadArr: [
         //下载类型
         {
@@ -247,6 +246,7 @@ class RdaAnalysis extends Component {
 
       is_show_species: false
     };
+    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -448,7 +448,7 @@ class RdaAnalysis extends Component {
           plot_file_path: this.props.args.path
         },
         () => {
-          this.getShowTable(this.props.args.path, "data_file");
+          this.getCloudData(this.props.args.path, "data_file");
         }
       );
     }
@@ -461,7 +461,7 @@ class RdaAnalysis extends Component {
           plot_file_path2: this.props.args.path
         },
         () => {
-          this.getShowTable(this.props.args.path, "factor_file");
+          this.getCloudData(this.props.args.path, "factor_file");
         }
       );
     }
@@ -474,79 +474,69 @@ class RdaAnalysis extends Component {
           plot_file_path3: this.props.args.path
         },
         () => {
-          this.getShowTable(this.props.args.path, "group_file");
+          this.getCloudData(this.props.args.path, "group_file");
         }
       );
     }
   }
 
-  getShowTable = (path, tips) => {
-    handleFetchPostJson("plot/show_file/", { path: path }).then(res => {
-      if (res.data.code === 2000) {
-        if (tips === "data_file") {
-          let data1 = dataReorganization(
-            res.data.show_data.length > 51
-              ? res.data.show_data.slice(0, 51)
-              : res.data.show_data
-          );
-          this.setState(
-            {
-              data: data1.data,
-              columns: data1.columns,
-              error: "文件上传成功",
-              uploadState: true,
-              isFontweight: true
-            },
-            () => {
-              this.state.timer = setTimeout(() => {
-                this.setState({
-                  uploadState: false,
-                  error: ""
-                });
-              }, 3000);
-            }
-          );
-        } else if (tips == "factor_file") {
-          let data2 = dataReorganization(res.data.show_data);
-          this.setState(
-            {
-              data2: data2.data,
-              columns2: data2.columns,
-              error2: "文件上传成功",
-              uploadState2: true,
-              isFontweight2: true
-            },
-            () => {
-              this.state.timer = setTimeout(() => {
-                this.setState({
-                  uploadState2: false,
-                  error2: ""
-                });
-              }, 3000);
-            }
-          );
-        } else {
-          let data3 = dataReorganization(res.data.show_data);
-          this.setState(
-            {
-              data3: data3.data,
-              columns3: data3.columns,
-              error3: "文件上传成功",
-              uploadState3: true,
-              isFontweight3: true
-            },
-            () => {
-              this.state.timer = setTimeout(() => {
-                this.setState({
-                  uploadState3: false,
-                  error3: ""
-                });
-              }, 3000);
-            }
-          );
-        }
+  getCloudData = (path, tips) => {
+    getShowTableResponse(path).then(res => {
+      let obj = getShowTable(res);
+      if (tips == "data_file") {
+        this.setState(
+          {
+            dataSource: obj.data,
+            columns: obj.columns,
+            error: "文件上传成功",
+            uploadState: true,
+            isFontweight: true
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                uploadState: false,
+                error: ""
+              });
+            }, 3000);
+          }
+        );
+      } else if (tips == "factor_file") {
+        this.setState(
+          {
+            dataSource2: obj.data,
+            columns2: obj.columns,
+            error2: "文件上传成功",
+            uploadState2: true,
+            isFontweight2: true
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                uploadState2: false,
+                error2: ""
+              });
+            }, 3000);
+          }
+        );
       } else {
-        message.error(res.data.message);
+        this.setState(
+          {
+            dataSource3: obj.data,
+            columns3: obj.columns,
+            error3: "文件上传成功",
+            uploadState3: true,
+            isFontweight3: true
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                uploadState3: false,
+                error3: ""
+              });
+            }, 3000);
+          }
+        );
       }
     });
   };
@@ -555,7 +545,7 @@ class RdaAnalysis extends Component {
     removeColPickMethod();
     storageDel("tab");
     storageDel("RdaPlot");
-    clearTimeout(this.state.timer);
+    clearTimeout(this.timeOut);
   }
 
   //示例文件
@@ -1149,6 +1139,89 @@ class RdaAnalysis extends Component {
     window.location.href = this.state.download_obj[value];
   };
 
+  callBackFile = (obj, success, type) => {
+    if (success) {
+      const dataSource = dataReorganization(
+        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
+      );
+      if (type == "first_props") {
+        this.setState(
+          {
+            submitState: 0,
+            data: dataSource.data,
+            uploadState: true,
+            columns: dataSource.columns,
+            plot_file_path: obj.file_save_path,
+            isFontweight: true,
+            error: "文件上传成功"
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                error: "",
+                uploadState: false
+              });
+            }, 3000);
+          }
+        );
+      } else if (type == "second_props") {
+        this.setState(
+          {
+            submitState: 0,
+            data2: dataSource.data,
+            uploadState2: true,
+            columns2: dataSource.columns,
+            plot_file_path2: obj.file_save_path,
+            isFontweight2: true,
+            error2: "文件上传成功"
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                error2: "",
+                uploadState2: false
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        this.setState(
+          {
+            submitState: 0,
+            data3: dataSource.data,
+            uploadState3: true,
+            columns3: dataSource.columns,
+            plot_file_path3: obj.file_save_path,
+            isFontweight3: true,
+            error3: "文件上传成功"
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                error3: "",
+                uploadState3: false
+              });
+            }, 3000);
+          }
+        );
+      }
+    } else {
+      if (type == "first_props") {
+        this.setState({
+          error: obj.error
+        });
+      } else if (type == "second_props") {
+        this.setState({
+          error2: obj.error
+        });
+      } else {
+        this.setState({
+          error3: obj.error
+        });
+      }
+    }
+  };
+
   render() {
     const {
       tab,
@@ -1202,252 +1275,6 @@ class RdaAnalysis extends Component {
       parameterParam
     } = this.state;
     const random = new Date();
-    // 本地文件上传
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.uploadlocal, formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      var data = dataReorganization(res.data.show_data);
-                      this.setState(
-                        {
-                          plot_file_path: res.data.file_save_path,
-                          isFontweight: true,
-                          columns: data.columns,
-                          data: data.data,
-                          error: "文件上传成功",
-                          submitState: 0,
-                          uploadState: true
-                        },
-                        () => {
-                          this.state.timer = setTimeout(() => {
-                            this.setState({
-                              uploadState: false,
-                              error: ""
-                            });
-                          }, 3000);
-                        }
-                      );
-                    } else {
-                      this.setState({
-                        res:
-                          (res &&
-                            res.data &&
-                            (res.data.message ||
-                              (res.data.non_field_errors &&
-                                res.data.non_field_errors[0]))) ||
-                          "文件格式有问题，请重新上传！"
-                      });
-                    }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
-            }
-          })
-          .catch(() => {
-            message.error("网络错误！");
-          });
-      }
-    };
-
-    const uploadProps2 = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error2: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error2: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error2: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.uploadlocal, formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      var data = dataReorganization(res.data.show_data);
-                      this.setState(
-                        {
-                          plot_file_path2: res.data.file_save_path,
-                          isFontweight2: true,
-                          columns2: data.columns,
-                          data2: data.data,
-                          error2: "文件上传成功",
-                          submitState: 0,
-                          uploadState2: true
-                        },
-                        () => {
-                          this.state.timer = setTimeout(() => {
-                            this.setState({
-                              uploadState2: false,
-                              error2: ""
-                            });
-                          }, 3000);
-                        }
-                      );
-                    } else {
-                      this.setState({
-                        res:
-                          (res &&
-                            res.data &&
-                            (res.data.message ||
-                              (res.data.non_field_errors &&
-                                res.data.non_field_errors[0]))) ||
-                          "文件格式有问题，请重新上传！"
-                      });
-                    }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
-            }
-          })
-          .catch(() => {
-            message.error("网络错误！");
-          });
-      }
-    };
-
-    const uploadProps3 = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error3: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error3: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error3: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.uploadlocal, formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      var data = dataReorganization(res.data.show_data);
-                      this.setState(
-                        {
-                          plot_file_path3: res.data.file_save_path,
-                          isFontweight3: true,
-                          columns3: data.columns,
-                          data3: data.data,
-                          error3: "文件上传成功",
-                          submitState: 0,
-                          uploadState3: true
-                        },
-                        () => {
-                          this.state.timer = setTimeout(() => {
-                            this.setState({
-                              uploadState3: false,
-                              error3: ""
-                            });
-                          }, 3000);
-                        }
-                      );
-                    } else {
-                      this.setState({
-                        res:
-                          (res &&
-                            res.data &&
-                            (res.data.message ||
-                              (res.data.non_field_errors &&
-                                res.data.non_field_errors[0]))) ||
-                          "文件格式有问题，请重新上传！"
-                      });
-                    }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
-            }
-          })
-          .catch(() => {
-            message.error("网络错误！");
-          });
-      }
-    };
 
     const downMenu = (
       <Menu>
@@ -1515,7 +1342,6 @@ class RdaAnalysis extends Component {
               plot_file_path={plot_file_path}
               downloadUrl={downloadUrl}
               select={select}
-              uploadProps={uploadProps}
               fileState={fileState}
               uploadState={uploadState}
               error={error}
@@ -1525,7 +1351,6 @@ class RdaAnalysis extends Component {
               plot_file_path2={plot_file_path2}
               downloadUrl2={downloadUrl2}
               select2={select2}
-              uploadProps2={uploadProps2}
               fileState2={fileState2}
               uploadState2={uploadState2}
               error2={error2}
@@ -1535,13 +1360,13 @@ class RdaAnalysis extends Component {
               plot_file_path3={plot_file_path3}
               downloadUrl3={downloadUrl3}
               select3={select3}
-              uploadProps3={uploadProps3}
               fileState3={fileState3}
               uploadState3={uploadState3}
               error3={error3}
               columns3={columns3}
               data3={data3}
               isFontweight3={isFontweight3}
+              callBackFile={this.callBackFile}
             />
 
             {/*分界线*/}
