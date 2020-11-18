@@ -316,7 +316,7 @@ export default class AssoNetWorkPlot extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
-          const groupObj = columnsData(data.group_file);
+          const groupObj = columnsData(data.group_data);
           this.setState({
             tab: 1,
             submitState: 2,
@@ -327,7 +327,7 @@ export default class AssoNetWorkPlot extends Component {
             columns2: groupObj.columns,
             dataSource2: groupObj.data,
             plot_file_path: data.data_file.path,
-            plot_file_path2: data.group_file.path,
+            plot_file_path2: data.group_data.path,
             networkImage:
               data.result_data.png.preview +
               "?timestamp=" +
