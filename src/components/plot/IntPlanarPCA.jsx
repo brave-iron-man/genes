@@ -1938,11 +1938,13 @@ export default class VFDB extends Component {
         [type]: value,
         selectLeftArr
       };
-    } else if (type === "opacity") {
-      obj[type] = value;
-      d3.selectAll(".hull-pca polygon").attr("fill-opacity", value);
-      d3.selectAll(".ellipse-pca polygon").attr("fill-opacity", value);
-    } else if (panel === "theme") {
+    }
+    // else if (type === "opacity") {
+    //   obj[type] = value;
+    //   d3.selectAll(".hull-pca polygon").attr("fill-opacity", value);
+    //   d3.selectAll(".ellipse-pca polygon").attr("fill-opacity", value);
+    // }
+    else if (panel === "theme") {
       if (type === "family") {
         obj["main_title_font"] = value;
         tTitle.attr("font-family", value);
@@ -2206,6 +2208,9 @@ export default class VFDB extends Component {
       d3.select(".x-title-pca text").text(`${value} [${varArr[startIndex]}%]`);
     } else if (type === "y_title") {
       d3.select(".y-title-pca text").text(`${value} [${varArr[endIndex]}%]`);
+    } else if (type === "opacity") {
+      d3.selectAll(".hull-pca polygon").attr("fill-opacity", value);
+      d3.selectAll(".ellipse-pca polygon").attr("fill-opacity", value);
     }
     this.setState(
       {
@@ -2860,7 +2865,7 @@ export default class VFDB extends Component {
                         marginTop: 25,
                         paddingLeft: 30
                       },
-                      onChange: value => this.selectChange(value, "opacity")
+                      onChange: value => this.inputChange(value, "opacity")
                     }}
                   />
                 </Panel>
