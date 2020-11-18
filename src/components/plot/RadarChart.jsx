@@ -23,7 +23,8 @@ import {
 import {
   colorRgb,
   debounceOther,
-  removeColPickMethod
+  removeColPickMethod,
+  dataReorganization
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
@@ -36,7 +37,11 @@ import {
   ThemeSet,
   XaxisSet
 } from "../common/plotCommon/SetComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import $ from "jquery";
 import api from "../../fetch/fetch";
 import "../../style/barplot";
@@ -110,51 +115,13 @@ let lineShapeArr = [
   }
 ];
 
-const series = [
-  {
-    name: "A",
-    data: [42, 11, 63, 34, 16, 107, 35, 64]
-  },
-  {
-    name: "B",
-    data: [56, 38, 47, 32, 23, 102, 23, 63]
-  },
-  {
-    name: "C",
-    data: [34, 13, 62, 23, 84, 95, 56, 92]
-  },
-  {
-    name: "D",
-    data: [29, 38, 82, 36, 41, 63, 33, 62]
-  },
-  {
-    name: "E",
-    data: [32, 56, 21, 76, 51, 64, 45, 78]
-  },
-  {
-    name: "F",
-    data: [54, 45, 55, 45, 88, 43, 21, 88]
-  }
-];
-
-const categories = [
-  "Sales",
-  "Marketing",
-  "Development",
-  "Customer Support",
-  "Information Technology",
-  "Administration",
-  "stration",
-  "Technology"
-];
-
 class RadarChart extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
       downloadUrl: "",
       project_id: "",
-      plotTitle: "雷达图示例",
+      plotTitle: "交互雷达图",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -192,9 +159,10 @@ class RadarChart extends Component {
         x_text_color: "#000000"
       },
       width: 0,
-      height: 0
+      height: 0,
+      plot_data: {}
     };
-    this.chartOpen = true; //默认是false
+    this.chartOpen = false; //默认是false
     this.timeOut = null;
     this.Highcharts = null;
   }
@@ -235,6 +203,55 @@ class RadarChart extends Component {
       themeParam: themeParam,
       xaxisParam: xaxisParam
     };
+
+    handleFetchPostJson("/plottool/radar_preview/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          plot_data = res.data.plot_data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (
+            key == "add_top" ||
+            key == "color_name" ||
+            key == "add_legend" ||
+            key == "x_label" ||
+            key == "area_color" ||
+            key == "amount_number" ||
+            key == "line_style" ||
+            key == "opacity_scale"
+          ) {
+            param["chartParam"][key] = value;
+          }
+          if (key.split("_")[0] == "x") {
+            param["xaxisParam"][key] = value;
+          }
+          if (key.split("_")[0] == "main") {
+            param["themeParam"][key] = value;
+          }
+        }
+        let data = dataReorganization(data_file.show_data);
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
   };
 
   resizeChange = () => {
@@ -309,7 +326,7 @@ class RadarChart extends Component {
   }
 
   createRadarChart = () => {
-    const { chartParam, themeParam, xaxisParam } = this.state;
+    const { chartParam, themeParam, xaxisParam, plot_data } = this.state;
     Highcharts.setOptions({
       colors: valueArr[chartParam.color_name]
     });
@@ -334,7 +351,7 @@ class RadarChart extends Component {
         enabled: false
       },
       xAxis: {
-        categories: categories,
+        categories: plot_data.categories,
         tickmarkPlacement: "on",
         lineWidth: 0,
         gridLineColor: "#999999",
@@ -376,7 +393,7 @@ class RadarChart extends Component {
           }
         }
       },
-      series: series
+      series: plot_data.series
     });
   };
 
@@ -441,6 +458,7 @@ class RadarChart extends Component {
     this.setState({
       chartParam: chartParam
     });
+    this.updateFn();
     this.Highcharts.update({
       plotOptions: {
         series: {
@@ -494,7 +512,7 @@ class RadarChart extends Component {
       themeParam: themeParam,
       xaxisParam: xaxisParam
     });
-    // this.updateFn(false);
+    this.updateFn();
   };
 
   updateXaxisMethod = xaxisParam => {
@@ -572,6 +590,7 @@ class RadarChart extends Component {
     this.setState({
       chartParam: chartParam
     });
+    this.updateFn();
   };
 
   colorSelectWrap = () => {
@@ -610,23 +629,114 @@ class RadarChart extends Component {
           themeParam: themeParam,
           xaxisParam: xaxisParam
         });
-        // this.updateFn(false);
+        this.updateFn();
         $(el).colpickHide();
       }
     });
   };
 
-  submitImg = () => {};
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
 
-  updateFn = debounceOther(() => {});
+    handleFetchPostJson("/plottool/radar/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            plot_data: res.data.plot_data.plot_data
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  updateFn = debounceOther(() => {
+    const { chartParam, themeParam, xaxisParam, project_id } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign({}, chartParam, themeParam, xaxisParam);
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/radar/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
 
   sampleFn = isFontweight => {
-    this.resizeChange();
+    handleFetchGet("/plottool/radar_sample/").then(res => {
+      if (res.data.code === 2000) {
+        const plot_data = res.data.json.plot_data;
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   paramsFn = () => {
     const { chartParam, themeParam, xaxisParam, plot_file_path } = this.state;
     const plot_param = Object.assign({}, chartParam, themeParam, xaxisParam);
+    let params = {};
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
     return params;
@@ -644,13 +754,13 @@ class RadarChart extends Component {
       other: {
         data: stateValue.data,
         columns: stateValue.columns,
-        plotTitle: stateValue.plotTitle,
         fileState: stateValue.fileState,
         graphState: stateValue.graphState,
         themeState: stateValue.themeState,
         xaxisState: stateValue.xaxisState,
         submitState: stateValue.submitState,
-        project_id: stateValue.project_id
+        project_id: stateValue.project_id,
+        plot_data: stateValue.plot_data
       },
       noState: {
         chartOpen: this.chartOpen

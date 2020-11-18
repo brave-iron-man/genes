@@ -58,7 +58,7 @@ class AbundanceComponent extends Component {
       downloadUrl: "",
       previewBool: false,
       project_id: "",
-      plotTitle: "丰度等级曲线示例",
+      plotTitle: "丰度等级曲线",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -558,7 +558,6 @@ class AbundanceComponent extends Component {
         this.chartOpen = true;
         this.setState(
           {
-            plotTitle: "丰度等级曲线",
             submitState: 1,
             tab: 1
           },
@@ -608,7 +607,6 @@ class AbundanceComponent extends Component {
         dataSource: this.state.dataSource,
         columns: this.state.columns,
         abundanceData: this.state.abundanceData,
-        plotTitle: this.state.plotTitle,
         fileState: this.state.fileState,
         graphState: this.state.graphState,
         themeState: this.state.themeState,
@@ -634,7 +632,6 @@ class AbundanceComponent extends Component {
                 tab: 1,
                 project_id: "",
                 submitState: 1,
-                plotTitle: "丰度等级曲线",
                 abundanceData: res.data.plot_data
               }
             : {

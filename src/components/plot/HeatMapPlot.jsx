@@ -90,7 +90,7 @@ class HeatMapPlot extends Component {
       downloadUrl: "",
       downloadUrl2: "",
       project_id: "",
-      plotTitle: "交互热图示例",
+      plotTitle: "交互热图",
       tab: -1,
       plot_file_path: "",
       plot_file_path2: "", // 分组文件显示的string
@@ -299,7 +299,7 @@ class HeatMapPlot extends Component {
           return d.group.length;
         });
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 80;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
 
         this.setState(
@@ -459,7 +459,7 @@ class HeatMapPlot extends Component {
         });
 
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 80;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
@@ -648,7 +648,7 @@ class HeatMapPlot extends Component {
           return d.group.length;
         });
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 80;
         this.chartOpen = true;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
@@ -668,7 +668,6 @@ class HeatMapPlot extends Component {
             chartParam: chartParam,
             is_group: dataJson.group.length == 0 ? true : false,
             groupHeight: dataJson.group.length == 0 ? -2 : 20,
-            plotTitle: "交互热图",
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1
@@ -745,7 +744,6 @@ class HeatMapPlot extends Component {
         max_x_length: state.max_x_length,
         group_max_length: state.group_max_length,
         renameArr: state.xLines,
-        plotTitle: state.plotTitle,
         fileState: state.fileState,
         fileState2: state.fileState2,
         graphState: state.graphState,
@@ -756,7 +754,8 @@ class HeatMapPlot extends Component {
         project_id: state.project_id,
         is_group: state.is_group,
         plot_file_path: state.plot_file_path,
-        plot_file_path2: state.plot_file_path2
+        plot_file_path2: state.plot_file_path2,
+        margin: state.margin
       },
       noState: {
         chartOpen: this.chartOpen

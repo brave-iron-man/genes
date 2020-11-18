@@ -95,7 +95,7 @@ class VolcanoPlot extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      plotTitle: "交互火山图示例",
+      plotTitle: "交互火山图",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -883,7 +883,6 @@ class VolcanoPlot extends Component {
           });
         this.setState(
           {
-            plotTitle: "火山图",
             submitState: 1
           },
           () => {
@@ -894,7 +893,6 @@ class VolcanoPlot extends Component {
 
         this.setState(
           {
-            plotTitle: "火山图",
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
@@ -1000,7 +998,6 @@ class VolcanoPlot extends Component {
           });
         this.setState(
           {
-            plotTitle: "火山图",
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
@@ -1053,7 +1050,6 @@ class VolcanoPlot extends Component {
       other: {
         data: stateValue.data,
         columns: stateValue.columns,
-        plotTitle: stateValue.plotTitle,
         fileState: stateValue.fileState,
         graphState: stateValue.graphState,
         themeState: stateValue.themeState,

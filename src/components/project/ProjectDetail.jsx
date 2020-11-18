@@ -74,7 +74,8 @@ const plotRoute = [
   "InteCorMap",
   "CCA",
   "ViolinPlot",
-  "Volcano"
+  "Volcano",
+  "InteRadar"
 ];
 // 绘图、云分析回退
 const goObj = {
