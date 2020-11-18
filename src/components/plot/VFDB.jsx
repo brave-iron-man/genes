@@ -246,7 +246,8 @@ export default class VFDB extends Component {
         this.setState({
           submitState: 2,
           updateState: 2,
-          loading: false
+          loading: false,
+          project_id: id
         });
       })
       .catch(err => {
@@ -424,11 +425,10 @@ export default class VFDB extends Component {
 
   // 参数处理
   paramsFn = () => {
-    const { evalue, identity, gap_ratio, aln_ratio, project_id } = this.state;
+    const { evalue, identity, gap_ratio, aln_ratio } = this.state;
 
     return {
       identity,
-      project_id,
       evalue:
         evalue.charAt(evalue.length - 1) === "."
           ? evalue.substr(0, evalue.length - 1)

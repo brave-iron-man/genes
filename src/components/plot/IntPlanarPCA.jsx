@@ -219,6 +219,9 @@ export default class VFDB extends Component {
     } else if (state && state.project_id) {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
     } else {
       this.sampleFn("default");
     }
@@ -2302,8 +2305,9 @@ export default class VFDB extends Component {
       columns2,
       submitTxt,
       fileState,
-      fileState2,
       cloudFile,
+      fileState2,
+      project_id,
       cloudFile2,
       dataSource,
       submitState,

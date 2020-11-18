@@ -1,50 +1,23 @@
 import React, { Component } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
 import Zmage from "react-zmage";
-import $ from "jquery";
 
 import Uploadfile from "../common/plotCommon/Uploadfile";
-import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
+import { storageFn, columnsData } from "../../utils/utils";
 import {
-  realR,
-  hoverR,
-  symbolR,
-  widthSum,
-  symbolArr,
-  storageFn,
-  symbolIcon,
-  storageDel,
-  colorPrefix,
-  columnsData,
-  downloadImg
-} from "../../utils/utils";
-import {
-  SelectComponent,
   TooltipComponent,
-  ThemeSetComponent,
   gradientColorsArr,
-  LineStyleComponent,
-  ChartTypeComponent,
   CloudTitleComponent,
-  FileUploadComponent,
-  ChartColorsComponent,
   CloudUpdateComponent,
   DownloadMenuComponent,
-  ThemeSetRotateComponent,
   ChartColorsOtherComponent
 } from "./../common/plotCommon/PlotComponent";
 import {
-  valueArr,
-  CheckedGroup,
-  Transparency,
-  ShowGroupName,
   RadioWordwrap,
   SelectOwnComponent,
   InputAddonComponent,
-  MultiSelectComponent,
-  MultiCheckboxComponent
+  MultiSelectComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   ItemListContainer,
@@ -59,8 +32,7 @@ import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 const { Panel } = Collapse;
 let timer = null;
-let timerResize = null;
-let timerInput = null;
+const freRe = /^\d{1,2}$/;
 const fontFamilyArr = ["sans", "serif", "mono"];
 const fontSizeArr = [
   "10",
@@ -158,6 +130,9 @@ export default class AssoNetWorkPlot extends Component {
     } else if (state && state.project_id) {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
     } else {
       this.sampleFn("default");
     }
@@ -195,8 +170,6 @@ export default class AssoNetWorkPlot extends Component {
 
   componentWillUnmount() {
     clearTimeout(timer);
-    clearTimeout(timerInput);
-    clearTimeout(timerResize);
     sessionStorage.removeItem("assoNetWorkPlot");
   }
 
@@ -438,6 +411,10 @@ export default class AssoNetWorkPlot extends Component {
   inputChange = (value, type) => {
     console.log(value);
     console.log(type);
+    // if (type === "freq_num") {
+    //   if (!(!value.length || (value >= 5 && value <= 20 && freRe.test(value))))
+    //     return;
+    // }
     this.setState({
       [type]: value
     });
@@ -459,6 +436,7 @@ export default class AssoNetWorkPlot extends Component {
       fileState2,
       cloudFile,
       cloudFile2,
+      project_id,
       dataSource,
       updateState,
       submitState,
@@ -519,7 +497,7 @@ export default class AssoNetWorkPlot extends Component {
             tab: 1,
             updateState: 2,
             updateTitle: "",
-            project_id: data.plot_data.project_id,
+            project_id: data.project_id,
             networkImage:
               data.plot_data.png.preview + "?timestamp=" + new Date().getTime()
           };
@@ -811,7 +789,7 @@ export default class AssoNetWorkPlot extends Component {
           <div className="plot-content-item1" style={{ position: "relative" }}>
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="关联网络分析示例"
+              title="关联网络分析"
               helpTitle="查看帮助"
               helpBool={true}
             />
@@ -881,7 +859,7 @@ export default class AssoNetWorkPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsOtherComponent
                     selectValue={node_color}
@@ -909,7 +887,7 @@ export default class AssoNetWorkPlot extends Component {
                 <Panel
                   key="paramsSet"
                   header={<TooltipComponent status={submitState} />}
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <InputAddonComponent
                     labelName="数据过滤"
@@ -1109,7 +1087,7 @@ export default class AssoNetWorkPlot extends Component {
                   header={
                     <TooltipComponent content="节点标签" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <RadioWordwrap
                     value={show_label}
@@ -1163,7 +1141,7 @@ export default class AssoNetWorkPlot extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <MultiSelectComponent
                     labelName="字体"
