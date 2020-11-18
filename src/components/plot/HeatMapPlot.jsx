@@ -299,7 +299,7 @@ class HeatMapPlot extends Component {
           return d.group.length;
         });
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 80;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
 
         this.setState(
@@ -459,7 +459,7 @@ class HeatMapPlot extends Component {
         });
 
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 80;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
@@ -648,7 +648,7 @@ class HeatMapPlot extends Component {
           return d.group.length;
         });
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 80;
         this.chartOpen = true;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
@@ -756,7 +756,8 @@ class HeatMapPlot extends Component {
         project_id: state.project_id,
         is_group: state.is_group,
         plot_file_path: state.plot_file_path,
-        plot_file_path2: state.plot_file_path2
+        plot_file_path2: state.plot_file_path2,
+        margin: state.margin
       },
       noState: {
         chartOpen: this.chartOpen

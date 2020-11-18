@@ -200,7 +200,7 @@ class CorrelationPlot extends Component {
       renameArr: [],
       is_group: false
     };
-    this.chartOpen = false; //原来是false
+    this.chartOpen = true; //原来是false
     this.uploadTimeout = null;
   }
 
@@ -517,7 +517,7 @@ class CorrelationPlot extends Component {
         });
 
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 80;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
@@ -699,7 +699,7 @@ class CorrelationPlot extends Component {
           return d.group.length;
         });
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 80;
         this.chartOpen = true;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
@@ -789,7 +789,7 @@ class CorrelationPlot extends Component {
           return d.group.length;
         });
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 50;
+        this.state.margin.bottom = max_x_length * 10 + 80;
         this.chartOpen = true;
         let chartParam = this.state.chartParam;
         if (isParameter) {
@@ -864,7 +864,8 @@ class CorrelationPlot extends Component {
         parameterState: state.parameterState,
         submitState: state.submitState,
         project_id: state.project_id,
-        is_group: state.is_group
+        is_group: state.is_group,
+        margin: state.margin
       },
       noState: {
         chartOpen: this.chartOpen
@@ -1550,7 +1551,7 @@ class CorrelationPlot extends Component {
           margin.left +
           gridSize * xLines.length +
           toRight +
-          this.state.max_length * 12
+          this.state.max_length * 18
         },${margin.top + toBottom})`
       );
 
@@ -1679,8 +1680,8 @@ class CorrelationPlot extends Component {
           margin.left +
           gridSize * xLines.length +
           toRight +
-          50 +
-          this.state.max_length * 12
+          55 +
+          this.state.max_length * 15
         },${margin.top + toBottom})`
       )
       .style(
