@@ -200,7 +200,7 @@ class CorrelationPlot extends Component {
       renameArr: [],
       is_group: false
     };
-    this.chartOpen = true; //原来是false
+    this.chartOpen = false; //原来是false
     this.uploadTimeout = null;
   }
 
