@@ -2727,8 +2727,13 @@ class GroupDiff extends Component {
   storageButton = () => {
     const { recordValue, width, height, plot_mode } = this.state;
     let svg;
+    let sourceObj = {};
     if (plot_mode === "venn") {
+      let html = document.querySelector("#venn-container");
       svg = document.querySelector("#venn-container-canvasEllipse>svg");
+      sourceObj = {
+        legend: new XMLSerializer().serializeToString(html)
+      };
     } else {
       svg = document.querySelector(
         `#${plot_mode === "flower" ? "svg" : "svg-express"}`
@@ -2739,6 +2744,7 @@ class GroupDiff extends Component {
       return;
     }
     const xml = new XMLSerializer().serializeToString(svg);
+    sourceObj.source = xml;
     const params = {
       project_info: {
         project_id: this.project_id,
@@ -2747,7 +2753,8 @@ class GroupDiff extends Component {
       },
       analysis_type: "trans",
       args_info: {
-        source: xml,
+        ...sourceObj,
+        // source: xml,
         prefix: plot_mode,
         size: [width, height]
       },
