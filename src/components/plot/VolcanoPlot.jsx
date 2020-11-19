@@ -240,34 +240,35 @@ class VolcanoPlot extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
+        let {
+          chartParam,
+          themeParam,
+          xaxisParam,
+          yaxisParam,
+          legendParam,
+          parameterParam
+        } = this.state;
         let data_file = res.data.data_file,
           resource = res.data.plot_data,
           param_data = res.data.param_data;
         for (let key in param_data) {
           let value = param_data[key];
-          if (
-            key == "color_name" ||
-            key == "circle_size" ||
-            key == "add_border" ||
-            key == "down_color" ||
-            key == "nodiff_color" ||
-            key == "up_color"
-          ) {
+          if (chartParam.hasOwnProperty(key)) {
             param["chartParam"][key] = value;
           }
-          if (key.split("_")[0] == "main") {
+          if (themeParam.hasOwnProperty(key)) {
             param["themeParam"][key] = value;
           }
-          if (key.split("_")[0] == "x") {
+          if (xaxisParam.hasOwnProperty(key)) {
             param["xaxisParam"][key] = value;
           }
-          if (key.split("_")[0] == "y") {
+          if (yaxisParam.hasOwnProperty(key)) {
             param["yaxisParam"][key] = value;
           }
-          if (key.split("_")[0] == "legend") {
+          if (legendParam.hasOwnProperty(key)) {
             param["legendParam"][key] = value;
           }
-          if (key == "FC" || key == "sigLevel" || key == "ylimit") {
+          if (parameterParam.hasOwnProperty(key)) {
             param["parameterParam"][key] =
               key == "ylimit" ? (value == "None" ? "" : value) : value;
           }
@@ -1097,9 +1098,7 @@ class VolcanoPlot extends Component {
 
     let svg, offsetX;
     if (selectValue == "first-image") {
-      d3.selectAll(".charts1")
-        .select("svg")
-        .remove();
+      d3.selectAll(".charts1").select("svg").remove();
       svg = d3
         .select(".charts1")
         .append("svg")
@@ -1109,9 +1108,7 @@ class VolcanoPlot extends Component {
       offsetX =
         $("#volcano-chart-first").offset().left - $(".charts1").offset().left;
     } else {
-      d3.selectAll(".charts2")
-        .select("svg")
-        .remove();
+      d3.selectAll(".charts2").select("svg").remove();
       svg = d3
         .select(".charts2")
         .append("svg")
@@ -1194,8 +1191,9 @@ class VolcanoPlot extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeParam.main_title)
@@ -1210,8 +1208,9 @@ class VolcanoPlot extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${height - margin.bottom / 2 + 20})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xaxisParam.x_title)
@@ -1226,9 +1225,9 @@ class VolcanoPlot extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yaxisParam.y_title)
@@ -1313,7 +1312,7 @@ class VolcanoPlot extends Component {
         return chartColor[regulationArr.indexOf(d.Regu)];
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         const tip_content =
           selectValue === "first-image"
             ? d3.select(".tips-content1")
@@ -1347,7 +1346,7 @@ class VolcanoPlot extends Component {
         value_tips.text(selectValue == "first-image" ? e.Y : e.X);
         group_tips.text(e.name);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         const tip_content =
           selectValue === "first-image"
             ? d3.select(".tips-content1")

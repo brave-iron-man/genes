@@ -203,27 +203,19 @@ class RadarChart extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
+        let { chartParam, xaxisParam, themeParam } = this.state;
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
           plot_data = res.data.plot_data.plot_data;
         for (let key in param_data) {
           let value = param_data[key];
-          if (
-            key == "add_top" ||
-            key == "color_name" ||
-            key == "add_legend" ||
-            key == "x_label" ||
-            key == "area_color" ||
-            key == "amount_number" ||
-            key == "line_style" ||
-            key == "opacity_scale"
-          ) {
+          if (chartParam.hasOwnProperty(key)) {
             param["chartParam"][key] = value;
           }
-          if (key.split("_")[0] == "x") {
+          if (xaxisParam.hasOwnProperty(key)) {
             param["xaxisParam"][key] = value;
           }
-          if (key.split("_")[0] == "main") {
+          if (themeParam.hasOwnProperty(key)) {
             param["themeParam"][key] = value;
           }
         }
