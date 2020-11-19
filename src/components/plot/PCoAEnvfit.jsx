@@ -983,7 +983,11 @@ class PCoAEnvfit extends Component {
       plot_file_path,
       plot_file_path2,
       plot_file_path3,
-      project_id
+      project_id,
+      checkedList,
+      plainOptions,
+      checkedList2,
+      plainOptions2
     } = this.state;
 
     var plotparams = {
@@ -1015,7 +1019,11 @@ class PCoAEnvfit extends Component {
         yaxisState: yaxisState,
         legendState: legendState,
         submitState: submitState,
-        project_path: project_path
+        project_path: project_path,
+        checkedList: checkedList,
+        plainOptions: plainOptions,
+        checkedList2: checkedList2,
+        plainOptions2: plainOptions2
       }
     };
     storageFn("PCoAEnvfit", JSON.stringify(plotparams));
