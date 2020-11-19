@@ -160,7 +160,7 @@ class Correlation extends Component {
 
       cor_method: "pearson",
       cor_method_option: ["pearson", "kendall", "spearman"],
-      cluster_method: "complete",
+      cluster_method: "average",
       cluster_method_option: ["none", "single", "complete", "average"],
       cluster_distance: "euclidean",
       cluster_distance_option: ["euclidean", "manhattan"],
@@ -1700,7 +1700,7 @@ class Correlation extends Component {
       ? {}
       : {
           cor_method: "pearson",
-          cluster_method: "complete",
+          cluster_method: "average",
           cluster_distance: "euclidean",
           scale: "none"
         };

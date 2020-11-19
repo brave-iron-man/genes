@@ -65,21 +65,17 @@ const maintitleFontsize = [
   "19",
   "20"
 ];
-const standArr = [
-  "none",
-  "total",
-  "max",
-  "frequency",
-  "normalize",
-  "range",
-  "rank",
-  "standardize",
-  "pa",
-  "chi.square",
-  "hellinger",
-  "log"
+const standArr = ["99", "999", "9999"];
+const p_adjust_arr = [
+  "holm",
+  "hochberg",
+  "hommel",
+  "bonferroni",
+  "BH",
+  "BY",
+  "fdr",
+  "none"
 ];
-
 const color_backup = {
   first_color: "AAAS",
   second_color: "Lancet",
@@ -182,12 +178,14 @@ class PCoAEnvfit extends Component {
         legend_text_color: "#000000"
       },
       parameterParam: {
-        stand_species: "none",
-        scale_scores: "none",
-        show_species: false,
+        perm_times: "999",
+        p_adjust: "bonferroni",
+        scale_v: "1",
+        scale_f: "1.8",
+        // show_species: false,
         show_factor: true,
-        num_species: "10",
-        sort_species: "goodness",
+        // num_species: "10",
+        // sort_species: "goodness",
         show_label: false,
         confidence_ellipse: "0.95",
         select_group: "",
@@ -223,9 +221,9 @@ class PCoAEnvfit extends Component {
       checkAll2: true,
 
       plainOptions: [],
-      plainOptions2: [],
+      plainOptions2: []
 
-      is_show_species: false
+      // is_show_species: false
     };
     this.timeOut = null;
   }
@@ -259,7 +257,7 @@ class PCoAEnvfit extends Component {
         updateState: 2,
         selected: selected,
         project_id: plot.project_id,
-        is_show_species: plot.parameterParam.show_species,
+        // is_show_species: plot.parameterParam.show_species,
         isFactor: !plot.parameterParam.show_factor
       });
     } else {
@@ -380,7 +378,7 @@ class PCoAEnvfit extends Component {
           {
             ...param,
             isFactor: !param.show_factor,
-            is_show_species: resource.param_data.show_species,
+            // is_show_species: resource.param_data.show_species,
             isFontweight: true,
             isFontweight2: true,
             isFontweight3: true,
@@ -783,13 +781,13 @@ class PCoAEnvfit extends Component {
   radioChange = (e, name) => {
     const parameterParam = this.state.parameterParam;
     parameterParam[name] = e.target.value;
-    let is_show_species;
-    if (name == "show_species") {
-      is_show_species = e.target.value;
-    }
+    // let is_show_species;
+    // if (name == "show_species") {
+    //   is_show_species = e.target.value;
+    // }
     this.setState({
       parameterParam: parameterParam,
-      is_show_species: is_show_species,
+      // is_show_species: is_show_species,
       isFactor: name === "show_factor" ? !e.target.value : this.state.isFactor
     });
   };
@@ -1475,15 +1473,20 @@ class PCoAEnvfit extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">数据标准化</div>
+                    <div
+                      className="chart-color-item1"
+                      style={{ marginRight: "16px" }}
+                    >
+                      置换检验次数
+                    </div>
                     <Select
-                      value={parameterParam.stand_species}
+                      value={parameterParam.perm_times}
                       className="chart-color-select"
                       style={{ width: "225px" }}
                       onChange={value =>
                         this.formValueChange(
                           value,
-                          "stand_species",
+                          "perm_times",
                           "parameterParam"
                         )
                       }
@@ -1501,25 +1504,86 @@ class PCoAEnvfit extends Component {
                       className="chart-color-item1"
                       style={{ width: "70px" }}
                     >
-                      得分缩放
+                      p值矫正
                     </div>
                     <Select
-                      value={parameterParam.scale_scores}
+                      value={parameterParam.p_adjust}
                       className="chart-color-select"
                       style={{ width: "225px" }}
                       onChange={value =>
                         this.formValueChange(
                           value,
-                          "scale_scores",
+                          "p_adjust",
                           "parameterParam"
                         )
                       }
                     >
-                      <Option value="none">none</Option>
-                      <Option value="sites">sites</Option>
-                      <Option value="species">species</Option>
-                      <Option value="symmetric">symmetric</Option>
+                      {p_adjust_arr.map(item => (
+                        <Option key={item} value={item}>
+                          {item}
+                        </Option>
+                      ))}
                     </Select>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                  >
+                    <div className="chart-color-item1">长度缩放</div>
+                  </div>
+
+                  <div
+                    className="chart-color"
+                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                  >
+                    <div
+                      className="chart-style-item1"
+                      style={{ marginRight: "10px", marginLeft: "50px" }}
+                    >
+                      因子箭头
+                    </div>
+                    <Input
+                      value={parameterParam.scale_f}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "scale_f",
+                          "parameterParam"
+                        )
+                      }
+                      type="number"
+                      max={10}
+                      min={0.1}
+                      placeholder="默认1.8，取值范围[0,1,10]"
+                      className="chart-color-select"
+                      style={{ width: "206px", background: "#f5f5f5" }}
+                    />
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div
+                      className="chart-style-item1"
+                      style={{ marginRight: "10px", marginLeft: "50px" }}
+                    >
+                      数值箭头
+                    </div>
+                    <Input
+                      value={parameterParam.scale_v}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "scale_v",
+                          "parameterParam"
+                        )
+                      }
+                      placeholder="默认1，取值范围[0.1,10]"
+                      className="chart-color-select"
+                      type="number"
+                      max={10}
+                      min={0.1}
+                      style={{ width: "206px", background: "#f5f5f5" }}
+                    />
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
@@ -1540,7 +1604,7 @@ class PCoAEnvfit extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  {/* <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div
                       className="chart-style-item1"
                       style={{ width: "70px" }}
@@ -1556,9 +1620,9 @@ class PCoAEnvfit extends Component {
                         <Radio value={false}>否</Radio>
                       </Radio.Group>
                     </div>
-                  </div>
+                  </div> */}
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  {/* <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div
                       className="chart-color-item1"
                       style={{ width: "70px" }}
@@ -1581,9 +1645,9 @@ class PCoAEnvfit extends Component {
                       <Option value="goodness">goodness</Option>
                       <Option value="abundance">abundance</Option>
                     </Select>
-                  </div>
+                  </div> */}
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  {/* <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div
                       className="chart-style-item1"
                       style={{ width: "70px" }}
@@ -1604,7 +1668,7 @@ class PCoAEnvfit extends Component {
                       style={{ width: "225px", background: "#f5f5f5" }}
                       disabled={!this.state.is_show_species}
                     />
-                  </div>
+                  </div> */}
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div
