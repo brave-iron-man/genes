@@ -2432,6 +2432,62 @@ export default class VFDB extends Component {
       });
   };
 
+  callBackFile = (obj, success, type) => {
+    let stateObj = {};
+    let disappear = {};
+    if (success) {
+      if (type === "first_props") {
+        let dataObj = columnsData(obj);
+        stateObj = {
+          submitState: 0,
+          uploadState: true,
+          isFontweight: true,
+          plot_file_path2: "",
+          error: "文件上传成功",
+          dataSource: dataObj.data,
+          columns: dataObj.columns,
+          plot_file_path: obj.file_save_path
+        };
+        disappear = {
+          error: "",
+          uploadState: false
+        };
+      } else {
+        let groupObj = columnsData(obj);
+        stateObj = {
+          submitState: 0,
+          uploadState2: true,
+          isFontweight2: true,
+          error2: "文件上传成功",
+          columns2: groupObj.columns,
+          dataSource2: groupObj.data,
+          plot_file_path2: obj.file_save_path
+        };
+        disappear = {
+          error2: "",
+          uploadState2: false
+        };
+      }
+    } else {
+      stateObj =
+        type === "first_props"
+          ? {
+              ...obj.error,
+              uploadState: false
+            }
+          : {
+              ...obj.error,
+              uploadState2: false
+            };
+    }
+    this.setState(stateObj, () => {
+      if (obj.code !== 2000) return;
+      timer = setTimeout(() => {
+        this.setState(disappear);
+      }, 3000);
+    });
+  };
+
   render() {
     const {
       tab,
@@ -2499,166 +2555,6 @@ export default class VFDB extends Component {
       y_title_color
     } = this.state;
 
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        const arr = [".txt", ".tsv", ".csv"];
-        const strArr = file.name.split(".");
-        if (strArr.length !== 2) {
-          this.setState({
-            error: "文件名格式不正确！"
-          });
-          return false;
-        } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError: () => {
-        this.setState({
-          error: "文件上传失败！"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(fetch.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson("plot/uploadlocal/", formData)
-                .then(({ data }) => {
-                  let stateObj = {};
-                  let disappear = {};
-                  if (data.code === 2000) {
-                    let dataObj = columnsData(data);
-                    stateObj = {
-                      submitState: 0,
-                      uploadState: true,
-                      isFontweight: true,
-                      plot_file_path2: "",
-                      error: "文件上传成功",
-                      dataSource: dataObj.data,
-                      columns: dataObj.columns,
-                      plot_file_path: data.file_save_path
-                    };
-                    disappear = {
-                      error: "",
-                      uploadState: false
-                    };
-                  } else {
-                    stateObj = {
-                      uploadState: false,
-                      error: data.message || "文件格式有问题，请重新上传！"
-                    };
-                  }
-                  this.setState(stateObj, () => {
-                    if (data.code !== 2000) return;
-                    timer = setTimeout(() => {
-                      this.setState(disappear);
-                    }, 3000);
-                  });
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
-
-    const uploadProps2 = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        const arr = [".txt", ".tsv", ".csv"];
-        const strArr = file.name.split(".");
-        if (strArr.length !== 2) {
-          this.setState({
-            error2: "文件名格式不正确！"
-          });
-          return false;
-        } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
-          this.setState({
-            error2: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error2: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError: () => {
-        this.setState({
-          error2: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(fetch.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson("plot/uploadlocal/", formData)
-                .then(({ data }) => {
-                  let stateObj = {};
-                  let disappear = {};
-                  if (data.code === 2000) {
-                    let groupObj = columnsData(data);
-                    stateObj = {
-                      submitState: 0,
-                      uploadState2: true,
-                      isFontweight2: true,
-                      error2: "文件上传成功",
-                      columns2: groupObj.columns,
-                      dataSource2: groupObj.data,
-                      plot_file_path2: data.file_save_path
-                    };
-                    disappear = {
-                      error2: "",
-                      uploadState2: false
-                    };
-                  } else {
-                    stateObj = {
-                      uploadState2: false,
-                      error2: data.message || "文件格式有问题，请重新上传！"
-                    };
-                  }
-                  this.setState(stateObj, () => {
-                    if (data.code !== 2000) return;
-                    timer = setTimeout(() => {
-                      this.setState(disappear);
-                    }, 3000);
-                  });
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
     return (
       <div className="plot">
         <div className="plot-content">
@@ -2708,12 +2604,13 @@ export default class VFDB extends Component {
               fileTab={this.fileTab}
               uploadState={uploadState}
               downloadUrl={downloadUrl}
-              uploadProps={uploadProps}
+              // uploadProps={uploadProps}
               submitState={submitState}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               showUpload={this.showUpload}
               plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
               /*********** 
                这是分割线
                 
@@ -2726,7 +2623,7 @@ export default class VFDB extends Component {
               fileTab2={this.fileTab2}
               downloadUrl2={downloadUrl2}
               uploadState2={uploadState2}
-              uploadProps2={uploadProps2}
+              // uploadProps2={uploadProps2}
               isFontweight2={isFontweight2}
               showUpload2={this.showUpload2}
               plot_file_path2={plot_file_path2}

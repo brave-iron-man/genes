@@ -59,26 +59,6 @@ const PreviewInfo = props => {
               </div>
             )
           )}
-          {/* {data.map((item, index) =>
-            tag ? (
-              tag === 1 ? (
-                <img
-                  src={item}
-                  className="preview-info-body-img"
-                  key={"img" + index}
-                />
-              ) : (
-                <div
-                  className="preview-info-body-error"
-                  key={"message" + index}
-                >
-                  {item}
-                </div>
-              )
-            ) : (
-              <div key={"txt" + index}>{item}</div>
-            )
-          )} */}
         </div>
       </div>
     </div>
