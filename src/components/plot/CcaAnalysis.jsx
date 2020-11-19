@@ -314,6 +314,14 @@ class CcaAnalysis extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
+        let {
+          chartParam,
+          themeParam,
+          xaxisParam,
+          yaxisParam,
+          legendParam,
+          parameterParam
+        } = this.state;
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
           plot_file_path2 = resource.factor_file.path,
@@ -328,33 +336,22 @@ class CcaAnalysis extends Component {
         download_obj["png"] = resource.plot_data.png.down_url;
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (key == "color_tip" || key == "color" || key == "plot_type") {
+          if (chartParam.hasOwnProperty(key)) {
             param["chartParam"][key] = value;
           }
-          if (
-            key == "stand_species" ||
-            key == "scale_scores" ||
-            key == "show_species" ||
-            key == "show_factor" ||
-            key == "num_species" ||
-            key == "sort_species" ||
-            key == "show_label" ||
-            key == "confidence_ellipse" ||
-            key == "select_group" ||
-            key == "select_factor"
-          ) {
+          if (parameterParam.hasOwnProperty(key)) {
             param["parameterParam"][key] = value;
           }
-          if (key.split("_")[0] == "main") {
+          if (themeParam.hasOwnProperty(key)) {
             param["themeParam"][key] = value;
           }
-          if (key.split("_")[0] == "x") {
+          if (xaxisParam.hasOwnProperty(key)) {
             param["xaxisParam"][key] = value;
           }
-          if (key.split("_")[0] == "y") {
+          if (yaxisParam.hasOwnProperty(key)) {
             param["yaxisParam"][key] = value;
           }
-          if (key.split("_")[0] == "legend") {
+          if (legendParam.hasOwnProperty(key)) {
             param["legendParam"][key] = value;
           }
         }

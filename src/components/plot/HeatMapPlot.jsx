@@ -237,6 +237,7 @@ class HeatMapPlot extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
+        let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
         let data_file = res.data.data_file,
           group_file = res.data.group_file,
           param_data = res.data.param_data,
@@ -244,26 +245,16 @@ class HeatMapPlot extends Component {
 
         for (let key in param_data) {
           let value = param_data[key];
-          if (
-            key == "color_name" ||
-            key == "group_color" ||
-            key == "type" ||
-            key == "rows_name" ||
-            key == "cols_name" ||
-            key == "show_group" ||
-            key == "show_name" ||
-            key == "clustering" ||
-            key == "latin_italics"
-          ) {
+          if (chartParam.hasOwnProperty(key)) {
             param["chartParam"][key] = value;
           }
-          if (key.split("_")[0] == "main") {
+          if (themeParam.hasOwnProperty(key)) {
             param["themeParam"][key] = value;
           }
-          if (key.split("_")[0] == "x") {
+          if (xaxisParam.hasOwnProperty(key)) {
             param["xaxisParam"][key] = value;
           }
-          if (key.split("_")[0] == "y") {
+          if (yaxisParam.hasOwnProperty(key)) {
             param["yaxisParam"][key] = value;
           }
         }

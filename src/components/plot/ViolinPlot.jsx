@@ -165,23 +165,19 @@ class ViolinPlot extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
+        let { chartParam, xaxisParam, yaxisParam } = this.state;
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
           chartData = res.data.plot_data;
         for (let key in param_data) {
           let value = param_data[key];
-          if (
-            key == "add_box" ||
-            key == "color_name" ||
-            key == "opacity_scale" ||
-            key == "banwidth_scale"
-          ) {
+          if (chartParam.hasOwnProperty(key)) {
             param["chartParam"][key] = value;
           }
-          if (key.split("_")[0] == "x") {
+          if (xaxisParam.hasOwnProperty(key)) {
             param["xaxisParam"][key] = value;
           }
-          if (key.split("_")[0] == "y") {
+          if (yaxisParam.hasOwnProperty(key)) {
             param["yaxisParam"][key] = value;
           }
         }
