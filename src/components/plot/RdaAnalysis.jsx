@@ -81,12 +81,12 @@ const standArr = [
 ];
 
 const color_backup = {
-  first_color: "Science",
+  first_color: "AAAS",
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
-  fifth_color: "Report1",
-  sixth_color: "Report2",
+  fifth_color: "report",
+  sixth_color: "DEF",
   seventh_color: "NPG"
 };
 
