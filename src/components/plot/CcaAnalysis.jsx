@@ -41,7 +41,6 @@ import "../../style/flowerplot";
 const { Option } = Select;
 const CheckboxGroup = Checkbox.Group;
 const colorsList = coloArr;
-
 const maintitleFont = [
   { name: "serif", value: "serif" },
   { name: "sans", value: "sans" },
@@ -79,7 +78,6 @@ const standArr = [
   "hellinger",
   "log"
 ];
-
 const color_backup = {
   first_color: "AAAS",
   second_color: "Lancet",
@@ -217,14 +215,11 @@ class CcaAnalysis extends Component {
       checkedList: [],
       indeterminate: false,
       checkAll: true,
-
       checkedList2: [],
       indeterminate2: false,
       checkAll2: true,
-
       plainOptions: [],
       plainOptions2: [],
-
       is_show_species: false
     };
     this.timeOut = null;
@@ -593,13 +588,10 @@ class CcaAnalysis extends Component {
           submitState: 0,
           project_path: res.data.sample_data.png.preview,
           download_obj: download_obj,
-
           checkedList: first_factor,
           plainOptions: first_factor,
-
           checkedList2: [...new Set(second_group)],
           plainOptions2: [...new Set(second_group)],
-
           parameterParam: parameterParam
         });
       } else {
@@ -760,6 +752,9 @@ class CcaAnalysis extends Component {
     if (param == "parameterParam") {
       parameterParam[name] = value;
     } else if (param == "chartParam") {
+      if (name == "color_tip") {
+        chartParam["color"] = color_backup[value];
+      }
       chartParam[name] = value;
     } else if (param == "themeParam") {
       themeParam[name] = value;
@@ -938,7 +933,7 @@ class CcaAnalysis extends Component {
       plot_file_path2,
       plot_file_path3
     } = this.state;
-    chartParam["color"] = color_backup[chartParam.color_tip];
+    // chartParam["color"] = color_backup[chartParam.color_tip];
     let plot_param = Object.assign(
       {},
       chartParam,
@@ -987,7 +982,8 @@ class CcaAnalysis extends Component {
       checkedList,
       plainOptions,
       checkedList2,
-      plainOptions2
+      plainOptions2,
+      download_obj
     } = this.state;
 
     var plotparams = {
@@ -1023,7 +1019,8 @@ class CcaAnalysis extends Component {
         checkedList: checkedList,
         plainOptions: plainOptions,
         checkedList2: checkedList2,
-        plainOptions2: plainOptions2
+        plainOptions2: plainOptions2,
+        download_obj: download_obj
       }
     };
     storageFn("CCAplot", JSON.stringify(plotparams));
@@ -1182,7 +1179,6 @@ class CcaAnalysis extends Component {
             plot_file_path2: obj.file_save_path,
             isFontweight2: true,
             error2: "文件上传成功",
-
             checkedList: first_factor,
             plainOptions: first_factor,
             parameterParam: parameterParam
@@ -1212,7 +1208,6 @@ class CcaAnalysis extends Component {
             plot_file_path3: obj.file_save_path,
             isFontweight3: true,
             error3: "文件上传成功",
-
             checkedList2: [...new Set(second_group)],
             plainOptions2: [...new Set(second_group)],
             parameterParam: parameterParam
@@ -1250,17 +1245,15 @@ class CcaAnalysis extends Component {
       submitState,
       submitTxt,
       project_path,
-
-      error, //文件上传错误
-      columns, //表格头部
-      data, //表格内容
-      uploadState, //文件上传成功true，失败false
-      plot_file_path, //文件路径
+      error,
+      columns,
+      data,
+      uploadState,
+      plot_file_path,
       isFontweight,
       downloadUrl,
       fileState,
       select,
-
       error2,
       columns2,
       data2,
@@ -1270,7 +1263,6 @@ class CcaAnalysis extends Component {
       downloadUrl2,
       fileState2,
       select2,
-
       error3,
       columns3,
       data3,
@@ -1280,15 +1272,6 @@ class CcaAnalysis extends Component {
       downloadUrl3,
       fileState3,
       select3,
-
-      /*
-      
-      
-      
-      
-      
-      
-      */
       chartParam,
       themeParam,
       xaxisParam,
@@ -1343,14 +1326,12 @@ class CcaAnalysis extends Component {
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
             {/* 文件上传 */}
-
             <UploadfileThree
               tab={tab}
               submitState={submitState}
               submitTxt={submitTxt}
               /*
-              
-              */
+               */
               showUpload={this.showUpload}
               fileTab={this.fileTab}
               showUpload2={this.showUpload2}
@@ -1359,8 +1340,7 @@ class CcaAnalysis extends Component {
               fileTab3={this.fileTab3}
               submitImg={this.submitImg}
               /*
-              
-              */
+               */
               plot_file_path={plot_file_path}
               downloadUrl={downloadUrl}
               select={select}

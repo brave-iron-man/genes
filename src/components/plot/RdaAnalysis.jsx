@@ -41,7 +41,6 @@ import "../../style/flowerplot";
 const { Option } = Select;
 const CheckboxGroup = Checkbox.Group;
 const colorsList = coloArr;
-
 const maintitleFont = [
   { name: "serif", value: "serif" },
   { name: "sans", value: "sans" },
@@ -79,7 +78,6 @@ const standArr = [
   "hellinger",
   "log"
 ];
-
 const color_backup = {
   first_color: "AAAS",
   second_color: "Lancet",
@@ -760,6 +758,9 @@ class RdaAnalysis extends Component {
     if (param == "parameterParam") {
       parameterParam[name] = value;
     } else if (param == "chartParam") {
+      if (name == "color_tip") {
+        chartParam["color"] = color_backup[value];
+      }
       chartParam[name] = value;
     } else if (param == "themeParam") {
       themeParam[name] = value;
@@ -938,7 +939,7 @@ class RdaAnalysis extends Component {
       plot_file_path2,
       plot_file_path3
     } = this.state;
-    chartParam["color"] = color_backup[chartParam.color_tip];
+    // chartParam["color"] = color_backup[chartParam.color_tip];
     let plot_param = Object.assign(
       {},
       chartParam,
@@ -987,7 +988,8 @@ class RdaAnalysis extends Component {
       checkedList,
       plainOptions,
       checkedList2,
-      plainOptions2
+      plainOptions2,
+      download_obj
     } = this.state;
 
     var plotparams = {
@@ -1023,7 +1025,8 @@ class RdaAnalysis extends Component {
         checkedList: checkedList,
         plainOptions: plainOptions,
         checkedList2: checkedList2,
-        plainOptions2: plainOptions2
+        plainOptions2: plainOptions2,
+        download_obj: download_obj
       }
     };
     storageFn("RdaPlot", JSON.stringify(plotparams));
@@ -1251,17 +1254,15 @@ class RdaAnalysis extends Component {
       submitState,
       submitTxt,
       project_path,
-
-      error, //文件上传错误
-      columns, //表格头部
-      data, //表格内容
-      uploadState, //文件上传成功true，失败false
-      plot_file_path, //文件路径
+      error,
+      columns,
+      data,
+      uploadState,
+      plot_file_path,
       isFontweight,
       downloadUrl,
       fileState,
       select,
-
       error2,
       columns2,
       data2,
@@ -1271,7 +1272,6 @@ class RdaAnalysis extends Component {
       downloadUrl2,
       fileState2,
       select2,
-
       error3,
       columns3,
       data3,
@@ -1281,15 +1281,6 @@ class RdaAnalysis extends Component {
       downloadUrl3,
       fileState3,
       select3,
-
-      /*
-      
-      
-      
-      
-      
-      
-      */
       chartParam,
       themeParam,
       xaxisParam,
@@ -1350,8 +1341,7 @@ class RdaAnalysis extends Component {
               submitState={submitState}
               submitTxt={submitTxt}
               /*
-              
-              */
+               */
               showUpload={this.showUpload}
               fileTab={this.fileTab}
               showUpload2={this.showUpload2}
@@ -1360,8 +1350,7 @@ class RdaAnalysis extends Component {
               fileTab3={this.fileTab3}
               submitImg={this.submitImg}
               /*
-              
-              */
+               */
               plot_file_path={plot_file_path}
               downloadUrl={downloadUrl}
               select={select}
