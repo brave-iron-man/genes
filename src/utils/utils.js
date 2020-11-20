@@ -446,6 +446,7 @@ export const fontTransform = {
   VFDB: "icon-VFDB",
   RDA: "icon-cca",
   CCA: "icon-cca",
+  PCoAenvfit: "icon-cca",
   IntePCA: "icon-pca1",
   InteCorMap: "icon-cor_pearson",
   Volcano: "icon-ViolinPlot",
