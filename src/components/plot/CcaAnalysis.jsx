@@ -81,12 +81,12 @@ const standArr = [
 ];
 
 const color_backup = {
-  first_color: "Science",
+  first_color: "AAAS",
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
-  fifth_color: "Report1",
-  sixth_color: "Report2",
+  fifth_color: "report",
+  sixth_color: "DEF",
   seventh_color: "NPG"
 };
 
@@ -213,25 +213,6 @@ class CcaAnalysis extends Component {
         }
       ],
       selected: [true, false, false],
-
-      downloadArr: [
-        //下载类型
-        {
-          suffix: ".pdf",
-          name: "flowerplot.pdf",
-          type: "application/pdf"
-        },
-        {
-          suffix: ".png",
-          name: "flowerplot.png",
-          type: "image/png"
-        },
-        {
-          suffix: ".svg",
-          name: "flowerplot.svg",
-          type: "image/svg+xml"
-        }
-      ],
 
       checkedList: [],
       indeterminate: false,
@@ -499,13 +480,21 @@ class CcaAnalysis extends Component {
           }
         );
       } else if (tips == "factor_file") {
+        const first_factor = [...res.data.show_data[0]];
+        first_factor.shift();
+        const { parameterParam } = this.state;
+        parameterParam["select_factor"] = first_factor.toString();
         this.setState(
           {
             dataSource2: obj.data,
             columns2: obj.columns,
             error2: "文件上传成功",
             uploadState2: true,
-            isFontweight2: true
+            isFontweight2: true,
+
+            checkedList: first_factor,
+            plainOptions: first_factor,
+            parameterParam: parameterParam
           },
           () => {
             this.timeOut = setTimeout(() => {
@@ -517,13 +506,23 @@ class CcaAnalysis extends Component {
           }
         );
       } else {
+        const second_group = [];
+        obj.data.forEach(item => {
+          second_group.push(item[obj.columns[1].title]);
+        });
+        const { parameterParam } = this.state;
+        parameterParam["select_group"] = [...new Set(second_group)].toString();
         this.setState(
           {
             dataSource3: obj.data,
             columns3: obj.columns,
             error3: "文件上传成功",
             uploadState3: true,
-            isFontweight3: true
+            isFontweight3: true,
+
+            checkedList2: [...new Set(second_group)],
+            plainOptions2: [...new Set(second_group)],
+            parameterParam: parameterParam
           },
           () => {
             this.timeOut = setTimeout(() => {
@@ -560,7 +559,7 @@ class CcaAnalysis extends Component {
         first_factor.shift();
         const second_group = [];
         group_show.data.forEach(item => {
-          second_group.push(item.Group);
+          second_group.push(item[group_show.columns[1].title]);
         });
 
         const download_obj = { png: "", pdf: "" };
@@ -984,7 +983,11 @@ class CcaAnalysis extends Component {
       plot_file_path,
       plot_file_path2,
       plot_file_path3,
-      project_id
+      project_id,
+      checkedList,
+      plainOptions,
+      checkedList2,
+      plainOptions2
     } = this.state;
 
     var plotparams = {
@@ -1016,7 +1019,11 @@ class CcaAnalysis extends Component {
         yaxisState: yaxisState,
         legendState: legendState,
         submitState: submitState,
-        project_path: project_path
+        project_path: project_path,
+        checkedList: checkedList,
+        plainOptions: plainOptions,
+        checkedList2: checkedList2,
+        plainOptions2: plainOptions2
       }
     };
     storageFn("CCAplot", JSON.stringify(plotparams));
@@ -1162,6 +1169,10 @@ class CcaAnalysis extends Component {
           }
         );
       } else if (type == "second_props") {
+        const first_factor = [...obj.show_data[0]];
+        first_factor.shift();
+        const { parameterParam } = this.state;
+        parameterParam["select_factor"] = first_factor.toString();
         this.setState(
           {
             submitState: 0,
@@ -1170,7 +1181,11 @@ class CcaAnalysis extends Component {
             columns2: dataSource.columns,
             plot_file_path2: obj.file_save_path,
             isFontweight2: true,
-            error2: "文件上传成功"
+            error2: "文件上传成功",
+
+            checkedList: first_factor,
+            plainOptions: first_factor,
+            parameterParam: parameterParam
           },
           () => {
             this.timeOut = setTimeout(() => {
@@ -1182,6 +1197,12 @@ class CcaAnalysis extends Component {
           }
         );
       } else {
+        const second_group = [];
+        dataSource.data.forEach(item => {
+          second_group.push(item[dataSource.columns[1].title]);
+        });
+        const { parameterParam } = this.state;
+        parameterParam["select_group"] = [...new Set(second_group)].toString();
         this.setState(
           {
             submitState: 0,
@@ -1190,7 +1211,11 @@ class CcaAnalysis extends Component {
             columns3: dataSource.columns,
             plot_file_path3: obj.file_save_path,
             isFontweight3: true,
-            error3: "文件上传成功"
+            error3: "文件上传成功",
+
+            checkedList2: [...new Set(second_group)],
+            plainOptions2: [...new Set(second_group)],
+            parameterParam: parameterParam
           },
           () => {
             this.timeOut = setTimeout(() => {
