@@ -94,6 +94,9 @@ const AsyncAssoNetWorkPlot = asyncComponent(() =>
 const AsyncPCoAEnvfit = asyncComponent(() =>
   import("../components/plot/PCoAEnvfit")
 );
+const AsyncSankeyPlot = asyncComponent(() =>
+  import("../components/plot/SankeyPlot")
+);
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -160,6 +163,7 @@ class ChartRouter extends React.Component {
           component={AsyncAssoNetWorkPlot}
         />
         <Route path="/chart/PCoAEnvfit" exact component={AsyncPCoAEnvfit} />
+        <Route path="/chart/SankeyPlot" exact component={AsyncSankeyPlot} />
       </Switch>
     );
   }

@@ -2,8 +2,8 @@ import React, { Component } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "antd";
 import { history } from "../../App";
-import { IconFont } from "../common/IconFontComponent";
-import { fontTransform } from "../../utils/utils";
+import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { fontTransform, fontIconSymbolArr } from "../../utils/utils";
 import "../../style/leftNav";
 
 class LeftNav extends Component {
@@ -64,11 +64,18 @@ class LeftNav extends Component {
                   paddingLeft: "20px"
                 }}
               >
-                <IconFont
-                  icon={fontTransform[val.plot_en_name]}
-                  style={{ fontSize: 26, marginRight: 10 }}
-                />
-                {/* <div className={`chart-img ${val.plot_en_name}`}></div> */}
+                {fontIconSymbolArr.indexOf(val.plot_en_name) === -1 ? (
+                  <IconFont
+                    icon={fontTransform[val.plot_en_name]}
+                    style={{ fontSize: 26, marginRight: 10 }}
+                  />
+                ) : (
+                  <IconFontSymbol
+                    icon={fontTransform[val.plot_en_name]}
+                    style={{ fontSize: 26, marginTop: 11, marginRight: 10 }}
+                  />
+                )}
+
                 <span className="chart-txt">{val.plot_name}</span>
               </Link>
               {/* </div> */}

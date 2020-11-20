@@ -8,7 +8,8 @@ import {
   Upload,
   message,
   Tooltip,
-  Dropdown
+  Dropdown,
+  InputNumber
 } from "antd";
 import { Link } from "react-router-dom";
 import $ from "jquery";
@@ -673,7 +674,6 @@ class FileUploadComponent extends Component {
               <div
                 onClick={() => {
                   if (storageFn("token")) {
-                    // fileTab(1);
                     this.setState({
                       fileState: 1,
                       select: false
@@ -1907,13 +1907,129 @@ class LineStyleComponent extends Component {
     );
   }
 }
+
+// 移动模式
+class MultiCheckedIconComponent extends Component {
+  render() {
+    const {
+      iconArr,
+      iconType,
+      labelName,
+      multiChange,
+      labelNameStyle,
+      iconContainerStyle,
+      mutiCheckedIconStyle
+    } = this.props;
+    return (
+      <div
+        className="muti-checked-icon-component"
+        style={{ ...mutiCheckedIconStyle }}
+      >
+        <span className="mc-icon-component-label" style={{ ...labelNameStyle }}>
+          {labelName}
+        </span>
+        <div className="mc-icon-component-wrap">
+          {iconArr.map((item, index) => (
+            <Tooltip title={item.title} key={item.title}>
+              <span
+                onClick={() => multiChange(index)}
+                className="mci-component-wrap_span"
+                style={{ ...iconContainerStyle }}
+              >
+                {iconType === "sample" ? (
+                  <IconFont icon={item.icon} />
+                ) : (
+                  <IconFontSymbol
+                    icon={item.checked ? item.iconActive : item.icon}
+                    style={{
+                      fontSize: 30
+                    }}
+                  />
+                )}
+              </span>
+            </Tooltip>
+          ))}
+        </div>
+      </div>
+    );
+  }
+}
+
+// 小数位数decimal digits
+class DecimalDigitsComponent extends Component {
+  render() {
+    const {
+      nodeValue,
+      linkValue,
+      labelName,
+      inputChange,
+      nodeLabelStyle,
+      linkLabelStyle,
+      labelNameStyle,
+      nodeDefaultBool,
+      linkDefaultBool,
+      decimalContainerStyle
+    } = this.props;
+    const nodeObj = nodeDefaultBool
+      ? {
+          defaultValue: nodeValue
+        }
+      : {
+          value: nodeValue
+        };
+    const linkObj = linkDefaultBool
+      ? {
+          defaultValue: linkValue
+        }
+      : {
+          value: linkValue
+        };
+    return (
+      <div
+        className="decimal-digits-component-style"
+        style={{ ...decimalContainerStyle }}
+      >
+        <span
+          className="dd-component-style-label"
+          style={{ ...labelNameStyle }}
+        >
+          {labelName}
+        </span>
+        <div className="dd-component-style-wrap">
+          <div className="ddc-style-wrap-node">
+            <div className="ddcs-wrap-node-txt" style={{ ...nodeLabelStyle }}>
+              {nodeValue || "节点值"}
+            </div>
+            <InputNumber
+              {...nodeObj}
+              className="ddcs-wrap-node-input"
+              onChange={value => inputChange(value, "node")}
+            />
+          </div>
+          <div className="ddc-style-wrap-link">
+            <div className="ddcs-wrap-link-txt" style={{ ...linkLabelStyle }}>
+              {linkValue || "连接值"}
+            </div>
+            <InputNumber
+              {...linkObj}
+              className="ddcs-wrap-link-input"
+              onChange={value => inputChange(value, "link")}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
 export {
+  MultiCheckedIconComponent,
   ChartColorsOtherComponent,
   discreteColorsCollection,
   gradientColorsCollection,
   MoreFileUploadComponent,
   PureFileUploadComponent,
   ThemeSetRotateComponent,
+  DecimalDigitsComponent,
   DownloadMenuComponent,
   ChartColorsComponent,
   CloudUpdateComponent,

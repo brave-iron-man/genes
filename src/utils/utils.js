@@ -420,6 +420,9 @@ export const getFileSuffix = name => {
   return arr[0];
 };
 
+// 复杂icon
+export const fontIconSymbolArr = [];
+
 // 字体库名转换
 export const fontTransform = {
   chartOverview: "icon-chart",
