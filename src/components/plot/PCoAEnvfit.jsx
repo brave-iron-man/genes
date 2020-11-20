@@ -34,14 +34,17 @@ import {
 } from "../../utils/tableMethods";
 import { coloArr } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
 import "../../style/flowerplot";
 const { Option } = Select;
 const CheckboxGroup = Checkbox.Group;
 const colorsList = coloArr;
-
 const maintitleFont = [
   { name: "serif", value: "serif" },
   { name: "sans", value: "sans" },
@@ -182,10 +185,7 @@ class PCoAEnvfit extends Component {
         p_adjust: "bonferroni",
         scale_v: "1",
         scale_f: "1.8",
-        // show_species: false,
         show_factor: true,
-        // num_species: "10",
-        // sort_species: "goodness",
         show_label: false,
         confidence_ellipse: "0.95",
         select_group: "",
@@ -222,8 +222,6 @@ class PCoAEnvfit extends Component {
 
       plainOptions: [],
       plainOptions2: []
-
-      // is_show_species: false
     };
     this.timeOut = null;
   }
@@ -257,7 +255,6 @@ class PCoAEnvfit extends Component {
         updateState: 2,
         selected: selected,
         project_id: plot.project_id,
-        // is_show_species: plot.parameterParam.show_species,
         isFactor: !plot.parameterParam.show_factor
       });
     } else {
@@ -289,7 +286,7 @@ class PCoAEnvfit extends Component {
       parameterParam: parameterParam,
       legendParam: legendParam
     };
-    handleFetchPostJson("/plottool/cca_preview/", {
+    handleFetchPostJson("/plottool/pcoa_preview/", {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
@@ -378,7 +375,6 @@ class PCoAEnvfit extends Component {
           {
             ...param,
             isFactor: !param.show_factor,
-            // is_show_species: resource.param_data.show_species,
             isFontweight: true,
             isFontweight2: true,
             isFontweight3: true,
@@ -544,7 +540,7 @@ class PCoAEnvfit extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/cca_sample/").then(res => {
+    handleFetchGet("plottool/pcoa_sample/").then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           factor_data = res.data.factor,
@@ -758,6 +754,9 @@ class PCoAEnvfit extends Component {
     if (param == "parameterParam") {
       parameterParam[name] = value;
     } else if (param == "chartParam") {
+      if (name == "color_tip") {
+        chartParam["color"] = color_backup[value];
+      }
       chartParam[name] = value;
     } else if (param == "themeParam") {
       themeParam[name] = value;
@@ -781,13 +780,8 @@ class PCoAEnvfit extends Component {
   radioChange = (e, name) => {
     const parameterParam = this.state.parameterParam;
     parameterParam[name] = e.target.value;
-    // let is_show_species;
-    // if (name == "show_species") {
-    //   is_show_species = e.target.value;
-    // }
     this.setState({
       parameterParam: parameterParam,
-      // is_show_species: is_show_species,
       isFactor: name === "show_factor" ? !e.target.value : this.state.isFactor
     });
   };
@@ -936,7 +930,7 @@ class PCoAEnvfit extends Component {
       plot_file_path2,
       plot_file_path3
     } = this.state;
-    chartParam["color"] = color_backup[chartParam.color_tip];
+    // chartParam["color"] = color_backup[chartParam.color_tip];
     let plot_param = Object.assign(
       {},
       chartParam,
@@ -985,7 +979,8 @@ class PCoAEnvfit extends Component {
       checkedList,
       plainOptions,
       checkedList2,
-      plainOptions2
+      plainOptions2,
+      download_obj
     } = this.state;
 
     var plotparams = {
@@ -1021,7 +1016,8 @@ class PCoAEnvfit extends Component {
         checkedList: checkedList,
         plainOptions: plainOptions,
         checkedList2: checkedList2,
-        plainOptions2: plainOptions2
+        plainOptions2: plainOptions2,
+        download_obj: download_obj
       }
     };
     storageFn("PCoAEnvfit", JSON.stringify(plotparams));
@@ -1041,7 +1037,7 @@ class PCoAEnvfit extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/cca/", this.paramsFn())
+    handleFetchPostJson("/plottool/pcoa/", this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -1112,7 +1108,7 @@ class PCoAEnvfit extends Component {
     const params = {};
     params["project_id"] = project_id;
     params["plot_param"] = plot_param;
-    handleFetchPostJson("/plottool/cca_update/", params).then(res => {
+    handleFetchPut("/plottool/pcoa/", params).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"
@@ -1180,7 +1176,6 @@ class PCoAEnvfit extends Component {
             plot_file_path2: obj.file_save_path,
             isFontweight2: true,
             error2: "文件上传成功",
-
             checkedList: first_factor,
             plainOptions: first_factor,
             parameterParam: parameterParam
@@ -1210,7 +1205,6 @@ class PCoAEnvfit extends Component {
             plot_file_path3: obj.file_save_path,
             isFontweight3: true,
             error3: "文件上传成功",
-
             checkedList2: [...new Set(second_group)],
             plainOptions2: [...new Set(second_group)],
             parameterParam: parameterParam
@@ -1248,17 +1242,15 @@ class PCoAEnvfit extends Component {
       submitState,
       submitTxt,
       project_path,
-
-      error, //文件上传错误
-      columns, //表格头部
-      data, //表格内容
-      uploadState, //文件上传成功true，失败false
-      plot_file_path, //文件路径
+      error,
+      columns,
+      data,
+      uploadState,
+      plot_file_path,
       isFontweight,
       downloadUrl,
       fileState,
       select,
-
       error2,
       columns2,
       data2,
@@ -1268,7 +1260,6 @@ class PCoAEnvfit extends Component {
       downloadUrl2,
       fileState2,
       select2,
-
       error3,
       columns3,
       data3,
@@ -1278,15 +1269,6 @@ class PCoAEnvfit extends Component {
       downloadUrl3,
       fileState3,
       select3,
-
-      /*
-      
-      
-      
-      
-      
-      
-      */
       chartParam,
       themeParam,
       xaxisParam,
@@ -1294,8 +1276,8 @@ class PCoAEnvfit extends Component {
       legendParam,
       parameterParam
     } = this.state;
-    const random = new Date();
 
+    const random = new Date();
     const downMenu = (
       <Menu>
         <Menu.Item key="png">
@@ -1311,7 +1293,7 @@ class PCoAEnvfit extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            <div className="title">PCoA-envfit</div>
+            <div className="title">PCoA-envfit分析</div>
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">
@@ -1347,8 +1329,7 @@ class PCoAEnvfit extends Component {
               submitState={submitState}
               submitTxt={submitTxt}
               /*
-              
-              */
+               */
               showUpload={this.showUpload}
               fileTab={this.fileTab}
               showUpload2={this.showUpload2}
@@ -1357,8 +1338,7 @@ class PCoAEnvfit extends Component {
               fileTab3={this.fileTab3}
               submitImg={this.submitImg}
               /*
-              
-              */
+               */
               plot_file_path={plot_file_path}
               downloadUrl={downloadUrl}
               select={select}
@@ -1603,72 +1583,6 @@ class PCoAEnvfit extends Component {
                       </Radio.Group>
                     </div>
                   </div>
-
-                  {/* <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
-                      显示物种
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "show_species")}
-                        value={parameterParam.show_species}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div> */}
-
-                  {/* <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
-                      排序方法
-                    </div>
-                    <Select
-                      value={parameterParam.sort_species}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "sort_species",
-                          "parameterParam"
-                        )
-                      }
-                      disabled={!this.state.is_show_species}
-                    >
-                      <Option value="goodness">goodness</Option>
-                      <Option value="abundance">abundance</Option>
-                    </Select>
-                  </div> */}
-
-                  {/* <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
-                      物种数量
-                    </div>
-                    <Input
-                      value={parameterParam.num_species}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "num_species",
-                          "parameterParam"
-                        )
-                      }
-                      placeholder="默认10，取值范围≥1 的整数"
-                      className="chart-color-select"
-                      style={{ width: "225px", background: "#f5f5f5" }}
-                      disabled={!this.state.is_show_species}
-                    />
-                  </div> */}
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div
