@@ -31,12 +31,19 @@ import {
   ItemListContainer,
   AdjustmentContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import { handleFetchGet, handleFetchPostJson } from "../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPut,
+  handleFetchPostJson
+} from "../../request/request";
+import sankeyApi from "../../fetch/cloudPlot";
+import fetch from "../../fetch/fetch";
 import "../../utils/d3.v3.min.js";
 import "../../utils/sankey.js";
 import "../../utils/dragdealer.js";
 const { Panel } = Collapse;
 
+let timer = null;
 const nodeLink = /^[0-3]$/;
 const margin = {
   top: 70,
@@ -86,10 +93,11 @@ export default class SankeyPlot extends Component {
     plot_file_path: "",
     uploadState: false,
     isFontweight: false,
-    submitTxt: "提交分析",
+    submitTxt: "提交绘图",
 
     columns: [],
     dataSource: [],
+    plotData: {},
 
     nodeValue: 0,
     linkValue: 0,
@@ -125,7 +133,7 @@ export default class SankeyPlot extends Component {
     ],
     chartColors: "first_color",
 
-    main_title: "1111",
+    main_title: "",
     main_title_size: "12",
     main_title_font: "Arial",
     main_title_color: "#000000",
@@ -142,16 +150,158 @@ export default class SankeyPlot extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("pc-img-box-svg");
-    this.setState(
-      {
-        width: this.container.clientWidth,
-        height: this.container.clientHeight
-      },
-      () => {
-        this.draw();
-      }
-    );
+    this.setState({
+      width: this.container.clientWidth,
+      height: this.container.clientHeight
+    });
+    const { state } = this.props.location;
+    if (sessionStorage.getItem("sankey")) {
+      // this.setState(
+      //   {
+      //     ...JSON.parse(sessionStorage.getItem("sankey"))
+      //   },
+      //   () => {
+      //     this.drawPCA();
+      //   }
+      // );
+    } else if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else {
+      this.sampleFn("default");
+    }
   }
+
+  componentDidUpdate() {
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          submitState: 0,
+          cloudFile: false,
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.cloudFileFn(this.props.args.path, "data");
+        }
+      );
+    }
+  }
+
+  componentWillUnmount() {
+    clearTimeout(timer);
+    $(window).unbind("resize", this.resizeFn);
+    sessionStorage.removeItem("sankey");
+  }
+
+  // 示例接口
+  sampleFn = type => {
+    handleFetchGet(sankeyApi.sankey_sample)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let obj = {};
+          if (type === "default") {
+            const tableObj = columnsData(data.data);
+            obj = {
+              plotData: data.json,
+              columns: tableObj.columns,
+              dataSource: tableObj.data,
+              plot_file_path: data.data.data_path
+            };
+          }
+          obj.submitState = 0;
+          obj.sample_path = data.data.data_path;
+          this.setState(obj, () => {
+            if (type === "default") {
+              this.draw();
+            }
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取数据失败！");
+      });
+  };
+
+  // 云端接口
+  cloudFileFn = path => {
+    handleFetchPostJson(fetch.select_pdata, {
+      select_path: path
+    })
+      .then(({ data }) => {
+        let stateObj = {};
+        let disappear = {};
+        if (data.code === 2000) {
+          let dataObj = columnsData({
+            show_data: data.show_data
+          });
+          stateObj = {
+            uploadState: true,
+            isFontweight: true,
+            error: "文件上传成功！",
+            columns: dataObj.columns,
+            dataSource: dataObj.data,
+            plot_file_path: data.data_path
+          };
+          disappear = {
+            error: "",
+            uploadState: false
+          };
+        } else {
+          stateObj = {
+            uploadState: false,
+            error: data.message
+          };
+        }
+        this.setState(stateObj, () => {
+          if (data.code !== 2000) return;
+          timer = setTimeout(() => {
+            this.setState(disappear);
+          }, 3000);
+        });
+      })
+      .catch(err => {
+        message.error("获取失败！");
+      });
+  };
+
+  // 结果预览
+  resultPreview = id => {
+    handleFetchPostJson(sankeyApi.sankey_preview, {
+      project_id: id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          const dataObj = columnsData(data.data_file);
+          this.setState(
+            {
+              tab: 1,
+              submitState: 2,
+              ...data.param_data,
+              plotData: data.plot_data,
+              columns: dataObj.columns,
+              dataSource: dataObj.data,
+              plot_file_path: data.data_file.path
+            },
+            () => {
+              // this.draw();
+            }
+          );
+        } else {
+          this.setState({
+            error: data.message || "获取文件失败！",
+            error2: data.message || "获取文件失败！"
+          });
+        }
+      })
+      .catch(err => {
+        message.error("获取失败！");
+      });
+  };
 
   // 右侧图表数据、图表调整
   tabFn = index => {
@@ -168,14 +318,16 @@ export default class SankeyPlot extends Component {
       });
     } else {
       if (data.code === 2000) {
+        const tableObj = columnsData(data);
         this.setState(
           {
             submitState: 0,
             uploadState: true,
             isFontweight: true,
             error: "文件上传成功！",
-            plot_file_path: data.file_save_path,
-            textarea: data.show_data.join("")
+            columns: tableObj.columns,
+            dataSource: tableObj.data,
+            plot_file_path: data.file_save_path
           },
           () => {
             timer = setTimeout(() => {
@@ -377,6 +529,7 @@ export default class SankeyPlot extends Component {
       l_text_color,
       l_title_color
     } = this.state;
+    const themeSpace = main_title ? 40 : 0;
     var data = {
       links: [
         { source: 0, target: 3, value: 15 },
@@ -402,21 +555,21 @@ export default class SankeyPlot extends Component {
 
     svg
       .append("g")
-      // .attr("transform", "translate(50%, 20)")
+      .attr("transform", `translate(${width / 2}, 20)`)
       .append("text")
       .text(main_title)
-      // .attr("font-sze", main_title_size + "px")
-      // .attr("font-family", main_title_font)
-      .attr("fill", main_title_color);
-    // .attr("text-anchor", "middle")
-    // .attr("dominant-baseline", "middle");
+      .attr("font-size", main_title_size + "px")
+      .attr("font-family", main_title_font)
+      .attr("fill", main_title_color)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle");
 
     this.padding = paddingmultiplier * (1 - density) + 3;
     const sankey = d3
       .sankey()
       .nodeWidth(30)
       .nodePadding(this.padding)
-      .size([width, height - 40]);
+      .size([width, height - themeSpace]);
 
     const path = sankey.reversibleLink();
 
@@ -427,7 +580,7 @@ export default class SankeyPlot extends Component {
 
     let g = svg
       .append("g")
-      .attr("transform", "translate(0, 40)")
+      .attr("transform", `translate(0, ${themeSpace})`)
       .selectAll(".link")
       .data(data.links)
       .enter()
@@ -479,7 +632,7 @@ export default class SankeyPlot extends Component {
 
     let c = svg
       .append("g") //node
-      .attr("transform", "translate(0, 40)")
+      .attr("transform", `translate(0, ${themeSpace})`)
       .selectAll(".node")
       .data(data.nodes)
       .enter()
@@ -658,6 +811,25 @@ export default class SankeyPlot extends Component {
   // 下载
   downloadButton = () => {};
 
+  // 保存参数
+  saveArg = () => {
+    const {
+      tab,
+      width,
+      height,
+      error,
+      submitState,
+      sample_path,
+      cloudFile,
+      plot_file_path,
+      uploadState,
+      isFontweight,
+      submitTxt,
+      ...other
+    } = this.state;
+    return other;
+  };
+
   // 提交分析
   submitImg = () => {
     const { submitState, plot_file_path } = this.state;
@@ -666,38 +838,45 @@ export default class SankeyPlot extends Component {
       return;
     } else if (submitState) {
       return;
+    } else if (!plot_file_path) {
+      message.warning("请上传数据文件！");
+      return;
     }
-    if (!this.submitUpdate()) return;
     this.setState({
       submitState: 1,
-      submitTxt: "分析中..."
+      submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.vfdb, {
+    handleFetchPostJson(sankeyApi.sankey, {
       data_file: plot_file_path,
-      plot_param: {
-        ...this.paramsFn()
-      }
+      plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          this.setState({
-            tab: 1,
-            updateState: 2,
-            updateTitle: "",
-            project_id: data.project_id
-          });
-          cloudPlotMsgSuccess(data.project_id);
+          this.setState(
+            {
+              tab: 1,
+              plotData: data.plot_data,
+              project_id: data.project_id
+            },
+            () => {
+              // if (!data.plot_data.list || !data.plot_data.list.length) {
+              //   message.error("暂无数据！");
+              //   return;
+              // }
+              this.draw();
+            }
+          );
         } else {
           message.error(data.message);
         }
         this.setState(
           {
-            submitTxt: "提交分析",
+            submitTxt: "提交绘图",
             submitState: data.code === 2000 ? 2 : 0
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem("vfd", JSON.stringify(this.state));
+              sessionStorage.setItem("sankey", JSON.stringify(this.state));
             }
           }
         );
@@ -711,7 +890,25 @@ export default class SankeyPlot extends Component {
   };
 
   // 更新
-  updateFn = () => {};
+  updateFn = () => {
+    const { project_id } = this.state;
+    if (!project_id) return;
+    handleFetchPut(sankeyApi.sankey, {
+      project_id: project_id,
+      plot_param: this.saveArg()
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          sessionStorage.setItem("sankey", JSON.stringify(this.state));
+          this.draw();
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {
+        message.error("更新失败！");
+      });
+  };
 
   render() {
     const {
@@ -804,7 +1001,6 @@ export default class SankeyPlot extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
-              acceptTypeArr={[".fas", ".fasta", ".faa"]}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

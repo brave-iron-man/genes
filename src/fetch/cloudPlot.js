@@ -22,5 +22,10 @@ export default {
   // 关联网络分析
   asso_preview: "plottool/asso_preview/", // 结果预览
   asso_net: "plottool/asso_net/", // 提交绘图、更新绘图
-  asso_sample: "plottool/asso_sample/" // 示例数据获取
+  asso_sample: "plottool/asso_sample/", // 示例数据获取
+
+  // 桑基图
+  sankey: "plottool/sankey/", // 提交绘图、更新绘图
+  sankey_preview: "plottool/sankey_preview", // 结果预览
+  sankey_sample: "plottool/sankey_sample/" // 示例数据获取
 };
