@@ -1932,12 +1932,17 @@ class MultiCheckedIconComponent extends Component {
           {iconArr.map((item, index) => (
             <Tooltip title={item.title} key={item.title}>
               <span
-                onClick={() => multiChange(index)}
+                onClick={() => multiChange(index, item.checked)}
                 className="mci-component-wrap_span"
                 style={{ ...iconContainerStyle }}
               >
                 {iconType === "sample" ? (
-                  <IconFont icon={item.icon} />
+                  <IconFont
+                    icon={item.icon}
+                    style={{
+                      fontSize: 30
+                    }}
+                  />
                 ) : (
                   <IconFontSymbol
                     icon={item.checked ? item.iconActive : item.icon}
@@ -1962,14 +1967,19 @@ class DecimalDigitsComponent extends Component {
       nodeValue,
       linkValue,
       labelName,
+      nodeLabel,
+      linkLabel,
       inputChange,
       nodeLabelStyle,
       linkLabelStyle,
       labelNameStyle,
       nodeDefaultBool,
       linkDefaultBool,
-      decimalContainerStyle
+      decimalContainerStyle,
+      ...other
     } = this.props;
+    console.log(nodeValue);
+    console.log(linkValue);
     const nodeObj = nodeDefaultBool
       ? {
           defaultValue: nodeValue
@@ -1984,6 +1994,7 @@ class DecimalDigitsComponent extends Component {
       : {
           value: linkValue
         };
+
     return (
       <div
         className="decimal-digits-component-style"
@@ -1998,9 +2009,10 @@ class DecimalDigitsComponent extends Component {
         <div className="dd-component-style-wrap">
           <div className="ddc-style-wrap-node">
             <div className="ddcs-wrap-node-txt" style={{ ...nodeLabelStyle }}>
-              {nodeValue || "节点值"}
+              {nodeLabel || "节点值"}
             </div>
             <InputNumber
+              {...other}
               {...nodeObj}
               className="ddcs-wrap-node-input"
               onChange={value => inputChange(value, "node")}
@@ -2008,9 +2020,10 @@ class DecimalDigitsComponent extends Component {
           </div>
           <div className="ddc-style-wrap-link">
             <div className="ddcs-wrap-link-txt" style={{ ...linkLabelStyle }}>
-              {linkValue || "连接值"}
+              {linkLabel || "连接值"}
             </div>
             <InputNumber
+              {...other}
               {...linkObj}
               className="ddcs-wrap-link-input"
               onChange={value => inputChange(value, "link")}

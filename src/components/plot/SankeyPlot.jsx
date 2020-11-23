@@ -1,17 +1,8 @@
 import React, { Component } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import $ from "jquery";
 
-import TableComponent from "../common/analysisCommon/TableComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
-import {
-  debounce,
-  searchMethod,
-  dataReorganization,
-  removeColPickMethod,
-  checkBoxChangeMethod
-} from "../../utils/tableMethods";
 import {
   storageFn,
   storageDel,
@@ -25,6 +16,7 @@ import {
   CloudTitleComponent,
   FileUploadComponent,
   ChartColorsComponent,
+  DownloadMenuComponent,
   DecimalDigitsComponent,
   ThemeSetRotateComponent,
   MultiCheckedIconComponent
@@ -40,11 +32,53 @@ import {
   AdjustmentContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
+import "../../utils/d3.v3.min.js";
+import "../../utils/sankey.js";
+import "../../utils/dragdealer.js";
 const { Panel } = Collapse;
 
+const nodeLink = /^[0-3]$/;
+const margin = {
+  top: 70,
+  left: 40,
+  right: 10,
+  bottom: 30
+};
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件"
+  }
+];
+// const density = 0.5;
+const fixedlayout = [];
+const minnodewidth = 50;
+const paddingmultiplier = 100;
+const parallelrendering = false;
+const color = d3.scale.category20();
+const formatNumber = d3.format(",.0f");
+const format2Number = d3.format(",.2f");
+const format1Number = d3.format(",.1f");
+const format3Number = d3.format(",.3f");
+const nodeLinkFormat = function(format, value) {
+  if (format === 0) return formatNumber(value);
+  if (format === 1) return format1Number(value);
+  if (format === 2) return format2Number(value);
+  return format3Number(value);
+};
 export default class SankeyPlot extends Component {
   state = {
     tab: 0,
+    width: 0,
+    height: 0,
     error: "",
     submitState: 0,
     sample_path: "",
@@ -60,16 +94,16 @@ export default class SankeyPlot extends Component {
     nodeValue: 0,
     linkValue: 0,
     opacity: 0.3,
-    lineOpacity: 0.5,
+    density: 0.5,
     iconArr: [
       {
-        checked: false,
+        checked: true,
         title: "左右移动",
         icon: "icon-g_right_left1",
         iconActive: "icon-right_left1"
       },
       {
-        checked: false,
+        checked: true,
         title: "上下移动",
         icon: "icon-g_up_down",
         iconActive: "icon-up_down1"
@@ -78,20 +112,20 @@ export default class SankeyPlot extends Component {
     chartStyleArr: [
       {
         txt: "显示数值",
-        checked: false
+        checked: true
       },
       {
         txt: "显示标签",
-        checked: false
+        checked: true
       },
       {
         txt: "显示关联数",
-        checked: false
+        checked: true
       }
     ],
     chartColors: "first_color",
 
-    main_title: "",
+    main_title: "1111",
     main_title_size: "12",
     main_title_font: "Arial",
     main_title_color: "#000000",
@@ -104,7 +138,20 @@ export default class SankeyPlot extends Component {
     l_title_color: "#000000"
   };
 
-  componentDidMount() {}
+  padding = 28;
+
+  componentDidMount() {
+    this.container = document.getElementById("pc-img-box-svg");
+    this.setState(
+      {
+        width: this.container.clientWidth,
+        height: this.container.clientHeight
+      },
+      () => {
+        this.draw();
+      }
+    );
+  }
 
   // 右侧图表数据、图表调整
   tabFn = index => {
@@ -158,6 +205,458 @@ export default class SankeyPlot extends Component {
       this.cardSample();
     }
   };
+
+  // 选择类
+  selectChange = (value, name, type) => {
+    let obj = {};
+    if (type === "chartColors") {
+    }
+    this.setState(
+      {
+        [name]: value
+      },
+      () => {
+        this.draw();
+      }
+    );
+  };
+
+  selectOtherChange = (value, subType, type, form) => {
+    let obj = {};
+    if (type === "theme") {
+      if (subType === "family") {
+        obj.main_title_font = value;
+      } else {
+        obj.main_title_size = value;
+      }
+    } else {
+      if (form === "title") {
+        if (subType === "family") {
+          obj.l_title_font = value;
+        } else {
+          obj.l_title_size = value;
+        }
+      } else {
+        if (subType === "family") {
+          obj.l_text_font = value;
+        } else {
+          obj.l_text_size = value;
+        }
+      }
+    }
+    this.setState(obj, () => {
+      this.draw();
+    });
+  };
+
+  // checkbox类
+  checkboxChartChange = (value, index) => {
+    let { chartStyleArr } = this.state;
+    chartStyleArr[index].checked = value;
+    this.setState(
+      {
+        chartStyleArr
+      },
+      () => {
+        this.draw();
+      }
+    );
+  };
+
+  // 移动模式
+  multiChange = (index, checked) => {
+    let { iconArr } = this.state;
+    iconArr[index].checked = !checked;
+    this.setState(
+      {
+        iconArr
+      },
+      () => {
+        this.draw();
+      }
+    );
+  };
+
+  // 输入类
+  inputChange = (value, type) => {
+    let obj = {};
+    if (type === "node") {
+      if (!nodeLink.test(value)) return;
+      obj.nodeValue = value;
+    } else if (type === "link") {
+      if (!nodeLink.test(value)) return;
+      obj.linkValue = value;
+    } else {
+      obj.main_title = value;
+    }
+    this.setState(obj, () => {
+      this.draw();
+    });
+  };
+
+  // 图表展开折叠
+  collapseChange = key => {
+    if (key.includes("themeSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#theme-set-title-color",
+          "themeSet",
+          "main_title_color"
+        );
+      });
+    }
+    if (key.includes("labelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#label-set-title-color",
+          "labelSet",
+          "l_title_color"
+        );
+        this.bindColpickMethods(
+          "#label-set-text-color",
+          "labelSet",
+          "l_text_color"
+        );
+      });
+    }
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          // d3.select(".t-title-pca text").attr("fill", `#${hex}`);
+        } else if (obj_name === "labelSet") {
+          if (name === "l_title_color") {
+            // d3.select(".x-title-pca text").attr("fill", `#${hex}`);
+          } else {
+            // d3.selectAll(".xAxis-pca text").attr("fill", `#${hex}`);
+          }
+        }
+        this.setState(
+          {
+            [name]: "#" + hex
+          },
+          () => {
+            // this.updateFn();
+            this.draw();
+          }
+        );
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  // 绘图
+  draw = () => {
+    const {
+      width,
+      height,
+
+      iconArr,
+      opacity,
+      density,
+      nodeValue,
+      linkValue,
+      chartColors,
+      chartStyleArr,
+
+      main_title,
+      main_title_size,
+      main_title_font,
+      main_title_color,
+
+      l_text_size,
+      l_title_size,
+      l_text_font,
+      l_title_font,
+      l_text_color,
+      l_title_color
+    } = this.state;
+    var data = {
+      links: [
+        { source: 0, target: 3, value: 15 },
+        { source: 1, target: 3, value: 20 },
+        { source: 2, target: 3, value: 25 },
+        { source: 2, target: 4, value: 25 },
+        { source: 3, target: 5, value: 60 },
+        { source: 4, target: 5, value: 25 },
+        { source: 4, target: 4, value: 5 }
+      ],
+      nodes: [
+        { name: "Oil" },
+        { name: "Natural Gas" },
+        { name: "Coal" },
+        { name: "Fossil Fuels" },
+        { name: "Electricity" },
+        { name: "Energy" }
+      ]
+    };
+    d3.select("#pc-img-box-svg svg").remove();
+    let svg = d3.select("#pc-img-box-svg").append("svg");
+    svg.attr("width", "100%").attr("height", "100%");
+
+    svg
+      .append("g")
+      // .attr("transform", "translate(50%, 20)")
+      .append("text")
+      .text(main_title)
+      // .attr("font-sze", main_title_size + "px")
+      // .attr("font-family", main_title_font)
+      .attr("fill", main_title_color);
+    // .attr("text-anchor", "middle")
+    // .attr("dominant-baseline", "middle");
+
+    this.padding = paddingmultiplier * (1 - density) + 3;
+    const sankey = d3
+      .sankey()
+      .nodeWidth(30)
+      .nodePadding(this.padding)
+      .size([width, height - 40]);
+
+    const path = sankey.reversibleLink();
+
+    sankey
+      .nodes(data.nodes)
+      .links(data.links)
+      .layout(500);
+
+    let g = svg
+      .append("g")
+      .attr("transform", "translate(0, 40)")
+      .selectAll(".link")
+      .data(data.links)
+      .enter()
+      .append("g")
+      .attr("class", "link")
+      .sort(function(j, i) {
+        return i.dy - j.dy;
+      });
+
+    let h = g
+      .append("path") //path0
+      .attr("d", path(0));
+    let f = g
+      .append("path") //path1
+      .attr("d", path(1));
+    let e = g
+      .append("path") //path2
+      .attr("d", path(2));
+
+    g.attr("fill", function(i, index) {
+      if (i.fill) return i.fill;
+      else if (i.source.fill) return i.source.fill;
+      else
+        return (i.source.color =
+          valueArr[chartColors][index % valueArr[chartColors].length]);
+      // else return (i.source.color = color(i.source.name.replace(/ .*/, "")));
+    })
+      .attr("opacity", opacity)
+      .on("mouseover", function(d) {
+        d3.select(this).style("opacity", 0.7);
+      })
+      .on("mouseout", function(d) {
+        d3.select(this).style("opacity", opacity);
+      })
+      .append("title") //link
+      .text(function(i) {
+        return (
+          i.source.name +
+          " → " +
+          i.target.name +
+          "\n" +
+          i.source.name +
+          " → " +
+          i.target.name +
+          "\n" +
+          nodeLinkFormat(linkValue, i.value)
+        );
+      });
+
+    let c = svg
+      .append("g") //node
+      .attr("transform", "translate(0, 40)")
+      .selectAll(".node")
+      .data(data.nodes)
+      .enter()
+      .append("g")
+      .attr("class", "node")
+      .attr("transform", function(i) {
+        return "translate(" + i.x + "," + i.y + ")";
+      })
+      .call(
+        d3.behavior
+          .drag()
+          .origin(function(i) {
+            return i;
+          })
+          .on("dragstart", function() {
+            this.parentNode.appendChild(this);
+          })
+          .on("drag", b)
+      );
+
+    c.append("rect") //node
+      .attr("height", function(i) {
+        return i.dy;
+      })
+      .attr("width", sankey.nodeWidth())
+      .style("fill", function(i, index) {
+        if (i.fill) return (i.color = i.fill);
+        else
+          return (i.color =
+            valueArr[chartColors][index % valueArr[chartColors].length]);
+      })
+      .style("stroke", function(i) {
+        return d3.rgb(i.color).darker(2);
+      })
+      .on("mouseover", function(d) {
+        svg
+          .selectAll(".link")
+          .filter(function(l) {
+            return l.source == d || l.target == d;
+          })
+          .transition()
+          .style("opacity", 0.7);
+      })
+      .on("mouseout", function(d) {
+        svg
+          .selectAll(".link")
+          .filter(function(l) {
+            return l.source == d || l.target == d;
+          })
+          .transition()
+          .style("opacity", opacity);
+      })
+      .on("dblclick", function(d) {
+        svg
+          .selectAll(".link")
+          .filter(function(l) {
+            return l.target == d;
+          })
+          .attr("display", function() {
+            if (d3.select(this).attr("display") == "none") return "inline";
+            else return "none";
+          });
+      })
+      .append("title")
+      .text(function(i) {
+        return i.name + "\n" + nodeLinkFormat(linkValue, i.value);
+      });
+    c.append("text") //node
+      .attr("x", -6)
+      .attr("y", function(i) {
+        return i.dy / 2;
+      })
+      .attr("dy", ".35em")
+      .attr("text-anchor", "end")
+      .attr("font-size", l_title_size + "px")
+      .attr("font-family", l_title_font)
+      .attr("fill", l_title_color)
+      .text(function(i) {
+        if (chartStyleArr[1].checked) {
+          return i.name;
+        } else {
+          return "";
+        }
+      })
+      .filter(function(i) {
+        return i.x < width / 2;
+      })
+      .attr("x", 6 + sankey.nodeWidth())
+      .attr("text-anchor", "start");
+    if (chartStyleArr[2].checked)
+      c.append("text")
+        .attr("x", -6)
+        .attr("y", function(i) {
+          return i.dy / 2 + 20;
+        })
+        .attr("dy", ".35em")
+        .attr("text-anchor", "end")
+        .attr("font-size", "16px")
+        .text(function(i) {
+          return (
+            "→ " + i.targetLinks.length + " | " + i.sourceLinks.length + " →"
+          );
+        })
+        .filter(function(i) {
+          return i.x < width / 2;
+        })
+        .attr("x", 6 + sankey.nodeWidth())
+        .attr("text-anchor", "start");
+
+    c.append("text") //node
+      .attr("x", function(i) {
+        return -i.dy / 2;
+      })
+      .attr("y", function(i) {
+        return i.dx / 2 + 9;
+      })
+      .attr("transform", "rotate(270)")
+      .attr("text-anchor", "middle")
+      .attr("font-family", l_text_font)
+      .attr("font-size", l_text_size + "px")
+      .text(function(i) {
+        if (i.dy > minnodewidth && chartStyleArr[0].checked) {
+          return nodeLinkFormat(nodeValue, i.value);
+        }
+      })
+      .attr("fill", l_text_color)
+      // .attr("fill", function(d) {
+      //   return d3.rgb(d["color"]).brighter(2);
+      // })
+      // .attr("stroke", function(d) {
+      //   return d3.rgb(d["color"]).darker(2);
+      // })
+      .attr("stroke-width", "1px");
+
+    function b(i) {
+      //dragmove
+      if (iconArr[1].checked) {
+        if (iconArr[0].checked) {
+          d3.select(this).attr(
+            "transform",
+            "translate(" +
+              (i.x = Math.max(0, Math.min(width - i.dx, d3.event.x))) +
+              "," +
+              (i.y = Math.max(0, Math.min(height - i.dy, d3.event.y))) +
+              ")"
+          );
+        } else {
+          d3.select(this).attr(
+            "transform",
+            "translate(" +
+              i.x +
+              "," +
+              (i.y = Math.max(0, Math.min(height - i.dy, d3.event.y))) +
+              ")"
+          );
+        }
+      } else {
+        if (iconArr[0].checked) {
+          d3.select(this).attr(
+            "transform",
+            "translate(" +
+              (i.x = Math.max(0, Math.min(width - i.dx, d3.event.x))) +
+              "," +
+              i.y +
+              ")"
+          );
+        }
+      }
+      sankey.relayout();
+      f.attr("d", path(1));
+      h.attr("d", path(0));
+      e.attr("d", path(2));
+    }
+  };
+
+  // 下载
+  downloadButton = () => {};
 
   // 提交分析
   submitImg = () => {
@@ -230,9 +729,9 @@ export default class SankeyPlot extends Component {
 
       iconArr,
       opacity,
+      density,
       nodeValue,
       linkValue,
-      lineOpacity,
       chartColors,
       chartStyleArr,
 
@@ -254,13 +753,33 @@ export default class SankeyPlot extends Component {
           <div className="plot-content-item1">
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="VFDB数据库注释"
+              title="交互桑基图"
               resultTitle="查看结果"
               helpTitle="查看帮助"
               resultBool={true}
             />
             {/* 表格数据 */}
-            <div className="plot-content-img-box"></div>
+            <div className="plot-content-img-box">
+              <DownloadMenuComponent
+                downloadStyle={{
+                  top: 10,
+                  right: 15
+                }}
+                downloadArr={downloadArr}
+                downloadButton={this.downloadButton}
+              />
+              <div
+                id="pc-img-box-svg"
+                className="pc-img-box-svg"
+                style={{
+                  position: "absolute",
+                  top: 40,
+                  width: "100%",
+                  minHeight: 480,
+                  height: "calc(100% - 40px)"
+                }}
+              ></div>
+            </div>
           </div>
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
@@ -294,6 +813,7 @@ export default class SankeyPlot extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
+                onChange={key => this.collapseChange(key)}
               >
                 <Panel
                   key="globalSet"
@@ -305,15 +825,18 @@ export default class SankeyPlot extends Component {
                   <ChartColorsComponent
                     labelName="图表颜色"
                     selectValue={chartColors}
-                    selectChange={() => {}}
+                    selectChange={value =>
+                      this.selectChange(value, "chartColors", "globalSet")
+                    }
                     labelNameStyle={{
                       marginRight: 30
                     }}
                   />
+
                   <MultiCheckboxComponent
                     labelName="图表样式"
                     checkedArr={chartStyleArr}
-                    checkboxChartChange={() => {}}
+                    checkboxChartChange={this.checkboxChartChange}
                     labelNameStyle={{
                       marginRight: 6,
                       marginLeft: 30
@@ -328,7 +851,9 @@ export default class SankeyPlot extends Component {
 
                   <Transparency
                     value={opacity}
-                    onChange={() => {}}
+                    onChange={value =>
+                      this.selectChange(value, "opacity", "globalSet")
+                    }
                     labelNameStyle={{
                       marginLeft: 30,
                       marginRight: 7,
@@ -339,7 +864,7 @@ export default class SankeyPlot extends Component {
                   <MultiCheckedIconComponent
                     iconArr={iconArr}
                     labelName="移动模式"
-                    multiChange={() => {}}
+                    multiChange={this.multiChange}
                     mutiCheckedIconStyle={{
                       marginTop: 25,
                       marginBottom: 20
@@ -347,9 +872,11 @@ export default class SankeyPlot extends Component {
                   />
 
                   <Transparency
-                    value={lineOpacity}
+                    value={density}
                     labelName="线条疏密"
-                    onChange={() => {}}
+                    onChange={value =>
+                      this.selectChange(value, "density", "globalSet")
+                    }
                     labelNameStyle={{
                       marginLeft: 30,
                       fontFamily: "PingFang"
@@ -360,10 +887,13 @@ export default class SankeyPlot extends Component {
                   />
 
                   <DecimalDigitsComponent
+                    max={3}
+                    min={0}
+                    step={1}
+                    labelName="小数位数"
                     nodeValue={nodeValue}
                     linkValue={linkValue}
-                    labelName="小数位数"
-                    inputChange={() => {}}
+                    inputChange={this.inputChange}
                     decimalContainerStyle={{
                       marginTop: 25
                     }}
@@ -385,14 +915,12 @@ export default class SankeyPlot extends Component {
                     sizeValue={main_title_size}
                     familyValue={main_title_font}
                     colorClass="theme-set-title-color"
-                    inputChange={() => {}}
-                    selectChange={() => {}}
-                    //  inputChange={e =>
-                    //    this.inputChange(e.target.value, "main_title")
-                    //  }
-                    //  selectChange={(value, type) =>
-                    //    this.selectChange(value, type, "theme")
-                    //  }
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "main_title")
+                    }
+                    selectChange={(value, type) =>
+                      this.selectOtherChange(value, type, "theme")
+                    }
                   />
                 </Panel>
                 <Panel
@@ -402,7 +930,30 @@ export default class SankeyPlot extends Component {
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <ThemeSetRotateComponent /> */}
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    colorBg={l_title_color}
+                    sizeValue={l_title_size}
+                    familyValue={l_title_font}
+                    colorClass="label-set-title-color"
+                    selectChange={(value, type) =>
+                      this.selectOtherChange(value, type, "label", "title")
+                    }
+                  />
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    labelName="数值样式"
+                    colorBg={l_text_color}
+                    sizeValue={l_text_size}
+                    familyValue={l_text_font}
+                    colorClass="label-set-text-color"
+                    selectChange={(value, type) =>
+                      this.selectOtherChange(value, type, "label", "text")
+                    }
+                    themeBox={{
+                      marginTop: 25
+                    }}
+                  />
                 </Panel>
               </Collapse>
             </AdjustmentContainer>

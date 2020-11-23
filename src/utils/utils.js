@@ -421,7 +421,7 @@ export const getFileSuffix = name => {
 };
 
 // 复杂icon
-export const fontIconSymbolArr = [];
+export const fontIconSymbolArr = ["SW"];
 
 // 字体库名转换
 export const fontTransform = {
@@ -458,7 +458,10 @@ export const fontTransform = {
   AssoNetWorkPlot: "icon-huaban86",
   SankeyPlot: "icon-SankeyPlot",
   Go: "icon-GO",
-  KEGG: "icon-KEGG"
+  KEGGenrich: "icon-KEGG",
+  NR: "icon-NR",
+  SW: "icon-SW",
+  ArcDiagram: "icon-ArcDiagram"
 };
 
 // 匹配h1、h2标签、属性、内容
