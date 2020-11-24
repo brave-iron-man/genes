@@ -644,8 +644,6 @@ export default class SankeyPlot extends Component {
           count++;
         }
         return (i.source.color = colorsObj[i.source.name]);
-        // return (i.source.color =
-        //   valueArr[chartColors][index % valueArr[chartColors].length]);
       }
     })
       .attr("opacity", opacity)
@@ -658,10 +656,6 @@ export default class SankeyPlot extends Component {
       .append("title") //link
       .text(function(i) {
         return (
-          i.source.name +
-          " → " +
-          i.target.name +
-          "\n" +
           i.source.name +
           " → " +
           i.target.name +
