@@ -34,7 +34,7 @@ const checkBoxChangeMethod = (value, columns, new_columns) => {
 //防抖的方法
 const debounce = (func, wait = 300) => {
   let timeout; // 定时器变量
-  return function(event) {
+  return function (event) {
     clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
     event.persist && event.persist(); //保留对事件的引用
     //const event = e && {...e}   //深拷贝事件对象
@@ -47,7 +47,7 @@ const debounce = (func, wait = 300) => {
 //防抖的方法
 const debounceOther = (func, wait = 800) => {
   let timeout; // 定时器变量
-  return function() {
+  return function () {
     clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
     // event.persist && event.persist(); //保留对事件的引用
     //const event = e && {...e}   //深拷贝事件对象
@@ -401,7 +401,7 @@ const dataStochasticMethod = dataJson => {
 
 const stripscript = s => {
   var pattern = new RegExp(
-    "[`~!@#$^&*()=|{}':;',\\[\\].<>/?~！@#￥……&*（）——|{}【】‘；：”“'。，、？% s*]"
+    "[`~!@#$^&*()=|{}':;',\\[\\].<>/?~！@#￥……&*（）——|{}【】‘；：”“'。，、？% *]"
   );
   var rs = "";
   for (var i = 0; i < s.length; i++) {
@@ -466,6 +466,43 @@ const deepcopy = arr => {
   return result;
 };
 
+const font_list = [
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "微软雅黑", value: "Microsoft Yahei" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" }
+];
+
+const font_list_image = [
+  { name: "serif", value: "serif" },
+  { name: "sans", value: "sans" },
+  { name: "mono", value: "mono" }
+];
+
+const fontsize_list = [
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20"
+];
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -483,5 +520,8 @@ export {
   stripscript,
   getGroupMethod,
   deepcopy,
-  debounceOther
+  debounceOther,
+  fontsize_list,
+  font_list,
+  font_list_image
 };

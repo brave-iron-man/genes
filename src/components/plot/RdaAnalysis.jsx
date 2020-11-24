@@ -31,7 +31,9 @@ import {
 import {
   colorRgb,
   removeColPickMethod,
-  dataReorganization
+  dataReorganization,
+  font_list_image,
+  fontsize_list
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
@@ -41,29 +43,6 @@ import "../../style/flowerplot";
 const { Option } = Select;
 const CheckboxGroup = Checkbox.Group;
 const colorsList = coloArr;
-const maintitleFont = [
-  { name: "serif", value: "serif" },
-  { name: "sans", value: "sans" },
-  { name: "mono", value: "mono" }
-];
-const maintitleFontsize = [
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20"
-];
 const standArr = [
   "none",
   "total",
@@ -1698,7 +1677,7 @@ class RdaAnalysis extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1718,7 +1697,7 @@ class RdaAnalysis extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1784,7 +1763,7 @@ class RdaAnalysis extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1804,7 +1783,7 @@ class RdaAnalysis extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1849,7 +1828,7 @@ class RdaAnalysis extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1871,7 +1850,7 @@ class RdaAnalysis extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1937,7 +1916,7 @@ class RdaAnalysis extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1957,7 +1936,7 @@ class RdaAnalysis extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2002,7 +1981,7 @@ class RdaAnalysis extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2024,7 +2003,7 @@ class RdaAnalysis extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2090,7 +2069,7 @@ class RdaAnalysis extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2110,7 +2089,7 @@ class RdaAnalysis extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2155,7 +2134,7 @@ class RdaAnalysis extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2177,7 +2156,7 @@ class RdaAnalysis extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>

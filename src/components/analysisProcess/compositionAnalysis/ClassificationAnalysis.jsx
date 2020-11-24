@@ -32,7 +32,6 @@ import {
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { classificationAnalysis_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
 import $ from "jquery";
 import { history } from "../../../App";
 import { handleFetchPostJson } from "../../../request/request";
@@ -891,7 +890,6 @@ class ClassificationAnalysis extends Component {
   legendMethods = legend_pos => {
     const {
       width,
-      margin,
       samples,
       eventsArr,
       chartSet,

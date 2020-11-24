@@ -14,7 +14,9 @@ import {
   dataConversion,
   getGroupMethod,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  fontsize_list,
+  font_list
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
@@ -28,30 +30,13 @@ import {
   XaxisSet,
   YaxisSet
 } from "../common/plotCommon/SetComponent";
-import {
-  handleFetchPostJson,
-  GETSERIALIZE,
-  handleFetchGet
-} from "../../request/request";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
 import api from "../../fetch/fetch";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
-const maintitleFont = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
-];
-const maintitleFontsize = ["10", "12", "13", "14", "15", "16"];
-let timer = null; //定时器
 
 class InteStripBarplot extends Component {
   constructor(...props) {
@@ -129,8 +114,8 @@ class InteStripBarplot extends Component {
     const resize_node = document.getElementById("plot-content-img-box");
     const { clientWidth, clientHeight } = resize_node;
     this.setState({
-      width: clientWidth * 0.9,
-      height: clientHeight * 0.85
+      width: clientWidth * 0.8,
+      height: clientHeight * 0.87
     });
     this.colorSelectWrap();
     this.setState({
@@ -166,8 +151,8 @@ class InteStripBarplot extends Component {
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.85,
+            width: clientWidth * 0.8,
+            height: clientHeight * 0.87,
             eventsArr: [...this.state.samples]
           },
           () => {
@@ -195,12 +180,11 @@ class InteStripBarplot extends Component {
     removeColPickMethod();
     storageDel("tab");
     storageDel("InteStripBarplot");
-    clearTimeout(timer);
     clearTimeout(this.timeOut);
   }
 
   sampleFn = index => {
-    GETSERIALIZE("plot/strip_sample/").then(res => {
+    handleFetchGet("plot/strip_sample/").then(res => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
         let dataSource = [...res.data.plot_data.dataSource];
@@ -608,8 +592,12 @@ class InteStripBarplot extends Component {
         yaxisState: stateValue.yaxisState,
         submitState: stateValue.submitState,
         project_id: stateValue.project_id,
+        plot_file_path: stateValue.plot_file_path,
+
         groupDetail: stateValue.groupDetail,
-        legend_max_length: stateValue.legend_max_length
+        legend_max_length: stateValue.legend_max_length,
+        max_length: stateValue.max_length,
+        margin: stateValue.margin
       },
       noState: {
         chartOpen: this.chartOpen
@@ -724,7 +712,7 @@ class InteStripBarplot extends Component {
               groupDetail: groupDetail
             },
             () => {
-              timer = setTimeout(() => {
+              this.timeOut = setTimeout(() => {
                 this.setState({
                   error: "",
                   uploadState: false
@@ -784,13 +772,13 @@ class InteStripBarplot extends Component {
       .select(".bar-container")
       .append("svg")
       .attr("id", "svg")
-      .attr("height", this.state.height)
-      .attr("width", this.state.width);
+      .attr("height", height)
+      .attr("width", width + margin.right);
 
     const x = d3
       .scaleBand()
       .domain(columns_chart)
-      .rangeRound([margin.left, width - margin.right])
+      .rangeRound([margin.left, width])
       .padding(0.5);
 
     const y = d3
@@ -802,7 +790,12 @@ class InteStripBarplot extends Component {
       .append("g")
       .attr("class", "main-title-container")
       .append("text")
-      .attr("transform", `translate(${width / 2} 25)`)
+      .attr(
+        "transform",
+        `translate(${(width - margin.left) / 2 + margin.left} ${
+          margin.top / 2
+        })`
+      )
       .attr("text-anchor", "middle")
       .text(this.state.themeParam.maintitle)
       .attr("font-size", this.state.themeParam.maintitle_size)
@@ -815,7 +808,9 @@ class InteStripBarplot extends Component {
       .append("text")
       .attr(
         "transform",
-        `translate(${margin.left / 2 - 10}, ${height / 2}) rotate(-90)`
+        `translate(${margin.left / 2 - 10}, ${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(this.state.yaxisParam.y_title)
@@ -829,7 +824,7 @@ class InteStripBarplot extends Component {
       .append("text")
       .attr(
         "transform",
-        `translate(${width / 2} ${height - margin.bottom / 2 + 20})`
+        `translate(${(width - margin.left) / 2 + margin.left} ${height - 30})`
       )
       .attr("text-anchor", "middle")
       .text(this.state.xaxisParam.x_title)
@@ -999,7 +994,6 @@ class InteStripBarplot extends Component {
   legendMethods = color => {
     const {
       width,
-      margin,
       samples,
       eventsArr,
       groupDetail,
@@ -1011,7 +1005,7 @@ class InteStripBarplot extends Component {
 
     d3.select(".legend-container").attr(
       "transform",
-      `translate(${width - margin.right / 2 - 40},${margin.top + 20})`
+      `translate(${width + 10},50)`
     );
 
     for (let i = 0; i < eventsArr.length; i++) {
@@ -1270,14 +1264,14 @@ class InteStripBarplot extends Component {
   };
 
   downloadButton = value => {
-    const { width, height } = this.state;
+    const { width, height, margin } = this.state;
     const svg = document.querySelector("#svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "带状条形图",
       type: value,
-      size: [width, height]
+      size: [width + margin.right, height]
     }).then(res => {
       window.location.href = res.data.file_url;
     });
@@ -1362,6 +1356,43 @@ class InteStripBarplot extends Component {
                       let dataSource = [...res.data.plot_data.dataSource];
                       dataSource = dataConversion(dataSource);
 
+                      const legend_max_length =
+                        d3.max(res.data.plot_data.columns, d => {
+                          return d.length;
+                        }) *
+                          7.5 +
+                        15;
+
+                      const groupDetail = getGroupMethod(
+                        res.data.plot_data.columns.length,
+                        21,
+                        legend_max_length,
+                        legend_max_length
+                      );
+                      const margin = this.state.margin;
+                      const columnLength = res.data.plot_data
+                        ? res.data.plot_data.columns.length
+                        : 0;
+                      groupDetail.arr.forEach((item, index) => {
+                        if (index == 0) {
+                          if (columnLength <= item.all) {
+                            margin["right"] = item.marginRight + 10;
+                          }
+                        } else {
+                          if (
+                            columnLength > groupDetail.arr[index - 1].all &&
+                            columnLength <= item.all
+                          ) {
+                            margin["right"] = item.marginRight + 10;
+                          }
+                        }
+                      });
+
+                      let samples_arr = res.data.plot_data.samples;
+                      let max_length = d3.max(samples_arr, d => {
+                        return d.length;
+                      });
+
                       this.setState(
                         {
                           submitState: 0,
@@ -1374,10 +1405,14 @@ class InteStripBarplot extends Component {
                           dataSource_chart: dataSource,
                           columns_chart: res.data.plot_data.samples,
                           samples: [...res.data.plot_data.columns],
-                          eventsArr: [...res.data.plot_data.columns]
+                          eventsArr: [...res.data.plot_data.columns],
+
+                          max_length: max_length,
+                          legend_max_length: legend_max_length,
+                          groupDetail: groupDetail
                         },
                         () => {
-                          timer = setTimeout(() => {
+                          this.timeOut = setTimeout(() => {
                             this.setState({
                               error: "",
                               uploadState: false
@@ -1552,7 +1587,7 @@ class InteStripBarplot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1572,7 +1607,7 @@ class InteStripBarplot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1637,7 +1672,7 @@ class InteStripBarplot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1657,7 +1692,7 @@ class InteStripBarplot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1701,7 +1736,7 @@ class InteStripBarplot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1723,7 +1758,7 @@ class InteStripBarplot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1808,7 +1843,7 @@ class InteStripBarplot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1828,7 +1863,7 @@ class InteStripBarplot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1873,7 +1908,7 @@ class InteStripBarplot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1895,7 +1930,7 @@ class InteStripBarplot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>

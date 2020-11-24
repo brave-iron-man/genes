@@ -147,7 +147,7 @@ class ChartRouter extends React.Component {
         />
         <Route path="/chart/ViolinPlot" exact component={AsyncViolinPlot} />
         <Route
-          path="/chart/keggEnrichment"
+          path="/chart/KEGGenrich"
           exact
           component={AsyncKeggEnrichmentPlot}
         />

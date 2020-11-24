@@ -77,7 +77,8 @@ const plotRoute = [
   "Volcano",
   "InteRadar",
   "AssoNetWorkPlot",
-  "PCoAenvfit"
+  "PCoAenvfit",
+  "KEGGenrich"
 ];
 // 绘图、云分析回退
 const goObj = {
