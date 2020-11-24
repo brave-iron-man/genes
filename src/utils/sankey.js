@@ -367,7 +367,6 @@ d3.sankey = function() {
   // followed by assigning breadth within the component.
   function computeNodeBreadths() {
     layerComponents();
-
     components.forEach(function(component, i) {
       bfs(component.root, function(node) {
         var result = node.sourceLinks

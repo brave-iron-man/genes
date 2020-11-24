@@ -308,21 +308,27 @@ export default class SankeyPlot extends Component {
   };
 
   resizeFn = () => {
-    this.setState({
-      update: true,
-      width: this.container.clientWidth - 50,
-      height: this.container.clientHeight
-    });
-    clearTimeout(timerResize);
-    timerResize = setTimeout(() => {
-      clearTimeout(timerResize);
-      if (this.state.update) {
+    this.setState(
+      {
+        update: true,
+        width: this.container.clientWidth - 50,
+        height: this.container.clientHeight
+      },
+      () => {
         this.draw();
       }
-      this.setState({
-        update: false
-      });
-    }, 1000);
+    );
+    // clearTimeout(timerResize);
+    // timerResize = setTimeout(() => {
+    //   clearTimeout(timerResize);
+    //   if (this.state.update) {
+    //     console.log(11);
+    //     this.draw();
+    //   }
+    //   this.setState({
+    //     update: false
+    //   });
+    // }, 1000);
   };
 
   // 右侧图表数据、图表调整
@@ -537,6 +543,8 @@ export default class SankeyPlot extends Component {
       width,
       height,
 
+      plotData,
+
       iconArr,
       opacity,
       density,
@@ -560,25 +568,26 @@ export default class SankeyPlot extends Component {
     let count = 0;
     let colorsObj = {};
     const themeSpace = main_title ? 40 : 0;
-    var data = {
-      links: [
-        { source: 0, target: 3, value: 15 },
-        { source: 1, target: 3, value: 20 },
-        { source: 2, target: 3, value: 25 },
-        { source: 2, target: 4, value: 25 },
-        { source: 3, target: 5, value: 60 },
-        { source: 4, target: 5, value: 25 },
-        { source: 4, target: 4, value: 5 }
-      ],
-      nodes: [
-        { name: "Oil" },
-        { name: "Natural Gas" },
-        { name: "Coal" },
-        { name: "Fossil Fuels" },
-        { name: "Electricity" },
-        { name: "Energy" }
-      ]
-    };
+    let data = JSON.parse(JSON.stringify(plotData));
+    // var data = {
+    //   links: [
+    //     { source: 0, target: 3, value: 15 },
+    //     { source: 1, target: 3, value: 20 },
+    //     { source: 2, target: 3, value: 25 },
+    //     { source: 2, target: 4, value: 25 },
+    //     { source: 3, target: 5, value: 60 },
+    //     { source: 4, target: 5, value: 25 },
+    //     { source: 4, target: 4, value: 5 }
+    //   ],
+    //   nodes: [
+    //     { name: "Oil" },
+    //     { name: "Natural Gas" },
+    //     { name: "Coal" },
+    //     { name: "Fossil Fuels" },
+    //     { name: "Electricity" },
+    //     { name: "Energy" }
+    //   ]
+    // };
     d3.select("#pc-img-box-svg svg").remove();
     let svg = d3
       .select("#pc-img-box-svg")
@@ -799,6 +808,10 @@ export default class SankeyPlot extends Component {
           return nodeLinkFormat(nodeValue, i.value);
         }
       })
+      .style(
+        "cursor",
+        `${iconArr[0].checked || iconArr[1].checked ? "move" : "inherit"}`
+      )
       .attr("fill", l_text_color)
       .attr("stroke-width", "1px")
       .attr("dominant-baseline", "middle");
