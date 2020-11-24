@@ -56,10 +56,9 @@ class CorrelationPlot extends Component {
       downloadUrl: "",
       downloadUrl2: "",
       project_id: "",
-      plotTitle: "交互相关系数图",
       tab: -1,
       plot_file_path: "",
-      plot_file_path2: "", // 分组文件显示的string
+      plot_file_path2: "",
       select: false,
       select2: false,
       error: "",
@@ -78,10 +77,10 @@ class CorrelationPlot extends Component {
       submitTxt: "提交绘图",
       isFontweight: false,
       isFontweight2: false,
-      graphState: false, //图表设置
-      themeState: false, //主标题设置
-      xaxisState: false, //X轴设置
-      yaxisState: false, //Y轴设置
+      graphState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
       parameterState: false,
       chartParam: {
         color_name: "first_color",
@@ -90,7 +89,7 @@ class CorrelationPlot extends Component {
         show_group: "1",
         number: "1",
         show_name: "cols_rows",
-        clustering: "cols_rows", //cols_rows,cols,rows,none
+        clustering: "cols_rows",
         latin_italics: true,
         text_color: "#000000"
       },
@@ -153,7 +152,7 @@ class CorrelationPlot extends Component {
       backup_xLines: [],
       backup_yLines: [],
       groupHeight: 20,
-      treeDepth_num: 10, //树状图的每层深度
+      treeDepth_num: 10,
       heatMapData: [],
       colJSON: [],
       rowJSON: [],
@@ -169,7 +168,7 @@ class CorrelationPlot extends Component {
       renameArr: [],
       is_group: false
     };
-    this.chartOpen = false; //原来是false
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -193,7 +192,6 @@ class CorrelationPlot extends Component {
       );
     } else {
       if (this.props.location.state) {
-        //此处为项目中心的详情跳转过来的 需要进行一些调整
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
@@ -491,12 +489,12 @@ class CorrelationPlot extends Component {
             dataSource2: data2.data,
             columns2: data2.columns,
             plot_file_path: res.data.data.data_path,
-            plot_file_path2: res.data.group.group_path, //分组文件显示的string
+            plot_file_path2: res.data.group.group_path,
             submitState: 0,
             error: "",
             error2: "",
             downloadUrl: res.data.data.data_path,
-            downloadUrl2: res.data.group.group_path, //分组文件下载示例
+            downloadUrl2: res.data.group.group_path,
             isFontweight: isFontweight,
             isFontweight2: isFontweight
           },
@@ -609,7 +607,7 @@ class CorrelationPlot extends Component {
       parameterParam
     );
     params["data_file"] = plot_file_path;
-    params["group_file"] = plot_file_path2; // group获取绘图数据加的参数
+    params["group_file"] = plot_file_path2;
     params["plot_param"] = plot_param;
     return params;
   };
@@ -2310,7 +2308,6 @@ class CorrelationPlot extends Component {
       isFontweight,
       isFontweight2,
       graphState,
-      plotTitle,
       chartParam,
       themeParam,
       xaxisParam,
@@ -2353,7 +2350,7 @@ class CorrelationPlot extends Component {
                 />
               </Dropdown>
             </div>
-            <div className="title">{plotTitle}</div>
+            <div className="title">交互相关系数图</div>
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
@@ -2403,15 +2400,6 @@ class CorrelationPlot extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               callBackFile={this.callBackFile}
-              /*********** 
-               
-               
-               
-               这是分割线
-               
-               
-               
-               *************/
               downloadUrl2={this.state.downloadUrl2}
               plot_file_path2={plot_file_path2}
               showUpload2={this.showUpload2}
