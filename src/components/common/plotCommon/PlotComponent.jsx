@@ -1969,6 +1969,7 @@ class DecimalDigitsComponent extends Component {
       labelName,
       nodeLabel,
       linkLabel,
+      formatter,
       inputChange,
       nodeLabelStyle,
       linkLabelStyle,
@@ -1978,8 +1979,6 @@ class DecimalDigitsComponent extends Component {
       decimalContainerStyle,
       ...other
     } = this.props;
-    console.log(nodeValue);
-    console.log(linkValue);
     const nodeObj = nodeDefaultBool
       ? {
           defaultValue: nodeValue
@@ -2016,6 +2015,7 @@ class DecimalDigitsComponent extends Component {
               {...nodeObj}
               className="ddcs-wrap-node-input"
               onChange={value => inputChange(value, "node")}
+              formatter={formatter && (value => formatter(value, "node"))}
             />
           </div>
           <div className="ddc-style-wrap-link">
@@ -2027,6 +2027,7 @@ class DecimalDigitsComponent extends Component {
               {...linkObj}
               className="ddcs-wrap-link-input"
               onChange={value => inputChange(value, "link")}
+              formatter={formatter && (value => formatter(value, "node"))}
             />
           </div>
         </div>

@@ -26,6 +26,6 @@ export default {
 
   // 桑基图
   sankey: "plottool/sankey/", // 提交绘图、更新绘图
-  sankey_preview: "plottool/sankey_preview", // 结果预览
+  sankey_preview: "plottool/sankey_preview/", // 结果预览
   sankey_sample: "plottool/sankey_sample/" // 示例数据获取
 };
