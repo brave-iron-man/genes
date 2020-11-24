@@ -46,6 +46,7 @@ const { Panel } = Collapse;
 
 let timer = null;
 let timerInput = null;
+let timerResize = null;
 const nodeLink = /^[0-3]$/;
 const margin = {
   top: 70,
@@ -153,7 +154,7 @@ export default class SankeyPlot extends Component {
   componentDidMount() {
     this.container = document.getElementById("pc-img-box-svg");
     this.setState({
-      width: this.container.clientWidth,
+      width: this.container.clientWidth - 50,
       height: this.container.clientHeight
     });
     const { state } = this.props.location;
@@ -175,6 +176,8 @@ export default class SankeyPlot extends Component {
     } else {
       this.sampleFn("default");
     }
+
+    $(window).bind("resize", this.resizeFn);
   }
 
   componentDidUpdate() {
@@ -195,7 +198,8 @@ export default class SankeyPlot extends Component {
   componentWillUnmount() {
     clearTimeout(timer);
     clearTimeout(timerInput);
-    // $(window).unbind("resize", this.resizeFn);
+    clearTimeout(timerResize);
+    $(window).unbind("resize", this.resizeFn);
     sessionStorage.removeItem("sankey");
   }
 
@@ -301,6 +305,24 @@ export default class SankeyPlot extends Component {
       .catch(err => {
         message.error("获取失败！");
       });
+  };
+
+  resizeFn = () => {
+    this.setState({
+      update: true,
+      width: this.container.clientWidth - 50,
+      height: this.container.clientHeight
+    });
+    clearTimeout(timerResize);
+    timerResize = setTimeout(() => {
+      clearTimeout(timerResize);
+      if (this.state.update) {
+        this.draw();
+      }
+      this.setState({
+        update: false
+      });
+    }, 1000);
   };
 
   // 右侧图表数据、图表调整
@@ -535,6 +557,8 @@ export default class SankeyPlot extends Component {
       l_text_color,
       l_title_color
     } = this.state;
+    let count = 0;
+    let colorsObj = {};
     const themeSpace = main_title ? 40 : 0;
     var data = {
       links: [
@@ -556,8 +580,12 @@ export default class SankeyPlot extends Component {
       ]
     };
     d3.select("#pc-img-box-svg svg").remove();
-    let svg = d3.select("#pc-img-box-svg").append("svg");
-    svg.attr("width", "100%").attr("height", "100%");
+    let svg = d3
+      .select("#pc-img-box-svg")
+      .append("svg")
+      .attr("width", width)
+      .attr("height", "100%")
+      .attr("transform", "translate(25, 0)");
 
     svg
       .append("g")
@@ -575,7 +603,7 @@ export default class SankeyPlot extends Component {
       .sankey()
       .nodeWidth(30)
       .nodePadding(this.padding)
-      .size([width, height - themeSpace]);
+      .size([width, height - themeSpace - margin.bottom]);
 
     const path = sankey.reversibleLink();
 
@@ -609,10 +637,16 @@ export default class SankeyPlot extends Component {
     g.attr("fill", function(i, index) {
       if (i.fill) return i.fill;
       else if (i.source.fill) return i.source.fill;
-      else
-        return (i.source.color =
-          valueArr[chartColors][index % valueArr[chartColors].length]);
-      // else return (i.source.color = color(i.source.name.replace(/ .*/, "")));
+      else {
+        if (!colorsObj[i.source.name]) {
+          colorsObj[i.source.name] =
+            valueArr[chartColors][count % valueArr[chartColors].length];
+          count++;
+        }
+        return (i.source.color = colorsObj[i.source.name]);
+        // return (i.source.color =
+        //   valueArr[chartColors][index % valueArr[chartColors].length]);
+      }
     })
       .attr("opacity", opacity)
       .on("mouseover", function(d) {
@@ -666,9 +700,12 @@ export default class SankeyPlot extends Component {
       .attr("width", sankey.nodeWidth())
       .style("fill", function(i, index) {
         if (i.fill) return (i.color = i.fill);
-        else
+        else {
           return (i.color =
-            valueArr[chartColors][index % valueArr[chartColors].length]);
+            index === count
+              ? valueArr[chartColors][index % valueArr[chartColors].length]
+              : colorsObj[i.name]);
+        }
       })
       .style("stroke", function(i) {
         return d3.rgb(i.color).darker(2);

@@ -271,9 +271,9 @@ export default class VFDB extends Component {
       width: this.container.clientWidth,
       height: this.container.clientHeight - 20
     });
-    clearTimeout(this.timer);
+    clearTimeout(timerResize);
     timerResize = setTimeout(() => {
-      clearTimeout(this.timer);
+      clearTimeout(timerResize);
       if (this.state.update) {
         if (!d3.select(".svg-pca").empty()) {
           this.chartUpdate();
