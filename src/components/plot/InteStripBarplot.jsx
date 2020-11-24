@@ -45,7 +45,6 @@ class InteStripBarplot extends Component {
       downloadUrl: "",
       previewBool: false,
       project_id: "",
-      plotTitle: "交互带状条形图",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -1291,7 +1290,6 @@ class InteStripBarplot extends Component {
       submitTxt,
       isFontweight,
       graphState,
-      plotTitle,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1444,7 +1442,7 @@ class InteStripBarplot extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">{plotTitle}</div>
+            <div className="title">交互带状条形图</div>
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

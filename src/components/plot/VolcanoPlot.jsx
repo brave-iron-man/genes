@@ -63,7 +63,6 @@ class VolcanoPlot extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      plotTitle: "交互火山图",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -76,11 +75,11 @@ class VolcanoPlot extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false, //图表设置
+      graphState: false,
       parameterState: false,
-      themeState: false, //主标题设置
-      xaxisState: false, //X轴设置
-      yaxisState: false, //Y轴设置
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
       legendState: false,
       chartParam: {
         color_name: "first_color",
@@ -152,8 +151,8 @@ class VolcanoPlot extends Component {
 
       selectValue: "first-image"
     };
-    this.chartOpen = false; //默认是false
-    this.timeOut = null; //定时器
+    this.chartOpen = false;
+    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -1460,7 +1459,6 @@ class VolcanoPlot extends Component {
       submitTxt,
       isFontweight,
       graphState,
-      plotTitle,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1490,7 +1488,7 @@ class VolcanoPlot extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">{plotTitle}</div>
+            <div className="title">交互火山图</div>
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

@@ -63,10 +63,9 @@ class KeggEnrichmentPlot extends Component {
       downloadUrl: "",
       downloadUrl2: "",
       project_id: "",
-      plotTitle: "KEGG富集分析",
       tab: -1,
       plot_file_path: "",
-      plot_file_path2: "", // 分组文件显示的string
+      plot_file_path2: "",
       select: false,
       select2: false,
       error: "",
@@ -194,7 +193,7 @@ class KeggEnrichmentPlot extends Component {
       selected: [true, false],
       selectedValue: ["v", "h"]
     };
-    this.chartOpen = false; //原来是false
+    this.chartOpen = false;
     this.uploadTimeout = null;
   }
 
@@ -421,7 +420,7 @@ class KeggEnrichmentPlot extends Component {
             isFontweight: true
           },
           () => {
-            this.timeOut = setTimeout(() => {
+            this.uploadTimeout = setTimeout(() => {
               this.setState({
                 uploadState: false,
                 error: ""
@@ -439,7 +438,7 @@ class KeggEnrichmentPlot extends Component {
             isFontweight2: true
           },
           () => {
-            this.timeOut = setTimeout(() => {
+            this.uploadTimeout = setTimeout(() => {
               this.setState({
                 uploadState2: false,
                 error2: ""
@@ -509,12 +508,12 @@ class KeggEnrichmentPlot extends Component {
             dataSource2: data2.data,
             columns2: data2.columns,
             plot_file_path: res.data.annotation_data.data_path,
-            plot_file_path2: res.data.genelist_data.data_path, //分组文件显示的string
+            plot_file_path2: res.data.genelist_data.data_path,
             submitState: 0,
             error: "",
             error2: "",
             downloadUrl: res.data.annotation_data.data_path,
-            downloadUrl2: res.data.genelist_data.data_path, //分组文件下载示例
+            downloadUrl2: res.data.genelist_data.data_path,
             isFontweight: isFontweight,
             isFontweight2: isFontweight,
 
@@ -617,7 +616,7 @@ class KeggEnrichmentPlot extends Component {
     );
     plot_param["pathway"] = this.state.pathway;
     params["annotation_file"] = plot_file_path;
-    params["genelist_file"] = plot_file_path2; // group获取绘图数据加的参数
+    params["genelist_file"] = plot_file_path2;
     params["plot_param"] = plot_param;
     return params;
   };
@@ -1829,7 +1828,7 @@ class KeggEnrichmentPlot extends Component {
             error: "文件上传成功"
           },
           () => {
-            this.timeOut = setTimeout(() => {
+            this.uploadTimeout = setTimeout(() => {
               this.setState({
                 error: "",
                 uploadState: false
@@ -1849,7 +1848,7 @@ class KeggEnrichmentPlot extends Component {
             error2: "文件上传成功"
           },
           () => {
-            this.timeOut = setTimeout(() => {
+            this.uploadTimeout = setTimeout(() => {
               this.setState({
                 error2: "",
                 uploadState2: false
@@ -1894,7 +1893,6 @@ class KeggEnrichmentPlot extends Component {
       isFontweight,
       isFontweight2,
       graphState,
-      plotTitle,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1923,7 +1921,7 @@ class KeggEnrichmentPlot extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">{plotTitle}</div>
+            <div className="title">KEGG富集分析</div>
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

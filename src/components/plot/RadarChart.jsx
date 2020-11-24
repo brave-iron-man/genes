@@ -89,7 +89,6 @@ class RadarChart extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      plotTitle: "交互雷达图",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -102,8 +101,8 @@ class RadarChart extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false, //图表设置
-      themeState: false, //主标题设置
+      graphState: false,
+      themeState: false,
       xaxisState: false,
       chartParam: {
         color_name: "first_color",
@@ -130,7 +129,7 @@ class RadarChart extends Component {
       height: 0,
       plot_data: {}
     };
-    this.chartOpen = false; //默认是false
+    this.chartOpen = false;
     this.timeOut = null;
     this.Highcharts = null;
   }
@@ -793,7 +792,6 @@ class RadarChart extends Component {
       submitTxt,
       isFontweight,
       graphState,
-      plotTitle,
       chartParam,
       themeParam,
       xaxisParam
@@ -820,7 +818,7 @@ class RadarChart extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">{plotTitle}</div>
+            <div className="title">交互雷达图</div>
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

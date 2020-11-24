@@ -76,49 +76,47 @@ class PCoAEnvfit extends Component {
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      tab: -1, //图表切换0：图表数据，1：图表调整
-      submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
-      updateState: 0, //更新视图0：禁止更新，1：更新中,2：更新
-      project_path: "", //图片路径
-
+      tab: -1,
+      submitState: 0,
+      updateState: 0,
+      project_path: "",
       cloudFile: false,
-      error: "", //文件上传错误
-      columns: [], //表格头部
-      data: [], //表格内容
-      uploadState: false, //文件上传成功true，失败false
-      plot_file_path: "", //文件路径
+      error: "",
+      columns: [],
+      data: [],
+      uploadState: false,
+      plot_file_path: "",
       isFontweight: false,
       downloadUrl: "",
-      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select: false, //上传文件下拉true：显示，false：隐藏
-
+      fileState: 0,
+      select: false,
       cloudFile2: false,
-      error2: "", //文件上传错误
-      columns2: [], //表格头部
-      data2: [], //表格内容
-      uploadState2: false, //文件上传成功true，失败false
-      plot_file_path2: "", //文件路径
+      error2: "",
+      columns2: [],
+      data2: [],
+      uploadState2: false,
+      plot_file_path2: "",
       isFontweight2: false,
       downloadUrl2: "",
-      fileState2: 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select2: false, //上传文件下拉true：显示，false：隐藏
+      fileState2: 0,
+      select2: false,
 
       cloudFile3: false,
-      error3: "", //文件上传错误
-      columns3: [], //表格头部
-      data3: [], //表格内容
-      uploadState3: false, //文件上传成功true，失败false
-      plot_file_path3: "", //文件路径
+      error3: "",
+      columns3: [],
+      data3: [],
+      uploadState3: false,
+      plot_file_path3: "",
       isFontweight3: false,
       downloadUrl3: "",
-      fileState3: 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select3: false, //上传文件下拉true：显示，false：隐藏
+      fileState3: 0,
+      select3: false,
 
-      chartState: false, //图表类型
-      graphState: false, //图表设置
-      themeState: false, //主标题设置
-      xaxisState: false, //X轴设置
-      yaxisState: false, //Y轴设置
+      chartState: false,
+      graphState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
       legendState: false,
       parameterState: false,
 
@@ -910,7 +908,6 @@ class PCoAEnvfit extends Component {
       plot_file_path2,
       plot_file_path3
     } = this.state;
-    // chartParam["color"] = color_backup[chartParam.color_tip];
     let plot_param = Object.assign(
       {},
       chartParam,
@@ -1025,7 +1022,6 @@ class PCoAEnvfit extends Component {
             updateState: 0,
             submitTxt: "提交绘图"
           });
-          // this.props.args.notifyFn(1, res.data.message);
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
@@ -1308,8 +1304,6 @@ class PCoAEnvfit extends Component {
               tab={tab}
               submitState={submitState}
               submitTxt={submitTxt}
-              /*
-               */
               showUpload={this.showUpload}
               fileTab={this.fileTab}
               showUpload2={this.showUpload2}
@@ -1317,8 +1311,6 @@ class PCoAEnvfit extends Component {
               showUpload3={this.showUpload3}
               fileTab3={this.fileTab3}
               submitImg={this.submitImg}
-              /*
-               */
               plot_file_path={plot_file_path}
               downloadUrl={downloadUrl}
               select={select}

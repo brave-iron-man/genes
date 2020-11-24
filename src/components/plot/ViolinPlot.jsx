@@ -47,7 +47,6 @@ class ViolinPlot extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      plotTitle: "小提琴图",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -61,9 +60,9 @@ class ViolinPlot extends Component {
       group: "none",
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false, //图表设置
-      xaxisState: false, //X轴设置
-      yaxisState: false, //Y轴设置
+      graphState: false,
+      xaxisState: false,
+      yaxisState: false,
       chartParam: {
         add_box: true,
         color_name: "first_color",
@@ -900,7 +899,6 @@ class ViolinPlot extends Component {
       submitTxt,
       isFontweight,
       graphState,
-      plotTitle,
       chartParam,
       xaxisParam,
       yaxisParam
@@ -918,7 +916,7 @@ class ViolinPlot extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">{plotTitle}</div>
+            <div className="title">小提琴图</div>
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

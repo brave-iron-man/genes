@@ -47,7 +47,6 @@ class AbundanceComponent extends Component {
       downloadUrl: "",
       previewBool: false,
       project_id: "",
-      plotTitle: "丰度等级曲线",
       tab: -1,
       plot_file_path: "",
       select: false,
@@ -701,7 +700,6 @@ class AbundanceComponent extends Component {
       submitTxt,
       isFontweight,
       graphState,
-      plotTitle,
       chartParam,
       themeParam,
       xaxisParam,
@@ -788,7 +786,7 @@ class AbundanceComponent extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">{plotTitle}</div>
+            <div className="title">丰度等级曲线</div>
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
                 <div id="highcharts-box" className="plot-area"></div>

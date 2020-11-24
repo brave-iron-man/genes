@@ -1310,8 +1310,7 @@ class CcaAnalysis extends Component {
               tab={tab}
               submitState={submitState}
               submitTxt={submitTxt}
-              /*
-               */
+              /**/
               showUpload={this.showUpload}
               fileTab={this.fileTab}
               showUpload2={this.showUpload2}
@@ -1319,8 +1318,7 @@ class CcaAnalysis extends Component {
               showUpload3={this.showUpload3}
               fileTab3={this.fileTab3}
               submitImg={this.submitImg}
-              /*
-               */
+              /**/
               plot_file_path={plot_file_path}
               downloadUrl={downloadUrl}
               select={select}
