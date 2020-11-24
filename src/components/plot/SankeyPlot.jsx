@@ -784,7 +784,7 @@ export default class SankeyPlot extends Component {
         return -i.dy / 2;
       })
       .attr("y", function(i) {
-        return i.dx / 2 + 9;
+        return i.dx / 2 + 3;
       })
       .attr("transform", "rotate(270)")
       .attr("text-anchor", "middle")
@@ -796,13 +796,8 @@ export default class SankeyPlot extends Component {
         }
       })
       .attr("fill", l_text_color)
-      // .attr("fill", function(d) {
-      //   return d3.rgb(d["color"]).brighter(2);
-      // })
-      // .attr("stroke", function(d) {
-      //   return d3.rgb(d["color"]).darker(2);
-      // })
-      .attr("stroke-width", "1px");
+      .attr("stroke-width", "1px")
+      .attr("dominant-baseline", "middle");
 
     function b(i) {
       //dragmove
