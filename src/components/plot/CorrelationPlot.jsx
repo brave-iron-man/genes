@@ -19,7 +19,9 @@ import {
   stripscript,
   debounceOther,
   removeColPickMethod,
-  dataReorganization
+  dataReorganization,
+  font_list,
+  fontsize_list
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -46,35 +48,6 @@ import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
-const maintitleFont = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
-];
-const maintitleFontsize = [
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20"
-];
 
 class CorrelationPlot extends Component {
   constructor(...props) {
@@ -331,6 +304,8 @@ class CorrelationPlot extends Component {
             group_max_length: group_max_length,
             renameArr: data.xLabel,
             chartParam: chartParam,
+            isFontweight: true,
+            isFontweight2: true,
             is_group: dataJson.group.length == 0 ? true : false,
             groupHeight: dataJson.group.length == 0 ? -2 : 20
           },
@@ -837,7 +812,9 @@ class CorrelationPlot extends Component {
         submitState: state.submitState,
         project_id: state.project_id,
         is_group: state.is_group,
-        margin: state.margin
+        margin: state.margin,
+        plot_file_path: state.plot_file_path,
+        plot_file_path2: state.plot_file_path2
       },
       noState: {
         chartOpen: this.chartOpen
@@ -2750,7 +2727,7 @@ class CorrelationPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2770,7 +2747,7 @@ class CorrelationPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2835,7 +2812,7 @@ class CorrelationPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2855,7 +2832,7 @@ class CorrelationPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2899,7 +2876,7 @@ class CorrelationPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2921,7 +2898,7 @@ class CorrelationPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2987,7 +2964,7 @@ class CorrelationPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -3007,7 +2984,7 @@ class CorrelationPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -3052,7 +3029,7 @@ class CorrelationPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -3074,7 +3051,7 @@ class CorrelationPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>

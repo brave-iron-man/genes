@@ -19,7 +19,9 @@ import {
   colorRgb,
   removeColPickMethod,
   dataReorganization,
-  debounceOther
+  debounceOther,
+  font_list,
+  fontsize_list
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
@@ -38,29 +40,6 @@ import $ from "jquery";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
-const maintitleFont = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
-];
-const maintitleFontsize = [
-  "10",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20"
-];
 
 class ViolinPlot extends Component {
   constructor(...props) {
@@ -192,6 +171,7 @@ class ViolinPlot extends Component {
             columns: data.columns,
             tab: 1,
             chartData: chartData,
+            isFontweight: true,
             group: chartData
               ? chartData[0].group !== undefined
                 ? "true"
@@ -548,7 +528,8 @@ class ViolinPlot extends Component {
         yaxisState: stateValue.yaxisState,
         submitState: stateValue.submitState,
         project_id: stateValue.project_id,
-        chartData: chartData
+        chartData: chartData,
+        plot_file_path: stateValue.plot_file_path
       },
       noState: {
         chartOpen: this.chartOpen
@@ -1163,7 +1144,7 @@ class ViolinPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1183,7 +1164,7 @@ class ViolinPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1227,7 +1208,7 @@ class ViolinPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1249,7 +1230,7 @@ class ViolinPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1315,7 +1296,7 @@ class ViolinPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1335,7 +1316,7 @@ class ViolinPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1379,7 +1360,7 @@ class ViolinPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1401,7 +1382,7 @@ class ViolinPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>

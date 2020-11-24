@@ -24,7 +24,9 @@ import {
   stripscript,
   debounceOther,
   removeColPickMethod,
-  dataReorganization
+  dataReorganization,
+  font_list,
+  fontsize_list
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -49,35 +51,6 @@ import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
-const maintitleFont = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
-];
-const maintitleFontsize = [
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20"
-];
 
 class HeatMapPlot extends Component {
   constructor(...props) {
@@ -2234,15 +2207,7 @@ class HeatMapPlot extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               callBackFile={this.callBackFile}
-              /*********** 
-               
-               
-               
-               这是分割线
-               
-               
-               
-               *************/
+              /***********************/
               downloadUrl2={this.state.downloadUrl2}
               plot_file_path2={plot_file_path2}
               showUpload2={this.showUpload2}
@@ -2432,7 +2397,7 @@ class HeatMapPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2452,7 +2417,7 @@ class HeatMapPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2517,7 +2482,7 @@ class HeatMapPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2537,7 +2502,7 @@ class HeatMapPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2581,7 +2546,7 @@ class HeatMapPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2603,7 +2568,7 @@ class HeatMapPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2669,7 +2634,7 @@ class HeatMapPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2689,7 +2654,7 @@ class HeatMapPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2734,7 +2699,7 @@ class HeatMapPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2756,7 +2721,7 @@ class HeatMapPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>

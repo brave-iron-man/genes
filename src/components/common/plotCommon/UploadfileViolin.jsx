@@ -329,7 +329,6 @@ class UploadfileViolin extends Component {
                 <Option value="true">第一列为分组</Option>
               </Select>
             </div>
-            {/* 上传方式 */}
           </div>
         </div>
 

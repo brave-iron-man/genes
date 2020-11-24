@@ -11,7 +11,9 @@ import {
 import {
   colorRgb,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  fontsize_list,
+  font_list
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -35,20 +37,7 @@ import Exporting from "highcharts/modules/exporting";
 import "../../style/barplot";
 
 Exporting(Highcharts);
-
 const { Option } = Select;
-const maintitleFont = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
-];
-const maintitleFontsize = ["12", "13", "14", "15", "16"];
 let timer = null; //定时器
 
 class AbundanceComponent extends Component {
@@ -898,7 +887,7 @@ class AbundanceComponent extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -918,7 +907,7 @@ class AbundanceComponent extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -979,7 +968,7 @@ class AbundanceComponent extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -999,7 +988,7 @@ class AbundanceComponent extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1060,7 +1049,7 @@ class AbundanceComponent extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1080,7 +1069,7 @@ class AbundanceComponent extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
