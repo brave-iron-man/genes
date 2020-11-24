@@ -196,6 +196,7 @@ export default class VFDB extends Component {
         if (data.code === 2000) {
           this.setState(
             {
+              submitState: 0,
               uploadState: true,
               isFontweight: true,
               plot_file_path: path,

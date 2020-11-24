@@ -6,6 +6,7 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   storageFn,
   storageDel,
+  downloadImg,
   colorPrefix,
   columnsData,
   cloudPlotMsgSuccess
@@ -44,6 +45,7 @@ import "../../utils/dragdealer.js";
 const { Panel } = Collapse;
 
 let timer = null;
+let timerInput = null;
 const nodeLink = /^[0-3]$/;
 const margin = {
   top: 70,
@@ -76,9 +78,9 @@ const format2Number = d3.format(",.2f");
 const format1Number = d3.format(",.1f");
 const format3Number = d3.format(",.3f");
 const nodeLinkFormat = function(format, value) {
-  if (format === 0) return formatNumber(value);
-  if (format === 1) return format1Number(value);
-  if (format === 2) return format2Number(value);
+  if (format == 0) return formatNumber(value);
+  if (format == 1) return format1Number(value);
+  if (format == 2) return format2Number(value);
   return format3Number(value);
 };
 export default class SankeyPlot extends Component {
@@ -99,8 +101,8 @@ export default class SankeyPlot extends Component {
     dataSource: [],
     plotData: {},
 
-    nodeValue: 0,
-    linkValue: 0,
+    nodeValue: "0",
+    linkValue: "0",
     opacity: 0.3,
     density: 0.5,
     iconArr: [
@@ -156,14 +158,14 @@ export default class SankeyPlot extends Component {
     });
     const { state } = this.props.location;
     if (sessionStorage.getItem("sankey")) {
-      // this.setState(
-      //   {
-      //     ...JSON.parse(sessionStorage.getItem("sankey"))
-      //   },
-      //   () => {
-      //     this.drawPCA();
-      //   }
-      // );
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("sankey"))
+        },
+        () => {
+          this.draw();
+        }
+      );
     } else if (state && state.project_id) {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
@@ -192,7 +194,8 @@ export default class SankeyPlot extends Component {
 
   componentWillUnmount() {
     clearTimeout(timer);
-    $(window).unbind("resize", this.resizeFn);
+    clearTimeout(timerInput);
+    // $(window).unbind("resize", this.resizeFn);
     sessionStorage.removeItem("sankey");
   }
 
@@ -288,14 +291,11 @@ export default class SankeyPlot extends Component {
               plot_file_path: data.data_file.path
             },
             () => {
-              // this.draw();
+              this.draw();
             }
           );
         } else {
-          this.setState({
-            error: data.message || "获取文件失败！",
-            error2: data.message || "获取文件失败！"
-          });
+          message.error(data.message);
         }
       })
       .catch(err => {
@@ -354,23 +354,22 @@ export default class SankeyPlot extends Component {
       });
       this.props.args.cloudFile(1);
     } else if (index === 3) {
-      this.cardSample();
+      this.sampleFn("default");
     }
   };
 
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    if (type === "chartColors") {
+    if (name === "chartColors") {
+      obj[name] = value;
+    } else {
+      obj[name] = value / 100;
     }
-    this.setState(
-      {
-        [name]: value
-      },
-      () => {
-        this.draw();
-      }
-    );
+    this.setState(obj, () => {
+      // this.draw();
+      this.updateFn();
+    });
   };
 
   selectOtherChange = (value, subType, type, form) => {
@@ -397,7 +396,8 @@ export default class SankeyPlot extends Component {
       }
     }
     this.setState(obj, () => {
-      this.draw();
+      // this.draw();
+      this.updateFn();
     });
   };
 
@@ -410,7 +410,8 @@ export default class SankeyPlot extends Component {
         chartStyleArr
       },
       () => {
-        this.draw();
+        // this.draw();
+        this.updateFn();
       }
     );
   };
@@ -424,9 +425,19 @@ export default class SankeyPlot extends Component {
         iconArr
       },
       () => {
-        this.draw();
+        // this.draw();
+        this.updateFn();
       }
     );
+  };
+
+  formatter = (value, name) => {
+    let valueStr = value.toString();
+    if (nodeLink.test(valueStr) || !value.length) {
+      return valueStr;
+    } else {
+      return this.state[name === "node" ? "nodeValue" : "linkValue"];
+    }
   };
 
   // 输入类
@@ -441,8 +452,12 @@ export default class SankeyPlot extends Component {
     } else {
       obj.main_title = value;
     }
+
+    clearTimeout(timerInput);
     this.setState(obj, () => {
-      this.draw();
+      // this.draw();
+      timerInput = setTimeout(this.updateFn, 1000);
+      // this.updateFn();
     });
   };
 
@@ -480,22 +495,13 @@ export default class SankeyPlot extends Component {
       livePreview: true,
       color: obj[name],
       onSubmit: (hsb, hex, rgb, el) => {
-        if (obj_name === "themeSet") {
-          // d3.select(".t-title-pca text").attr("fill", `#${hex}`);
-        } else if (obj_name === "labelSet") {
-          if (name === "l_title_color") {
-            // d3.select(".x-title-pca text").attr("fill", `#${hex}`);
-          } else {
-            // d3.selectAll(".xAxis-pca text").attr("fill", `#${hex}`);
-          }
-        }
         this.setState(
           {
             [name]: "#" + hex
           },
           () => {
-            // this.updateFn();
-            this.draw();
+            this.updateFn();
+            // this.draw();
           }
         );
         $(el).colpickHide();
@@ -809,7 +815,18 @@ export default class SankeyPlot extends Component {
   };
 
   // 下载
-  downloadButton = () => {};
+  downloadButton = type => {
+    let svg = document.querySelector("#pc-img-box-svg svg");
+    downloadImg(
+      svg,
+      "交货桑基图",
+      type,
+      svg.clientWidth,
+      svg.clientHeight,
+      handleFetchPostJson,
+      message
+    );
+  };
 
   // 保存参数
   saveArg = () => {
@@ -1016,7 +1033,7 @@ export default class SankeyPlot extends Component {
                   header={
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -1046,7 +1063,7 @@ export default class SankeyPlot extends Component {
                   />
 
                   <Transparency
-                    value={opacity}
+                    value={opacity * 100}
                     onChange={value =>
                       this.selectChange(value, "opacity", "globalSet")
                     }
@@ -1068,7 +1085,7 @@ export default class SankeyPlot extends Component {
                   />
 
                   <Transparency
-                    value={density}
+                    value={density * 100}
                     labelName="线条疏密"
                     onChange={value =>
                       this.selectChange(value, "density", "globalSet")
@@ -1087,8 +1104,9 @@ export default class SankeyPlot extends Component {
                     min={0}
                     step={1}
                     labelName="小数位数"
-                    nodeValue={nodeValue}
-                    linkValue={linkValue}
+                    nodeValue={Number(nodeValue)}
+                    linkValue={Number(linkValue)}
+                    formatter={this.formatter}
                     inputChange={this.inputChange}
                     decimalContainerStyle={{
                       marginTop: 25
@@ -1103,7 +1121,7 @@ export default class SankeyPlot extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={main_title}
@@ -1124,7 +1142,7 @@ export default class SankeyPlot extends Component {
                   header={
                     <TooltipComponent content="标签设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}

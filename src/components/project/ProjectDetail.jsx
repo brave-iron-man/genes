@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-11-18 19:32:33
+ * @Last Modified time: 2020-11-24 10:56:30
  */
 
 import React, { Component } from "react";
@@ -67,18 +67,23 @@ const typeArr = [
 ];
 const routeType = ["transcriptome", "com_transcriptome", "tec_transcriptome"];
 const plotRoute = [
+  "NR",
   "RDA",
+  "CCA",
   "CARD",
   "VFDB",
   "IntePCA",
-  "InteCorMap",
-  "CCA",
-  "ViolinPlot",
   "Volcano",
   "InteRadar",
   "AssoNetWorkPlot",
   "PCoAenvfit",
-  "KEGGenrich"
+  "KEGGenrich",
+  "SankeyPlot",
+  "KEGGenrich",
+  "PCoAenvfit",
+  "InteCorMap",
+  "ViolinPlot",
+  "AssoNetWorkPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
