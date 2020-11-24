@@ -696,11 +696,15 @@ export default class SankeyPlot extends Component {
         if (i.fill) return (i.color = i.fill);
         else {
           return (i.color =
-            index === count
+            index >= count
               ? valueArr[chartColors][index % valueArr[chartColors].length]
               : colorsObj[i.name]);
         }
       })
+      .style(
+        "cursor",
+        `${iconArr[0].checked || iconArr[1].checked ? "move" : "inherit"}`
+      )
       .style("stroke", function(i) {
         return d3.rgb(i.color).darker(2);
       })
