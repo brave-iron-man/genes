@@ -707,7 +707,7 @@ class FunctionalUnit extends Component {
               `${valueArr[value][index % valueArr[value].length]}`
             );
 
-          d3.select(`.icon-pca${index}`).attr(
+          d3.selectAll(`.icon-pca${index}`).attr(
             "fill",
             `${valueArr[value][index % valueArr[value].length]}`
           );
