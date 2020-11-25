@@ -457,10 +457,10 @@ export const fontTransform = {
   ViolinPlot: "icon-Violin_illustration",
   AssoNetWorkPlot: "icon-huaban86",
   SankeyPlot: "icon-SankeyPlot",
-  Go: "icon-GO",
+  GOenrich: "icon-GO",
   KEGGenrich: "icon-KEGG",
   NR: "icon-NR",
-  SW: "icon-SW",
+  SwissProt: "icon-SW",
   ArcDiagram: "icon-ArcDiagram"
 };
 

@@ -13,7 +13,8 @@ import {
   storageDel,
   rotate,
   fontSize,
-  download
+  download,
+  fontSizeArr
 } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
@@ -21,6 +22,12 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
+import {
+  valueArr,
+  SelectIconColumnStyle,
+  SelectIconStyleComponent
+} from "../common/analysisCommon/FormComponent";
+import { disGraColorsCollection } from "./../common/plotCommon/PlotComponent";
 import {
   ChartSet,
   ThemeSet,
@@ -45,6 +52,24 @@ let myEcharts = null, // echarts实例
   typeArr = ["v", "h"], // 图表类型
   otherEchartsData = [],
   otherEchartsLabel = [];
+
+const bpColor = {
+  first_color: "AAAS",
+  seventh_color: "NPG",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "report",
+  sixth_color: "DEF",
+  second_color: "Lancet",
+  eighth_color: "BrBG",
+  ninth_color: "PiYG",
+  tenth_color: "RdBu",
+  eleventh_color: "bl2rd",
+  twelfth_color: "gnbu",
+  thirteenth_color: "Gwr",
+  fourteenth_color: "matlablike",
+  fifteenth_color: "Bwr"
+};
 
 // 图表类型样式
 const typeStyle = [
@@ -125,7 +150,7 @@ export default class MutualBoxplot extends Component {
       plot_file_path: plot ? plot.other.plot_file_path : "", //文件路径
       saveAsImage: plot ? plot.other.saveAsImage : false, //显示下载icon
       submitTxt: "提交绘图",
-      color: "暂无颜色", //图表颜色
+      color: plot ? plot.submit.color : "first_color", //图表颜色
       type: plot ? plot.submit.type : "v", //图表类型
       show_outlier: plot ? plot.submit.show_outlier : "TRUE", //显示异常值
       show_legend: plot ? plot.submit.show_legend : "TRUE", //显示图注
@@ -313,11 +338,12 @@ export default class MutualBoxplot extends Component {
 
   // echarts绘图
   echartsFn = () => {
+    const { color } = this.state;
     var container = document.getElementById("echarts-box");
     myEcharts = echarts.init(container, null, { renderer: "svg" });
     this.handleData();
     options = {
-      color: ["rgba(124, 181, 236, 1)"],
+      color: disGraColorsCollection[bpColor[color]],
       title: {
         text: this.state.maintitle,
         left: "center",
@@ -636,10 +662,19 @@ export default class MutualBoxplot extends Component {
   };
 
   //选择图表颜色
-  chartColorFn = value => {
-    this.setState({
-      color: value
-    });
+  selectChartChange = (value, name) => {
+    if (value === "gradient_color" || value === "disperse_color") return;
+    this.setState(
+      {
+        [name]: value
+      },
+      () => {
+        this.updateFn();
+        myEcharts.setOption({
+          color: disGraColorsCollection[bpColor[value]]
+        });
+      }
+    );
   };
 
   // 切换图表类型
@@ -1181,18 +1216,18 @@ export default class MutualBoxplot extends Component {
                 />
                 <ItemListContainer tips={this.state.graphState}>
                   {/* 图表颜色 */}
-                  <div className="chart-color">
-                    <div className="chart-color-item1">图表颜色</div>
-                    <Select
-                      value={this.state.color}
-                      onChange={this.chartColorFn}
-                      className="chart-color-select"
-                    >
-                      {colorArr.map(val => (
-                        <Option key={val}>{val}</Option>
-                      ))}
-                    </Select>
-                  </div>
+                  <SelectIconColumnStyle
+                    colorBool={true}
+                    labelName="图表颜色"
+                    value={this.state.color}
+                    selectChartChange={value =>
+                      this.selectChartChange(value, "color")
+                    }
+                    selectBoxStyle={{
+                      marginBottom: 15
+                    }}
+                  />
+
                   {/* 图表类型 */}
                   <div className="chart-type">
                     <div className="chart-type-item1">图表类型</div>
@@ -1314,7 +1349,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1382,7 +1417,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1463,7 +1498,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>

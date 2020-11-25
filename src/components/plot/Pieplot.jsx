@@ -7,6 +7,7 @@ import {
   columnsData,
   storageFn,
   storageDel,
+  fontSizeArr,
   colorPrefix
 } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -1486,7 +1487,7 @@ export default class Pieplot extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1556,7 +1557,7 @@ export default class Pieplot extends Component {
                       onChange={this.classFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1630,7 +1631,7 @@ export default class Pieplot extends Component {
                       onChange={this.numberFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>

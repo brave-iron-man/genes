@@ -4,6 +4,7 @@ import Highcharts3D from "highcharts/highcharts-3d";
 import Exporting from "highcharts/modules/exporting";
 import { Input, Icon, Select, Radio, message, Tooltip } from "antd";
 import {
+  fontSizeArr,
   columnsData,
   storageFn,
   storageDel,
@@ -1749,7 +1750,7 @@ export default class Barplot extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1817,7 +1818,7 @@ export default class Barplot extends Component {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1898,7 +1899,7 @@ export default class Barplot extends Component {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
