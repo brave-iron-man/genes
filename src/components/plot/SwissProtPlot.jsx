@@ -34,6 +34,7 @@ import {
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
+import { history } from "../../App";
 import api from "../../fetch/cloudPlot";
 const aRe = /^(0|(0\.[0-9]?)|1)$/;
 const iRe = /^(0|([1-9][0-9]?)|100)$/;
@@ -98,13 +99,13 @@ export default class VFDB extends Component {
 
   componentDidMount() {
     const { state } = this.props.location;
-    if (sessionStorage.getItem("nr")) {
+    if (state && state.project_id) {
+      this.resultPreview(state.project_id);
+      this.sampleFn("preview");
+    } else if (sessionStorage.getItem("nr")) {
       this.setState({
         ...JSON.parse(sessionStorage.getItem("nr"))
       });
-    } else if (state && state.project_id) {
-      this.resultPreview(state.project_id);
-      this.sampleFn("preview");
     } else {
       this.sampleFn("default");
     }
@@ -395,6 +396,7 @@ export default class VFDB extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          history.replace(location.pathname);
           this.setState({
             tab: 1,
             updateState: 2,
@@ -445,6 +447,7 @@ export default class VFDB extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);

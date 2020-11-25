@@ -32,6 +32,7 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/cloudPlot";
+import { history } from "../../App";
 const aRe = /^(0|(0\.[0-9]?)|1)$/;
 const iRe = /^(0|([1-9][0-9]?)|100)$/;
 const eRe = /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
@@ -466,6 +467,7 @@ export default class VFDB extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          history.replace(location.pathname);
           this.setState({
             tab: 1,
             updateTitle: "",
@@ -516,6 +518,7 @@ export default class VFDB extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
