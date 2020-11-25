@@ -124,13 +124,13 @@ export default class VFDB extends Component {
 
   componentDidMount() {
     const { state } = this.props.location;
-    if (sessionStorage.getItem("vfd")) {
+    if (state && state.project_id) {
+      this.cardPreview(state.project_id);
+      this.cardSample("preview");
+    } else if (sessionStorage.getItem("vfd")) {
       this.setState({
         ...JSON.parse(sessionStorage.getItem("vfd"))
       });
-    } else if (state && state.project_id) {
-      this.cardPreview(state.project_id);
-      this.cardSample("preview");
     } else {
       this.cardSample("default");
     }

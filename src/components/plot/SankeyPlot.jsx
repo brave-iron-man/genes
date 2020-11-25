@@ -74,7 +74,6 @@ const fixedlayout = [];
 const minnodewidth = 50;
 const paddingmultiplier = 100;
 const parallelrendering = false;
-const color = d3.scale.category20();
 const formatNumber = d3.format(",.0f");
 const format2Number = d3.format(",.2f");
 const format1Number = d3.format(",.1f");
@@ -159,7 +158,13 @@ export default class SankeyPlot extends Component {
       height: this.container.clientHeight
     });
     const { state } = this.props.location;
-    if (sessionStorage.getItem("sankey")) {
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("sankey")) {
       this.setState(
         {
           ...JSON.parse(sessionStorage.getItem("sankey"))
@@ -168,12 +173,6 @@ export default class SankeyPlot extends Component {
           this.draw();
         }
       );
-    } else if (state && state.project_id) {
-      this.sampleFn("preview");
-      this.resultPreview(state.project_id);
-      this.setState({
-        project_id: state.project_id
-      });
     } else {
       this.sampleFn("default");
     }

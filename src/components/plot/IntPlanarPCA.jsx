@@ -48,6 +48,7 @@ import {
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
+import { history } from "../../App";
 const { Panel } = Collapse;
 let timer = null;
 let timerResize = null;
@@ -206,7 +207,13 @@ export default class VFDB extends Component {
   componentDidMount() {
     this.container = document.getElementById("pc-img-box-svg");
     const { state } = this.props.location;
-    if (sessionStorage.getItem("intPlanarPCA")) {
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("intPlanarPCA")) {
       this.setState(
         {
           ...JSON.parse(sessionStorage.getItem("intPlanarPCA"))
@@ -216,12 +223,6 @@ export default class VFDB extends Component {
           this.chartUpdate();
         }
       );
-    } else if (state && state.project_id) {
-      this.sampleFn("preview");
-      this.resultPreview(state.project_id);
-      this.setState({
-        project_id: state.project_id
-      });
     } else {
       this.sampleFn("default");
     }
@@ -2371,6 +2372,7 @@ export default class VFDB extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          history.replace(location.pathname);
           this.setState(
             {
               tab: 1,
@@ -2424,6 +2426,7 @@ export default class VFDB extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          history.replace(location.pathname);
           sessionStorage.setItem("intPlanarPCA", JSON.stringify(this.state));
         }
       })
