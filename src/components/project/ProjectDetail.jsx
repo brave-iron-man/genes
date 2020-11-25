@@ -83,7 +83,8 @@ const plotRoute = [
   "PCoAenvfit",
   "InteCorMap",
   "ViolinPlot",
-  "AssoNetWorkPlot"
+  "AssoNetWorkPlot",
+  "GOenrich"
 ];
 // 绘图、云分析回退
 const goObj = {

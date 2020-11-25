@@ -8,6 +8,24 @@ import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import $ from "jquery";
 import "../../../style/pca3d";
 
+const selectList = [
+  { name: "Default Pathway", value: "ko" },
+  { name: "Arabidopsis thaliana (thale cress)", value: "ath" },
+  { name: "Bos taurus (cow)", value: "bta" },
+  { name: "Drosophila melanogaster (fruit fly)", value: "dme" },
+  { name: "Danio rerio (zebrafish)", value: "dre" },
+  { name: "Gallus gallus (chicken)", value: "gga" },
+  { name: "Glycine max (soybean)", value: "gmx" },
+  { name: "Homo sapiens (human)", value: "hsa" },
+  { name: "Mus musculus (mouse)", value: "mmu" },
+  { name: "Ovis aries (sheep)", value: "oas" },
+  { name: "Rattus norvegicus (rat)", value: "rno" },
+  { name: "Solanum lycopersicum (tomato)", value: "sly" },
+  { name: "Sus scrofa (pig)", value: "ssc" },
+  { name: "Zea mays (maize)", value: "zma" },
+  { name: "", value: "other-select-icon" }
+];
+
 const { Option } = Select;
 const { Search } = Input;
 class UploadEnrichment extends Component {
@@ -21,13 +39,14 @@ class UploadEnrichment extends Component {
       total: 0,
       current: 1,
       pageSize: 5,
-      dataSource: [],
-      selectList: []
+      dataSource: []
     };
   }
 
   componentDidMount() {
-    this.getData(this.state.current, this.state.input_str);
+    if (this.props.isKegg) {
+      this.getData(this.state.current, this.state.input_str);
+    }
   }
 
   getData = (current, input_str) => {
@@ -36,19 +55,10 @@ class UploadEnrichment extends Component {
       input_str: input_str
     }).then(res => {
       if (res.data.code === 2000) {
-        const selectList = [];
-        res.data.result_list.forEach(item => {
-          let obj = {};
-          obj["name"] = item.name;
-          obj["value"] = item.short_name;
-          selectList.push(obj);
-        });
-        selectList.push({ name: "", value: "other-select-icon" });
         this.setState(
           {
             dataSource: res.data.result_list,
-            total: res.data.total_page,
-            selectList: selectList
+            total: res.data.total_page
           },
           () => {
             const value = stripscript(this.state.short_name);
@@ -787,45 +797,101 @@ class UploadEnrichment extends Component {
             {this.props.error2}
           </div>
         </div>
-
-        <div style={{ height: "80px" }}>
-          <div className="upload" style={{ marginTop: "-15px" }}>
-            <div className="upload-item1">
-              <div
-                className="subtitle"
-                style={{
-                  marginRight: "20px",
-                  position: "relative",
-                  top: "8px"
-                }}
-              >
-                参考物种
+        {this.props.isKegg ? (
+          <div style={{ height: "80px" }}>
+            <div className="upload" style={{ marginTop: "-15px" }}>
+              <div className="upload-item1">
+                <div
+                  className="subtitle"
+                  style={{
+                    marginRight: "20px",
+                    position: "relative",
+                    top: "8px"
+                  }}
+                >
+                  参考物种
+                </div>
+                <Select
+                  value={this.props.pathway}
+                  style={{ width: "310px" }}
+                  onChange={value => this.selectPathway(value)}
+                  className="uploadfile-violin"
+                >
+                  {selectList.map(item =>
+                    item.value === "other-select-icon" ? (
+                      <Option value="other-select-icon" key="other-select-icon">
+                        <IconFontSymbol
+                          icon="icon-add_group"
+                          style={{ fontSize: "12px", marginRight: "5px" }}
+                        />
+                        选择其他物种
+                      </Option>
+                    ) : (
+                      <Option key={item.value} value={item.value}>
+                        {item.name}
+                      </Option>
+                    )
+                  )}
+                </Select>
               </div>
-              <Select
-                value={this.props.pathway}
-                style={{ width: "310px" }}
-                onChange={value => this.selectPathway(value)}
-                className="uploadfile-violin"
-              >
-                {this.state.selectList.map(item =>
-                  item.value === "other-select-icon" ? (
-                    <Option value="other-select-icon" key="other-select-icon">
-                      <IconFontSymbol
-                        icon="icon-add_group"
-                        style={{ fontSize: "12px", marginRight: "5px" }}
-                      />
-                      选择其他物种
-                    </Option>
-                  ) : (
-                    <Option key={item.value} value={item.value}>
-                      {item.name}
-                    </Option>
-                  )
-                )}
-              </Select>
             </div>
           </div>
-        </div>
+        ) : (
+          <div>
+            <div style={{ height: "80px" }}>
+              <div className="upload" style={{ marginTop: "-15px" }}>
+                <div className="upload-item1">
+                  <div
+                    className="subtitle"
+                    style={{
+                      marginRight: "20px",
+                      position: "relative",
+                      top: "8px"
+                    }}
+                  >
+                    检验方法
+                  </div>
+                  <Select
+                    value={this.props.padjustMethod}
+                    style={{ width: "180px" }}
+                    onChange={value =>
+                      this.props.valueChange(value, "padjustMethod")
+                    }
+                  >
+                    <Option value="BH">BH</Option>
+                    <Option value="Bonferroni">Bonferroni</Option>
+                    <Option value="Holm">Holm</Option>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ height: "80px" }}>
+              <div className="upload" style={{ marginTop: "-15px" }}>
+                <div className="upload-item1">
+                  <div
+                    className="subtitle"
+                    style={{
+                      marginRight: "20px",
+                      position: "relative",
+                      top: "8px"
+                    }}
+                  >
+                    通路数目
+                  </div>
+                  <Input
+                    value={this.props.topN}
+                    onChange={e =>
+                      this.props.valueChange(e.target.value, "topN")
+                    }
+                    style={{ width: "180px" }}
+                    placeholder="1~30之间的整数"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 查看数据 */}
         <div className="subtitle" style={{ marginTop: "-15px" }}>

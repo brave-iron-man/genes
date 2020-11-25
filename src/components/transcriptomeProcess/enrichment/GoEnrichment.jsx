@@ -896,7 +896,8 @@ class GoEnrichment extends Component {
       newArr,
       term
     } = this.state;
-    term.length = 0;
+    const term1 = [...term];
+    term1.length = 0;
     const series = [],
       colorArr = valueArr[chartSet.color_name],
       series_data = [],
@@ -918,7 +919,7 @@ class GoEnrichment extends Component {
       obj["category"] = item.category;
       obj["Pvalue"] = item.Pvalue;
       series.push(obj);
-      term.push(item.term);
+      term1.push(item.term);
     });
 
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
@@ -939,7 +940,7 @@ class GoEnrichment extends Component {
         }
       },
       xAxis: {
-        categories: term,
+        categories: term1,
         title: {
           text: xAxisSet.x_title,
           style: {
