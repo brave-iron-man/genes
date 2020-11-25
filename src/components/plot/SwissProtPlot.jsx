@@ -563,12 +563,11 @@ export default class VFDB extends Component {
                 <Panel
                   key="1"
                   header={<TooltipComponent status={submitState} />}
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   {inputArr.map((item, index) => (
                     <InputAddonComponent
                       key={item.type}
-                      // defaulBool={true}
                       labelName={item.labelName}
                       placeholder={item.placeholder}
                       inputValue={this.state[item.type]}
