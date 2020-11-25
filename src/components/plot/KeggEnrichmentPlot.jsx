@@ -59,11 +59,12 @@ class KeggEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      imageType: true, //factor=>false   bar=>true
-      downloadUrl: "",
-      downloadUrl2: "",
+      imageType: true,
+      submitTxt: "提交绘图",
       project_id: "",
       tab: -1,
+      downloadUrl: "",
+      downloadUrl2: "",
       plot_file_path: "",
       plot_file_path2: "",
       select: false,
@@ -81,7 +82,6 @@ class KeggEnrichmentPlot extends Component {
       columns2: [],
       dataSource: [],
       dataSource2: [],
-      submitTxt: "提交绘图",
       isFontweight: false,
       isFontweight2: false,
       graphState: false,
@@ -162,6 +162,7 @@ class KeggEnrichmentPlot extends Component {
       widthSecond: 0,
       middleRect: 180,
       height: 0,
+      heightSecond: 0,
       margin: {
         top: 40,
         left: 80,
@@ -218,7 +219,6 @@ class KeggEnrichmentPlot extends Component {
     } else {
       if (this.props.location.state) {
         let project_id = this.props.location.state.project_id;
-        this.chartOpen = true;
         this.previewData(project_id);
       } else {
         this.sampleFn(false);
@@ -352,8 +352,9 @@ class KeggEnrichmentPlot extends Component {
         this.setState(
           {
             width: clientWidth * 0.95,
-            height: clientHeight * 0.85,
+            height: clientHeight * 0.88,
             container_width: clientWidth * 0.95,
+            heightSecond: clientHeight * 0.8,
             widthSecond:
               second_y_max_length * 8 + middleRect + this.state.margin.right
           },
@@ -791,17 +792,6 @@ class KeggEnrichmentPlot extends Component {
         columns: state.columns,
         dataSource2: state.dataSource2,
         columns2: state.columns2,
-        yLines: state.yLines,
-        xLines: state.xLines,
-        heatMapData: state.heatMapData,
-        colJSON: state.colJSON,
-        rowJSON: state.rowJSON,
-        groupArr: state.groupArr,
-        uniqueArr: state.uniqueArr,
-        max_length: state.max_length,
-        max_x_length: state.max_x_length,
-        group_max_length: state.group_max_length,
-        renameArr: state.xLines,
         fileState: state.fileState,
         fileState2: state.fileState2,
         graphState: state.graphState,
@@ -1241,7 +1231,8 @@ class KeggEnrichmentPlot extends Component {
       series_data = [],
       legendStyleDetail = `display:inline-block;width:10px;height:10px;margin-right:5px`,
       legendStyleContainer = `display:flex;align-items:center;padding-top:5px`;
-    Pathway.length = 0;
+    const Pathway1 = [...Pathway];
+    Pathway1.length = 0;
     newArr.forEach(item => {
       chart_data.forEach(data => {
         if (item === data.category) {
@@ -1257,7 +1248,7 @@ class KeggEnrichmentPlot extends Component {
       obj["Pathway"] = item.Pathway;
       obj["Pvalue"] = item.Pvalue;
       series.push(obj);
-      Pathway.push(item.Pathway);
+      Pathway1.push(item.Pathway);
     });
 
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
@@ -1278,7 +1269,7 @@ class KeggEnrichmentPlot extends Component {
         }
       },
       xAxis: {
-        categories: Pathway,
+        categories: Pathway1,
         title: {
           text: xaxisParam.x_title,
           style: {
@@ -1393,7 +1384,7 @@ class KeggEnrichmentPlot extends Component {
       yaxisParam,
       legendParam,
       widthSecond,
-      height,
+      heightSecond,
       margin,
       Pathway,
       adjustPvalue,
@@ -1447,7 +1438,7 @@ class KeggEnrichmentPlot extends Component {
       .append("svg")
       .attr("id", "chart-second")
       .attr("width", widthSecond)
-      .attr("height", height);
+      .attr("height", heightSecond);
     const offsetX =
       $("#chart-second").offset().left - $(".charts2").offset().left;
 
@@ -1458,7 +1449,7 @@ class KeggEnrichmentPlot extends Component {
       yScale = d3
         .scaleBand()
         .domain(Pathway)
-        .rangeRound([margin.top, height - margin.bottom]);
+        .rangeRound([margin.top, heightSecond - margin.bottom]);
 
     Pathway.forEach((item, index) => {
       let obj = {};
@@ -1475,7 +1466,7 @@ class KeggEnrichmentPlot extends Component {
       .axisBottom(xScale)
       .ticks(6)
       .tickSize(5)
-      .tickSizeOuter(-(height - margin.top - margin.bottom));
+      .tickSizeOuter(-(heightSecond - margin.top - margin.bottom));
 
     const yAxis = d3
       .axisLeft(yScale)
@@ -1485,7 +1476,7 @@ class KeggEnrichmentPlot extends Component {
 
     svg
       .append("g")
-      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .attr("transform", `translate(0,${heightSecond - margin.bottom})`)
       .attr("class", "xAxis-container")
       .call(xAxis)
       .call(g => {
@@ -1531,7 +1522,7 @@ class KeggEnrichmentPlot extends Component {
       .attr(
         "transform",
         `translate(${(widthSecond - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
+          heightSecond - margin.bottom / 2 + 20
         })`
       )
       .append("text")
@@ -1548,7 +1539,7 @@ class KeggEnrichmentPlot extends Component {
       .attr(
         "transform",
         `translate(20,${
-          (height - margin.top - margin.bottom) / 2 + margin.top
+          (heightSecond - margin.top - margin.bottom) / 2 + margin.top
         }) rotate(-90)`
       )
       .append("text")
@@ -1780,7 +1771,7 @@ class KeggEnrichmentPlot extends Component {
     } else {
       svg = document.querySelector("#chart-second");
       width = this.state.widthSecond;
-      height = this.state.height;
+      height = this.state.heightSecond;
     }
 
     if (svg == null) {
@@ -1929,7 +1920,10 @@ class KeggEnrichmentPlot extends Component {
                 position: "relative"
               }}
             >
-              <div className="menu-down-container">
+              <div
+                className="menu-down-container"
+                style={{ top: "50px", right: "0px" }}
+              >
                 <Dropdown overlay={downMenu} placement="bottomCenter">
                   <Icon
                     type="menu"
@@ -1944,7 +1938,8 @@ class KeggEnrichmentPlot extends Component {
                 className="tabs-container"
                 id="tabs-container"
                 style={{
-                  width: this.state.container_width
+                  width: this.state.container_width,
+                  paddingTop: "5px"
                 }}
               >
                 <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
@@ -1953,6 +1948,11 @@ class KeggEnrichmentPlot extends Component {
                       className="charts1"
                       id="highcharts-diffStats"
                       key="chart1"
+                      style={{
+                        width: this.state.container_width,
+                        height: this.state.height,
+                        overflow: "auto"
+                      }}
                     ></div>
                   </TabPane>
                   <TabPane tab="因子图" key="second-image">
@@ -1989,7 +1989,6 @@ class KeggEnrichmentPlot extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
-              /*********** 这是分割线*************/
               downloadUrl2={this.state.downloadUrl2}
               plot_file_path2={plot_file_path2}
               showUpload2={this.showUpload2}
@@ -2004,6 +2003,7 @@ class KeggEnrichmentPlot extends Component {
               callBackFile={this.callBackFile}
               pathWaycallBack={this.pathWaycallBack}
               pathway={this.state.pathway}
+              isKegg={true}
             />
 
             <AdjustmentContainer tab={tab}>

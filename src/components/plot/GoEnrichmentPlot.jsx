@@ -13,14 +13,16 @@ import {
 } from "antd";
 import Highcharts from "highcharts";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import Uploadfile from "../common/plotCommon/Uploadfile";
+import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   colorRgb,
   debounceOther,
   removeColPickMethod,
-  dataReorganization
+  dataReorganization,
+  font_list,
+  fontsize_list
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -30,8 +32,7 @@ import {
   ChartSet,
   ThemeSet,
   XaxisSet,
-  YaxisSet,
-  ParameterSet
+  YaxisSet
 } from "../common/plotCommon/SetComponent";
 import {
   heatMapcoloArr,
@@ -39,60 +40,32 @@ import {
   valueArr,
   heatMapColor
 } from "../common/analysisCommon/FormComponent";
+import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { IconFontSymbol } from "../common/IconFontComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import $ from "jquery";
-import api from "../../fetch/fetch";
 import "../../style/InteStripBarplot";
 import "../../style/flowerplot";
 
-import KeggEnrichmentData from "./keggEnrichmentData.json";
-
-let plot_data = KeggEnrichmentData.json_data;
-
 const { Option } = Select;
 const { TabPane } = Tabs;
-const maintitleFont = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
-];
-const maintitleFontsize = [
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20"
-];
 
 class GoEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      imageType: true, //factor=>false   bar=>true
-      downloadUrl2: "",
+      imageType: true,
       project_id: "",
-      plotTitle: "GO富集分析",
       tab: -1,
+      submitTxt: "提交绘图",
+      downloadUrl1: "",
+      downloadUrl2: "",
       plot_file_path: "",
-      plot_file_path2: "", // 分组文件显示的string
+      plot_file_path2: "",
       select: false,
       select2: false,
       error: "",
@@ -108,14 +81,12 @@ class GoEnrichmentPlot extends Component {
       columns2: [],
       dataSource: [],
       dataSource2: [],
-      submitTxt: "提交绘图",
       isFontweight: false,
       isFontweight2: false,
-      graphState: false, //图表设置
-      themeState: false, //主标题设置
-      xaxisState: false, //X轴设置
-      yaxisState: false, //Y轴设置
-      parameterState: false,
+      graphState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
 
       chartParam: {
         color_name: "first_color",
@@ -125,12 +96,6 @@ class GoEnrichmentPlot extends Component {
         type: "v",
         isPvalue: "Pvalue",
         chart_type: true
-      },
-      parameterParam: {
-        cor_method: "pearson",
-        clustering_method: "complete",
-        clustering_distance: "euclidean",
-        scale: "none"
       },
       themeParam: {
         main_title: "",
@@ -184,9 +149,12 @@ class GoEnrichmentPlot extends Component {
         legend_text_size2: "12",
         legend_text_color2: "#000000"
       },
+      padjustMethod: "BH",
+      topN: "10",
 
       container_width: 0,
       width: 0,
+      heightSecond: 0,
       widthSecond: 0,
       middleRect: 180,
       height: 0,
@@ -197,7 +165,7 @@ class GoEnrichmentPlot extends Component {
         right: 100
       },
       newArr: [],
-      Pathway: [],
+      term: [],
       chart_data: [],
       second_x_max: 0,
       second_x_min: 0,
@@ -221,7 +189,7 @@ class GoEnrichmentPlot extends Component {
       selected: [true, false],
       selectedValue: ["v", "h"]
     };
-    this.chartOpen = true; //原来是false
+    this.chartOpen = false;
     this.uploadTimeout = null;
   }
 
@@ -232,145 +200,64 @@ class GoEnrichmentPlot extends Component {
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
     if (storageFn("GOEnrichmentPlot")) {
-      // var plot = JSON.parse(storageFn("GOEnrichmentPlot"));
-      // this.chartOpen = plot.noState.chartOpen;
-      // this.setState(
-      //   {
-      //     ...plot.submit,
-      //     ...plot.other
-      //   },
-      //   () => {
-      //     this.resizeChange();
-      //   }
-      // );
+      var plot = JSON.parse(storageFn("GOEnrichmentPlot"));
+      this.chartOpen = plot.noState.chartOpen;
+      this.setState(
+        {
+          ...plot.submit,
+          ...plot.other
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
     } else {
       if (this.props.location.state) {
-        //此处为项目中心的详情跳转过来的 需要进行一些调整
-        this.chartOpen = true;
-        //   let {
-        //     chartParam,
-        //     themeParam,
-        //     xaxisParam,
-        //     yaxisParam,
-        //     parameterParam
-        //   } = this.state;
-        //   let param = {
-        //     chartParam: chartParam,
-        //     themeParam: themeParam,
-        //     xaxisParam: xaxisParam,
-        //     yaxisParam: yaxisParam,
-        //     parameterParam: parameterParam
-        //   };
-        //   let project_id = this.props.location.state.project_id;
-        //   handleFetchPostJson("/plottool/icormap_preview/", {
-        //     project_id: project_id
-        //   }).then(res => {
-        //     if (res.data.code === 2000) {
-        //       let data_file = res.data.data_file,
-        //         group_file = res.data.group_file,
-        //         param_data = res.data.param_data,
-        //         plot_data = res.data.plot_data;
-        //       for (let key in param_data) {
-        //         let value = param_data[key];
-        //         if (
-        //           key == "color_name" ||
-        //           key == "group_color" ||
-        //           key == "type" ||
-        //           key == "rows_name" ||
-        //           key == "cols_name" ||
-        //           key == "show_group" ||
-        //           key == "show_name" ||
-        //           key == "clustering" ||
-        //           key == "latin_italics"
-        //         ) {
-        //           param["chartParam"][key] = value;
-        //         }
-        //         if (key.split("_")[0] == "main") {
-        //           param["themeParam"][key] = value;
-        //         }
-        //         if (key.split("_")[0] == "x") {
-        //           param["xaxisParam"][key] = value;
-        //         }
-        //         if (key.split("_")[0] == "y") {
-        //           param["yaxisParam"][key] = value;
-        //         }
-        //         if (
-        //           key == "cor_method" ||
-        //           key == "clustering_method" ||
-        //           key == "clustering_distance" ||
-        //           key == "scale"
-        //         ) {
-        //           param["parameterParam"][key] = value;
-        //         }
-        //       }
-        //       let data1 = dataReorganization(data_file.show_data);
-        //       let data2 = dataReorganization(group_file.show_data);
-        //       let dataJson = plot_data;
-        //       let data;
-        //       if (dataJson.grouporder) {
-        //         data = dataJsonMethod(dataJson, dataJson.grouporder);
-        //       } else {
-        //         data = dataJsonMethod(dataJson);
-        //       }
-        //       let yLabel_length = [],
-        //         xLabel_length = [];
-        //       data.yLabel.forEach(item => {
-        //         yLabel_length.push(item.length);
-        //       });
-        //       data.xLabel.forEach(item => {
-        //         xLabel_length.push(item.length);
-        //       });
-        //       let max_length = d3.max(yLabel_length, d => {
-        //         return d;
-        //       });
-        //       let max_x_length = d3.max(xLabel_length, d => {
-        //         return d;
-        //       });
-        //       let group_max_length = d3.max(data.groupArr, d => {
-        //         return d.group.length;
-        //       });
-        //       this.state.margin.right =
-        //         max_length * 10 + group_max_length * 16 + 100;
-        //       this.state.margin.bottom = max_x_length * 10 + 50;
-        //       chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-        //       this.setState(
-        //         {
-        //           ...param,
-        //           submitState: 1,
-        //           project_id: project_id,
-        //           plot_file_path: data_file.path,
-        //           plot_file_path2: group_file.path,
-        //           dataSource: data1.data,
-        //           columns: data1.columns,
-        //           dataSource2: data2.data,
-        //           columns2: data2.columns,
-        //           tab: 1,
-        //           yLines: data.yLabel,
-        //           xLines: data.xLabel,
-        //           heatMapData: data.heatMapData,
-        //           colJSON: data.colJSON,
-        //           rowJSON: data.rowJSON,
-        //           groupArr: data.groupArr,
-        //           uniqueArr: data.uniqueArr,
-        //           max_length: max_length,
-        //           max_x_length: max_x_length,
-        //           group_max_length: group_max_length,
-        //           renameArr: data.xLabel,
-        //           chartParam: chartParam,
-        //           is_group: dataJson.group.length == 0 ? true : false,
-        //           groupHeight: dataJson.group.length == 0 ? -2 : 20
-        //         },
-        //         () => {
-        //           this.resizeChange();
-        //         }
-        //       );
-        //     } else {
-        //       message.warning(res.data.message);
-        //     }
-        //   });
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
-        // this.sampleFn(false);
-        const Pathway = plot_data.Pathway,
+        this.sampleFn(false);
+      }
+    }
+  }
+
+  previewData = project_id => {
+    this.chartOpen = true;
+    let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam
+    };
+    handleFetchPostJson("/plottool/go_preview/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+        let annotation_data = res.data.annotation_data,
+          genelist_data = res.data.genelist_data,
+          param_data = res.data.param_data,
+          plot_data = res.data.json;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (chartParam.hasOwnProperty(key)) {
+            param["chartParam"][key] = value;
+          }
+          if (themeParam.hasOwnProperty(key)) {
+            param["themeParam"][key] = value;
+          }
+          if (xaxisParam.hasOwnProperty(key)) {
+            param["xaxisParam"][key] = value;
+          }
+          if (yaxisParam.hasOwnProperty(key)) {
+            param["yaxisParam"][key] = value;
+          }
+        }
+        let data1 = dataReorganization(annotation_data.show_data);
+        let data2 = dataReorganization(genelist_data.show_data);
+
+        const term = plot_data.term,
           Pvalue = plot_data.Pvalue,
           category = plot_data.category,
           number = plot_data.number,
@@ -378,9 +265,9 @@ class GoEnrichmentPlot extends Component {
           rich = plot_data.rich,
           logPvalue = plot_data.logPvalue;
         let chart_data = [];
-        Pathway.forEach((item, index) => {
+        term.forEach((item, index) => {
           let obj = {};
-          obj["Pathway"] = item;
+          obj["term"] = item;
           obj["category"] = category[index];
           obj["Pvalue"] = Pvalue[index];
           obj["logPvalue"] = logPvalue[index];
@@ -393,30 +280,47 @@ class GoEnrichmentPlot extends Component {
         const second_x_max = d3.max(rich, item => {
           return item;
         });
-        const second_y_max_length = d3.max(Pathway, item => {
+        const second_y_max_length = d3.max(term, item => {
           return item.length;
         });
 
         this.setState(
           {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: annotation_data.data_path,
+            plot_file_path2: genelist_data.data_path,
+            dataSource: data1.data,
+            columns: data1.columns,
+            dataSource2: data2.data,
+            columns2: data2.columns,
+            tab: 1,
+
             newArr: newArr,
             chart_data: chart_data,
-            Pathway: Pathway,
+            term: term,
             second_x_min: second_x_min,
             second_x_max: second_x_max,
             second_y_max_length: second_y_max_length,
             adjustPvalue: adjustPvalue,
             Pvalue: Pvalue,
             number: number,
-            rich: rich
+            rich: rich,
+            isFontweight: true,
+            isFontweight2: true,
+            topN: param_data.topN,
+            padjustMethod: param_data.padjustMethod
           },
           () => {
             this.resizeChange();
           }
         );
+      } else {
+        message.warning(res.data.message);
       }
-    }
-  }
+    });
+  };
 
   resizeChange = () => {
     const { second_y_max_length, imageType, middleRect } = this.state;
@@ -428,8 +332,9 @@ class GoEnrichmentPlot extends Component {
         this.setState(
           {
             width: clientWidth * 0.95,
-            height: clientHeight * 0.85,
+            height: clientHeight * 0.88,
             container_width: clientWidth * 0.95,
+            heightSecond: clientHeight * 0.8,
             widthSecond:
               second_y_max_length * 8 + middleRect + this.state.margin.right
           },
@@ -457,87 +362,74 @@ class GoEnrichmentPlot extends Component {
   };
 
   componentDidUpdate() {
-    // if (this.state.cloudFile && this.props.args.path) {
-    //   this.setState(
-    //     {
-    //       cloudFile: false,
-    //       submitState: 0,
-    //       plot_file_path: this.props.args.path
-    //     },
-    //     () => {
-    //       this.getShowTable(this.props.args.path, "data_file");
-    //     }
-    //   );
-    // }
-    // if (this.state.cloudFile2 && this.props.args.path) {
-    //   this.setState(
-    //     {
-    //       cloudFile2: false,
-    //       submitState: 0,
-    //       plot_file_path2: this.props.args.path
-    //     },
-    //     () => {
-    //       this.getShowTable(this.props.args.path, "group_file");
-    //     }
-    //   );
-    // }
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false,
+          submitState: 0,
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.getCloudData(this.props.args.path, "annotation_data");
+        }
+      );
+    }
+    if (this.state.cloudFile2 && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile2: false,
+          submitState: 0,
+          plot_file_path2: this.props.args.path
+        },
+        () => {
+          this.getCloudData(this.props.args.path, "genelist_data");
+        }
+      );
+    }
   }
 
-  // getShowTable = (path, tips) => {
-  //   handleFetchPostJson("plot/show_file/", { path: path }).then(res => {
-  //     if (res.data.code === 2000) {
-  //       if (tips === "data_file") {
-  //         let data1 = dataReorganization(
-  //           res.data.show_data.length > 51
-  //             ? res.data.show_data.slice(0, 51)
-  //             : res.data.show_data
-  //         );
-  //         this.setState(
-  //           {
-  //             dataSource: data1.data,
-  //             columns: data1.columns,
-  //             error: "文件上传成功",
-  //             uploadState: true,
-  //             isFontweight: true
-  //           },
-  //           () => {
-  //             this.uploadTimeout = setTimeout(() => {
-  //               this.setState({
-  //                 uploadState: false,
-  //                 error: ""
-  //               });
-  //             }, 3000);
-  //           }
-  //         );
-  //       } else {
-  //         let data2 = dataReorganization(
-  //           res.data.show_data.length > 51
-  //             ? res.data.show_data.slice(0, 51)
-  //             : res.data.show_data
-  //         );
-  //         this.setState(
-  //           {
-  //             dataSource2: data2.data,
-  //             columns2: data2.columns,
-  //             error2: "文件上传成功",
-  //             uploadState2: true,
-  //             isFontweight2: true
-  //           },
-  //           () => {
-  //             this.uploadTimeout = setTimeout(() => {
-  //               this.setState({
-  //                 uploadState2: false,
-  //                 error2: ""
-  //               });
-  //             }, 3000);
-  //           }
-  //         );
-  //       }
-  //     } else {
-  //       message.error(res.data.message);
-  //     }
-  //   });
-  // };
+  getCloudData = (path, tips) => {
+    getShowTableResponse(path).then(res => {
+      let obj = getShowTable(res);
+      if (tips == "annotation_data") {
+        this.setState(
+          {
+            dataSource: obj.data,
+            columns: obj.columns,
+            error: "文件上传成功",
+            uploadState: true,
+            isFontweight: true
+          },
+          () => {
+            this.uploadTimeout = setTimeout(() => {
+              this.setState({
+                uploadState: false,
+                error: ""
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        this.setState(
+          {
+            dataSource2: obj.data,
+            columns2: obj.columns,
+            error2: "文件上传成功",
+            uploadState2: true,
+            isFontweight2: true
+          },
+          () => {
+            this.uploadTimeout = setTimeout(() => {
+              this.setState({
+                uploadState2: false,
+                error2: ""
+              });
+            }, 3000);
+          }
+        );
+      }
+    });
+  };
 
   componentWillUnmount() {
     removeColPickMethod();
@@ -547,91 +439,89 @@ class GoEnrichmentPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    // GETSERIALIZE("/plottool/icormap_sample/").then(res => {
-    //   if (res.data.code === 2000) {
-    //     let data_origin = { show_data: res.data.data.show_data };
-    //     let data_origin2 = { show_data: res.data.group.show_group };
-    //     let data1 = dataReorganization(
-    //       data_origin.show_data.length > 51
-    //         ? data_origin.show_data.slice(0, 51)
-    //         : data_origin.show_data
-    //     );
-    //     let data2 = dataReorganization(
-    //       data_origin2.show_data.length > 51
-    //         ? data_origin2.show_data.slice(0, 51)
-    //         : data_origin2.show_data
-    //     );
-    //     let dataJson = res.data.json;
-    //     let data;
-    //     if (dataJson.grouporder) {
-    //       data = dataJsonMethod(dataJson, dataJson.grouporder);
-    //     } else {
-    //       data = dataJsonMethod(dataJson);
-    //     }
-    //     let yLabel_length = [],
-    //       xLabel_length = [];
-    //     data.yLabel.forEach(item => {
-    //       yLabel_length.push(item.length);
-    //     });
-    //     data.xLabel.forEach(item => {
-    //       xLabel_length.push(item.length);
-    //     });
-    //     let max_length = d3.max(yLabel_length, d => {
-    //       return d;
-    //     });
-    //     let max_x_length = d3.max(xLabel_length, d => {
-    //       return d;
-    //     });
-    //     let group_max_length = d3.max(data.groupArr, d => {
-    //       return d.group.length;
-    //     });
-    //     this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-    //     this.state.margin.bottom = max_x_length * 10 + 50;
-    //     let chartParam = this.state.chartParam;
-    //     chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-    //     this.setState(
-    //       {
-    //         yLines: data.yLabel,
-    //         xLines: data.xLabel,
-    //         heatMapData: data.heatMapData,
-    //         colJSON: data.colJSON,
-    //         rowJSON: data.rowJSON,
-    //         groupArr: data.groupArr,
-    //         uniqueArr: data.uniqueArr,
-    //         max_length: max_length,
-    //         max_x_length: max_x_length,
-    //         group_max_length: group_max_length,
-    //         renameArr: data.xLabel,
-    //         chartParam: chartParam,
-    //         is_group: dataJson.group.length == 0 ? true : false,
-    //         groupHeight: dataJson.group.length == 0 ? -2 : 20,
-    //         dataSource: data1.data,
-    //         columns: data1.columns,
-    //         dataSource2: data2.data,
-    //         columns2: data2.columns,
-    //         plot_file_path: res.data.data.data_path,
-    //         plot_file_path2: res.data.group.group_path, //分组文件显示的string
-    //         submitState: 0,
-    //         error: "",
-    //         error2: "",
-    //         downloadUrl: res.data.data.data_path,
-    //         downloadUrl2: res.data.group.group_path, //分组文件下载示例
-    //         isFontweight: isFontweight,
-    //         isFontweight2: isFontweight
-    //       },
-    //       () => {
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       downloadUrl: "",
-    //       downloadUrl2: "",
-    //       error: (res && res.data && res.data.message) || "示例文件出错啦",
-    //       error2: (res && res.data && res.data.message) || "示例文件出错啦"
-    //     });
-    //   }
-    // });
+    handleFetchGet("/plottool/go_sample/").then(res => {
+      if (res.data.code === 2000) {
+        let data_origin = { show_data: res.data.annotation_data.show_data };
+        let data_origin2 = { show_data: res.data.genelist_data.show_data };
+        let data1 = dataReorganization(
+          data_origin.show_data.length > 51
+            ? data_origin.show_data.slice(0, 51)
+            : data_origin.show_data
+        );
+        let data2 = dataReorganization(
+          data_origin2.show_data.length > 51
+            ? data_origin2.show_data.slice(0, 51)
+            : data_origin2.show_data
+        );
+
+        const plot_data = res.data.json;
+        const term = plot_data.term,
+          Pvalue = plot_data.Pvalue,
+          category = plot_data.category,
+          number = plot_data.number,
+          adjustPvalue = plot_data.adjustPvalue,
+          rich = plot_data.rich,
+          logPvalue = plot_data.logPvalue;
+        let chart_data = [];
+        term.forEach((item, index) => {
+          let obj = {};
+          obj["term"] = item;
+          obj["category"] = category[index];
+          obj["Pvalue"] = Pvalue[index];
+          obj["logPvalue"] = logPvalue[index];
+          chart_data.push(obj);
+        });
+        const newArr = [...new Set([...category])];
+        const second_x_min = d3.min(rich, item => {
+          return item;
+        });
+        const second_x_max = d3.max(rich, item => {
+          return item;
+        });
+        const second_y_max_length = d3.max(term, item => {
+          return item.length;
+        });
+
+        this.setState(
+          {
+            dataSource: data1.data,
+            columns: data1.columns,
+            dataSource2: data2.data,
+            columns2: data2.columns,
+            plot_file_path: res.data.annotation_data.data_path,
+            plot_file_path2: res.data.genelist_data.data_path,
+            submitState: 0,
+            error: "",
+            error2: "",
+            downloadUrl: res.data.annotation_data.data_path,
+            downloadUrl2: res.data.genelist_data.data_path,
+            isFontweight: isFontweight,
+            isFontweight2: isFontweight,
+
+            newArr: newArr,
+            chart_data: chart_data,
+            term: term,
+            second_x_min: second_x_min,
+            second_x_max: second_x_max,
+            second_y_max_length: second_y_max_length,
+            adjustPvalue: adjustPvalue,
+            Pvalue: Pvalue,
+            number: number,
+            rich: rich
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          downloadUrl2: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦",
+          error2: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   showUpload = () => {
@@ -692,9 +582,10 @@ class GoEnrichmentPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      parameterParam,
       plot_file_path,
-      plot_file_path2
+      plot_file_path2,
+      topN,
+      padjustMethod
     } = this.state;
     let params = {};
     let plot_param = Object.assign(
@@ -702,228 +593,122 @@ class GoEnrichmentPlot extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      yaxisParam,
-      parameterParam
+      yaxisParam
     );
-    params["data_file"] = plot_file_path;
-    params["group_file"] = plot_file_path2; // group获取绘图数据加的参数
+    plot_param["padjustMethod"] = padjustMethod;
+    plot_param["topN"] = topN;
+    params["annotation_file"] = plot_file_path;
+    params["genelist_file"] = plot_file_path2;
     params["plot_param"] = plot_param;
     return params;
   };
 
-  submitFn = () => {
-    // let params;
-    // params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/icormap/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.state.project_id = res.data.project_id;
-    //     let dataJson = res.data.plot_data || {};
-    //     let data;
-    //     if (dataJson.grouporder) {
-    //       data = dataJsonMethod(dataJson, dataJson.grouporder);
-    //     } else {
-    //       data = dataJsonMethod(dataJson);
-    //     }
-    //     let yLabel_length = [],
-    //       xLabel_length = [];
-    //     data.yLabel.forEach(item => {
-    //       yLabel_length.push(item.length);
-    //     });
-    //     data.xLabel.forEach(item => {
-    //       xLabel_length.push(item.length);
-    //     });
-    //     let max_length = d3.max(yLabel_length, d => {
-    //       return d;
-    //     });
-    //     let max_x_length = d3.max(xLabel_length, d => {
-    //       return d;
-    //     });
-    //     let group_max_length = d3.max(data.groupArr, d => {
-    //       return d.group.length;
-    //     });
-    //     this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-    //     this.state.margin.bottom = max_x_length * 10 + 50;
-    //     this.chartOpen = true;
-    //     let chartParam = this.state.chartParam;
-    //     chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-    //     this.setState(
-    //       {
-    //         yLines: data.yLabel,
-    //         xLines: data.xLabel,
-    //         heatMapData: data.heatMapData,
-    //         colJSON: data.colJSON,
-    //         rowJSON: data.rowJSON,
-    //         groupArr: data.groupArr,
-    //         uniqueArr: data.uniqueArr,
-    //         max_length: max_length,
-    //         max_x_length: max_x_length,
-    //         group_max_length: group_max_length,
-    //         renameArr: data.xLabel,
-    //         chartParam: chartParam,
-    //         is_group: dataJson.group.length == 0 ? true : false,
-    //         groupHeight: dataJson.group.length == 0 ? -2 : 20,
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    } else if (this.state.submitState) {
+      return false;
+    }
+
+    let params;
+    params = this.paramsFn();
+    if (params.plot_param.topN == "") {
+      message.warning("请填写通路数目");
+      return false;
+    }
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+
+    handleFetchPostJson("/plottool/go/", params).then(res => {
+      if (res.data.code === 2000) {
+        message.success("分析项目已提交，请到项目中心去查看");
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   updateFn = debounceOther(() => {
-    // const {
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   project_id,
-    //   parameterParam,
-    //   isParameter
-    // } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   parameterParam
-    // );
-    // params["plot_param"] = plot_param;
-    // handleFetchPostJson("/plottool/icormap_update/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.state.project_id = res.data.project_id;
-    //     let dataJson = res.data.plot_data || {};
-    //     let data;
-    //     if (dataJson.grouporder) {
-    //       data = dataJsonMethod(dataJson, dataJson.grouporder);
-    //     } else {
-    //       data = dataJsonMethod(dataJson);
-    //     }
-    //     let yLabel_length = [],
-    //       xLabel_length = [];
-    //     data.yLabel.forEach(item => {
-    //       yLabel_length.push(item.length);
-    //     });
-    //     data.xLabel.forEach(item => {
-    //       xLabel_length.push(item.length);
-    //     });
-    //     let max_length = d3.max(yLabel_length, d => {
-    //       return d;
-    //     });
-    //     let max_x_length = d3.max(xLabel_length, d => {
-    //       return d;
-    //     });
-    //     let group_max_length = d3.max(data.groupArr, d => {
-    //       return d.group.length;
-    //     });
-    //     this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-    //     this.state.margin.bottom = max_x_length * 10 + 50;
-    //     this.chartOpen = true;
-    //     let chartParam = this.state.chartParam;
-    //     if (isParameter) {
-    //       chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-    //     }
-    //     this.setState(
-    //       {
-    //         yLines: data.yLabel,
-    //         xLines: data.xLabel,
-    //         heatMapData: data.heatMapData,
-    //         colJSON: data.colJSON,
-    //         rowJSON: data.rowJSON,
-    //         groupArr: data.groupArr,
-    //         uniqueArr: data.uniqueArr,
-    //         max_length: max_length,
-    //         max_x_length: max_x_length,
-    //         group_max_length: group_max_length,
-    //         renameArr: data.xLabel,
-    //         chartParam: chartParam,
-    //         is_group: dataJson.group.length == 0 ? true : false,
-    //         groupHeight: dataJson.group.length == 0 ? -2 : 20,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         if (isParameter) {
-    //           this.resizeChange();
-    //         }
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      project_id
+    } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam
+    );
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/go/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.saveArg();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   saveArg = () => {
-    // let state = this.state;
-    // let plotparams = {
-    //   submit: {
-    //     chartParam: state.chartParam,
-    //     themeParam: state.themeParam,
-    //     xaxisParam: state.xaxisParam,
-    //     yaxisParam: state.yaxisParam,
-    //     parameterParam: state.parameterParam
-    //   },
-    //   other: {
-    //     dataSource: state.dataSource,
-    //     columns: state.columns,
-    //     dataSource2: state.dataSource2,
-    //     columns2: state.columns2,
-    //     yLines: state.yLines,
-    //     xLines: state.xLines,
-    //     heatMapData: state.heatMapData,
-    //     colJSON: state.colJSON,
-    //     rowJSON: state.rowJSON,
-    //     groupArr: state.groupArr,
-    //     uniqueArr: state.uniqueArr,
-    //     max_length: state.max_length,
-    //     max_x_length: state.max_x_length,
-    //     group_max_length: state.group_max_length,
-    //     renameArr: state.xLines,
-    //     fileState: state.fileState,
-    //     fileState2: state.fileState2,
-    //     graphState: state.graphState,
-    //     themeState: state.themeState,
-    //     xaxisState: state.xaxisState,
-    //     yaxisState: state.yaxisState,
-    //     parameterState: state.parameterState,
-    //     submitState: state.submitState,
-    //     project_id: state.project_id,
-    //     is_group: state.is_group
-    //   },
-    //   noState: {
-    //     chartOpen: this.chartOpen
-    //   }
-    // };
-    // storageFn("KeggEnrichmentPlot", JSON.stringify(plotparams));
-  };
+    let state = this.state;
+    let plotparams = {
+      submit: {
+        chartParam: state.chartParam,
+        themeParam: state.themeParam,
+        xaxisParam: state.xaxisParam,
+        yaxisParam: state.yaxisParam
+      },
+      other: {
+        dataSource: state.dataSource,
+        columns: state.columns,
+        dataSource2: state.dataSource2,
+        columns2: state.columns2,
+        fileState: state.fileState,
+        fileState2: state.fileState2,
+        graphState: state.graphState,
+        themeState: state.themeState,
+        xaxisState: state.xaxisState,
+        yaxisState: state.yaxisState,
+        submitState: state.submitState,
+        project_id: state.project_id,
+        plot_file_path: state.plot_file_path,
+        plot_file_path2: state.plot_file_path2,
 
-  submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // } else if (this.state.submitState) {
-    //   return false;
-    // }
-    // this.submitFn();
+        newArr: state.newArr,
+        chart_data: state.chart_data,
+        term: state.term,
+        second_x_min: state.second_x_min,
+        second_x_max: state.second_x_max,
+        second_y_max_length: state.second_y_max_length,
+        adjustPvalue: state.adjustPvalue,
+        Pvalue: state.Pvalue,
+        number: state.number,
+        rich: state.rich,
+        topN: state.topN,
+        padjustMethod: state.padjustMethod
+      },
+      noState: {
+        chartOpen: this.chartOpen
+      }
+    };
+    storageFn("GOEnrichmentPlot", JSON.stringify(plotparams));
   };
 
   tabFn = index => {
@@ -935,13 +720,7 @@ class GoEnrichmentPlot extends Component {
 
   diagramFn = name => {
     if (!storageFn("token") || !this.chartOpen) return;
-    const {
-      graphState,
-      themeState,
-      xaxisState,
-      yaxisState,
-      parameterState
-    } = this.state;
+    const { graphState, themeState, xaxisState, yaxisState } = this.state;
     switch (name) {
       case "graph":
         this.setState(() => ({
@@ -961,11 +740,6 @@ class GoEnrichmentPlot extends Component {
       case "yaxis":
         this.setState(() => ({
           yaxisState: !yaxisState
-        }));
-        break;
-      case "parameter":
-        this.setState(() => ({
-          parameterState: !parameterState
         }));
         break;
     }
@@ -1004,7 +778,7 @@ class GoEnrichmentPlot extends Component {
         yaxisParam: yaxisParam
       },
       () => {
-        // this.updateFn();
+        this.updateFn();
       }
     );
   };
@@ -1024,6 +798,7 @@ class GoEnrichmentPlot extends Component {
         chartParam
       },
       () => {
+        this.updateFn();
         this.createBar();
       }
     );
@@ -1152,7 +927,7 @@ class GoEnrichmentPlot extends Component {
         chartParam: chartParam
       },
       () => {
-        // this.updateFn();
+        this.updateFn();
       }
     );
 
@@ -1192,7 +967,7 @@ class GoEnrichmentPlot extends Component {
       },
       () => {
         this.createFactor();
-        // this.updateFn();
+        this.updateFn();
       }
     );
   };
@@ -1276,43 +1051,53 @@ class GoEnrichmentPlot extends Component {
           });
           this.updateMethodTag("yaxisParam", imageType ? "bar" : "factor");
         }
-        // this.setState(
-        //   {
-        //     isParameter: false
-        //   },
-        //   () => {
-        //     this.updateFn();
-        //   }
-        //);
+        this.updateFn();
         $(el).colpickHide();
       }
     });
   };
 
   downloadButton = value => {
-    // const { width, height, toRight, toBottom } = this.state;
-    // const svg = document.querySelector("#heatmap_chart");
-    // const xml = new XMLSerializer().serializeToString(svg);
-    // if (svg == null) {
-    //   message.info("绘图失败，暂不支持下载！");
-    //   return;
-    // }
-    // handleFetchPostJson("transformer/svg", {
-    //   source: xml,
-    //   prefix: "相关系数图",
-    //   type: value,
-    //   size: [width + toRight, height + toBottom]
-    // })
-    //   .then(res => {
-    //     if (res.data.errMsg == "ok") {
-    //       window.location.href = res.data.file_url;
-    //     } else {
-    //       message.error("下载失败！");
-    //     }
-    //   })
-    //   .catch(() => {
-    //     message.error("下载失败！");
-    //   });
+    let svg, width, height, legend;
+    if (this.state.imageType) {
+      svg = document.querySelector(".highcharts-root");
+      svg.removeAttribute("style");
+      svg.removeAttribute("viewBox");
+      width = svg.clientWidth;
+      height = svg.clientHeight;
+      legend = document.querySelectorAll(".highcharts-legend")[1];
+    } else {
+      svg = document.querySelector("#chart-second");
+      width = this.state.widthSecond;
+      height = this.state.heightSecond;
+    }
+
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    let legend_xml;
+    if (legend !== undefined) {
+      legend_xml = new XMLSerializer().serializeToString(legend);
+    }
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: this.state.imageType ? "柱状图" : "因子图",
+      legend: legend_xml ? legend_xml : "",
+      type: value,
+      size: [width, height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
   };
 
   createBar = () => {
@@ -1323,14 +1108,15 @@ class GoEnrichmentPlot extends Component {
       yaxisParam,
       chart_data,
       newArr,
-      Pathway
+      term
     } = this.state;
     const series = [],
       colorArr = valueArr[chartParam.color_name],
       series_data = [],
       legendStyleDetail = `display:inline-block;width:10px;height:10px;margin-right:5px`,
       legendStyleContainer = `display:flex;align-items:center;padding-top:5px`;
-    Pathway.length = 0;
+    const term1 = [...term];
+    term1.length = 0;
     newArr.forEach(item => {
       chart_data.forEach(data => {
         if (item === data.category) {
@@ -1343,10 +1129,10 @@ class GoEnrichmentPlot extends Component {
       obj["y"] = item.logPvalue;
       obj["color"] = colorArr[newArr.indexOf(item.category)];
       obj["category"] = item.category;
-      obj["Pathway"] = item.Pathway;
+      obj["term"] = item.term;
       obj["Pvalue"] = item.Pvalue;
       series.push(obj);
-      Pathway.push(item.Pathway);
+      term1.push(item.term);
     });
 
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
@@ -1367,7 +1153,7 @@ class GoEnrichmentPlot extends Component {
         }
       },
       xAxis: {
-        categories: Pathway,
+        categories: term1,
         title: {
           text: xaxisParam.x_title,
           style: {
@@ -1432,7 +1218,7 @@ class GoEnrichmentPlot extends Component {
         series: {
           stacking: chartParam.chart_type ? null : "normal",
           events: {
-            legendItemClick: function() {
+            legendItemClick: function () {
               return false;
             }
           }
@@ -1440,7 +1226,7 @@ class GoEnrichmentPlot extends Component {
       },
       tooltip: {
         useHTML: true,
-        formatter: function() {
+        formatter: function () {
           let style = "line-height: 30px;display: block;";
           return `<div style=${style}>${this.x}</div>
           <div style=${style}><span>category: </span>${this.point.options.category}</div>
@@ -1461,9 +1247,11 @@ class GoEnrichmentPlot extends Component {
         labelFormatter() {
           let str = "";
           newArr.forEach(item => {
-            str += `<div style=${legendStyleContainer}><span style=${legendStyleDetail +
+            str += `<div style=${legendStyleContainer}><span style=${
+              legendStyleDetail +
               ";background:" +
-              colorArr[newArr.indexOf(item)]}></span>${item}</div>`;
+              colorArr[newArr.indexOf(item)]
+            }></span>${item}</div>`;
           });
           return str;
         }
@@ -1480,9 +1268,9 @@ class GoEnrichmentPlot extends Component {
       yaxisParam,
       legendParam,
       widthSecond,
-      height,
+      heightSecond,
       margin,
-      Pathway,
+      term,
       adjustPvalue,
       Pvalue,
       second_x_max,
@@ -1495,10 +1283,7 @@ class GoEnrichmentPlot extends Component {
     const point_size = 8;
     const colors = heatMapColor[chartParam.color_name2];
     const data_tip = [0, 0.5, 1];
-    const colorScale = d3
-      .scaleLinear()
-      .domain(data_tip)
-      .range(colors);
+    const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
 
     let max_number1 = 0,
@@ -1531,15 +1316,13 @@ class GoEnrichmentPlot extends Component {
 
     let number_tip = [max_number1, max_number2, max_number3];
 
-    d3.selectAll(".charts2")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts2").select("svg").remove();
     const svg = d3
       .select(".charts2")
       .append("svg")
       .attr("id", "chart-second")
       .attr("width", widthSecond)
-      .attr("height", height);
+      .attr("height", heightSecond);
     const offsetX =
       $("#chart-second").offset().left - $(".charts2").offset().left;
 
@@ -1549,10 +1332,10 @@ class GoEnrichmentPlot extends Component {
         .domain([0, second_x_max + second_x_max * 0.1]),
       yScale = d3
         .scaleBand()
-        .domain(Pathway)
-        .rangeRound([margin.top, height - margin.bottom]);
+        .domain(term)
+        .rangeRound([margin.top, heightSecond - margin.bottom]);
 
-    Pathway.forEach((item, index) => {
+    term.forEach((item, index) => {
       let obj = {};
       obj["y"] = yScale(item);
       obj["x"] = xScale(rich[index]);
@@ -1567,7 +1350,7 @@ class GoEnrichmentPlot extends Component {
       .axisBottom(xScale)
       .ticks(6)
       .tickSize(5)
-      .tickSizeOuter(-(height - margin.top - margin.bottom));
+      .tickSizeOuter(-(heightSecond - margin.top - margin.bottom));
 
     const yAxis = d3
       .axisLeft(yScale)
@@ -1577,7 +1360,7 @@ class GoEnrichmentPlot extends Component {
 
     svg
       .append("g")
-      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .attr("transform", `translate(0,${heightSecond - margin.bottom})`)
       .attr("class", "xAxis-container")
       .call(xAxis)
       .call(g => {
@@ -1605,8 +1388,9 @@ class GoEnrichmentPlot extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${
+          (widthSecond - margin.left - margin.right) / 2 + margin.left
+        },${margin.top / 2})`
       )
       .append("text")
       .text(themeParam.main_title2)
@@ -1621,8 +1405,9 @@ class GoEnrichmentPlot extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.right) / 2 +
-          margin.left / 2},${height - margin.bottom / 2 + 20})`
+        `translate(${(widthSecond - margin.right) / 2 + margin.left / 2},${
+          heightSecond - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xaxisParam.x_title2)
@@ -1637,8 +1422,9 @@ class GoEnrichmentPlot extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(20,${(height - margin.top - margin.bottom) / 2 +
-          margin.top}) rotate(-90)`
+        `translate(20,${
+          (heightSecond - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yaxisParam.y_title2)
@@ -1670,30 +1456,30 @@ class GoEnrichmentPlot extends Component {
       .attr("fill", d => {
         return d.color;
       })
-      .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
-        // d3.select(".tips-content1")
-        //   .style("display", "block")
-        //   .style(
-        //     "left",
-        //     xScale(selectValue == "first-image" ? e.X : e.A) +
-        //       15 +
-        //       offsetX +
-        //       "px"
-        //   )
-        //   .style(
-        //     "top",
-        //     yScale(selectValue == "first-image" ? e.Y : e.X) - 40 + "px"
-        //   );
-        // d3.select(".data-tips1").text(selectValue == "first-image" ? e.X : e.A);
-        // d3.select(".value-tips1").text(
-        //   selectValue == "first-image" ? e.Y : e.X
-        // );
-        // d3.select(".group-tips1").text(e.name);
-      })
-      .on("mouseout", function() {
-        // d3.select(".tips-content1").style("display", "none");
-      });
+      .attr("cursor", "pointer");
+    //.on("mouseover", function (e) {
+    // d3.select(".tips-content1")
+    //   .style("display", "block")
+    //   .style(
+    //     "left",
+    //     xScale(selectValue == "first-image" ? e.X : e.A) +
+    //       15 +
+    //       offsetX +
+    //       "px"
+    //   )
+    //   .style(
+    //     "top",
+    //     yScale(selectValue == "first-image" ? e.Y : e.X) - 40 + "px"
+    //   );
+    // d3.select(".data-tips1").text(selectValue == "first-image" ? e.X : e.A);
+    // d3.select(".value-tips1").text(
+    //   selectValue == "first-image" ? e.Y : e.X
+    // );
+    // d3.select(".group-tips1").text(e.name);
+    //})
+    //.on("mouseout", function () {
+    // d3.select(".tips-content1").style("display", "none");
+    //});
 
     const legend_container = svg
       .append("g")
@@ -1857,6 +1643,71 @@ class GoEnrichmentPlot extends Component {
       .attr("font-family", "Arial");
   };
 
+  callBackFile = (obj, success, type) => {
+    if (success) {
+      const dataSource = dataReorganization(
+        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
+      );
+      if (type == "first_props") {
+        this.setState(
+          {
+            submitState: 0,
+            dataSource: dataSource.data,
+            uploadState: true,
+            columns: dataSource.columns,
+            plot_file_path: obj.file_save_path,
+            isFontweight: true,
+            error: "文件上传成功"
+          },
+          () => {
+            this.uploadTimeout = setTimeout(() => {
+              this.setState({
+                error: "",
+                uploadState: false
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        this.setState(
+          {
+            submitState: 0,
+            dataSource2: dataSource.data,
+            uploadState2: true,
+            columns2: dataSource.columns,
+            plot_file_path2: obj.file_save_path,
+            isFontweight2: true,
+            error2: "文件上传成功"
+          },
+          () => {
+            this.uploadTimeout = setTimeout(() => {
+              this.setState({
+                error2: "",
+                uploadState2: false
+              });
+            }, 3000);
+          }
+        );
+      }
+    } else {
+      if (type == "first_props") {
+        this.setState({
+          error: obj.error
+        });
+      } else {
+        this.setState({
+          error2: obj.error
+        });
+      }
+    }
+  };
+
+  valueChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+  };
+
   render() {
     const {
       imageType,
@@ -1880,12 +1731,12 @@ class GoEnrichmentPlot extends Component {
       isFontweight,
       isFontweight2,
       graphState,
-      plotTitle,
       chartParam,
       themeParam,
       xaxisParam,
       yaxisParam,
-      parameterParam
+      padjustMethod,
+      topN
     } = this.state;
 
     const downMenu = (
@@ -1904,167 +1755,12 @@ class GoEnrichmentPlot extends Component {
         </Menu.Item>
       </Menu>
     );
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError: () => {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson("plot/uploadlocal/", formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    var data = dataReorganization(
-                      res.data.show_data.length > 51
-                        ? res.data.show_data.slice(0, 51)
-                        : res.data.show_data
-                    );
-                    this.setState(
-                      {
-                        submitState: 0,
-                        dataSource: data.data,
-                        uploadState: true,
-                        columns: data.columns,
-                        plot_file_path: res.data.file_save_path,
-                        isFontweight: true,
-                        error: "文件上传成功"
-                      },
-                      () => {
-                        this.uploadTimeout = setTimeout(() => {
-                          this.setState({
-                            error: "",
-                            uploadState: false
-                          });
-                        }, 3000);
-                      }
-                    );
-                  } else {
-                    this.setState({
-                      error:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
-
-    const uploadProps2 = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error2: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.setState({
-            error2: "文件最大不超过2M！"
-          });
-          return false;
-        }
-      },
-      onError: () => {
-        this.setState({
-          error2: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson("plot/uploadlocal/", formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    var data = dataReorganization(
-                      res.data.show_data.length > 51
-                        ? res.data.show_data.slice(0, 51)
-                        : res.data.show_data
-                    );
-                    this.setState(
-                      {
-                        submitState: 0,
-                        dataSource2: data.data,
-                        uploadState2: true,
-                        columns2: data.columns,
-                        plot_file_path2: res.data.file_save_path,
-                        isFontweight2: true,
-                        error2: "文件上传成功"
-                      },
-                      () => {
-                        this.uploadTimeout = setTimeout(() => {
-                          this.setState({
-                            error2: "",
-                            uploadState2: false
-                          });
-                        }, 3000);
-                      }
-                    );
-                  } else {
-                    this.setState({
-                      error2:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
 
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">{plotTitle}</div>
+            <div className="title">GO富集分析</div>
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
@@ -2072,7 +1768,10 @@ class GoEnrichmentPlot extends Component {
                 position: "relative"
               }}
             >
-              <div className="menu-down-container">
+              <div
+                className="menu-down-container"
+                style={{ top: "50px", right: "0px" }}
+              >
                 <Dropdown overlay={downMenu} placement="bottomCenter">
                   <Icon
                     type="menu"
@@ -2087,7 +1786,8 @@ class GoEnrichmentPlot extends Component {
                 className="tabs-container"
                 id="tabs-container"
                 style={{
-                  width: this.state.container_width
+                  width: this.state.container_width,
+                  paddingTop: "5px"
                 }}
               >
                 <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
@@ -2096,10 +1796,22 @@ class GoEnrichmentPlot extends Component {
                       className="charts1"
                       id="highcharts-diffStats"
                       key="chart1"
+                      style={{
+                        width: this.state.container_width,
+                        height: this.state.height,
+                        overflow: "auto"
+                      }}
                     ></div>
                   </TabPane>
                   <TabPane tab="因子图" key="second-image">
-                    <div className="charts2" key="chart2"></div>
+                    <div
+                      className="charts2"
+                      key="chart2"
+                      style={{
+                        width: this.state.container_width,
+                        overflow: "auto"
+                      }}
+                    ></div>
                   </TabPane>
                 </Tabs>
               </div>
@@ -2109,14 +1821,13 @@ class GoEnrichmentPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <Uploadfile
+            <UploadEnrichment
               tab={tab}
               downloadUrl={this.state.downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
               fileTab={this.fileTab}
-              uploadProps={uploadProps}
               fileState={fileState}
               uploadState={uploadState}
               error={error}
@@ -2126,27 +1837,21 @@ class GoEnrichmentPlot extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
-              /*********** 
-               
-               
-               
-               这是分割线
-               
-               
-               
-               *************/
               downloadUrl2={this.state.downloadUrl2}
               plot_file_path2={plot_file_path2}
               showUpload2={this.showUpload2}
               select2={select2}
               fileTab2={this.fileTab2}
-              uploadProps2={uploadProps2}
               fileState2={fileState2}
               uploadState2={uploadState2}
               error2={error2}
               columns2={columns2}
               data2={dataSource2}
               isFontweight2={isFontweight2}
+              callBackFile={this.callBackFile}
+              padjustMethod={padjustMethod}
+              topN={topN}
+              valueChange={this.valueChange}
             />
 
             <AdjustmentContainer tab={tab}>
@@ -2292,102 +1997,6 @@ class GoEnrichmentPlot extends Component {
                   </ItemListContainer>
                 )}
 
-                {/*参数调整 */}
-                {/* <ParameterSet
-                  parameterState={this.state.parameterState}
-                  diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
-                />
-                <ItemListContainer tips={this.state.parameterState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">相关性算法</div>
-                    <Select
-                      value={parameterParam.cor_method}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "cor_method",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      <Option value="pearson">pearson</Option>
-                      <Option value="kendall">kendall</Option>
-                      <Option value="spearman">spearman</Option>
-                    </Select>
-                  </div>
-
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
-                      聚类方式
-                    </div>
-                    <Select
-                      value={parameterParam.clustering_method}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "clustering_method",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      <Option value="none">none</Option>
-                      <Option value="single">single</Option>
-                      <Option value="complete">complete</Option>
-                      <Option value="average">average</Option>
-                    </Select>
-                  </div>
-
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
-                      距离算法
-                    </div>
-                    <Select
-                      value={parameterParam.clustering_distance}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "clustering_distance",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      <Option value="euclidean">euclidean</Option>
-                      <Option value="manhattan">manhattan</Option>
-                    </Select>
-                  </div>
-
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
-                      数据处理
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChangeOther(e, "scale")}
-                        value={parameterParam.scale}
-                      >
-                        <Radio value="none">none</Radio>
-                        <Radio value="log10">log10</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
-                </ItemListContainer> */}
-
                 <ThemeSet
                   themeState={this.state.themeState}
                   diagramFn={this.diagramFn}
@@ -2433,7 +2042,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2459,7 +2068,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2543,7 +2152,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2567,7 +2176,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2623,7 +2232,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2648,7 +2257,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2751,7 +2360,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2775,7 +2384,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -2832,7 +2441,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="family-item2"
                     >
-                      {maintitleFont.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -2857,7 +2466,7 @@ class GoEnrichmentPlot extends Component {
                       }
                       className="size-item2"
                     >
-                      {maintitleFontsize.map(val => (
+                      {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>

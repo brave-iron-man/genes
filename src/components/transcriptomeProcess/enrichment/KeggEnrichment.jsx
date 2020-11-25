@@ -912,7 +912,8 @@ class KeggEnrichment extends Component {
       series_data = [],
       legendStyleDetail = `display:inline-block;width:10px;height:10px;margin-right:5px`,
       legendStyleContainer = `display:flex;align-items:center;padding-top:5px`;
-    Pathway.length = 0;
+    const Pathway1 = [...Pathway];
+    Pathway1.length = 0;
     newArr.forEach(item => {
       chart_data.forEach(data => {
         if (item === data.category) {
@@ -928,7 +929,7 @@ class KeggEnrichment extends Component {
       obj["Pathway"] = item.Pathway;
       obj["Pvalue"] = item.Pvalue;
       series.push(obj);
-      Pathway.push(item.Pathway);
+      Pathway1.push(item.Pathway);
     });
 
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
@@ -949,7 +950,7 @@ class KeggEnrichment extends Component {
         }
       },
       xAxis: {
-        categories: Pathway,
+        categories: Pathway1,
         title: {
           text: xAxisSet.x_title,
           style: {

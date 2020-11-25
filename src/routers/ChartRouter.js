@@ -155,11 +155,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncKeggEnrichmentPlot}
         />
-        <Route
-          path="/chart/goEnrichment"
-          exact
-          component={AsyncGoEnrichmentPlot}
-        />
+        <Route path="/chart/GOenrich" exact component={AsyncGoEnrichmentPlot} />
         <Route path="/chart/InteRadar" exact component={AsyncRadarChart} />
         <Route
           path="/chart/AssoNetWorkPlot"

@@ -78,10 +78,11 @@ const plotRoute = [
   "SwissProt",
   "InteRadar",
   "SankeyPlot",
-  "KEGGenrich",
   "PCoAenvfit",
   "InteCorMap",
   "ViolinPlot",
+  "AssoNetWorkPlot",
+  "GOenrich",
   "PCoAenvfit",
   "KEGGenrich",
   "AssoNetWorkPlot"
