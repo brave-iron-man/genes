@@ -484,6 +484,12 @@ const gradientColorsCollection = {
   matlablike: ["#0000AA", "#A1FFDB", "#AA0000"]
 };
 
+// 离散、渐变颜色集合
+const disGraColorsCollection = {
+  ...discreteColorsCollection,
+  ...gradientColorsCollection
+};
+
 // 云图汇文件上传和表格展示组件
 class FileUploadComponent extends Component {
   state = {
@@ -2043,6 +2049,7 @@ export {
   MoreFileUploadComponent,
   PureFileUploadComponent,
   ThemeSetRotateComponent,
+  disGraColorsCollection,
   DecimalDigitsComponent,
   DownloadMenuComponent,
   ChartColorsComponent,

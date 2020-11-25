@@ -9,7 +9,8 @@ import {
   columnsData,
   storageFn,
   storageDel,
-  colorPrefix
+  colorPrefix,
+  fontSizeArr
 } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
@@ -925,7 +926,7 @@ export default class Chordplot extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -984,7 +985,7 @@ export default class Chordplot extends Component {
                       onChange={this.classFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>

@@ -6,7 +6,8 @@ import {
   columnsData,
   storageFn,
   storageDel,
-  colorPrefix
+  colorPrefix,
+  fontSizeArr
 } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
@@ -1450,7 +1451,7 @@ export default class Barplot extends PureComponent {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1518,7 +1519,7 @@ export default class Barplot extends PureComponent {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1599,7 +1600,7 @@ export default class Barplot extends PureComponent {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>

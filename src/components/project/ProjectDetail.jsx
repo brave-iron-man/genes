@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-11-24 10:56:30
+ * @Last Modified time: 2020-11-25 09:44:22
  */
 
 import React, { Component } from "react";
@@ -74,17 +74,18 @@ const plotRoute = [
   "VFDB",
   "IntePCA",
   "Volcano",
+  "GOenrich",
+  "SwissProt",
   "InteRadar",
-  "AssoNetWorkPlot",
-  "PCoAenvfit",
-  "KEGGenrich",
   "SankeyPlot",
-  "KEGGenrich",
   "PCoAenvfit",
   "InteCorMap",
   "ViolinPlot",
   "AssoNetWorkPlot",
-  "GOenrich"
+  "GOenrich",
+  "PCoAenvfit",
+  "KEGGenrich",
+  "AssoNetWorkPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

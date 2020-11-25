@@ -1,6 +1,11 @@
 import React, { Component } from "react";
 import { Input, Icon, Select, message } from "antd";
-import { columnsData, storageFn, storageDel } from "../../utils/utils";
+import {
+  columnsData,
+  storageFn,
+  storageDel,
+  fontSizeArr
+} from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
@@ -1048,7 +1053,7 @@ export default class Venn extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {classFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1151,7 +1156,7 @@ export default class Venn extends Component {
                       onChange={this.numFontsizeFn}
                       className="size-item2"
                     >
-                      {classFontsize.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>

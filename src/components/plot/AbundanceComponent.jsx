@@ -6,7 +6,8 @@ import {
   columnsData,
   storageFn,
   storageDel,
-  colorPrefix
+  colorPrefix,
+  fontSizeArr
 } from "../../utils/utils";
 import {
   colorRgb,
@@ -905,7 +906,7 @@ class AbundanceComponent extends Component {
                       }
                       className="size-item2"
                     >
-                      {fontsize_list.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -986,7 +987,7 @@ class AbundanceComponent extends Component {
                       }
                       className="size-item2"
                     >
-                      {fontsize_list.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1067,7 +1068,7 @@ class AbundanceComponent extends Component {
                       }
                       className="size-item2"
                     >
-                      {fontsize_list.map(val => (
+                      {fontSizeArr.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
