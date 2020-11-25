@@ -29,7 +29,11 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import { handleFetchGet, handleFetchPostJson } from "../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPut,
+  handleFetchPostJson
+} from "../../request/request";
 import api from "../../fetch/cloudPlot";
 const aRe = /^(0|(0\.[0-9]?)|1)$/;
 const iRe = /^(0|([1-9][0-9]?)|100)$/;
@@ -93,30 +97,30 @@ export default class VFDB extends Component {
   };
 
   componentDidMount() {
-    // const { state } = this.props.location;
-    // if (sessionStorage.getItem("nr")) {
-    //   this.setState({
-    //     ...JSON.parse(sessionStorage.getItem("nr"))
-    //   });
-    // } else if (state && state.project_id) {
-    //   this.resultPreview(state.project_id);
-    //   this.sampleFn("preview");
-    // } else {
-    //   this.sampleFn("default");
-    // }
+    const { state } = this.props.location;
+    if (sessionStorage.getItem("nr")) {
+      this.setState({
+        ...JSON.parse(sessionStorage.getItem("nr"))
+      });
+    } else if (state && state.project_id) {
+      this.resultPreview(state.project_id);
+      this.sampleFn("preview");
+    } else {
+      this.sampleFn("default");
+    }
   }
 
   componentDidUpdate() {
-    // if (this.state.cloudFile && this.props.args.path) {
-    //   this.setState(
-    //     {
-    //       cloudFile: false
-    //     },
-    //     () => {
-    //       this.boxFile(this.props.args.path);
-    //     }
-    //   );
-    // }
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false
+        },
+        () => {
+          this.cloudFileFn(this.props.args.path);
+        }
+      );
+    }
   }
 
   componentWillUnmount() {
@@ -129,25 +133,25 @@ export default class VFDB extends Component {
     this.setState({
       loading: true
     });
-    handleFetchGet(api.vfdb_sample)
+    handleFetchGet(api.swiss_sample)
       .then(({ data }) => {
         let obj = {};
         if (data.code === 2000) {
           if (type !== "preview") {
-            const tableObj = dataReorganization([]);
+            const tableObj = dataReorganization(data.output_demo);
             obj = {
               reSet: true,
-              textarea: "",
               submitState: 0,
-              plot_file_path: "",
               columns: tableObj.columns,
               dataSource: tableObj.data,
               originalData: tableObj.data,
               columns_backend: tableObj.columns,
-              plainOptions: tableObj.plainOptions
+              plainOptions: tableObj.plainOptions,
+              plot_file_path: data.input_demo.path,
+              textarea: data.input_demo.show_data.join("")
             };
           }
-          obj.sample_path = "";
+          obj.sample_path = data.input_demo.path;
         } else {
           message.error(data.message);
         }
@@ -167,7 +171,7 @@ export default class VFDB extends Component {
   };
 
   // 云端接口
-  boxFile = path => {
+  cloudFileFn = path => {
     handleFetchPostJson(api.box_file, {
       path
     })
@@ -205,23 +209,23 @@ export default class VFDB extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(api.vfdb_preview, {
+    handleFetchPostJson(api.swiss_preview, {
       project_id: id
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          const tableObj = dataReorganization([]);
+          const tableObj = dataReorganization(data.plot_data);
           this.setState({
             tab: 1,
             reSet: true,
-            textarea: "",
-            plot_file_path: "",
             ...data.param_data,
             columns: tableObj.columns,
             dataSource: tableObj.data,
             originalData: tableObj.data,
             columns_backend: tableObj.columns,
-            plainOptions: tableObj.plainOptions
+            plainOptions: tableObj.plainOptions,
+            plot_file_path: data.data_file.path,
+            textarea: data.data_file.show_data.join("")
           });
         } else {
           message.error(data.message);
@@ -383,7 +387,7 @@ export default class VFDB extends Component {
       submitState: 1,
       submitTxt: "分析中..."
     });
-    handleFetchPostJson(api.vfdb, {
+    handleFetchPostJson(api.swissprot, {
       data_file: plot_file_path,
       plot_param: {
         ...this.paramsFn()
@@ -433,7 +437,7 @@ export default class VFDB extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPostJson(api.vfdb_update, {
+    handleFetchPut(api.swissprot, {
       project_id,
       plot_param: {
         ...this.paramsFn()
