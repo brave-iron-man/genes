@@ -27,5 +27,10 @@ export default {
   // 桑基图
   sankey: "plottool/sankey/", // 提交绘图、更新绘图
   sankey_preview: "plottool/sankey_preview/", // 结果预览
-  sankey_sample: "plottool/sankey_sample/" // 示例数据获取
+  sankey_sample: "plottool/sankey_sample/", // 示例数据获取
+
+  // SwissProt
+  swiss_preview: "plottool/swiss_preview/", // 结果预览
+  swissprot: "plottool/swissprot/", // 提交分析、更新分析
+  swiss_sample: "plottool/swiss_sample/" // 示例数据获取
 };

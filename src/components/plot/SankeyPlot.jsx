@@ -39,6 +39,7 @@ import {
 } from "../../request/request";
 import sankeyApi from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
+import { history } from "../../App";
 import "../../utils/d3.v3.min.js";
 import "../../utils/sankey.js";
 import "../../utils/dragdealer.js";
@@ -908,6 +909,7 @@ export default class SankeyPlot extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          history.replace(location.pathname);
           this.setState(
             {
               tab: 1,
@@ -955,6 +957,7 @@ export default class SankeyPlot extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          history.replace(location.pathname);
           sessionStorage.setItem("sankey", JSON.stringify(this.state));
           this.draw();
         } else {
