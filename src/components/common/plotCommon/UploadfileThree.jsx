@@ -13,21 +13,11 @@ class UploadfileThree extends Component {
     };
   }
 
-  //切换数据表格
   tabBable = index => {
     this.setState({
       tableIndex: index
     });
   };
-
-  /**
-   *
-   *
-   *
-   *
-   *
-   *
-   * ***/
 
   showUpload = () => {
     this.props.showUpload();
@@ -61,18 +51,6 @@ class UploadfileThree extends Component {
     }
   };
 
-  /***
-   *
-   *
-   *
-   *
-   *  分割线
-   *
-   *
-   *
-   *
-   * **/
-
   showUpload2 = () => {
     this.props.showUpload2();
   };
@@ -105,19 +83,6 @@ class UploadfileThree extends Component {
     }
   };
 
-  /**
-   *
-   *
-   *
-   *
-   *
-   *
-   *
-   *
-   *
-   *
-   * **/
-
   showUpload3 = () => {
     this.props.showUpload3();
   };
@@ -149,14 +114,6 @@ class UploadfileThree extends Component {
       });
     }
   };
-
-  /******
-   *
-   *
-   *
-   *
-   *
-   * ***/
 
   submitImg = () => {
     this.props.submitImg();
@@ -679,12 +636,6 @@ class UploadfileThree extends Component {
 
         {/*
         
-        
-        
-        
-        
-        
-        
         */}
 
         <div style={{ height: "80px" }}>
@@ -827,11 +778,7 @@ class UploadfileThree extends Component {
           </div>
         </div>
 
-        {/*
-        
-        
-        
-        
+        {/* 
         
         */}
 

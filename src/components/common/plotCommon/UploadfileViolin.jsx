@@ -14,21 +14,11 @@ class UploadfileViolin extends Component {
     };
   }
 
-  //切换数据表格
   tabBable = index => {
     this.setState(() => ({
       tableIndex: index
     }));
   };
-
-  /**
-   *
-   *
-   *
-   *
-   *
-   *
-   * ***/
 
   showUpload = () => {
     this.props.showUpload();
@@ -52,37 +42,15 @@ class UploadfileViolin extends Component {
     } else {
       handleFetchPostJson(api.down_sample, {
         sample_file: this.props.downloadUrl
-      })
-        .then(res => {
-          if (res.data.code === 2000) {
-            location.href = res.data.sample_url;
-          } else {
-            message.error("示例文件不存在！");
-          }
-        })
-        .catch(err => {});
+      }).then(res => {
+        if (res.data.code === 2000) {
+          location.href = res.data.sample_url;
+        } else {
+          message.error("示例文件不存在！");
+        }
+      });
     }
   };
-
-  /***
-   *
-   *
-   *
-   *
-   *  分割线
-   *
-   *
-   *
-   *
-   * **/
-
-  /******
-   *
-   *
-   *
-   *
-   *
-   * ***/
 
   selectGroup = value => {
     this.props.selectGroup(value);
@@ -292,15 +260,7 @@ class UploadfileViolin extends Component {
           </div>
         </div>
 
-        {/* 
-        
-        
-        
-        
-        
-        
-        
-        
+        {/*
         
         */}
 

@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import Highcharts from "highcharts";
 import {
   Input,
   Select,
@@ -11,7 +12,6 @@ import {
   Radio,
   Tabs
 } from "antd";
-import Highcharts from "highcharts";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
@@ -53,7 +53,6 @@ import "../../style/flowerplot";
 
 const { Option } = Select;
 const { TabPane } = Tabs;
-
 class GoEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -152,11 +151,11 @@ class GoEnrichmentPlot extends Component {
       padjustMethod: "BH",
       topN: "10",
 
-      container_width: 0,
+      container_width: 500,
       width: 0,
       heightSecond: 0,
       widthSecond: 0,
-      middleRect: 180,
+      middleRect: 220,
       height: 0,
       margin: {
         top: 40,
@@ -328,7 +327,7 @@ class GoEnrichmentPlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.margin.left = second_y_max_length * 8;
+        this.state.margin.left = second_y_max_length * 6;
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -336,7 +335,7 @@ class GoEnrichmentPlot extends Component {
             container_width: clientWidth * 0.95,
             heightSecond: clientHeight * 0.8,
             widthSecond:
-              second_y_max_length * 8 + middleRect + this.state.margin.right
+              second_y_max_length * 6 + middleRect + this.state.margin.right
           },
           () => {
             if (imageType) {
