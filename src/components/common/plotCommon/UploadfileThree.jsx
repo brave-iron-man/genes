@@ -355,7 +355,7 @@ class UploadfileThree extends Component {
                   top: "8px"
                 }}
               >
-                数据文件
+                {this.props.isEnv ? "距离矩阵" : "数据文件"}
                 {/* <span
                   style={{
                     position: "absolute",
@@ -794,7 +794,7 @@ class UploadfileThree extends Component {
               this.state.tableIndex == "first" ? "table-active" : ""
             }`}
           >
-            数据文件
+            {this.props.isEnv ? "距离矩阵" : "数据文件"}
           </li>
           <li
             onClick={() => this.tabBable("second")}

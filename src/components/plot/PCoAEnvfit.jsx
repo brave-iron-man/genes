@@ -1339,6 +1339,7 @@ class PCoAEnvfit extends Component {
               data3={data3}
               isFontweight3={isFontweight3}
               callBackFile={this.callBackFile}
+              isEnv={true}
             />
 
             {/*分界线*/}
