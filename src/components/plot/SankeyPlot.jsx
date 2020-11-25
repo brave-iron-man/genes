@@ -308,27 +308,21 @@ export default class SankeyPlot extends Component {
   };
 
   resizeFn = () => {
-    this.setState(
-      {
-        update: true,
-        width: this.container.clientWidth - 50,
-        height: this.container.clientHeight
-      },
-      () => {
+    this.setState({
+      update: true,
+      width: this.container.clientWidth - 50,
+      height: this.container.clientHeight
+    });
+    clearTimeout(timerResize);
+    timerResize = setTimeout(() => {
+      clearTimeout(timerResize);
+      if (this.state.update) {
         this.draw();
       }
-    );
-    // clearTimeout(timerResize);
-    // timerResize = setTimeout(() => {
-    //   clearTimeout(timerResize);
-    //   if (this.state.update) {
-    //     console.log(11);
-    //     this.draw();
-    //   }
-    //   this.setState({
-    //     update: false
-    //   });
-    // }, 1000);
+      this.setState({
+        update: false
+      });
+    }, 1000);
   };
 
   // 右侧图表数据、图表调整
@@ -567,7 +561,8 @@ export default class SankeyPlot extends Component {
     } = this.state;
     let count = 0;
     let colorsObj = {};
-    const themeSpace = main_title ? 40 : 0;
+    const themeSpace = 40;
+    // const themeSpace = main_title ? 40 : 0;
     let data = JSON.parse(JSON.stringify(plotData));
     // var data = {
     //   links: [
@@ -804,7 +799,8 @@ export default class SankeyPlot extends Component {
       .attr("font-family", l_text_font)
       .attr("font-size", l_text_size + "px")
       .text(function(i) {
-        if (i.dy > minnodewidth && chartStyleArr[0].checked) {
+        if (chartStyleArr[0].checked) {
+          // if (i.dy > minnodewidth && chartStyleArr[0].checked) {
           return nodeLinkFormat(nodeValue, i.value);
         }
       })
@@ -1013,7 +1009,7 @@ export default class SankeyPlot extends Component {
               title="交互桑基图"
               resultTitle="查看结果"
               helpTitle="查看帮助"
-              resultBool={true}
+              helpBool={true}
             />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
