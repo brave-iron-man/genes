@@ -564,25 +564,6 @@ export default class SankeyPlot extends Component {
     const themeSpace = 40;
     // const themeSpace = main_title ? 40 : 0;
     let data = JSON.parse(JSON.stringify(plotData));
-    // var data = {
-    //   links: [
-    //     { source: 0, target: 3, value: 15 },
-    //     { source: 1, target: 3, value: 20 },
-    //     { source: 2, target: 3, value: 25 },
-    //     { source: 2, target: 4, value: 25 },
-    //     { source: 3, target: 5, value: 60 },
-    //     { source: 4, target: 5, value: 25 },
-    //     { source: 4, target: 4, value: 5 }
-    //   ],
-    //   nodes: [
-    //     { name: "Oil" },
-    //     { name: "Natural Gas" },
-    //     { name: "Coal" },
-    //     { name: "Fossil Fuels" },
-    //     { name: "Electricity" },
-    //     { name: "Energy" }
-    //   ]
-    // };
     d3.select("#pc-img-box-svg svg").remove();
     let svg = d3
       .select("#pc-img-box-svg")
@@ -1043,7 +1024,6 @@ export default class SankeyPlot extends Component {
             <FileUploadComponent
               tab={tab}
               error={error}
-              file_type="txt"
               columns={columns}
               textareaHide={true}
               submitTxt={submitTxt}

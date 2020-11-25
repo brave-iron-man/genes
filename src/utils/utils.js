@@ -177,6 +177,7 @@ export const columnsData = arg => {
   let columns = [],
     data = [],
     json = {};
+
   arg.show_data[0].forEach((val, index) => {
     columns.push({
       title: val || "#",
