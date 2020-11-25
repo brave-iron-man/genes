@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import Highcharts from "highcharts";
 import {
   Input,
   Select,
@@ -11,7 +12,6 @@ import {
   Radio,
   Tabs
 } from "antd";
-import Highcharts from "highcharts";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
@@ -54,7 +54,6 @@ import "../../style/flowerplot";
 
 const { Option } = Select;
 const { TabPane } = Tabs;
-
 class KeggEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -157,10 +156,10 @@ class KeggEnrichmentPlot extends Component {
         legend_text_color2: "#000000"
       },
 
-      container_width: 0,
+      container_width: 500,
       width: 0,
       widthSecond: 0,
-      middleRect: 180,
+      middleRect: 220,
       height: 0,
       heightSecond: 0,
       margin: {
@@ -348,7 +347,7 @@ class KeggEnrichmentPlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.margin.left = second_y_max_length * 8;
+        this.state.margin.left = second_y_max_length * 6;
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -356,7 +355,7 @@ class KeggEnrichmentPlot extends Component {
             container_width: clientWidth * 0.95,
             heightSecond: clientHeight * 0.8,
             widthSecond:
-              second_y_max_length * 8 + middleRect + this.state.margin.right
+              second_y_max_length * 6 + middleRect + this.state.margin.right
           },
           () => {
             if (imageType) {
@@ -622,7 +621,13 @@ class KeggEnrichmentPlot extends Component {
     return params;
   };
 
-  submitFn = () => {
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    } else if (this.state.submitState) {
+      return false;
+    }
     let params;
     params = this.paramsFn();
     if (params.plot_param.pathway == "") {
@@ -821,16 +826,6 @@ class KeggEnrichmentPlot extends Component {
       }
     };
     storageFn("KeggEnrichmentPlot", JSON.stringify(plotparams));
-  };
-
-  submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return false;
-    } else if (this.state.submitState) {
-      return false;
-    }
-    this.submitFn();
   };
 
   tabFn = index => {

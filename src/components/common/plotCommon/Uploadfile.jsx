@@ -13,21 +13,11 @@ class Uploadfile extends Component {
     };
   }
 
-  //切换数据表格
   tabBable = index => {
     this.setState(() => ({
       tableIndex: index
     }));
   };
-
-  /**
-   *
-   *
-   *
-   *
-   *
-   *
-   * ***/
 
   showUpload = () => {
     this.props.showUpload();
@@ -51,29 +41,15 @@ class Uploadfile extends Component {
     } else {
       handleFetchPostJson(api.down_sample, {
         sample_file: this.props.downloadUrl
-      })
-        .then(res => {
-          if (res.data.code === 2000) {
-            location.href = res.data.sample_url;
-          } else {
-            message.error("示例文件不存在！");
-          }
-        })
-        .catch(err => {});
+      }).then(res => {
+        if (res.data.code === 2000) {
+          location.href = res.data.sample_url;
+        } else {
+          message.error("示例文件不存在！");
+        }
+      });
     }
   };
-
-  /***
-   *
-   *
-   *
-   *
-   *  分割线
-   *
-   *
-   *
-   *
-   * **/
 
   showUpload2 = () => {
     this.props.showUpload2();
@@ -97,25 +73,15 @@ class Uploadfile extends Component {
     } else {
       handleFetchPostJson(api.down_sample, {
         sample_file: this.props.downloadUrl2
-      })
-        .then(res => {
-          if (res.data.code === 2000) {
-            location.href = res.data.sample_url;
-          } else {
-            message.error("示例文件不存在！");
-          }
-        })
-        .catch(err => {});
+      }).then(res => {
+        if (res.data.code === 2000) {
+          location.href = res.data.sample_url;
+        } else {
+          message.error("示例文件不存在！");
+        }
+      });
     }
   };
-
-  /******
-   *
-   *
-   *
-   *
-   *
-   * ***/
 
   submitImg = () => {
     this.props.submitImg();
@@ -403,14 +369,6 @@ class Uploadfile extends Component {
 
         {/* 
         
-        
-        
-        
-        
-        
-        
-        
-        
         */}
 
         <div style={{ height: "80px" }}>
@@ -606,10 +564,6 @@ class Uploadfile extends Component {
           />
         </div>
         {/* 
-
-
-fengexian
-
 
         */}
         {/* 提交绘图 */}
