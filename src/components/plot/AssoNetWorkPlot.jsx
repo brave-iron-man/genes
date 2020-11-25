@@ -30,6 +30,7 @@ import {
 } from "../../request/request";
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
+import { history } from "../../App";
 const { Panel } = Collapse;
 let timer = null;
 const freRe = /^([1-9][0-9]?)$/;
@@ -127,15 +128,15 @@ export default class AssoNetWorkPlot extends Component {
 
   componentDidMount() {
     const { state } = this.props.location;
-    if (sessionStorage.getItem("assoNetWorkPlot")) {
-      this.setState({
-        ...JSON.parse(sessionStorage.getItem("assoNetWorkPlot"))
-      });
-    } else if (state && state.project_id) {
+    if (state && state.project_id) {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
         project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("assoNetWorkPlot")) {
+      this.setState({
+        ...JSON.parse(sessionStorage.getItem("assoNetWorkPlot"))
       });
     } else {
       this.sampleFn("default");
@@ -540,6 +541,7 @@ export default class AssoNetWorkPlot extends Component {
       .then(({ data }) => {
         let obj = {};
         if (data.code === 2000) {
+          history.replace(location.pathname);
           obj = {
             tab: 1,
             updateState: 2,
@@ -590,6 +592,7 @@ export default class AssoNetWorkPlot extends Component {
       .then(({ data }) => {
         let obj = {};
         if (data.code === 2000) {
+          history.replace(location.pathname);
           obj = {
             networkImage:
               data.plot_data.png.preview + "?timestamp=" + new Date().getTime()
