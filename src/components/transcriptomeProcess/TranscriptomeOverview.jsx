@@ -102,7 +102,9 @@ class TranscriptomeOverview extends Component {
       third_data: [],
 
       fourthColumns: [],
-      fourth_data: []
+      fourth_data: [],
+
+      annotation_url: ""
     };
     // this.project_id =
     //   store.getState().transcriptome.transcriptome_data &&
@@ -165,7 +167,8 @@ class TranscriptomeOverview extends Component {
             thirdColumns: thirdTable.columns,
             third_data: thirdTable.dataSource,
             fourthColumns: fourthTable.columns,
-            fourth_data: fourthTable.dataSource
+            fourth_data: fourthTable.dataSource,
+            annotation_url: data.annotation_url
           });
         } else {
           message.error(data.message);
@@ -202,23 +205,30 @@ class TranscriptomeOverview extends Component {
   };
 
   downLoadFile = () => {
-    if (this.state.fourth_data.length === 0) {
+    const { annotation_url } = this.state;
+    if (!annotation_url) {
       message.info("无数据不可使用！", 1);
       return;
-    }
-    let json2csvParser = new Parser({ delimiter: "\t" });
-    const data = json2csvParser.parse(this.state.fourth_data);
-    let blob = new Blob([data.replace(/\"/g, "")], { type: `text/tsv` });
-    let pom = document.createElement("a");
-    pom.setAttribute("href", URL.createObjectURL(blob));
-    pom.setAttribute("download", "参考基因组" + `.tsv`);
-    if (document.createEvent) {
-      var event = document.createEvent("MouseEvents");
-      event.initEvent("click", true, true);
-      pom.dispatchEvent(event);
     } else {
-      pom.click();
+      location.href = annotation_url;
     }
+    // if (this.state.fourth_data.length === 0) {
+    // message.info("无数据不可使用！", 1);
+    // return;
+    // }
+    // let json2csvParser = new Parser({ delimiter: "\t" });
+    // const data = json2csvParser.parse(this.state.fourth_data);
+    // let blob = new Blob([data.replace(/\"/g, "")], { type: `text/tsv` });
+    // let pom = document.createElement("a");
+    // pom.setAttribute("href", URL.createObjectURL(blob));
+    // pom.setAttribute("download", "参考基因组" + `.tsv`);
+    // if (document.createEvent) {
+    //   var event = document.createEvent("MouseEvents");
+    //   event.initEvent("click", true, true);
+    //   pom.dispatchEvent(event);
+    // } else {
+    //   pom.click();
+    // }
   };
 
   render() {
@@ -299,14 +309,14 @@ class TranscriptomeOverview extends Component {
                   showHeader={false}
                   rowKey={(record, index) => `tableKey${index}`}
                 />
-                {/* <a
+                <a
                   style={{ position: "relative", top: "10px" }}
                   onClick={() => {
-                    this.downLoadFile()
+                    this.downLoadFile();
                   }}
                 >
-                  点击下载tsv文件
-                </a> */}
+                  点击下载参考基因组序列文件
+                </a>
               </div>
               {/* <div className="other-table-container" style={{ marginTop: -50 }}>
                 <TableComponent
