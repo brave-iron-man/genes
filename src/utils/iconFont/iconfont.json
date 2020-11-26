@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18465183",
+      "name": "PieFlowerPlot",
+      "font_class": "PieFlowerPlot",
+      "unicode": "e76a",
+      "unicode_decimal": 59242
+    },
+    {
+      "icon_id": "18463592",
+      "name": "Streamgraph",
+      "font_class": "Streamgraph",
+      "unicode": "e772",
+      "unicode_decimal": 59250
+    },
+    {
       "icon_id": "18418456",
       "name": "g_select",
       "font_class": "g_select",
@@ -53,20 +67,6 @@
       "font_class": "g_up_down",
       "unicode": "e769",
       "unicode_decimal": 59241
-    },
-    {
-      "icon_id": "18347494",
-      "name": "up_down",
-      "font_class": "up_down",
-      "unicode": "e76a",
-      "unicode_decimal": 59242
-    },
-    {
-      "icon_id": "18347496",
-      "name": "right_left",
-      "font_class": "right_left",
-      "unicode": "e76c",
-      "unicode_decimal": 59244
     },
     {
       "icon_id": "18199448",

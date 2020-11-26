@@ -422,7 +422,7 @@ export const getFileSuffix = name => {
 };
 
 // 复杂icon
-export const fontIconSymbolArr = ["SW"];
+export const fontIconSymbolArr = ["SwissProt", "StreamGraph"];
 
 // 字体库名转换
 export const fontTransform = {
@@ -462,7 +462,9 @@ export const fontTransform = {
   KEGGenrich: "icon-KEGG",
   NR: "icon-NR",
   SwissProt: "icon-SW",
-  ArcDiagram: "icon-ArcDiagram"
+  ArcDiagram: "icon-ArcDiagram",
+  StreamGraph: "icon-Streamgraph",
+  PieFlowerPlot: "icon-PieFlowerPlot"
 };
 
 // 匹配h1、h2标签、属性、内容

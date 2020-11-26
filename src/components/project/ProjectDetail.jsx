@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-11-25 09:44:22
+ * @Last Modified time: 2020-11-26 14:21:38
  */
 
 import React, { Component } from "react";
@@ -81,10 +81,8 @@ const plotRoute = [
   "PCoAenvfit",
   "InteCorMap",
   "ViolinPlot",
-  "AssoNetWorkPlot",
-  "GOenrich",
-  "PCoAenvfit",
   "KEGGenrich",
+  "StreamGraph",
   "AssoNetWorkPlot"
 ];
 // 绘图、云分析回退
