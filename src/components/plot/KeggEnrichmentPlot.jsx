@@ -274,9 +274,16 @@ class KeggEnrichmentPlot extends Component {
             param["parameterParam"][key] = value;
           }
         }
-        let data1 = dataReorganization(annotation_data.show_data);
-        let data2 = dataReorganization(genelist_data.show_data);
-
+        let data1 = dataReorganization(
+          annotation_data.show_data.length > 51
+            ? annotation_data.show_data.slice(0, 51)
+            : annotation_data.show_data
+        );
+        let data2 = dataReorganization(
+          genelist_data.show_data.length > 51
+            ? genelist_data.show_data.slice(0, 51)
+            : genelist_data.show_data
+        );
         const Pathway = plot_data.Pathway,
           Pvalue = plot_data.Pvalue,
           category = plot_data.category,

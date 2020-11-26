@@ -840,16 +840,6 @@ class VolcanoPlot extends Component {
           });
         this.setState(
           {
-            submitState: 1
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange();
-          }
-        );
-
-        this.setState(
-          {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,

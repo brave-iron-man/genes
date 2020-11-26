@@ -85,7 +85,7 @@ const plotRoute = [
   "GOenrich",
   "PCoAenvfit",
   "KEGGenrich",
-  "AssoNetWorkPlot"
+  "StreamGraph"
 ];
 // 绘图、云分析回退
 const goObj = {
