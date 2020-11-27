@@ -9,6 +9,7 @@ import { methodsContext } from "./methodsContext";
 import { connect } from "react-redux";
 import { showPlotTool } from "../redux/actions/ShowPlotTool";
 import { bindActionCreators } from "redux";
+import store from "../redux/config/Store";
 import { storageFn } from "../utils/utils";
 import {
   GETSERIALIZE,
@@ -44,7 +45,6 @@ class ChartOverviewContainer extends Component {
       }
     };
   }
-  dashboardCount = 0;
 
   componentDidMount() {
     // this.dashboardFn(`func=&mode=&product=&order=count`, "default");
@@ -57,16 +57,17 @@ class ChartOverviewContainer extends Component {
       .then(res => {
         let obj = {};
         if (res.status === 200) {
-          this.props.showPlotToolAction(res.data);
           if (type) {
             obj = {
               data: res.data
             };
+            this.props.showPlotToolAction(res.data);
           }
           obj.plotData = res.data;
           obj.dataVisible = !!res.data.length;
         } else {
           obj.dataVisible = false;
+          this.props.showPlotToolAction([]);
         }
         this.setState(obj);
       })
@@ -156,6 +157,18 @@ class ChartOverviewContainer extends Component {
   };
 
   render() {
+    const {
+      data,
+      notify,
+      zoomIn,
+      plotImg,
+      fileType,
+      plotData,
+      cloudState,
+      dataVisible,
+      visibleState,
+      notification
+    } = this.state;
     return (
       <div
         style={{ background: "rgba(245, 245, 245, 1)" }}
@@ -165,8 +178,11 @@ class ChartOverviewContainer extends Component {
         <BackendNav props={this.props} type="chart" isShow={true} />
         {/* 侧边栏 */}
         <div className="left-nav-box">
-          {this.state.data.length !== 0 ? (
-            <LeftNavChart props={this.props} data={this.state.data} />
+          {data.length || store.getState().menuData.data.length ? (
+            <LeftNavChart
+              props={this.props}
+              data={(data.length && data) || store.getState().menuData.data}
+            />
           ) : (
             ""
           )}
@@ -175,15 +191,15 @@ class ChartOverviewContainer extends Component {
         <methodsContext.Provider
           value={{
             args: {
-              dataVisible: this.state.dataVisible,
-              data: this.state.plotData,
+              dataVisible: dataVisible,
+              data: plotData,
               thumbsUp: this.thumbsUpFn,
               dashboard: this.dashboardFn,
               cloudFile: this.cloudFn,
               showPopup: this.showPopupFn,
               notifyFn: this.notifyFn,
               zoomInFn: this.zoomInFn,
-              path: this.state.fileType
+              path: fileType
             }
           }}
         >
@@ -191,21 +207,17 @@ class ChartOverviewContainer extends Component {
         </methodsContext.Provider>
 
         {/* 云端文件 */}
-        {this.state.cloudState ? (
-          <CloudFile type={this.state.fileType} cloudFile={this.cloudFn} />
+        {cloudState ? (
+          <CloudFile type={fileType} cloudFile={this.cloudFn} />
         ) : (
           ""
         )}
         {/* 未登录弹框 */}
-        {this.state.visibleState ? (
-          <Loginpopup showPopup={this.showPopupFn} />
-        ) : (
-          ""
-        )}
+        {visibleState ? <Loginpopup showPopup={this.showPopupFn} /> : ""}
         {/* 通知弹框 */}
-        {this.state.notify ? (
+        {notify ? (
           <OwnNotification
-            notify={{ ...this.state.notification, notifyFn: this.notifyFn }}
+            notify={{ ...notification, notifyFn: this.notifyFn }}
           />
         ) : (
           ""
@@ -213,9 +225,9 @@ class ChartOverviewContainer extends Component {
         {/* 放大 */}
         <div
           onClick={this.zoomOut}
-          className={`zoom-in${this.state.zoomIn ? " show" : " hide"}`}
+          className={`zoom-in${zoomIn ? " show" : " hide"}`}
         >
-          <img src={this.state.plotImg} alt="" />
+          <img src={plotImg} alt="" />
         </div>
       </div>
     );
