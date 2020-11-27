@@ -114,23 +114,10 @@ class ChartOverview extends Component {
 
   componentDidMount() {
     console.log(this.props);
-    const { data } = this.props.args;
-    this.setState({
-      data: data,
-      update: data && data.length ? false : true,
-      show: data && data.length ? false : true
-    });
+    const { dashboard } = this.props.args;
+    dashboard(`func=&mode=&product=&order=count`, "default");
   }
-  componentDidUpdate() {
-    // const { data } = this.props;
-    // if (data && data.length && this.state.update && !this.state.data.length) {
-    //   this.setState({
-    //     update: false,
-    //     data: data,
-    //     show: data && data.length ? false : true
-    //   });
-    // }
-  }
+
   // 去图表
   goChart = val => {
     history.push({
@@ -267,7 +254,7 @@ class ChartOverview extends Component {
       funClassValue,
       hotRecenValue
     } = this.state;
-    const { data, thumbsUp, showPopup } = this.props.args;
+    const { data, thumbsUp, showPopup, dataVisible } = this.props.args;
     return (
       <div className="chart-overview">
         {/* title */}
@@ -387,17 +374,14 @@ class ChartOverview extends Component {
               </li>
             ))}
         </ul>
-        <div className={`chart-overview-nodata${data.length ? " hide" : ""}`}>
+        <div className={`chart-overview-nodata${dataVisible ? " hide" : ""}`}>
           <div className="co-nodata-inner">
             <img
               src={require("../../image/plot_nodata.png")}
               alt="plot_nodata.png"
               className="cod-inner-img"
             />
-            <div className="cod-innner-txt">
-              没有搜索到相关内容
-              <span onClick={this.plotList}>回到工具列表</span>
-            </div>
+            <div className="cod-innner-txt">没有搜索到相关图表</div>
           </div>
         </div>
       </div>

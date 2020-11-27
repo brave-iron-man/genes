@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18500344",
+      "name": "Radial_Stacked_Bar",
+      "font_class": "Radial_Stacked_Bar",
+      "unicode": "e76c",
+      "unicode_decimal": 59244
+    },
+    {
       "icon_id": "18465183",
       "name": "PieFlowerPlot",
       "font_class": "PieFlowerPlot",

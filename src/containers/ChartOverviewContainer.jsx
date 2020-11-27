@@ -29,6 +29,7 @@ class ChartOverviewContainer extends Component {
     this.state = {
       data: [], //绘图工具总览数据
       plotData: [],
+      dataVisible: true,
       cloudState: false, //云端文件
       visibleState: false, //在未登录状态下显示弹出框
       notify: false, //显示通知弹框false：隐藏，true：显示
@@ -43,13 +44,15 @@ class ChartOverviewContainer extends Component {
       }
     };
   }
+  dashboardCount = 0;
 
   componentDidMount() {
-    this.dashboardFn(`func=&mode=&product=&order=count`, "default");
+    // this.dashboardFn(`func=&mode=&product=&order=count`, "default");
   }
 
   // 绘图工具总览 + 筛选 + 搜索
   dashboardFn = (params, type) => {
+    this.dashboardCount = 1;
     handleFetchGet(`${api.dashboard}?${params}`)
       .then(res => {
         let obj = {};
@@ -57,16 +60,15 @@ class ChartOverviewContainer extends Component {
           this.props.showPlotToolAction(res.data);
           if (type) {
             obj = {
-              data: res.data,
-              plotData: res.data
-            };
-          } else {
-            obj = {
-              plotData: res.data
+              data: res.data
             };
           }
-          this.setState(obj);
+          obj.plotData = res.data;
+          obj.dataVisible = !!res.data.length;
+        } else {
+          obj.dataVisible = false;
         }
+        this.setState(obj);
       })
       .catch(err => {});
   };
@@ -75,11 +77,19 @@ class ChartOverviewContainer extends Component {
   thumbsUpFn = (params, search) => {
     handleFetchPut(`${api.thumbs_up}?${search}`, params)
       .then(res => {
+        let obj = {};
         if (res.status === 200) {
-          this.setState({
-            plotData: res.data
-          });
+          obj = {
+            plotData: res.data,
+            dataVisible: !!res.data.length
+          };
+        } else {
+          obj = {
+            plotData: [],
+            dataVisible: fale
+          };
         }
+        this.setState(obj);
       })
       .catch(err => {});
   };
@@ -165,6 +175,7 @@ class ChartOverviewContainer extends Component {
         <methodsContext.Provider
           value={{
             args: {
+              dataVisible: this.state.dataVisible,
               data: this.state.plotData,
               thumbsUp: this.thumbsUpFn,
               dashboard: this.dashboardFn,
