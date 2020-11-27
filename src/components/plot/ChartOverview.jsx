@@ -203,7 +203,8 @@ class ChartOverview extends Component {
     let { funClassValue, hotRecenValue } = this.state;
     this.setState(
       {
-        [name]: value
+        [name]: value,
+        searchValue: ""
       },
       () => {
         dashboard(
