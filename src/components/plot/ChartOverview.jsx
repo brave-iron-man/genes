@@ -1,21 +1,120 @@
 import React, { Component } from "react";
 import { Input, message, Icon } from "antd";
-import { history } from "../../App";
 import { connect } from "react-redux";
-import api from "../../fetch/fetch";
+
+import {
+  ScreenComponent,
+  SecondScreenComponent
+} from "../common/VideosComponent";
+import { SelectOwnComponent } from "../common/analysisCommon/FormComponent";
+import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import { handleFetchGet } from "../../request/request";
+import { storageFn } from "../../utils/utils";
+import { history } from "../../App";
+import api from "../../fetch/fetch";
 import "../../style/chartOverview";
+
+const productArr = [
+  {
+    name: "全部",
+    value: "全部"
+  },
+  {
+    name: "微生物",
+    value: "微生物"
+  },
+  {
+    name: "转录组",
+    value: "转录组"
+  }
+];
+
+const interactArr = [
+  {
+    name: "全部",
+    value: "全部"
+  },
+  {
+    name: "静态图",
+    value: "静态图"
+  },
+  {
+    name: "交互图",
+    value: "交互图"
+  }
+];
 class ChartOverview extends Component {
   state = {
-    data: [],
+    // data: [],
     show: false,
-    update: false
+    update: false,
+    searchValue: "",
+    productValue: "全部",
+    interactValue: "全部",
+    funClassValue: "全部",
+    hotRecenValue: "count",
+    funClassArr: [
+      {
+        value: "全部",
+        checked: true
+      },
+      {
+        value: "比例图",
+        checked: false
+      },
+      {
+        value: "分布图",
+        checked: false
+      },
+      {
+        value: "关系图",
+        checked: false
+      },
+      {
+        value: "交集图",
+        checked: false
+      },
+      {
+        value: "聚类图",
+        checked: false
+      },
+      {
+        value: "密度图",
+        checked: false
+      },
+      {
+        value: "统计类",
+        checked: false
+      },
+      {
+        value: "注释类",
+        checked: false
+      }
+    ],
+    hotRecentArr: [
+      {
+        checked: true,
+        type: "count",
+        icon: "icon-hot",
+        title: "最热图表",
+        class: "ssc-style-li-txt",
+        activeClass: "sscs-li-txt-active"
+      },
+      {
+        type: "ctime",
+        checked: false,
+        title: "最近更新",
+        icon: "icon-time",
+        class: "ssc-style-li-txt",
+        activeClass: "sscs-li-txt-active"
+      }
+    ]
   };
   timer = null;
 
   componentDidMount() {
     console.log(this.props);
-    const { data } = this.props;
+    const { data } = this.props.args;
     this.setState({
       data: data,
       update: data && data.length ? false : true,
@@ -23,14 +122,14 @@ class ChartOverview extends Component {
     });
   }
   componentDidUpdate() {
-    const { data } = this.props;
-    if (data && data.length && this.state.update && !this.state.data.length) {
-      this.setState({
-        update: false,
-        data: data,
-        show: data && data.length ? false : true
-      });
-    }
+    // const { data } = this.props;
+    // if (data && data.length && this.state.update && !this.state.data.length) {
+    //   this.setState({
+    //     update: false,
+    //     data: data,
+    //     show: data && data.length ? false : true
+    //   });
+    // }
   }
   // 去图表
   goChart = val => {
@@ -41,55 +140,141 @@ class ChartOverview extends Component {
 
   // 搜索
   plotChangeFn = e => {
-    if (!this.props.data || !this.props.data.length) return;
+    let { funClassArr, hotRecenValue } = this.state;
+    const { dashboard } = this.props.args;
     let value = e.target.value;
+    this.setState({
+      searchValue: value
+    });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (value) {
-        this.toolSearch(value);
-      } else {
-        this.setState({
-          show: false,
-          data: this.props.data
+        funClassArr.forEach((item, index) => {
+          funClassArr[index].checked = false;
         });
+        funClassArr[0].checked = true;
+
+        this.setState({
+          funClassArr,
+          productValue: "全部",
+          interactValue: "全部",
+          funClassValue: "全部"
+        });
+        dashboard(`name=${value}&order=${hotRecenValue}`);
+      } else {
+        dashboard(`func=&mode=&product=&order=${hotRecenValue}`);
       }
     }, 1000);
   };
 
-  // 回到工具列表
-  plotList = () => {
-    if (!this.props.data || !this.props.data.length) {
-      message.error("工具列表暂无数据！");
-      return;
-    }
-    this.setState({
-      show: false,
-      data: this.props.data
+  // 功能类别
+  funClassFn = (type, index, checked, value) => {
+    const { dashboard } = this.props.args;
+    let {
+      funClassArr,
+      productValue,
+      interactValue,
+      funClassValue,
+      hotRecenValue
+    } = this.state;
+    funClassArr.forEach((item, i) => {
+      funClassArr[i].checked = false;
     });
+    funClassArr[index].checked = !checked;
+    funClassValue = value;
+    this.setState({
+      funClassArr,
+      funClassValue,
+      searchValue: ""
+    });
+    dashboard(
+      `func${funClassValue === "全部" ? "=" : "=" + funClassValue}&mode${
+        interactValue === "全部" ? "=" : "=" + interactValue
+      }&product${
+        productValue === "全部" ? "=" : "=" + productValue
+      }&order=${hotRecenValue}`
+    );
   };
 
-  // 搜索接口
-  toolSearch = content => {
-    handleFetchGet(`${api.tool_search}?content=${content}`)
-      .then(({ data }) => {
-        this.setState({
-          data,
-          show: data.length ? false : true
-        });
-      })
-      .catch(err => {});
+  // 产品类型、交互方式
+  selectChange = (value, name) => {
+    const { dashboard } = this.props.args;
+    let { funClassValue, hotRecenValue } = this.state;
+    this.setState(
+      {
+        [name]: value
+      },
+      () => {
+        dashboard(
+          `func${funClassValue === "全部" ? "=" : "=" + funClassValue}&mode${
+            this.state.interactValue === "全部"
+              ? "="
+              : "=" + this.state.interactValue
+          }&product${
+            this.state.productValue === "全部"
+              ? "="
+              : "=" + this.state.productValue
+          }&order=${hotRecenValue}`
+        );
+      }
+    );
+  };
+
+  // 最热、最近
+  hotRecentFn = (index, checked, type) => {
+    const { dashboard } = this.props.args;
+    let {
+      searchValue,
+      hotRecentArr,
+      productValue,
+      interactValue,
+      funClassValue,
+      hotRecenValue
+    } = this.state;
+
+    hotRecenValue = type;
+    hotRecentArr.forEach((item, i) => {
+      hotRecentArr[i].checked = false;
+    });
+    hotRecentArr[index].checked = !checked;
+    this.setState({
+      hotRecentArr,
+      hotRecenValue
+    });
+    if (searchValue) {
+      dashboard(`name=${searchValue}&order=${hotRecenValue}`);
+    } else {
+      dashboard(
+        `func${funClassValue === "全部" ? "=" : "=" + funClassValue}&mode${
+          interactValue === "全部" ? "=" : "=" + interactValue
+        }&product${
+          productValue === "全部" ? "=" : "=" + productValue
+        }&order=${hotRecenValue}`
+      );
+    }
   };
 
   render() {
-    const { data, show } = this.state;
+    const {
+      show,
+      searchValue,
+      funClassArr,
+      hotRecentArr,
+      productValue,
+      interactValue,
+      funClassValue,
+      hotRecenValue
+    } = this.state;
+    const { data, thumbsUp, showPopup } = this.props.args;
     return (
       <div className="chart-overview">
         {/* title */}
         <div className="title title-margin">
-          <span className="title-left">图表总览</span>
+          <span className="title-left">全部图表展示</span>
           <div className="title-right">
             <Input
+              value={searchValue}
               placeholder="搜索你想要的图表"
               onChange={this.plotChangeFn}
               className="title-right-input"
@@ -98,6 +283,38 @@ class ChartOverview extends Component {
             <Icon type="search" className="title-right-icon" />
           </div>
         </div>
+        <div className="chart-overview-condition">
+          <ScreenComponent
+            type="funArr"
+            title="功能类别"
+            arr={funClassArr}
+            fn={this.funClassFn}
+          />
+          <div className="chart-overview-product">
+            <SelectOwnComponent
+              labelName="产品类型："
+              selectArr={productArr}
+              selectValue={productValue}
+              selectChange={value => this.selectChange(value, "productValue")}
+              labelNameStyle={{
+                fontSize: 14
+              }}
+            />
+            <SelectOwnComponent
+              labelName="交互方式："
+              selectArr={interactArr}
+              selectValue={interactValue}
+              selectChange={value => this.selectChange(value, "interactValue")}
+              labelNameStyle={{
+                fontSize: 14
+              }}
+              selectBoxStyle={{
+                marginLeft: 40
+              }}
+            />
+          </div>
+        </div>
+        <SecondScreenComponent arr={hotRecentArr} fn={this.hotRecentFn} />
         {/* 图表列表 */}
         <ul className="list clear">
           {!!data.length &&
@@ -114,12 +331,62 @@ class ChartOverview extends Component {
                   <div className="right">
                     <div className="right-item1">{val.plot_name}</div>
                     <div className="right-item2">{val.plot_instro}</div>
+                    <div className="right-item3">
+                      <div
+                        className={`right-item3-use${
+                          val.plot_count ? " right-item3-use-active" : ""
+                        }`}
+                      >
+                        <IconFont
+                          icon="icon-statistics"
+                          iconClass="ri-use-icon"
+                        />
+                        <span className="ri-use-txt">{val.plot_count}人</span>
+                      </div>
+                      <div
+                        className={`right-item3-thumbs${
+                          val.favor_state ? " right-item3-thumbs-active" : ""
+                        }`}
+                        onClick={e => {
+                          let search;
+                          e.stopPropagation();
+                          if (!storageFn("token")) {
+                            showPopup(1);
+                            return;
+                          }
+                          if (searchValue) {
+                            search = `name=${searchValue}&order=${hotRecenValue}`;
+                          } else {
+                            search = `func${
+                              funClassValue === "全部"
+                                ? "="
+                                : "=" + funClassValue
+                            }&mode${
+                              interactValue === "全部"
+                                ? "="
+                                : "=" + interactValue
+                            }&product${
+                              productValue === "全部" ? "=" : "=" + productValue
+                            }&order=${hotRecenValue}`;
+                          }
+                          thumbsUp(
+                            {
+                              tool: val.plot_name
+                            },
+                            search
+                          );
+                        }}
+                      >
+                        <IconFont icon="icon-like" iconClass="ri-thumbs-icon" />
+                        <span className="ri-thumbs-txt">{val.favor_count}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </li>
             ))}
         </ul>
-        <div className={`chart-overview-nodata${show ? "" : " hide"}`}>
+        <div className={`chart-overview-nodata${data.length ? "" : " hide"}`}>
           <div className="co-nodata-inner">
             <img
               src={require("../../image/plot_nodata.png")}

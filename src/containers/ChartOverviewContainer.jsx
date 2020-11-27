@@ -10,19 +10,25 @@ import { connect } from "react-redux";
 import { showPlotTool } from "../redux/actions/ShowPlotTool";
 import { bindActionCreators } from "redux";
 import { storageFn } from "../utils/utils";
-import { GETSERIALIZE } from "../request/request";
+import {
+  GETSERIALIZE,
+  handleFetchGet,
+  handleFetchPut
+} from "../request/request";
 import "../style/colpick.less";
 import "jquery-colpick";
 import api from "../fetch/fetch";
 import "../utils/jquery.PrintArea.js";
 import "../style/backendContainer";
 import "../style/plotCommon";
+import { message } from "antd";
 
 class ChartOverviewContainer extends Component {
   constructor(props) {
     super(props);
     this.state = {
       data: [], //绘图工具总览数据
+      plotData: [],
       cloudState: false, //云端文件
       visibleState: false, //在未登录状态下显示弹出框
       notify: false, //显示通知弹框false：隐藏，true：显示
@@ -39,17 +45,39 @@ class ChartOverviewContainer extends Component {
   }
 
   componentDidMount() {
-    this.showplottoolFn();
+    this.dashboardFn(`func=&mode=&product=&order=count`, "default");
   }
 
-  // 绘图工具总览
-  showplottoolFn = () => {
-    GETSERIALIZE(api.showplottool)
+  // 绘图工具总览 + 筛选 + 搜索
+  dashboardFn = (params, type) => {
+    handleFetchGet(`${api.dashboard}?${params}`)
       .then(res => {
+        let obj = {};
         if (res.status === 200) {
           this.props.showPlotToolAction(res.data);
+          if (type) {
+            obj = {
+              data: res.data,
+              plotData: res.data
+            };
+          } else {
+            obj = {
+              plotData: res.data
+            };
+          }
+          this.setState(obj);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 点赞
+  thumbsUpFn = (params, search) => {
+    handleFetchPut(`${api.thumbs_up}?${search}`, params)
+      .then(res => {
+        if (res.status === 200) {
           this.setState({
-            data: res.data
+            plotData: res.data
           });
         }
       })
@@ -137,6 +165,9 @@ class ChartOverviewContainer extends Component {
         <methodsContext.Provider
           value={{
             args: {
+              data: this.state.plotData,
+              thumbsUp: this.thumbsUpFn,
+              dashboard: this.dashboardFn,
               cloudFile: this.cloudFn,
               showPopup: this.showPopupFn,
               notifyFn: this.notifyFn,

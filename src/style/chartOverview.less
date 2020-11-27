@@ -39,11 +39,25 @@
     top: 12px;
     left: 9px;
   }
+  .chart-overview-condition {
+    padding: 20px 15px;
+    margin-right: 30px;
+    margin-bottom: 40px;
+    background: #fff;
+  }
+
+  .chart-overview-product {
+    display: flex;
+    align-items: center;
+  }
+
   @media screen and (max-width: 1700px) {
-    .title-margin {
+    .title-margin,
+    .chart-overview-condition {
       margin-right: 86px;
     }
   }
+
   .list {
     li {
       position: relative;
@@ -191,6 +205,34 @@
       font-family: PingFang SC;
       line-height: 17px;
       color: rgba(131, 132, 134, 0.8);
+    }
+    .right-item3 {
+      margin-top: 5px;
+    }
+    .right-item3,
+    .right-item3-use,
+    .right-item3-thumbs {
+      display: flex;
+      align-items: flex-end;
+    }
+    .right-item3-use,
+    .right-item3-thumbs {
+      font-size: 14px;
+      font-family: PingFang;
+      color: #999999;
+    }
+    .right-item3-use-active {
+      color: #53a9ff;
+    }
+    .right-item3-thumbs {
+      margin-left: 15px;
+    }
+    .right-item3-thumbs-active {
+      color: #ff5c50;
+    }
+    .ri-use-txt,
+    .ri-thumbs-txt {
+      margin-left: 5px;
     }
   }
   .chart-overview-nodata {

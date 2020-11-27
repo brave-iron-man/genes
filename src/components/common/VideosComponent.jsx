@@ -245,7 +245,9 @@ const ScreenComponent = props => {
                 item.checked ? " ccst-type-li-active" : ""
               }`}
               key={index}
-              onClick={() => fn(type, index)}
+              onClick={() =>
+                fn(type, index, item && item.checked, item && item.value)
+              }
             >
               {item.value}
             </li>
@@ -265,7 +267,7 @@ const SecondScreenComponent = props => {
           <li
             className="ss-component-style-li"
             key={index}
-            onClick={() => fn(index)}
+            onClick={() => fn(index, item.checked, item.type)}
           >
             <IconFontSymbol icon={item.icon} style={{ fontSize: 16 }} />
             <span
