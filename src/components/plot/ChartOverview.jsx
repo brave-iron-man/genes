@@ -386,7 +386,7 @@ class ChartOverview extends Component {
               </li>
             ))}
         </ul>
-        <div className={`chart-overview-nodata${data.length ? "" : " hide"}`}>
+        <div className={`chart-overview-nodata${data.length ? " hide" : ""}`}>
           <div className="co-nodata-inner">
             <img
               src={require("../../image/plot_nodata.png")}
