@@ -20,6 +20,10 @@ const productArr = [
     value: "全部"
   },
   {
+    name: "通用",
+    value: "通用"
+  },
+  {
     name: "微生物",
     value: "微生物"
   },
