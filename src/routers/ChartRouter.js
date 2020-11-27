@@ -101,6 +101,10 @@ const AsyncNRplot = asyncComponent(() => import("../components/plot/NRplot"));
 const AsyncSwissProtPlot = asyncComponent(() =>
   import("../components/plot/SwissProtPlot")
 );
+const AsyncStreamgraphChart = asyncComponent(() =>
+  import("../components/plot/StreamgraphChart")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -166,6 +170,11 @@ class ChartRouter extends React.Component {
         <Route path="/chart/SankeyPlot" exact component={AsyncSankeyPlot} />
         <Route path="/chart/NRplot" exact component={AsyncNRplot} />
         <Route path="/chart/SwissProt" exact component={AsyncSwissProtPlot} />
+        <Route
+          path="/chart/StreamGraph"
+          exact
+          component={AsyncStreamgraphChart}
+        />
       </Switch>
     );
   }
