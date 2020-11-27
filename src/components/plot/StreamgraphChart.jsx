@@ -315,6 +315,9 @@ class StreamgraphChart extends Component {
       }
     });
 
+    let backup_dateArr = [...dateArr];
+    backup_dateArr.reverse();
+
     dateArr.forEach(item => {
       let obj = {};
       chartData.forEach(data => {
@@ -328,7 +331,7 @@ class StreamgraphChart extends Component {
     const stack = d3
       .stack()
       .keys(fields)
-      .order(!chartParam.orders ? d3.stackOrderNone : d3.stackOrderReverse)
+      .order(d3.stackOrderReverse)
       .offset(d3.stackOffsetWiggle);
     const stack_data = stack(newData);
     const new_stack = [],
@@ -373,7 +376,6 @@ class StreamgraphChart extends Component {
         }
       }
     });
-
     let color = valueArr[chartParam.color_name];
     let backup_color = [...valueArr[chartParam.color_name]];
     groupDetail.arr.forEach((item, index) => {
@@ -389,7 +391,10 @@ class StreamgraphChart extends Component {
       .attr("id", "streamgraph")
       .attr("height", height)
       .attr("width", width + margin.right);
-    const xScale = d3.scalePoint().domain(dateArr).range([margin.left, width]);
+    const xScale = d3
+      .scalePoint()
+      .domain(!chartParam.orders ? dateArr : backup_dateArr)
+      .range([margin.left, width]);
     const yScale = d3
       .scaleLinear()
       .domain([0, max_stack + Math.abs(min_stack) + 20])
@@ -398,13 +403,19 @@ class StreamgraphChart extends Component {
     const yAxis = d3.axisLeft(yScale).ticks(6).tickSize(5);
     const yAxisRight = d3.axisRight(yScale).ticks(6).tickSize(5);
 
-    dateArr.forEach(item => {
-      xAxis_arr.push(xScale(item));
-    });
+    if (!chartParam.orders) {
+      dateArr.forEach(item => {
+        xAxis_arr.push(xScale(item));
+      });
+    } else {
+      backup_dateArr.forEach(item => {
+        xAxis_arr.push(xScale(item));
+      });
+    }
 
     svg
       .append("g")
-      .attr("transform", `translate(0,${height - margin.bottom + 20})`)
+      .attr("transform", `translate(0,${height - margin.bottom + 10})`)
       .attr("class", "xAxis-container")
       .call(xAxis)
       .call(g => {
@@ -534,8 +545,14 @@ class StreamgraphChart extends Component {
           .style("left", x_offset + 20 + "px")
           .style("top", y_offset - 10 + "px");
         chartData.forEach(item => {
-          if (dateArr[index] == item.Date && item.Name == e.key) {
-            Value = item.Value;
+          if (!chartParam.orders) {
+            if (dateArr[index] == item.Date && item.Name == e.key) {
+              Value = item.Value;
+            }
+          } else {
+            if (backup_dateArr[index] == item.Date && item.Name == e.key) {
+              Value = item.Value;
+            }
           }
         });
         fields_origin.forEach(item => {
@@ -543,7 +560,9 @@ class StreamgraphChart extends Component {
             new_name = item;
           }
         });
-        d3.select(".value-tips").text(dateArr[index]);
+        d3.select(".value-tips").text(
+          !chartParam.orders ? dateArr[index] : backup_dateArr[index]
+        );
         d3.select(".data-tips").text(new_name);
         d3.select(".group-tips").text(Value);
       })
@@ -555,8 +574,6 @@ class StreamgraphChart extends Component {
         return color[i];
       })
       .attr("opacity", chartParam.opacity_scale);
-
-    let new_fields = [...fields_origin];
 
     const legend_container = svg
       .append("g")
@@ -575,17 +592,17 @@ class StreamgraphChart extends Component {
       .attr("font-family", legendParam.legend_title_font)
       .attr("font-size", legendParam.legend_title_size);
 
-    for (let i = 0; i < new_fields.length; i++) {
+    for (let i = 0; i < fields_origin.length; i++) {
       let rect_details = legend_container
         .append("rect")
         .attr("class", "legend-rect-detail")
         .attr("width", 15)
         .attr("height", 15)
         .attr("fill", color[i])
-        .attr("key", stripscript(new_fields[i]))
+        .attr("key", stripscript(fields_origin[i]))
         .on("mouseover", function () {
           let key = d3.select(this).attr("key");
-          new_fields.forEach(item => {
+          fields_origin.forEach(item => {
             if (item == key) {
               d3.select(`.area-details-${key}`).attr("opacity", 1);
             } else {
@@ -597,7 +614,7 @@ class StreamgraphChart extends Component {
           });
         })
         .on("mouseout", () => {
-          new_fields.forEach(item => {
+          fields_origin.forEach(item => {
             d3.selectAll(`.area-details-${stripscript(item)}`).attr(
               "opacity",
               chartParam.opacity_scale
@@ -608,7 +625,7 @@ class StreamgraphChart extends Component {
       let text_details = legend_container
         .append("text")
         .attr("class", "legend-text-detail")
-        .text(new_fields[i])
+        .text(fields_origin[i])
         .attr("fill", legendParam.legend_text_color)
         .attr("font-family", legendParam.legend_text_font)
         .attr("font-size", legendParam.legend_text_size);
@@ -728,9 +745,8 @@ class StreamgraphChart extends Component {
   };
 
   showUpload = () => {
-    const select = this.state.select;
     this.setState({
-      select: select ? false : true,
+      select: !this.state.select,
       error: ""
     });
   };
@@ -997,7 +1013,6 @@ class StreamgraphChart extends Component {
           yaxisParam.y_text_color = "#" + hex;
           this.updateMethodTag("yaxisParam");
         }
-
         this.setState(
           {
             themeParam: themeParam,
@@ -1391,29 +1406,6 @@ class StreamgraphChart extends Component {
                       </Checkbox>
                     </div>
                   </div>
-
-                  {/* <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
-                      点大小
-                    </div>
-                    <Select
-                      value={chartParam.circle_size}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
-                      onChange={value =>
-                        this.formValueChange(value, "circle_size", "chartParam")
-                      }
-                    >
-                      {circle_size_arr.map(item => (
-                        <Option key={item} value={item}>
-                          {item}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div> */}
                 </ItemListContainer>
 
                 <ThemeSet

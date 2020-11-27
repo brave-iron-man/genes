@@ -24,6 +24,7 @@ import {
   fontsize_list,
   font_list
 } from "../../utils/tableMethods";
+import { CloudTitleComponent } from "./../common/plotCommon/PlotComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   AdjustmentContainer,
@@ -89,7 +90,7 @@ class KeggEnrichmentPlot extends Component {
       yaxisState: false,
       parameterState: false,
 
-      pathway: "",
+      pathway: "ko",
       chartParam: {
         color_name: "first_color",
         color_name2: "first_color",
@@ -168,16 +169,8 @@ class KeggEnrichmentPlot extends Component {
         bottom: 50,
         right: 100
       },
-      newArr: [],
-      Pathway: [],
-      chart_data: [],
-      second_x_max: 0,
-      second_x_min: 0,
       second_y_max_length: 0,
-      adjustPvalue: [],
-      number: [],
-      rich: [],
-      Pvalue: [],
+      plot_data: {},
       iconSelectedArr: [
         {
           icon: "icon-g_histogram",
@@ -284,29 +277,7 @@ class KeggEnrichmentPlot extends Component {
             ? genelist_data.show_data.slice(0, 51)
             : genelist_data.show_data
         );
-        const Pathway = plot_data.Pathway,
-          Pvalue = plot_data.Pvalue,
-          category = plot_data.category,
-          number = plot_data.number,
-          adjustPvalue = plot_data.adjustPvalue,
-          rich = plot_data.rich,
-          logPvalue = plot_data.logPvalue;
-        let chart_data = [];
-        Pathway.forEach((item, index) => {
-          let obj = {};
-          obj["Pathway"] = item;
-          obj["category"] = category[index];
-          obj["Pvalue"] = Pvalue[index];
-          obj["logPvalue"] = logPvalue[index];
-          chart_data.push(obj);
-        });
-        const newArr = [...new Set([...category])];
-        const second_x_min = d3.min(rich, item => {
-          return item;
-        });
-        const second_x_max = d3.max(rich, item => {
-          return item;
-        });
+        const Pathway = plot_data.Pathway;
         const second_y_max_length = d3.max(Pathway, item => {
           return item.length;
         });
@@ -324,16 +295,9 @@ class KeggEnrichmentPlot extends Component {
             columns2: data2.columns,
             tab: 1,
 
-            newArr: newArr,
-            chart_data: chart_data,
-            Pathway: Pathway,
-            second_x_min: second_x_min,
-            second_x_max: second_x_max,
             second_y_max_length: second_y_max_length,
-            adjustPvalue: adjustPvalue,
-            Pvalue: Pvalue,
-            number: number,
-            rich: rich,
+            plot_data: plot_data,
+
             pathway: param_data.pathway,
             isFontweight: true,
             isFontweight2: true
@@ -424,7 +388,8 @@ class KeggEnrichmentPlot extends Component {
             columns: obj.columns,
             error: "文件上传成功",
             uploadState: true,
-            isFontweight: true
+            isFontweight: true,
+            pathway: ""
           },
           () => {
             this.uploadTimeout = setTimeout(() => {
@@ -479,31 +444,9 @@ class KeggEnrichmentPlot extends Component {
             ? data_origin2.show_data.slice(0, 51)
             : data_origin2.show_data
         );
-
         const plot_data = res.data.json;
-        const Pathway = plot_data.Pathway,
-          Pvalue = plot_data.Pvalue,
-          category = plot_data.category,
-          number = plot_data.number,
-          adjustPvalue = plot_data.adjustPvalue,
-          rich = plot_data.rich,
-          logPvalue = plot_data.logPvalue;
-        let chart_data = [];
-        Pathway.forEach((item, index) => {
-          let obj = {};
-          obj["Pathway"] = item;
-          obj["category"] = category[index];
-          obj["Pvalue"] = Pvalue[index];
-          obj["logPvalue"] = logPvalue[index];
-          chart_data.push(obj);
-        });
-        const newArr = [...new Set([...category])];
-        const second_x_min = d3.min(rich, item => {
-          return item;
-        });
-        const second_x_max = d3.max(rich, item => {
-          return item;
-        });
+        const Pathway = plot_data.Pathway;
+
         const second_y_max_length = d3.max(Pathway, item => {
           return item.length;
         });
@@ -524,16 +467,8 @@ class KeggEnrichmentPlot extends Component {
             isFontweight: isFontweight,
             isFontweight2: isFontweight,
 
-            newArr: newArr,
-            chart_data: chart_data,
-            Pathway: Pathway,
-            second_x_min: second_x_min,
-            second_x_max: second_x_max,
             second_y_max_length: second_y_max_length,
-            adjustPvalue: adjustPvalue,
-            Pvalue: Pvalue,
-            number: number,
-            rich: rich
+            plot_data: plot_data
           },
           () => {
             this.resizeChange();
@@ -551,17 +486,15 @@ class KeggEnrichmentPlot extends Component {
   };
 
   showUpload = () => {
-    const select = this.state.select;
     this.setState({
-      select: !select,
+      select: !this.state.select,
       error: ""
     });
   };
 
   showUpload2 = () => {
-    const select2 = this.state.select2;
     this.setState({
-      select2: !select2,
+      select2: !this.state.select2,
       error2: ""
     });
   };
@@ -571,6 +504,9 @@ class KeggEnrichmentPlot extends Component {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
+      this.setState({
+        pathway: "ko"
+      });
     }
     if (index === 2) {
       this.props.args.cloudFile(1);
@@ -589,6 +525,9 @@ class KeggEnrichmentPlot extends Component {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
+      this.setState({
+        pathway: "ko"
+      });
     }
     if (index === 2) {
       this.props.args.cloudFile(1);
@@ -649,44 +588,14 @@ class KeggEnrichmentPlot extends Component {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         const plot_data = res.data.plot_data;
-        const Pathway = plot_data.Pathway,
-          Pvalue = plot_data.Pvalue,
-          category = plot_data.category,
-          number = plot_data.number,
-          adjustPvalue = plot_data.adjustPvalue,
-          rich = plot_data.rich,
-          logPvalue = plot_data.logPvalue;
-        let chart_data = [];
-        Pathway.forEach((item, index) => {
-          let obj = {};
-          obj["Pathway"] = item;
-          obj["category"] = category[index];
-          obj["Pvalue"] = Pvalue[index];
-          obj["logPvalue"] = logPvalue[index];
-          chart_data.push(obj);
-        });
-        const newArr = [...new Set([...category])];
-        const second_x_min = d3.min(rich, item => {
-          return item;
-        });
-        const second_x_max = d3.max(rich, item => {
-          return item;
-        });
+        const Pathway = plot_data.Pathway;
         const second_y_max_length = d3.max(Pathway, item => {
           return item.length;
         });
         this.setState(
           {
-            newArr: newArr,
-            chart_data: chart_data,
-            Pathway: Pathway,
-            second_x_min: second_x_min,
-            second_x_max: second_x_max,
             second_y_max_length: second_y_max_length,
-            adjustPvalue: adjustPvalue,
-            Pvalue: Pvalue,
-            number: number,
-            rich: rich,
+            plot_data: plot_data,
 
             project_id: res.data.project_id,
             submitState: 1,
@@ -732,45 +641,15 @@ class KeggEnrichmentPlot extends Component {
     handleFetchPut("/plottool/kegg/", params).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data;
-        const Pathway = plot_data.Pathway,
-          Pvalue = plot_data.Pvalue,
-          category = plot_data.category,
-          number = plot_data.number,
-          adjustPvalue = plot_data.adjustPvalue,
-          rich = plot_data.rich,
-          logPvalue = plot_data.logPvalue;
-        let chart_data = [];
-        Pathway.forEach((item, index) => {
-          let obj = {};
-          obj["Pathway"] = item;
-          obj["category"] = category[index];
-          obj["Pvalue"] = Pvalue[index];
-          obj["logPvalue"] = logPvalue[index];
-          chart_data.push(obj);
-        });
-        const newArr = [...new Set([...category])];
-        const second_x_min = d3.min(rich, item => {
-          return item;
-        });
-        const second_x_max = d3.max(rich, item => {
-          return item;
-        });
+        const Pathway = plot_data.Pathway;
         const second_y_max_length = d3.max(Pathway, item => {
           return item.length;
         });
 
         this.setState(
           {
-            newArr: newArr,
-            chart_data: chart_data,
-            Pathway: Pathway,
-            second_x_min: second_x_min,
-            second_x_max: second_x_max,
             second_y_max_length: second_y_max_length,
-            adjustPvalue: adjustPvalue,
-            Pvalue: Pvalue,
-            number: number,
-            rich: rich,
+            plot_data: plot_data,
 
             project_id: res.data.project_id,
             submitState: 1,
@@ -817,16 +696,8 @@ class KeggEnrichmentPlot extends Component {
         plot_file_path: state.plot_file_path,
         plot_file_path2: state.plot_file_path2,
 
-        newArr: state.newArr,
-        chart_data: state.chart_data,
-        Pathway: state.Pathway,
-        second_x_min: state.second_x_min,
-        second_x_max: state.second_x_max,
         second_y_max_length: state.second_y_max_length,
-        adjustPvalue: state.adjustPvalue,
-        Pvalue: state.Pvalue,
-        number: state.number,
-        rich: state.rich
+        plot_data: state.plot_data
       },
       noState: {
         chartOpen: this.chartOpen
@@ -1136,18 +1007,19 @@ class KeggEnrichmentPlot extends Component {
   };
 
   fixColor = val => {
+    const { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
     if (val == ".theme-color") {
-      return colorPrefix(this.state.themeParam.main_title_color);
+      return colorPrefix(themeParam.main_title_color);
     } else if (val == ".chartparam-color") {
-      return colorPrefix(this.state.chartParam.text_color);
+      return colorPrefix(chartParam.text_color);
     } else if (val == ".xaxis-color") {
-      return colorPrefix(this.state.xaxisParam.x_title_color);
+      return colorPrefix(xaxisParam.x_title_color);
     } else if (val == ".yaxis-color") {
-      return colorPrefix(this.state.yaxisParam.y_title_color);
+      return colorPrefix(yaxisParam.y_title_color);
     } else if (val == ".xaxis-text-color") {
-      return colorPrefix(this.state.xaxisParam.x_text_color);
+      return colorPrefix(xaxisParam.x_text_color);
     } else {
-      return colorPrefix(this.state.yaxisParam.y_text_color);
+      return colorPrefix(yaxisParam.y_text_color);
     }
   };
 
@@ -1158,56 +1030,42 @@ class KeggEnrichmentPlot extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
-        const imageType = this.state.imageType;
+        const {
+          imageType,
+          themeParam,
+          chartParam,
+          xaxisParam,
+          yaxisParam
+        } = this.state;
         if (val == ".theme-color") {
-          const themeParam = this.state.themeParam;
           themeParam[imageType ? "main_title_color" : "main_title_color2"] =
             "#" + hex;
-          this.setState({
-            themeParam: themeParam
-          });
           this.updateMethod("themeParam", imageType ? "bar" : "factor");
         } else if (val == ".chartparam-color") {
-          const chartParam = this.state.chartParam;
           chartParam[imageType ? "text_color" : "text_color2"] = "#" + hex;
-          this.setState({
-            chartParam: chartParam
-          });
           this.updateMethod("chartParam", imageType ? "bar" : "factor");
         } else if (val == ".xaxis-color") {
-          const xaxisParam = this.state.xaxisParam;
           xaxisParam[imageType ? "x_title_color" : "x_title_color2"] =
             "#" + hex;
-          this.setState({
-            xaxisParam: xaxisParam
-          });
           this.updateMethod("xaxisParam", imageType ? "bar" : "factor");
         } else if (val == ".yaxis-color") {
-          const yaxisParam = this.state.yaxisParam;
           yaxisParam[imageType ? "y_title_color" : "y_title_color2"] =
             "#" + hex;
-          this.setState({
-            yaxisParam: yaxisParam
-          });
           this.updateMethod("yaxisParam", imageType ? "bar" : "factor");
         } else if (val == ".xaxis-text-color") {
-          const xaxisParam = this.state.xaxisParam;
           xaxisParam[imageType ? "x_text_color" : "x_text_color2"] = "#" + hex;
-          this.setState({
-            xaxisParam: xaxisParam
-          });
           this.updateMethodTag("xaxisParam", imageType ? "bar" : "factor");
         } else {
-          const yaxisParam = this.state.yaxisParam;
           yaxisParam[imageType ? "y_text_color" : "y_text_color2"] = "#" + hex;
-          this.setState({
-            yaxisParam: yaxisParam
-          });
           this.updateMethodTag("yaxisParam", imageType ? "bar" : "factor");
         }
         this.setState(
           {
-            isParameter: false
+            isParameter: false,
+            chartParam: chartParam,
+            themeParam: themeParam,
+            xaxisParam: xaxisParam,
+            yaxisParam: yaxisParam
           },
           () => {
             this.updateFn();
@@ -1224,10 +1082,24 @@ class KeggEnrichmentPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      chart_data,
-      newArr,
-      Pathway
+      plot_data
     } = this.state;
+
+    const Pathway = plot_data.Pathway,
+      Pvalue = plot_data.Pvalue,
+      category = plot_data.category,
+      logPvalue = plot_data.logPvalue;
+    let chart_data = [];
+    Pathway.forEach((item, index) => {
+      let obj = {};
+      obj["Pathway"] = item;
+      obj["category"] = category[index];
+      obj["Pvalue"] = Pvalue[index];
+      obj["logPvalue"] = logPvalue[index];
+      chart_data.push(obj);
+    });
+    const newArr = [...new Set([...category])];
+
     const series = [],
       colorArr = valueArr[chartParam.color_name],
       series_data = [],
@@ -1388,14 +1260,18 @@ class KeggEnrichmentPlot extends Component {
       widthSecond,
       heightSecond,
       margin,
-      Pathway,
-      adjustPvalue,
-      Pvalue,
-      second_x_max,
-      number,
-      rich,
-      middleRect
+      middleRect,
+      plot_data
     } = this.state;
+
+    const Pathway = plot_data.Pathway,
+      Pvalue = plot_data.Pvalue,
+      number = plot_data.number,
+      adjustPvalue = plot_data.adjustPvalue,
+      rich = plot_data.rich;
+    const second_x_max = d3.max(rich, item => {
+      return item;
+    });
 
     //基准大小为4
     const point_size = 8;
@@ -1818,7 +1694,8 @@ class KeggEnrichmentPlot extends Component {
             columns: dataSource.columns,
             plot_file_path: obj.file_save_path,
             isFontweight: true,
-            error: "文件上传成功"
+            error: "文件上传成功",
+            pathway: ""
           },
           () => {
             this.uploadTimeout = setTimeout(() => {
@@ -1838,7 +1715,8 @@ class KeggEnrichmentPlot extends Component {
             columns2: dataSource.columns,
             plot_file_path2: obj.file_save_path,
             isFontweight2: true,
-            error2: "文件上传成功"
+            error2: "文件上传成功",
+            pathway: ""
           },
           () => {
             this.uploadTimeout = setTimeout(() => {
@@ -1914,7 +1792,13 @@ class KeggEnrichmentPlot extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">KEGG富集分析</div>
+            <CloudTitleComponent
+              title="KEGG富集分析"
+              resultTitle="查看结果"
+              helpTitle="查看帮助"
+              resultBool={true}
+              helpBool={true}
+            />
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

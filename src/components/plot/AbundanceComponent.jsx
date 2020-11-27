@@ -13,7 +13,6 @@ import {
   colorRgb,
   debounce,
   removeColPickMethod,
-  fontsize_list,
   font_list
 } from "../../utils/tableMethods";
 import {
@@ -26,11 +25,7 @@ import {
   XaxisSet,
   YaxisSet
 } from "../common/plotCommon/SetComponent";
-import {
-  handleFetchPostJson,
-  GETSERIALIZE,
-  handleFetchGet
-} from "../../request/request";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import $ from "jquery";
 import Highcharts from "highcharts";
@@ -39,7 +34,6 @@ import "../../style/barplot";
 
 Exporting(Highcharts);
 const { Option } = Select;
-let timer = null; //定时器
 
 class AbundanceComponent extends Component {
   constructor(...props) {
@@ -90,6 +84,7 @@ class AbundanceComponent extends Component {
     };
     this.Highcharts = null;
     this.chartOpen = false;
+    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -136,11 +131,11 @@ class AbundanceComponent extends Component {
     removeColPickMethod();
     storageDel("tab");
     storageDel("AbundancePlot");
-    clearTimeout(timer);
+    clearTimeout(this.timeOut);
   }
 
   sampleFn = index => {
-    GETSERIALIZE("plot/iabun_sample/").then(res => {
+    handleFetchGet("plot/iabun_sample/").then(res => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
         this.setState({
@@ -172,9 +167,8 @@ class AbundanceComponent extends Component {
   };
 
   showUpload = () => {
-    const select = this.state.select;
     this.setState({
-      select: select ? false : true,
+      select: !this.state.select,
       error: ""
     });
   };
@@ -198,7 +192,7 @@ class AbundanceComponent extends Component {
               error: "文件上传成功"
             },
             () => {
-              timer = setTimeout(() => {
+              this.timeOut = setTimeout(() => {
                 this.setState({
                   error: "",
                   uploadState: false
@@ -247,37 +241,34 @@ class AbundanceComponent extends Component {
   };
 
   diagramFn = name => {
+    const { graphState, themeState, xaxisState, yaxisState } = this.state;
     if (!storageFn("token") || !this.chartOpen) return;
     switch (name) {
       case "graph":
         this.setState(() => ({
-          graphState: this.state.graphState ? false : true
+          graphState: !graphState
         }));
         break;
       case "theme":
         this.setState(() => ({
-          themeState: this.state.themeState ? false : true
+          themeState: !themeState
         }));
         break;
       case "xaxis":
         this.setState(() => ({
-          xaxisState: this.state.xaxisState ? false : true
+          xaxisState: !xaxisState
         }));
         break;
       case "yaxis":
         this.setState(() => ({
-          yaxisState: this.state.yaxisState ? false : true
+          yaxisState: !yaxisState
         }));
         break;
     }
   };
 
   formValueChange = (value, name, param) => {
-    const chartParam = this.state.chartParam,
-      themeParam = this.state.themeParam,
-      xaxisParam = this.state.xaxisParam,
-      yaxisParam = this.state.yaxisParam;
-
+    const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
     } else if (param === "themeParam") {
@@ -356,12 +347,13 @@ class AbundanceComponent extends Component {
   };
 
   fixColor = val => {
+    const { themeParam, xaxisParam, yaxisParam } = this.state;
     if (val === ".theme-color") {
-      return colorPrefix(this.state.themeParam.maintitle_color);
+      return colorPrefix(themeParam.maintitle_color);
     } else if (val === ".xaxis-color") {
-      return colorPrefix(this.state.xaxisParam.x_axis_color);
+      return colorPrefix(xaxisParam.x_axis_color);
     } else {
-      return colorPrefix(this.state.yaxisParam.y_axis_color);
+      return colorPrefix(yaxisParam.y_axis_color);
     }
   };
 
@@ -372,28 +364,22 @@ class AbundanceComponent extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
+        const { themeParam, xaxisParam, yaxisParam } = this.state;
         if (val === ".theme-color") {
-          const themeParam = this.state.themeParam;
           themeParam.maintitle_color = "#" + hex;
-          this.setState({
-            themeParam: themeParam
-          });
           this.updateThemeMethod(themeParam);
         } else if (val === ".xaxis-color") {
-          const xaxisParam = this.state.xaxisParam;
           xaxisParam.x_axis_color = "#" + hex;
-          this.setState({
-            xaxisParam: xaxisParam
-          });
           this.updateXaxisMethod(xaxisParam);
         } else {
-          const yaxisParam = this.state.yaxisParam;
           yaxisParam.y_axis_color = "#" + hex;
-          this.setState({
-            yaxisParam: yaxisParam
-          });
           this.updateYaxisMethod(yaxisParam);
         }
+        this.setState({
+          themeParam: themeParam,
+          xaxisParam: xaxisParam,
+          yaxisParam: yaxisParam
+        });
         this.updateFn(false);
         $(el).colpickHide();
       }
@@ -536,7 +522,6 @@ class AbundanceComponent extends Component {
     ) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.props.location.state.project_id
-        // plot_filepath: this.props.location.state.path
       });
     } else {
       params = this.paramsFn();
@@ -664,7 +649,7 @@ class AbundanceComponent extends Component {
               error: "文件上传成功"
             },
             () => {
-              timer = setTimeout(() => {
+              this.timeOut = setTimeout(() => {
                 this.setState({
                   error: "",
                   uploadState: false
@@ -706,7 +691,6 @@ class AbundanceComponent extends Component {
       xaxisParam,
       yaxisParam
     } = this.state;
-    // 本地文件上传
     const uploadProps = {
       showUploadList: false,
       accept: ".txt, .csv, .tsv",
@@ -725,62 +709,60 @@ class AbundanceComponent extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           error: "文件上传失败"
         });
       },
       customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson("plot/iabun_local/", formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      var data = columnsData(res.data);
-                      this.setState(
-                        {
-                          submitState: 0,
-                          dataSource: data.data,
-                          uploadState: true,
-                          columns: data.columns,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true,
-                          abundanceData: res.data.plot_data,
-                          error: "文件上传成功"
-                        },
-                        () => {
-                          timer = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    } else {
-                      this.setState({
-                        error:
-                          (res && res.data && res.data.message) ||
-                          "文件格式有问题，请重新上传！"
-                      });
-                    }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson("plot/iabun_local/", formData)
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    var data = columnsData(res.data);
+                    this.setState(
+                      {
+                        submitState: 0,
+                        dataSource: data.data,
+                        uploadState: true,
+                        columns: data.columns,
+                        plot_file_path: res.data.local_filepath,
+                        isFontweight: true,
+                        abundanceData: res.data.plot_data,
+                        error: "文件上传成功"
+                      },
+                      () => {
+                        this.timeOut = setTimeout(() => {
+                          this.setState({
+                            error: "",
+                            uploadState: false
+                          });
+                        }, 3000);
+                      }
+                    );
+                  } else {
+                    this.setState({
+                      error:
+                        (res && res.data && res.data.message) ||
+                        "文件格式有问题，请重新上传！"
+                    });
+                  }
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
       }
     };
     return (

@@ -57,10 +57,10 @@ class InteStripBarplot extends Component {
       dataSource: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false, //图表设置
-      themeState: false, //主标题设置
-      xaxisState: false, //X轴设置
-      yaxisState: false, //Y轴设置
+      graphState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
       chartParam: {
         style: "1",
         type: "1",
@@ -145,14 +145,14 @@ class InteStripBarplot extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
-      const { clientWidth, clientHeight } = resize_node;
+      const { clientWidth, clientHeight, samples } = resize_node;
       const isTransition = true;
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
             width: clientWidth * 0.8,
             height: clientHeight * 0.87,
-            eventsArr: [...this.state.samples]
+            eventsArr: [...samples]
           },
           () => {
             this.drawChart(isTransition);
@@ -265,9 +265,8 @@ class InteStripBarplot extends Component {
   };
 
   showUpload = () => {
-    const select = this.state.select;
     this.setState({
-      select: select ? false : true,
+      select: !this.state.select,
       error: ""
     });
   };

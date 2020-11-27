@@ -346,9 +346,8 @@ class RadarChart extends Component {
   };
 
   showUpload = () => {
-    const select = this.state.select;
     this.setState({
-      select: select ? false : true,
+      select: !this.state.select,
       error: ""
     });
   };
@@ -454,7 +453,6 @@ class RadarChart extends Component {
         }
       });
     }
-
     this.setState({
       chartParam: chartParam,
       themeParam: themeParam,

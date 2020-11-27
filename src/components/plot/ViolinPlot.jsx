@@ -285,9 +285,8 @@ class ViolinPlot extends Component {
   };
 
   showUpload = () => {
-    const select = this.state.select;
     this.setState({
-      select: select ? false : true,
+      select: !this.state.select,
       error: ""
     });
   };
@@ -821,7 +820,7 @@ class ViolinPlot extends Component {
           fill: "black",
           fillOpacity: 1
         })
-        .tooltip("y", function(value) {
+        .tooltip("y", function (value) {
           return {
             name: "Q1-Q3",
             value: value
@@ -843,7 +842,7 @@ class ViolinPlot extends Component {
           fill: "white",
           lineWidth: 0
         })
-        .tooltip("y", function(value) {
+        .tooltip("y", function (value) {
           return {
             name: "Median",
             value: value

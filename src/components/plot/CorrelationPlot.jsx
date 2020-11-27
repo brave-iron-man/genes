@@ -123,7 +123,7 @@ class CorrelationPlot extends Component {
         y_text_size: "12",
         y_text_color: "#000000"
       },
-      legendSet: {
+      legendParam: {
         legend_title: "",
         legend_title_font: "Arial",
         legend_title_size: "12",
@@ -207,7 +207,8 @@ class CorrelationPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      parameterParam
+      parameterParam,
+      margin
     } = this.state;
     let param = {
       chartParam: chartParam,
@@ -275,8 +276,8 @@ class CorrelationPlot extends Component {
         let group_max_length = d3.max(data.groupArr, d => {
           return d.group.length;
         });
-        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 80;
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
@@ -320,12 +321,18 @@ class CorrelationPlot extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
-      const { margin, yLines, xLines } = this.state;
+      const {
+        margin,
+        yLines,
+        xLines,
+        max_length,
+        group_max_length,
+        max_x_length
+      } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.margin.right =
-          this.state.max_length * 12 + this.state.group_max_length * 16 + 100;
-        this.state.bottom = this.state.max_x_length * 10 + 80;
+        margin.right = max_length * 12 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
         this.setState(
           {
             width: Number.parseInt(
@@ -438,7 +445,7 @@ class CorrelationPlot extends Component {
             : data_origin2.show_data
         );
         let dataJson = res.data.json;
-
+        let margin = this.state.margin;
         let data;
         if (dataJson.grouporder) {
           data = dataJsonMethod(dataJson, dataJson.grouporder);
@@ -464,8 +471,8 @@ class CorrelationPlot extends Component {
           return d.group.length;
         });
 
-        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 80;
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
@@ -502,28 +509,6 @@ class CorrelationPlot extends Component {
             this.resizeChange();
           }
         );
-
-        // if (index === 3) {
-        //   if (isOther) {
-        //     this.setState({
-        //       // isFontweight2: true
-        //     });
-        //   } else {
-        //     this.setState({
-        //       // isFontweight: true
-        //     });
-        //   }
-        // } else {
-        //   if (isOther) {
-        //     this.setState({
-        //       // isFontweight2: false
-        //     });
-        //   } else {
-        //     this.setState({
-        //       // isFontweight: false
-        //     });
-        //   }
-        // }
       } else {
         this.setState({
           downloadUrl: "",
@@ -536,17 +521,15 @@ class CorrelationPlot extends Component {
   };
 
   showUpload = () => {
-    const select = this.state.select;
     this.setState({
-      select: select ? false : true,
+      select: !this.state.select,
       error: ""
     });
   };
 
   showUpload2 = () => {
-    const select2 = this.state.select2;
     this.setState({
-      select2: select2 ? false : true,
+      select2: !this.state.select2,
       error2: ""
     });
   };
@@ -622,6 +605,7 @@ class CorrelationPlot extends Component {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
         let dataJson = res.data.plot_data || {};
+        let margin = this.state.margin;
         let data;
         if (dataJson.grouporder) {
           data = dataJsonMethod(dataJson, dataJson.grouporder);
@@ -646,8 +630,8 @@ class CorrelationPlot extends Component {
         let group_max_length = d3.max(data.groupArr, d => {
           return d.group.length;
         });
-        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 80;
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
         this.chartOpen = true;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
@@ -694,7 +678,8 @@ class CorrelationPlot extends Component {
       yaxisParam,
       project_id,
       parameterParam,
-      isParameter
+      isParameter,
+      margin
     } = this.state;
     let params = {};
     params["project_id"] = project_id;
@@ -735,8 +720,8 @@ class CorrelationPlot extends Component {
         let group_max_length = d3.max(data.groupArr, d => {
           return d.group.length;
         });
-        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 80;
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
         this.chartOpen = true;
         let chartParam = this.state.chartParam;
         if (isParameter) {
@@ -1049,18 +1034,19 @@ class CorrelationPlot extends Component {
   };
 
   fixColor = val => {
+    const { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
     if (val == ".theme-color") {
-      return colorPrefix(this.state.themeParam.main_title_color);
+      return colorPrefix(themeParam.main_title_color);
     } else if (val == ".chartparam-color") {
-      return colorPrefix(this.state.chartParam.text_color);
+      return colorPrefix(chartParam.text_color);
     } else if (val == ".xaxis-color") {
-      return colorPrefix(this.state.xaxisParam.x_title_color);
+      return colorPrefix(xaxisParam.x_title_color);
     } else if (val == ".yaxis-color") {
-      return colorPrefix(this.state.yaxisParam.y_title_color);
+      return colorPrefix(yaxisParam.y_title_color);
     } else if (val == ".xaxis-text-color") {
-      return colorPrefix(this.state.xaxisParam.x_text_color);
+      return colorPrefix(xaxisParam.x_text_color);
     } else {
-      return colorPrefix(this.state.yaxisParam.y_text_color);
+      return colorPrefix(yaxisParam.y_text_color);
     }
   };
 
@@ -1071,52 +1057,33 @@ class CorrelationPlot extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
+        const { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
         if (val == ".theme-color") {
-          const themeParam = this.state.themeParam;
           themeParam.main_title_color = "#" + hex;
-          this.setState({
-            themeParam: themeParam
-          });
           this.updateMethod("themeParam");
         } else if (val == ".chartparam-color") {
-          const chartParam = this.state.chartParam;
           chartParam.text_color = "#" + hex;
-          this.setState({
-            chartParam: chartParam
-          });
           this.updateMethod("chartParam");
         } else if (val == ".xaxis-color") {
-          const xaxisParam = this.state.xaxisParam;
           xaxisParam.x_title_color = "#" + hex;
-          this.setState({
-            xaxisParam: xaxisParam
-          });
           this.updateMethod("xaxisParam");
         } else if (val == ".yaxis-color") {
-          const yaxisParam = this.state.yaxisParam;
           yaxisParam.y_title_color = "#" + hex;
-          this.setState({
-            yaxisParam: yaxisParam
-          });
           this.updateMethod("yaxisParam");
         } else if (val == ".xaxis-text-color") {
-          const xaxisParam = this.state.xaxisParam;
           xaxisParam.x_text_color = "#" + hex;
-          this.setState({
-            xaxisParam: xaxisParam
-          });
           this.updateMethodTag("xaxisParam");
         } else {
-          const yaxisParam = this.state.yaxisParam;
           yaxisParam.y_text_color = "#" + hex;
-          this.setState({
-            yaxisParam: yaxisParam
-          });
           this.updateMethodTag("yaxisParam");
         }
         this.setState(
           {
-            isParameter: false
+            isParameter: false,
+            yaxisParam: yaxisParam,
+            xaxisParam: xaxisParam,
+            chartParam: chartParam,
+            themeParam: themeParam
           },
           () => {
             this.updateFn();
@@ -1181,7 +1148,7 @@ class CorrelationPlot extends Component {
       groupArr,
       uniqueArr,
       treeDepth_num,
-      legendSet
+      legendParam
     } = this.state;
 
     this.state.backup_xLines = [];
@@ -1509,10 +1476,10 @@ class CorrelationPlot extends Component {
       .attr("x", -5)
       .attr("y", 5)
       .attr("class", "legend-title")
-      .text(legendSet.legend_title)
-      .attr("fill", legendSet.legend_title_color)
-      .attr("font-family", legendSet.legend_title_font)
-      .attr("font-size", legendSet.legend_title_size);
+      .text(legendParam.legend_title)
+      .attr("fill", legendParam.legend_title_color)
+      .attr("font-family", legendParam.legend_title_font)
+      .attr("font-size", legendParam.legend_title_size);
 
     const defs = legend_container.append("defs");
 
@@ -1568,9 +1535,9 @@ class CorrelationPlot extends Component {
         }
       })
       .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color)
-      .attr("font-size", legendSet.legend_text_size)
-      .attr("font-family", legendSet.legend_text_font);
+      .attr("fill", legendParam.legend_text_color)
+      .attr("font-size", legendParam.legend_text_size)
+      .attr("font-family", legendParam.legend_text_font);
 
     const newGroup = [];
     let nums = 0;
@@ -1654,13 +1621,13 @@ class CorrelationPlot extends Component {
     group_legend_container
       .append("text")
       .attr("class", "legend-group-detail")
-      .text(legendSet.legend_title2)
+      .text(legendParam.legend_title2)
       .attr("x", 12)
       .attr("y", 4)
       .attr("text-anchor", "middle")
-      .attr("fill", legendSet.legend_title_color2)
-      .attr("font-size", legendSet.legend_title_size2)
-      .attr("font-family", legendSet.legend_title_font2);
+      .attr("fill", legendParam.legend_title_color2)
+      .attr("font-size", legendParam.legend_title_size2)
+      .attr("font-family", legendParam.legend_title_font2);
 
     const group_text_container = group_legend_container
       .append("g")
@@ -1679,9 +1646,9 @@ class CorrelationPlot extends Component {
       })
       .attr("x", 20 + 5)
       .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color2)
-      .attr("font-size", legendSet.legend_text_size2)
-      .attr("font-family", legendSet.legend_title_font2);
+      .attr("fill", legendParam.legend_text_color2)
+      .attr("font-size", legendParam.legend_text_size2)
+      .attr("font-family", legendParam.legend_title_font2);
 
     svg
       .append("g")

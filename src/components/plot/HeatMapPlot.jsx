@@ -119,7 +119,7 @@ class HeatMapPlot extends Component {
         y_text_size: "12",
         y_text_color: "#000000"
       },
-      legendSet: {
+      legendParam: {
         legend_title: "",
         legend_title_font: "Arial",
         legend_title_size: "12",
@@ -191,14 +191,14 @@ class HeatMapPlot extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn();
+        this.sampleFn(false);
       }
     }
   }
 
   previewData = project_id => {
     this.chartOpen = true;
-    let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+    let { chartParam, themeParam, xaxisParam, yaxisParam, margin } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
@@ -257,8 +257,8 @@ class HeatMapPlot extends Component {
         let group_max_length = d3.max(data.groupArr, d => {
           return d.group.length;
         });
-        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 80;
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
 
         this.setState(
@@ -301,12 +301,18 @@ class HeatMapPlot extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
-      const { margin, yLines, xLines } = this.state;
+      const {
+        margin,
+        yLines,
+        xLines,
+        group_max_length,
+        max_x_length,
+        max_length
+      } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.margin.right =
-          this.state.max_length * 10 + this.state.group_max_length * 16 + 100;
-        this.state.bottom = this.state.max_x_length * 10 + 20;
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 20;
         this.setState(
           {
             width: Number.parseInt(
@@ -383,7 +389,7 @@ class HeatMapPlot extends Component {
     clearTimeout(this.timeOut);
   }
 
-  sampleFn = (index, isOther) => {
+  sampleFn = isFontweight => {
     handleFetchGet("plot/iheatmap_sample/").then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.data.show_data };
@@ -391,7 +397,7 @@ class HeatMapPlot extends Component {
         let data1 = columnsData(data_origin);
         let data2 = columnsData(data_origin2);
         let dataJson = res.data.json;
-
+        let margin = this.state.margin;
         let data;
         if (dataJson.grouporder) {
           data = dataJsonMethod(dataJson, dataJson.grouporder);
@@ -417,8 +423,8 @@ class HeatMapPlot extends Component {
           return d.group.length;
         });
 
-        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 80;
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
@@ -447,34 +453,14 @@ class HeatMapPlot extends Component {
             error: "",
             error2: "",
             downloadUrl: res.data.data.data_path,
-            downloadUrl2: res.data.group.group_path
+            downloadUrl2: res.data.group.group_path,
+            isFontweight: isFontweight,
+            isFontweight2: isFontweight
           },
           () => {
             this.resizeChange();
           }
         );
-
-        // if (index === 3) {
-        //   if (isOther) {
-        //     this.setState({
-        //       // isFontweight2: true
-        //     });
-        //   } else {
-        //     this.setState({
-        //       // isFontweight: true
-        //     });
-        //   }
-        // } else {
-        //   if (isOther) {
-        //     this.setState({
-        //       // isFontweight2: false
-        //     });
-        //   } else {
-        //     this.setState({
-        //       // isFontweight: false
-        //     });
-        //   }
-        // }
       } else {
         this.setState({
           downloadUrl: "",
@@ -487,17 +473,15 @@ class HeatMapPlot extends Component {
   };
 
   showUpload = () => {
-    const select = this.state.select;
     this.setState({
-      select: select ? false : true,
+      select: !this.state.select,
       error: ""
     });
   };
 
   showUpload2 = () => {
-    const select2 = this.state.select2;
     this.setState({
-      select2: select2 ? false : true,
+      select2: !this.state.select2,
       error2: ""
     });
   };
@@ -506,7 +490,7 @@ class HeatMapPlot extends Component {
     if (!storageFn("token") && index !== 3) {
       return false;
     } else if (index === 3) {
-      this.sampleFn(index);
+      this.sampleFn(true);
     }
     if (index === 2) {
       this.props.args.cloudFile(1);
@@ -524,7 +508,7 @@ class HeatMapPlot extends Component {
     if (!storageFn("token") && index !== 3) {
       return false;
     } else if (index === 3) {
-      this.sampleFn(index, true);
+      this.sampleFn(true);
     }
     if (index === 2) {
       this.props.args.cloudFile(1);
@@ -566,9 +550,10 @@ class HeatMapPlot extends Component {
     params = this.paramsFn();
     handleFetchPostJson("plot/iheatmap/", params).then(res => {
       if (res.data.code === 2000) {
-        this.state.project_id = res.data.project_id;
         let dataJson = res.data.plot_data || {};
         let data;
+        let margin = this.state.margin;
+
         if (dataJson.grouporder) {
           data = dataJsonMethod(dataJson, dataJson.grouporder);
         } else {
@@ -592,8 +577,8 @@ class HeatMapPlot extends Component {
         let group_max_length = d3.max(data.groupArr, d => {
           return d.group.length;
         });
-        this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
-        this.state.margin.bottom = max_x_length * 10 + 80;
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
         this.chartOpen = true;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
@@ -615,7 +600,8 @@ class HeatMapPlot extends Component {
             groupHeight: dataJson.group.length == 0 ? -2 : 20,
             submitState: 1,
             submitTxt: "提交绘图",
-            tab: 1
+            tab: 1,
+            project_id: res.data.project_id
           },
           () => {
             this.saveArg();
@@ -903,16 +889,17 @@ class HeatMapPlot extends Component {
   };
 
   fixColor = val => {
+    const { themeParam, xaxisParam, yaxisParam } = this.state;
     if (val == ".theme-color") {
-      return colorPrefix(this.state.themeParam.main_title_color);
+      return colorPrefix(themeParam.main_title_color);
     } else if (val == ".xaxis-color") {
-      return colorPrefix(this.state.xaxisParam.x_title_color);
+      return colorPrefix(xaxisParam.x_title_color);
     } else if (val == ".yaxis-color") {
-      return colorPrefix(this.state.yaxisParam.y_title_color);
+      return colorPrefix(yaxisParam.y_title_color);
     } else if (val == ".xaxis-text-color") {
-      return colorPrefix(this.state.xaxisParam.x_text_color);
+      return colorPrefix(xaxisParam.x_text_color);
     } else {
-      return colorPrefix(this.state.yaxisParam.y_text_color);
+      return colorPrefix(yaxisParam.y_text_color);
     }
   };
 
@@ -923,42 +910,28 @@ class HeatMapPlot extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
+        const { themeParam, xaxisParam, yaxisParam } = this.state;
         if (val == ".theme-color") {
-          const themeParam = this.state.themeParam;
           themeParam.main_title_color = "#" + hex;
-          this.setState({
-            themeParam: themeParam
-          });
           this.updateMethod("themeParam");
         } else if (val == ".xaxis-color") {
-          const xaxisParam = this.state.xaxisParam;
           xaxisParam.x_title_color = "#" + hex;
-          this.setState({
-            xaxisParam: xaxisParam
-          });
           this.updateMethod("xaxisParam");
         } else if (val == ".yaxis-color") {
-          const yaxisParam = this.state.yaxisParam;
           yaxisParam.y_title_color = "#" + hex;
-          this.setState({
-            yaxisParam: yaxisParam
-          });
           this.updateMethod("yaxisParam");
         } else if (val == ".xaxis-text-color") {
-          const xaxisParam = this.state.xaxisParam;
           xaxisParam.x_text_color = "#" + hex;
-          this.setState({
-            xaxisParam: xaxisParam
-          });
           this.updateMethodTag("xaxisParam");
         } else {
-          const yaxisParam = this.state.yaxisParam;
           yaxisParam.y_text_color = "#" + hex;
-          this.setState({
-            yaxisParam: yaxisParam
-          });
           this.updateMethodTag("yaxisParam");
         }
+        this.setState({
+          themeParam: themeParam,
+          xaxisParam: xaxisParam,
+          yaxisParam: yaxisParam
+        });
         this.updateFn();
         $(el).colpickHide();
       }
@@ -1019,7 +992,7 @@ class HeatMapPlot extends Component {
       groupArr,
       uniqueArr,
       treeDepth_num,
-      legendSet
+      legendParam
     } = this.state;
 
     this.state.backup_xLines = [];
@@ -1301,10 +1274,10 @@ class HeatMapPlot extends Component {
       .attr("x", -5)
       .attr("y", 5)
       .attr("class", "legend-title")
-      .text(legendSet.legend_title)
-      .attr("fill", legendSet.legend_title_color)
-      .attr("font-family", legendSet.legend_title_font)
-      .attr("font-size", legendSet.legend_title_size);
+      .text(legendParam.legend_title)
+      .attr("fill", legendParam.legend_title_color)
+      .attr("font-family", legendParam.legend_title_font)
+      .attr("font-size", legendParam.legend_title_size);
 
     const defs = legend_container.append("defs");
 
@@ -1360,9 +1333,9 @@ class HeatMapPlot extends Component {
         }
       })
       .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color)
-      .attr("font-size", legendSet.legend_text_size)
-      .attr("font-family", legendSet.legend_text_font);
+      .attr("fill", legendParam.legend_text_color)
+      .attr("font-size", legendParam.legend_text_size)
+      .attr("font-family", legendParam.legend_text_font);
 
     const newGroup = [];
     let nums = 0;
@@ -1446,13 +1419,13 @@ class HeatMapPlot extends Component {
     group_legend_container
       .append("text")
       .attr("class", "legend-group-detail")
-      .text(legendSet.legend_title2)
+      .text(legendParam.legend_title2)
       .attr("x", 12)
       .attr("y", 4)
       .attr("text-anchor", "middle")
-      .attr("fill", legendSet.legend_title_color2)
-      .attr("font-size", legendSet.legend_title_size2)
-      .attr("font-family", legendSet.legend_title_font2);
+      .attr("fill", legendParam.legend_title_color2)
+      .attr("font-size", legendParam.legend_title_size2)
+      .attr("font-family", legendParam.legend_title_font2);
 
     const group_text_container = group_legend_container
       .append("g")
@@ -1471,9 +1444,9 @@ class HeatMapPlot extends Component {
       })
       .attr("x", 20 + 5)
       .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color2)
-      .attr("font-size", legendSet.legend_text_size2)
-      .attr("font-family", legendSet.legend_title_font2);
+      .attr("fill", legendParam.legend_text_color2)
+      .attr("font-size", legendParam.legend_text_size2)
+      .attr("font-family", legendParam.legend_title_font2);
 
     svg
       .append("g")
