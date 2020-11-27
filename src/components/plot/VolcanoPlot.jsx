@@ -137,18 +137,7 @@ class VolcanoPlot extends Component {
         bottom: 50,
         left: 80
       },
-
-      chartData: [],
-      A_max: 0,
-      A_min: 0,
-      Y_max: 0,
-      Y_min: 0,
-      X_max: 0,
-      X_min: 0,
-      regulationArr: [],
-      hline: 0,
-      vline: 0,
-
+      resource: {},
       selectValue: "first-image"
     };
     this.chartOpen = false;
@@ -245,37 +234,7 @@ class VolcanoPlot extends Component {
               key == "ylimit" ? (value == "None" ? "" : value) : value;
           }
         }
-        const plot_data = resource.plot_data;
-        let chartData = [],
-          regulationArr = [];
-        for (let key in plot_data) {
-          let obj = {};
-          obj["name"] = key;
-          obj["A"] = plot_data[key]["A"];
-          obj["X"] = plot_data[key]["x"];
-          obj["Y"] = plot_data[key]["y"];
-          obj["Regu"] = plot_data[key]["Regu"];
-          regulationArr.push(plot_data[key]["Regu"]);
-          chartData.push(obj);
-        }
-        const A_max = d3.max(chartData, d => {
-            return d.A;
-          }),
-          A_min = d3.min(chartData, d => {
-            return d.A;
-          }),
-          X_max = d3.max(chartData, d => {
-            return d.X;
-          }),
-          X_min = d3.min(chartData, d => {
-            return d.X;
-          }),
-          Y_max = d3.max(chartData, d => {
-            return d.Y;
-          }),
-          Y_min = d3.min(chartData, d => {
-            return d.Y;
-          });
+
         let data = dataReorganization(data_file.show_data);
         this.setState(
           {
@@ -287,17 +246,7 @@ class VolcanoPlot extends Component {
             columns: data.columns,
             tab: 1,
             isFontweight: true,
-
-            chartData: chartData,
-            A_max: A_max,
-            A_min: A_min,
-            Y_max: Y_max,
-            Y_min: Y_min,
-            X_max: X_max,
-            X_min: X_min,
-            regulationArr: [...new Set(regulationArr)],
-            vline: resource.vline,
-            hline: resource.hline
+            resource: resource
           },
           () => {
             this.resizeChange();
@@ -379,37 +328,6 @@ class VolcanoPlot extends Component {
             : data.show_data
         );
         const resource = res.data.json;
-        const plot_data = resource.plot_data;
-        let chartData = [],
-          regulationArr = [];
-        for (let key in plot_data) {
-          let obj = {};
-          obj["name"] = key;
-          obj["A"] = plot_data[key]["A"];
-          obj["X"] = plot_data[key]["x"];
-          obj["Y"] = plot_data[key]["y"];
-          obj["Regu"] = plot_data[key]["Regu"];
-          regulationArr.push(plot_data[key]["Regu"]);
-          chartData.push(obj);
-        }
-        const A_max = d3.max(chartData, d => {
-            return d.A;
-          }),
-          A_min = d3.min(chartData, d => {
-            return d.A;
-          }),
-          X_max = d3.max(chartData, d => {
-            return d.X;
-          }),
-          X_min = d3.min(chartData, d => {
-            return d.X;
-          }),
-          Y_max = d3.max(chartData, d => {
-            return d.Y;
-          }),
-          Y_min = d3.min(chartData, d => {
-            return d.Y;
-          });
         this.setState(
           {
             plot_file_path: data.data_path,
@@ -419,17 +337,7 @@ class VolcanoPlot extends Component {
             data: dataSource.data,
             error: "",
             submitState: 0,
-
-            chartData: chartData,
-            A_max: A_max,
-            A_min: A_min,
-            Y_max: Y_max,
-            Y_min: Y_min,
-            X_max: X_max,
-            X_min: X_min,
-            regulationArr: [...new Set(regulationArr)],
-            vline: resource.vline,
-            hline: resource.hline
+            resource: resource
           },
           () => {
             this.resizeChange();
@@ -445,9 +353,8 @@ class VolcanoPlot extends Component {
   };
 
   showUpload = () => {
-    const select = this.state.select;
     this.setState({
-      select: select ? false : true,
+      select: !this.state.select,
       error: ""
     });
   };
@@ -807,53 +714,13 @@ class VolcanoPlot extends Component {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         const resource = res.data.plot_data;
-        const plot_data = resource.plot_data;
-        let chartData = [],
-          regulationArr = [];
-        for (let key in plot_data) {
-          let obj = {};
-          obj["name"] = key;
-          obj["A"] = plot_data[key]["A"];
-          obj["X"] = plot_data[key]["x"];
-          obj["Y"] = plot_data[key]["y"];
-          obj["Regu"] = plot_data[key]["Regu"];
-          regulationArr.push(plot_data[key]["Regu"]);
-          chartData.push(obj);
-        }
-        const A_max = d3.max(chartData, d => {
-            return d.A;
-          }),
-          A_min = d3.min(chartData, d => {
-            return d.A;
-          }),
-          X_max = d3.max(chartData, d => {
-            return d.X;
-          }),
-          X_min = d3.min(chartData, d => {
-            return d.X;
-          }),
-          Y_max = d3.max(chartData, d => {
-            return d.Y;
-          }),
-          Y_min = d3.min(chartData, d => {
-            return d.Y;
-          });
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
             project_id: res.data.project_id,
-            chartData: chartData,
-            A_max: A_max,
-            A_min: A_min,
-            Y_max: Y_max,
-            Y_min: Y_min,
-            X_max: X_max,
-            X_min: X_min,
-            regulationArr: [...new Set(regulationArr)],
-            vline: resource.vline,
-            hline: resource.hline
+            resource: resource
           },
           () => {
             this.saveArg();
@@ -912,53 +779,13 @@ class VolcanoPlot extends Component {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         const resource = res.data.plot_data;
-        const plot_data = resource.plot_data;
-        let chartData = [],
-          regulationArr = [];
-        for (let key in plot_data) {
-          let obj = {};
-          obj["name"] = key;
-          obj["A"] = plot_data[key]["A"];
-          obj["X"] = plot_data[key]["x"];
-          obj["Y"] = plot_data[key]["y"];
-          obj["Regu"] = plot_data[key]["Regu"];
-          regulationArr.push(plot_data[key]["Regu"]);
-          chartData.push(obj);
-        }
-        const A_max = d3.max(chartData, d => {
-            return d.A;
-          }),
-          A_min = d3.min(chartData, d => {
-            return d.A;
-          }),
-          X_max = d3.max(chartData, d => {
-            return d.X;
-          }),
-          X_min = d3.min(chartData, d => {
-            return d.X;
-          }),
-          Y_max = d3.max(chartData, d => {
-            return d.Y;
-          }),
-          Y_min = d3.min(chartData, d => {
-            return d.Y;
-          });
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
             project_id: res.data.project_id,
-            chartData: chartData,
-            A_max: A_max,
-            A_min: A_min,
-            Y_max: Y_max,
-            Y_min: Y_min,
-            X_max: X_max,
-            X_min: X_min,
-            regulationArr: [...new Set(regulationArr)],
-            vline: resource.vline,
-            hline: resource.hline
+            resource: resource
           },
           () => {
             this.saveArg();
@@ -1007,17 +834,7 @@ class VolcanoPlot extends Component {
         submitState: stateValue.submitState,
         project_id: stateValue.project_id,
         plot_file_path: stateValue.plot_file_path,
-
-        chartData: stateValue.chartData,
-        A_max: stateValue.A_max,
-        A_min: stateValue.A_min,
-        Y_max: stateValue.Y_max,
-        Y_min: stateValue.Y_min,
-        X_max: stateValue.X_max,
-        X_min: stateValue.X_min,
-        regulationArr: [...new Set(stateValue.regulationArr)],
-        vline: stateValue.vline,
-        hline: stateValue.hline
+        resource: stateValue.resource
       },
       noState: {
         chartOpen: this.chartOpen
@@ -1028,13 +845,6 @@ class VolcanoPlot extends Component {
 
   createVolcanoChart = () => {
     const {
-      A_max,
-      A_min,
-      Y_max,
-      Y_min,
-      X_max,
-      X_min,
-      chartData,
       width,
       height,
       margin,
@@ -1043,11 +853,44 @@ class VolcanoPlot extends Component {
       xaxisParam,
       yaxisParam,
       legendParam,
-      regulationArr,
       selectValue,
-      vline,
-      hline
+      resource
     } = this.state;
+
+    const plot_data = resource.plot_data,
+      hline = resource.hline,
+      vline = resource.vline;
+    let chartData = [],
+      regulationArr_other = [];
+    for (let key in plot_data) {
+      let obj = {};
+      obj["name"] = key;
+      obj["A"] = plot_data[key]["A"];
+      obj["X"] = plot_data[key]["x"];
+      obj["Y"] = plot_data[key]["y"];
+      obj["Regu"] = plot_data[key]["Regu"];
+      regulationArr_other.push(plot_data[key]["Regu"]);
+      chartData.push(obj);
+    }
+    let regulationArr = [...new Set(regulationArr_other)];
+    const A_max = d3.max(chartData, d => {
+        return d.A;
+      }),
+      A_min = d3.min(chartData, d => {
+        return d.A;
+      }),
+      X_max = d3.max(chartData, d => {
+        return d.X;
+      }),
+      X_min = d3.min(chartData, d => {
+        return d.X;
+      }),
+      Y_max = d3.max(chartData, d => {
+        return d.Y;
+      }),
+      Y_min = d3.min(chartData, d => {
+        return d.Y;
+      });
 
     let arr = [...new Set(regulationArr)];
     let chartColor = [];

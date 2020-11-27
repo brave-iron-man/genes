@@ -212,7 +212,6 @@ class RdaAnalysis extends Component {
     this.setState({
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
-    // 刷新是调用调用原来的数据
     if (storageFn("RdaPlot")) {
       const plot = JSON.parse(storageFn("RdaPlot"));
       const selected = this.state.selected;
@@ -655,32 +654,27 @@ class RdaAnalysis extends Component {
     });
   };
 
-  // 显示上传文件下拉
   showUpload = () => {
-    const { select } = this.state;
-    this.setState(() => ({
-      select: !select,
+    this.setState({
+      select: !this.state.select,
       error: ""
-    }));
+    });
   };
 
   showUpload2 = () => {
-    const { select2 } = this.state;
-    this.setState(() => ({
-      select2: !select2,
+    this.setState({
+      select2: !this.state.select2,
       error2: ""
-    }));
+    });
   };
 
   showUpload3 = () => {
-    const { select3 } = this.state;
-    this.setState(() => ({
-      select3: !select3,
+    this.setState({
+      select3: !this.state.select3,
       error3: ""
-    }));
+    });
   };
 
-  // 图表调整切换
   diagramFn = name => {
     if (!storageFn("token")) return false;
     const {
@@ -853,20 +847,21 @@ class RdaAnalysis extends Component {
   };
 
   fixColor = val => {
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (val == ".theme-color") {
-      return colorPrefix(this.state.themeParam.main_title_color);
+      return colorPrefix(themeParam.main_title_color);
     } else if (val == ".xaxis-color") {
-      return colorPrefix(this.state.xaxisParam.x_title_color);
+      return colorPrefix(xaxisParam.x_title_color);
     } else if (val == ".yaxis-color") {
-      return colorPrefix(this.state.yaxisParam.y_title_color);
+      return colorPrefix(yaxisParam.y_title_color);
     } else if (val == ".legend-color") {
-      return colorPrefix(this.state.legendParam.legend_title_color);
+      return colorPrefix(legendParam.legend_title_color);
     } else if (val == ".xaxis-text-color") {
-      return colorPrefix(this.state.xaxisParam.x_text_color);
+      return colorPrefix(xaxisParam.x_text_color);
     } else if (val == ".yaxis-text-color") {
-      return colorPrefix(this.state.yaxisParam.y_text_color);
+      return colorPrefix(yaxisParam.y_text_color);
     } else {
-      return colorPrefix(this.state.legendParam.legend_text_color);
+      return colorPrefix(legendParam.legend_text_color);
     }
   };
 

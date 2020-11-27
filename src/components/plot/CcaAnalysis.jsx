@@ -75,49 +75,46 @@ class CcaAnalysis extends Component {
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      tab: -1, //图表切换0：图表数据，1：图表调整
-      submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
-      updateState: 0, //更新视图0：禁止更新，1：更新中,2：更新
-      project_path: "", //图片路径
-
+      tab: -1,
+      submitState: 0,
+      updateState: 0,
+      project_path: "",
       cloudFile: false,
-      error: "", //文件上传错误
-      columns: [], //表格头部
-      data: [], //表格内容
-      uploadState: false, //文件上传成功true，失败false
-      plot_file_path: "", //文件路径
+      error: "",
+      columns: [],
+      data: [],
+      uploadState: false,
+      plot_file_path: "",
       isFontweight: false,
       downloadUrl: "",
-      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select: false, //上传文件下拉true：显示，false：隐藏
-
+      fileState: 0,
+      select: false,
       cloudFile2: false,
-      error2: "", //文件上传错误
-      columns2: [], //表格头部
-      data2: [], //表格内容
-      uploadState2: false, //文件上传成功true，失败false
-      plot_file_path2: "", //文件路径
+      error2: "",
+      columns2: [],
+      data2: [],
+      uploadState2: false,
+      plot_file_path2: "",
       isFontweight2: false,
       downloadUrl2: "",
-      fileState2: 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select2: false, //上传文件下拉true：显示，false：隐藏
-
+      fileState2: 0,
+      select2: false,
       cloudFile3: false,
-      error3: "", //文件上传错误
-      columns3: [], //表格头部
-      data3: [], //表格内容
-      uploadState3: false, //文件上传成功true，失败false
-      plot_file_path3: "", //文件路径
+      error3: "",
+      columns3: [],
+      data3: [],
+      uploadState3: false,
+      plot_file_path3: "",
       isFontweight3: false,
       downloadUrl3: "",
-      fileState3: 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select3: false, //上传文件下拉true：显示，false：隐藏
+      fileState3: 0,
+      select3: false,
 
-      chartState: false, //图表类型
-      graphState: false, //图表设置
-      themeState: false, //主标题设置
-      xaxisState: false, //X轴设置
-      yaxisState: false, //Y轴设置
+      chartState: false,
+      graphState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
       legendState: false,
       parameterState: false,
 
@@ -210,7 +207,6 @@ class CcaAnalysis extends Component {
     this.setState({
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
-    // 刷新是调用调用原来的数据
     if (storageFn("CCAplot")) {
       const plot = JSON.parse(storageFn("CCAplot"));
       const selected = this.state.selected;
@@ -519,7 +515,6 @@ class CcaAnalysis extends Component {
     clearTimeout(this.timeOut);
   }
 
-  //示例文件
   sampleFn = isFontweight => {
     handleFetchGet("/plottool/cca_sample/").then(res => {
       if (res.data.code === 2000) {
@@ -587,7 +582,6 @@ class CcaAnalysis extends Component {
     });
   };
 
-  // 图标数据
   tabFn = index => {
     this.setState({
       tab: index
@@ -595,7 +589,6 @@ class CcaAnalysis extends Component {
     storageFn("tab", index.toString());
   };
 
-  //选择上传方式
   fileTab = index => {
     if (!storageFn("token") && index !== 3) {
       return false;
@@ -650,32 +643,27 @@ class CcaAnalysis extends Component {
     });
   };
 
-  // 显示上传文件下拉
   showUpload = () => {
-    const { select } = this.state;
-    this.setState(() => ({
-      select: !select,
+    this.setState({
+      select: !this.state.select,
       error: ""
-    }));
+    });
   };
 
   showUpload2 = () => {
-    const { select2 } = this.state;
-    this.setState(() => ({
-      select2: !select2,
+    this.setState({
+      select2: !this.state.select2,
       error2: ""
-    }));
+    });
   };
 
   showUpload3 = () => {
-    const { select3 } = this.state;
-    this.setState(() => ({
-      select3: !select3,
+    this.setState({
+      select3: !this.state.select3,
       error3: ""
-    }));
+    });
   };
 
-  // 图表调整切换
   diagramFn = name => {
     if (!storageFn("token")) return false;
     const {
@@ -769,7 +757,6 @@ class CcaAnalysis extends Component {
     });
   };
 
-  // 图表类型
   selectClick = index => {
     let { selected, chartParam } = this.state;
     for (let i = 0; i < selected.length; i++) {
@@ -848,20 +835,21 @@ class CcaAnalysis extends Component {
   };
 
   fixColor = val => {
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (val == ".theme-color") {
-      return colorPrefix(this.state.themeParam.main_title_color);
+      return colorPrefix(themeParam.main_title_color);
     } else if (val == ".xaxis-color") {
-      return colorPrefix(this.state.xaxisParam.x_title_color);
+      return colorPrefix(xaxisParam.x_title_color);
     } else if (val == ".yaxis-color") {
-      return colorPrefix(this.state.yaxisParam.y_title_color);
+      return colorPrefix(yaxisParam.y_title_color);
     } else if (val == ".legend-color") {
-      return colorPrefix(this.state.legendParam.legend_title_color);
+      return colorPrefix(legendParam.legend_title_color);
     } else if (val == ".xaxis-text-color") {
-      return colorPrefix(this.state.xaxisParam.x_text_color);
+      return colorPrefix(xaxisParam.x_text_color);
     } else if (val == ".yaxis-text-color") {
-      return colorPrefix(this.state.yaxisParam.y_text_color);
+      return colorPrefix(yaxisParam.y_text_color);
     } else {
-      return colorPrefix(this.state.legendParam.legend_text_color);
+      return colorPrefix(legendParam.legend_text_color);
     }
   };
 
@@ -899,7 +887,6 @@ class CcaAnalysis extends Component {
     });
   };
 
-  // 花瓣图参数
   paramsFn = () => {
     const params = {};
     const {
@@ -913,7 +900,6 @@ class CcaAnalysis extends Component {
       plot_file_path2,
       plot_file_path3
     } = this.state;
-    // chartParam["color"] = color_backup[chartParam.color_tip];
     let plot_param = Object.assign(
       {},
       chartParam,
@@ -930,7 +916,6 @@ class CcaAnalysis extends Component {
     return params;
   };
 
-  //保存参数
   saveArg = () => {
     const {
       data,
@@ -1006,7 +991,6 @@ class CcaAnalysis extends Component {
     storageFn("CCAplot", JSON.stringify(plotparams));
   };
 
-  //提交绘图
   submitImg = () => {
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
@@ -1028,7 +1012,6 @@ class CcaAnalysis extends Component {
             updateState: 0,
             submitTxt: "提交绘图"
           });
-          // this.props.args.notifyFn(1, res.data.message);
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
@@ -1061,7 +1044,6 @@ class CcaAnalysis extends Component {
       });
   };
 
-  // 更新视图
   updateImg = () => {
     const {
       project_id,
@@ -1274,11 +1256,9 @@ class CcaAnalysis extends Component {
     return (
       <div className="plot flower-plot">
         <div className="plot-content">
-          {/* 左侧内容  */}
           <div className="plot-content-item1">
             <div className="title">CCA典型对应分析图</div>
             <div className="plot-content-img-box">
-              {/* 展示绘图 */}
               <div className="plot-content-img-download">
                 <Zmage
                   className="zmage-container"
@@ -1300,7 +1280,6 @@ class CcaAnalysis extends Component {
             </div>
           </div>
 
-          {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
@@ -1348,8 +1327,6 @@ class CcaAnalysis extends Component {
               isFontweight3={isFontweight3}
               callBackFile={this.callBackFile}
             />
-
-            {/*分界线*/}
 
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
