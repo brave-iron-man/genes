@@ -837,7 +837,7 @@ class UploadEnrichment extends Component {
                       top: "8px"
                     }}
                   >
-                    通路数目
+                    条目数目
                   </div>
                   <Input
                     value={this.props.topN}
