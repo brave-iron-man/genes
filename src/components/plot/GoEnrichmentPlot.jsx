@@ -715,7 +715,7 @@ class GoEnrichmentPlot extends Component {
   };
 
   selectClick = index => {
-    let { selected, selectedValue, chartParam } = this.state;
+    let { selected, selectedValue, chartParam, xaxisParam } = this.state;
     for (let i = 0; i < selected.length; i++) {
       selected[i] = false;
     }
@@ -723,10 +723,16 @@ class GoEnrichmentPlot extends Component {
     chartParam["type"] = selectedValue[selected.indexOf(true)];
     chartParam["chart_type"] =
       selectedValue[selected.indexOf(true)] == "v" ? true : false;
+    if (chartParam.chart_type) {
+      xaxisParam["x_text_rotate"] = "90";
+    } else {
+      xaxisParam["x_text_rotate"] = "0";
+    }
     this.setState(
       {
         selected,
-        chartParam
+        chartParam,
+        xaxisParam
       },
       () => {
         this.updateFn();
