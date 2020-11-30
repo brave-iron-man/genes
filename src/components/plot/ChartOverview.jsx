@@ -334,7 +334,7 @@ class ChartOverview extends Component {
                             icon="icon-statistics"
                             iconClass="ri-use-icon"
                           />
-                          <span className="ri-use-txt">{val.plot_count}人</span>
+                          <span className="ri-use-txt">{val.plot_count}</span>
                         </div>
                       </Tooltip>
                       <Tooltip title="点赞人数" placement="bottom">

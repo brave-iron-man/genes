@@ -145,7 +145,7 @@ export default class SankeyPlot extends Component {
     l_title_size: "12",
     l_text_font: "Arial",
     l_title_font: "Arial",
-    l_text_color: "#000000",
+    l_text_color: "#fff",
     l_title_color: "#000000"
   };
 

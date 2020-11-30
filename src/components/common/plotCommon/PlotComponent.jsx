@@ -1276,7 +1276,13 @@ const CloudTitleComponent = props => {
           </Link>
         )}
         {helpBool && (
-          <Link target="_blank" to={helpRoute || "/cloudClassroom"}>
+          <Link
+            target="_blank"
+            to={{
+              pathname: helpRoute || "/cloudClassroom",
+              hash: "#key"
+            }}
+          >
             <Tooltip placement="bottom" title={helpTitle}>
               <div className="ctc-style-icon-help">
                 <IconFont icon="icon-view_help" />

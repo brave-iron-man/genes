@@ -177,9 +177,13 @@ class CloudClassroom extends Component {
     }
   ];
   componentDidMount() {
+    const { hash } = this.props.location;
     this.showList();
     this.videoListFn();
     this.subjectsFn();
+    this.setState({
+      activeKey: hash === "#key" ? "0" : "1"
+    });
   }
 
   // 云文档
