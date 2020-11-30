@@ -15,6 +15,7 @@ import api from "../../fetch/fetch";
 import "../../style/itemWrapCommon";
 import "../../style/drawProject";
 
+let timer = null;
 const columns = [
   {
     title: "项目编号",
@@ -65,26 +66,31 @@ export default class DrawProject extends Component {
     loading: false, //加载
     order: null,
     field: null,
+    sort: false,
     data: [], //表格数据
-    nodata: false //无数据状态
+    nodata: false, //无数据状态
+    searchValue: ""
   };
 
   componentDidMount() {
-    this.plotprojectFn({
-      page: 1,
-      pageSize: 10
-    });
+    this.plotprojectFn();
+  }
+
+  componentWillUnmount() {
+    clearTimeout(timer);
   }
 
   // 绘图项目
-  plotprojectFn = params => {
+  plotprojectFn = () => {
+    let query;
     this.setState({
       loading: true
     });
-    let query;
-    let { page, pageSize, sort, order, field } = params;
+    const { page, sort, order, field, pageSize, searchValue } = this.state;
     query = sort ? `&order_regulation=${order}&order_fields=${field}` : "";
-    query = `page=${page}&page_size=${pageSize}${query}`;
+    query = `page=${page}&page_size=${pageSize}${query}&app_name=${
+      searchValue ? searchValue : null
+    }`;
     handleFetchGet(`${api.plotproject}?${query}`)
       .then(res => {
         if (res.status === 200) {
@@ -124,6 +130,22 @@ export default class DrawProject extends Component {
       .catch(err => {});
   };
 
+  plotProjectSearch = e => {
+    this.setState(
+      {
+        page: 1,
+        pageSize: 10,
+        searchValue: e.target.value
+      },
+      () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          this.plotprojectFn();
+        }, 1000);
+      }
+    );
+  };
+
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows) => {
     this.setState({
@@ -134,20 +156,18 @@ export default class DrawProject extends Component {
 
   // 排序
   handleTableChange = (pagination, filters, sorter) => {
-    this.setState({
-      order: sorter.order,
-      field: sorter.field,
-      page: pagination.current,
-      pageSize: pagination.pageSize
-    });
-    let params = {
-      sort: sorter.order ? true : false,
-      order: sorter.order,
-      field: sorter.field,
-      page: pagination.current,
-      pageSize: pagination.pageSize
-    };
-    this.plotprojectFn(params);
+    this.setState(
+      {
+        order: sorter.order,
+        field: sorter.field,
+        page: pagination.current,
+        pageSize: pagination.pageSize,
+        sort: sorter.order ? true : false
+      },
+      () => {
+        this.plotprojectFn();
+      }
+    );
   };
 
   // 选中checkbox
@@ -172,12 +192,7 @@ export default class DrawProject extends Component {
     handleFetchPatch(api.delplotproject, params)
       .then(res => {
         if (res.data.code === 2000) {
-          this.plotprojectFn({
-            order: this.state.order,
-            field: this.state.field,
-            page: this.state.page,
-            pageSize: this.state.pageSize
-          });
+          this.plotprojectFn();
         } else {
           message.error("删除失败");
         }
@@ -219,7 +234,12 @@ export default class DrawProject extends Component {
                 src={require("../../image/search_icon.png")}
                 className="search-item1"
               />
-              <Input className="search-item2" />
+              <Input
+                allowClear={true}
+                className="search-item2"
+                onChange={this.plotProjectSearch}
+                onPressEnter={this.plotProjectSearch}
+              />
               <div className="search-item3">搜索</div>
             </div>
           </div>

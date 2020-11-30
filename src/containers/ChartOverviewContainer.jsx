@@ -47,27 +47,38 @@ class ChartOverviewContainer extends Component {
   }
 
   componentDidMount() {
-    // this.dashboardFn(`func=&mode=&product=&order=count`, "default");
+    // this.dashboardFn(`func=&mode=&product=&order=ctime`, "default");
+    if (location.pathname !== "/chart/") {
+      this.dashboardFn(`func=&mode=&product=&order=count`);
+      this.dashboardFn(`func=&mode=&product=&order=ctime`, "time");
+    }
   }
 
   // 绘图工具总览 + 筛选 + 搜索
   dashboardFn = (params, type) => {
-    this.dashboardCount = 1;
     handleFetchGet(`${api.dashboard}?${params}`)
       .then(res => {
         let obj = {};
         if (res.status === 200) {
-          if (type) {
+          if (type === "time") {
             obj = {
               data: res.data
             };
             this.props.showPlotToolAction(res.data);
+          } else {
+            obj = {
+              plotData: res.data,
+              dataVisible: !!res.data.length
+            };
           }
-          obj.plotData = res.data;
-          obj.dataVisible = !!res.data.length;
         } else {
-          obj.dataVisible = false;
-          this.props.showPlotToolAction([]);
+          if (type === "time") {
+            this.props.showPlotToolAction([]);
+          } else {
+            dataVisible = {
+              dataVisible: false
+            };
+          }
         }
         this.setState(obj);
       })
@@ -178,14 +189,7 @@ class ChartOverviewContainer extends Component {
         <BackendNav props={this.props} type="chart" isShow={true} />
         {/* 侧边栏 */}
         <div className="left-nav-box">
-          {data.length || store.getState().menuData.data.length ? (
-            <LeftNavChart
-              props={this.props}
-              data={(data.length && data) || store.getState().menuData.data}
-            />
-          ) : (
-            ""
-          )}
+          {data.length ? <LeftNavChart props={this.props} data={data} /> : ""}
         </div>
         {/* 展示绘图内容 */}
         <methodsContext.Provider

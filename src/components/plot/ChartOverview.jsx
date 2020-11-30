@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, message, Icon } from "antd";
+import { Input, message, Icon, Tooltip } from "antd";
 import { connect } from "react-redux";
 
 import {
@@ -117,9 +117,9 @@ class ChartOverview extends Component {
   timer = null;
 
   componentDidMount() {
-    console.log(this.props);
     const { dashboard } = this.props.args;
-    dashboard(`func=&mode=&product=&order=count`, "default");
+    dashboard(`func=&mode=&product=&order=count`);
+    dashboard(`func=&mode=&product=&order=ctime`, "time");
   }
 
   // 去图表
@@ -324,54 +324,65 @@ class ChartOverview extends Component {
                     <div className="right-item1">{val.plot_name}</div>
                     <div className="right-item2">{val.plot_instro}</div>
                     <div className="right-item3">
-                      <div
-                        className={`right-item3-use${
-                          val.plot_count ? " right-item3-use-active" : ""
-                        }`}
-                      >
-                        <IconFont
-                          icon="icon-statistics"
-                          iconClass="ri-use-icon"
-                        />
-                        <span className="ri-use-txt">{val.plot_count}人</span>
-                      </div>
-                      <div
-                        className={`right-item3-thumbs${
-                          val.favor_state ? " right-item3-thumbs-active" : ""
-                        }`}
-                        onClick={e => {
-                          let search;
-                          e.stopPropagation();
-                          if (!storageFn("token")) {
-                            showPopup(1);
-                            return;
-                          }
-                          if (searchValue) {
-                            search = `name=${searchValue}&order=${hotRecenValue}`;
-                          } else {
-                            search = `func${
-                              funClassValue === "全部"
-                                ? "="
-                                : "=" + funClassValue
-                            }&mode${
-                              interactValue === "全部"
-                                ? "="
-                                : "=" + interactValue
-                            }&product${
-                              productValue === "全部" ? "=" : "=" + productValue
-                            }&order=${hotRecenValue}`;
-                          }
-                          thumbsUp(
-                            {
-                              tool: val.plot_name
-                            },
-                            search
-                          );
-                        }}
-                      >
-                        <IconFont icon="icon-like" iconClass="ri-thumbs-icon" />
-                        <span className="ri-thumbs-txt">{val.favor_count}</span>
-                      </div>
+                      <Tooltip title="使用次数" placement="bottom">
+                        <div
+                          className={`right-item3-use${
+                            val.plot_count ? " right-item3-use-active" : ""
+                          }`}
+                        >
+                          <IconFont
+                            icon="icon-statistics"
+                            iconClass="ri-use-icon"
+                          />
+                          <span className="ri-use-txt">{val.plot_count}人</span>
+                        </div>
+                      </Tooltip>
+                      <Tooltip title="点赞人数" placement="bottom">
+                        <div
+                          className={`right-item3-thumbs${
+                            val.favor_state ? " right-item3-thumbs-active" : ""
+                          }`}
+                          onClick={e => {
+                            let search;
+                            e.stopPropagation();
+                            if (!storageFn("token")) {
+                              showPopup(1);
+                              return;
+                            }
+                            if (searchValue) {
+                              search = `name=${searchValue}&order=${hotRecenValue}`;
+                            } else {
+                              search = `func${
+                                funClassValue === "全部"
+                                  ? "="
+                                  : "=" + funClassValue
+                              }&mode${
+                                interactValue === "全部"
+                                  ? "="
+                                  : "=" + interactValue
+                              }&product${
+                                productValue === "全部"
+                                  ? "="
+                                  : "=" + productValue
+                              }&order=${hotRecenValue}`;
+                            }
+                            thumbsUp(
+                              {
+                                tool: val.plot_name
+                              },
+                              search
+                            );
+                          }}
+                        >
+                          <IconFont
+                            icon="icon-like"
+                            iconClass="ri-thumbs-icon"
+                          />
+                          <span className="ri-thumbs-txt">
+                            {val.favor_count}
+                          </span>
+                        </div>
+                      </Tooltip>
                     </div>
                   </div>
                 </div>
