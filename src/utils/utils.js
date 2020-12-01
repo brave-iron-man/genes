@@ -464,7 +464,7 @@ export const fontTransform = {
   SwissProt: "icon-SW",
   ArcDiagram: "icon-ArcDiagram",
   StreamGraph: "icon-Streamgraph",
-  PieFlowerPlot: "icon-PieFlowerPlot"
+  PlateletsPie: "icon-PieFlowerPlot"
 };
 
 // 匹配h1、h2标签、属性、内容

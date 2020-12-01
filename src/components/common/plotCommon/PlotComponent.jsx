@@ -6,6 +6,7 @@ import {
   Table,
   Select,
   Upload,
+  Slider,
   message,
   Tooltip,
   Dropdown,
@@ -2047,6 +2048,84 @@ class DecimalDigitsComponent extends Component {
     );
   }
 }
+
+// 透明度
+class SliderComponent extends Component {
+  render() {
+    const {
+      lastIcon,
+      firstIcon,
+      labelName,
+      sliderBox,
+      sliderWrap,
+      sliderBlock,
+      sliderValue,
+      defaultBool,
+      sliderChange,
+      lastIconType,
+      lastIconHide,
+      firstIconType,
+      firstIconHide,
+      lastIconStyle,
+      firstIconStyle,
+      labelNameStyle,
+      ...other
+    } = this.props;
+    const valueObj = defaultBool
+      ? {
+          defaultValue: sliderValue
+        }
+      : {
+          value: sliderValue
+        };
+    return (
+      <div className="slider-component-style" style={{ ...sliderBox }}>
+        <span
+          style={{ ...labelNameStyle }}
+          className="slider-component-style-label"
+        >
+          {labelName || "透明度"}
+        </span>
+        <div className="slider-component-style-wrap" style={{ ...sliderWrap }}>
+          {firstIconHide ? (
+            ""
+          ) : firstIconType === "sample" ? (
+            <IconFont
+              icon={firstIcon}
+              style={{ fontSize: 17, ...firstIconStyle }}
+            />
+          ) : (
+            <IconFontSymbol
+              icon={firstIcon}
+              style={{ fontSize: 17, ...firstIconStyle }}
+            />
+          )}
+          <Slider
+            {...other}
+            {...valueObj}
+            {...sliderBlock}
+            onChange={sliderChange}
+            className="slider-component-style-opacity"
+          ></Slider>
+          {lastIconHide ? (
+            ""
+          ) : lastIconType === "sample" ? (
+            <IconFont
+              icon={lastIcon}
+              style={{ fontSize: 17, ...lastIconStyle }}
+            />
+          ) : (
+            <IconFontSymbol
+              icon={lastIcon}
+              style={{ fontSize: 17, ...lastIconStyle }}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   MultiCheckedIconComponent,
   ChartColorsOtherComponent,
@@ -2069,5 +2148,6 @@ export {
   discreteColorsArr,
   gradientColorsArr,
   TooltipComponent,
-  SelectComponent
+  SelectComponent,
+  SliderComponent
 };

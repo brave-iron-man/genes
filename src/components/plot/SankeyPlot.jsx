@@ -12,6 +12,7 @@ import {
   cloudPlotMsgSuccess
 } from "../../utils/utils";
 import {
+  SliderComponent,
   TooltipComponent,
   ThemeSetComponent,
   CloudTitleComponent,
@@ -690,9 +691,9 @@ export default class SankeyPlot extends Component {
         "cursor",
         `${iconArr[0].checked || iconArr[1].checked ? "move" : "inherit"}`
       )
-      .style("stroke", function(i) {
-        return d3.rgb(i.color).darker(2);
-      })
+      // .style("stroke", function(i) {
+      //   return d3.rgb(i.color).darker(2);
+      // })
       .on("mouseover", function(d) {
         svg
           .selectAll(".link")
@@ -1083,15 +1084,17 @@ export default class SankeyPlot extends Component {
                     }}
                   />
 
-                  <Transparency
-                    value={opacity * 100}
-                    onChange={value =>
+                  <SliderComponent
+                    lastIconType="symbol"
+                    firstIconType="symbol"
+                    lastIcon="icon-opaque"
+                    firstIcon="icon-transparent"
+                    sliderValue={opacity * 100}
+                    sliderChange={value =>
                       this.selectChange(value, "opacity", "globalSet")
                     }
                     labelNameStyle={{
-                      marginLeft: 30,
-                      marginRight: 7,
-                      fontFamily: "PingFang"
+                      marginRight: 43
                     }}
                   />
 
@@ -1105,19 +1108,16 @@ export default class SankeyPlot extends Component {
                     }}
                   />
 
-                  <Transparency
-                    value={density * 100}
+                  <SliderComponent
                     labelName="线条疏密"
-                    onChange={value =>
+                    lastIcon="icon-dense"
+                    lastIconType="sample"
+                    firstIconType="sample"
+                    firstIcon="icon-sparse"
+                    sliderValue={density * 100}
+                    sliderChange={value =>
                       this.selectChange(value, "density", "globalSet")
                     }
-                    labelNameStyle={{
-                      marginLeft: 30,
-                      fontFamily: "PingFang"
-                    }}
-                    iconStyle={{
-                      marginLeft: 30
-                    }}
                   />
 
                   <DecimalDigitsComponent
