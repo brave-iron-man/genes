@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18533255",
+      "name": "sparse",
+      "font_class": "sparse",
+      "unicode": "e775",
+      "unicode_decimal": 59253
+    },
+    {
+      "icon_id": "18533256",
+      "name": "dense",
+      "font_class": "dense",
+      "unicode": "e776",
+      "unicode_decimal": 59254
+    },
+    {
+      "icon_id": "18504270",
+      "name": "Parallel_Coordinates",
+      "font_class": "Parallel_Coordinates",
+      "unicode": "e773",
+      "unicode_decimal": 59251
+    },
+    {
+      "icon_id": "18504271",
+      "name": "Circle_Packing",
+      "font_class": "Circle_Packing",
+      "unicode": "e774",
+      "unicode_decimal": 59252
+    },
+    {
       "icon_id": "18500344",
       "name": "Radial_Stacked_Bar",
       "font_class": "Radial_Stacked_Bar",
