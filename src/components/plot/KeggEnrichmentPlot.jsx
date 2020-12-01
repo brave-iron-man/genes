@@ -1830,7 +1830,7 @@ class KeggEnrichmentPlot extends Component {
                 className="tabs-container"
                 id="tabs-container"
                 style={{
-                  width: "100%",
+                  width: this.state.container_width / 0.95,
                   paddingTop: "5px"
                 }}
               >
