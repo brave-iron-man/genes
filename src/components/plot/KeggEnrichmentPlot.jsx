@@ -122,7 +122,7 @@ class KeggEnrichmentPlot extends Component {
         x_text_font: "Arial",
         x_text_size: "12",
         x_text_color: "#000000",
-        x_text_rotate: "-60",
+        x_text_rotate: "90",
         x_title2: "",
         x_title_font2: "Arial",
         x_title_size2: "12",
@@ -806,7 +806,7 @@ class KeggEnrichmentPlot extends Component {
   };
 
   selectClick = index => {
-    let { selected, selectedValue, chartParam } = this.state;
+    let { selected, selectedValue, chartParam, xaxisParam } = this.state;
     for (let i = 0; i < selected.length; i++) {
       selected[i] = false;
     }
@@ -814,11 +814,17 @@ class KeggEnrichmentPlot extends Component {
     chartParam["type"] = selectedValue[selected.indexOf(true)];
     chartParam["chart_type"] =
       selectedValue[selected.indexOf(true)] == "v" ? true : false;
+    if (chartParam.chart_type) {
+      xaxisParam["x_text_rotate"] = "90";
+    } else {
+      xaxisParam["x_text_rotate"] = "0";
+    }
     this.setState(
       {
         selected,
         chartParam,
-        isParameter: false
+        isParameter: false,
+        xaxisParam
       },
       () => {
         this.createBar();
@@ -840,7 +846,7 @@ class KeggEnrichmentPlot extends Component {
         this.diffStatsCharts.update({
           xAxis: {
             labels: {
-              // rotation: Number(xAxisSet.x_text_rotate),
+              rotation: Number(xaxisParam.x_text_rotate),
               style: {
                 color: xaxisParam.x_title_color,
                 fontSize: xaxisParam.x_text_size,
@@ -2378,7 +2384,7 @@ class KeggEnrichmentPlot extends Component {
                     </div>
                     <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
-                  {/* {imageType ? (
+                  {imageType ? (
                     <div className="size">
                       <div className="size-item1">角度</div>
                       <Select
@@ -2394,12 +2400,13 @@ class KeggEnrichmentPlot extends Component {
                         }
                         className="size-item2"
                       >
+                        <Option value="0">0</Option>
                         <Option value="30">30</Option>
                         <Option value="60">60</Option>
                         <Option value="90">90</Option>
                       </Select>
                     </div>
-                  ) : null} */}
+                  ) : null}
                 </ItemListContainer>
 
                 <YaxisSet

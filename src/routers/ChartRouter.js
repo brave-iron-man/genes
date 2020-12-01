@@ -104,6 +104,9 @@ const AsyncSwissProtPlot = asyncComponent(() =>
 const AsyncStreamgraphChart = asyncComponent(() =>
   import("../components/plot/StreamgraphChart")
 );
+const AsyncCalendarHeatmap = asyncComponent(() =>
+  import("../components/plot/CalendarHeatmap")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -174,6 +177,11 @@ class ChartRouter extends React.Component {
           path="/chart/StreamGraph"
           exact
           component={AsyncStreamgraphChart}
+        />
+        <Route
+          path="/chart/CalendarHeatmap"
+          exact
+          component={AsyncCalendarHeatmap}
         />
       </Switch>
     );

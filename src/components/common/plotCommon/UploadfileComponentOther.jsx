@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message } from "antd";
+import { Input, Table, Upload, message, Tooltip, Icon } from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
@@ -214,7 +214,25 @@ class UploadfileComponentOther extends Component {
                   <TextArea value={this.state.textarea} disabled={true} className="textarea" />
               </div> */}
         {/* 查看数据 */}
-        <div className="subtitle">查看数据</div>
+        <div className="subtitle">
+          查看数据
+          {this.props.isVolcan ? (
+            <Tooltip
+              placement="top"
+              title="请输入三列数据，第三列为Pvalue或者adjustPvalue"
+            >
+              <Icon
+                type="question-circle"
+                style={{
+                  marginLeft: "5px",
+                  fontSize: "14px",
+                  cursor: "pointer",
+                  color: "rgba(0, 0, 0, 0.4)"
+                }}
+              />
+            </Tooltip>
+          ) : null}
+        </div>
         <div className="table">
           <Table
             className={`${

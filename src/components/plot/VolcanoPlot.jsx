@@ -1409,6 +1409,7 @@ class VolcanoPlot extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
+              isVolcan={true}
             />
 
             <AdjustmentContainer tab={tab}>
