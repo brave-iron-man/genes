@@ -1814,7 +1814,7 @@ class KeggEnrichmentPlot extends Component {
             >
               <div
                 className="menu-down-container"
-                style={{ top: "50px", right: "0px" }}
+                style={{ top: "60px", right: "0px" }}
               >
                 <Dropdown overlay={downMenu} placement="bottomCenter">
                   <Icon
@@ -1830,7 +1830,7 @@ class KeggEnrichmentPlot extends Component {
                 className="tabs-container"
                 id="tabs-container"
                 style={{
-                  width: this.state.container_width,
+                  width: "100%",
                   paddingTop: "5px"
                 }}
               >
