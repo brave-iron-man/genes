@@ -1949,7 +1949,12 @@ class KeggEnrichmentPlot extends Component {
                       className="chart-type"
                       style={{ borderBottom: "none", paddingBottom: "0px" }}
                     >
-                      <div className="chart-type-item1">图表类型</div>
+                      <div
+                        className="chart-type-item1"
+                        style={{ marginRight: "32px" }}
+                      >
+                        图表类型
+                      </div>
                       <div className="chart-type-item2">
                         <div className="chart-top form-element">
                           <SelectedIcon
