@@ -1617,7 +1617,7 @@ class InDel extends Component {
                         <TitleModalComponent
                           type="tag"
                           isRotate={true}
-                          modalTitle="标签样式"
+                          modalTitle="数值样式"
                           bg_color={labelSet.label_font_color}
                           color_button={"color-button-labelSet"}
                           fontValue={labelSet.label_font}
