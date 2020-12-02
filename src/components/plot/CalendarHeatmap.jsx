@@ -62,7 +62,7 @@ const getVirtulData = year => {
   return data;
 };
 
-const chartData = getVirtulData("2016");
+const chartData = getVirtulData("2020");
 
 const { Option } = Select;
 class CalendarHeatmap extends Component {
@@ -369,7 +369,7 @@ class CalendarHeatmap extends Component {
               : 10
             : 10,
         cellSize: [15, 20],
-        range: "2016",
+        range: "2020",
         orient: "horizontal",
         itemStyle: {
           borderWidth: 0.5
