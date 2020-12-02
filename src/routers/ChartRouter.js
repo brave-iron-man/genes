@@ -182,7 +182,7 @@ class ChartRouter extends React.Component {
           component={AsyncStreamgraphChart}
         />
         <Route
-          path="/chart/CalendarHeatmap"
+          path="/chart/CalendarPlot"
           exact
           component={AsyncCalendarHeatmap}
         />

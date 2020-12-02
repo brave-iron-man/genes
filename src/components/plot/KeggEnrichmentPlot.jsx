@@ -199,10 +199,21 @@ class KeggEnrichmentPlot extends Component {
     if (storageFn("KeggEnrichmentPlot")) {
       var plot = JSON.parse(storageFn("KeggEnrichmentPlot"));
       this.chartOpen = plot.noState.chartOpen;
+      const selected = this.state.selected;
+      const typeArr = ["v", "h"];
+      typeArr.forEach((item, index) => {
+        if (item == plot.submit.chartParam.type) {
+          selected[index] = true;
+        } else {
+          selected[index] = false;
+        }
+      });
+
       this.setState(
         {
           ...plot.submit,
-          ...plot.other
+          ...plot.other,
+          selected: selected
         },
         () => {
           this.resizeChange();
@@ -282,6 +293,16 @@ class KeggEnrichmentPlot extends Component {
           return item.length;
         });
 
+        const selected = this.state.selected;
+        const typeArr = ["v", "h"];
+        typeArr.forEach((item, index) => {
+          if (item == param_data.type) {
+            selected[index] = true;
+          } else {
+            selected[index] = false;
+          }
+        });
+
         this.setState(
           {
             ...param,
@@ -297,6 +318,7 @@ class KeggEnrichmentPlot extends Component {
 
             second_y_max_length: second_y_max_length,
             plot_data: plot_data,
+            selected: selected,
 
             pathway: param_data.pathway,
             isFontweight: true,

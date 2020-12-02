@@ -1,15 +1,6 @@
 import React, { Component } from "react";
 import * as echarts from "echarts";
-import {
-  Input,
-  Select,
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Radio,
-  Slider
-} from "antd";
+import { Input, Select, Menu, Dropdown, Icon, message, Radio } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
@@ -29,7 +20,8 @@ import {
   heatMapcoloArr,
   heatMapColor
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
+import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
+import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   ChartSet,
   ThemeSet,
@@ -46,23 +38,6 @@ import {
 import $ from "jquery";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
-
-const getVirtulData = year => {
-  year = year || "2017";
-  var date = +echarts.number.parseDate(year + "-01-01");
-  var end = +echarts.number.parseDate(+year + 1 + "-01-01");
-  var dayTime = 3600 * 24 * 1000;
-  var data = [];
-  for (var time = date; time < end; time += dayTime) {
-    data.push([
-      echarts.format.formatTime("yyyy-MM-dd", time),
-      Math.floor(Math.random() * 10000)
-    ]);
-  }
-  return data;
-};
-
-const chartData = getVirtulData("2020");
 
 const { Option } = Select;
 class CalendarHeatmap extends Component {
@@ -91,8 +66,7 @@ class CalendarHeatmap extends Component {
       chartParam: {
         color_name: "first_color",
         plot_type: "rect",
-        top_number: 10,
-        opacity_scale: 1
+        top_number: 10
       },
       themeParam: {
         main_title: "",
@@ -118,9 +92,23 @@ class CalendarHeatmap extends Component {
       },
       width: 0,
       height: 0,
-      chartData: []
+      chartData: [],
+      iconSelectedArr: [
+        {
+          icon: "icon-g_rectangle",
+          iconActive: "icon-rectangle",
+          name: "矩形图"
+        },
+        {
+          icon: "icon-g_round",
+          iconActive: "icon-round1",
+          name: "散点图",
+          disabled: false
+        }
+      ],
+      selected: [true, false]
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
     this.myChart = null;
   }
@@ -131,103 +119,122 @@ class CalendarHeatmap extends Component {
     this.setState({
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
-    this.resizeChange();
-
     if (storageFn("CalendarHeatmap")) {
-      // var plot = JSON.parse(storageFn("CalendarHeatmap"));
-      // this.chartOpen = plot.noState.chartOpen;
-      // this.setState(
-      //   {
-      //     ...plot.submit,
-      //     ...plot.other
-      //   },
-      //   () => {
-      //     this.resizeChange();
-      //   }
-      // );
+      var plot = JSON.parse(storageFn("CalendarHeatmap"));
+      this.chartOpen = plot.noState.chartOpen;
+      const selected = this.state.selected;
+      const typeArr = ["rect", "point"];
+      typeArr.forEach((item, index) => {
+        if (item == plot.submit.chartParam.plot_type) {
+          selected[index] = true;
+        } else {
+          selected[index] = false;
+        }
+      });
+      this.setState(
+        {
+          ...plot.submit,
+          ...plot.other,
+          selected: selected
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
     } else {
-      // if (this.props.location.state) {
-      //   let project_id = this.props.location.state.project_id;
-      //   this.previewData(project_id);
-      // } else {
-      //   this.sampleFn(false);
-      // }
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn(false);
+      }
     }
   }
 
   previewData = project_id => {
-    // this.chartOpen = true;
-    // let {
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   legendParam
-    // } = this.state;
-    // let param = {
-    //   chartParam: chartParam,
-    //   themeParam: themeParam,
-    //   xaxisParam: xaxisParam,
-    //   yaxisParam: yaxisParam,
-    //   legendParam: legendParam
-    // };
-    // handleFetchPostJson("/plottool/stream_preview/", {
-    //   project_id: project_id
-    // }).then(res => {
-    //   if (res.data.code === 2000) {
-    //     let {
-    //       chartParam,
-    //       themeParam,
-    //       xaxisParam,
-    //       yaxisParam,
-    //       legendParam
-    //     } = this.state;
-    //     let data_file = res.data.data_file,
-    //       param_data = res.data.param_data,
-    //       chartData = res.data.plot_data.plot_data;
-    //     for (let key in param_data) {
-    //       let value = param_data[key];
-    //       if (chartParam.hasOwnProperty(key)) {
-    //         param["chartParam"][key] = value;
-    //       }
-    //       if (themeParam.hasOwnProperty(key)) {
-    //         param["themeParam"][key] = value;
-    //       }
-    //       if (xaxisParam.hasOwnProperty(key)) {
-    //         param["xaxisParam"][key] = value;
-    //       }
-    //       if (yaxisParam.hasOwnProperty(key)) {
-    //         param["yaxisParam"][key] = value;
-    //       }
-    //       if (legendParam.hasOwnProperty(key)) {
-    //         param["legendParam"][key] = value;
-    //       }
-    //     }
-    //     let data = dataReorganization(
-    //       data_file.show_data.length > 51
-    //         ? data_file.show_data.slice(0, 51)
-    //         : data_file.show_data
-    //     );
-    //     this.setState(
-    //       {
-    //         ...param,
-    //         submitState: 1,
-    //         project_id: project_id,
-    //         plot_file_path: data_file.path,
-    //         data: data.data,
-    //         columns: data.columns,
-    //         tab: 1,
-    //         isFontweight: true,
-    //         chartData: chartData
-    //       },
-    //       () => {
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     message.warning(res.data.message);
-    //   }
-    // });
+    this.chartOpen = true;
+    let {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      legendParam: legendParam
+    };
+    handleFetchPostJson("/plottool/calendar_preview/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let {
+          chartParam,
+          themeParam,
+          xaxisParam,
+          yaxisParam,
+          legendParam
+        } = this.state;
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          chartData = res.data.plot_data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (chartParam.hasOwnProperty(key)) {
+            param["chartParam"][key] = value;
+          }
+          if (themeParam.hasOwnProperty(key)) {
+            param["themeParam"][key] = value;
+          }
+          if (xaxisParam.hasOwnProperty(key)) {
+            param["xaxisParam"][key] = value;
+          }
+          if (yaxisParam.hasOwnProperty(key)) {
+            param["yaxisParam"][key] = value;
+          }
+          if (legendParam.hasOwnProperty(key)) {
+            param["legendParam"][key] = value;
+          }
+        }
+        let data = dataReorganization(
+          data_file.show_data.length > 51
+            ? data_file.show_data.slice(0, 51)
+            : data_file.show_data
+        );
+
+        const selected = this.state.selected;
+        const typeArr = ["rect", "point"];
+        typeArr.forEach((item, index) => {
+          if (item == param_data.plot_type) {
+            selected[index] = true;
+          } else {
+            selected[index] = false;
+          }
+        });
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            isFontweight: true,
+            chartData: chartData,
+            selected: selected
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
   };
 
   resizeChange = () => {
@@ -295,8 +302,19 @@ class CalendarHeatmap extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      chartData
     } = this.state;
+    let chartYear =
+      chartData.length > 0 && chartData[0].length > 0
+        ? chartData[0][0].split("/")[0]
+        : "";
+
+    let valueArr = [];
+    chartData.forEach(item => {
+      valueArr.push(item[1]);
+    });
+    let max_value = Math.max(...valueArr);
 
     let dom = document.getElementById("calendarHeatmap-charts");
     dom.innerHTML = "";
@@ -329,7 +347,7 @@ class CalendarHeatmap extends Component {
       visualMap: {
         show: chartParam.plot_type == "rect" ? true : false,
         min: 0,
-        max: 10000,
+        max: max_value,
         type: "piecewise",
         orient:
           legendParam.legend_position == "right" ? "vertical" : "horizontal",
@@ -357,10 +375,12 @@ class CalendarHeatmap extends Component {
       },
       calendar: {
         top:
-          legendParam.legend_position == "right" ||
-          legendParam.legend_position == "bottom"
-            ? 100
-            : 120,
+          chartParam.plot_type == "rect"
+            ? legendParam.legend_position == "right" ||
+              legendParam.legend_position == "bottom"
+              ? 100
+              : 120
+            : 100,
         left: 25,
         right:
           chartParam.plot_type == "rect"
@@ -369,7 +389,7 @@ class CalendarHeatmap extends Component {
               : 10
             : 10,
         cellSize: [15, 20],
-        range: "2020",
+        range: chartYear,
         orient: "horizontal",
         itemStyle: {
           borderWidth: 0.5
@@ -393,8 +413,7 @@ class CalendarHeatmap extends Component {
           ? {
               type: "heatmap",
               coordinateSystem: "calendar",
-              data: chartData,
-              itemStyle: { opacity: chartParam.opacity_scale }
+              data: chartData
             }
           : [
               {
@@ -403,11 +422,10 @@ class CalendarHeatmap extends Component {
                 coordinateSystem: "calendar",
                 data: chartData,
                 symbolSize: val => {
-                  return val[1] / 600;
+                  return (val[1] / max_value) * 10 + 2;
                 },
                 itemStyle: {
-                  color: heatMapColor[chartParam.color_name][0],
-                  opacity: chartParam.opacity_scale
+                  color: heatMapColor[chartParam.color_name][0]
                 }
               },
               {
@@ -420,7 +438,7 @@ class CalendarHeatmap extends Component {
                   })
                   .slice(0, chartParam.top_number),
                 symbolSize: val => {
-                  return val[1] / 600;
+                  return (val[1] / max_value) * 10 + 2;
                 },
                 showEffectOn: "render",
                 rippleEffect: {
@@ -430,8 +448,7 @@ class CalendarHeatmap extends Component {
                 itemStyle: {
                   color: heatMapColor[chartParam.color_name][2],
                   shadowBlur: 10,
-                  shadowColor: "#333",
-                  opacity: chartParam.opacity_scale
+                  shadowColor: "#333"
                 },
                 zlevel: 1
               }
@@ -441,37 +458,37 @@ class CalendarHeatmap extends Component {
   };
 
   sampleFn = isFontweight => {
-    // handleFetchGet("/plottool/stream_sample/").then(res => {
-    //   if (res.data.code === 2000) {
-    //     const data = res.data.data;
-    //     const dataSource = dataReorganization(
-    //       data.show_data.length > 51
-    //         ? data.show_data.slice(0, 51)
-    //         : data.show_data
-    //     );
-    //     const plot_data = res.data.json.plot_data;
-    //     this.setState(
-    //       {
-    //         plot_file_path: data.data_path,
-    //         downloadUrl: data.data_path,
-    //         isFontweight: isFontweight,
-    //         columns: dataSource.columns,
-    //         data: dataSource.data,
-    //         error: "",
-    //         submitState: 0,
-    //         chartData: plot_data
-    //       },
-    //       () => {
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       downloadUrl: "",
-    //       error: (res && res.data && res.data.message) || "示例文件出错啦"
-    //     });
-    //   }
-    // });
+    handleFetchGet("/plottool/calendar_sample/").then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        const plot_data = res.data.json.plot_data;
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            chartData: plot_data
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   showUpload = () => {
@@ -578,15 +595,6 @@ class CalendarHeatmap extends Component {
     );
   };
 
-  transparencyChange = (value, name) => {
-    const { chartParam } = this.state;
-    chartParam[name] = value;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.updateMethod("chartParam");
-  };
-
   updateMethod = type => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (type === "chartParam") {
@@ -651,21 +659,39 @@ class CalendarHeatmap extends Component {
     }
   };
 
-  onPositionChange = (value, param, name) => {
-    const { chartParam, legendParam } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-    }
-    if (param == "legendParam") {
-      legendParam[name] = value;
-    }
+  onPositionChange = (value, name) => {
+    const { legendParam } = this.state;
+    legendParam[name] = value;
     this.setState(
       {
-        chartParam: chartParam,
         legendParam: legendParam
       },
       () => {
         this.createChart();
+        this.updateFn();
+      }
+    );
+  };
+
+  selectClick = index => {
+    let { selected, chartParam } = this.state;
+    for (let i = 0; i < selected.length; i++) {
+      selected[i] = false;
+    }
+    selected[index] = true;
+    if (index == 0) {
+      chartParam["plot_type"] = "rect";
+    } else if (index == 1) {
+      chartParam["plot_type"] = "point";
+    }
+    this.setState(
+      {
+        selected,
+        chartParam: chartParam
+      },
+      () => {
+        this.createChart();
+        this.updateFn();
       }
     );
   };
@@ -728,34 +754,34 @@ class CalendarHeatmap extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const {
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   legendParam,
-    //   project_id
-    // } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   legendParam
-    // );
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/stream/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.saveArg();
-    //     this.resizeChange();
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      project_id
+    } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    );
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/calendar/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.saveArg();
+        this.resizeChange();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   paramsFn = () => {
@@ -782,81 +808,81 @@ class CalendarHeatmap extends Component {
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/stream/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     let chartData = res.data.plot_data.plot_data;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: chartData
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/calendar/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        let chartData = res.data.plot_data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: chartData
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   saveArg = () => {
-    // const {
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   legendParam
-    // } = this.state;
-    // const stateValue = this.state;
-    // const plotparams = {
-    //   submit: {
-    //     chartParam: chartParam,
-    //     themeParam: themeParam,
-    //     xaxisParam: xaxisParam,
-    //     yaxisParam: yaxisParam,
-    //     legendParam: legendParam
-    //   },
-    //   other: {
-    //     data: stateValue.data,
-    //     columns: stateValue.columns,
-    //     fileState: stateValue.fileState,
-    //     graphState: stateValue.graphState,
-    //     themeState: stateValue.themeState,
-    //     xaxisState: stateValue.xaxisState,
-    //     yaxisState: stateValue.yaxisState,
-    //     legendState: stateValue.legendState,
-    //     submitState: stateValue.submitState,
-    //     project_id: stateValue.project_id,
-    //     plot_file_path: stateValue.plot_file_path,
-    //     chartData: stateValue.chartData
-    //   },
-    //   noState: {
-    //     chartOpen: this.chartOpen
-    //   }
-    // };
-    // storageFn("CalendarHeatmap", JSON.stringify(plotparams));
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
+    const stateValue = this.state;
+    const plotparams = {
+      submit: {
+        chartParam: chartParam,
+        themeParam: themeParam,
+        xaxisParam: xaxisParam,
+        yaxisParam: yaxisParam,
+        legendParam: legendParam
+      },
+      other: {
+        data: stateValue.data,
+        columns: stateValue.columns,
+        fileState: stateValue.fileState,
+        graphState: stateValue.graphState,
+        themeState: stateValue.themeState,
+        xaxisState: stateValue.xaxisState,
+        yaxisState: stateValue.yaxisState,
+        legendState: stateValue.legendState,
+        submitState: stateValue.submitState,
+        project_id: stateValue.project_id,
+        plot_file_path: stateValue.plot_file_path,
+        chartData: stateValue.chartData
+      },
+      noState: {
+        chartOpen: this.chartOpen
+      }
+    };
+    storageFn("CalendarHeatmap", JSON.stringify(plotparams));
   };
 
   downloadButton = value => {
@@ -1039,67 +1065,44 @@ class CalendarHeatmap extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">填充透明度</div>
-                    <div
-                      className="chart-style-item2"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <IconFont
-                        icon="icon-transparent"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                      <Slider
-                        min={0}
-                        max={1}
-                        step={0.1}
-                        value={chartParam.opacity_scale}
-                        onChange={value =>
-                          this.transparencyChange(value, "opacity_scale")
-                        }
-                        style={{
-                          width: 144,
-                          marginLeft: 20,
-                          marginRight: 20,
-                          position: "relative",
-                          top: 2
-                        }}
-                      />
-                      <IconFont
-                        icon="icon-opaque"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
+                  <div
+                    className="chart-type"
+                    style={{ borderBottom: "none", paddingBottom: "0px" }}
+                  >
+                    <div className="chart-type-item1">图表类型</div>
+                    <div className="chart-type-item2">
+                      <div className="chart-top form-element">
+                        <SelectedIcon
+                          selectClick={this.selectClick}
+                          selected={this.state.selected}
+                          iconSelectedArr={this.state.iconSelectedArr}
+                        />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div
+                    className="chart-color"
+                    style={{ borderBottom: "none", marginTop: 0 }}
+                  >
                     <div
                       className="chart-color-item1"
                       style={{ width: "70px" }}
                     >
-                      图形类别
+                      显示特效
                     </div>
-                    <Radio.Group
+                    <Input
+                      addonBefore="Top"
+                      style={{ width: "225px" }}
+                      value={chartParam.top_number}
                       onChange={e =>
-                        this.onPositionChange(
+                        this.formValueChange(
                           e.target.value,
-                          "chartParam",
-                          "plot_type"
+                          "top_number",
+                          "chartParam"
                         )
                       }
-                      value={chartParam.plot_type}
-                    >
-                      <Radio value="rect">矩形</Radio>
-                      <Radio value="point">点</Radio>
-                    </Radio.Group>
+                    />
                   </div>
                 </ItemListContainer>
 
@@ -1414,11 +1417,7 @@ class CalendarHeatmap extends Component {
                     <div className="family-item1">图例位置</div>
                     <Radio.Group
                       onChange={e =>
-                        this.onPositionChange(
-                          e.target.value,
-                          "legendParam",
-                          "legend_position"
-                        )
+                        this.onPositionChange(e.target.value, "legend_position")
                       }
                       value={legendParam.legend_position}
                     >

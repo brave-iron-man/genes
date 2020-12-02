@@ -84,7 +84,8 @@ const plotRoute = [
   "KEGGenrich",
   "StreamGraph",
   "PlateletsPie",
-  "AssoNetWorkPlot"
+  "AssoNetWorkPlot",
+  "CalendarPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

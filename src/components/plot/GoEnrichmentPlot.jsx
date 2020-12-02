@@ -199,11 +199,21 @@ class GoEnrichmentPlot extends Component {
     });
     if (storageFn("GOEnrichmentPlot")) {
       var plot = JSON.parse(storageFn("GOEnrichmentPlot"));
+      const selected = this.state.selected;
+      const typeArr = ["v", "h"];
+      typeArr.forEach((item, index) => {
+        if (item == plot.submit.chartParam.type) {
+          selected[index] = true;
+        } else {
+          selected[index] = false;
+        }
+      });
       this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
           ...plot.submit,
-          ...plot.other
+          ...plot.other,
+          selected: selected
         },
         () => {
           this.resizeChange();
@@ -268,6 +278,16 @@ class GoEnrichmentPlot extends Component {
           return item.length;
         });
 
+        const selected = this.state.selected;
+        const typeArr = ["v", "h"];
+        typeArr.forEach((item, index) => {
+          if (item == param_data.type) {
+            selected[index] = true;
+          } else {
+            selected[index] = false;
+          }
+        });
+
         this.setState(
           {
             ...param,
@@ -283,6 +303,7 @@ class GoEnrichmentPlot extends Component {
 
             second_y_max_length: second_y_max_length,
             plot_data: plot_data,
+            selected: selected,
 
             isFontweight: true,
             isFontweight2: true,
