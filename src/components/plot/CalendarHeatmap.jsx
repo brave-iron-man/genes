@@ -410,7 +410,10 @@ class CalendarHeatmap extends Component {
           ? {
               type: "heatmap",
               coordinateSystem: "calendar",
-              data: chartData
+              data: chartData,
+              itemStyle: {
+                opacity: 1
+              }
             }
           : [
               {
@@ -422,7 +425,8 @@ class CalendarHeatmap extends Component {
                   return (val[1] / max_value) * 10 + 2;
                 },
                 itemStyle: {
-                  color: heatMapColor[chartParam.color_name][0]
+                  color: heatMapColor[chartParam.color_name][0],
+                  opacity: 1
                 }
               },
               {
@@ -445,7 +449,8 @@ class CalendarHeatmap extends Component {
                 itemStyle: {
                   color: heatMapColor[chartParam.color_name][2],
                   shadowBlur: 10,
-                  shadowColor: "#333"
+                  shadowColor: "#333",
+                  opacity: 1
                 },
                 zlevel: 1
               }
