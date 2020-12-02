@@ -1724,7 +1724,7 @@ class GoEnrichmentPlot extends Component {
             >
               <div
                 className="menu-down-container"
-                style={{ top: "50px", right: "0px" }}
+                style={{ top: "60px", right: "0px" }}
               >
                 <Dropdown overlay={downMenu} placement="bottomCenter">
                   <Icon
@@ -1740,7 +1740,7 @@ class GoEnrichmentPlot extends Component {
                 className="tabs-container"
                 id="tabs-container"
                 style={{
-                  width: this.state.container_width,
+                  width: this.state.container_width / 0.95,
                   paddingTop: "5px"
                 }}
               >
@@ -1859,7 +1859,12 @@ class GoEnrichmentPlot extends Component {
                       className="chart-type"
                       style={{ borderBottom: "none", paddingBottom: "0px" }}
                     >
-                      <div className="chart-type-item1">图表类型</div>
+                      <div
+                        className="chart-type-item1"
+                        style={{ marginRight: "32px" }}
+                      >
+                        图表类型
+                      </div>
                       <div className="chart-type-item2">
                         <div className="chart-top form-element">
                           <SelectedIcon

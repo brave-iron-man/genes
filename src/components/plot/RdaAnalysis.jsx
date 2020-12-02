@@ -1109,7 +1109,7 @@ class RdaAnalysis extends Component {
           }
         );
       } else {
-        message.success("更新失败");
+        message.error("更新失败");
       }
     });
   };

@@ -333,7 +333,7 @@ class UploadEnrichment extends Component {
                   } else {
                     this.props.callBackFile(
                       {
-                        error2:
+                        error:
                           (res && res.data && res.data.message) ||
                           "文件格式有问题，请重新上传！"
                       },
