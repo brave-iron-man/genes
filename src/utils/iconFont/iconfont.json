@@ -6,6 +6,48 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18574564",
+      "name": "ArcDiagram",
+      "font_class": "ArcDiagram1",
+      "unicode": "e786",
+      "unicode_decimal": 59270
+    },
+    {
+      "icon_id": "18556862",
+      "name": "calendarPlot",
+      "font_class": "calendarPlot",
+      "unicode": "e781",
+      "unicode_decimal": 59265
+    },
+    {
+      "icon_id": "18556863",
+      "name": "g_rectangle",
+      "font_class": "g_rectangle",
+      "unicode": "e782",
+      "unicode_decimal": 59266
+    },
+    {
+      "icon_id": "18556864",
+      "name": "g_round",
+      "font_class": "g_round",
+      "unicode": "e783",
+      "unicode_decimal": 59267
+    },
+    {
+      "icon_id": "18556865",
+      "name": "round",
+      "font_class": "round1",
+      "unicode": "e784",
+      "unicode_decimal": 59268
+    },
+    {
+      "icon_id": "18556867",
+      "name": "rectangle",
+      "font_class": "rectangle",
+      "unicode": "e785",
+      "unicode_decimal": 59269
+    },
+    {
       "icon_id": "18542599",
       "name": "large_gap",
       "font_class": "large_gap",

@@ -422,7 +422,7 @@ export const getFileSuffix = name => {
 };
 
 // 复杂icon
-export const fontIconSymbolArr = ["SwissProt", "StreamGraph"];
+export const fontIconSymbolArr = ["SwissProt", "StreamGraph", "CalendarPlot"];
 
 // 字体库名转换
 export const fontTransform = {
@@ -464,7 +464,9 @@ export const fontTransform = {
   SwissProt: "icon-SW",
   ArcDiagram: "icon-ArcDiagram",
   StreamGraph: "icon-Streamgraph",
-  PlateletsPie: "icon-PieFlowerPlot"
+  PlateletsPie: "icon-PieFlowerPlot",
+  CalendarPlot: "icon-calendarPlot",
+  ArcDiagram: "icon-ArcDiagram1"
 };
 
 // 匹配h1、h2标签、属性、内容
