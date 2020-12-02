@@ -256,6 +256,13 @@ const legendSet = {
   l_text_color: "#666666",
   position: "right"
 };
+
+const labelSet = {
+  label_rotate: "0",
+  label_font: "Arial",
+  label_font_size: "13",
+  label_font_color: "#000000"
+};
 class InDel extends Component {
   constructor(props) {
     super(props);
@@ -275,6 +282,9 @@ class InDel extends Component {
       },
       legendSet: {
         ...legendSet
+      },
+      labelSet: {
+        ...labelSet
       },
 
       categories: [],
@@ -362,6 +372,7 @@ class InDel extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
+      labelSet,
       categories,
       plotData
     } = this.state;
@@ -503,11 +514,12 @@ class InDel extends Component {
           groupPadding: 0,
           dataLabels: {
             style: {
-              fontSize: "12px",
-              fontWeight: "normal",
-              color: "#666666"
+              fontSize: labelSet.label_font_size + "px",
+              fontWeight: labelSet.label_font,
+              color: labelSet.label_font_color
             },
             format: "{y}",
+            rotation: Number(labelSet.label_rotate),
             enabled: chartSet.checkedArr[1].checked
           }
         }
@@ -609,6 +621,15 @@ class InDel extends Component {
         );
       });
     }
+    if (key.includes("labelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-labelSet",
+          "labelSet",
+          "label_font_color"
+        );
+      });
+    }
   };
   bindColpickMethods = (type, obj_name, name) => {
     let params = {};
@@ -619,6 +640,7 @@ class InDel extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
+      labelSet,
       plotData
     } = this.state;
     $(type).colpick({
@@ -688,7 +710,7 @@ class InDel extends Component {
                     }
                   }
                 };
-        } else {
+        } else if (obj_name === "legendSet") {
           legendSet[name] = `#${hex}`;
           params =
             name === "l_title_color"
@@ -708,6 +730,19 @@ class InDel extends Component {
                     }
                   }
                 };
+        } else {
+          labelSet[name] = `#${hex}`;
+          params = {
+            plotOptions: {
+              series: {
+                dataLabels: {
+                  style: {
+                    color: `#${hex}`
+                  }
+                }
+              }
+            }
+          };
         }
         $(el).colpickHide();
         this.setState({
@@ -715,7 +750,8 @@ class InDel extends Component {
           themeSet,
           xAxisSet,
           yAxisSet,
-          legendSet
+          legendSet,
+          labelSet
         });
 
         if (plotData.length) {
@@ -779,7 +815,7 @@ class InDel extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     let params = {};
-    const { chartSet, xAxisSet, plotData } = this.state;
+    const { chartSet, xAxisSet, labelSet, plotData } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
@@ -804,13 +840,20 @@ class InDel extends Component {
           }
         }
       };
+    } else if (obj_name === "labelSet") {
+      labelSet[name] = value;
     }
     this.setState({
       chartSet,
-      xAxisSet
+      xAxisSet,
+      labelSet
     });
     if (plotData.length) {
-      this.chartInstance.update(params);
+      if (name === "label_rotate") {
+        this.highchartsFn();
+      } else {
+        this.chartInstance.update(params);
+      }
     }
   };
   inputChartChange = (value, obj_name, name) => {
@@ -864,7 +907,14 @@ class InDel extends Component {
 
   selecteOtherChange = (value, type, obj_name, style) => {
     let params = {};
-    const { themeSet, xAxisSet, yAxisSet, legendSet, plotData } = this.state;
+    const {
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      labelSet,
+      plotData
+    } = this.state;
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet["main_title_font"] = value)
@@ -941,7 +991,7 @@ class InDel extends Component {
                 }
               }
             };
-    } else {
+    } else if (obj_name === "legendSet") {
       style === "title"
         ? type === "font"
           ? (legendSet["l_title_font"] = value)
@@ -971,12 +1021,29 @@ class InDel extends Component {
                 }
               }
             };
+    } else {
+      type === "font"
+        ? (labelSet["label_font"] = value)
+        : (labelSet["label_font_size"] = value);
+      params = {
+        plotOptions: {
+          series: {
+            dataLabels: {
+              style: {
+                [type === "font" ? "fontFamily" : "fontSize"]:
+                  value + (type === "font" ? "" : "px")
+              }
+            }
+          }
+        }
+      };
     }
     this.setState({
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
+      labelSet
     });
     if (plotData.length) {
       this.chartInstance.update(params);
@@ -1121,6 +1188,7 @@ class InDel extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
+      labelSet,
       plainOptions,
       columns,
       dataSource,
@@ -1537,6 +1605,39 @@ class InDel extends Component {
                             fontFamily: "PingFang",
                             marginRight: 34
                           }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="标签设置"
+                      key="labelSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          type="tag"
+                          isRotate={true}
+                          modalTitle="标签样式"
+                          bg_color={labelSet.label_font_color}
+                          color_button={"color-button-labelSet"}
+                          fontValue={labelSet.label_font}
+                          rotateValue={labelSet.label_rotate}
+                          fontsizeValue={labelSet.label_font_size}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "labelSet",
+                              "tag"
+                            );
+                          }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "labelSet",
+                              "label_rotate"
+                            )
+                          }
                         />
                       </div>
                     </Panel>
