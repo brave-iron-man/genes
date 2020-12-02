@@ -23,7 +23,7 @@ import { colorRgb } from "../../../utils/tableMethods";
 import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
 
-// 离散颜色
+// 离散颜色icon
 const discreteColorsArr = [
   {
     name: "Science",
@@ -430,7 +430,7 @@ const discreteColorsCollection = {
   ]
 };
 
-// 渐变颜色
+// 渐变颜色icon
 const gradientColorsArr = [
   {
     name: "BrBG",
@@ -490,6 +490,9 @@ const disGraColorsCollection = {
   ...discreteColorsCollection,
   ...gradientColorsCollection
 };
+
+// 离散、渐变颜色icon
+const disGraColorsArr = [...discreteColorsArr, ...gradientColorsArr];
 
 // 云图汇文件上传和表格展示组件
 class FileUploadComponent extends Component {
@@ -1299,13 +1302,22 @@ const CloudTitleComponent = props => {
 // 云图汇提示
 const TooltipComponent = props => {
   const { title, content, status } = props;
-  let titleTxt = title
+  // let titleTxt = title
+  //   ? title
+  //   : storageFn("token")
+  //   ? status
+  //     ? ""
+  //     : "您还未提交绘图，不可点击！"
+  //   : "您还未登陆，不可点击！";
+
+  let titleTxt = storageFn("token")
     ? title
-    : storageFn("token")
-    ? status
+      ? title
+      : status
       ? ""
       : "您还未提交绘图，不可点击！"
     : "您还未登陆，不可点击！";
+
   return (
     <Tooltip
       title={titleTxt}
@@ -1690,6 +1702,7 @@ class ChartColorsComponent extends Component {
   render() {
     const {
       labelName,
+      colorArrIcon,
       selectValue,
       selectChange,
       chartColorsBox,
@@ -1719,7 +1732,7 @@ class ChartColorsComponent extends Component {
           onChange={selectChange}
           className="cc-component-style-select"
         >
-          {coloArr.map((item, index) => (
+          {(colorArrIcon || coloArr).map((item, index) => (
             <Select.Option value={item.value} key={item.value}>
               <span
                 style={{
@@ -1945,7 +1958,7 @@ class MultiCheckedIconComponent extends Component {
           {iconArr.map((item, index) => (
             <Tooltip title={item.title} key={item.title}>
               <span
-                onClick={() => multiChange(index, item.checked)}
+                onClick={() => multiChange(item.checked, index)}
                 className="mci-component-wrap_span"
                 style={{ ...iconContainerStyle }}
               >
@@ -2149,5 +2162,6 @@ export {
   gradientColorsArr,
   TooltipComponent,
   SelectComponent,
-  SliderComponent
+  SliderComponent,
+  disGraColorsArr
 };

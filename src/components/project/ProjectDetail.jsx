@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-11-26 14:21:38
+ * @Last Modified time: 2020-12-01 15:37:22
  */
 
 import React, { Component } from "react";
@@ -83,6 +83,7 @@ const plotRoute = [
   "ViolinPlot",
   "KEGGenrich",
   "StreamGraph",
+  "PlateletsPie",
   "AssoNetWorkPlot"
 ];
 // 绘图、云分析回退
