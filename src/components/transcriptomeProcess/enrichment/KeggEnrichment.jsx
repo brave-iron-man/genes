@@ -538,36 +538,14 @@ class KeggEnrichment extends Component {
     const data_tip = [0, 0.5, 1];
     const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
-
-    let max_number1 = 0,
-      max_number2 = 0,
-      max_number3 = 0;
     let max = d3.max(number, d => {
       return d;
     });
-    if (max <= 9) {
-      max_number3 = max.toFixed(1);
-      max_number2 = (max * (2 / 3)).toFixed(1);
-      max_number1 = (max * (1 / 3)).toFixed(1);
-    } else if (max >= 10 && max <= 99) {
-      max_number3 = Math.ceil(max / 10) * 10;
-      max_number2 = Math.ceil((max_number3 * (2 / 3)) / 10) * 10;
-      max_number1 = Math.ceil((max_number3 * (1 / 3)) / 10) * 10;
-    } else if (max >= 100 && max <= 999) {
-      max_number3 = Math.ceil(max / 100) * 100;
-      max_number2 = Math.ceil((max_number3 * (2 / 3)) / 100) * 100;
-      max_number1 = Math.ceil((max_number3 * (1 / 3)) / 100) * 100;
-    } else if (max >= 1000 && max <= 9999) {
-      max_number3 = Math.ceil(max / 1000) * 1000;
-      max_number2 = Math.ceil((max_number3 * (2 / 3)) / 1000) * 1000;
-      max_number1 = Math.ceil((max_number3 * (1 / 3)) / 1000) * 1000;
-    } else {
-      max_number3 = Math.ceil(max / 10000) * 10000;
-      max_number2 = Math.ceil((max_number3 * (2 / 3)) / 10000) * 10000;
-      max_number1 = Math.ceil((max_number3 * (1 / 3)) / 10000) * 10000;
-    }
-
-    let number_tip = [max_number1, max_number2, max_number3];
+    let number_tip = [
+      (max * (1 / 3)).toFixed(1),
+      (max * (2 / 3)).toFixed(1),
+      max.toFixed(1)
+    ];
 
     d3.selectAll(".charts").select("svg").remove();
     const svg = d3
