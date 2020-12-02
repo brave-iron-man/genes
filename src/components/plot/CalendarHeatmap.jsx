@@ -309,7 +309,6 @@ class CalendarHeatmap extends Component {
       chartData.length > 0 && chartData[0].length > 0
         ? chartData[0][0].split("/")[0]
         : "";
-
     let valueArr = [];
     chartData.forEach(item => {
       valueArr.push(item[1]);
@@ -975,7 +974,7 @@ class CalendarHeatmap extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">日历图</div>
+            <div className="title">交互日历图</div>
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
