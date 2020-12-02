@@ -38,6 +38,7 @@ import {
 import $ from "jquery";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
+import { chart } from "highcharts";
 
 const { Option } = Select;
 class CalendarHeatmap extends Component {
@@ -305,10 +306,7 @@ class CalendarHeatmap extends Component {
       legendParam,
       chartData
     } = this.state;
-    let chartYear =
-      chartData.length > 0 && chartData[0].length > 0
-        ? chartData[0][0].split("/")[0]
-        : "";
+
     let valueArr = [];
     chartData.forEach(item => {
       valueArr.push(item[1]);
@@ -388,7 +386,7 @@ class CalendarHeatmap extends Component {
               : 10
             : 10,
         cellSize: [15, 20],
-        range: chartYear,
+        range: [chartData[0][0], chartData[chartData.length - 1][0]],
         orient: "horizontal",
         itemStyle: {
           borderWidth: 0.5
