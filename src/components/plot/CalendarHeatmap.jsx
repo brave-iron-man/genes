@@ -38,6 +38,7 @@ import {
 import $ from "jquery";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
+import { chart } from "highcharts";
 
 const { Option } = Select;
 class CalendarHeatmap extends Component {
@@ -305,10 +306,6 @@ class CalendarHeatmap extends Component {
       legendParam,
       chartData
     } = this.state;
-    let chartYear =
-      chartData.length > 0 && chartData[0].length > 0
-        ? chartData[0][0].split("/")[0]
-        : "";
 
     let valueArr = [];
     chartData.forEach(item => {
@@ -389,7 +386,7 @@ class CalendarHeatmap extends Component {
               : 10
             : 10,
         cellSize: [15, 20],
-        range: chartYear,
+        range: [chartData[0][0], chartData[chartData.length - 1][0]],
         orient: "horizontal",
         itemStyle: {
           borderWidth: 0.5
@@ -413,7 +410,10 @@ class CalendarHeatmap extends Component {
           ? {
               type: "heatmap",
               coordinateSystem: "calendar",
-              data: chartData
+              data: chartData,
+              itemStyle: {
+                opacity: 1
+              }
             }
           : [
               {
@@ -425,7 +425,8 @@ class CalendarHeatmap extends Component {
                   return (val[1] / max_value) * 10 + 2;
                 },
                 itemStyle: {
-                  color: heatMapColor[chartParam.color_name][0]
+                  color: heatMapColor[chartParam.color_name][0],
+                  opacity: 1
                 }
               },
               {
@@ -448,7 +449,8 @@ class CalendarHeatmap extends Component {
                 itemStyle: {
                   color: heatMapColor[chartParam.color_name][2],
                   shadowBlur: 10,
-                  shadowColor: "#333"
+                  shadowColor: "#333",
+                  opacity: 1
                 },
                 zlevel: 1
               }
@@ -975,7 +977,7 @@ class CalendarHeatmap extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">日历图</div>
+            <div className="title">交互日历图</div>
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
