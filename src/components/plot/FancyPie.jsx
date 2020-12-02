@@ -36,7 +36,7 @@ import {
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import sankeyApi from "../../fetch/cloudPlot";
+import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -125,35 +125,30 @@ export default class FancyPie extends Component {
 
   componentDidMount() {
     this.container = document.getElementById("pc-img-box-svg");
-    this.setState(
-      {
-        width: this.container.clientWidth,
-        height: this.container.clientHeight
-      },
-      () => {
-        this.drawFn();
-      }
-    );
-    // const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("fancyPie")) {
-    //   this.setState(
-    //     {
-    //       ...JSON.parse(sessionStorage.getItem("fancyPie"))
-    //     },
-    //     () => {
-    //       this.drawFn();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn("default");
-    // }
-    // $(window).bind("resize", this.resizeFn);
+    this.setState({
+      width: this.container.clientWidth,
+      height: this.container.clientHeight
+    });
+    const { state } = this.props.location;
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("fancyPie")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("fancyPie"))
+        },
+        () => {
+          this.drawFn();
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
+    $(window).bind("resize", this.resizeFn);
   }
 
   componentDidUpdate() {
@@ -181,16 +176,16 @@ export default class FancyPie extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(sankeyApi.sankey_sample)
+    handleFetchGet(api.plate_sample)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
           if (type === "default") {
             const tableObj = columnsData(data.data);
             obj = {
-              plotData: data.json,
               columns: tableObj.columns,
               dataSource: tableObj.data,
+              plotData: data.json.plot_data,
               plot_file_path: data.data.data_path
             };
           }
@@ -254,7 +249,7 @@ export default class FancyPie extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(sankeyApi.sankey_preview, {
+    handleFetchPostJson(api.plate_preview, {
       project_id: id
     })
       .then(({ data }) => {
@@ -265,9 +260,9 @@ export default class FancyPie extends Component {
               tab: 1,
               submitState: 2,
               ...data.param_data,
-              plotData: data.plot_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
+              plotData: data.plot_data.plot_data,
               plot_file_path: data.data_file.path
             },
             () => {
@@ -365,8 +360,8 @@ export default class FancyPie extends Component {
       obj[name] = value;
     }
     this.setState(obj, () => {
-      this.drawFn();
-      // this.updateFn();
+      // this.drawFn();
+      this.updateFn();
     });
   };
 
@@ -388,8 +383,8 @@ export default class FancyPie extends Component {
         chartStyleArr
       },
       () => {
-        this.drawFn();
-        // this.updateFn();
+        // this.drawFn();
+        this.updateFn();
       }
     );
   };
@@ -401,8 +396,11 @@ export default class FancyPie extends Component {
         [name]: value
       },
       () => {
-        this.drawFn();
-        // this.updateFn();
+        clearTimeout(timerInput);
+        // this.drawFn();
+        timerInput = setTimeout(() => {
+          this.updateFn();
+        }, 1000);
       }
     );
   };
@@ -432,8 +430,8 @@ export default class FancyPie extends Component {
             [name]: "#" + hex
           },
           () => {
-            // this.updateFn();
-            this.drawFn();
+            this.updateFn();
+            // this.drawFn();
           }
         );
         $(el).colpickHide();
@@ -444,9 +442,6 @@ export default class FancyPie extends Component {
   // 绘图
   drawFn = () => {
     const {
-      width,
-      height,
-
       plotData,
 
       iconArr,
@@ -463,160 +458,28 @@ export default class FancyPie extends Component {
       legend_pos
     } = this.state;
     document.getElementById("pc-img-box-svg").innerHTML = "";
-    var data = [
-      {
-        type: "分类一",
-        value: 20
-      },
-      {
-        type: "分类二",
-        value: 18
-      },
-      {
-        type: "分类三",
-        value: 32
-      },
-      {
-        type: "分类四",
-        value: 15
-      },
-      // {
-      //   type: "分类五",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类六",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类七",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类八",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类九",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类四",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十一",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十二",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十三",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十四",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十五",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十六",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十七",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十八",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类十九",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十一",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十二",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十三",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十四",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十五",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十六",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十七",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十八",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类二十九",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类三十",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类三十一",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类三十二",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类三十三",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类三十四",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类三十五",
-      //   value: 15
-      // },
-      // {
-      //   type: "分类三十六",
-      //   value: 15
-      // },
-      {
-        type: "Other",
-        value: 15
-      }
-    ];
+    // var data = [
+    //   {
+    //     type: "分类一",
+    //     value: 20
+    //   },
+    //   {
+    //     type: "分类二",
+    //     value: 18
+    //   },
+    //   {
+    //     type: "分类三",
+    //     value: 32
+    //   },
+    //   {
+    //     type: "分类四",
+    //     value: 15
+    //   },
+    //   {
+    //     type: "Other",
+    //     value: 15
+    //   }
+    // ];
 
     // 根据比例，获取两点之间的点
     function getPoint(p0, p1, ratio) {
@@ -702,14 +565,13 @@ export default class FancyPie extends Component {
       }
     });
 
-    this.drawInstance.source(data);
+    this.drawInstance.source(plotData);
     this.drawInstance.coord("theta", {
       radius: flowerR
     });
     this.drawInstance
       .intervalStack()
       .position("value")
-      .opacity(0)
       .color("type", disGraColorsCollection[chartColors])
       .shape(iconArr[0].checked ? "triangleShape" : "platelet")
       .label("type", {
@@ -752,8 +614,11 @@ export default class FancyPie extends Component {
       error,
       width,
       height,
+      columns,
+      plotData,
       cloudFile,
       submitTxt,
+      dataSource,
       submitState,
       sample_path,
       uploadState,
@@ -780,7 +645,7 @@ export default class FancyPie extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(sankeyApi.sankey, {
+    handleFetchPostJson(api.plate, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -790,8 +655,8 @@ export default class FancyPie extends Component {
           this.setState(
             {
               tab: 1,
-              plotData: data.plot_data,
-              project_id: data.project_id
+              project_id: data.project_id,
+              plotData: data.plot_data.plot_data
             },
             () => {
               this.drawFn();
@@ -824,7 +689,7 @@ export default class FancyPie extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(sankeyApi.sankey, {
+    handleFetchPut(api.plate, {
       project_id: project_id,
       plot_param: this.saveArg()
     })

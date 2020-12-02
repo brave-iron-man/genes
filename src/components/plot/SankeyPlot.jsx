@@ -853,16 +853,19 @@ export default class SankeyPlot extends Component {
   saveArg = () => {
     const {
       tab,
+      error,
       width,
       height,
-      error,
+      columns,
+      plotData,
+      submitTxt,
+      cloudFile,
+      dataSource,
       submitState,
       sample_path,
-      cloudFile,
-      plot_file_path,
       uploadState,
       isFontweight,
-      submitTxt,
+      plot_file_path,
       ...other
     } = this.state;
     return other;

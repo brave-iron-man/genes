@@ -32,5 +32,10 @@ export default {
   // SwissProt
   swiss_preview: "plottool/swiss_preview/", // 结果预览
   swissprot: "plottool/swissprot/", // 提交分析、更新分析
-  swiss_sample: "plottool/swiss_sample/" // 示例数据获取
+  swiss_sample: "plottool/swiss_sample/", // 示例数据获取
+
+  // 花式饼图
+  plate: "/plottool/plate/", // 提交绘图、更新绘图
+  plate_preview: "plottool/plate_preview/", // 结果预览
+  plate_sample: "plottool/plate_sample/" // 示例数据获取
 };
