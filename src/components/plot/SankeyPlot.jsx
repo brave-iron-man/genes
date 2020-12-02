@@ -440,7 +440,7 @@ export default class SankeyPlot extends Component {
   };
 
   // 移动模式
-  multiChange = (index, checked) => {
+  multiChange = (checked, index) => {
     let { iconArr } = this.state;
     iconArr[index].checked = !checked;
     this.setState(

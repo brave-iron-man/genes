@@ -6,6 +6,76 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18542599",
+      "name": "large_gap",
+      "font_class": "large_gap",
+      "unicode": "e77b",
+      "unicode_decimal": 59259
+    },
+    {
+      "icon_id": "18542600",
+      "name": "sharp",
+      "font_class": "sharp",
+      "unicode": "e77c",
+      "unicode_decimal": 59260
+    },
+    {
+      "icon_id": "18542601",
+      "name": "big",
+      "font_class": "big",
+      "unicode": "e77d",
+      "unicode_decimal": 59261
+    },
+    {
+      "icon_id": "18542602",
+      "name": "small_gap",
+      "font_class": "small_gap",
+      "unicode": "e77e",
+      "unicode_decimal": 59262
+    },
+    {
+      "icon_id": "18542603",
+      "name": "Sleek",
+      "font_class": "Sleek",
+      "unicode": "e77f",
+      "unicode_decimal": 59263
+    },
+    {
+      "icon_id": "18542604",
+      "name": "small",
+      "font_class": "small",
+      "unicode": "e780",
+      "unicode_decimal": 59264
+    },
+    {
+      "icon_id": "18534722",
+      "name": "g_petal",
+      "font_class": "g_petal",
+      "unicode": "e777",
+      "unicode_decimal": 59255
+    },
+    {
+      "icon_id": "18534723",
+      "name": "g_triangle",
+      "font_class": "g_triangle",
+      "unicode": "e778",
+      "unicode_decimal": 59256
+    },
+    {
+      "icon_id": "18534724",
+      "name": "triangle",
+      "font_class": "triangle1",
+      "unicode": "e779",
+      "unicode_decimal": 59257
+    },
+    {
+      "icon_id": "18534725",
+      "name": "petal",
+      "font_class": "petal",
+      "unicode": "e77a",
+      "unicode_decimal": 59258
+    },
+    {
       "icon_id": "18533255",
       "name": "sparse",
       "font_class": "sparse",

@@ -107,6 +107,9 @@ const AsyncStreamgraphChart = asyncComponent(() =>
 const AsyncCalendarHeatmap = asyncComponent(() =>
   import("../components/plot/CalendarHeatmap")
 );
+const AsyncFancyPie = asyncComponent(() =>
+  import("../components/plot/FancyPie")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -183,6 +186,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncCalendarHeatmap}
         />
+        <Route path="/chart/PlateletsPie" exact component={AsyncFancyPie} />
       </Switch>
     );
   }

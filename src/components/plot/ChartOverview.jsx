@@ -45,7 +45,11 @@ const interactArr = [
   {
     name: "交互图",
     value: "交互图"
-  }
+  },
+  {
+    name: "静态表",
+    value: "静态表"
+  },
 ];
 class ChartOverview extends Component {
   state = {
@@ -293,7 +297,7 @@ class ChartOverview extends Component {
               }}
             />
             <SelectOwnComponent
-              labelName="交互方式："
+              labelName="呈现方式："
               selectArr={interactArr}
               selectValue={interactValue}
               selectChange={value => this.selectChange(value, "interactValue")}

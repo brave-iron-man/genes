@@ -101,7 +101,7 @@ export default class VFDB extends Component {
     isFontweight: false,
     submitTxt: "提交分析",
     updateTxt: "更新分析",
-    updateTitle: "提交分析后才可以点击！",
+    updateTitle: "您还未提交绘图，不可点击！",
 
     columns: [],
     reSet: false,
@@ -233,7 +233,6 @@ export default class VFDB extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
-            tab: 1,
             ...data.param_data
           });
           this.tableData(
@@ -246,10 +245,12 @@ export default class VFDB extends Component {
           message.error(data.message);
         }
         this.setState({
+          tab: 1,
           submitState: 2,
           updateState: 2,
           loading: false,
-          project_id: id
+          project_id: id,
+          updateTitle: ""
         });
       })
       .catch(err => {
@@ -470,10 +471,12 @@ export default class VFDB extends Component {
         if (data.code === 2000) {
           history.replace(location.pathname);
           this.setState({
-            tab: 1,
-            updateState: 2,
-            updateTitle: "",
-            project_id: data.project_id
+            // tab: 1,
+            // updateState: 2,
+            // updateTitle: "",
+            updateState: 3,
+            project_id: data.project_id,
+            updateTitle: "项目运行成功后方可点击！"
           });
           cloudPlotMsgSuccess(data.project_id);
         } else {
@@ -481,8 +484,9 @@ export default class VFDB extends Component {
         }
         this.setState(
           {
-            submitTxt: "提交分析",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: 0,
+            submitTxt: "提交分析"
+            // submitState: data.code === 2000 ? 2 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -638,7 +642,12 @@ export default class VFDB extends Component {
               >
                 <Panel
                   key="1"
-                  header={<TooltipComponent status={submitState} />}
+                  header={
+                    <TooltipComponent
+                      title={updateTitle}
+                      status={submitState}
+                    />
+                  }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
                   {inputArr.map((item, index) => (
