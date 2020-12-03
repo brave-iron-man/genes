@@ -111,10 +111,10 @@ export default class FancyPie extends Component {
       }
     ],
 
-    flowerR: 0.5,
-    flowerSpace: 0.05,
+    flowerR: 0.8,
     flowerShape: 0.5,
-    chartColors: "AAAS",
+    flowerSpace: 0.005,
+    chartColors: "DEF",
 
     l_title_size: "12",
     l_title_font: "Arial",
@@ -391,9 +391,10 @@ export default class FancyPie extends Component {
 
   // 花瓣形状、大小、间隙
   sliderChange = (value, name, type) => {
+    let multiple = name === "flowerSpace" ? 10000 : 100;
     this.setState(
       {
-        [name]: value
+        [name]: value / multiple
       },
       () => {
         clearTimeout(timerInput);
@@ -442,6 +443,8 @@ export default class FancyPie extends Component {
   // 绘图
   drawFn = () => {
     const {
+      width,
+      height,
       plotData,
 
       iconArr,
@@ -458,28 +461,6 @@ export default class FancyPie extends Component {
       legend_pos
     } = this.state;
     document.getElementById("pc-img-box-svg").innerHTML = "";
-    // var data = [
-    //   {
-    //     type: "分类一",
-    //     value: 20
-    //   },
-    //   {
-    //     type: "分类二",
-    //     value: 18
-    //   },
-    //   {
-    //     type: "分类三",
-    //     value: 32
-    //   },
-    //   {
-    //     type: "分类四",
-    //     value: 15
-    //   },
-    //   {
-    //     type: "Other",
-    //     value: 15
-    //   }
-    // ];
 
     // 根据比例，获取两点之间的点
     function getPoint(p0, p1, ratio) {
@@ -551,8 +532,8 @@ export default class FancyPie extends Component {
     this.drawInstance = new G2.Chart({
       container: "pc-img-box-svg",
       forceFit: true,
-      // width: "100%",
-      // height: height,
+      // width: width,
+      height: height,
       // padding: 100,
       padding: "auto",
       options: {
@@ -761,8 +742,8 @@ export default class FancyPie extends Component {
                   position: "absolute",
                   top: 40,
                   width: "100%",
-                  minHeight: 480,
-                  height: "calc(100% - 40px)"
+                  // minHeight: 480,
+                  height: "calc(100% - 60px)"
                 }}
               ></div>
             </div>
@@ -804,7 +785,7 @@ export default class FancyPie extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -849,29 +830,29 @@ export default class FancyPie extends Component {
                   />
 
                   <SliderComponent
-                    min={0}
-                    max={1}
-                    step={0.1}
+                    // min={0}
+                    // max={1}
+                    // step={0.1}
                     labelName="花瓣形状"
                     lastIcon="icon-Sleek"
                     lastIconType="symbol"
                     firstIconType="symbol"
                     firstIcon="icon-sharp"
-                    sliderValue={flowerShape}
+                    sliderValue={flowerShape * 100}
                     sliderChange={value =>
                       this.sliderChange(value, "flowerShape", "chartSet")
                     }
                   />
                   <SliderComponent
-                    min={0}
-                    max={1}
-                    step={0.1}
+                    // min={0}
+                    // max={1}
+                    // step={0.1}
                     labelName="半径大小"
                     lastIcon="icon-big"
                     lastIconType="symbol"
                     firstIconType="symbol"
                     firstIcon="icon-small"
-                    sliderValue={flowerR}
+                    sliderValue={flowerR * 100}
                     sliderChange={value =>
                       this.sliderChange(value, "flowerR", "chartSet")
                     }
@@ -881,15 +862,15 @@ export default class FancyPie extends Component {
                     }}
                   />
                   <SliderComponent
-                    min={0}
-                    max={0.1}
-                    step={0.01}
+                    // min={0}
+                    // max={0.01}
+                    // step={0.001}
                     labelName="形状间隙"
                     lastIconType="symbol"
                     firstIconType="symbol"
                     lastIcon="icon-large_gap"
                     firstIcon="icon-small_gap"
-                    sliderValue={flowerSpace}
+                    sliderValue={flowerSpace * 10000}
                     sliderChange={value =>
                       this.sliderChange(value, "flowerSpace", "chartSet")
                     }
@@ -900,7 +881,7 @@ export default class FancyPie extends Component {
                   header={
                     <TooltipComponent content="标签设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}
@@ -916,7 +897,7 @@ export default class FancyPie extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <RadioWordwrap
                     value={legend_pos}
