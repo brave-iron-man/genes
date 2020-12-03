@@ -38,7 +38,6 @@ import {
 import $ from "jquery";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
-import { chart } from "highcharts";
 
 const { Option } = Select;
 class CalendarHeatmap extends Component {
@@ -68,6 +67,7 @@ class CalendarHeatmap extends Component {
         color_name: "first_color",
         plot_type: "rect",
         top_number: 10
+        // type: "rect_other"
       },
       themeParam: {
         main_title: "",
@@ -334,12 +334,17 @@ class CalendarHeatmap extends Component {
       },
       legend: {
         show: chartParam.plot_type == "rect" ? false : true,
-        top: "30",
-        left: "10",
-        data: ["value", `Top ${chartParam.top_number}`],
+        top: legendParam.legend_position == "top" ? "60" : "100",
+        left: legendParam.legend_position == "top" ? "left" : "right",
+        align: "left",
+        right: 0,
+        data: ["Value", `Top ${chartParam.top_number}`],
         textStyle: {
-          color: "#000000"
-        }
+          color: legendParam.legend_text_color,
+          fontSize: legendParam.legend_text_size,
+          fontFamily: legendParam.legend_text_font
+        },
+        orient: legendParam.legend_position == "top" ? "horizontal" : "vertical"
       },
       visualMap: {
         show: chartParam.plot_type == "rect" ? true : false,
@@ -351,11 +356,7 @@ class CalendarHeatmap extends Component {
         align: "left",
         itemHeight: 10,
         itemGap: 5,
-        top:
-          legendParam.legend_position == "right" ||
-          legendParam.legend_position == "bottom"
-            ? 100
-            : 60,
+        top: legendParam.legend_position == "right" ? 100 : 60,
         left: legendParam.legend_position == "right" ? "right" : "center",
         right: 0,
         textStyle: {
@@ -371,21 +372,17 @@ class CalendarHeatmap extends Component {
         }
       },
       calendar: {
-        top:
-          chartParam.plot_type == "rect"
-            ? legendParam.legend_position == "right" ||
-              legendParam.legend_position == "bottom"
-              ? 100
-              : 120
-            : 100,
+        top: legendParam.legend_position == "right" ? 100 : 120,
         left: 25,
         right:
           chartParam.plot_type == "rect"
             ? legendParam.legend_position == "right"
               ? 140
               : 10
+            : legendParam.legend_position == "right"
+            ? 100
             : 10,
-        cellSize: [15, 20],
+        ///cellSize: chartParam.type == "rect_other2" ? 14 : [15, 20],
         range: [chartData[0][0], chartData[chartData.length - 1][0]],
         orient: "horizontal",
         itemStyle: {
@@ -417,7 +414,7 @@ class CalendarHeatmap extends Component {
             }
           : [
               {
-                name: "value",
+                name: "Value",
                 type: "scatter",
                 coordinateSystem: "calendar",
                 data: chartData,
@@ -598,7 +595,13 @@ class CalendarHeatmap extends Component {
   };
 
   updateMethod = type => {
-    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    const {
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      chartParam
+    } = this.state;
     if (type === "chartParam") {
       this.createChart();
     }
@@ -649,24 +652,41 @@ class CalendarHeatmap extends Component {
       );
     }
     if (type === "legendParam") {
-      this.myChart.setOption({
-        visualMap: {
-          textStyle: {
-            color: legendParam.legend_text_color,
-            fontSize: legendParam.legend_text_size,
-            fontFamily: legendParam.legend_text_font
+      if (chartParam.plot_type == "rect") {
+        this.myChart.setOption({
+          visualMap: {
+            textStyle: {
+              color: legendParam.legend_text_color,
+              fontSize: legendParam.legend_text_size,
+              fontFamily: legendParam.legend_text_font
+            }
           }
-        }
-      });
+        });
+      } else {
+        this.myChart.setOption({
+          legend: {
+            textStyle: {
+              color: legendParam.legend_text_color,
+              fontSize: legendParam.legend_text_size,
+              fontFamily: legendParam.legend_text_font
+            }
+          }
+        });
+      }
     }
   };
 
-  onPositionChange = (value, name) => {
-    const { legendParam } = this.state;
-    legendParam[name] = value;
+  onPositionChange = (value, name, param) => {
+    const { legendParam, chartParam } = this.state;
+    if (param == "legendParam") {
+      legendParam[name] = value;
+    } else {
+      chartParam[name] = value;
+    }
     this.setState(
       {
-        legendParam: legendParam
+        legendParam: legendParam,
+        chartParam: chartParam
       },
       () => {
         this.createChart();
@@ -1083,10 +1103,29 @@ class CalendarHeatmap extends Component {
                     </div>
                   </div>
 
-                  <div
-                    className="chart-color"
+                  {/* <div
+                    className="chart-style"
                     style={{ borderBottom: "none", marginTop: 0 }}
                   >
+                    <div className="chart-style-item1">颜色映射</div>
+                    <div className="chart-style-item2">
+                      <Radio.Group
+                        onChange={e =>
+                          this.onPositionChange(
+                            e.target.value,
+                            "type",
+                            "chartParam"
+                          )
+                        }
+                        value={chartParam.type}
+                      >
+                        <Radio value="rect_other">长方形</Radio>
+                        <Radio value="rect_other2">正方形</Radio>
+                      </Radio.Group>
+                    </div>
+                  </div> */}
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div
                       className="chart-color-item1"
                       style={{ width: "70px" }}
@@ -1419,7 +1458,11 @@ class CalendarHeatmap extends Component {
                     <div className="family-item1">图例位置</div>
                     <Radio.Group
                       onChange={e =>
-                        this.onPositionChange(e.target.value, "legend_position")
+                        this.onPositionChange(
+                          e.target.value,
+                          "legend_position",
+                          "legendParam"
+                        )
                       }
                       value={legendParam.legend_position}
                     >
