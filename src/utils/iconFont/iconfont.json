@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18613746",
+      "name": "AssoNetWorkPlot",
+      "font_class": "AssoNetWorkPlot",
+      "unicode": "e76c",
+      "unicode_decimal": 59244
+    },
+    {
+      "icon_id": "18611608",
+      "name": "SunburstChart",
+      "font_class": "SunburstChart",
+      "unicode": "e787",
+      "unicode_decimal": 59271
+    },
+    {
       "icon_id": "18574564",
       "name": "ArcDiagram",
       "font_class": "ArcDiagram1",
@@ -144,13 +158,6 @@
       "font_class": "Circle_Packing",
       "unicode": "e774",
       "unicode_decimal": 59252
-    },
-    {
-      "icon_id": "18500344",
-      "name": "Radial_Stacked_Bar",
-      "font_class": "Radial_Stacked_Bar",
-      "unicode": "e76c",
-      "unicode_decimal": 59244
     },
     {
       "icon_id": "18465183",

@@ -473,7 +473,7 @@ export default class FancyPie extends Component {
     // 自定义 other 的图形，增加两条线
     G2.Shape.registerShape(
       "interval",
-      `${iconArr[0].checked ? "triangleShape" : "platelet"}`,
+      `${iconArr[0].checked ? "platelet" : "triangleShape"}`,
       {
         draw: function draw(cfg, container) {
           cfg.points[1].y = cfg.points[1].y - flowerSpace;
@@ -490,13 +490,6 @@ export default class FancyPie extends Component {
 
           var path = [];
           if (iconArr[0].checked) {
-            path.push(["M", points[0].x, points[0].y]);
-            path.push(["L", points[1].x, points[1].y]);
-            path.push(["L", tmpPoint2.x, tmpPoint2.y]);
-            path.push(["L", centerPoint.x, centerPoint.y]);
-            path.push(["L", tmpPoint1.x, tmpPoint1.y]);
-            path.push("Z");
-          } else {
             path.push(["M", points[0].x, points[0].y]);
             path.push(["L", tmpPoint1.x, tmpPoint1.y]);
             path.push([
@@ -515,6 +508,13 @@ export default class FancyPie extends Component {
             ]);
             path.push(["L", points[1].x, points[1].y]);
             path.push(["z"]);
+          } else {
+            path.push(["M", points[0].x, points[0].y]);
+            path.push(["L", points[1].x, points[1].y]);
+            path.push(["L", tmpPoint2.x, tmpPoint2.y]);
+            path.push(["L", centerPoint.x, centerPoint.y]);
+            path.push(["L", tmpPoint1.x, tmpPoint1.y]);
+            path.push("Z");
           }
 
           return container.addShape("path", {
@@ -554,7 +554,7 @@ export default class FancyPie extends Component {
       .intervalStack()
       .position("value")
       .color("type", disGraColorsCollection[chartColors])
-      .shape(iconArr[0].checked ? "triangleShape" : "platelet")
+      .shape(iconArr[0].checked ? "platelet" : "triangleShape")
       .label("type", {
         // labelLine: {
         //   lineWidth: 1, // 线的粗细
