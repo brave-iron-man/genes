@@ -387,6 +387,13 @@ const legendSet = {
   l_text_color: "#666666",
   position: "right"
 };
+
+const labelSet = {
+  label_rotate: "0",
+  label_font: "Arial",
+  label_font_size: "13",
+  label_font_color: "#000000"
+};
 class Transcript extends Component {
   constructor(props) {
     super(props);
@@ -406,6 +413,9 @@ class Transcript extends Component {
       },
       legendSet: {
         ...legendSet
+      },
+      labelSet: {
+        ...labelSet
       },
 
       categories: ["S1", "S2", "S3", "S4", "S5"],
@@ -516,6 +526,7 @@ class Transcript extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
+      labelSet,
       categories,
       plotDataMul
     } = this.state;
@@ -659,12 +670,13 @@ class Transcript extends Component {
           groupPadding: 0,
           dataLabels: {
             style: {
-              fontSize: "12px",
-              fontWeight: "normal",
-              color: "#666666"
+              fontSize: labelSet.label_font_size + "px",
+              fontWeight: labelSet.label_font,
+              color: labelSet.label_font_color
             },
             format: "{y}",
-            enabled: chartSet.checkedArrMul[1].checked
+            enabled: chartSet.checkedArrMul[1].checked,
+            rotation: Number(labelSet.label_rotate)
           }
         }
       },
@@ -685,6 +697,7 @@ class Transcript extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
+      labelSet,
       plotData,
       sampleObj
     } = this.state;
@@ -803,11 +816,12 @@ class Transcript extends Component {
             enabled: true,
             x: chartSet.selected[3] ? 10 : 0,
             style: {
-              fontSize: "12px",
-              fontWeight: "normal",
-              color: "#666666",
+              fontSize: labelSet.label_font_size + "px",
+              fontWeight: labelSet.label_font,
+              color: labelSet.label_font_color,
               textOutline: "none"
             },
+            rotation: Number(labelSet.label_rotate),
             formatter: function() {
               return `<span> 
            ${chartSet.checkedArr[1].checked ? this.y : ""}
@@ -946,6 +960,16 @@ class Transcript extends Component {
         );
       });
     }
+
+    if (key.includes("labelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-labelSet",
+          "labelSet",
+          "label_font_color"
+        );
+      });
+    }
   };
   bindColpickMethods = (type, obj_name, name) => {
     let params = {};
@@ -955,6 +979,7 @@ class Transcript extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
+      labelSet,
       plotDataMul,
       plotData,
       activeTab
@@ -1026,7 +1051,7 @@ class Transcript extends Component {
                     }
                   }
                 };
-        } else {
+        } else if (obj_name === "legendSet") {
           legendSet[name] = `#${hex}`;
           params =
             name === "l_title_color"
@@ -1046,6 +1071,19 @@ class Transcript extends Component {
                     }
                   }
                 };
+        } else {
+          labelSet[name] = `#${hex}`;
+          params = {
+            plotOptions: {
+              series: {
+                dataLabels: {
+                  style: {
+                    color: `#${hex}`
+                  }
+                }
+              }
+            }
+          };
         }
         $(el).colpickHide();
         this.setState({
@@ -1053,7 +1091,8 @@ class Transcript extends Component {
           themeSet,
           xAxisSet,
           yAxisSet,
-          legendSet
+          legendSet,
+          labelSet
         });
         if (this.state.activeTab === "firstTab" && plotDataMul.length) {
           this.chartInstanceMul.update(params);
@@ -1184,7 +1223,14 @@ class Transcript extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     let params = {};
-    const { chartSet, xAxisSet, activeTab, plotDataMul, plotData } = this.state;
+    const {
+      chartSet,
+      xAxisSet,
+      labelSet,
+      activeTab,
+      plotDataMul,
+      plotData
+    } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
@@ -1217,15 +1263,26 @@ class Transcript extends Component {
           }
         }
       };
+    } else if (obj_name === "labelSet") {
+      labelSet[name] = value;
     }
     this.setState({
       chartSet,
-      xAxisSet
+      xAxisSet,
+      labelSet
     });
     if (activeTab === "firstTab" && plotDataMul.length) {
-      this.chartInstanceMul.update(params);
+      if (name === "label_rotate") {
+        this.highchartsMulFn();
+      } else {
+        this.chartInstanceMul.update(params);
+      }
     } else if (activeTab === "secondTab" && plotData.length) {
-      this.chartInstance.update(params);
+      if (name === "label_rotate") {
+        this.highchartsFn();
+      } else {
+        this.chartInstance.update(params);
+      }
     }
   };
   inputChartChange = (value, obj_name, name) => {
@@ -1294,6 +1351,7 @@ class Transcript extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
+      labelSet,
       plotDataMul,
       plotData,
       activeTab
@@ -1394,7 +1452,7 @@ class Transcript extends Component {
                 }
               }
             };
-    } else {
+    } else if (obj_name === "legendSet") {
       style === "title"
         ? type === "font"
           ? (legendSet["l_title_font"] = value)
@@ -1424,12 +1482,29 @@ class Transcript extends Component {
                 }
               }
             };
+    } else {
+      type === "font"
+        ? (labelSet["label_font"] = value)
+        : (labelSet["label_font_size"] = value);
+      params = {
+        plotOptions: {
+          series: {
+            dataLabels: {
+              style: {
+                [type === "font" ? "fontFamily" : "fontSize"]:
+                  value + (type === "font" ? "" : "px")
+              }
+            }
+          }
+        }
+      };
     }
     this.setState({
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
+      labelSet
     });
     if (activeTab === "firstTab" && plotDataMul.length) {
       this.chartInstanceMul.update(params);
@@ -1634,6 +1709,7 @@ class Transcript extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
+      labelSet,
       plainOptions,
       columns,
       dataSource,
@@ -2338,6 +2414,39 @@ class Transcript extends Component {
                             fontFamily: "PingFang",
                             marginRight: 34
                           }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="标签设置"
+                      key="labelSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          type="tag"
+                          isRotate={true}
+                          modalTitle="数值样式"
+                          bg_color={labelSet.label_font_color}
+                          color_button={"color-button-labelSet"}
+                          fontValue={labelSet.label_font}
+                          rotateValue={labelSet.label_rotate}
+                          fontsizeValue={labelSet.label_font_size}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "labelSet",
+                              "tag"
+                            );
+                          }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "labelSet",
+                              "label_rotate"
+                            )
+                          }
                         />
                       </div>
                     </Panel>
