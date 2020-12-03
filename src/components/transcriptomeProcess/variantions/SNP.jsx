@@ -1777,6 +1777,7 @@ class Transcript extends Component {
                   style={{
                     position: "relative",
                     minHeight: 480,
+                    // height: "calc(100% - 35px)",
                     overflow: "auto"
                   }}
                 >
@@ -1818,6 +1819,7 @@ class Transcript extends Component {
                     style={{
                       position: "absolute",
                       width: "100%",
+                      // height: "100%"
                       height: "calc(100% - 35px)"
                     }}
                   ></div>
@@ -1862,8 +1864,8 @@ class Transcript extends Component {
                     style={{
                       position: "absolute",
                       width: "100%",
-                      height: "calc(100% - 52px)",
-                      paddingBottom: 20
+                      height: "calc(100% - 52px)"
+                      // paddingBottom: 20
                     }}
                   ></div>
                 </div>
