@@ -372,7 +372,7 @@ export default class FancyPie extends Component {
       iconArr.forEach((item, i) => {
         iconArr[i].checked = false;
       });
-      iconArr[index].checked = !value;
+      iconArr[index].checked = true;
     } else {
       chartStyleArr[index].checked = value;
     }
