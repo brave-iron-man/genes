@@ -98,7 +98,7 @@ class GoEnrichmentPlot extends Component {
         color_name2: "first_color",
         add_grid: false,
         number: false,
-        type: "v",
+        type: "h",
         isPvalue: "Pvalue",
         chart_type: true
       },
@@ -120,7 +120,7 @@ class GoEnrichmentPlot extends Component {
         x_text_font: "Arial",
         x_text_size: "12",
         x_text_color: "#000000",
-        x_text_rotate: "90",
+        x_text_rotate: "0",
         x_title2: "",
         x_title_font2: "Arial",
         x_title_size2: "12",
@@ -184,7 +184,7 @@ class GoEnrichmentPlot extends Component {
           name: "水平柱状图"
         }
       ],
-      selected: [true, false],
+      selected: [false, true],
       selectedValue: ["v", "h"]
     };
     this.chartOpen = false;
@@ -783,7 +783,7 @@ class GoEnrichmentPlot extends Component {
             labels: {
               rotation: Number(xaxisParam.x_text_rotate),
               style: {
-                color: xaxisParam.x_title_color,
+                color: xaxisParam.x_text_color,
                 fontSize: xaxisParam.x_text_size,
                 fontFamily: xaxisParam.x_text_font
               }
