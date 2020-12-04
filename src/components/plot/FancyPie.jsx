@@ -19,9 +19,9 @@ import {
   FileUploadComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
-  disGraColorsCollection,
   ThemeSetRotateComponent,
-  MultiCheckedIconComponent
+  MultiCheckedIconComponent,
+  disGraColorsCollectionOther
 } from "./../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
@@ -553,7 +553,7 @@ export default class FancyPie extends Component {
     this.drawInstance
       .intervalStack()
       .position("value")
-      .color("type", disGraColorsCollection[chartColors])
+      .color("type", disGraColorsCollectionOther[chartColors])
       .shape(iconArr[0].checked ? "platelet" : "triangleShape")
       .label("type", {
         // labelLine: {

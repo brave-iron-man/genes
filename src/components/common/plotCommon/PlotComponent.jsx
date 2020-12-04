@@ -485,10 +485,27 @@ const gradientColorsCollection = {
   matlablike: ["#0000AA", "#A1FFDB", "#AA0000"]
 };
 
+// 渐变颜色集合
+const gradientColorsCollectionOther = {
+  Bwr: ["#3399CC", "#95D5B4", "#FF6666"],
+  Gwr: ["#0000FF", "#E7BCFF", "#FF0000"],
+  BrBG: ["#8C510A", "#FEF5D5", "#01665E"],
+  PiYG: ["#C51B7D", "#F8F0F4", "#4D9221"],
+  RdBu: ["#B2182B", "#F8EFE9", "#2166AC"],
+  gnbu: ["#084081", "#6AC1C8", "#91C3E5"],
+  bl2rd: ["#0000FF", "#0CE2F2", "#FF0000"],
+  matlablike: ["#0000AA", "#81E0B1", "#AA0000"]
+};
 // 离散、渐变颜色集合
 const disGraColorsCollection = {
   ...discreteColorsCollection,
   ...gradientColorsCollection
+};
+
+// 离散、渐变颜色集合
+const disGraColorsCollectionOther = {
+  ...discreteColorsCollection,
+  ...gradientColorsCollectionOther
 };
 
 // 离散、渐变颜色icon
@@ -2140,6 +2157,7 @@ class SliderComponent extends Component {
 }
 
 export {
+  disGraColorsCollectionOther,
   MultiCheckedIconComponent,
   ChartColorsOtherComponent,
   discreteColorsCollection,
