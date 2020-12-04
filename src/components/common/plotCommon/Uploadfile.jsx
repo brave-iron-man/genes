@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message } from "antd";
+import { Input, Table, Upload, message, Tooltip, Icon } from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
@@ -223,6 +223,14 @@ class Uploadfile extends Component {
         });
       }
     };
+    const titleNode = (
+      <div>
+        <p>1.列名不能为纯数字、不要包含中文、逗号、空格或者其它特殊符号；</p>
+        <p>2.数据中不能包含重复行名；</p>
+        <p>3.数据要求都是数值型。 </p>
+        <p>4.数据至少要2行2列。</p>
+      </div>
+    );
     return (
       <div
         className={`chart-data chart-tab-left ${
@@ -504,6 +512,19 @@ class Uploadfile extends Component {
         {/* 查看数据 */}
         <div className="subtitle" style={{ marginTop: "-15px" }}>
           查看数据
+          {this.props.isHeatmap ? (
+            <Tooltip placement="top" title={titleNode}>
+              <Icon
+                type="question-circle"
+                style={{
+                  marginLeft: "5px",
+                  fontSize: "14px",
+                  cursor: "pointer",
+                  color: "rgba(0, 0, 0, 0.4)"
+                }}
+              />
+            </Tooltip>
+          ) : null}
         </div>
 
         <ul className="table-ul" style={{ marginTop: "-10px" }}>

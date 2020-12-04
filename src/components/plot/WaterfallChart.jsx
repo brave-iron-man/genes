@@ -1,16 +1,6 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
-import {
-  Input,
-  Select,
-  Checkbox,
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Slider,
-  InputNumber
-} from "antd";
+import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
