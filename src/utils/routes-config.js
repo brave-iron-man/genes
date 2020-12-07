@@ -748,6 +748,12 @@ const TranscriptomeProcessRoutes = [
         key: "heatmap",
         selected: false
       },
+      // {
+      //   path: "/heatmapAnalysis",
+      //   name: "聚类分析(非交互)",
+      //   key: "heatmapAnalysis",
+      //   selected: false
+      // },
       {
         path: "/trend",
         name: "趋势分析",
