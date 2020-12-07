@@ -138,6 +138,10 @@ class HeatmapAnalysis extends Component {
       isTag: "fontsize_col",
       color_name: "fourth_color",
       img_data: "",
+      png_url: "",
+      pdf_url: "",
+      svg_url: "",
+      drawing: false,
 
       searchValue: "",
       plainOptions: [],
@@ -160,11 +164,8 @@ class HeatmapAnalysis extends Component {
       sigLevel: "",
       base_record: "",
       recordArr: [],
-
       scale: "none",
-      group: false,
-
-      drawing: false
+      group: false
     };
   }
 
@@ -286,7 +287,9 @@ class HeatmapAnalysis extends Component {
     removeColPickMethod();
   }
 
-  exportFile = type => {};
+  exportFile = type => {
+    window.location.href = this.state[`${type}_url`];
+  };
 
   selectChange = (name, value) => {
     if (name === "base_record") {
@@ -464,7 +467,7 @@ class HeatmapAnalysis extends Component {
           );
         } else {
           this.setState({ recordValue: res.data.rnumber });
-          message.success(`分析成功，记录号为：${res.data.rnumber}`);
+          message.success(`分析成功,记录号为：${res.data.rnumber}`);
           this.sequence({
             project_id: this.state.project_id,
             record: res.data.rnumber
@@ -498,13 +501,10 @@ class HeatmapAnalysis extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-
             isSpin: false,
-
             FC: response.FC,
             base_record:
               response.base_record === null ? "origin" : response.base_record,
-
             group: response.group,
             scale: response.scale,
             sigLevel: response.sigLevel,
@@ -561,17 +561,14 @@ class HeatmapAnalysis extends Component {
       themeSet,
       tagSet,
       legendSet,
-
       scale,
       group,
-
       sigLevel,
       sigMethod,
       base_record,
       FC,
       recordArr,
       treat_detail,
-
       newPlan,
       recordValue,
       renameVisible,
