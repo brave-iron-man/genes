@@ -156,23 +156,27 @@ class TitleModalComponent extends Component {
               tipContents={this.props.tipContents}
             />
           ) : null}
-
-          <SelectOtherComponent
-            fontSelectOptionsArr={
-              isImage ? fontSelectOptionsArr : maintitleFont
-            }
-            fontsizeSelectOptionsArr={
-              isImage ? imageFontsizeSelectOptionsArr : fontsizeSelectOptionsArr
-            }
-            fontsizeValue={this.props.fontsizeValue}
-            fontValue={this.props.fontValue}
-            selecteOtherChange={this.props.selecteOtherChange}
-          />
-
-          <ColpickComponent
-            bg_color={this.props.bg_color}
-            color_button={this.props.color_button}
-          />
+          {this.props.isAnalysisHeatmap ? null : (
+            <SelectOtherComponent
+              fontSelectOptionsArr={
+                isImage ? fontSelectOptionsArr : maintitleFont
+              }
+              fontsizeSelectOptionsArr={
+                isImage
+                  ? imageFontsizeSelectOptionsArr
+                  : fontsizeSelectOptionsArr
+              }
+              fontsizeValue={this.props.fontsizeValue}
+              fontValue={this.props.fontValue}
+              selecteOtherChange={this.props.selecteOtherChange}
+            />
+          )}
+          {this.props.isAnalysisHeatmap ? null : (
+            <ColpickComponent
+              bg_color={this.props.bg_color}
+              color_button={this.props.color_button}
+            />
+          )}
 
           {isRotate === true && (
             <SelectComponent

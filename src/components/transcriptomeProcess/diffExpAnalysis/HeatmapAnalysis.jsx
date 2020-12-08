@@ -12,7 +12,6 @@ import {
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
-  removeColPickMethod,
   checkBoxChangeMethod,
   searchMethod,
   debounce,
@@ -33,14 +32,13 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import { handleFetchPostJson } from "../../../request/request";
+import { handleFetchPostJson, handleFetchPut } from "../../../request/request";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
 import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import Zmage from "react-zmage";
-import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -84,10 +82,6 @@ const exportArr = [
   {
     value: "下载 pdf",
     type: "pdf"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
   }
 ];
 
@@ -109,7 +103,8 @@ class HeatmapAnalysis extends Component {
         show_colnames: true,
         show_rownames: false,
         file_height: 10,
-        file_width: 10
+        file_width: 10,
+        fontsize: 10
       },
       parameterSet: {
         clustering_distance: "euclidean",
@@ -120,10 +115,7 @@ class HeatmapAnalysis extends Component {
         treeheight_row: 50
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
-        main_title_size: "12",
-        main_title_color: "#000000"
+        main_title: ""
       },
       tagSet: {
         fontsize_col: "10",
@@ -246,49 +238,10 @@ class HeatmapAnalysis extends Component {
     });
   };
 
-  selecteOtherChange = (value, type) => {
-    const themeSet = this.state.themeSet;
-    if (type === "font") {
-      themeSet["main_title_font"] = value;
-    } else {
-      themeSet["main_title_size"] = value;
-    }
-  };
-
-  bindColpickMethods = (type, obj_name, name) => {
-    const obj = this.state;
-    const themeSet = this.state.themeSet;
-    $(type).colpick({
-      layout: "rgbhex",
-      livePreview: true,
-      color: obj[obj_name][name],
-      onSubmit: (hsb, hex, rgb, el) => {
-        themeSet[name] = `#${hex}`;
-        this.setState({
-          themeSet: themeSet
-        });
-        $(el).colpickHide();
-      }
-    });
-  };
-
-  collapseChange = key => {
-    if (key.includes("themeSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#color-button",
-          "themeSet",
-          "main_title_color"
-        );
-      });
-    }
-  };
-  componentWillUnmount() {
-    removeColPickMethod();
-  }
-
   exportFile = type => {
-    window.location.href = this.state[`${type}_url`];
+    if (this.state[`${type}_url`] !== "") {
+      window.location.href = this.state[`${type}_url`];
+    }
   };
 
   selectChange = (name, value) => {
@@ -310,11 +263,19 @@ class HeatmapAnalysis extends Component {
         [name]: value
       });
     } else {
-      const parameterSet = this.state.parameterSet;
-      parameterSet[name] = value;
-      this.setState({
-        parameterSet: parameterSet
-      });
+      if (name == "fontsize") {
+        const chartSet = this.state.chartSet;
+        chartSet[name] = value;
+        this.setState({
+          chartSet: chartSet
+        });
+      } else {
+        const parameterSet = this.state.parameterSet;
+        parameterSet[name] = value;
+        this.setState({
+          parameterSet: parameterSet
+        });
+      }
     }
   };
 
@@ -386,14 +347,16 @@ class HeatmapAnalysis extends Component {
 
   submitClick = () => {
     let {
-      FC,
-      sigMethod,
-      sigLevel,
       scale,
       group,
       base_record,
       project_id,
-      treat_detail
+      treat_detail,
+      chartSet,
+      themeSet,
+      tagSet,
+      legendSet,
+      parameterSet
     } = this.state;
 
     let planValue = "",
@@ -412,7 +375,7 @@ class HeatmapAnalysis extends Component {
         obj["group"] = Object.keys(item)[0];
         obj["status"] = true;
         groupArrOther.push(obj);
-        item[Object.keys(item)[0]].forEach((items, index) => {
+        item[Object.keys(item)[0]].forEach(items => {
           let objs = {};
           objs["value"] = items;
           objs["status"] = true;
@@ -441,27 +404,33 @@ class HeatmapAnalysis extends Component {
       arr: groupArr,
       base_record: base_record
     };
-
+    const plot_param = Object.assign(
+      {},
+      chartSet,
+      tagSet,
+      themeSet,
+      legendSet,
+      parameterSet
+    );
+    plot_param["analysis"] = true;
     this.setState({
       updateing: true
     });
-    handleFetchPostJson("trans/heatmap/", {
+    handleFetchPostJson("trans/static_heatmap/", {
       project_id: project_id,
       treat: planValue,
       smap: smap,
       jmap: jmap,
-      FC: FC,
-      sigMethod: sigMethod,
-      sigLevel: sigLevel,
       scale: scale,
       group: group,
+      plot_param: plot_param,
       base_record: base_record === "origin" ? null : base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
         this.setState({
           updateing: false
         });
-        if (res.data.is_async) {
+        if (res.data.is_async.is_async) {
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
@@ -487,11 +456,15 @@ class HeatmapAnalysis extends Component {
       loading: true,
       isSpin: true
     });
-    handleFetchPostJson("trans/heatmap_record/", params).then(res => {
+    handleFetchPostJson("trans/statheat_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         let response = res.data;
-        const table_data = res.data.res.heatmap_file.show_data || [];
+        const table_data = res.data.res.xls_table.show_data || [];
         const originalResponse = dataReorganization(table_data);
+        this.selectChange(
+          "base_record",
+          response.base_record === null ? "origin" : response.base_record
+        );
         this.setState(
           {
             loading: false,
@@ -501,14 +474,15 @@ class HeatmapAnalysis extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
+            xls_url: res.data.res.xls_table.down_link,
             isSpin: false,
-            FC: response.FC,
+            pdf: response.res.pdf.down_url,
+            png: response.res.png.down_url,
+            img_data: response.res.png.preview_url,
             base_record:
               response.base_record === null ? "origin" : response.base_record,
             group: response.group,
             scale: response.scale,
-            sigLevel: response.sigLevel,
-            sigMethod: response.sigMethod,
             treat_detail: response.treat_detail
           },
           () => {
@@ -518,13 +492,25 @@ class HeatmapAnalysis extends Component {
           }
         );
       } else {
+        this.setState({
+          loading: false,
+          isSpin: false
+        });
         message.error(res.data.message);
       }
     });
   };
 
   updateChart = () => {
-    const { chartSet, parameterSet, themeSet, tagSet, legendSet } = this.state;
+    const {
+      chartSet,
+      parameterSet,
+      themeSet,
+      tagSet,
+      legendSet,
+      recordValue,
+      project_id
+    } = this.state;
     const paramSet = Object.assign(
       {},
       chartSet,
@@ -533,6 +519,38 @@ class HeatmapAnalysis extends Component {
       tagSet,
       legendSet
     );
+    paramSet["analysis"] = false;
+    this.setState({
+      drawing: true
+    });
+    handleFetchPut("trans/static_heatmap/", {
+      record: recordValue,
+      project_id: project_id,
+      plot_param: paramSet
+    }).then(res => {
+      if (res.data.code == 2000) {
+        this.setState({
+          drawing: false
+        });
+        if (res.data.is_async.is_async) {
+          message.success(
+            `已更新,请稍后选择刷新,记录号为：${res.data.rnumber}`
+          );
+        } else {
+          this.setState({ recordValue: res.data.rnumber });
+          message.success(`分析成功,记录号为：${res.data.rnumber}`);
+          this.sequence({
+            project_id: this.state.project_id,
+            record: res.data.rnumber
+          });
+        }
+      } else {
+        this.setState({
+          drawing: false
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   storageButton = () => {
@@ -612,7 +630,7 @@ class HeatmapAnalysis extends Component {
                       refresh: refresh,
                       spinTime: 1000,
                       long_chapter: long_chapter,
-                      chapter: "TRheatmap",
+                      chapter: "TRStaticHeatmap",
                       newPlan: newPlan,
                       recordValue: recordValue,
                       project_id: this.state.project_id,
@@ -925,6 +943,20 @@ class HeatmapAnalysis extends Component {
                               />
                             </div>
                           </div>
+
+                          <div className="form-details">
+                            <span className="form-label">字体大小</span>
+                            <div className="form-element">
+                              <Select
+                                value={chartSet.fontsize}
+                                onChange={value =>
+                                  this.selectChange("fontsize", value)
+                                }
+                              >
+                                {renderOptionMethod(fontsizeSelectOptionsArr)}
+                              </Select>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </Panel>
@@ -1064,7 +1096,7 @@ class HeatmapAnalysis extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="主标题样式"
-                          bg_color={themeSet.main_title_color}
+                          bg_color={"#000000"}
                           color_button={"color-button"}
                           inputChartChange={value =>
                             this.inputChartChange(
@@ -1075,11 +1107,12 @@ class HeatmapAnalysis extends Component {
                           }
                           isValue={true}
                           inputValue={themeSet.main_title}
-                          fontsizeValue={themeSet.main_title_size}
-                          fontValue={themeSet.main_title_font}
+                          fontsizeValue={10}
+                          fontValue={10}
                           selecteOtherChange={(value, type) => {
                             this.selecteOtherChange(value, type);
                           }}
+                          isAnalysisHeatmap={true}
                         />
                       </div>
                     </Panel>
