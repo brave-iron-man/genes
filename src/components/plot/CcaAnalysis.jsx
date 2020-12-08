@@ -435,7 +435,7 @@ class CcaAnalysis extends Component {
       if (tips == "data_file") {
         this.setState(
           {
-            dataSource: obj.data,
+            data: obj.data,
             columns: obj.columns,
             error: "文件上传成功",
             uploadState: true,
@@ -457,7 +457,7 @@ class CcaAnalysis extends Component {
         parameterParam["select_factor"] = first_factor.toString();
         this.setState(
           {
-            dataSource2: obj.data,
+            data2: obj.data,
             columns2: obj.columns,
             error2: "文件上传成功",
             uploadState2: true,
@@ -485,7 +485,7 @@ class CcaAnalysis extends Component {
         parameterParam["select_group"] = [...new Set(second_group)].toString();
         this.setState(
           {
-            dataSource3: obj.data,
+            data3: obj.data,
             columns3: obj.columns,
             error3: "文件上传成功",
             uploadState3: true,
