@@ -156,7 +156,7 @@ class HeatmapAnalysis extends Component {
       sigLevel: "",
       base_record: "",
       recordArr: [],
-      scale: "none",
+      scale: "row",
       group: false
     };
   }
@@ -776,15 +776,15 @@ class HeatmapAnalysis extends Component {
                       labelName="标准化"
                       radioValue={scale}
                       radioList={[
-                        { value: "none", name: "none" },
+                        {
+                          value: "row",
+                          name: "row"
+                        },
                         {
                           value: "log10",
                           name: "log10"
                         },
-                        {
-                          value: "row",
-                          name: "row"
-                        }
+                        { value: "none", name: "none" }
                       ]}
                       radioChange={value => this.radioChange(value, "scale")}
                       isValue={true}
