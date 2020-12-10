@@ -709,11 +709,22 @@ export default class ArcDiagram extends Component {
         .attr("y", d => this.y(d.id) - this.step / 2);
 
       this.svg
+        .style("position", "absolute")
         .attr("height", height)
         .attr(
           "width",
           margin.left + margin.right + this.textObj.width + this.pathObj.width
         );
+
+      if (
+        this.state.width >
+        margin.left + margin.right + this.textObj.width + this.pathObj.width
+      ) {
+        this.svg.style("left", "50%").style("transform", "translateX(-50%)");
+      }
+      if (this.state.height > height) {
+        this.svg.style("top", "50%").style("transform", "translateY(-50%)");
+      }
     } else {
       this.overlay
         .attr("height", this.textObj.height + this.pathObj.height)
@@ -721,11 +732,22 @@ export default class ArcDiagram extends Component {
         .attr("x", d => this.x(d.id) - this.step / 2);
 
       this.svg
+        .style("position", "absolute")
         .attr("width", width)
         .attr(
           "height",
           margin.top + margin.bottom + this.textObj.height + this.pathObj.height
         );
+
+      if (this.state.width > width) {
+        this.svg.style("left", "50%").style("transform", "translateX(-50%)");
+      }
+      if (
+        this.state.height >
+        margin.top + margin.bottom + this.textObj.height + this.pathObj.height
+      ) {
+        this.svg.style("top", "50%").style("transform", "translateY(-50%)");
+      }
     }
   };
 
