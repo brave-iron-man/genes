@@ -750,7 +750,7 @@ const TranscriptomeProcessRoutes = [
       },
       {
         path: "/heatmapAnalysis",
-        name: "聚类分析(非交互)",
+        name: "聚类分析(优化版)",
         key: "heatmapAnalysis",
         selected: false
       },
