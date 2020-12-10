@@ -37,5 +37,10 @@ export default {
   // 花式饼图
   plate: "/plottool/plate/", // 提交绘图、更新绘图
   plate_preview: "plottool/plate_preview/", // 结果预览
-  plate_sample: "plottool/plate_sample/" // 示例数据获取
+  plate_sample: "plottool/plate_sample/", // 示例数据获取
+
+  // 交互弧线图
+  arc: "plottool/arc/", // 提交绘图、更新绘图
+  arc_preview: "plottool/arc_preview/", // 结果预览
+  arc_sample: "plottool/arc_sample/" // 示例数据获取
 };

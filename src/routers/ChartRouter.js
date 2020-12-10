@@ -113,6 +113,9 @@ const AsyncFancyPie = asyncComponent(() =>
 const AsyncWaterfallChart = asyncComponent(() =>
   import("../components/plot/WaterfallChart")
 );
+const AsyncArcDiagram = asyncComponent(() =>
+  import("../components/plot/ArcDiagram")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -195,6 +198,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncWaterfallChart}
         />
+        <Route path="/chart/ArcDiagram" exact component={AsyncArcDiagram} />
       </Switch>
     );
   }

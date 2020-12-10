@@ -502,7 +502,7 @@ const disGraColorsCollection = {
   ...gradientColorsCollection
 };
 
-// 离散、渐变颜色集合
+// 离散、渐变颜色集合(去掉白色)
 const disGraColorsCollectionOther = {
   ...discreteColorsCollection,
   ...gradientColorsCollectionOther
@@ -1589,6 +1589,7 @@ class ThemeSetRotateComponent extends Component {
       rotateArr,
       sizeValue,
       labelName,
+      colorHide,
       colorClass,
       rotateHide,
       sizeDefault,
@@ -1660,36 +1661,41 @@ class ThemeSetRotateComponent extends Component {
             </Select>
           </div>
         </div>
-        <div className="ts-component-style-color">
-          <div className="tsc-style-color-label">颜色</div>
-          <div className="tsc-style-color-template">
-            <div
-              style={{ background: colorBg }}
-              className="tscs-color-template-bg"
-            ></div>
-            <div className="tscs-color-template-rgb">{colorRgb(colorBg)}</div>
-            {colorDisabled ? (
-              <div className="tscs-color-template-img--disabled">
-                <img
-                  alt="color_template.png"
-                  className="tscsc-tempate-img-item"
-                  src={require("../../../image/color_template.png")}
-                />
-              </div>
-            ) : (
+        {colorHide ? (
+          ""
+        ) : (
+          <div className="ts-component-style-color">
+            <div className="tsc-style-color-label">颜色</div>
+            <div className="tsc-style-color-template">
               <div
-                className="tscs-color-template-img"
-                id={`${colorClass || ""}`}
-              >
-                <img
-                  alt="color_template.png"
-                  className="tscsc-tempate-img-item"
-                  src={require("../../../image/color_template.png")}
-                />
-              </div>
-            )}
+                style={{ background: colorBg }}
+                className="tscs-color-template-bg"
+              ></div>
+              <div className="tscs-color-template-rgb">{colorRgb(colorBg)}</div>
+              {colorDisabled ? (
+                <div className="tscs-color-template-img--disabled">
+                  <img
+                    alt="color_template.png"
+                    className="tscsc-tempate-img-item"
+                    src={require("../../../image/color_template.png")}
+                  />
+                </div>
+              ) : (
+                <div
+                  className="tscs-color-template-img"
+                  id={`${colorClass || ""}`}
+                >
+                  <img
+                    alt="color_template.png"
+                    className="tscsc-tempate-img-item"
+                    src={require("../../../image/color_template.png")}
+                  />
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
+
         {!rotateHide && (
           <div className="ts-component-style-rotate">
             <span className="tsc-style-rotate-label">旋转角度</span>
@@ -1919,6 +1925,7 @@ class LineStyleComponent extends Component {
       disabled,
       labelName,
       defaulBool,
+      selectStyle,
       selectChange,
       lineStyleBox,
       labelNameStyle
@@ -1937,6 +1944,7 @@ class LineStyleComponent extends Component {
             {...valueObj}
             disabled={disabled}
             onChange={selectChange}
+            style={{ ...selectStyle }}
             className="lsc-style-select-wrap"
           >
             {arr.map((item, index) => (
@@ -2156,6 +2164,54 @@ class SliderComponent extends Component {
   }
 }
 
+// 自定义颜色
+class CustomColorComponent extends Component {
+  render() {
+    const {
+      colorBg,
+      labelName,
+      colorClass,
+      colorDisabled,
+      labelNameStyle,
+      customColorStyle
+    } = this.props;
+    return (
+      <div
+        className="custom-color-component-style"
+        style={{ ...customColorStyle }}
+      >
+        <div className="cc-component-style-label" style={{ ...labelNameStyle }}>
+          {labelName || "颜色"}
+        </div>
+        <div className="cc-component-style-template">
+          <div
+            style={{ background: colorBg }}
+            className="ccc-style-template-bg"
+          ></div>
+          <div className="ccc-style-template-rgb">{colorRgb(colorBg)}</div>
+          {colorDisabled ? (
+            <div className="ccc-style-template-img--disabled">
+              <img
+                alt="color_template.png"
+                className="cccs-tempate-img-item"
+                src={require("../../../image/color_template.png")}
+              />
+            </div>
+          ) : (
+            <div className="ccc-style-template-img" id={colorClass || ""}>
+              <img
+                alt="color_template.png"
+                className="cccs-tempate-img-item"
+                src={require("../../../image/color_template.png")}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,
@@ -2170,6 +2226,7 @@ export {
   DownloadMenuComponent,
   ChartColorsComponent,
   CloudUpdateComponent,
+  CustomColorComponent,
   TableSubmitComponent,
   FileUploadComponent,
   CloudTitleComponent,

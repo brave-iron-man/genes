@@ -2,7 +2,7 @@
  * @Author: wangyao 
  * @Date: 2019-07-26 13:52:53 
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-11-04 18:53:54
+ * @Last Modified time: 2020-12-10 17:26:19
  */
 //引进自定义less变量
 @import "../style/variable";
@@ -983,5 +983,29 @@ table {
   overflow: auto;
   .ant-checkbox-group-item {
     display: block !important;
+  }
+}
+
+.pc-img-box-diagram {
+  .hover path {
+    stroke: #ccc;
+  }
+
+  .hover text {
+    fill: #ccc;
+  }
+
+  .hover g.primary text {
+    fill: black;
+    font-weight: bold;
+  }
+
+  .hover g.secondary text {
+    fill: #333;
+  }
+
+  .hover path.primary {
+    stroke: #333;
+    stroke-opacity: 1;
   }
 }

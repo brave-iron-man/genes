@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18698226",
+      "name": "big",
+      "font_class": "big1",
+      "unicode": "e788",
+      "unicode_decimal": 59272
+    },
+    {
+      "icon_id": "18698227",
+      "name": "fine",
+      "font_class": "fine",
+      "unicode": "e789",
+      "unicode_decimal": 59273
+    },
+    {
+      "icon_id": "18698228",
+      "name": "Crude",
+      "font_class": "Crude",
+      "unicode": "e78a",
+      "unicode_decimal": 59274
+    },
+    {
+      "icon_id": "18698229",
+      "name": "g_ghorizontal_arc",
+      "font_class": "g_ghorizontal_arc",
+      "unicode": "e78b",
+      "unicode_decimal": 59275
+    },
+    {
+      "icon_id": "18698230",
+      "name": "small",
+      "font_class": "small1",
+      "unicode": "e78c",
+      "unicode_decimal": 59276
+    },
+    {
+      "icon_id": "18698231",
+      "name": "g_vertical_arc",
+      "font_class": "g_vertical_arc",
+      "unicode": "e78d",
+      "unicode_decimal": 59277
+    },
+    {
+      "icon_id": "18698232",
+      "name": "horizontal_arc",
+      "font_class": "horizontal_arc",
+      "unicode": "e78e",
+      "unicode_decimal": 59278
+    },
+    {
+      "icon_id": "18698233",
+      "name": "vertical_arc",
+      "font_class": "vertical_arc",
+      "unicode": "e78f",
+      "unicode_decimal": 59279
+    },
+    {
       "icon_id": "18613746",
       "name": "AssoNetWorkPlot",
       "font_class": "AssoNetWorkPlot",

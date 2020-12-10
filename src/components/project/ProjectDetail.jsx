@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-12-01 15:37:22
+ * @Last Modified time: 2020-12-08 17:17:58
  */
 
 import React, { Component } from "react";
@@ -77,6 +77,7 @@ const plotRoute = [
   "GOenrich",
   "SwissProt",
   "InteRadar",
+  "ArcDiagram",
   "SankeyPlot",
   "PCoAenvfit",
   "InteCorMap",
