@@ -2174,6 +2174,7 @@ class HeatMapPlot extends Component {
               columns2={columns2}
               data2={dataSource2}
               isFontweight2={isFontweight2}
+              isHeatmap={true}
             />
 
             <AdjustmentContainer tab={tab}>

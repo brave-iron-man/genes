@@ -1309,7 +1309,7 @@ const router_obj_trans = {
     child_first: "diffExp",
     child_second: "diffStats",
     child_third: "volcano",
-    child_fourth: "heatmap",
+    child_fourth: "heatmapAnalysis",
     child_fifth: "trend",
     child_sixth: "groupDiffVeen",
     child_seventh: "genomeCircos",

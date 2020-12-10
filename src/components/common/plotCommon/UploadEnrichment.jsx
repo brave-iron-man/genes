@@ -228,7 +228,7 @@ class UploadEnrichment extends Component {
             "first_props"
           );
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 20) {
           this.props.callBackFile(
             { error: "文件最大不超过2M！" },
             false,
@@ -295,7 +295,7 @@ class UploadEnrichment extends Component {
             "second_props"
           );
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 20) {
           this.props.callBackFile(
             {
               error: "文件最大不超过2M！"

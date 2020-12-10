@@ -929,6 +929,7 @@ class ClassificationAnalysis extends Component {
           .text(eventsArr[i])
           .attr("fill", "#000000")
           .attr("font-size", "11px")
+          .attr("font-family", "Arial")
           .attr("font-style", chartSet.latin_italics ? "italic" : "normal");
 
         if (groupDetail.group == 1) {

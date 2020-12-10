@@ -90,6 +90,9 @@ const AsyncVolcano = asyncProcessComponent(() =>
 const AsyncHeatmap = asyncProcessComponent(() =>
   import("../components/transcriptomeProcess/diffExpAnalysis/Heatmap")
 );
+const AsyncHeatmapAnalysis = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/diffExpAnalysis/HeatmapAnalysis")
+);
 const AsyncTrend = asyncProcessComponent(() =>
   import("../components/transcriptomeProcess/diffExpAnalysis/Trend")
 );
@@ -306,6 +309,11 @@ class TranscriptomeProcessRouter extends React.Component {
           path="/transcriptomeProcess/diffExpAnalysis/heatmap"
           exact
           component={AsyncHeatmap}
+        />
+        <Route
+          path="/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis"
+          exact
+          component={AsyncHeatmapAnalysis}
         />
         <Route
           path="/transcriptomeProcess/diffExpAnalysis/trend"
