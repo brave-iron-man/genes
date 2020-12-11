@@ -684,7 +684,9 @@ export default class SankeyPlot extends Component {
           return (i.color =
             index >= count
               ? valueArr[chartColors][index % valueArr[chartColors].length]
-              : colorsObj[i.name]);
+              : colorsObj[i.name]
+              ? colorsObj[i.name]
+              : "#6699cc");
         }
       })
       .style(

@@ -42,6 +42,7 @@ const tabArr = [
   }
 ];
 const DocList = props => {
+  console.log(props);
   return (
     <Fragment>
       <div className="clbt-doc-icon clbt-doc-icon-container">
@@ -57,7 +58,9 @@ const DocList = props => {
           {props.txt}
         </div>
         <span
-          className={`clbt-doc-more${props.arr.length ? "" : " hide"}`}
+          className={`clbt-doc-more${
+            props.arr && props.arr.length ? "" : " hide"
+          }`}
           onClick={() => {
             if (!localStorage.getItem("token")) {
               message.error("你还没有登录，请先登录！");
@@ -181,6 +184,7 @@ class CloudClassroom extends Component {
     this.showList();
     this.videoListFn();
     this.subjectsFn();
+
     this.setState({
       activeKey: hash === "#key" ? "0" : "1"
     });

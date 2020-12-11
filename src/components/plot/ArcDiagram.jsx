@@ -541,7 +541,7 @@ export default class ArcDiagram extends Component {
       .append("g")
       .attr("class", "diagram-text")
       .attr("font-family", l_title_font)
-      .attr("font-size", l_title_size)
+      .attr("font-size", l_title_size + "px")
       .attr("text-anchor", "end")
       .selectAll("g")
       .data(this.graph.nodes)

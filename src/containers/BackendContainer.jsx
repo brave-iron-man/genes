@@ -127,7 +127,8 @@ class BackendContainer extends Component {
           <LeftNavBack
             props={this.props}
             backendRoutes={
-              sessionStorage.getItem("admin") === "true"
+              sessionStorage.getItem("admin") === "true" ||
+              sessionStorage.getItem("role") === "support"
                 ? backendRoutesAdmin
                 : sessionStorage.getItem("role") !== "general_user"
                 ? backendRoutesManage
