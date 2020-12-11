@@ -209,10 +209,9 @@ export default class ArcDiagram extends Component {
           obj.submitState = 0;
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
-            this.drawFn();
-            // if (type === "default") {
-            //   this.drawFn();
-            // }
+            if (type === "default") {
+              this.drawFn();
+            }
           });
         } else {
           message.error(data.message);
@@ -272,21 +271,21 @@ export default class ArcDiagram extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          // const dataObj = columnsData(data.data_file);
-          // this.setState(
-          //   {
-          //     tab: 1,
-          //     submitState: 2,
-          //     ...data.param_data,
-          //     columns: dataObj.columns,
-          //     dataSource: dataObj.data,
-          //     plotData: data.plot_data.plot_data,
-          //     plot_file_path: data.data_file.path
-          //   },
-          //   () => {
-          //     this.drawFn();
-          //   }
-          // );
+          const dataObj = columnsData(data.data_file);
+          this.setState(
+            {
+              tab: 1,
+              submitState: 2,
+              ...data.param_data,
+              columns: dataObj.columns,
+              dataSource: dataObj.data,
+              plotData: data.plot_data,
+              plot_file_path: data.data_file.path
+            },
+            () => {
+              this.drawFn();
+            }
+          );
         } else {
           message.error(data.message);
         }
@@ -718,12 +717,26 @@ export default class ArcDiagram extends Component {
 
       if (
         this.state.width >
-        margin.left + margin.right + this.textObj.width + this.pathObj.width
+          margin.left +
+            margin.right +
+            this.textObj.width +
+            this.pathObj.width &&
+        this.state.height > height
       ) {
-        this.svg.style("left", "50%").style("transform", "translateX(-50%)");
-      }
-      if (this.state.height > height) {
-        this.svg.style("top", "50%").style("transform", "translateY(-50%)");
+        this.svg
+          .style("left", "50%")
+          .style("top", "50%")
+          .style("transform", "translate(-50%, -50%)");
+      } else {
+        if (
+          this.state.width >
+          margin.left + margin.right + this.textObj.width + this.pathObj.width
+        ) {
+          this.svg.style("left", "50%").style("transform", "translateX(-50%)");
+        }
+        if (this.state.height > height) {
+          this.svg.style("top", "50%").style("transform", "translateY(-50%)");
+        }
       }
     } else {
       this.overlay
@@ -739,14 +752,25 @@ export default class ArcDiagram extends Component {
           margin.top + margin.bottom + this.textObj.height + this.pathObj.height
         );
 
-      if (this.state.width > width) {
-        this.svg.style("left", "50%").style("transform", "translateX(-50%)");
-      }
       if (
+        this.state.width > width &&
         this.state.height >
-        margin.top + margin.bottom + this.textObj.height + this.pathObj.height
+          margin.top + margin.bottom + this.textObj.height + this.pathObj.height
       ) {
-        this.svg.style("top", "50%").style("transform", "translateY(-50%)");
+        this.svg
+          .style("left", "50%")
+          .style("top", "50%")
+          .style("transform", "translate(-50%, -50%)");
+      } else {
+        if (this.state.width > width) {
+          this.svg.style("left", "50%").style("transform", "translateX(-50%)");
+        }
+        if (
+          this.state.height >
+          margin.top + margin.bottom + this.textObj.height + this.pathObj.height
+        ) {
+          this.svg.style("top", "50%").style("transform", "translateY(-50%)");
+        }
       }
     }
   };
