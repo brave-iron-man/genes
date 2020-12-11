@@ -54,7 +54,8 @@ import {
   InputAddonComponent,
   SelectOwnComponent,
   AlternativeScheme,
-  MultiCheckboxComponent
+  MultiCheckboxComponent,
+  CheckedAlternativeScheme
 } from "../../common/analysisCommon/FormComponent";
 import api from "../../../fetch/transcriptome";
 import { handleFetchPostJson } from "../../../request/request";
@@ -3044,6 +3045,20 @@ class GroupDiff extends Component {
                   <AlternativeScheme
                     labelName="比较方案"
                     disabled={true}
+                    selectValue={compare_name}
+                    selectArr={alternativeArr}
+                    displayArr={compare_detail}
+                    alternativeChange={value =>
+                      this.differenceChange(value, "compare_name")
+                    }
+                    alternativeContainer={{
+                      marginTop: 24,
+                      marignBottom: 24,
+                      marginLeft: 10
+                    }}
+                  />
+                  <CheckedAlternativeScheme
+                    labelName="比较方案"
                     selectValue={compare_name}
                     selectArr={alternativeArr}
                     displayArr={compare_detail}

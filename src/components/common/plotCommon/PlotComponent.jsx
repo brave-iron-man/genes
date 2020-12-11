@@ -2212,6 +2212,19 @@ class CustomColorComponent extends Component {
   }
 }
 
+// // 图表颜色
+// class SingleMulticolor extends Component {
+
+//   render () {
+
+//     return (
+//       <div className="single-multicolor-style">
+
+//       </div>
+//     );
+//   }
+// }
+
 export {
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,

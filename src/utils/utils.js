@@ -472,7 +472,8 @@ export const fontTransform = {
   PlateletsPie: "icon-PieFlowerPlot",
   CalendarPlot: "icon-calendarPlot",
   // ArcDiagram: "icon-ArcDiagram1",
-  SunburstChart: "icon-SunburstChart"
+  SunburstChart: "icon-SunburstChart",
+  RadialStackedBar: "icon-RadialStackedBar"
 };
 
 // 匹配h1、h2标签、属性、内容

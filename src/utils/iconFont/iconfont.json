@@ -6,6 +6,69 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18766400",
+      "name": "Radial Stacked Bar",
+      "font_class": "RadialStackedBar",
+      "unicode": "e794",
+      "unicode_decimal": 59284
+    },
+    {
+      "icon_id": "18766381",
+      "name": "arc_evel",
+      "font_class": "arc_evel",
+      "unicode": "e78b",
+      "unicode_decimal": 59275
+    },
+    {
+      "icon_id": "18766382",
+      "name": "g_arc_evel",
+      "font_class": "g_arc_evel",
+      "unicode": "e78d",
+      "unicode_decimal": 59277
+    },
+    {
+      "icon_id": "18766383",
+      "name": "arc_vertical",
+      "font_class": "arc_vertical",
+      "unicode": "e78e",
+      "unicode_decimal": 59278
+    },
+    {
+      "icon_id": "18766384",
+      "name": "arc_monochrome",
+      "font_class": "arc_monochrome",
+      "unicode": "e78f",
+      "unicode_decimal": 59279
+    },
+    {
+      "icon_id": "18766385",
+      "name": "g_arc_Multicolor",
+      "font_class": "g_arc_Multicolor",
+      "unicode": "e790",
+      "unicode_decimal": 59280
+    },
+    {
+      "icon_id": "18766386",
+      "name": "g_vertical",
+      "font_class": "g_vertical",
+      "unicode": "e791",
+      "unicode_decimal": 59281
+    },
+    {
+      "icon_id": "18766387",
+      "name": "g_arc_monochrome",
+      "font_class": "g_arc_monochrome",
+      "unicode": "e792",
+      "unicode_decimal": 59282
+    },
+    {
+      "icon_id": "18766389",
+      "name": "arc_Multicolor",
+      "font_class": "arc_Multicolor",
+      "unicode": "e793",
+      "unicode_decimal": 59283
+    },
+    {
       "icon_id": "18698226",
       "name": "big",
       "font_class": "big1",
@@ -27,39 +90,11 @@
       "unicode_decimal": 59274
     },
     {
-      "icon_id": "18698229",
-      "name": "g_ghorizontal_arc",
-      "font_class": "g_ghorizontal_arc",
-      "unicode": "e78b",
-      "unicode_decimal": 59275
-    },
-    {
       "icon_id": "18698230",
       "name": "small",
       "font_class": "small1",
       "unicode": "e78c",
       "unicode_decimal": 59276
-    },
-    {
-      "icon_id": "18698231",
-      "name": "g_vertical_arc",
-      "font_class": "g_vertical_arc",
-      "unicode": "e78d",
-      "unicode_decimal": 59277
-    },
-    {
-      "icon_id": "18698232",
-      "name": "horizontal_arc",
-      "font_class": "horizontal_arc",
-      "unicode": "e78e",
-      "unicode_decimal": 59278
-    },
-    {
-      "icon_id": "18698233",
-      "name": "vertical_arc",
-      "font_class": "vertical_arc",
-      "unicode": "e78f",
-      "unicode_decimal": 59279
     },
     {
       "icon_id": "18613746",

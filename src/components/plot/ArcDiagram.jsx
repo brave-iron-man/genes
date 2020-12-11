@@ -119,20 +119,36 @@ export default class ArcDiagram extends Component {
     sort: "name",
     lineShape: "0",
     lineWidthValue: 1,
+
+    multicolor: "AAAS",
     chartColors: "#73baf5",
     lineWidthBool: "custom",
     chartTypeArr: [
       {
         checked: true,
         title: "水平方向",
-        icon: "icon-g_ghorizontal_arc",
-        iconActive: "icon-horizontal_arc"
+        icon: "icon-g_arc_evel",
+        iconActive: "icon-arc_evel"
       },
       {
         checked: false,
         title: "垂直方向",
-        icon: "icon-g_vertical_arc",
-        iconActive: "icon-vertical_arc"
+        icon: "icon-g_vertical",
+        iconActive: "icon-arc_vertical"
+      }
+    ],
+    chartColorArr: [
+      {
+        title: "多色",
+        checked: true,
+        icon: "icon-g_arc_Multicolor",
+        iconActive: "icon-arc_Multicolor"
+      },
+      {
+        title: "单色",
+        checked: false,
+        icon: "icon-g_arc_monochrome",
+        iconActive: "icon-arc_monochrome"
       }
     ],
 
@@ -387,12 +403,17 @@ export default class ArcDiagram extends Component {
 
   // 图表类型、样式
   multiChange = (value, index, type) => {
-    let { iconArr, chartTypeArr } = this.state;
+    let { iconArr, chartTypeArr, chartColorArr } = this.state;
     if (type === "chartType") {
       chartTypeArr.forEach((item, i) => {
         chartTypeArr[i].checked = false;
       });
       chartTypeArr[index].checked = true;
+    } else if (type === "chartColor") {
+      chartColorArr.forEach((item, i) => {
+        chartColorArr[i].checked = false;
+      });
+      chartColorArr[index].checked = true;
     } else {
       chartStyleArr[index].checked = value;
     }
@@ -400,7 +421,8 @@ export default class ArcDiagram extends Component {
     this.setState(
       {
         iconArr,
-        chartTypeArr
+        chartTypeArr,
+        chartColorArr
       },
       () => {
         // this.drawFn();
@@ -481,8 +503,10 @@ export default class ArcDiagram extends Component {
       plotData,
       nodeSize,
       lineShape,
+      multicolor,
       chartColors,
       chartTypeArr,
+      chartColorArr,
       lineWidthBool,
       lineWidthValue,
 
@@ -526,10 +550,12 @@ export default class ArcDiagram extends Component {
       links
     };
 
-    // this.color = d3.scaleOrdinal(
-    //   this.graph.nodes.sort(selectObj[sort]).map(d => d.group),
-    //   d3.schemeCategory10
-    // );
+    this.color = d3.scaleOrdinal(
+      this.graph.nodes.sort(selectObj[sort]).map(d => d.id),
+      // this.graph.nodes.sort(selectObj[sort]).map(d => d.group),
+      discreteColorsCollection[multicolor]
+      // d3.schemeCategory10
+    );
 
     // this.graph.nodes.forEach((item, index) => {
     //   textCircleSpace =
@@ -564,7 +590,9 @@ export default class ArcDiagram extends Component {
             .append("circle")
             .attr("r", nodeSize)
             // .attr("r", d => d.group)
-            .attr("fill", chartColors)
+            .attr("fill", d =>
+              chartColorArr[0].checked ? this.color(d.id) : chartColors
+            )
         // .attr("fill", d => this.color(d.group))
       );
 
@@ -642,7 +670,9 @@ export default class ArcDiagram extends Component {
         lineWidthBool === "custom" ? lineWidthValue : d.value
       )
       // .attr("stroke-width", d => d.value)
-      .attr("stroke", chartColors)
+      .attr("stroke", d =>
+        chartColorArr[0].checked ? this.color(d.source.id) : chartColors
+      )
       // .attr("stroke", d =>
       //   d.source.group === d.target.group ? this.color(d.source.group) : "#aaa"
       // )
@@ -965,8 +995,10 @@ export default class ArcDiagram extends Component {
       sort,
       nodeSize,
       lineShape,
+      multicolor,
       chartColors,
       chartTypeArr,
+      chartColorArr,
       lineWidthBool,
       lineWidthValue,
 
@@ -1047,21 +1079,43 @@ export default class ArcDiagram extends Component {
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <ChartColorsComponent
+                  <MultiCheckedIconComponent
                     labelName="图表颜色"
-                    selectValue={chartColors}
+                    iconArr={chartColorArr}
+                    multiChange={(value, index) =>
+                      this.multiChange(value, index, "chartColor")
+                    }
+                    mutiCheckedIconStyle={{
+                      marginTop: 25,
+                      marginBottom: 20
+                    }}
+                  />
+
+                  <ChartColorsComponent
+                    labelName="图表颜色"
+                    selectValue={multicolor}
                     colorArrIcon={discreteColorsArr}
                     selectChange={value =>
-                      this.selectChange(value, "chartColors", "chartSet")
+                      this.selectChange(value, "multicolor", "chartSet")
                     }
                     labelNameStyle={{
-                      marginRight: 30
+                      display: "none"
                     }}
-                  /> */}
-
+                    chartColorsBox={{
+                      paddingLeft: 116,
+                      display: chartColorArr[0].checked ? "flex" : "none"
+                    }}
+                  />
                   <CustomColorComponent
                     colorBg={chartColors}
                     colorClass="chart-set-color"
+                    labelNameStyle={{
+                      display: "none"
+                    }}
+                    customColorStyle={{
+                      paddingLeft: 116,
+                      display: chartColorArr[0].checked ? "none" : "flex"
+                    }}
                   />
 
                   <MultiCheckedIconComponent
@@ -1147,7 +1201,7 @@ export default class ArcDiagram extends Component {
                   header={
                     <TooltipComponent content="标签设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     colorHide={true}
