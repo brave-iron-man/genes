@@ -382,19 +382,19 @@ class RadarChart extends Component {
     const { graphState, themeState, xaxisState } = this.state;
     switch (name) {
       case "graph":
-        this.setState(() => ({
+        this.setState({
           graphState: !graphState
-        }));
+        });
         break;
       case "theme":
-        this.setState(() => ({
+        this.setState({
           themeState: !themeState
-        }));
+        });
         break;
       case "xaxis":
-        this.setState(() => ({
+        this.setState({
           xaxisState: !xaxisState
-        }));
+        });
         break;
     }
   };

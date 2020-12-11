@@ -245,24 +245,24 @@ class AbundanceComponent extends Component {
     if (!storageFn("token") || !this.chartOpen) return;
     switch (name) {
       case "graph":
-        this.setState(() => ({
+        this.setState({
           graphState: !graphState
-        }));
+        });
         break;
       case "theme":
-        this.setState(() => ({
+        this.setState({
           themeState: !themeState
-        }));
+        });
         break;
       case "xaxis":
-        this.setState(() => ({
+        this.setState({
           xaxisState: !xaxisState
-        }));
+        });
         break;
       case "yaxis":
-        this.setState(() => ({
+        this.setState({
           yaxisState: !yaxisState
-        }));
+        });
         break;
     }
   };
