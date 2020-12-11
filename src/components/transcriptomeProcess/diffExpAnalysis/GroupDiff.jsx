@@ -282,6 +282,7 @@ class GroupDiff extends Component {
       alternativeValue: "",
       alternativeArr: [],
       compare_detail: [],
+      compare_detail_arr: [],
       sigMethod: "",
       sigLevel: "",
       FC: "",
@@ -302,7 +303,9 @@ class GroupDiff extends Component {
       resultArr: [],
       isFold: false,
       runBool: false,
-      vennValue: ""
+      vennValue: "",
+      checkedAll: true,
+      indeterminate: false
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -362,6 +365,7 @@ class GroupDiff extends Component {
       compare_name,
       record,
       compare_detail,
+      compare_detail_arr,
       sigMethod,
       sigLevel,
       FC,
@@ -380,6 +384,11 @@ class GroupDiff extends Component {
         : {
             base_record: record
           };
+
+    let fitlerArr = [];
+    compare_detail_arr.forEach((item, index) => {
+      if (!item.checked) fitlerArr.push(item.value);
+    });
     handleFetchPostJson(api.trans_venn, {
       ...params,
       project_id: this.project_id,
@@ -432,6 +441,7 @@ class GroupDiff extends Component {
   };
   // 获取数据
   vennRecord = (params, type) => {
+    let { checkedAll, indeterminate } = this.state;
     let stateObj =
       type === "origin"
         ? {
@@ -506,12 +516,32 @@ class GroupDiff extends Component {
           });
           stateObj.classSet.sample = selectArr[0];
           stateObj.classSet.sampleBg = selectArr[0];
+
+          let compare_detail_arr = [];
+          data.compare_detail.forEach((item, index) => {
+            compare_detail_arr.push({
+              name: item,
+              value: item,
+              checked: true
+            });
+          });
+          if (!data.compare_detail_arr || !data.compare_detail_arr.length) {
+            checkedAll = true;
+            indeterminate = false;
+          } else {
+            checkedAll = false;
+            indeterminate = true;
+          }
+
           this.setState(
             {
               ...stateObj,
               selectArr,
               barCircle,
               downloadOptions,
+              compare_detail_arr,
+              checkedAll,
+              indeterminate,
               colors: [...valueRgbArr.first_color],
               labelColors: [...valueRgbArr.first_color],
               center_txt: data.res.json_data.flower_center,
@@ -2154,6 +2184,38 @@ class GroupDiff extends Component {
     });
   };
 
+  checkboxChange = (checked, index) => {
+    let { checkedAll, indeterminate, compare_detail_arr } = this.state;
+    compare_detail_arr[index].checked = checked;
+    let arr = compare_detail_arr.filter((item, i) => item.checked === true);
+    if (!arr.length) {
+      checkedAll = false;
+      indeterminate = false;
+    } else if (arr.length !== compare_detail_arr.length) {
+      checkedAll = false;
+      indeterminate = true;
+    } else {
+      checkedAll = true;
+      indeterminate = false;
+    }
+    this.setState({
+      checkedAll,
+      indeterminate,
+      compare_detail_arr
+    });
+  };
+
+  checkboxAllChange = e => {
+    let { compare_detail_arr } = this.state;
+    compare_detail_arr.forEach((item, index) => {
+      compare_detail_arr[index].checked = e.target.checked;
+    });
+    this.setState({
+      indeterminate: false,
+      checkedAll: e.target.checked
+    });
+  };
+
   selectChartChange = (value, obj_name, name) => {
     let {
       chartSet,
@@ -2794,7 +2856,10 @@ class GroupDiff extends Component {
       downloadOptions,
       plot_mode,
       runBool,
-      vennValue
+      vennValue,
+      compare_detail_arr,
+      indeterminate,
+      checkedAll
     } = this.state;
     return (
       <div className="analysis-container">
@@ -3027,7 +3092,20 @@ class GroupDiff extends Component {
                       selectArr={record_list}
                       selectValue={record}
                       selectChange={(value, option) => {
+                        let compare_detail_arr = [];
+                        record_list[option.props.index].compare_detail.forEach(
+                          () => {
+                            compare_detail_arr.push({
+                              name: item,
+                              value: item,
+                              checked: true
+                            });
+                          }
+                        );
                         this.setState({
+                          checkedAll: true,
+                          compare_detail_arr,
+                          indeterminate: false,
                           FC: record_list[option.props.index].FC,
                           record: record_list[option.props.index].record,
                           sigLevel: record_list[option.props.index].sigLevel,
@@ -3057,11 +3135,16 @@ class GroupDiff extends Component {
                       marginLeft: 10
                     }}
                   />
-                  <CheckedAlternativeScheme
+                  {/* <CheckedAlternativeScheme
                     labelName="比较方案"
+                    selectDisabled={true}
+                    checkedAll={checkedAll}
                     selectValue={compare_name}
                     selectArr={alternativeArr}
-                    displayArr={compare_detail}
+                    indeterminate={indeterminate}
+                    displayArr={compare_detail_arr}
+                    checkboxChange={this.checkboxChange}
+                    checkboxAllChange={this.checkboxAllChange}
                     alternativeChange={value =>
                       this.differenceChange(value, "compare_name")
                     }
@@ -3070,7 +3153,7 @@ class GroupDiff extends Component {
                       marignBottom: 24,
                       marginLeft: 10
                     }}
-                  />
+                  /> */}
                   <div
                     style={{
                       marginTop: 20,

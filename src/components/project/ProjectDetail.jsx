@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-12-08 17:17:58
+ * @Last Modified time: 2020-12-11 15:34:12
  */
 
 import React, { Component } from "react";
@@ -84,9 +84,10 @@ const plotRoute = [
   "ViolinPlot",
   "KEGGenrich",
   "StreamGraph",
+  "CalendarPlot",
   "PlateletsPie",
   "AssoNetWorkPlot",
-  "CalendarPlot"
+  "RadarBarPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

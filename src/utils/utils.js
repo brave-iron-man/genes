@@ -473,7 +473,7 @@ export const fontTransform = {
   CalendarPlot: "icon-calendarPlot",
   // ArcDiagram: "icon-ArcDiagram1",
   SunburstChart: "icon-SunburstChart",
-  RadialStackedBar: "icon-RadialStackedBar"
+  RadarBarPlot: "icon-RadialStackedBar"
 };
 
 // 匹配h1、h2标签、属性、内容
