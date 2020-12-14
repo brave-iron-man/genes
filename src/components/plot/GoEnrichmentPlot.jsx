@@ -1812,6 +1812,7 @@ class GoEnrichmentPlot extends Component {
               padjustMethod={padjustMethod}
               topN={topN}
               valueChange={this.valueChange}
+              isGoEnrichment={true}
             />
 
             <AdjustmentContainer tab={tab}>

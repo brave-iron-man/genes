@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message, Select, Modal } from "antd";
+import { Input, Table, Upload, message, Select, Modal, Icon } from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
@@ -39,7 +39,8 @@ class UploadEnrichment extends Component {
       total: 0,
       current: 1,
       pageSize: 5,
-      dataSource: []
+      dataSource: [],
+      isUpload: false
     };
   }
 
@@ -245,6 +246,9 @@ class UploadEnrichment extends Component {
         );
       },
       customRequest: ({ file, onError }) => {
+        this.setState({
+          isUpload: true
+        });
         handleFetchGet(api.storage).then(res => {
           if (res.data.code === 2000) {
             let storage =
@@ -258,8 +262,10 @@ class UploadEnrichment extends Component {
               handleFetchPostJson("plot/uploadlocal/", formData)
                 .then(res => {
                   if (res.data.code === 2000) {
+                    this.setState({ isUpload: false });
                     this.props.callBackFile(res.data, true, "first_props");
                   } else {
+                    this.setState({ isUpload: false });
                     this.props.callBackFile(
                       {
                         error:
@@ -273,6 +279,7 @@ class UploadEnrichment extends Component {
                 })
                 .catch(onError);
             } else {
+              this.setState({ isUpload: false });
               message.error("存储空间已达上限！");
             }
           }
@@ -486,7 +493,7 @@ class UploadEnrichment extends Component {
             </div>
           </div>
         </Modal>
-        <div style={{ height: "80px" }}>
+        <div style={{ height: "80px", position: "relative" }}>
           <div className="upload" style={{ marginTop: "-10px" }}>
             <div className="upload-item1">
               <div
@@ -609,6 +616,27 @@ class UploadEnrichment extends Component {
               </div>
             </div>
           </div>
+          {!this.props.uploadState &&
+            this.state.isUpload &&
+            this.props.isGoEnrichment && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "40px",
+                  left: "76px",
+                  display: "flex",
+                  alignItems: "center"
+                }}
+              >
+                <Icon
+                  type="sync"
+                  spin
+                  style={{ fontSize: "20px", marginRight: "5px" }}
+                />
+                <span>正在上传...</span>
+              </div>
+            )}
+
           <div
             className={`file-err${
               this.props.uploadState ? " success-color" : ""
