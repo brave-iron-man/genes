@@ -13,6 +13,7 @@ import {
   InputNumber
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import {
@@ -816,7 +817,12 @@ class RadarChart extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">交互雷达图</div>
+            {/* <div className="title">交互雷达图</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="交互雷达图"
+              helpTitle="查看帮助"
+            />
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

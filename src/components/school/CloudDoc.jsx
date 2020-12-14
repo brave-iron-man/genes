@@ -20,13 +20,12 @@ export default class CloudDoc extends PureComponent {
   };
   componentDidMount() {
     console.log(this.props);
+    const { state } = this.props.location;
     this.setState({
-      title: this.props.location.state.title,
-      selectedKeys: this.props.location.state.selectedKeys
+      title: state.title,
+      selectedKeys: state.selectedKeys
     });
-    this.getMd(
-      this.props.location.state.url + "?token=" + new Date().getTime()
-    );
+    this.getMd(state.url + "?token=" + new Date().getTime());
   }
   scrollFn = () => {
     let windowTop = 0;

@@ -11,6 +11,7 @@ import {
   Radio
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import {
@@ -1214,7 +1215,9 @@ class CorrelationPlot extends Component {
     */
     const colors = heatMapColor[chartParam.color_name];
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
 
     const svg = d3
       .select(".charts")
@@ -1241,9 +1244,11 @@ class CorrelationPlot extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSize + 5 + toRight},${
-          i * gridSize + gridSize / 2 + toBottom + 5
-        })`;
+        return `translate(${xLines.length * gridSize + 5 + toRight},${i *
+          gridSize +
+          gridSize / 2 +
+          toBottom +
+          5})`;
       })
       .attr("text-anchor", "start")
       .attr("fill", yaxisParam.y_text_color)
@@ -1280,9 +1285,10 @@ class CorrelationPlot extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
-          yLines.length * gridSize + 6 + toBottom
-        })rotate(-90)`;
+        return `translate(${i * gridSize +
+          5 +
+          gridSize / 2 +
+          toRight},${yLines.length * gridSize + 6 + toBottom})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", xaxisParam.x_text_color)
@@ -1313,7 +1319,10 @@ class CorrelationPlot extends Component {
       data_tip_backup.push(item.toFixed(2));
     });
 
-    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
+    const colorScale = d3
+      .scaleLinear()
+      .domain(data_tip_backup)
+      .range(colors);
 
     heatMapData.sort((a, b) => {
       return a.value - b.value;
@@ -1339,7 +1348,7 @@ class CorrelationPlot extends Component {
         .attr("hour", `${heatMapData[i].hour}`)
         .attr("day", `${heatMapData[i].day}`)
         .attr("value", heatMapData[i].value)
-        .on("mouseover", function () {
+        .on("mouseover", function() {
           let self = d3.select(this);
           const hour = self.attr("hour"),
             day = self.attr("day"),
@@ -1375,7 +1384,7 @@ class CorrelationPlot extends Component {
           d3.select(`.x-${stripscript(hour)}`).attr("fill", "red");
           d3.select(`.y-${stripscript(day)}`).attr("fill", "red");
         })
-        .on("mouseout", function () {
+        .on("mouseout", function() {
           let self = d3.select(this);
           const hour_length = Number.parseInt(self.attr("hour_length")),
             day_length = Number.parseInt(self.attr("day_length")),
@@ -1461,12 +1470,10 @@ class CorrelationPlot extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${
-          margin.left +
+        `translate(${margin.left +
           gridSize * xLines.length +
           toRight +
-          this.state.max_length * 18
-        },${margin.top + toBottom})`
+          this.state.max_length * 18},${margin.top + toBottom})`
       );
 
     legend_container
@@ -1590,13 +1597,11 @@ class CorrelationPlot extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${
-          margin.left +
+        `translate(${margin.left +
           gridSize * xLines.length +
           toRight +
           55 +
-          this.state.max_length * 15
-        },${margin.top + toBottom})`
+          this.state.max_length * 15},${margin.top + toBottom})`
       )
       .style(
         "display",
@@ -1657,9 +1662,9 @@ class CorrelationPlot extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${
-          (width - margin.left - margin.right) / 2 + toRight + margin.left
-        } 25)`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          toRight +
+          margin.left} 25)`
       )
       .attr("text-anchor", "middle")
       .text(themeParam.main_title)
@@ -1674,9 +1679,9 @@ class CorrelationPlot extends Component {
       .attr("class", "xaxis-title")
       .attr(
         "transform",
-        `translate(${
-          (width - margin.left - margin.right) / 2 + margin.left + toRight
-        } ${height + toBottom - 60})`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left +
+          toRight} ${height + toBottom - 60})`
       )
       .attr("text-anchor", "middle")
       .text(xaxisParam.x_title)
@@ -1691,9 +1696,9 @@ class CorrelationPlot extends Component {
       .attr("class", "yaxis-title")
       .attr(
         "transform",
-        `translate(${10} ${
-          (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
-        }) rotate(-90)`
+        `translate(${10} ${(height - margin.top - margin.bottom) / 2 +
+          margin.top +
+          toBottom}) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yaxisParam.y_title)
@@ -1825,7 +1830,7 @@ class CorrelationPlot extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function () {
+      .on("click", function() {
         const self = this;
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
@@ -1955,7 +1960,7 @@ class CorrelationPlot extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function () {
+      .on("click", function() {
         const self = this;
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
@@ -2167,13 +2172,11 @@ class CorrelationPlot extends Component {
       t = obj.target,
       treeDepth_num = this.state.treeDepth_num;
     if (t.isChildren) {
-      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${
-        s.y + treeDepth_num
-      },${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${s.y +
+        treeDepth_num},${t.x}L${t.y},${t.x}`;
     } else {
-      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${
-        s.y + (t.y - s.y) / 2
-      },${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${s.y +
+        (t.y - s.y) / 2},${t.x}L${t.y},${t.x}`;
     }
   };
 
@@ -2184,13 +2187,11 @@ class CorrelationPlot extends Component {
       treeDepth_num = this.state.treeDepth_num;
 
     if (t.isChildren) {
-      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${
-        s.y + treeDepth_num
-      }L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${s.y +
+        treeDepth_num}L${t.x},${t.y}`;
     } else {
-      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${
-        s.y + (t.y - s.y) / 2
-      }L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${s.y +
+        (t.y - s.y) / 2}L${t.x},${t.y}`;
     }
   };
 
@@ -2317,7 +2318,12 @@ class CorrelationPlot extends Component {
                 />
               </Dropdown>
             </div>
-            <div className="title">交互相关系数图</div>
+            {/* <div className="title">交互相关系数图</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              helpTitle="交互相关系数图"
+              title="交互相关系数图"
+            />
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

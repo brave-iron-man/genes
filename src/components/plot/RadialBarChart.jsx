@@ -22,6 +22,7 @@ import {
   fontsize_list,
   stripscript
 } from "../../utils/tableMethods";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -354,7 +355,9 @@ class RadialBarChart extends Component {
       newCategories.push(stripscript(item));
     });
 
-    d3.selectAll(".radialBarChart").select("svg").remove();
+    d3.selectAll(".radialBarChart")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".radialBarChart")
       .append("svg")
@@ -400,7 +403,7 @@ class RadialBarChart extends Component {
       .data(d => d)
       .join("path")
       .attr("cursor", "pointer")
-      .on("mousemove", function (e) {
+      .on("mousemove", function(e) {
         const State = e.data.State,
           value = e.data[d3.select(this.parentNode).attr("id")],
           x_offset = d3.mouse(this)[0],
@@ -437,13 +440,18 @@ class RadialBarChart extends Component {
           .attr(
             "transform",
             d => `
-            rotate(${
-              ((xScale(d.State) + xScale.bandwidth() / 2) * 180) / Math.PI - 90
-            })
+            rotate(${((xScale(d.State) + xScale.bandwidth() / 2) * 180) /
+              Math.PI -
+              90})
             translate(${innerRadius},0)
           `
           )
-          .call(g => g.append("line").attr("x2", -5).attr("stroke", "#000"))
+          .call(g =>
+            g
+              .append("line")
+              .attr("x2", -5)
+              .attr("stroke", "#000")
+          )
           .call(g =>
             g
               .append("text")
@@ -1060,7 +1068,12 @@ class RadialBarChart extends Component {
                 />
               </Dropdown>
             </div>
-            <div className="title">雷达柱状图</div>
+            {/* <div className="title">雷达柱状图</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="雷达柱状图"
+              helpTitle="查看帮助"
+            />
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

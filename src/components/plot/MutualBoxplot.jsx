@@ -16,6 +16,7 @@ import {
   download,
   fontSizeArr
 } from "../../utils/utils";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
@@ -1169,7 +1170,12 @@ export default class MutualBoxplot extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            <div className="title">{this.state.plotTitle}</div>
+            {/* <div className="title">{this.state.plotTitle}</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="交互盒形图"
+              helpTitle="查看帮助"
+            />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">

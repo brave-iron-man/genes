@@ -2564,7 +2564,7 @@ export default class VFDB extends Component {
           <div className="plot-content-item1" style={{ position: "relative" }}>
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="交互二维PCA图"
+              title="交互PCA分析"
               helpTitle="查看帮助"
               helpBool={true}
             />

@@ -12,6 +12,7 @@ import {
   font_list,
   fontsize_list
 } from "../../utils/tableMethods";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -997,7 +998,12 @@ class CalendarHeatmap extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">交互日历图</div>
+            {/* <div className="title">交互日历图</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="交互日历图"
+              helpTitle="查看帮助"
+            />
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
