@@ -2193,10 +2193,11 @@ class Heatmap extends Component {
                   style={{
                     marginTop: "10px",
                     marginLeft: "20px",
-                    fontSize: "15px"
+                    fontSize: "15px",
+                    color: "red"
                   }}
                 >
-                  请优先使用聚类分析(优化版)，此节不再提供分析功能，2021年1月1号将下线。
+                  请优先使用“聚类分析(优化版)”此节不再提供分析功能，2021年1月1号将下线。
                 </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
