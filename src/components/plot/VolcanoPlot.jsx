@@ -407,34 +407,34 @@ class VolcanoPlot extends Component {
     } = this.state;
     switch (name) {
       case "graph":
-        this.setState(() => ({
+        this.setState({
           graphState: !graphState
-        }));
+        });
         break;
       case "theme":
-        this.setState(() => ({
+        this.setState({
           themeState: !themeState
-        }));
+        });
         break;
       case "xaxis":
-        this.setState(() => ({
+        this.setState({
           xaxisState: !xaxisState
-        }));
+        });
         break;
       case "yaxis":
-        this.setState(() => ({
+        this.setState({
           yaxisState: !yaxisState
-        }));
+        });
         break;
       case "legend":
-        this.setState(() => ({
+        this.setState({
           legendState: !legendState
-        }));
+        });
         break;
       case "parameter":
-        this.setState(() => ({
+        this.setState({
           parameterState: !parameterState
-        }));
+        });
         break;
     }
   };
