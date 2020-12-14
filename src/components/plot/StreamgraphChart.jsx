@@ -10,6 +10,7 @@ import {
   Slider,
   message
 } from "antd";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
@@ -384,7 +385,9 @@ class StreamgraphChart extends Component {
       }
     });
 
-    d3.select(".streamgraph-charts").select("svg").remove();
+    d3.select(".streamgraph-charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".streamgraph-charts")
       .append("svg")
@@ -399,9 +402,18 @@ class StreamgraphChart extends Component {
       .scaleLinear()
       .domain([0, max_stack + Math.abs(min_stack) + 20])
       .range([height - margin.bottom, margin.top]);
-    const xAxis = d3.axisBottom(xScale).ticks(6).tickSize(5);
-    const yAxis = d3.axisLeft(yScale).ticks(6).tickSize(5);
-    const yAxisRight = d3.axisRight(yScale).ticks(6).tickSize(5);
+    const xAxis = d3
+      .axisBottom(xScale)
+      .ticks(6)
+      .tickSize(5);
+    const yAxis = d3
+      .axisLeft(yScale)
+      .ticks(6)
+      .tickSize(5);
+    const yAxisRight = d3
+      .axisRight(yScale)
+      .ticks(6)
+      .tickSize(5);
 
     if (!chartParam.orders) {
       dateArr.forEach(item => {
@@ -456,9 +468,8 @@ class StreamgraphChart extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left) / 2 + margin.left},${margin.top /
+          2})`
       )
       .append("text")
       .text(themeParam.main_title)
@@ -473,9 +484,9 @@ class StreamgraphChart extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left) / 2 + margin.left},${
-          height - margin.bottom + 70
-        })`
+        `translate(${(width - margin.left) / 2 + margin.left},${height -
+          margin.bottom +
+          70})`
       )
       .append("text")
       .text(xaxisParam.x_title)
@@ -490,9 +501,9 @@ class StreamgraphChart extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
+          2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(yaxisParam.y_title)
@@ -525,7 +536,7 @@ class StreamgraphChart extends Component {
         return `area-details area-details-${d.key}`;
       })
       .attr("d", area)
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         stack_data.forEach(item => {
           if (item.key != e.key) {
             d3.selectAll(`.area-details-${item.key}`).attr("opacity", 0.5);
@@ -534,7 +545,7 @@ class StreamgraphChart extends Component {
           }
         });
       })
-      .on("mousemove", function (e) {
+      .on("mousemove", function(e) {
         let x_offset = d3.mouse(this)[0];
         let y_offset = d3.mouse(this)[1];
         let index = that.getOffset(xAxis_arr, x_offset);
@@ -600,7 +611,7 @@ class StreamgraphChart extends Component {
         .attr("height", 15)
         .attr("fill", color[i])
         .attr("key", stripscript(fields_origin[i]))
-        .on("mouseover", function () {
+        .on("mouseover", function() {
           let key = d3.select(this).attr("key");
           fields_origin.forEach(item => {
             if (item == key) {
@@ -1248,7 +1259,12 @@ class StreamgraphChart extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">交互河流图</div>
+            {/* <div className="title">交互河流图</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="交互河流图"
+              helpTitle="查看帮助"
+            />
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

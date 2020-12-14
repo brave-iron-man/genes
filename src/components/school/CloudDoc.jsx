@@ -6,27 +6,118 @@ import $ from "jquery";
 import { history } from "../../App";
 import HomeNav from "../../components/home/HomeNav";
 import { handleFetchGet } from "../../request/request";
+import api from "../../fetch/fetch";
 import "../../style/cloudDoc";
 const { TreeNode } = Tree;
 
+const typeObj = {
+  "#cloudplot": "云图汇"
+};
 export default class CloudDoc extends PureComponent {
   currObj;
   offsetTop = 0;
   state = {
     title: "",
     md: "",
+    loopArr: [],
     rightNav: [],
-    selectedKeys: []
+    selectedKeys: [],
+    expandedKeys: []
   };
   componentDidMount() {
     console.log(this.props);
     const { state } = this.props.location;
-    this.setState({
-      title: state.title,
-      selectedKeys: state.selectedKeys
-    });
-    this.getMd(state.url + "?token=" + new Date().getTime());
+    if (state) {
+      this.setState({
+        title: state.title,
+        selectedKeys: state.selectedKeys
+      });
+      this.getMd(state.url + "?time=" + new Date().getTime());
+    } else {
+      this.showList();
+    }
   }
+
+  // 数据处理
+  dataFn = arr => {
+    if (!arr || !arr.length) return;
+    let params;
+    const { match, location } = this.props;
+    let title = location.hash
+      ? typeObj[location.hash]
+        ? typeObj[location.hash]
+        : "云图汇"
+      : "云图汇";
+    let loopArr = [
+      {
+        title: title,
+        key: title,
+        selectable: false,
+        children: [
+          {
+            title: "使用帮助",
+            key: "使用帮助",
+            selectable: false,
+            children: []
+          }
+        ]
+      }
+    ];
+    arr.map((item, index) => {
+      if (item.sub_class === match.params.name) {
+        params = item;
+      }
+      loopArr[0].children[0].children.push({
+        key: item.title,
+        title: item.title,
+        selectable: true,
+        url: item.doc_addr
+      });
+    });
+    this.paramsFn(params ? params : arr[0]);
+    this.setState({
+      loopArr
+    });
+  };
+
+  paramsFn = obj => {
+    let title = obj.title;
+    let selectedKeys = [obj.title];
+    const { location } = this.props;
+
+    let expandedKeys = [
+      location.hash
+        ? typeObj[location.hash]
+          ? typeObj[location.hash]
+          : "云图汇"
+        : "云图汇",
+      "使用帮助",
+      obj.title
+    ];
+
+    this.setState({
+      title,
+      selectedKeys,
+      expandedKeys
+    });
+
+    this.getMd(obj.doc_addr + "?time=" + new Date().getTime());
+  };
+
+  // 云文档
+  showList = () => {
+    const { match, location } = this.props;
+    handleFetchGet(api.show_doc)
+      .then(res => {
+        if (location.hash === "#cloudplot") {
+          this.dataFn(res.data.plot_list);
+        } else {
+          // 在没有找到hash的情况下
+          this.dataFn(res.data.plot_list);
+        }
+      })
+      .catch(err => {});
+  };
   scrollFn = () => {
     let windowTop = 0;
     let _this = this;
@@ -139,7 +230,7 @@ export default class CloudDoc extends PureComponent {
       selectedKeys: selectedKeys,
       title: selectedNodes[0].props.title
     });
-    this.getMd(selectedNodes[0].props.url + "?token=" + new Date().getTime());
+    this.getMd(selectedNodes[0].props.url + "?time=" + new Date().getTime());
   };
   render() {
     const loop = data =>
@@ -149,6 +240,16 @@ export default class CloudDoc extends PureComponent {
         }
         return <TreeNode {...item} />;
       });
+
+    const { state } = this.props.location;
+    const {
+      md,
+      title,
+      loopArr,
+      rightNav,
+      selectedKeys,
+      expandedKeys
+    } = this.state;
     return (
       <div className="cloud-doc">
         <HomeNav isClassroom={true} isColor={true} />
@@ -160,31 +261,29 @@ export default class CloudDoc extends PureComponent {
             </div>
             <Tree
               onSelect={this.onSelect}
-              defaultExpandedKeys={this.props.location.state.expandedKeys}
-              selectedKeys={this.state.selectedKeys}
+              defaultExpandedKeys={
+                (state && state.expandedKeys) || expandedKeys
+              }
+              selectedKeys={selectedKeys}
             >
-              {loop(this.props.location.state.arr)}
+              {loop((state && state.arr) || loopArr)}
             </Tree>
           </div>
           <div className="cd-main-center">
             <div
               className={`cdm-center-content${
-                this.state.rightNav.length === 0
-                  ? " cdm-center-content--width"
-                  : ""
+                rightNav.length === 0 ? " cdm-center-content--width" : ""
               }`}
             >
-              <div className="cdmc-content-title">{this.state.title}</div>
-              <ReactMarkdown source={this.state.md} escapeHtml={false} />
+              <div className="cdmc-content-title">{title}</div>
+              <ReactMarkdown source={md} escapeHtml={false} />
             </div>
           </div>
           <div
-            className={`cd-main-right${
-              this.state.rightNav.length === 0 ? " hide" : ""
-            }`}
+            className={`cd-main-right${rightNav.length === 0 ? " hide" : ""}`}
           >
             <ul className="cdm-right-ul">
-              {this.state.rightNav.map((item, index) => (
+              {rightNav.map((item, index) => (
                 <li className="cdmr-ul-li" key={index}>
                   <a
                     className={`cdmru-li-a ${item.class}`}

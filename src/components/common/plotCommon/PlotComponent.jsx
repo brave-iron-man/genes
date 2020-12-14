@@ -1272,13 +1272,14 @@ class PureFileUploadComponent extends Component {
 // 云图汇标题
 const CloudTitleComponent = props => {
   const {
+    type,
     title,
-    resultBool,
-    resultRoute,
-    resultTitle,
     helpBool,
     helpRoute,
-    helpTitle
+    helpTitle,
+    resultBool,
+    resultRoute,
+    resultTitle
   } = props;
   let [link, setLink] = useState(null);
   useEffect(() => {
@@ -1286,7 +1287,7 @@ const CloudTitleComponent = props => {
       tool_name: title
     })
       .then(({ data }) => {
-        if (data.code === 2000 && link) {
+        if (data.code === 2000 && data.link) {
           setLink(data.link);
         }
       })
@@ -1312,16 +1313,13 @@ const CloudTitleComponent = props => {
         {helpBool && (
           <Link
             target="_blank"
-            to={
-              link
-                ? {
-                    pathname: helpRoute || `/cloudClassroom/clouddoc/${title}`
-                  }
-                : {
-                    pathname: helpRoute || "/cloudClassroom",
-                    hash: "#key"
-                  }
-            }
+            to={{
+              pathname:
+                helpRoute ||
+                (link && `/cloudClassroom/clouddoc/${title}`) ||
+                "/cloudClassroom",
+              hash: type || (link && "#cloudplot") || "#key"
+            }}
           >
             <Tooltip placement="bottom" title={helpTitle}>
               <div className="ctc-style-icon-help">
