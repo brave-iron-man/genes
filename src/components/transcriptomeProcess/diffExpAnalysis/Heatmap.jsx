@@ -2053,11 +2053,11 @@ class Heatmap extends Component {
             className="left-process-content"
             id="left-process-content-heatmap"
           >
-            <StorageReport
+            {/* <StorageReport
               {...{
                 storageButton: this.storageButton
               }}
-            />
+            /> */}
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
@@ -2189,6 +2189,15 @@ class Heatmap extends Component {
                     isTrans={true}
                   />
                 </div>
+                <div
+                  style={{
+                    marginTop: "10px",
+                    marginLeft: "20px",
+                    fontSize: "15px"
+                  }}
+                >
+                  请优先使用聚类分析(优化版)，此节不再提供分析功能，2021年1月1号将下线。
+                </div>
               </TabPane>
               <TabPane tab="分析设置" key="2">
                 <div className="right-process-overview">
@@ -2299,18 +2308,21 @@ class Heatmap extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {updateing ? (
-                    <div className="form-content-button">
-                      <Icon type="loading" /> 运行中
-                    </div>
-                  ) : (
+                  {/* {updateing ? ( */}
+                  <div
+                    className="form-content-button"
+                    style={{ background: "#ddd" }}
+                  >
+                    运行
+                  </div>
+                  {/* ) : (
                     <div
                       className="form-content-button"
                       onClick={this.submitClick}
                     >
                       运行
                     </div>
-                  )}
+                  )} */}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
