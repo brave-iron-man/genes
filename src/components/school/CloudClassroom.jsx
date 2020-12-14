@@ -42,7 +42,6 @@ const tabArr = [
   }
 ];
 const DocList = props => {
-  console.log(props);
   return (
     <Fragment>
       <div className="clbt-doc-icon clbt-doc-icon-container">

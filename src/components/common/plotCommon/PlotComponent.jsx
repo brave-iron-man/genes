@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { Component, useState, useEffect } from "react";
 import {
   Menu,
   Icon,
@@ -1280,6 +1280,19 @@ const CloudTitleComponent = props => {
     helpRoute,
     helpTitle
   } = props;
+  let [link, setLink] = useState(null);
+  useEffect(() => {
+    handleFetchPostJson(api.tool_link, {
+      tool_name: title
+    })
+      .then(({ data }) => {
+        if (data.code === 2000 && link) {
+          setLink(data.link);
+        }
+      })
+      .catch(err => {});
+  }, []);
+
   return (
     <section className="cloud-title-component-style">
       <div className="ct-component-style-txt">{title}</div>
@@ -1299,10 +1312,16 @@ const CloudTitleComponent = props => {
         {helpBool && (
           <Link
             target="_blank"
-            to={{
-              pathname: helpRoute || "/cloudClassroom",
-              hash: "#key"
-            }}
+            to={
+              link
+                ? {
+                    pathname: helpRoute || `/cloudClassroom/clouddoc/${title}`
+                  }
+                : {
+                    pathname: helpRoute || "/cloudClassroom",
+                    hash: "#key"
+                  }
+            }
           >
             <Tooltip placement="bottom" title={helpTitle}>
               <div className="ctc-style-icon-help">
