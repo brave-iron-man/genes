@@ -19,6 +19,7 @@ export default class CloudDoc extends PureComponent {
     selectedKeys: []
   };
   componentDidMount() {
+    console.log(this.props);
     this.setState({
       title: this.props.location.state.title,
       selectedKeys: this.props.location.state.selectedKeys

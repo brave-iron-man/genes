@@ -116,7 +116,7 @@ const vennExport = [
   {
     value: "下载 svg",
     type: "svg"
-  }
+  },
 ];
 const chartList = [
   {
@@ -372,9 +372,21 @@ class GroupDiff extends Component {
       record_list
     } = this.state;
     if (!record_list.length) {
-      message.error("分析设置出错！");
+      message.warning("分析设置出错！");
       return;
     }
+    let arr = [];
+    let fitlerArr = [];
+    compare_detail_arr.forEach((item, index) => {
+      if (!item.checked) fitlerArr.push(item.value);
+      if (item.checked) arr.push(item.value);
+    });
+
+    // if (arr.length < 2) {
+    //   message.warning("必须有两个比较方案！");
+    //   return;
+    // }
+
     this.setState({
       runBool: true
     });
@@ -385,10 +397,6 @@ class GroupDiff extends Component {
             base_record: record
           };
 
-    let fitlerArr = [];
-    compare_detail_arr.forEach((item, index) => {
-      if (!item.checked) fitlerArr.push(item.value);
-    });
     handleFetchPostJson(api.trans_venn, {
       ...params,
       project_id: this.project_id,
@@ -2630,6 +2638,7 @@ class GroupDiff extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    console.log(type);
     const {
       width,
       height,
