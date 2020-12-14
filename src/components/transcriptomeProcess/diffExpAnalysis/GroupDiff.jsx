@@ -116,7 +116,7 @@ const vennExport = [
   {
     value: "下载 svg",
     type: "svg"
-  },
+  }
 ];
 const chartList = [
   {
@@ -376,16 +376,16 @@ class GroupDiff extends Component {
       return;
     }
     let arr = [];
-    let fitlerArr = [];
+    let unselected_compare = [];
     compare_detail_arr.forEach((item, index) => {
-      if (!item.checked) fitlerArr.push(item.value);
+      if (!item.checked) unselected_compare.push(item.value);
       if (item.checked) arr.push(item.value);
     });
 
-    // if (arr.length < 2) {
-    //   message.warning("必须有两个比较方案！");
-    //   return;
-    // }
+    if (arr.length < 2) {
+      message.warning("必须有两个比较方案！");
+      return;
+    }
 
     this.setState({
       runBool: true
@@ -402,6 +402,7 @@ class GroupDiff extends Component {
       project_id: this.project_id,
       compare_name,
       compare_detail,
+      unselected_compare,
       sigMethod,
       sigLevel,
       FC
@@ -530,10 +531,16 @@ class GroupDiff extends Component {
             compare_detail_arr.push({
               name: item,
               value: item,
-              checked: true
+              checked:
+                data.unselected_compare && data.unselected_compare.length
+                  ? data.unselected_compare.indexOf(item) === -1
+                    ? true
+                    : false
+                  : true
             });
           });
-          if (!data.compare_detail_arr || !data.compare_detail_arr.length) {
+
+          if (!data.unselected_compare || !data.unselected_compare.length) {
             checkedAll = true;
             indeterminate = false;
           } else {
@@ -3129,7 +3136,7 @@ class GroupDiff extends Component {
                       selectStyle={{ width: 260, marginLeft: 40 }}
                     />
                   </div>
-                  <AlternativeScheme
+                  {/* <AlternativeScheme
                     labelName="比较方案"
                     disabled={true}
                     selectValue={compare_name}
@@ -3143,8 +3150,8 @@ class GroupDiff extends Component {
                       marignBottom: 24,
                       marginLeft: 10
                     }}
-                  />
-                  {/* <CheckedAlternativeScheme
+                  /> */}
+                  <CheckedAlternativeScheme
                     labelName="比较方案"
                     selectDisabled={true}
                     checkedAll={checkedAll}
@@ -3162,7 +3169,7 @@ class GroupDiff extends Component {
                       marignBottom: 24,
                       marginLeft: 10
                     }}
-                  /> */}
+                  />
                   <div
                     style={{
                       marginTop: 20,

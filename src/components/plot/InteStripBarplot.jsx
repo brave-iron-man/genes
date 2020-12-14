@@ -18,6 +18,7 @@ import {
   fontsize_list,
   font_list
 } from "../../utils/tableMethods";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -764,7 +765,9 @@ class InteStripBarplot extends Component {
       }
     });
 
-    d3.select(".bar-container").select("svg").remove();
+    d3.select(".bar-container")
+      .select("svg")
+      .remove();
 
     const svg = d3
       .select(".bar-container")
@@ -790,9 +793,8 @@ class InteStripBarplot extends Component {
       .append("text")
       .attr(
         "transform",
-        `translate(${(width - margin.left) / 2 + margin.left} ${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left) / 2 + margin.left} ${margin.top /
+          2})`
       )
       .attr("text-anchor", "middle")
       .text(this.state.themeParam.maintitle)
@@ -806,9 +808,11 @@ class InteStripBarplot extends Component {
       .append("text")
       .attr(
         "transform",
-        `translate(${margin.left / 2 - 10}, ${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(${margin.left / 2 - 10}, ${(height -
+          margin.top -
+          margin.bottom) /
+          2 +
+          margin.top}) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(this.state.yaxisParam.y_title)
@@ -836,9 +840,13 @@ class InteStripBarplot extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
+    d3.select(".xaxis-container")
+      .select("path")
+      .attr("stroke", "#999999");
 
-    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
+    d3.select(".xaxis-container")
+      .selectAll("line")
+      .attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -907,7 +915,7 @@ class InteStripBarplot extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
-        .on("mousemove", function () {
+        .on("mousemove", function() {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -999,7 +1007,9 @@ class InteStripBarplot extends Component {
     } = this.state;
 
     let legend = d3.select(".legend-container");
-    d3.select(".legend-container").selectAll("g").remove();
+    d3.select(".legend-container")
+      .selectAll("g")
+      .remove();
 
     d3.select(".legend-container").attr(
       "transform",
@@ -1090,7 +1100,7 @@ class InteStripBarplot extends Component {
 
       this.timeOut = setTimeout(() => {
         legend_items
-          .on("mouseover", function () {
+          .on("mouseover", function() {
             const arr = [...samples];
             const arr_backup = [...samples];
             const id = d3.select(this).attr("id");
@@ -1108,7 +1118,7 @@ class InteStripBarplot extends Component {
                 .attr("fill-opacity", 0);
             }
           })
-          .on("mouseout", function () {
+          .on("mouseout", function() {
             const arr = [...samples];
             for (let item of arr) {
               d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
@@ -1441,7 +1451,12 @@ class InteStripBarplot extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">交互带状条形图</div>
+            {/* <div className="title">交互带状条形图</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="交互带状条形图"
+              helpTitle="查看帮助"
+            />
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

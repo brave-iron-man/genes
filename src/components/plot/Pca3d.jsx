@@ -13,6 +13,7 @@ import {
   width,
   border
 } from "../../utils/utils";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import DownloadComponent from "../common/plotCommon/DownloadComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
@@ -986,10 +987,14 @@ export default class Pca3d extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            <div className="title">
+            {/* <div className="title">
               3D主成分图
-              {/* {this.state.updateState ? "3D主成分图" : "3D主成分图示例"} */}
-            </div>
+            </div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="3D主成分图"
+              helpTitle="查看帮助"
+            />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">

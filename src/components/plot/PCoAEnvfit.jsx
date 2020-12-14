@@ -12,6 +12,7 @@ import {
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -1261,7 +1262,12 @@ class PCoAEnvfit extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            <div className="title">PCoA-envfit分析</div>
+            {/* <div className="title">PCoA-envfit分析</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              helpTitle="查看帮助"
+              title="PCoA-envfit分析"
+            />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">

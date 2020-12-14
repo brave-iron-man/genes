@@ -8,6 +8,7 @@ import {
   urlPrefix,
   colorPrefix
 } from "../../utils/utils";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import DownloadComponent from "../common/plotCommon/DownloadComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
@@ -757,10 +758,14 @@ export default class Treeplot extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            <div className="title">
+            {/* <div className="title">
               树状图
-              {/* {this.state.updateState ? "树状图" : "树状图示例"} */}
-            </div>
+            </div> */}
+            <CloudTitleComponent
+              title="树状图"
+              helpBool={true}
+              helpTitle="查看帮助"
+            />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">

@@ -25,6 +25,7 @@ import {
   XaxisSet,
   YaxisSet
 } from "../common/plotCommon/SetComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import $ from "jquery";
@@ -769,7 +770,12 @@ class AbundanceComponent extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">丰度等级曲线</div>
+            {/* <div className="title">丰度等级曲线</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="交互丰度图"
+              helpTitle="查看帮助"
+            />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
                 <div id="highcharts-box" className="plot-area"></div>

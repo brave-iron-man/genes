@@ -13,6 +13,7 @@ import {
   InputNumber
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileViolin from "../common/plotCommon/UploadfileViolin";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import {
@@ -820,7 +821,7 @@ class ViolinPlot extends Component {
           fill: "black",
           fillOpacity: 1
         })
-        .tooltip("y", function (value) {
+        .tooltip("y", function(value) {
           return {
             name: "Q1-Q3",
             value: value
@@ -842,7 +843,7 @@ class ViolinPlot extends Component {
           fill: "white",
           lineWidth: 0
         })
-        .tooltip("y", function (value) {
+        .tooltip("y", function(value) {
           return {
             name: "Median",
             value: value
@@ -915,7 +916,12 @@ class ViolinPlot extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">小提琴图</div>
+            {/* <div className="title">小提琴图</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="小提琴图"
+              helpTitle="查看帮助"
+            />
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"

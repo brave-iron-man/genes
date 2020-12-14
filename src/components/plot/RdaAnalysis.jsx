@@ -11,6 +11,7 @@ import {
 } from "antd";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
 import {
   AdjustmentContainer,
@@ -1277,7 +1278,12 @@ class RdaAnalysis extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            <div className="title">RDA冗余分析</div>
+            {/* <div className="title">RDA冗余分析</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              title="RDA冗余分析"
+              helpTitle="查看帮助"
+            />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">

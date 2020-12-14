@@ -11,6 +11,7 @@ import {
 } from "antd";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
 import {
   AdjustmentContainer,
@@ -1257,7 +1258,12 @@ class CcaAnalysis extends Component {
       <div className="plot flower-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">CCA典型对应分析图</div>
+            {/* <div className="title">CCA典型对应分析图</div> */}
+            <CloudTitleComponent
+              helpBool={true}
+              helpTitle="查看帮助"
+              title="CCA典型对应分析"
+            />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
                 <Zmage
