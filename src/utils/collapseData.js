@@ -1071,7 +1071,7 @@ export const goEnrichment_data = [
         "Catergory：GO Term所处的分类",
         "GO_Term：GO条目",
         "Up/Down：富集到该GO条目的上/下调基因",
-        "Total：富集到改GO条目的总基因数",
+        "Total：富集到该GO条目的总基因数",
         "Pvalue：富集显著性P值",
         "adjustPvalue：P值校正值"
       ]
@@ -1096,7 +1096,7 @@ export const keggEnrichment_data = [
         "Pathway：Pathway描述",
         "level1/level2：Pathway在level1或level2水平的分类",
         "Up/Down：富集到该Pathway条目的上/下调基因",
-        "Total：富集到改Pathway条目的总基因数",
+        "Total：富集到该Pathway条目的总基因数",
         "Pvalue：富集显著性P值",
         "adjustPvalue：P值校正值"
       ]
