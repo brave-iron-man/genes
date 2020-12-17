@@ -72,7 +72,7 @@ const dataStatus = state => {
 
 const releaseState = {
   释放成功: "success-color",
-  待释放: "waiting",
+  待释放: "waiting-deep",
   释放中: "ongoing",
   释放失败: "fail-color"
 };

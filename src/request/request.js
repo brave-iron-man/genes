@@ -1,4 +1,5 @@
 import axios from "./axios";
+import qs from "qs";
 
 /**
  * 获取数据的Get方法

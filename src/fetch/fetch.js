@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-12-11 17:54:35
+ * @Last Modified time: 2020-12-15 13:57:44
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -174,5 +174,6 @@ export default {
   // del_record: "imdiv/del_record/" // 删除分析记录
   dashboard: "plottool/dashboard/", // 获取绘图工具数据
   thumbs_up: "plottool/dashboard/thumbs_up/", // 点赞接口
-  tool_link: "doc/tool_link/" // 根据绘图工具名称获取帮助文档链接
+  tool_link: "doc/tool_link/", // 根据绘图工具名称获取帮助文档链接
+  doc: "doc/" // 创建文档时生成doc_id
 };

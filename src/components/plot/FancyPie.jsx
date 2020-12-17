@@ -805,7 +805,7 @@ export default class FancyPie extends Component {
                     multiChange={(value, index) =>
                       this.multiChange(value, index, "chartType")
                     }
-                    mutiCheckedIconStyle={{
+                    multiCheckedIconStyle={{
                       marginTop: 25,
                       marginBottom: 20
                     }}

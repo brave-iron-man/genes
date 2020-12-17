@@ -4,6 +4,7 @@ import {
   Icon,
   Input,
   Table,
+  Radio,
   Select,
   Upload,
   Slider,
@@ -1483,13 +1484,19 @@ class ThemeSetComponent extends Component {
       labelName,
       inputValue,
       colorClass,
+      inputStyle,
       inputChange,
       inputDefaul,
       sizeDefault,
       familyValue,
       selectChange,
       familyDefault,
-      colorDisabled
+      colorDisabled,
+      labelNameStyle,
+      selectFontStyle,
+      selectSizeStyle,
+      colorTemplateStyle,
+      labelNameOtherStyle
     } = this.props;
     const inputValueObj = inputDefaul
       ? {
@@ -1516,22 +1523,34 @@ class ThemeSetComponent extends Component {
         };
     return (
       <div className="theme-set-component-style" style={{ ...themeBox }}>
-        <div className="ts-component-style-label">
+        <div className="ts-component-style-label" style={{ ...labelNameStyle }}>
           {labelName || "文本样式"}
         </div>
         <div className="ts-component-style-title">
-          <span className="tsc-style-title-label">标题</span>
+          <span
+            className="tsc-style-title-label"
+            style={{ ...labelNameOtherStyle }}
+          >
+            标题
+          </span>
           <Input
             {...inputValueObj}
             className="tsc-style-title-input"
             onChange={inputChange}
+            style={{ ...inputStyle }}
           />
         </div>
         <div className="ts-component-style-select">
-          <span className="tsc-style-select-label">字体</span>
+          <span
+            className="tsc-style-select-label"
+            style={{ ...labelNameOtherStyle }}
+          >
+            字体
+          </span>
           <div className="tsc-style-select-wrap">
             <Select
               {...familyValueObj}
+              style={{ ...selectFontStyle }}
               className="tscs-select-wrap-first"
               onChange={value => selectChange(value, "family")}
             >
@@ -1546,6 +1565,7 @@ class ThemeSetComponent extends Component {
             </Select>
             <Select
               {...sizeValueObj}
+              style={{ ...selectSizeStyle }}
               className="tscs-select-wrap-second"
               onChange={value => selectChange(value, "size")}
             >
@@ -1561,8 +1581,16 @@ class ThemeSetComponent extends Component {
           </div>
         </div>
         <div className="ts-component-style-color">
-          <div className="tsc-style-color-label">颜色</div>
-          <div className="tsc-style-color-template">
+          <div
+            className="tsc-style-color-label"
+            style={{ ...labelNameOtherStyle }}
+          >
+            颜色
+          </div>
+          <div
+            style={{ ...colorTemplateStyle }}
+            className="tsc-style-color-template"
+          >
             <div
               style={{ background: colorBg }}
               className="tscs-color-template-bg"
@@ -1615,7 +1643,13 @@ class ThemeSetRotateComponent extends Component {
       selectChange,
       rotateDefault,
       familyDefault,
-      colorDisabled
+      colorDisabled,
+      labelNameStyle,
+      selectFontStyle,
+      selectSizeStyle,
+      selectRotateStyle,
+      colorTemplateStyle,
+      labelNameOtherStyle
     } = this.props;
     const familyValueObj = familyDefault
       ? {
@@ -1642,14 +1676,20 @@ class ThemeSetRotateComponent extends Component {
         };
     return (
       <div className="theme-set-component-style" style={{ ...themeBox }}>
-        <div className="ts-component-style-label">
+        <div className="ts-component-style-label" style={{ ...labelNameStyle }}>
           {labelName || "标签样式"}
         </div>
         <div className="ts-component-style-select">
-          <span className="tsc-style-select-label">字体</span>
+          <span
+            className="tsc-style-select-label"
+            style={{ ...labelNameOtherStyle }}
+          >
+            字体
+          </span>
           <div className="tsc-style-select-wrap">
             <Select
               {...familyValueObj}
+              style={{ ...selectFontStyle }}
               className="tscs-select-wrap-first"
               onChange={value => selectChange(value, "family")}
             >
@@ -1664,6 +1704,7 @@ class ThemeSetRotateComponent extends Component {
             </Select>
             <Select
               {...sizeValueObj}
+              style={{ ...selectSizeStyle }}
               className="tscs-select-wrap-second"
               onChange={value => selectChange(value, "size")}
             >
@@ -1682,8 +1723,16 @@ class ThemeSetRotateComponent extends Component {
           ""
         ) : (
           <div className="ts-component-style-color">
-            <div className="tsc-style-color-label">颜色</div>
-            <div className="tsc-style-color-template">
+            <div
+              className="tsc-style-color-label"
+              style={{ ...labelNameOtherStyle }}
+            >
+              颜色
+            </div>
+            <div
+              className="tsc-style-color-template"
+              style={{ ...colorTemplateStyle }}
+            >
               <div
                 style={{ background: colorBg }}
                 className="tscs-color-template-bg"
@@ -1715,9 +1764,15 @@ class ThemeSetRotateComponent extends Component {
 
         {!rotateHide && (
           <div className="ts-component-style-rotate">
-            <span className="tsc-style-rotate-label">旋转角度</span>
+            <span
+              className="tsc-style-rotate-label"
+              style={{ ...labelNameOtherStyle }}
+            >
+              旋转角度
+            </span>
             <Select
               {...rotateValueObj}
+              style={{ ...selectRotateStyle }}
               className="tsc-style-rotate-select"
               onChange={value => selectChange(value, "rotate")}
             >
@@ -1742,6 +1797,7 @@ class ChartColorsComponent extends Component {
   render() {
     const {
       labelName,
+      selectStyle,
       colorArrIcon,
       selectValue,
       selectChange,
@@ -1770,6 +1826,7 @@ class ChartColorsComponent extends Component {
         <Select
           {...valueObj}
           onChange={selectChange}
+          style={{ ...selectStyle }}
           className="cc-component-style-select"
         >
           {(colorArrIcon || coloArr).map((item, index) => (
@@ -1943,6 +2000,7 @@ class LineStyleComponent extends Component {
       labelName,
       defaulBool,
       selectStyle,
+      lineShapeArr,
       selectChange,
       lineStyleBox,
       labelNameStyle
@@ -1964,7 +2022,7 @@ class LineStyleComponent extends Component {
             style={{ ...selectStyle }}
             className="lsc-style-select-wrap"
           >
-            {arr.map((item, index) => (
+            {(lineShapeArr || arr).map((item, index) => (
               <Select.Option key={item.value}>
                 <img src={item.img} style={{ width: 190 }} />
               </Select.Option>
@@ -1986,17 +2044,21 @@ class MultiCheckedIconComponent extends Component {
       multiChange,
       labelNameStyle,
       iconContainerStyle,
-      mutiCheckedIconStyle
+      multiCheckedIconWrap,
+      multiCheckedIconStyle
     } = this.props;
     return (
       <div
         className="muti-checked-icon-component"
-        style={{ ...mutiCheckedIconStyle }}
+        style={{ ...multiCheckedIconStyle }}
       >
         <span className="mc-icon-component-label" style={{ ...labelNameStyle }}>
           {labelName}
         </span>
-        <div className="mc-icon-component-wrap">
+        <div
+          className="mc-icon-component-wrap"
+          style={{ ...multiCheckedIconWrap }}
+        >
           {iconArr.map((item, index) => (
             <Tooltip title={item.title} key={item.title}>
               <span
@@ -2190,7 +2252,8 @@ class CustomColorComponent extends Component {
       colorClass,
       colorDisabled,
       labelNameStyle,
-      customColorStyle
+      customColorStyle,
+      customTemplatStyle
     } = this.props;
     return (
       <div
@@ -2200,7 +2263,10 @@ class CustomColorComponent extends Component {
         <div className="cc-component-style-label" style={{ ...labelNameStyle }}>
           {labelName || "颜色"}
         </div>
-        <div className="cc-component-style-template">
+        <div
+          className="cc-component-style-template"
+          style={{ ...customTemplatStyle }}
+        >
           <div
             style={{ background: colorBg }}
             className="ccc-style-template-bg"
@@ -2229,18 +2295,145 @@ class CustomColorComponent extends Component {
   }
 }
 
-// // 图表颜色
-// class SingleMulticolor extends Component {
+// 节点大小(带输入框)
+class NodeSizeInput extends Component {
+  render() {
+    const {
+      labelName,
 
-//   render () {
+      radioArr,
+      radioBool,
+      radioValue,
+      radioChange,
+      radioDisabled,
 
-//     return (
-//       <div className="single-multicolor-style">
+      sliderMin,
+      sliderMax,
+      sliderBool,
+      sliderValue,
+      sliderChange,
+      sliderDisabled,
 
-//       </div>
-//     );
-//   }
-// }
+      endMax,
+      startMin,
+      inputBool,
+      inputValue,
+      inputChange,
+      inputDisabled,
+
+      inputStyle,
+      radioStyle,
+      sliderStyle,
+      nodeSizeWrap,
+      nodeSizeStyle,
+      labelNameStyle,
+      radioGroupStyle,
+
+      iconType,
+      iconLeft,
+      iconRight
+    } = this.props;
+    let radioObj = radioBool
+      ? {
+          defaultValue: radioValue
+        }
+      : {
+          value: radioValue
+        };
+    let sliderObj = sliderBool
+      ? {
+          defaultValue: sliderValue
+        }
+      : {
+          value: sliderValue
+        };
+    let inputObj = inputBool
+      ? {
+          defaultValue: inputValue
+        }
+      : {
+          value: inputValue
+        };
+    return (
+      <div className="node-size-input-style" style={{ ...nodeSizeStyle }}>
+        <div
+          className="ns-input-style-label"
+          style={{
+            ...labelNameStyle
+          }}
+        >
+          {labelName || "节点大小"}
+        </div>
+        <div className="ns-input-style-wrap" style={{ ...nodeSizeWrap }}>
+          <div className="nsi-style-wrap-radio" style={{ ...radioStyle }}>
+            <Radio.Group
+              {...radioObj}
+              onChange={radioChange}
+              disabled={radioDisabled}
+              style={{ ...radioGroupStyle }}
+              className="nsis-wrap-radio-group"
+            >
+              {radioArr.map((item, index) => (
+                <Radio
+                  value={typeof item === "object" ? item.value : item}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  {typeof item === "object" ? item.name : item}
+                </Radio>
+              ))}
+            </Radio.Group>
+          </div>
+
+          <div className="nsi-style-wrap-slider" style={{ ...sliderStyle }}>
+            {iconType === "symbol" ? (
+              <IconFontSymbol
+                icon={iconLeft || "icon-small1"}
+                style={{ marginTop: 2, fontSize: 27 }}
+              />
+            ) : (
+              <IconFont
+                icon={iconLeft || "icon-small1"}
+                style={{ fontSize: 18, color: "#ccc" }}
+              />
+            )}
+            <Slider
+              {...sliderObj}
+              min={sliderMin || 0}
+              max={sliderMax || 100}
+              onChange={sliderChange}
+              style={{ ...sliderStyle }}
+              disabled={sliderDisabled}
+              className="nsis-wrap-slider--switch"
+            />
+            {iconType === "symbol" ? (
+              <IconFontSymbol
+                icon={iconRight || "icon-big1"}
+                style={{ marginTop: 2, fontSize: 27 }}
+              />
+            ) : (
+              <IconFont
+                icon={iconRight || "icon-big1"}
+                style={{ fontSize: 18, color: "#ccc" }}
+              />
+            )}
+          </div>
+
+          <div className="nsi-style-wrap-input" style={{ ...inputStyle }}>
+            <span className="nsis-wrap-input-item1">{startMin || 0}</span>
+            <Input
+              {...inputObj}
+              onChange={inputChange}
+              disabled={inputDisabled}
+              style={{ ...inputStyle }}
+              className="nsis-wrap-input-item2"
+            />
+            <span className="nsis-wrap-input-item3">{endMax || 100}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
 
 export {
   disGraColorsCollectionOther,
@@ -2268,5 +2461,6 @@ export {
   TooltipComponent,
   SelectComponent,
   SliderComponent,
-  disGraColorsArr
+  disGraColorsArr,
+  NodeSizeInput
 };

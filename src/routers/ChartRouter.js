@@ -119,6 +119,9 @@ const AsyncArcDiagram = asyncComponent(() =>
 const AsyncRadialBarChart = asyncComponent(() =>
   import("../components/plot/RadialBarChart")
 );
+const AsyncArcDiagramCircle = asyncComponent(() =>
+  import("../components/plot/ArcDiagramCircle")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -206,6 +209,11 @@ class ChartRouter extends React.Component {
           path="/chart/RadarBarPlot"
           exact
           component={AsyncRadialBarChart}
+        />
+        <Route
+          path="/chart/CircleCorPlot"
+          exact
+          component={AsyncArcDiagramCircle}
         />
       </Switch>
     );

@@ -261,9 +261,7 @@ export default class CloudDoc extends PureComponent {
             </div>
             <Tree
               onSelect={this.onSelect}
-              defaultExpandedKeys={
-                (state && state.expandedKeys) || expandedKeys
-              }
+              expandedKeys={(state && state.expandedKeys) || expandedKeys}
               selectedKeys={selectedKeys}
             >
               {loop((state && state.arr) || loopArr)}

@@ -48,6 +48,7 @@ export default class CloudEditor extends Component {
   }
 
   componentDidMount() {
+    console.log(this.props);
     this.setState(state => ({
       title: this.props.location.state.title
         ? this.props.location.state.title
@@ -143,6 +144,7 @@ export default class CloudEditor extends Component {
     } else {
       let data = new FormData();
       data.append("image", file);
+      data.append("doc_id", this.props.location.state.id);
       handleFetchPostJson(api.doc_images, data)
         .then(res => {
           if (res.data.code === 2000) {

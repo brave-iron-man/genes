@@ -1,3 +1,17 @@
+.plot-component-label() {
+  font-size: 14px;
+  font-family: PingFang;
+  color: rgba(0, 0, 0, 0.6);
+}
+.plot-component-label--width() {
+  width: 86px;
+  // min-width: 88px;
+  font-size: 14px;
+  margin-right: 20px;
+  font-family: PingFang;
+  color: rgba(0, 0, 0, 0.6);
+}
+
 // 云图汇上传组件
 .file-upload-component-style {
   margin-top: 40px;
@@ -383,9 +397,7 @@
 
   .cs-component-style-label {
     margin-right: 32px;
-    font-size: 14px;
-    font-family: PingFang;
-    color: rgba(0, 0, 0, 0.6);
+    .plot-component-label;
   }
 
   .cs-component-style-wrap {
@@ -407,9 +419,7 @@
   .tsc-style-title-label,
   .tsc-style-color-label {
     margin-right: 40px;
-    font-size: 14px;
-    font-family: PingFang;
-    color: rgba(0, 0, 0, 0.6);
+    .plot-component-label;
   }
   .tsc-style-rotate-label {
     margin-right: 12px;
@@ -494,9 +504,7 @@
   padding-left: 30px;
   .cc-component-style-label {
     margin-right: 13px;
-    font-size: 14px;
-    font-family: PingFang;
-    color: rgba(0, 0, 0, 0.6);
+    .plot-component-label;
   }
   .cc-component-style-select {
     width: 242px;
@@ -518,9 +526,7 @@
   padding-left: 30px;
   .ct-component-style-label {
     margin-right: 13px;
-    font-size: 14px;
-    font-family: PingFang;
-    color: rgba(0, 0, 0, 0.6);
+    .plot-component-label;
   }
 
   .ct-component-style-icon {
@@ -552,9 +558,7 @@
 
   .ls-component-style-label {
     margin-right: 13px;
-    font-size: 14px;
-    font-family: PingFang;
-    color: rgba(0, 0, 0, 0.6);
+    .plot-component-label;
   }
 
   .ant-select-selection {
@@ -569,9 +573,7 @@
   padding-left: 30px;
   .mc-icon-component-label {
     margin-right: 30px;
-    font-size: 14px;
-    font-family: PingFang;
-    color: rgba(0, 0, 0, 0.6);
+    .plot-component-label;
   }
 
   .mc-icon-component-wrap {
@@ -593,9 +595,7 @@
 
   .dd-component-style-label {
     margin-right: 30px;
-    font-size: 14px;
-    font-family: PingFang;
-    color: rgba(0, 0, 0, 0.6);
+    .plot-component-label;
   }
 
   .ddc-style-wrap-node,
@@ -637,10 +637,8 @@
   padding-left: 30px;
 
   .slider-component-style-label {
-    font-size: 14px;
     margin-right: 30px;
-    font-family: PingFang;
-    color: rgba(0, 0, 0, 0.6);
+    .plot-component-label;
   }
 
   .slider-component-style-wrap {
@@ -665,9 +663,7 @@
 
   .cc-component-style-label {
     margin-right: 58px;
-    font-size: 14px;
-    font-family: PingFang;
-    color: rgba(0, 0, 0, 0.6);
+    .plot-component-label;
   }
 
   .cc-component-style-template {
@@ -708,5 +704,48 @@
   }
   .ccc-style-template-img--disabled {
     cursor: not-allowed;
+  }
+}
+
+// 节点大小
+.node-size-input-style {
+  display: flex;
+  padding-left: 25px;
+  .ns-input-style-label {
+    .plot-component-label--width;
+  }
+
+  .nsi-style-wrap-radio {
+    display: flex;
+    flex-wrap: wrap;
+    width: 230px;
+  }
+
+  .nsi-style-wrap-slider,
+  .nsi-style-wrap-input {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 230px;
+  }
+
+  .nsis-wrap-slider--switch {
+    width: 284px;
+  }
+
+  .nsi-style-wrap-input {
+    padding: 0 23px;
+  }
+
+  .nsis-wrap-input-item2 {
+    width: 58px;
+    height: 30px;
+  }
+
+  .nsis-wrap-input-item1,
+  .nsis-wrap-input-item2 {
+    font-size: 14px;
+    font-family: PingFang;
+    color: rgba(0, 0, 0, 0.6);
   }
 }
