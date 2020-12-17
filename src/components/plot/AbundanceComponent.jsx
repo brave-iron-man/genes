@@ -67,7 +67,7 @@ class AbundanceComponent extends Component {
       themeParam: {
         maintitle: "",
         maintitle_font: "Arial",
-        maintitle_fontsize: "14",
+        maintitle_fontsize: "12",
         maintitle_color: "#000000"
       },
       xaxisParam: {
@@ -872,7 +872,7 @@ class AbundanceComponent extends Component {
                           "themeParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -880,9 +880,7 @@ class AbundanceComponent extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={themeParam.maintitle_fontsize}
                       onChange={value =>
@@ -892,7 +890,7 @@ class AbundanceComponent extends Component {
                           "themeParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontSizeArr.map(val => (
                         <Option key={val} value={val}>
@@ -901,6 +899,7 @@ class AbundanceComponent extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -953,7 +952,7 @@ class AbundanceComponent extends Component {
                       onChange={value =>
                         this.formValueChange(value, "x_axis_font", "xaxisParam")
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -961,9 +960,7 @@ class AbundanceComponent extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={xaxisParam.x_axis_fontsize}
                       onChange={value =>
@@ -973,7 +970,7 @@ class AbundanceComponent extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontSizeArr.map(val => (
                         <Option key={val} value={val}>
@@ -982,6 +979,7 @@ class AbundanceComponent extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1034,7 +1032,7 @@ class AbundanceComponent extends Component {
                       onChange={value =>
                         this.formValueChange(value, "y_axis_font", "yaxisParam")
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1042,9 +1040,7 @@ class AbundanceComponent extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={yaxisParam.y_axis_fontsize}
                       onChange={value =>
@@ -1054,7 +1050,7 @@ class AbundanceComponent extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontSizeArr.map(val => (
                         <Option key={val} value={val}>
@@ -1063,6 +1059,7 @@ class AbundanceComponent extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>

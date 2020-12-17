@@ -819,7 +819,7 @@ class HexagonPlot extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -827,9 +827,7 @@ class HexagonPlot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={xaxisParam.x_title_size}
                       onChange={value =>
@@ -839,7 +837,7 @@ class HexagonPlot extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -848,6 +846,7 @@ class HexagonPlot extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -883,7 +882,7 @@ class HexagonPlot extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -891,10 +890,7 @@ class HexagonPlot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
@@ -905,7 +901,7 @@ class HexagonPlot extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -971,7 +967,7 @@ class HexagonPlot extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -979,9 +975,7 @@ class HexagonPlot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={yaxisParam.y_title_size}
                       onChange={value =>
@@ -991,7 +985,7 @@ class HexagonPlot extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1000,6 +994,7 @@ class HexagonPlot extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1035,7 +1030,7 @@ class HexagonPlot extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1043,10 +1038,7 @@ class HexagonPlot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
@@ -1057,7 +1049,7 @@ class HexagonPlot extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
