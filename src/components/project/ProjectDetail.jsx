@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-12-11 15:34:12
+ * @Last Modified time: 2020-12-17 10:43:10
  */
 
 import React, { Component } from "react";
@@ -87,7 +87,8 @@ const plotRoute = [
   "CalendarPlot",
   "PlateletsPie",
   "AssoNetWorkPlot",
-  "RadarBarPlot"
+  "RadarBarPlot",
+  "CircleCorPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
@@ -415,8 +416,8 @@ export default class ProjectDetail extends Component {
                   ? "正向：" + res.data.para_info.forward_primer
                   : ""
               }${
-                res.data.para_info.forward_primer
-                  ? "正向：" + res.data.para_info.reverse_primer
+                res.data.para_info.reverse_primer
+                  ? " 反向：" + res.data.para_info.reverse_primer
                   : ""
               }`,
               dataIndex: "detail"
@@ -511,8 +512,8 @@ export default class ProjectDetail extends Component {
                   ? "正向：" + res.data.para_info.forward_primer
                   : ""
               }${
-                res.data.para_info.forward_primer
-                  ? "正向：" + res.data.para_info.reverse_primer
+                res.data.para_info.reverse_primer
+                  ? " 反向：" + res.data.para_info.reverse_primer
                   : ""
               }`,
               dataIndex: "detail"
@@ -639,8 +640,8 @@ export default class ProjectDetail extends Component {
                   ? "正向：" + res.data.para_info.forward_primer
                   : ""
               }${
-                res.data.para_info.forward_primer
-                  ? "正向：" + res.data.para_info.reverse_primer
+                res.data.para_info.reverse_primer
+                  ? " 反向：" + res.data.para_info.reverse_primer
                   : ""
               }`,
               dataIndex: "detail"

@@ -329,6 +329,7 @@ export default class AssoNetWorkPlot extends Component {
             dataSource2: groupObj.data,
             plot_file_path: data.data_file.path,
             plot_file_path2: data.group_data.path,
+            downloadUrlObj: data.result_data,
             networkImage:
               data.result_data.png.preview +
               "?timestamp=" +
@@ -547,6 +548,7 @@ export default class AssoNetWorkPlot extends Component {
             updateState: 2,
             updateTitle: "",
             project_id: data.project_id,
+            downloadUrlObj: data.plot_data,
             networkImage:
               data.plot_data.png.preview + "?timestamp=" + new Date().getTime()
           };
@@ -594,6 +596,7 @@ export default class AssoNetWorkPlot extends Component {
         if (data.code === 2000) {
           history.replace(location.pathname);
           obj = {
+            downloadUrlObj: data.plot_data,
             networkImage:
               data.plot_data.png.preview + "?timestamp=" + new Date().getTime()
           };

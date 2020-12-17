@@ -1077,7 +1077,7 @@ export default class ArcDiagram extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <MultiCheckedIconComponent
                     labelName="图表颜色"
@@ -1085,7 +1085,7 @@ export default class ArcDiagram extends Component {
                     multiChange={(value, index) =>
                       this.multiChange(value, index, "chartColor")
                     }
-                    mutiCheckedIconStyle={{
+                    multiCheckedIconStyle={{
                       marginTop: 25,
                       marginBottom: 20
                     }}
@@ -1124,7 +1124,7 @@ export default class ArcDiagram extends Component {
                     multiChange={(value, index) =>
                       this.multiChange(value, index, "chartType")
                     }
-                    mutiCheckedIconStyle={{
+                    multiCheckedIconStyle={{
                       marginTop: 25,
                       marginBottom: 20
                     }}

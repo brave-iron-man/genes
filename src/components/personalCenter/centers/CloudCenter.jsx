@@ -1,4 +1,5 @@
 import React, { PureComponent } from "react";
+import qs from "qs";
 import {
   Table,
   Pagination,
@@ -11,7 +12,12 @@ import {
 import zhCN from "antd/es/locale/zh_CN";
 import BreaddcrumbOwn from "../../common/BreadcrumbOwn";
 import DocCenterEmpty from "../../common/DocCenterEmpty";
-import { handleFetchGet, handleFetchPatch } from "../../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPatch,
+  handleFetchDelete,
+  handleFetchPostJson
+} from "../../../request/request";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import "../../../style/cloudPlot";
@@ -33,6 +39,10 @@ const columns = [
     dataIndex: "creator"
   },
   {
+    title: "发布状态状态",
+    dataIndex: "status"
+  },
+  {
     title: "操作",
     dataIndex: "operate"
   }
@@ -50,6 +60,27 @@ export default class CloudCenter extends PureComponent {
   componentDidMount() {
     this.plotList();
   }
+
+  // 创建文档时生成doc_id
+  docId = () => {
+    const { newBread } = this.props;
+    handleFetchPostJson(api.doc, {
+      parent_class: this.props.page
+    })
+      .then(({ data }) => {
+        if (data.code === 2001) {
+          this.goEditor({
+            type: "add",
+            bread: newBread,
+            id: data.doc_id
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
   dataFn = data => {
     let dataSource = [];
     data.results.map((item, index) => {
@@ -73,6 +104,11 @@ export default class CloudCenter extends PureComponent {
         time: item.update_time,
         type: item.sub_class,
         creator: item.doc_user,
+        status: (
+          <span className={`${item.is_public ? "success-color" : "waiting"}`}>
+            {item.is_public ? "已发布" : "待发布"}
+          </span>
+        ),
         operate: (
           <Icon
             type="edit"
@@ -98,9 +134,13 @@ export default class CloudCenter extends PureComponent {
       show: data.results.length ? false : true
     });
   };
+
   // 获取云绘图、云分析、云学院
   plotList = () => {
-    handleFetchGet(api.doc_list + "?doc_class=" + this.props.page)
+    let { page } = this.state;
+    handleFetchGet(
+      `${api.doc_list}?doc_class=${this.props.page}&page=${page}&page_size=10`
+    )
       .then(res => {
         if (res.status === 200) {
           this.dataFn(res.data);
@@ -116,17 +156,20 @@ export default class CloudCenter extends PureComponent {
         });
       });
   };
+
   // 去编辑
   goEditor = obj => {
+    const { page, route } = this.props;
     history.push({
       pathname: "/backend/center/cloudeditor",
       state: {
         ...obj,
-        page: this.props.page,
-        route: this.props.route
+        page: page,
+        route: route
       }
     });
   };
+
   // 去详情页
   goDetail = obj => {
     history.push({
@@ -158,12 +201,12 @@ export default class CloudCenter extends PureComponent {
   };
   // 删除
   delete = () => {
-    if (!this.state.selectedRowKeys.length) return;
-    handleFetchPatch(api.deldoc, {
-      del_doc_list: this.state.selectedRowKeys
-    })
+    const { selectedRowKeys } = this.state;
+    if (!selectedRowKeys.length) return;
+    // handleFetchPatch(api.deldoc, {
+    handleFetchDelete(`${api.doc}${selectedRowKeys.join("_")}`)
       .then(res => {
-        if (res.data.code === 2000) {
+        if (res.data.code === 2006) {
           this.plotList();
         } else {
           message.error("删除失败！");
@@ -173,8 +216,14 @@ export default class CloudCenter extends PureComponent {
   };
   // 分页
   onPaginationChange = (page, pageSize) => {
-    console.log(page);
-    console.log(pageSize);
+    this.setState(
+      {
+        page
+      },
+      () => {
+        this.plotList();
+      }
+    );
   };
   render() {
     const { pageSize, total, selectedRowKeys, dataSource } = this.state;
@@ -196,9 +245,10 @@ export default class CloudCenter extends PureComponent {
         <div className="cloud-plot-main">
           {this.state.show ? (
             <DocCenterEmpty
-              newBread={this.props.newBread}
-              page={this.props.page}
-              route={this.props.route}
+              createDoc={this.docId}
+              // newBread={this.props.newBread}
+              // page={this.props.page}
+              // route={this.props.route}
             />
           ) : (
             ""
@@ -247,13 +297,15 @@ export default class CloudCenter extends PureComponent {
                   删除
                 </div>
                 {/* </Popconfirm> */}
+
                 <div
-                  onClick={() =>
-                    this.goEditor({
-                      type: "add",
-                      bread: this.props.newBread
-                    })
-                  }
+                  // onClick={() =>
+                  //   this.goEditor({
+                  //     type: "add",
+                  //     bread: this.props.newBread
+                  //   })
+                  // }
+                  onClick={this.docId}
                   className="cpmtp-operate-add linear-gradient-btn-hover"
                 >
                   添加文档

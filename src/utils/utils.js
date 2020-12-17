@@ -471,7 +471,7 @@ export const fontTransform = {
   StreamGraph: "icon-Streamgraph",
   PlateletsPie: "icon-PieFlowerPlot",
   CalendarPlot: "icon-calendarPlot",
-  // ArcDiagram: "icon-ArcDiagram1",
+  CircleCorPlot: "icon-ArcDiagram1",
   SunburstChart: "icon-SunburstChart",
   RadarBarPlot: "icon-RadialStackedBar"
 };

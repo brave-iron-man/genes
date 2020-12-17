@@ -1,4 +1,4 @@
-import React, { PureComponent } from "react";
+import React, { useEffect, useState } from "react";
 import { history } from "../../App";
 const style = {
   txt: {
@@ -20,9 +20,9 @@ const DocCenterEmpty = props => {
       pathname: "/backend/center/cloudeditor",
       state: {
         type: "add",
-        bread: props.newBread,
-        page: props.page,
-        route: props.route
+        page: page,
+        route: route,
+        bread: newBread
       }
     });
   };
@@ -44,8 +44,8 @@ const DocCenterEmpty = props => {
           style={{ display: "block" }}
         />
         <div
-          onClick={goEditor}
           style={style.txt}
+          onClick={props.createDoc}
           className="linear-gradient-btn-hover dc-empty-txt"
         >
           添加文档

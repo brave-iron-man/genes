@@ -1107,7 +1107,7 @@ export default class SankeyPlot extends Component {
                     iconArr={iconArr}
                     labelName="移动模式"
                     multiChange={this.multiChange}
-                    mutiCheckedIconStyle={{
+                    multiCheckedIconStyle={{
                       marginTop: 25,
                       marginBottom: 20
                     }}
