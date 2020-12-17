@@ -1432,7 +1432,6 @@ class StreamgraphChart extends Component {
                           "themeParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1516,7 +1515,6 @@ class StreamgraphChart extends Component {
                           "xaxisParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1664,7 +1662,6 @@ class StreamgraphChart extends Component {
                           "yaxisParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1814,7 +1811,6 @@ class StreamgraphChart extends Component {
                           "legendParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>

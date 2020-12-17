@@ -1985,7 +1985,6 @@ class GoEnrichmentPlot extends Component {
                           "theme"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -2096,7 +2095,6 @@ class GoEnrichmentPlot extends Component {
                           "x_title"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -2301,7 +2299,6 @@ class GoEnrichmentPlot extends Component {
                           "y_title"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>

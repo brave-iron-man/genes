@@ -2114,7 +2114,6 @@ class KeggEnrichmentPlot extends Component {
                           "theme"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -2225,7 +2224,6 @@ class KeggEnrichmentPlot extends Component {
                           "x_title"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -2430,7 +2428,6 @@ class KeggEnrichmentPlot extends Component {
                           "y_title"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>

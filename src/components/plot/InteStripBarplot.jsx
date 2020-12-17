@@ -1573,7 +1573,6 @@ class InteStripBarplot extends Component {
                           "themeParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1657,7 +1656,6 @@ class InteStripBarplot extends Component {
                           "xaxisParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1826,7 +1824,6 @@ class InteStripBarplot extends Component {
                           "yaxisParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
