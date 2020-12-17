@@ -121,6 +121,7 @@ const AsyncRadialBarChart = asyncComponent(() =>
 );
 const AsyncArcDiagramCircle = asyncComponent(() =>
   import("../components/plot/ArcDiagramCircle")
+);
 const AsyncHexagonPlot = asyncComponent(() =>
   import("../components/plot/HexagonPlot")
 );
