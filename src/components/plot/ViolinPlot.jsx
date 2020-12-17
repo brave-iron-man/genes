@@ -490,19 +490,12 @@ class ViolinPlot extends Component {
     const params = {};
     const {
       chartParam,
-      themeParam,
       xaxisParam,
       yaxisParam,
       plot_file_path,
       group
     } = this.state;
-    let plot_param = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam
-    );
+    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
     params["group"] = group == "none" ? "none" : group == "true" ? true : false;
@@ -538,22 +531,10 @@ class ViolinPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      project_id
-    } = this.state;
+    const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
     let params = {};
     params["project_id"] = project_id;
-    let plot_param = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam
-    );
+    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     params["plot_param"] = plot_param;
     handleFetchPostJson("/plottool/violin_update/", params).then(res => {
       if (res.data.code === 2000) {
@@ -821,7 +802,7 @@ class ViolinPlot extends Component {
           fill: "black",
           fillOpacity: 1
         })
-        .tooltip("y", function(value) {
+        .tooltip("y", function (value) {
           return {
             name: "Q1-Q3",
             value: value
@@ -843,7 +824,7 @@ class ViolinPlot extends Component {
           fill: "white",
           lineWidth: 0
         })
-        .tooltip("y", function(value) {
+        .tooltip("y", function (value) {
           return {
             name: "Median",
             value: value
