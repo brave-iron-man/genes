@@ -12,7 +12,9 @@ import {
 import zhCN from "antd/es/locale/zh_CN";
 import BreaddcrumbOwn from "../../common/BreadcrumbOwn";
 import DocCenterEmpty from "../../common/DocCenterEmpty";
+import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import {
+  handleFetchPut,
   handleFetchGet,
   handleFetchPatch,
   handleFetchDelete,
@@ -39,7 +41,7 @@ const columns = [
     dataIndex: "creator"
   },
   {
-    title: "发布状态状态",
+    title: "发布状态",
     dataIndex: "status"
   },
   {
@@ -81,6 +83,22 @@ export default class CloudCenter extends PureComponent {
       .catch(err => {});
   };
 
+  // 发布
+  publishFn = params => {
+    handleFetchPut(api.doc + params.id + "/", {
+      is_public: !params.is_public
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.plotList();
+          message.success(data.message);
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
   dataFn = data => {
     let dataSource = [];
     data.results.map((item, index) => {
@@ -110,20 +128,36 @@ export default class CloudCenter extends PureComponent {
           </span>
         ),
         operate: (
-          <Icon
-            type="edit"
-            className="cloud-editor-icon"
-            onClick={() =>
-              this.goEditor({
-                id: item.id,
-                tag: item.sub_class,
-                title: item.title,
-                url: item.doc_addr,
-                type: "editor",
-                bread: this.props.editorBread
-              })
-            }
-          />
+          <span className="cloud-operate-container">
+            <span
+              onClick={() => this.publishFn(item)}
+              className={`cloud-publish-wrap ${item.is_public ? " hide" : ""}`}
+            >
+              <IconFont icon="icon-fabu" style={{ marginRight: 5 }} />
+              发布
+            </span>
+            <span
+              onClick={() => this.publishFn(item)}
+              className={`cloud-publish-wrap ${item.is_public ? "" : " hide"}`}
+            >
+              <IconFont icon="icon-chehui" style={{ marginRight: 5 }} />
+              撤销
+            </span>
+            <Icon
+              type="edit"
+              className="cloud-editor-icon"
+              onClick={() =>
+                this.goEditor({
+                  id: item.id,
+                  tag: item.sub_class,
+                  title: item.title,
+                  url: item.doc_addr,
+                  type: "editor",
+                  bread: this.props.editorBread
+                })
+              }
+            />
+          </span>
         )
       });
     });

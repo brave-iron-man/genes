@@ -11,6 +11,7 @@ import {
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import "../../../style/cloudEditor";
+let timer;
 let mdParser = new MarkdownIt();
 let format = "image/jpg,image/jpeg,image/png,image/gif,image/bmp";
 const Title = props => {
@@ -49,18 +50,18 @@ export default class CloudEditor extends Component {
 
   componentDidMount() {
     console.log(this.props);
-    this.setState(state => ({
-      title: this.props.location.state.title
-        ? this.props.location.state.title
-        : state.title,
-      tag: this.props.location.state.tag
-        ? this.props.location.state.tag
-        : state.tag
+    const { state } = this.props.location;
+    this.setState(PreState => ({
+      title: state.title ? state.title : PreState.title,
+      tag: state.tag ? state.tag : PreState.tag
     }));
     this.subClass();
-    if (this.props.location.state.type === "editor") {
+    if (state.type === "editor") {
       this.getMd();
     }
+  }
+  componentWillUnmount() {
+    clearTimeout(timer);
   }
   // 获取标签
   subClass = () => {
@@ -81,7 +82,7 @@ export default class CloudEditor extends Component {
     handleFetchGet(this.props.location.state.url)
       .then(res => {
         this.setState({
-          md: res.data
+          md: res.data.toString()
         });
       })
       .catch(err => {});
@@ -97,27 +98,30 @@ export default class CloudEditor extends Component {
       this.setState({
         title: e.target.value
       });
-      handleFetchPost(
-        this.props.location.state.type === "add"
-          ? api.new_unique
-          : api.update_unique,
-        {
-          title: e.target.value,
-          ...params
-        }
-      )
-        .then(res => {
-          if (res.data.code === 2000) {
-            this.setState({
-              error: res.data.exist ? "标题不能重复！" : ""
-            });
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        handleFetchPost(
+          this.props.location.state.type === "add"
+            ? api.new_unique
+            : api.update_unique,
+          {
+            title: e.target.value,
+            ...params
           }
-        })
-        .catch(err => {
-          this.setState({
-            error: ""
+        )
+          .then(res => {
+            if (res.data.code === 2000) {
+              this.setState({
+                error: res.data.exist ? "标题不能重复！" : ""
+              });
+            }
+          })
+          .catch(err => {
+            this.setState({
+              error: ""
+            });
           });
-        });
+      }, 500);
     }
   };
   tagChange = value => {
@@ -168,12 +172,14 @@ export default class CloudEditor extends Component {
     } else if (!this.state.md) {
       message.error("内容不能为空！");
     } else {
-      let params = {};
-      if (type === "editor") {
-        params.id = id;
-      }
-      handleFetchPost(type === "add" ? api.document : api.update_doc, {
-        ...params,
+      // let params = {};
+      // if (type === "editor") {
+      //   params.id = id;
+      // }
+      handleFetchPost(api.update_doc, {
+        // handleFetchPost(type === "add" ? api.document : api.update_doc, {
+        // ...params,
+        id: id,
         content: this.state.md.replace(/↵/g, "\n"),
         title: this.state.title,
         parent_class: page,
@@ -259,7 +265,7 @@ export default class CloudEditor extends Component {
             onClick={this.publish}
             className="ce-main-btn linear-gradient-btn-hover"
           >
-            {type === "editor" ? "保存" : "发布"}
+            {type === "editor" ? "更新" : "保存"}
           </div>
         </div>
       </div>

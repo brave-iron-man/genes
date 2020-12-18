@@ -6,6 +6,8 @@ import "echarts/lib/component/tooltip";
 import "echarts/lib/component/toolbox";
 import "echarts/lib/component/title";
 import "echarts/lib/component/legend";
+// import 'zrender/lib/svg/svg';
+// import "echarts/extension/dataTool";
 import $ from "jquery";
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -60,14 +62,6 @@ const downloadArr = [
   {
     type: "png",
     txt: "下载 PNG 图片"
-  },
-  {
-    type: "pdf",
-    txt: "下载 PDF 图片"
-  },
-  {
-    type: "svg",
-    txt: "下载 SVG 图片"
   }
 ];
 
@@ -108,10 +102,6 @@ const lineShapeArr = [
   }
 ];
 
-const nodeLineObj = {
-  nodeRadioValue: "nodeSliderInputDisabled",
-  lineRadioValue: "lineSliderInputDisabled"
-};
 export default class ArcDiagram extends Component {
   state = {
     tab: 0,
@@ -126,30 +116,826 @@ export default class ArcDiagram extends Component {
     isFontweight: false,
     submitTxt: "提交绘图",
 
-    links: [],
-    nodes: [],
+    links: [
+      { source: "1", target: "0" },
+      { source: "2", target: "0" },
+      { source: "3", target: "0" },
+      { source: "3", target: "2" },
+      { source: "4", target: "0" },
+      { source: "5", target: "0" },
+      { source: "6", target: "0" },
+      { source: "7", target: "0" },
+      { source: "8", target: "0" },
+      { source: "9", target: "0" },
+      { source: "11", target: "2" },
+      { source: "11", target: "3" },
+      { source: "11", target: "10" },
+      { source: "11", target: "0" },
+      { source: "12", target: "11" },
+      { source: "13", target: "11" },
+      { source: "14", target: "11" },
+      { source: "15", target: "11" },
+      { source: "17", target: "16" },
+      { source: "18", target: "16" },
+      { source: "18", target: "17" },
+      { source: "19", target: "16" },
+      { source: "19", target: "17" },
+      { source: "19", target: "18" },
+      { source: "20", target: "16" },
+      { source: "20", target: "17" },
+      { source: "20", target: "18" },
+      { source: "20", target: "19" },
+      { source: "21", target: "16" },
+      { source: "21", target: "17" },
+      { source: "21", target: "18" },
+      { source: "21", target: "19" },
+      { source: "21", target: "20" },
+      { source: "22", target: "16" },
+      { source: "22", target: "17" },
+      { source: "22", target: "18" },
+      { source: "22", target: "19" },
+      { source: "22", target: "20" },
+      { source: "22", target: "21" },
+      { source: "23", target: "16" },
+      { source: "23", target: "17" },
+      { source: "23", target: "18" },
+      { source: "23", target: "19" },
+      { source: "23", target: "20" },
+      { source: "23", target: "21" },
+      { source: "23", target: "22" },
+      { source: "23", target: "12" },
+      { source: "23", target: "11" },
+      { source: "24", target: "11" },
+      { source: "24", target: "23" },
+      { source: "25", target: "11" },
+      { source: "25", target: "24" },
+      { source: "25", target: "23" },
+      { source: "26", target: "11" },
+      { source: "26", target: "16" },
+      { source: "26", target: "24" },
+      { source: "26", target: "25" },
+      { source: "27", target: "11" },
+      { source: "27", target: "23" },
+      { source: "27", target: "24" },
+      { source: "27", target: "25" },
+      { source: "27", target: "26" },
+      { source: "28", target: "11" },
+      { source: "28", target: "27" },
+      { source: "29", target: "11" },
+      { source: "29", target: "23" },
+      { source: "29", target: "27" },
+      { source: "30", target: "23" },
+      { source: "31", target: "11" },
+      { source: "31", target: "23" },
+      { source: "31", target: "27" },
+      { source: "31", target: "30" },
+      { source: "32", target: "11" },
+      { source: "33", target: "11" },
+      { source: "33", target: "27" },
+      { source: "34", target: "11" },
+      { source: "34", target: "29" },
+      { source: "35", target: "11" },
+      { source: "35", target: "29" },
+      { source: "35", target: "34" },
+      { source: "36", target: "34" },
+      { source: "36", target: "35" },
+      { source: "36", target: "11" },
+      { source: "36", target: "29" },
+      { source: "37", target: "34" },
+      { source: "37", target: "35" },
+      { source: "37", target: "36" },
+      { source: "37", target: "11" },
+      { source: "37", target: "29" },
+      { source: "38", target: "34" },
+      { source: "38", target: "35" },
+      { source: "38", target: "36" },
+      { source: "38", target: "37" },
+      { source: "38", target: "11" },
+      { source: "38", target: "29" },
+      { source: "39", target: "25" },
+      { source: "40", target: "25" },
+      { source: "41", target: "24" },
+      { source: "41", target: "25" },
+      { source: "42", target: "41" },
+      { source: "42", target: "24" },
+      { source: "42", target: "25" },
+      { source: "43", target: "11" },
+      { source: "43", target: "26" },
+      { source: "43", target: "27" },
+      { source: "44", target: "11" },
+      { source: "44", target: "28" },
+      { source: "45", target: "28" },
+      { source: "47", target: "46" },
+      { source: "48", target: "47" },
+      { source: "48", target: "25" },
+      { source: "48", target: "27" },
+      { source: "48", target: "11" },
+      { source: "49", target: "11" },
+      { source: "49", target: "26" },
+      { source: "50", target: "24" },
+      { source: "50", target: "49" },
+      { source: "51", target: "49" },
+      { source: "51", target: "26" },
+      { source: "51", target: "11" },
+      { source: "52", target: "39" },
+      { source: "52", target: "51" },
+      { source: "53", target: "51" },
+      { source: "54", target: "51" },
+      { source: "54", target: "49" },
+      { source: "55", target: "26" },
+      { source: "54", target: "26" },
+      { source: "55", target: "51" },
+      { source: "55", target: "49" },
+      { source: "55", target: "39" },
+      { source: "55", target: "54" },
+      { source: "55", target: "11" },
+      { source: "55", target: "16" },
+      { source: "55", target: "25" },
+      { source: "55", target: "41" },
+      { source: "55", target: "48" },
+      { source: "56", target: "49" },
+      { source: "56", target: "55" },
+      { source: "57", target: "41" },
+      { source: "57", target: "48" },
+      { source: "57", target: "55" },
+      { source: "58", target: "27" },
+      { source: "58", target: "48" },
+      { source: "58", target: "55" },
+      { source: "58", target: "57" },
+      { source: "58", target: "11" },
+      { source: "59", target: "55" },
+      { source: "59", target: "48" },
+      { source: "59", target: "57" },
+      { source: "59", target: "58" },
+      { source: "60", target: "48" },
+      { source: "60", target: "58" },
+      { source: "60", target: "59" },
+      { source: "61", target: "48" },
+      { source: "61", target: "58" },
+      { source: "61", target: "60" },
+      { source: "61", target: "59" },
+      { source: "61", target: "57" },
+      { source: "61", target: "55" },
+      { source: "62", target: "55" },
+      { source: "62", target: "57" },
+      { source: "62", target: "58" },
+      { source: "62", target: "59" },
+      { source: "62", target: "48" },
+      { source: "62", target: "41" },
+      { source: "62", target: "60" },
+      { source: "62", target: "61" },
+      { source: "63", target: "48" },
+      { source: "63", target: "57" },
+      { source: "63", target: "58" },
+      { source: "63", target: "59" },
+      { source: "63", target: "60" },
+      { source: "63", target: "62" },
+      { source: "64", target: "48" },
+      { source: "63", target: "55" },
+      { source: "63", target: "61" },
+      { source: "64", target: "55" },
+      { source: "64", target: "62" },
+      { source: "64", target: "63" },
+      { source: "64", target: "58" },
+      { source: "64", target: "61" },
+      { source: "64", target: "60" },
+      { source: "64", target: "59" },
+      { source: "64", target: "57" },
+      { source: "64", target: "11" },
+      { source: "65", target: "63" },
+      { source: "65", target: "64" },
+      { source: "65", target: "48" },
+      { source: "65", target: "58" },
+      { source: "65", target: "60" },
+      { source: "65", target: "62" },
+      { source: "65", target: "61" },
+      { source: "65", target: "59" },
+      { source: "65", target: "57" },
+      { source: "65", target: "55" },
+      { source: "66", target: "64" },
+      { source: "66", target: "58" },
+      { source: "66", target: "59" },
+      { source: "66", target: "62" },
+      { source: "66", target: "65" },
+      { source: "66", target: "48" },
+      { source: "66", target: "63" },
+      { source: "66", target: "61" },
+      { source: "66", target: "60" },
+      { source: "67", target: "57" },
+      { source: "68", target: "11" },
+      { source: "68", target: "24" },
+      { source: "68", target: "25" },
+      { source: "68", target: "27" },
+      { source: "68", target: "41" },
+      { source: "68", target: "48" },
+      { source: "69", target: "25" },
+      { source: "69", target: "68" },
+      { source: "69", target: "11" },
+      { source: "69", target: "24" },
+      { source: "69", target: "27" },
+      { source: "69", target: "48" },
+      { source: "69", target: "41" },
+      { source: "70", target: "25" },
+      { source: "70", target: "69" },
+      { source: "70", target: "68" },
+      { source: "70", target: "11" },
+      { source: "70", target: "24" },
+      { source: "70", target: "27" },
+      { source: "70", target: "41" },
+      { source: "70", target: "58" },
+      { source: "71", target: "27" },
+      { source: "71", target: "48" },
+      { source: "71", target: "69" },
+      { source: "71", target: "68" },
+      { source: "71", target: "70" },
+      { source: "71", target: "41" },
+      { source: "71", target: "25" },
+      { source: "72", target: "26" },
+      { source: "72", target: "27" },
+      { source: "72", target: "11" },
+      { source: "73", target: "48" },
+      { source: "74", target: "48" },
+      { source: "74", target: "73" },
+      { source: "75", target: "69" },
+      { source: "75", target: "68" },
+      { source: "75", target: "25" },
+      { source: "75", target: "41" },
+      { source: "75", target: "48" },
+      { source: "75", target: "70" },
+      { source: "75", target: "71" },
+      { source: "76", target: "64" },
+      { source: "76", target: "65" },
+      { source: "76", target: "66" },
+      { source: "76", target: "63" },
+      { source: "76", target: "62" },
+      { source: "76", target: "48" },
+      { source: "76", target: "58" }
+    ],
+    nodes: [
+      {
+        id: "0",
+        category: "a",
+        name: "Myriel",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "1",
+        category: "a",
+        name: "Napoleon",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "2",
+        category: "b",
+        name: "MlleBaptistine",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "3",
+        category: "b",
+        name: "MmeMagloire",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "4",
+        category: "a",
+        name: "CountessDeLo",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "5",
+        category: "a",
+        name: "Geborand",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "6",
+        category: "a",
+        name: "Champtercier",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "7",
+        category: "a",
+        name: "Cravatte",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "8",
+        category: "a",
+        name: "Count",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "9",
+        category: "a",
+        name: "OldMan",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "10",
+        category: "b",
+        name: "Labarre",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "11",
+        category: "b",
+        name: "Valjean",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "12",
+        category: "b",
+        name: "Marguerite",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "13",
+        category: "b",
+        name: "MmeDeR",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "14",
+        category: "b",
+        name: "Isabeau",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "15",
+        category: "b",
+        name: "Gervais",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "16",
+        category: "c",
+        name: "Tholomyes",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "17",
+        category: "c",
+        name: "Listolier",
+        value: 10,
+        symbolsize: 20
+      },
+      {
+        id: "18",
+        category: "c",
+        name: "Fameuil",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "19",
+        category: "c",
+        name: "Blacheville",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "20",
+        category: "c",
+        name: "Favourite",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "21",
+        category: "c",
+        name: "Dahlia",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "22",
+        category: "c",
+        name: "Zephine",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "23",
+        category: "c",
+        name: "Fantine",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "24",
+        category: "h",
+        name: "MmeThenardier",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "25",
+        category: "h",
+        name: "Thenardier",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "26",
+        category: "g",
+        name: "Cosette",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "27",
+        category: "h",
+        name: "Javert",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "28",
+        category: "e",
+        name: "Fauchelevent",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "29",
+        category: "d",
+        name: "Bamatabois",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "30",
+        category: "c",
+        name: "Perpetue",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "31",
+        category: "c",
+        name: "Simplice",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "32",
+        category: "b",
+        name: "Scaufflaire",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "33",
+        category: "b",
+        name: "Woman1",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "34",
+        category: "d",
+        name: "Judge",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "35",
+        category: "d",
+        name: "Champmathieu",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "36",
+        category: "d",
+        name: "Brevet",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "37",
+        category: "d",
+        name: "Chenildieu",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "38",
+        category: "d",
+        name: "Cochepaille",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "39",
+        category: "g",
+        name: "Pontmercy",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "40",
+        category: "h",
+        name: "Boulatruelle",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "41",
+        category: "h",
+        name: "Eponine",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "42",
+        category: "h",
+        name: "Anzelma",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "43",
+        category: "g",
+        name: "Woman2",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "44",
+        category: "e",
+        name: "MotherInnocent",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "45",
+        category: "e",
+        name: "Gribier",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "46",
+        category: "f",
+        name: "Jondrette",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "47",
+        category: "f",
+        name: "MmeBurgon",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "48",
+        category: "i",
+        name: "Gavroche",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "49",
+        category: "g",
+        name: "Gillenormand",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "50",
+        category: "g",
+        name: "Magnon",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "51",
+        category: "g",
+        name: "MlleGillenormand",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "52",
+        category: "g",
+        name: "MmePontmercy",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "53",
+        category: "g",
+        name: "MlleVaubois",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "54",
+        category: "g",
+        name: "LtGillenormand",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "55",
+        category: "g",
+        name: "Marius",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "56",
+        category: "g",
+        name: "BaronessT",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "57",
+        category: "i",
+        name: "Mabeuf",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "58",
+        category: "i",
+        name: "Enjolras",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "59",
+        category: "i",
+        name: "Combeferre",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "60",
+        category: "i",
+        name: "Prouvaire",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "61",
+        category: "i",
+        name: "Feuilly",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "62",
+        category: "i",
+        name: "Courfeyrac",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "63",
+        category: "i",
+        name: "Bahorel",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "64",
+        category: "i",
+        name: "Bossuet",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "65",
+        category: "i",
+        name: "Joly",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "66",
+        category: "i",
+        name: "Grantaire",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "67",
+        category: "i",
+        name: "MotherPlutarch",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "68",
+        category: "h",
+        name: "Gueulemer",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "69",
+        category: "h",
+        name: "Babet",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "70",
+        category: "h",
+        name: "Claquesous",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "71",
+        category: "h",
+        name: "Montparnasse",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "72",
+        category: "b",
+        name: "Toussaint",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "73",
+        category: "i",
+        name: "Child1",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "74",
+        category: "i",
+        name: "Child2",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "75",
+        category: "h",
+        name: "Brujon",
+        value: 10,
+        symbolSize: 20
+      },
+      {
+        id: "76",
+        category: "i",
+        value: 10,
+        symbolSize: 20,
+        name: "MmeHucheloup"
+      }
+    ],
     columns: [],
     dataSource: [],
-    categories: [],
+    categories: [
+      // { name: "a" },
+      // { name: "b" },
+      // { name: "c" },
+      // { name: "d" },
+      // { name: "e" },
+      // { name: "f" },
+      // { name: "g" },
+      // { name: "h" },
+      // { name: "i" }
+    ],
 
-    moncolor: "#000",
     lineShape: "solid",
     multicolor: "AAAS",
-    lineColor: "#000000",
+    moncolor: "#3967F2",
+    lineColor: "#FCCA67",
     nodeSwitch: "multicolor",
 
+    lineValue: 1,
     nodeValue: 10,
-    lineValue: 10,
-    // nodeSliderValue: 10,
-    // lineSliderValue: 10,
-    // nodeInputDisabled: true,
-    // lineInputDisabled: true,
-    // nodeSliderDisabled: true,
-    // lineSliderDisabled: true,
     nodeRadioValue: "default",
-    lineRadioValue: "default",
-    nodeSliderInputDisabled: true,
-    lineSliderInputDisabled: true,
+    sliderInputDisabled: true,
 
     nodeShapeArr: [
       {
@@ -204,11 +990,11 @@ export default class ArcDiagram extends Component {
     ],
 
     main_title: "",
-    main_title_size: "12",
+    main_title_size: "16",
     main_title_font: "Arial",
     main_title_color: "#000000",
 
-    l_text_size: "12",
+    l_text_size: "10",
     l_text_font: "Arial",
     l_text_color: "#000000",
 
@@ -243,6 +1029,7 @@ export default class ArcDiagram extends Component {
     //   this.sampleFn("default");
     // }
     // $(window).bind("resize", this.resizeFn);
+    this.echartsFn();
   }
 
   componentDidUpdate() {
@@ -448,13 +1235,10 @@ export default class ArcDiagram extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    if (name === "nodeRadioValue" || name === "lineRadioValue") {
-      if (value === "default") {
-        obj[nodeLineObj[name]] = true;
-      } else {
-        obj[nodeLineObj[name]] = false;
-      }
+    let { nodes, nodeValue, nodeRadioValue } = this.state;
+    if (name === "nodeRadioValue") {
       obj[name] = value;
+      obj.sliderInputDisabled = value === "default" ? true : false;
     } else if (type === "input") {
       if (value.length && !re.test(value)) return;
       obj[name] = value;
@@ -467,10 +1251,26 @@ export default class ArcDiagram extends Component {
     } else {
       obj[name] = value;
     }
+    if (name === "nodeRadioValue") {
+      nodes.forEach((item, index) => {
+        nodes[index].symbolSize = value === "custom" ? nodeValue : item.value;
+      });
+    } else if (nodeRadioValue === "custom" && name === "nodeValue") {
+      nodes.forEach((item, index) => {
+        nodes[index].symbolSize = value;
+      });
+    }
 
-    this.setState(obj, () => {
-      // this.updateFn(sortValue);
-    });
+    this.setState(
+      {
+        ...obj,
+        nodes
+      },
+      () => {
+        this.echartsFn();
+        // this.updateFn(sortValue);
+      }
+    );
   };
 
   // 图表类型、样式
@@ -485,7 +1285,7 @@ export default class ArcDiagram extends Component {
         nodeShapeArr
       },
       () => {
-        // this.drawFn();
+        this.echartsFn();
         // this.updateFn();
       }
     );
@@ -541,7 +1341,7 @@ export default class ArcDiagram extends Component {
           },
           () => {
             // this.updateFn();
-            // this.drawFn();
+            this.echartsFn();
           }
         );
         $(el).colpickHide();
@@ -566,13 +1366,17 @@ export default class ArcDiagram extends Component {
       main_title_size,
       main_title_color,
       main_title_font,
+      l_text_color,
+      l_text_size,
+      l_text_font,
       legend_text_size,
       legend_text_font,
       legend_text_color
     } = this.state;
     let nodeObj = {};
     let lineObj = {};
-    if (nodeSwitch !== "multicolor") {
+    let colorsArr = discreteColorsCollection[multicolor];
+    if (nodeSwitch === "moncolor") {
       nodeObj = {
         color: moncolor
       };
@@ -580,13 +1384,31 @@ export default class ArcDiagram extends Component {
       lineObj = {
         color: lineColor
       };
+    } else {
+      if (!categories.length) {
+        nodeObj = {
+          color: function(params) {
+            return colorsArr[params.dataIndex % colorsArr.length];
+          }
+        };
+      }
+
+      lineObj = {
+        color: "source"
+      };
     }
+    if (!categories.length) {
+      nodes.forEach((item, i) => {
+        delete item.category;
+      });
+    }
+
     let index = nodeShapeArr.findIndex((item, i) => item.checked === true);
     let symbol = index === -1 ? "circle" : nodeShapeArr[index].symbol;
     var container = document.getElementById("pc-img-box-diagram");
-    myEcharts = echarts.init(container, null, { renderer: "svg" });
-    options = {
-      color: discreteColorsCollection[multicolor],
+    this.myEcharts = echarts.init(container, null, { renderer: "svg" });
+    let options = {
+      color: colorsArr,
       title: {
         text: main_title,
         left: "center",
@@ -613,14 +1435,18 @@ export default class ArcDiagram extends Component {
       animationEasingUpdate: "quinticInOut",
       series: [
         {
-          width: "30%",
+          width: "50%",
           name: "graph",
           type: "graph",
           layout: "circular",
           roam: true,
           label: {
+            show: true,
             position: "right",
-            formatter: "{b}"
+            formatter: "{b}",
+            color: l_text_color,
+            fontSize: l_text_size,
+            fontFamily: l_text_font
           },
           circular: {
             rotateLabel: true
@@ -634,7 +1460,6 @@ export default class ArcDiagram extends Component {
           },
           lineStyle: {
             ...lineObj,
-            color: "source",
             curveness: 0.3,
             width: lineValue,
             type: lineShape
@@ -642,9 +1467,9 @@ export default class ArcDiagram extends Component {
         }
       ]
     };
-    myEcharts.setOption(options);
+    this.myEcharts.setOption(options);
     // echarts自适应
-    window.onresize = myEcharts.resize;
+    window.onresize = this.myEcharts.resize;
     // 下面写法可以让多个图例自适应
     // window.onresize = function(){
     //     myEcharts.resize();
@@ -653,16 +1478,16 @@ export default class ArcDiagram extends Component {
 
   // 下载
   downloadButton = type => {
-    let svg = document.querySelector("#pc-img-box-diagram svg");
-    downloadImg(
-      svg,
-      "交互弧线图",
-      type,
-      svg.clientWidth,
-      svg.clientHeight,
-      handleFetchPostJson,
-      message
-    );
+    let canvas = document.querySelector("#pc-img-box-diagram canvas");
+    if (!canvas) {
+      message.warning("暂无数据！");
+      return;
+    }
+
+    let a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "花式饼图";
+    a.click();
   };
 
   // 保存参数
@@ -787,6 +1612,7 @@ export default class ArcDiagram extends Component {
 
       columns,
       dataSource,
+      categories,
 
       moncolor,
       lineColor,
@@ -798,9 +1624,7 @@ export default class ArcDiagram extends Component {
       nodeValue,
       lineValue,
       nodeRadioValue,
-      lineRadioValue,
-      nodeSliderInputDisabled,
-      lineSliderInputDisabled,
+      sliderInputDisabled,
 
       main_title,
       main_title_size,
@@ -959,12 +1783,12 @@ export default class ArcDiagram extends Component {
                       )
                     }
                     sliderValue={Number(nodeValue)}
-                    sliderDisabled={nodeSliderInputDisabled}
+                    sliderDisabled={sliderInputDisabled}
                     sliderChange={value =>
                       this.selectChange(value, "nodeValue", "slider")
                     }
                     inputValue={nodeValue.toString()}
-                    inputDisabled={nodeSliderInputDisabled}
+                    inputDisabled={sliderInputDisabled}
                     inputChange={e =>
                       this.selectChange(e.target.value, "nodeValue", "input")
                     }
@@ -1007,6 +1831,7 @@ export default class ArcDiagram extends Component {
                     customTemplatStyle={{
                       width: 230
                     }}
+                    colorDisabled={nodeSwitch === "multicolor" ? true : false}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
@@ -1017,29 +1842,35 @@ export default class ArcDiagram extends Component {
                   <NodeSizeInput
                     iconType="symbol"
                     labelName="线条粗细"
-                    radioArr={radioArr}
+                    // radioArr={radioArr}
                     iconLeft="icon-fine"
                     iconRight="icon-Crude"
-                    radioValue={lineRadioValue}
-                    radioChange={e =>
-                      this.selectChange(
-                        e.target.value,
-                        "lineRadioValue",
-                        "chartSet"
-                      )
-                    }
+                    // radioValue={lineRadioValue}
+                    // radioChange={e =>
+                    //   this.selectChange(
+                    //     e.target.value,
+                    //     "lineRadioValue",
+                    //     "chartSet"
+                    //   )
+                    // }
                     sliderValue={Number(lineValue)}
-                    sliderDisabled={lineSliderInputDisabled}
+                    // sliderDisabled={lineSliderInputDisabled}
                     sliderChange={value =>
                       this.selectChange(value, "lineValue", "slider")
                     }
                     inputValue={lineValue.toString()}
-                    inputDisabled={lineSliderInputDisabled}
+                    // inputDisabled={lineSliderInputDisabled}
                     inputChange={e =>
                       this.selectChange(e.target.value, "lineValue", "input")
                     }
                     nodeSizeStyle={{
                       marginTop: 25
+                    }}
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7
                     }}
                   />
 
@@ -1146,6 +1977,7 @@ export default class ArcDiagram extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
+                  style={{ display: categories.length ? "block" : "none" }}
                   // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent

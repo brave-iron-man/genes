@@ -2272,23 +2272,29 @@ class CustomColorComponent extends Component {
             className="ccc-style-template-bg"
           ></div>
           <div className="ccc-style-template-rgb">{colorRgb(colorBg)}</div>
-          {colorDisabled ? (
-            <div className="ccc-style-template-img--disabled">
-              <img
-                alt="color_template.png"
-                className="cccs-tempate-img-item"
-                src={require("../../../image/color_template.png")}
-              />
-            </div>
-          ) : (
-            <div className="ccc-style-template-img" id={colorClass || ""}>
-              <img
-                alt="color_template.png"
-                className="cccs-tempate-img-item"
-                src={require("../../../image/color_template.png")}
-              />
-            </div>
-          )}
+
+          <div
+            className={`ccc-style-template-img--disabled ${
+              colorDisabled ? "" : " hide"
+            } `}
+          >
+            <img
+              alt="color_template.png"
+              className="cccs-tempate-img-item"
+              src={require("../../../image/color_template.png")}
+            />
+          </div>
+
+          <div
+            className={`ccc-style-template-img ${colorDisabled ? " hide" : ""}`}
+            id={colorClass || ""}
+          >
+            <img
+              alt="color_template.png"
+              className="cccs-tempate-img-item"
+              src={require("../../../image/color_template.png")}
+            />
+          </div>
         </div>
       </div>
     );
@@ -2373,14 +2379,15 @@ class NodeSizeInput extends Component {
               style={{ ...radioGroupStyle }}
               className="nsis-wrap-radio-group"
             >
-              {radioArr.map((item, index) => (
-                <Radio
-                  value={typeof item === "object" ? item.value : item}
-                  key={typeof item === "object" ? item.value : item}
-                >
-                  {typeof item === "object" ? item.name : item}
-                </Radio>
-              ))}
+              {radioArr &&
+                radioArr.map((item, index) => (
+                  <Radio
+                    value={typeof item === "object" ? item.value : item}
+                    key={typeof item === "object" ? item.value : item}
+                  >
+                    {typeof item === "object" ? item.name : item}
+                  </Radio>
+                ))}
             </Radio.Group>
           </div>
 
