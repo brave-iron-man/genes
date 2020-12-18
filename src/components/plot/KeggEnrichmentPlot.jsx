@@ -2114,7 +2114,6 @@ class KeggEnrichmentPlot extends Component {
                           "theme"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -2135,7 +2134,7 @@ class KeggEnrichmentPlot extends Component {
                           "theme"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -2143,9 +2142,7 @@ class KeggEnrichmentPlot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={
                         themeParam[
@@ -2161,7 +2158,7 @@ class KeggEnrichmentPlot extends Component {
                           "theme"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -2170,6 +2167,7 @@ class KeggEnrichmentPlot extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -2226,7 +2224,6 @@ class KeggEnrichmentPlot extends Component {
                           "x_title"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -2245,7 +2242,7 @@ class KeggEnrichmentPlot extends Component {
                           "x_title"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -2253,9 +2250,7 @@ class KeggEnrichmentPlot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={
                         xaxisParam[imageType ? "x_title_size" : "x_title_size2"]
@@ -2269,7 +2264,7 @@ class KeggEnrichmentPlot extends Component {
                           "x_title"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -2278,6 +2273,7 @@ class KeggEnrichmentPlot extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -2325,7 +2321,7 @@ class KeggEnrichmentPlot extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -2333,10 +2329,7 @@ class KeggEnrichmentPlot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={
                         xaxisParam[imageType ? "x_text_size" : "x_text_size2"]
@@ -2350,7 +2343,7 @@ class KeggEnrichmentPlot extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -2404,7 +2397,7 @@ class KeggEnrichmentPlot extends Component {
                             "tag"
                           )
                         }
-                        className="size-item2"
+                        style={{ width: "240px" }}
                       >
                         <Option value="0">0</Option>
                         <Option value="30">30</Option>
@@ -2435,7 +2428,6 @@ class KeggEnrichmentPlot extends Component {
                           "y_title"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -2454,7 +2446,7 @@ class KeggEnrichmentPlot extends Component {
                           "y_title"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -2462,9 +2454,7 @@ class KeggEnrichmentPlot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={
                         yaxisParam[imageType ? "y_title_size" : "y_title_size2"]
@@ -2478,7 +2468,7 @@ class KeggEnrichmentPlot extends Component {
                           "y_title"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -2487,6 +2477,7 @@ class KeggEnrichmentPlot extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -2535,7 +2526,7 @@ class KeggEnrichmentPlot extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -2543,10 +2534,7 @@ class KeggEnrichmentPlot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={
                         yaxisParam[imageType ? "y_text_size" : "y_text_size2"]
@@ -2560,7 +2548,7 @@ class KeggEnrichmentPlot extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>

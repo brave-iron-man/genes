@@ -70,7 +70,7 @@ class InteStripBarplot extends Component {
       themeParam: {
         maintitle: "",
         maintitle_font: "Arial",
-        maintitle_size: "14",
+        maintitle_size: "12",
         maintitle_color: "#000000"
       },
       xaxisParam: {
@@ -146,14 +146,14 @@ class InteStripBarplot extends Component {
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
-      const { clientWidth, clientHeight, samples } = resize_node;
+      const { clientWidth, clientHeight } = resize_node;
       const isTransition = true;
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
             width: clientWidth * 0.8,
             height: clientHeight * 0.87,
-            eventsArr: [...samples]
+            eventsArr: [...this.state.samples]
           },
           () => {
             this.drawChart(isTransition);
@@ -765,9 +765,7 @@ class InteStripBarplot extends Component {
       }
     });
 
-    d3.select(".bar-container")
-      .select("svg")
-      .remove();
+    d3.select(".bar-container").select("svg").remove();
 
     const svg = d3
       .select(".bar-container")
@@ -793,8 +791,9 @@ class InteStripBarplot extends Component {
       .append("text")
       .attr(
         "transform",
-        `translate(${(width - margin.left) / 2 + margin.left} ${margin.top /
-          2})`
+        `translate(${(width - margin.left) / 2 + margin.left} ${
+          margin.top / 2
+        })`
       )
       .attr("text-anchor", "middle")
       .text(this.state.themeParam.maintitle)
@@ -808,11 +807,9 @@ class InteStripBarplot extends Component {
       .append("text")
       .attr(
         "transform",
-        `translate(${margin.left / 2 - 10}, ${(height -
-          margin.top -
-          margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2 - 10}, ${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(this.state.yaxisParam.y_title)
@@ -840,13 +837,9 @@ class InteStripBarplot extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container")
-      .select("path")
-      .attr("stroke", "#999999");
+    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
 
-    d3.select(".xaxis-container")
-      .selectAll("line")
-      .attr("stroke-width", "0");
+    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -915,7 +908,7 @@ class InteStripBarplot extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
-        .on("mousemove", function() {
+        .on("mousemove", function () {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -1007,9 +1000,7 @@ class InteStripBarplot extends Component {
     } = this.state;
 
     let legend = d3.select(".legend-container");
-    d3.select(".legend-container")
-      .selectAll("g")
-      .remove();
+    d3.select(".legend-container").selectAll("g").remove();
 
     d3.select(".legend-container").attr(
       "transform",
@@ -1100,7 +1091,7 @@ class InteStripBarplot extends Component {
 
       this.timeOut = setTimeout(() => {
         legend_items
-          .on("mouseover", function() {
+          .on("mouseover", function () {
             const arr = [...samples];
             const arr_backup = [...samples];
             const id = d3.select(this).attr("id");
@@ -1118,7 +1109,7 @@ class InteStripBarplot extends Component {
                 .attr("fill-opacity", 0);
             }
           })
-          .on("mouseout", function() {
+          .on("mouseout", function () {
             const arr = [...samples];
             for (let item of arr) {
               d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
@@ -1582,7 +1573,6 @@ class InteStripBarplot extends Component {
                           "themeParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1597,7 +1587,7 @@ class InteStripBarplot extends Component {
                           "themeParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1605,9 +1595,7 @@ class InteStripBarplot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={themeParam.maintitle_size}
                       onChange={value =>
@@ -1617,7 +1605,7 @@ class InteStripBarplot extends Component {
                           "themeParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1626,6 +1614,7 @@ class InteStripBarplot extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1667,7 +1656,6 @@ class InteStripBarplot extends Component {
                           "xaxisParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1682,7 +1670,7 @@ class InteStripBarplot extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1690,9 +1678,7 @@ class InteStripBarplot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={xaxisParam.x_title_size}
                       onChange={value =>
@@ -1702,7 +1688,7 @@ class InteStripBarplot extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1711,6 +1697,7 @@ class InteStripBarplot extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1746,7 +1733,7 @@ class InteStripBarplot extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1754,10 +1741,7 @@ class InteStripBarplot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
@@ -1768,32 +1752,13 @@ class InteStripBarplot extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
                       ))}
-                    </Select>
-                  </div>
-
-                  <div className="angle">
-                    <div className="angle-item1">文字旋转角度</div>
-                    <Select
-                      value={xaxisParam.x_text_rotate}
-                      onChange={this.xaxisRotateFn}
-                      className="size-item2"
-                    >
-                      <Option value="0" key="0">
-                        0
-                      </Option>
-                      <Option value="45" key="45">
-                        45
-                      </Option>
-                      <Option value="90" key="90">
-                        90
-                      </Option>
                     </Select>
                   </div>
 
@@ -1818,6 +1783,27 @@ class InteStripBarplot extends Component {
                     </div>
                     <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
+
+                  <div className="angle">
+                    <div className="angle-item1" style={{ width: "42px" }}>
+                      角度
+                    </div>
+                    <Select
+                      value={xaxisParam.x_text_rotate}
+                      onChange={this.xaxisRotateFn}
+                      style={{ width: "240px" }}
+                    >
+                      <Option value="0" key="0">
+                        0
+                      </Option>
+                      <Option value="45" key="45">
+                        45
+                      </Option>
+                      <Option value="90" key="90">
+                        90
+                      </Option>
+                    </Select>
+                  </div>
                 </ItemListContainer>
 
                 <YaxisSet
@@ -1838,7 +1824,6 @@ class InteStripBarplot extends Component {
                           "yaxisParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1853,7 +1838,7 @@ class InteStripBarplot extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1861,9 +1846,7 @@ class InteStripBarplot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={yaxisParam.y_title_size}
                       onChange={value =>
@@ -1873,7 +1856,7 @@ class InteStripBarplot extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1882,6 +1865,7 @@ class InteStripBarplot extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1918,7 +1902,7 @@ class InteStripBarplot extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1926,10 +1910,7 @@ class InteStripBarplot extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
@@ -1940,7 +1921,7 @@ class InteStripBarplot extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>

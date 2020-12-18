@@ -355,9 +355,7 @@ class RadialBarChart extends Component {
       newCategories.push(stripscript(item));
     });
 
-    d3.selectAll(".radialBarChart")
-      .select("svg")
-      .remove();
+    d3.selectAll(".radialBarChart").select("svg").remove();
     const svg = d3
       .select(".radialBarChart")
       .append("svg")
@@ -403,7 +401,7 @@ class RadialBarChart extends Component {
       .data(d => d)
       .join("path")
       .attr("cursor", "pointer")
-      .on("mousemove", function(e) {
+      .on("mousemove", function (e) {
         const State = e.data.State,
           value = e.data[d3.select(this.parentNode).attr("id")],
           x_offset = d3.mouse(this)[0],
@@ -440,18 +438,13 @@ class RadialBarChart extends Component {
           .attr(
             "transform",
             d => `
-            rotate(${((xScale(d.State) + xScale.bandwidth() / 2) * 180) /
-              Math.PI -
-              90})
+            rotate(${
+              ((xScale(d.State) + xScale.bandwidth() / 2) * 180) / Math.PI - 90
+            })
             translate(${innerRadius},0)
           `
           )
-          .call(g =>
-            g
-              .append("line")
-              .attr("x2", -5)
-              .attr("stroke", "#000")
-          )
+          .call(g => g.append("line").attr("x2", -5).attr("stroke", "#000"))
           .call(g =>
             g
               .append("text")
@@ -1243,7 +1236,6 @@ class RadialBarChart extends Component {
                           "themeParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1258,7 +1250,7 @@ class RadialBarChart extends Component {
                           "themeParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1266,9 +1258,7 @@ class RadialBarChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={themeParam.main_title_size}
                       onChange={value =>
@@ -1278,7 +1268,7 @@ class RadialBarChart extends Component {
                           "themeParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1287,6 +1277,7 @@ class RadialBarChart extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1329,7 +1320,7 @@ class RadialBarChart extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1337,10 +1328,7 @@ class RadialBarChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
@@ -1351,7 +1339,7 @@ class RadialBarChart extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1403,7 +1391,7 @@ class RadialBarChart extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1411,10 +1399,7 @@ class RadialBarChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
@@ -1425,7 +1410,7 @@ class RadialBarChart extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1478,7 +1463,7 @@ class RadialBarChart extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1486,10 +1471,7 @@ class RadialBarChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={legendParam.legend_text_size}
                       onChange={value =>
@@ -1500,7 +1482,7 @@ class RadialBarChart extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>

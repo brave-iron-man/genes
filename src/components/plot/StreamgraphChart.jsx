@@ -385,9 +385,7 @@ class StreamgraphChart extends Component {
       }
     });
 
-    d3.select(".streamgraph-charts")
-      .select("svg")
-      .remove();
+    d3.select(".streamgraph-charts").select("svg").remove();
     const svg = d3
       .select(".streamgraph-charts")
       .append("svg")
@@ -402,18 +400,9 @@ class StreamgraphChart extends Component {
       .scaleLinear()
       .domain([0, max_stack + Math.abs(min_stack) + 20])
       .range([height - margin.bottom, margin.top]);
-    const xAxis = d3
-      .axisBottom(xScale)
-      .ticks(6)
-      .tickSize(5);
-    const yAxis = d3
-      .axisLeft(yScale)
-      .ticks(6)
-      .tickSize(5);
-    const yAxisRight = d3
-      .axisRight(yScale)
-      .ticks(6)
-      .tickSize(5);
+    const xAxis = d3.axisBottom(xScale).ticks(6).tickSize(5);
+    const yAxis = d3.axisLeft(yScale).ticks(6).tickSize(5);
+    const yAxisRight = d3.axisRight(yScale).ticks(6).tickSize(5);
 
     if (!chartParam.orders) {
       dateArr.forEach(item => {
@@ -468,8 +457,9 @@ class StreamgraphChart extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left) / 2 + margin.left},${margin.top /
-          2})`
+        `translate(${(width - margin.left) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeParam.main_title)
@@ -484,9 +474,9 @@ class StreamgraphChart extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left) / 2 + margin.left},${height -
-          margin.bottom +
-          70})`
+        `translate(${(width - margin.left) / 2 + margin.left},${
+          height - margin.bottom + 70
+        })`
       )
       .append("text")
       .text(xaxisParam.x_title)
@@ -501,9 +491,9 @@ class StreamgraphChart extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yaxisParam.y_title)
@@ -536,7 +526,7 @@ class StreamgraphChart extends Component {
         return `area-details area-details-${d.key}`;
       })
       .attr("d", area)
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         stack_data.forEach(item => {
           if (item.key != e.key) {
             d3.selectAll(`.area-details-${item.key}`).attr("opacity", 0.5);
@@ -545,7 +535,7 @@ class StreamgraphChart extends Component {
           }
         });
       })
-      .on("mousemove", function(e) {
+      .on("mousemove", function (e) {
         let x_offset = d3.mouse(this)[0];
         let y_offset = d3.mouse(this)[1];
         let index = that.getOffset(xAxis_arr, x_offset);
@@ -611,7 +601,7 @@ class StreamgraphChart extends Component {
         .attr("height", 15)
         .attr("fill", color[i])
         .attr("key", stripscript(fields_origin[i]))
-        .on("mouseover", function() {
+        .on("mouseover", function () {
           let key = d3.select(this).attr("key");
           fields_origin.forEach(item => {
             if (item == key) {
@@ -1442,7 +1432,6 @@ class StreamgraphChart extends Component {
                           "themeParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1457,7 +1446,7 @@ class StreamgraphChart extends Component {
                           "themeParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1465,9 +1454,7 @@ class StreamgraphChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={themeParam.main_title_size}
                       onChange={value =>
@@ -1477,7 +1464,7 @@ class StreamgraphChart extends Component {
                           "themeParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1486,6 +1473,7 @@ class StreamgraphChart extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1527,7 +1515,6 @@ class StreamgraphChart extends Component {
                           "xaxisParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1542,7 +1529,7 @@ class StreamgraphChart extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1550,9 +1537,7 @@ class StreamgraphChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={xaxisParam.x_title_size}
                       onChange={value =>
@@ -1562,7 +1547,7 @@ class StreamgraphChart extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1571,6 +1556,7 @@ class StreamgraphChart extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1606,7 +1592,7 @@ class StreamgraphChart extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1614,10 +1600,7 @@ class StreamgraphChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
@@ -1628,7 +1611,7 @@ class StreamgraphChart extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1679,7 +1662,6 @@ class StreamgraphChart extends Component {
                           "yaxisParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1694,7 +1676,7 @@ class StreamgraphChart extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1702,9 +1684,7 @@ class StreamgraphChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={yaxisParam.y_title_size}
                       onChange={value =>
@@ -1714,7 +1694,7 @@ class StreamgraphChart extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1723,6 +1703,7 @@ class StreamgraphChart extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1759,7 +1740,7 @@ class StreamgraphChart extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1767,10 +1748,7 @@ class StreamgraphChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
@@ -1781,7 +1759,7 @@ class StreamgraphChart extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1833,7 +1811,6 @@ class StreamgraphChart extends Component {
                           "legendParam"
                         )
                       }
-                      placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
                   </div>
@@ -1848,7 +1825,7 @@ class StreamgraphChart extends Component {
                           "legendParam"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1856,9 +1833,7 @@ class StreamgraphChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="size">
-                    <div className="size-item1">字号</div>
+
                     <Select
                       value={legendParam.legend_title_size}
                       onChange={value =>
@@ -1868,7 +1843,7 @@ class StreamgraphChart extends Component {
                           "legendParam"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
@@ -1877,6 +1852,7 @@ class StreamgraphChart extends Component {
                       ))}
                     </Select>
                   </div>
+
                   <div className="color-template-box">
                     <div className="color-template">
                       <div className="color-template-item1">颜色</div>
@@ -1912,7 +1888,7 @@ class StreamgraphChart extends Component {
                           "tag"
                         )
                       }
-                      className="family-item2"
+                      className="family-item2 new-family-item2"
                     >
                       {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
@@ -1920,10 +1896,7 @@ class StreamgraphChart extends Component {
                         </Option>
                       ))}
                     </Select>
-                  </div>
 
-                  <div className="size">
-                    <div className="size-item1">字号</div>
                     <Select
                       value={legendParam.legend_text_size}
                       onChange={value =>
@@ -1934,7 +1907,7 @@ class StreamgraphChart extends Component {
                           "tag"
                         )
                       }
-                      className="size-item2"
+                      className="size-item2 new-size-item2"
                     >
                       {fontsize_list.map(val => (
                         <Option key={val} value={val}>
