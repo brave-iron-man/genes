@@ -91,7 +91,7 @@ export default class CloudCenter extends PureComponent {
       .then(({ data }) => {
         if (data.code === 2000) {
           this.plotList();
-          message.success(data.message);
+          message.success(`${params.is_public ? "撤回文档！" : "发布成功！"}`);
         } else {
           message.error(data.message);
         }
