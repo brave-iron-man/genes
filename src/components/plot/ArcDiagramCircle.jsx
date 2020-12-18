@@ -915,15 +915,15 @@ export default class ArcDiagram extends Component {
     columns: [],
     dataSource: [],
     categories: [
-      // { name: "a" },
-      // { name: "b" },
-      // { name: "c" },
-      // { name: "d" },
-      // { name: "e" },
-      // { name: "f" },
-      // { name: "g" },
-      // { name: "h" },
-      // { name: "i" }
+      { name: "a" },
+      { name: "b" },
+      { name: "c" },
+      { name: "d" },
+      { name: "e" },
+      { name: "f" },
+      { name: "g" },
+      { name: "h" },
+      { name: "i" }
     ],
 
     lineShape: "solid",
@@ -968,7 +968,7 @@ export default class ArcDiagram extends Component {
       },
       {
         checked: false,
-        title: "diamond",
+        title: "菱形",
         symbol: "rect",
         icon: "icon-g_jiao_diamond",
         iconActive: "icon-jiao_diamond"

@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18908087",
+      "name": "Sunburst",
+      "font_class": "Sunburst",
+      "unicode": "e7aa",
+      "unicode_decimal": 59306
+    },
+    {
+      "icon_id": "18907719",
+      "name": "Six-sided heat map",
+      "font_class": "Six-sidedheatmap",
+      "unicode": "e7a7",
+      "unicode_decimal": 59303
+    },
+    {
+      "icon_id": "18907720",
+      "name": "Tree Chord Diagram",
+      "font_class": "TreeChordDiagram",
+      "unicode": "e7a8",
+      "unicode_decimal": 59304
+    },
+    {
+      "icon_id": "18907721",
+      "name": "Spiral heat map",
+      "font_class": "Spiralheatmap",
+      "unicode": "e7a9",
+      "unicode_decimal": 59305
+    },
+    {
       "icon_id": "18895401",
       "name": "h_fine",
       "font_class": "h_fine",

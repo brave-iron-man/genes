@@ -473,7 +473,11 @@ export const fontTransform = {
   CalendarPlot: "icon-calendarPlot",
   CircleCorPlot: "icon-ArcDiagram1",
   SunburstChart: "icon-SunburstChart",
-  RadarBarPlot: "icon-RadialStackedBar"
+  RadarBarPlot: "icon-RadialStackedBar",
+  HexagonHeatmap: "icon-Six-sidedheatmap",
+  TreeChordDiagram: "icon-TreeChordDiagram",
+  Spiralheatmap: "icon-Spiralheatmap",
+  Sunburst: "icon-Sunburst"
 };
 
 // 匹配h1、h2标签、属性、内容
