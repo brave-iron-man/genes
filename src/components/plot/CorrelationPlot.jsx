@@ -2318,7 +2318,6 @@ class CorrelationPlot extends Component {
                 />
               </Dropdown>
             </div>
-            {/* <div className="title">交互相关系数图</div> */}
             <CloudTitleComponent
               helpBool={true}
               helpTitle="交互相关系数图"
@@ -2395,11 +2394,12 @@ class CorrelationPlot extends Component {
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">图表颜色</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      图表颜色
+                    </div>
                     <Select
                       value={chartParam.color_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "color_name", "chartParam")
                       }
@@ -2424,7 +2424,9 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">显示分组</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      显示分组
+                    </div>
                     <div className="chart-style-item2">
                       <Radio.Group
                         onChange={e => this.radioChange(e, "show_group")}
@@ -2438,11 +2440,12 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">分组颜色</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      分组颜色
+                    </div>
                     <Select
                       value={chartParam.group_color}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "group_color", "chartParam")
                       }
@@ -2468,11 +2471,10 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">数值颜色</div>
-                    <div
-                      className="color-template-item2"
-                      style={{ width: "225px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
+                      数值颜色
+                    </div>
+                    <div className="color-template-item2 new-right-element-color">
                       <div
                         style={{ background: chartParam.text_color }}
                         className="color-template-bg"
@@ -2491,11 +2493,12 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">显示聚类</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      显示聚类
+                    </div>
                     <Select
                       value={chartParam.clustering}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "clustering", "chartParam")
                       }
@@ -2508,11 +2511,12 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">显示名称</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      显示名称
+                    </div>
                     <Select
                       value={chartParam.show_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "show_name", "chartParam")
                       }
@@ -2525,7 +2529,9 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">图表样式</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      图表样式
+                    </div>
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.type === "1" ? true : false}
@@ -2544,7 +2550,9 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">行名字体样式</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      行名字体样式
+                    </div>
                     <div className="chart-style-item2">
                       <Radio.Group
                         onChange={e => this.radioChange(e, "latin_italics")}
@@ -2565,11 +2573,12 @@ class CorrelationPlot extends Component {
                 />
                 <ItemListContainer tips={this.state.parameterState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">相关性算法</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      相关性算法
+                    </div>
                     <Select
                       value={parameterParam.cor_method}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
                           value,
@@ -2585,16 +2594,12 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
                       聚类方式
                     </div>
                     <Select
                       value={parameterParam.clustering_method}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
                           value,
@@ -2611,16 +2616,12 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
                       距离算法
                     </div>
                     <Select
                       value={parameterParam.clustering_distance}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
                           value,
@@ -2635,10 +2636,7 @@ class CorrelationPlot extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       数据处理
                     </div>
                     <div className="chart-style-item2">
@@ -2661,7 +2659,7 @@ class CorrelationPlot extends Component {
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={themeParam.main_title}
                       onChange={e =>
@@ -2671,11 +2669,11 @@ class CorrelationPlot extends Component {
                           "themeParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={themeParam.main_title_font}
                       onChange={value =>
@@ -2715,8 +2713,10 @@ class CorrelationPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: themeParam.main_title_color }}
                           className="color-template-bg"
@@ -2744,7 +2744,7 @@ class CorrelationPlot extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={xaxisParam.x_title}
                       onChange={e =>
@@ -2754,11 +2754,11 @@ class CorrelationPlot extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_title_font}
                       onChange={value =>
@@ -2798,8 +2798,10 @@ class CorrelationPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_title_color }}
                           className="color-template-bg"
@@ -2820,7 +2822,7 @@ class CorrelationPlot extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
@@ -2862,8 +2864,10 @@ class CorrelationPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_text_color }}
                           className="color-template-bg"
@@ -2891,7 +2895,7 @@ class CorrelationPlot extends Component {
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={yaxisParam.y_title}
                       onChange={e =>
@@ -2901,11 +2905,11 @@ class CorrelationPlot extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_title_font}
                       onChange={value =>
@@ -2945,8 +2949,10 @@ class CorrelationPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_title_color }}
                           className="color-template-bg"
@@ -2968,7 +2974,7 @@ class CorrelationPlot extends Component {
                   <div className="third-title">标签样式</div>
 
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
@@ -3010,8 +3016,10 @@ class CorrelationPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_text_color }}
                           className="color-template-bg"

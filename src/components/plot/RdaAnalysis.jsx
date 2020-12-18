@@ -1278,7 +1278,6 @@ class RdaAnalysis extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            {/* <div className="title">RDA冗余分析</div> */}
             <CloudTitleComponent
               helpBool={true}
               title="RDA冗余分析"
@@ -1367,11 +1366,12 @@ class RdaAnalysis extends Component {
                 />
                 <ItemListContainer tips={this.state.graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">图表颜色</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      图表颜色
+                    </div>
                     <Select
                       value={chartParam.color_tip}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "color_tip", "chartParam")
                       }
@@ -1397,7 +1397,9 @@ class RdaAnalysis extends Component {
 
                   {/* 图表类型 */}
                   <div className="chart-type">
-                    <div className="chart-type-item1">图表类型</div>
+                    <div className="chart-type-item1 new-chart-title">
+                      图表类型
+                    </div>
                     <div className="chart-type-item2">
                       <div className="chart-top form-element">
                         <SelectedIcon
@@ -1417,11 +1419,12 @@ class RdaAnalysis extends Component {
                 />
                 <ItemListContainer tips={this.state.parameterState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">椭圆置信度</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      椭圆置信度
+                    </div>
                     <Select
                       value={parameterParam.confidence_ellipse}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
                           value,
@@ -1438,11 +1441,12 @@ class RdaAnalysis extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">数据标准化</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      数据标准化
+                    </div>
                     <Select
                       value={parameterParam.stand_species}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
                           value,
@@ -1460,16 +1464,12 @@ class RdaAnalysis extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
                       得分缩放
                     </div>
                     <Select
                       value={parameterParam.scale_scores}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
                           value,
@@ -1486,10 +1486,7 @@ class RdaAnalysis extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       显示样品名
                     </div>
                     <div className="chart-style-item2">
@@ -1504,10 +1501,7 @@ class RdaAnalysis extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       显示物种
                     </div>
                     <div className="chart-style-item2">
@@ -1522,16 +1516,12 @@ class RdaAnalysis extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
                       排序方法
                     </div>
                     <Select
                       value={parameterParam.sort_species}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
                           value,
@@ -1547,10 +1537,7 @@ class RdaAnalysis extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       物种数量
                     </div>
                     <Input
@@ -1563,17 +1550,14 @@ class RdaAnalysis extends Component {
                         )
                       }
                       placeholder="默认10，取值范围≥1 的整数"
-                      className="chart-color-select"
-                      style={{ width: "225px", background: "#f5f5f5" }}
+                      className="chart-color-select new-right-element"
+                      style={{ background: "#f5f5f5" }}
                       disabled={!this.state.is_show_species}
                     />
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       显示因子
                     </div>
                     <div className="chart-style-item2">
@@ -1588,10 +1572,7 @@ class RdaAnalysis extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       对应因子
                     </div>
                     <Checkbox
@@ -1603,7 +1584,10 @@ class RdaAnalysis extends Component {
                       全部因子
                     </Checkbox>
                   </div>
-                  <div className="chart-style-item2-container">
+                  <div
+                    className="chart-style-item2-container"
+                    style={{ marginLeft: "130px" }}
+                  >
                     <CheckboxGroup
                       options={this.state.plainOptions}
                       value={this.state.checkedList}
@@ -1613,10 +1597,7 @@ class RdaAnalysis extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       对应分组
                     </div>
                     <Checkbox
@@ -1627,7 +1608,10 @@ class RdaAnalysis extends Component {
                       全部分组
                     </Checkbox>
                   </div>
-                  <div className="chart-style-item2-container">
+                  <div
+                    className="chart-style-item2-container"
+                    style={{ marginLeft: "130px" }}
+                  >
                     <CheckboxGroup
                       options={this.state.plainOptions2}
                       value={this.state.checkedList2}
@@ -1644,7 +1628,7 @@ class RdaAnalysis extends Component {
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={themeParam.main_title}
                       onChange={e =>
@@ -1654,11 +1638,11 @@ class RdaAnalysis extends Component {
                           "themeParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={themeParam.main_title_font}
                       onChange={value =>
@@ -1698,8 +1682,10 @@ class RdaAnalysis extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: themeParam.main_title_color }}
                           className="color-template-bg"
@@ -1727,7 +1713,7 @@ class RdaAnalysis extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={xaxisParam.x_title}
                       onChange={e =>
@@ -1737,11 +1723,11 @@ class RdaAnalysis extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_title_font}
                       onChange={value =>
@@ -1781,8 +1767,10 @@ class RdaAnalysis extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_title_color }}
                           className="color-template-bg"
@@ -1803,7 +1791,7 @@ class RdaAnalysis extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
@@ -1845,8 +1833,10 @@ class RdaAnalysis extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_text_color }}
                           className="color-template-bg"
@@ -1874,7 +1864,7 @@ class RdaAnalysis extends Component {
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={yaxisParam.y_title}
                       onChange={e =>
@@ -1884,11 +1874,11 @@ class RdaAnalysis extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_title_font}
                       onChange={value =>
@@ -1928,8 +1918,10 @@ class RdaAnalysis extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_title_color }}
                           className="color-template-bg"
@@ -1950,7 +1942,7 @@ class RdaAnalysis extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
@@ -1992,8 +1984,10 @@ class RdaAnalysis extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_text_color }}
                           className="color-template-bg"
@@ -2021,7 +2015,7 @@ class RdaAnalysis extends Component {
                 <ItemListContainer tips={this.state.legendState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={legendParam.legend_title}
                       onChange={e =>
@@ -2031,11 +2025,11 @@ class RdaAnalysis extends Component {
                           "legendParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={legendParam.legend_title_font}
                       onChange={value =>
@@ -2075,8 +2069,10 @@ class RdaAnalysis extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: legendParam.legend_title_color }}
                           className="color-template-bg"
@@ -2097,7 +2093,7 @@ class RdaAnalysis extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={legendParam.legend_text_font}
                       onChange={value =>
@@ -2139,8 +2135,10 @@ class RdaAnalysis extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: legendParam.legend_text_color }}
                           className="color-template-bg"

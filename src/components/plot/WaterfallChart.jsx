@@ -938,7 +938,7 @@ class WaterfallChart extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={xaxisParam.x_title}
                       onChange={e =>
@@ -948,11 +948,11 @@ class WaterfallChart extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_title_font}
                       onChange={value =>
@@ -992,8 +992,10 @@ class WaterfallChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_title_color }}
                           className="color-template-bg"
@@ -1014,7 +1016,7 @@ class WaterfallChart extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
@@ -1056,8 +1058,10 @@ class WaterfallChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_text_color }}
                           className="color-template-bg"
@@ -1085,7 +1089,7 @@ class WaterfallChart extends Component {
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={yaxisParam.y_title}
                       onChange={e =>
@@ -1095,11 +1099,11 @@ class WaterfallChart extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_title_font}
                       onChange={value =>
@@ -1139,8 +1143,10 @@ class WaterfallChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_title_color }}
                           className="color-template-bg"
@@ -1161,7 +1167,7 @@ class WaterfallChart extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
@@ -1203,8 +1209,10 @@ class WaterfallChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_text_color }}
                           className="color-template-bg"

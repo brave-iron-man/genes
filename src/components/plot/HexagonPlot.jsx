@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
-import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
+import { Input, Select, Menu, Dropdown, Icon, Slider, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -26,16 +26,56 @@ import {
 import {
   ChartSet,
   XaxisSet,
-  YaxisSet
+  YaxisSet,
+  LegendSet
 } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 
-import chartData from "./hexagonData";
-
 const { Option } = Select;
+
+let lineShapeArr = [
+  {
+    value: "0",
+    name: (
+      <img
+        src={require("../../image/straigh_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "10 10",
+    name: (
+      <img
+        src={require("../../image/short_straight_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "2 2",
+    name: <img src={require("../../image/point.png")} style={{ width: 180 }} />
+  },
+  {
+    value: "10 10 2 2",
+    name: (
+      <img src={require("../../image/dash_dot.png")} style={{ width: 180 }} />
+    )
+  },
+  {
+    value: "20 10 2 2",
+    name: (
+      <img src={require("../../image/long_dash.png")} style={{ width: 180 }} />
+    )
+  }
+];
 
 class HexagonPlot extends Component {
   constructor(...props) {
@@ -53,13 +93,20 @@ class HexagonPlot extends Component {
       uploadState: false,
       columns: [],
       data: [],
+      chartData: [],
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false,
       xaxisState: false,
       yaxisState: false,
+      legendState: false,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        border_color: "#ffffff",
+        border_style: "0",
+        border_width: "1",
+        x_box_number: "10",
+        y_box_number: "5"
       },
       xaxisParam: {
         x_title: "",
@@ -79,10 +126,15 @@ class HexagonPlot extends Component {
         y_text_size: "12",
         y_text_color: "#000000"
       },
+      legendParam: {
+        legend_text_font: "Arial",
+        legend_text_size: "12",
+        legend_text_color: "#000000"
+      },
       width: 0,
       height: 0
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -94,17 +146,17 @@ class HexagonPlot extends Component {
     });
 
     if (storageFn("HexagonPlot")) {
-      // let plot = JSON.parse(storageFn("HexagonPlot"));
-      // this.chartOpen = plot.noState.chartOpen;
-      // this.setState(
-      //   {
-      //     ...plot.submit,
-      //     ...plot.other
-      //   },
-      //   () => {
-      //     this.resizeChange();
-      //   }
-      // );
+      let plot = JSON.parse(storageFn("HexagonPlot"));
+      this.chartOpen = plot.noState.chartOpen;
+      this.setState(
+        {
+          ...plot.submit,
+          ...plot.other
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
     } else {
       if (this.props.location.state) {
         let project_id = this.props.location.state.project_id;
@@ -116,54 +168,58 @@ class HexagonPlot extends Component {
   }
 
   previewData = project_id => {
-    // this.chartOpen = true;
-    // let { chartParam, xaxisParam, yaxisParam } = this.state;
-    // let param = {
-    //   chartParam: chartParam,
-    //   xaxisParam: xaxisParam,
-    //   yaxisParam: yaxisParam
-    // };
-    // handleFetchPostJson("/plottool/violin_preview/", {
-    //   project_id: project_id
-    // }).then(res => {
-    //   if (res.data.code === 2000) {
-    //     let { chartParam, xaxisParam, yaxisParam } = this.state;
-    //     let data_file = res.data.data_file,
-    //       param_data = res.data.param_data,
-    //       chartData = res.data.plot_data;
-    //     for (let key in param_data) {
-    //       let value = param_data[key];
-    //       if (chartParam.hasOwnProperty(key)) {
-    //         param["chartParam"][key] = value;
-    //       }
-    //       if (xaxisParam.hasOwnProperty(key)) {
-    //         param["xaxisParam"][key] = value;
-    //       }
-    //       if (yaxisParam.hasOwnProperty(key)) {
-    //         param["yaxisParam"][key] = value;
-    //       }
-    //     }
-    //     let data = dataReorganization(data_file.show_data);
-    //     this.setState(
-    //       {
-    //         ...param,
-    //         submitState: 1,
-    //         project_id: project_id,
-    //         plot_file_path: data_file.path,
-    //         data: data.data,
-    //         columns: data.columns,
-    //         tab: 1,
-    //         chartData: chartData,
-    //         isFontweight: true,
-    //       },
-    //       () => {
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     message.warning(res.data.message);
-    //   }
-    // });
+    this.chartOpen = true;
+    let { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      legendParam: legendParam
+    };
+    handleFetchPostJson("/plottool/common_result/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          chartData = res.data.plot_data.chartData;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (chartParam.hasOwnProperty(key)) {
+            param["chartParam"][key] = value;
+          }
+          if (xaxisParam.hasOwnProperty(key)) {
+            param["xaxisParam"][key] = value;
+          }
+          if (yaxisParam.hasOwnProperty(key)) {
+            param["yaxisParam"][key] = value;
+          }
+          if (legendParam.hasOwnProperty(key)) {
+            param["legendParam"][key] = value;
+          }
+        }
+        let data = dataReorganization(data_file.show_data);
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            chartData: chartData,
+            isFontweight: true
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
   };
 
   resizeChange = () => {
@@ -226,36 +282,38 @@ class HexagonPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/vio_sample/").then(res => {
-      if (res.data.code === 2000) {
-        const data = res.data.data;
-        const dataSource = dataReorganization(
-          data.show_data.length > 51
-            ? data.show_data.slice(0, 51)
-            : data.show_data
-        );
-        this.setState(
-          {
-            plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
-            columns: dataSource.columns,
-            data: dataSource.data,
-            error: "",
-            submitState: 0
-            // chartData: res.data.json || [],
-          },
-          () => {
-            this.resizeChange();
-          }
-        );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
+    handleFetchGet("/plottool/common_sample/?plot_type=HexagonHeatmap").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              chartData: res.data.json.chartData || []
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
       }
-    });
+    );
   };
 
   showUpload = () => {
@@ -292,7 +350,7 @@ class HexagonPlot extends Component {
 
   diagramFn = name => {
     if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, xaxisState, yaxisState } = this.state;
+    const { graphState, xaxisState, yaxisState, legendState } = this.state;
     switch (name) {
       case "graph":
         this.setState({
@@ -309,29 +367,36 @@ class HexagonPlot extends Component {
           yaxisState: !yaxisState
         });
         break;
+      case "legend":
+        this.setState({
+          legendState: !legendState
+        });
+        break;
     }
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, xaxisParam, yaxisParam } = this.state;
+    const { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
-    } else {
+    } else if (param === "yaxisParam") {
       yaxisParam[name] = value;
+    } else {
+      legendParam[name] = value;
     }
     this.setState({
       chartParam: chartParam,
       xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam
+      yaxisParam: yaxisParam,
+      legendParam: legendParam
     });
     if (name === "color_name") {
       this.createHexagon(true);
     } else {
       this.createHexagon();
     }
-
     this.updateFn();
   };
 
@@ -345,21 +410,37 @@ class HexagonPlot extends Component {
     this.updateFn();
   };
 
+  transparencyChange = (value, name) => {
+    const { chartParam } = this.state;
+    chartParam[name] = value;
+    this.setState({
+      chartParam: chartParam
+    });
+    this.createHexagon();
+    this.updateFn();
+  };
+
   colorSelectWrap = () => {
     this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
     this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
     this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
     this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
+    this.colorSelect(".chartparamcolor-down", ".chartparamcolor-down-colpick");
+    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
   };
 
   fixColor = val => {
-    const { xaxisParam, yaxisParam } = this.state;
+    const { xaxisParam, yaxisParam, chartParam, legendParam } = this.state;
     if (val === ".xaxis-color") {
       return colorPrefix(xaxisParam.x_title_color);
+    } else if (val == ".chartparamcolor-down") {
+      return colorPrefix(chartParam.down_color);
     } else if (val === ".yaxis-color") {
       return colorPrefix(yaxisParam.y_title_color);
     } else if (val === ".xaxis-text-color") {
       return colorPrefix(xaxisParam.x_text_color);
+    } else if (val == ".legend-text-color") {
+      return colorPrefix(legendParam.legend_text_color);
     } else {
       return colorPrefix(yaxisParam.y_text_color);
     }
@@ -372,19 +453,25 @@ class HexagonPlot extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
-        const { xaxisParam, yaxisParam } = this.state;
+        const { xaxisParam, yaxisParam, chartParam, legendParam } = this.state;
         if (val === ".xaxis-color") {
           xaxisParam.x_title_color = "#" + hex;
         } else if (val === ".yaxis-color") {
           yaxisParam.y_title_color = "#" + hex;
+        } else if (val == ".chartparamcolor-down") {
+          chartParam.border_color = "#" + hex;
         } else if (val === ".xaxis-text-color") {
           xaxisParam.x_text_color = "#" + hex;
+        } else if (val == ".legend-text-color") {
+          legendParam.legend_text_color = "#" + hex;
         } else {
           yaxisParam.y_text_color = "#" + hex;
         }
         this.setState({
           xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam
+          yaxisParam: yaxisParam,
+          chartParam: chartParam,
+          legendParam: legendParam
         });
         this.createHexagon();
         this.updateFn();
@@ -395,7 +482,14 @@ class HexagonPlot extends Component {
 
   createHexagon = isAnimate => {
     document.getElementById("mountNode").innerHTML = "";
-    const { height, chartParam, xaxisParam, yaxisParam } = this.state;
+    const {
+      height,
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      chartData,
+      legendParam
+    } = this.state;
     const ds = new DataSet({
       state: {
         sizeEncoding: false
@@ -408,7 +502,7 @@ class HexagonPlot extends Component {
         sizeByCount: "$state.sizeEncoding",
         type: "bin.hexagon",
         fields: ["x", "y"],
-        bins: [10, 5]
+        bins: [chartParam.x_box_number, chartParam.y_box_number]
       });
     const chart = new G2.Chart({
       container: "mountNode",
@@ -425,8 +519,9 @@ class HexagonPlot extends Component {
     chart.legend({
       position: "right-center",
       textStyle: {
-        fill: "#000000",
-        fontSize: "12"
+        fill: legendParam.legend_text_color,
+        fontSize: legendParam.legend_text_size,
+        fontFamily: legendParam.legend_text_font
       }
     });
     chart.scale({
@@ -506,49 +601,50 @@ class HexagonPlot extends Component {
       .position("x*y")
       .color("count", `${color[0]}-${color[1]}-${color[2]}`)
       .style({
-        lineWidth: 1,
-        stroke: "#fff"
+        lineWidth: chartParam.border_width,
+        stroke: chartParam.border_color,
+        lineDash: chartParam.border_style.split(" ")
       });
     chart.render();
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/violin/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: res.data.plot_data || []
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: res.data.plot_data.chartData || []
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   paramsFn = () => {
@@ -557,6 +653,7 @@ class HexagonPlot extends Component {
     let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
+    params["plot_name"] = "HexagonHeatmap";
     return params;
   };
 
@@ -589,44 +686,34 @@ class HexagonPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const {
-    //   chartParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   project_id
-    // } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   xaxisParam,
-    //   yaxisParam
-    // );
-    // params["plot_param"] = plot_param;
-    // handleFetchPostJson("/plottool/violin_update/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = () => {
     let canvas = document.querySelector("canvas");
     let a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
-    a.download = "六边形热图";
+    a.download = "交互六边形热图";
     a.click();
   };
 
@@ -676,7 +763,8 @@ class HexagonPlot extends Component {
       graphState,
       chartParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      legendParam
     } = this.state;
 
     const downMenu = (
@@ -693,7 +781,7 @@ class HexagonPlot extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="六边形热图"
+              title="交互六边形热图"
               helpTitle="查看帮助"
             />
             <div
@@ -752,16 +840,12 @@ class HexagonPlot extends Component {
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
                     <Select
                       value={chartParam.color_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "color_name", "chartParam")
                       }
@@ -784,6 +868,138 @@ class HexagonPlot extends Component {
                       })}
                     </Select>
                   </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1 new-chart-title">
+                      边框颜色
+                    </div>
+                    <div className="color-template-item2 new-right-element-color">
+                      <div
+                        style={{ background: chartParam.border_color }}
+                        className="color-template-bg"
+                      ></div>
+                      <div className="color-template-val">
+                        {colorRgb(chartParam.border_color)}
+                      </div>
+                      <div className="chartparamcolor-down color-template-icon">
+                        <img
+                          src={require("../../image/color_template.png")}
+                          alt=""
+                        />
+                      </div>
+                    </div>
+                    <div className="colpick-move chartparamcolor-down-colpick"></div>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1 new-chart-title">
+                      线条样式
+                    </div>
+                    <Select
+                      value={chartParam.border_style}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "border_style",
+                          "chartParam"
+                        )
+                      }
+                    >
+                      {lineShapeArr.map((item, index) => {
+                        return (
+                          <Option key={index} value={item.value}>
+                            {item.name}
+                          </Option>
+                        );
+                      })}
+                    </Select>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      边框粗细
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <IconFontSymbol
+                        icon="icon-h_fine"
+                        style={{ fontSize: "20px" }}
+                      />
+                      <Slider
+                        min={0}
+                        max={6}
+                        step={1}
+                        value={chartParam.border_width}
+                        onChange={value =>
+                          this.transparencyChange(value, "border_width")
+                        }
+                        style={{
+                          width: 155,
+                          marginLeft: 20,
+                          marginRight: 20,
+                          position: "relative",
+                          top: -1
+                        }}
+                      />
+                      <IconFontSymbol
+                        icon="icon-h_crude"
+                        style={{ fontSize: "20px" }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      x轴分箱数目
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <Slider
+                        min={5}
+                        max={100}
+                        step={1}
+                        value={chartParam.x_box_number}
+                        onChange={value =>
+                          this.transparencyChange(value, "x_box_number")
+                        }
+                        style={{
+                          width: 230,
+                          position: "relative",
+                          top: 2
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      y轴分箱数目
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <Slider
+                        min={5}
+                        max={100}
+                        step={1}
+                        value={chartParam.y_box_number}
+                        onChange={value =>
+                          this.transparencyChange(value, "y_box_number")
+                        }
+                        style={{
+                          width: 230,
+                          position: "relative",
+                          top: 2
+                        }}
+                      />
+                    </div>
+                  </div>
                 </ItemListContainer>
 
                 <XaxisSet
@@ -794,7 +1010,7 @@ class HexagonPlot extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={xaxisParam.x_title}
                       onChange={e =>
@@ -804,11 +1020,11 @@ class HexagonPlot extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_title_font}
                       onChange={value =>
@@ -848,8 +1064,10 @@ class HexagonPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_title_color }}
                           className="color-template-bg"
@@ -870,7 +1088,7 @@ class HexagonPlot extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
@@ -912,8 +1130,10 @@ class HexagonPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_text_color }}
                           className="color-template-bg"
@@ -941,7 +1161,7 @@ class HexagonPlot extends Component {
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={yaxisParam.y_title}
                       onChange={e =>
@@ -951,11 +1171,11 @@ class HexagonPlot extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_title_font}
                       onChange={value =>
@@ -995,8 +1215,10 @@ class HexagonPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_title_color }}
                           className="color-template-bg"
@@ -1017,7 +1239,7 @@ class HexagonPlot extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
@@ -1059,8 +1281,10 @@ class HexagonPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_text_color }}
                           className="color-template-bg"
@@ -1077,6 +1301,79 @@ class HexagonPlot extends Component {
                       </div>
                     </div>
                     <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+
+                <LegendSet
+                  legendState={this.state.legendState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
+                <ItemListContainer tips={this.state.legendState}>
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={legendParam.legend_text_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "legend_text_font",
+                          "legendParam",
+                          "tag"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={legendParam.legend_text_size}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "legend_text_size",
+                          "legendParam",
+                          "tag"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: legendParam.legend_text_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(legendParam.legend_text_color)}
+                        </div>
+                        <div className="legend-text-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

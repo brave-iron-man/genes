@@ -172,7 +172,7 @@ class RadarChart extends Component {
       xaxisParam: xaxisParam
     };
 
-    handleFetchPostJson("/plottool/radar_preview/", {
+    handleFetchPostJson("/plottool/common_result/", {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
@@ -596,7 +596,7 @@ class RadarChart extends Component {
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson("/plottool/radar/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         this.setState(
@@ -628,7 +628,7 @@ class RadarChart extends Component {
     params["project_id"] = project_id;
     let plot_param = Object.assign({}, chartParam, themeParam, xaxisParam);
     params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/radar/", params).then(res => {
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -647,7 +647,7 @@ class RadarChart extends Component {
   });
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/radar_sample/").then(res => {
+    handleFetchGet("/plottool/common_sample/?plot_type=InteRadar").then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.json.plot_data;
         const data = res.data.data;
@@ -686,6 +686,7 @@ class RadarChart extends Component {
     let params = {};
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
+    params["plot_name"] = "InteRadar";
     return params;
   };
 
@@ -817,7 +818,6 @@ class RadarChart extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            {/* <div className="title">交互雷达图</div> */}
             <CloudTitleComponent
               helpBool={true}
               title="交互雷达图"
@@ -881,16 +881,12 @@ class RadarChart extends Component {
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
                     <Select
                       value={chartParam.color_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "color_name", "chartParam")
                       }
@@ -915,10 +911,7 @@ class RadarChart extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       图表样式
                     </div>
                     <div
@@ -954,10 +947,7 @@ class RadarChart extends Component {
                       top: "-15px"
                     }}
                   >
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    ></div>
+                    <div className="chart-style-item1 new-chart-title"></div>
                     <div
                       className="chart-style-item2"
                       style={{ width: "100px" }}
@@ -983,13 +973,10 @@ class RadarChart extends Component {
                     </div>
                   </div>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       水平线数目
                     </div>
-                    <div className="chart-style-item2">
+                    <div className="chart-style-item2 new-right-element">
                       <InputNumber
                         value={chartParam.amount_number}
                         min={2}
@@ -998,22 +985,18 @@ class RadarChart extends Component {
                         }
                         type="number"
                         className="caption-item2"
-                        style={{ width: "210px" }}
+                        style={{ width: "220px" }}
                       />
                     </div>
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
                       线条样式
                     </div>
                     <Select
                       value={chartParam.line_style}
-                      className="chart-color-select"
-                      style={{ width: "210px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "line_style", "chartParam")
                       }
@@ -1028,9 +1011,11 @@ class RadarChart extends Component {
                     </Select>
                   </div>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">填充透明度</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      填充透明度
+                    </div>
                     <div
-                      className="chart-style-item2"
+                      className="chart-style-item2 new-right-element"
                       style={{ display: "flex", alignItems: "center" }}
                     >
                       <IconFont
@@ -1077,7 +1062,7 @@ class RadarChart extends Component {
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={themeParam.main_title}
                       onChange={e =>
@@ -1087,11 +1072,11 @@ class RadarChart extends Component {
                           "themeParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={themeParam.main_title_font}
                       onChange={value =>
@@ -1131,8 +1116,10 @@ class RadarChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: themeParam.main_title_color }}
                           className="color-template-bg"
@@ -1161,7 +1148,7 @@ class RadarChart extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
@@ -1203,8 +1190,10 @@ class RadarChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_text_color }}
                           className="color-template-bg"

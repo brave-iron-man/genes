@@ -218,7 +218,11 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncArcDiagramCircle}
         />
-        <Route path="/chart/hexagon" exact component={AsyncHexagonPlot} />
+        <Route
+          path="/chart/HexagonHeatmap"
+          exact
+          component={AsyncHexagonPlot}
+        />
       </Switch>
     );
   }

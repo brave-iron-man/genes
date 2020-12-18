@@ -2115,7 +2115,6 @@ class HeatMapPlot extends Component {
                 />
               </Dropdown>
             </div>
-            {/* <div className="title">交互热图</div> */}
             <CloudTitleComponent
               helpBool={true}
               title="交互热图"
@@ -2192,11 +2191,12 @@ class HeatMapPlot extends Component {
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">图表颜色</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      图表颜色
+                    </div>
                     <Select
                       value={chartParam.color_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "color_name", "chartParam")
                       }
@@ -2221,7 +2221,9 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">显示分组</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      显示分组
+                    </div>
                     <div className="chart-style-item2">
                       <Radio.Group
                         onChange={e => this.radioChange(e, "show_group")}
@@ -2235,11 +2237,12 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">分组颜色</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      分组颜色
+                    </div>
                     <Select
                       value={chartParam.group_color}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "group_color", "chartParam")
                       }
@@ -2265,11 +2268,12 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">显示聚类</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      显示聚类
+                    </div>
                     <Select
                       value={chartParam.clustering}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "clustering", "chartParam")
                       }
@@ -2282,11 +2286,12 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">显示名称</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      显示名称
+                    </div>
                     <Select
                       value={chartParam.show_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "show_name", "chartParam")
                       }
@@ -2299,7 +2304,9 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">图表样式</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      图表样式
+                    </div>
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.type === "1" ? true : false}
@@ -2311,7 +2318,9 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">是否斜体</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      是否斜体
+                    </div>
                     <div className="chart-style-item2">
                       <Radio.Group
                         onChange={e => this.radioChange(e, "latin_italics")}
@@ -2332,7 +2341,7 @@ class HeatMapPlot extends Component {
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={themeParam.main_title}
                       onChange={e =>
@@ -2342,11 +2351,11 @@ class HeatMapPlot extends Component {
                           "themeParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={themeParam.main_title_font}
                       onChange={value =>
@@ -2384,8 +2393,10 @@ class HeatMapPlot extends Component {
                   </div>
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: themeParam.main_title_color }}
                           className="color-template-bg"
@@ -2413,7 +2424,7 @@ class HeatMapPlot extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={xaxisParam.x_title}
                       onChange={e =>
@@ -2423,11 +2434,11 @@ class HeatMapPlot extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_title_font}
                       onChange={value =>
@@ -2467,8 +2478,10 @@ class HeatMapPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_title_color }}
                           className="color-template-bg"
@@ -2489,7 +2502,7 @@ class HeatMapPlot extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
@@ -2531,8 +2544,10 @@ class HeatMapPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_text_color }}
                           className="color-template-bg"
@@ -2560,7 +2575,7 @@ class HeatMapPlot extends Component {
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={yaxisParam.y_title}
                       onChange={e =>
@@ -2570,11 +2585,11 @@ class HeatMapPlot extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_title_font}
                       onChange={value =>
@@ -2614,8 +2629,10 @@ class HeatMapPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_title_color }}
                           className="color-template-bg"
@@ -2637,7 +2654,7 @@ class HeatMapPlot extends Component {
                   <div className="third-title">标签样式</div>
 
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
@@ -2679,8 +2696,10 @@ class HeatMapPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_text_color }}
                           className="color-template-bg"
