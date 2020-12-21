@@ -176,7 +176,8 @@ export default class FancyPie extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.plate_sample)
+    handleFetchGet(api.common_sample + "?plot_type=PlateletsPie")
+      // handleFetchGet(api.plate_sample)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -249,7 +250,8 @@ export default class FancyPie extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.plate_preview, {
+    handleFetchPostJson(api.common_result, {
+      // handleFetchPostJson(api.plate_preview, {
       project_id: id
     })
       .then(({ data }) => {
@@ -279,6 +281,8 @@ export default class FancyPie extends Component {
   };
 
   resizeFn = () => {
+    const { plotData } = this.state;
+    if (!plotData.length) return;
     this.setState({
       update: true,
       width: this.container.clientWidth,
@@ -626,7 +630,9 @@ export default class FancyPie extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.plate, {
+    handleFetchPostJson(api.common_plot, {
+      // handleFetchPostJson(api.plate, {
+      plot_name: "PlateletsPie",
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -668,15 +674,18 @@ export default class FancyPie extends Component {
 
   // 更新
   updateFn = () => {
-    const { project_id } = this.state;
+    const { project_id, plotData } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.plate, {
+    handleFetchPut(api.common_plot, {
+      // handleFetchPut(api.plate, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          this.drawFn();
+          if (plotData.length) {
+            this.drawFn();
+          }
           history.replace(location.pathname);
           sessionStorage.setItem("fancyPie", JSON.stringify(this.state));
         } else {

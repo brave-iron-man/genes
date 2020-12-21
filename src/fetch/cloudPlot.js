@@ -48,4 +48,9 @@ export default {
   circle: "plottool/circle/", // 提交绘图、更新绘图
   circle_previw: "plottool/circle_previw/", //
   circle_sample: "plottool/circle_sample/", // 示例数据获取
+
+  // 交互绘图公用接口
+  common_result: "plottool/common_result/", // 交互图结果预览的公共接口
+  common_sample: "plottool/common_sample/", // 交互图示例数据获取的公用接口
+  common_plot: "plottool/common_plot/" // 交互图提交绘图的公共接口、交互图更新绘图的公共接口
 };

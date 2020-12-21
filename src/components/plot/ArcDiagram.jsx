@@ -112,7 +112,10 @@ export default class ArcDiagram extends Component {
     submitTxt: "提交绘图",
 
     columns: [],
-    plotData: {},
+    plotData: {
+      links: [],
+      nodes: []
+    },
     dataSource: [],
 
     nodeSize: 3,
@@ -209,7 +212,8 @@ export default class ArcDiagram extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.arc_sample)
+    handleFetchGet(api.common_sample + "?plot_type=ArcDiagram")
+      // handleFetchGet(api.arc_sample )
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -282,7 +286,8 @@ export default class ArcDiagram extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.arc_preview, {
+    handleFetchPostJson(api.common_result, {
+      // handleFetchPostJson(api.arc_preview, {
       project_id: id
     })
       .then(({ data }) => {
@@ -312,6 +317,8 @@ export default class ArcDiagram extends Component {
   };
 
   resizeFn = () => {
+    const { plotData } = this.state;
+    if (!plotData.nodes.length) return;
     this.setState({
       update: true,
       width: this.container.clientWidth,
@@ -907,7 +914,9 @@ export default class ArcDiagram extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.arc, {
+    handleFetchPostJson(api.common_plot, {
+      // handleFetchPostJson(api.arc, {
+      plot_name: "ArcDiagram",
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -949,9 +958,9 @@ export default class ArcDiagram extends Component {
 
   // 更新
   updateFn = value => {
-    const { sort, project_id, chartTypeArr } = this.state;
+    const { sort, project_id, chartTypeArr, plotData } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.arc, {
+    handleFetchPut(api.common_plot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -965,6 +974,7 @@ export default class ArcDiagram extends Component {
               this.updateY(sort);
             }
           } else {
+            if (!plotData.nodes.length) return;
             this.drawFn();
           }
           history.replace(location.pathname);

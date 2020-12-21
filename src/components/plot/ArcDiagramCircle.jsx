@@ -893,6 +893,7 @@ export default class ArcDiagram extends Component {
           },
           () => {
             if (data.code === 2000) {
+              this.echartsFn();
               sessionStorage.setItem(
                 "arcDiagramCircle",
                 JSON.stringify(this.state)

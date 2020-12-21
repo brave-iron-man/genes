@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import E from "wangeditor";
-import { Input, Select, Upload, Icon, Button, message } from "antd";
+import { Input, Select, Upload, Icon, Button, message, Radio } from "antd";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
@@ -10,15 +10,29 @@ import {
   handleFetchPost,
   handleFetchPostJson
 } from "../../../request/request";
-import { getFileSuffix } from "../../../utils/utils";
+import { getFileSuffix, userLenRe, reD } from "../../../utils/utils";
 import "../../../style/feedback";
+let timer;
 // 上传附件个数
 let count = 0;
+const re = /\s+/;
 const title = {
   mail: ["消息中心", "发布信息"],
   reply: ["消息中心", "回复"],
   feedback: ["消息中心", "反馈"]
 };
+
+const radioArr = [
+  {
+    value: "all",
+    name: "所有用户"
+  },
+  {
+    value: "person",
+    name: "个人"
+  }
+];
+
 const accept = [
   ".txt",
   ".tsv",
@@ -105,7 +119,8 @@ export default class Feedback extends Component {
   state = {
     admin: JSON.parse(sessionStorage.getItem("admin")),
     recipients: "", // 收件人
-    recipientsErr: false, //
+    recipientsRadio: "all",
+    recipientsErr: "", //
     title: "", // 标题
     titleErr: false, // 标题error
     textarea: "", // 编辑器
@@ -116,16 +131,18 @@ export default class Feedback extends Component {
     tagsArr: []
   };
   async componentDidMount() {
+    console.log(this.props);
     this.setState({
       tag: this.state.admin ? adminTags[0] : userTags[0],
       tagsArr: this.state.admin ? adminTags : userTags
     });
-    if (this.props.location.state.status === "reply") {
+    const { state } = this.props.location;
+    if (state.status === "reply") {
       this.setState({
-        recipients: "目前写死",
-        tag: this.props.location.state.tag,
-        recipients: this.props.location.state.recipients,
-        title: `回复：${this.props.location.state.title}`
+        // recipients: "目前写死",
+        tag: state.tag,
+        recipients: state.recipients,
+        title: `回复：${state.title}`
       });
     }
     let editor = new E("#wangEditor");
@@ -168,6 +185,10 @@ export default class Feedback extends Component {
     editor.create();
   }
 
+  componentWillUnmount() {
+    clearTimeout(timer);
+  }
+
   // 标题
   titleChange = e => {
     if (e.target.value.length <= 16) {
@@ -185,6 +206,46 @@ export default class Feedback extends Component {
     });
   };
 
+  // 选择用户
+  radioChange = e => {
+    this.setState({
+      recipientsRadio: e.target.value
+    });
+  };
+
+  // 输入用户名
+  inputChagne = e => {
+    let value = e.target.value;
+    if (re.test(value)) return;
+    this.setState({
+      recipients: value
+    });
+    clearTimeout(timer);
+    if (userLenRe.test(value) && !reD.test(value)) {
+      timer = setTimeout(() => {
+        this.useruniqueFn(value);
+      }, 500);
+    } else {
+      this.setState({
+        recipientsErr: value.length ? "请输入正确的用户名！" : ""
+      });
+    }
+  };
+
+  useruniqueFn = value => {
+    handleFetchGet(api.userunique + value)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            recipientsErr: data.user_count ? "" : "该用户不存在！"
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
   // 删除附件
   deleteFiles = value => {
     --count;
@@ -196,53 +257,67 @@ export default class Feedback extends Component {
 
   // 提交
   submit = () => {
-    if (!this.state.title) {
+    const { state } = this.props.location;
+    const {
+      tag,
+      admin,
+      title,
+      attach,
+      textarea,
+      attachUrl,
+      recipients,
+      recipientsErr
+    } = this.state;
+    if (!title) {
       message.error("标题不能为空！");
       return;
     }
 
-    if (!this.state.tag) {
+    if (!tag) {
       message.error("标签不能为空！");
       return;
     }
 
     let params = {
-      title: this.state.title,
-      type: this.state.tag
+      title: title,
+      type: tag
     };
 
-    if (this.state.admin) {
-      if (!this.state.textarea) {
+    if (admin) {
+      if (!textarea) {
         message.error("内容不能为空！");
         return;
       }
-      params.content = this.state.textarea;
+      params.content = textarea;
     } else {
-      if (this.state.textarea) {
-        params.content = this.state.textarea;
+      if (textarea) {
+        params.content = textarea;
       }
     }
 
-    if (this.state.attach.length) {
-      params.accessory = JSON.stringify(this.state.attachUrl);
+    if (attach.length) {
+      params.accessory = JSON.stringify(attachUrl);
     }
 
-    if (this.props.location.state.status === "reply") {
-      if (!this.state.recipients) {
+    if (state.status === "reply") {
+      if (!recipients) {
         message.error("收件人不能为空！");
         return;
       }
-      params.rec_user = this.state.recipients;
-      params.feed_id = this.props.location.state.id;
+      params.rec_user = recipients;
+      params.feed_id = state.id;
     }
 
     let submit;
-    if (this.props.location.state.status === "reply") {
+    if (state.status === "reply") {
       // 管理员回复
       submit = api.reply;
-    } else if (this.props.location.state.status === "mail") {
+    } else if (state.status === "mail") {
       // 管理员发送信息
       submit = api.sys_mess;
+      if (recipients && !recipientsErr) {
+        params.rec_user = recipients;
+      }
     } else {
       // 用户提交
       submit = api.feedback;
@@ -250,9 +325,9 @@ export default class Feedback extends Component {
     handleFetchPost(submit, params)
       .then(res => {
         if (res.data.code === 2000) {
-          if (this.props.location.state.status === "reply") {
+          if (state.status === "reply") {
             history.push("/backend/mailWrap/feedbackList");
-          } else if (this.props.location.state.status === "mail") {
+          } else if (state.status === "mail") {
             history.push("/backend/mailWrap/mail");
           } else {
             history.push("/backend/mailWrap/feedbackList");
@@ -264,6 +339,7 @@ export default class Feedback extends Component {
       .catch(err => {});
   };
   render() {
+    const { recipientsRadio, recipientsErr, recipients } = this.state;
     const uploadProps = {
       showUploadList: false,
       accept: ".txt, .tsv, .csv, .xls, .xlsx, .tre, .rar, .zip",
@@ -317,15 +393,17 @@ export default class Feedback extends Component {
           .catch(err => {});
       }
     };
+
+    const { state } = this.props.location;
     return (
       <div className="feedback">
         <div className="title">
-          <BreadcrumbOwn breadcrumb={title[this.props.location.state.status]} />
+          <BreadcrumbOwn breadcrumb={title[state.status]} />
         </div>
         <div className="feedback-content">
           <div
             className={`editor-recipients${
-              this.props.location.state.status === "reply" ? " show" : " hide"
+              state.status === "reply" ? " show" : " hide"
             }`}
           >
             <span className="editor-recipients-item1">
@@ -335,19 +413,43 @@ export default class Feedback extends Component {
               disabled={true}
               value={this.state.recipients}
               placeholder="收件人"
-              className={`editor-recipients-item2${
-                this.state.recipientsErr ? " fail-border fail-color" : ""
-              }`}
+              className="editor-recipients-item2"
+              // className={`editor-recipients-item2${
+              //   this.state.recipientsErr ? " fail-border fail-color" : ""
+              // }`}
             />
+          </div>
+          <div
+            className={`recipients ${state.status === "mail" ? "" : " hide"}`}
+          >
+            <span className="recipients-title">
+              <span className="fail-color">*</span>收件人
+            </span>
+            <div className="recipients-radio">
+              <Radio.Group value={recipientsRadio} onChange={this.radioChange}>
+                {radioArr.map((item, index) => (
+                  <Radio value={item.value} key={item.value}>
+                    {item.name}
+                  </Radio>
+                ))}
+              </Radio.Group>
+              <Input
+                value={recipients}
+                onChange={this.inputChagne}
+                className="recipients-radio-input"
+                disabled={recipientsRadio === "person" ? false : true}
+              />
+              <div className="fail-color recipients-radio-error">
+                {recipientsErr}
+              </div>
+            </div>
           </div>
           <div className="editor-title">
             <span className="editor-title-item1">
               <span className="fail-color">*</span>标题
             </span>
             <Input
-              disabled={
-                this.props.location.state.status === "reply" ? true : false
-              }
+              disabled={state.status === "reply" ? true : false}
               value={this.state.title}
               placeholder="标题限制在16个字以内"
               className={`editor-title-item2${
@@ -376,9 +478,7 @@ export default class Feedback extends Component {
             </div>
             <Select
               className="editor-tag-item2"
-              disabled={
-                this.props.location.state.status === "reply" ? true : false
-              }
+              disabled={state.status === "reply" ? true : false}
               value={this.state.tag}
               onChange={this.selectChange}
             >

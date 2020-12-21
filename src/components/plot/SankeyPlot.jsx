@@ -101,7 +101,10 @@ export default class SankeyPlot extends Component {
 
     columns: [],
     dataSource: [],
-    plotData: {},
+    plotData: {
+      links: [],
+      nodes: []
+    },
 
     nodeValue: "0",
     linkValue: "0",
@@ -206,7 +209,8 @@ export default class SankeyPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(sankeyApi.sankey_sample)
+    handleFetchGet(sankeyApi.sankey_sample + "?plot_type=SankeyPlot")
+      // handleFetchGet(sankeyApi.sankey_sample)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -279,7 +283,8 @@ export default class SankeyPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(sankeyApi.sankey_preview, {
+    handleFetchPostJson(sankeyApi.common_result, {
+      // handleFetchPostJson(sankeyApi.sankey_preview, {
       project_id: id
     })
       .then(({ data }) => {
@@ -309,6 +314,8 @@ export default class SankeyPlot extends Component {
   };
 
   resizeFn = () => {
+    const { plotData } = this.state;
+    if (!plotData.nodes.length) return;
     this.setState({
       update: true,
       width: this.container.clientWidth - 50,
@@ -889,7 +896,9 @@ export default class SankeyPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(sankeyApi.sankey, {
+    handleFetchPostJson(sankeyApi.common_plot, {
+      // handleFetchPostJson(sankeyApi.sankey, {
+      plot_name: "SankeyPlot",
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -935,9 +944,10 @@ export default class SankeyPlot extends Component {
 
   // 更新
   updateFn = () => {
-    const { project_id } = this.state;
+    const { project_id, plotData } = this.state;
     if (!project_id) return;
-    handleFetchPut(sankeyApi.sankey, {
+    handleFetchPut(sankeyApi.common_plot, {
+      // handleFetchPut(sankeyApi.sankey, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -945,7 +955,9 @@ export default class SankeyPlot extends Component {
         if (data.code === 2000) {
           history.replace(location.pathname);
           sessionStorage.setItem("sankey", JSON.stringify(this.state));
-          this.draw();
+          if (plotData.nodes.length) {
+            this.draw();
+          }
         } else {
           message.error(data.message);
         }
