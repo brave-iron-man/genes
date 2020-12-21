@@ -2320,7 +2320,7 @@ class CorrelationPlot extends Component {
             </div>
             <CloudTitleComponent
               helpBool={true}
-              helpTitle="交互相关系数图"
+              helpTitle="查看帮助"
               title="交互相关系数图"
             />
             <div
