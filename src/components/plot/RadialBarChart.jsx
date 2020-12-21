@@ -149,7 +149,7 @@ class RadialBarChart extends Component {
       yaxisParam: yaxisParam,
       legendParam: legendParam
     };
-    handleFetchPostJson("/plottool/radarBpreview/", {
+    handleFetchPostJson("/plottool/common_result/", {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
@@ -569,37 +569,39 @@ class RadialBarChart extends Component {
   };
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/radarBsample/").then(res => {
-      if (res.data.code === 2000) {
-        const data = res.data.data;
-        const dataSource = dataReorganization(
-          data.show_data.length > 51
-            ? data.show_data.slice(0, 51)
-            : data.show_data
-        );
-        const plot_data = res.data.json.plot_data;
-        this.setState(
-          {
-            plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
-            columns: dataSource.columns,
-            data: dataSource.data,
-            error: "",
-            submitState: 0,
-            chartData: plot_data
-          },
-          () => {
-            this.resizeChange();
-          }
-        );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
+    handleFetchGet("/plottool/common_sample/?plot_type=RadarBarPlot").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          const plot_data = res.data.json.plot_data;
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              chartData: plot_data
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
       }
-    });
+    );
   };
 
   showUpload = () => {
@@ -844,7 +846,7 @@ class RadialBarChart extends Component {
       legendParam
     );
     params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/radarB/", params).then(res => {
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         this.saveArg();
@@ -875,6 +877,7 @@ class RadialBarChart extends Component {
     );
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
+    params["plot_name"] = "RadarBarPlot";
     return params;
   };
 
@@ -891,7 +894,7 @@ class RadialBarChart extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/radarB/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         let chartData = res.data.plot_data.plot_data;
@@ -1061,7 +1064,6 @@ class RadialBarChart extends Component {
                 />
               </Dropdown>
             </div>
-            {/* <div className="title">雷达柱状图</div> */}
             <CloudTitleComponent
               helpBool={true}
               title="雷达柱状图"
@@ -1126,16 +1128,12 @@ class RadialBarChart extends Component {
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
                     <Select
                       value={chartParam.color_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "color_name", "chartParam")
                       }
@@ -1160,10 +1158,7 @@ class RadialBarChart extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       图表样式
                     </div>
                     <div className="chart-style-item2">
@@ -1184,10 +1179,7 @@ class RadialBarChart extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    ></div>
+                    <div className="chart-style-item1 new-chart-title"></div>
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.isScale}
@@ -1199,10 +1191,7 @@ class RadialBarChart extends Component {
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       排序方式
                     </div>
                     <div className="chart-style-item2">
@@ -1226,7 +1215,7 @@ class RadialBarChart extends Component {
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={themeParam.main_title}
                       onChange={e =>
@@ -1236,11 +1225,11 @@ class RadialBarChart extends Component {
                           "themeParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={themeParam.main_title_font}
                       onChange={value =>
@@ -1280,8 +1269,10 @@ class RadialBarChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: themeParam.main_title_color }}
                           className="color-template-bg"
@@ -1309,7 +1300,7 @@ class RadialBarChart extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
@@ -1351,8 +1342,10 @@ class RadialBarChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_text_color }}
                           className="color-template-bg"
@@ -1380,7 +1373,7 @@ class RadialBarChart extends Component {
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
@@ -1422,8 +1415,10 @@ class RadialBarChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_text_color }}
                           className="color-template-bg"
@@ -1452,7 +1447,7 @@ class RadialBarChart extends Component {
                 <ItemListContainer tips={this.state.legendState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={legendParam.legend_text_font}
                       onChange={value =>
@@ -1494,8 +1489,10 @@ class RadialBarChart extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: legendParam.legend_text_color }}
                           className="color-template-bg"

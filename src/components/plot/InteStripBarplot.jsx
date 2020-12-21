@@ -1442,7 +1442,6 @@ class InteStripBarplot extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            {/* <div className="title">交互带状条形图</div> */}
             <CloudTitleComponent
               helpBool={true}
               title="交互带状条形图"
@@ -1514,11 +1513,12 @@ class InteStripBarplot extends Component {
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">分组颜色</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      分组颜色
+                    </div>
                     <Select
                       value={chartParam.color_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "color_name", "chartParam")
                       }
@@ -1543,7 +1543,9 @@ class InteStripBarplot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">图表样式</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      图表样式
+                    </div>
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.type === "1" ? true : false}
@@ -1563,7 +1565,7 @@ class InteStripBarplot extends Component {
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={themeParam.maintitle}
                       onChange={e =>
@@ -1573,11 +1575,11 @@ class InteStripBarplot extends Component {
                           "themeParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={themeParam.maintitle_font}
                       onChange={value =>
@@ -1617,8 +1619,10 @@ class InteStripBarplot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: themeParam.maintitle_color }}
                           className="color-template-bg"
@@ -1646,7 +1650,7 @@ class InteStripBarplot extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={xaxisParam.x_title}
                       onChange={e =>
@@ -1656,11 +1660,11 @@ class InteStripBarplot extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_title_font}
                       onChange={value =>
@@ -1700,8 +1704,10 @@ class InteStripBarplot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_title_color }}
                           className="color-template-bg"
@@ -1722,7 +1728,7 @@ class InteStripBarplot extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
@@ -1764,8 +1770,10 @@ class InteStripBarplot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_text_color }}
                           className="color-template-bg"
@@ -1785,13 +1793,11 @@ class InteStripBarplot extends Component {
                   </div>
 
                   <div className="angle">
-                    <div className="angle-item1" style={{ width: "42px" }}>
-                      角度
-                    </div>
+                    <div className="angle-item1 new-chart-title">角度</div>
                     <Select
                       value={xaxisParam.x_text_rotate}
                       onChange={this.xaxisRotateFn}
-                      style={{ width: "240px" }}
+                      className="new-right-element"
                     >
                       <Option value="0" key="0">
                         0
@@ -1814,7 +1820,7 @@ class InteStripBarplot extends Component {
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={yaxisParam.y_title}
                       onChange={e =>
@@ -1824,11 +1830,11 @@ class InteStripBarplot extends Component {
                           "yaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_title_font}
                       onChange={value =>
@@ -1868,8 +1874,10 @@ class InteStripBarplot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_title_color }}
                           className="color-template-bg"
@@ -1891,7 +1899,7 @@ class InteStripBarplot extends Component {
                   <div className="third-title">标签样式</div>
 
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
@@ -1933,8 +1941,10 @@ class InteStripBarplot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_text_color }}
                           className="color-template-bg"

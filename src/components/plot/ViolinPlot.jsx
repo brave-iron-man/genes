@@ -140,7 +140,7 @@ class ViolinPlot extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     };
-    handleFetchPostJson("/plottool/violin_preview/", {
+    handleFetchPostJson("/plottool/common_result/", {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
@@ -248,41 +248,43 @@ class ViolinPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/vio_sample/").then(res => {
-      if (res.data.code === 2000) {
-        const data = res.data.data;
-        const dataSource = dataReorganization(
-          data.show_data.length > 51
-            ? data.show_data.slice(0, 51)
-            : data.show_data
-        );
-        this.setState(
-          {
-            plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
-            columns: dataSource.columns,
-            data: dataSource.data,
-            error: "",
-            submitState: 0,
-            chartData: res.data.json || [],
-            group: res.data.json
-              ? res.data.json[0].group !== undefined
-                ? "true"
-                : "false"
-              : "none"
-          },
-          () => {
-            this.resizeChange();
-          }
-        );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
+    handleFetchGet("/plottool/common_sample/?plot_type=ViolinPlot").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              chartData: res.data.json || [],
+              group: res.data.json
+                ? res.data.json[0].group !== undefined
+                  ? "true"
+                  : "false"
+                : "none"
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
       }
-    });
+    );
   };
 
   showUpload = () => {
@@ -460,7 +462,7 @@ class ViolinPlot extends Component {
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson("/plottool/violin/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         this.setState(
@@ -499,6 +501,7 @@ class ViolinPlot extends Component {
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
     params["group"] = group == "none" ? "none" : group == "true" ? true : false;
+    params["plot_name"] = "ViolinPlot";
     return params;
   };
 
@@ -536,7 +539,7 @@ class ViolinPlot extends Component {
     params["project_id"] = project_id;
     let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     params["plot_param"] = plot_param;
-    handleFetchPostJson("/plottool/violin_update/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -897,7 +900,6 @@ class ViolinPlot extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            {/* <div className="title">小提琴图</div> */}
             <CloudTitleComponent
               helpBool={true}
               title="小提琴图"
@@ -961,16 +963,12 @@ class ViolinPlot extends Component {
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
                     <Select
                       value={chartParam.color_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "color_name", "chartParam")
                       }
@@ -995,10 +993,7 @@ class ViolinPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-style-item1"
-                      style={{ width: "70px" }}
-                    >
+                    <div className="chart-style-item1 new-chart-title">
                       图表样式
                     </div>
                     <div className="chart-style-item2">
@@ -1012,9 +1007,11 @@ class ViolinPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">填充透明度</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      填充透明度
+                    </div>
                     <div
-                      className="chart-style-item2"
+                      className="chart-style-item2 new-right-element"
                       style={{ display: "flex", alignItems: "center" }}
                     >
                       <IconFont
@@ -1052,9 +1049,11 @@ class ViolinPlot extends Component {
                     </div>
                   </div>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1">核函数带宽</div>
+                    <div className="chart-style-item1 new-chart-title">
+                      核函数带宽
+                    </div>
                     <div
-                      className="chart-style-item2"
+                      className="chart-style-item2 new-right-element"
                       style={{ display: "flex", alignItems: "center" }}
                     >
                       <IconFont
@@ -1101,7 +1100,7 @@ class ViolinPlot extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={xaxisParam.x_title}
                       onChange={e =>
@@ -1111,11 +1110,11 @@ class ViolinPlot extends Component {
                           "xaxisParam"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_title_font}
                       onChange={value =>
@@ -1155,8 +1154,10 @@ class ViolinPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_title_color }}
                           className="color-template-bg"
@@ -1177,7 +1178,7 @@ class ViolinPlot extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
@@ -1219,8 +1220,10 @@ class ViolinPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: xaxisParam.x_text_color }}
                           className="color-template-bg"
@@ -1248,7 +1251,7 @@ class ViolinPlot extends Component {
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={yaxisParam.y_title}
                       onChange={e =>
@@ -1262,7 +1265,7 @@ class ViolinPlot extends Component {
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_title_font}
                       onChange={value =>
@@ -1302,8 +1305,10 @@ class ViolinPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_title_color }}
                           className="color-template-bg"
@@ -1324,7 +1329,7 @@ class ViolinPlot extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
@@ -1366,8 +1371,10 @@ class ViolinPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{ background: yaxisParam.y_text_color }}
                           className="color-template-bg"
@@ -1389,7 +1396,7 @@ class ViolinPlot extends Component {
                   <div className="third-title">Y轴</div>
 
                   <div className="family">
-                    <div className="family-item1">取值范围</div>
+                    <div className="family-item1 new-chart-title">取值范围</div>
                     <InputNumber
                       value={yaxisParam.y_range_min}
                       onChange={e =>

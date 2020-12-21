@@ -1912,11 +1912,12 @@ class KeggEnrichmentPlot extends Component {
                       className="chart-color"
                       style={{ borderBottom: "none" }}
                     >
-                      <div className="chart-color-item1">图表颜色</div>
+                      <div className="chart-color-item1 new-chart-title">
+                        图表颜色
+                      </div>
                       <Select
                         value={chartParam.color_name}
-                        className="chart-color-select"
-                        style={{ width: "225px" }}
+                        className="chart-color-select new-right-element"
                         onChange={value =>
                           this.formValueChange(
                             value,
@@ -1950,10 +1951,7 @@ class KeggEnrichmentPlot extends Component {
                       className="chart-type"
                       style={{ borderBottom: "none", paddingBottom: "0px" }}
                     >
-                      <div
-                        className="chart-type-item1"
-                        style={{ marginRight: "32px" }}
-                      >
+                      <div className="chart-type-item1 new-chart-title">
                         图表类型
                       </div>
                       <div className="chart-type-item2">
@@ -1971,7 +1969,9 @@ class KeggEnrichmentPlot extends Component {
                       className="chart-style"
                       style={{ borderBottom: "none", paddingTop: "0px" }}
                     >
-                      <div className="chart-style-item1">图表样式</div>
+                      <div className="chart-style-item1 new-chart-title">
+                        图表样式
+                      </div>
                       <div className="chart-style-item2">
                         <Checkbox
                           checked={chartParam.add_grid}
@@ -1995,11 +1995,12 @@ class KeggEnrichmentPlot extends Component {
                       className="chart-color"
                       style={{ borderBottom: "none" }}
                     >
-                      <div className="chart-color-item1">图表颜色</div>
+                      <div className="chart-color-item1 new-chart-title">
+                        图表颜色
+                      </div>
                       <Select
                         value={chartParam.color_name2}
-                        className="chart-color-select"
-                        style={{ width: "225px" }}
+                        className="chart-color-select new-right-element"
                         onChange={value =>
                           this.formValueChange(
                             value,
@@ -2033,7 +2034,9 @@ class KeggEnrichmentPlot extends Component {
                       className="chart-style"
                       style={{ borderBottom: "none" }}
                     >
-                      <div className="chart-style-item1">颜色映射</div>
+                      <div className="chart-style-item1 new-chart-title">
+                        颜色映射
+                      </div>
                       <div className="chart-style-item2">
                         <Radio.Group
                           onChange={e => this.radioChange(e, "isPvalue")}
@@ -2055,11 +2058,12 @@ class KeggEnrichmentPlot extends Component {
                 />
                 <ItemListContainer tips={this.state.parameterState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">检验方法</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      检验方法
+                    </div>
                     <Select
                       value={parameterParam.padjustMethod}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
                           value,
@@ -2075,7 +2079,9 @@ class KeggEnrichmentPlot extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1">通路数目</div>
+                    <div className="chart-color-item1 new-chart-title">
+                      通路数目
+                    </div>
                     <Input
                       value={parameterParam.topN}
                       onChange={e =>
@@ -2085,9 +2091,8 @@ class KeggEnrichmentPlot extends Component {
                           "parameterParam"
                         )
                       }
-                      style={{ width: "225px" }}
                       placeholder="1~30之间的整数"
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                 </ItemListContainer>
@@ -2100,7 +2105,7 @@ class KeggEnrichmentPlot extends Component {
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={
                         themeParam[imageType ? "main_title" : "main_title2"]
@@ -2114,11 +2119,11 @@ class KeggEnrichmentPlot extends Component {
                           "theme"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={
                         themeParam[
@@ -2170,8 +2175,10 @@ class KeggEnrichmentPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{
                             background:
@@ -2212,7 +2219,7 @@ class KeggEnrichmentPlot extends Component {
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={xaxisParam[imageType ? "x_title" : "x_title2"]}
                       onChange={e =>
@@ -2224,11 +2231,11 @@ class KeggEnrichmentPlot extends Component {
                           "x_title"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={
                         xaxisParam[imageType ? "x_title_font" : "x_title_font2"]
@@ -2276,8 +2283,10 @@ class KeggEnrichmentPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{
                             background:
@@ -2307,7 +2316,7 @@ class KeggEnrichmentPlot extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={
                         xaxisParam[imageType ? "x_text_font" : "x_text_font2"]
@@ -2355,8 +2364,10 @@ class KeggEnrichmentPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{
                             background:
@@ -2385,7 +2396,7 @@ class KeggEnrichmentPlot extends Component {
                   </div>
                   {imageType ? (
                     <div className="size">
-                      <div className="size-item1">角度</div>
+                      <div className="size-item1 new-chart-title">角度</div>
                       <Select
                         value={xaxisParam["x_text_rotate"]}
                         onChange={value =>
@@ -2397,7 +2408,7 @@ class KeggEnrichmentPlot extends Component {
                             "tag"
                           )
                         }
-                        style={{ width: "240px" }}
+                        className="new-right-element"
                       >
                         <Option value="0">0</Option>
                         <Option value="30">30</Option>
@@ -2416,7 +2427,7 @@ class KeggEnrichmentPlot extends Component {
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
-                    <div className="caption-item1">标题</div>
+                    <div className="caption-item1 new-chart-title">标题</div>
                     <Input
                       value={yaxisParam[imageType ? "y_title" : "y_title2"]}
                       onChange={e =>
@@ -2428,11 +2439,11 @@ class KeggEnrichmentPlot extends Component {
                           "y_title"
                         )
                       }
-                      className="caption-item2"
+                      className="caption-item2 new-right-element"
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={
                         yaxisParam[imageType ? "y_title_font" : "y_title_font2"]
@@ -2480,8 +2491,10 @@ class KeggEnrichmentPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{
                             background:
@@ -2512,7 +2525,7 @@ class KeggEnrichmentPlot extends Component {
                   <div className="third-title">标签样式</div>
 
                   <div className="family">
-                    <div className="family-item1">字体</div>
+                    <div className="family-item1 new-chart-title">字体</div>
                     <Select
                       value={
                         yaxisParam[imageType ? "y_text_font" : "y_text_font2"]
@@ -2560,8 +2573,10 @@ class KeggEnrichmentPlot extends Component {
 
                   <div className="color-template-box">
                     <div className="color-template">
-                      <div className="color-template-item1">颜色</div>
-                      <div className="color-template-item2">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
                         <div
                           style={{
                             background:
