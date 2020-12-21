@@ -347,7 +347,7 @@ export default class ArcDiagram extends Component {
   };
 
   // 云端接口
-  cloudFileFn = path => {
+  cloudFileFn = (path, type) => {
     handleFetchPostJson(fetch.select_pdata, {
       select_path: path
     })
@@ -428,26 +428,30 @@ export default class ArcDiagram extends Component {
               symbolSize: item.value
             });
           });
-          this.setState({
-            nodes,
-            tab: 1,
-            submitState: 2,
-            ...data.param_data,
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            columns2: groupObj.columns,
-            dataSource2: groupObj.data,
-            links: data.plot_data.links,
-            plot_file_path: data.link.data_path,
-            plot_file_path2: data.node.data_path,
-            categories: data.plot_data.categories
-          });
+          this.setState(
+            {
+              nodes,
+              tab: 1,
+              submitState: 2,
+              ...data.param_data,
+              columns: dataObj.columns,
+              dataSource: dataObj.data,
+              columns2: groupObj.columns,
+              dataSource2: groupObj.data,
+              links: data.plot_data.links,
+              plot_file_path: data.link.data_path,
+              plot_file_path2: data.node.data_path,
+              categories: data.plot_data.categories
+            },
+            () => {
+              this.echartsFn();
+            }
+          );
         } else {
           this.setState({
             error: data.message || "获取文件失败！",
             error2: data.message || "获取文件失败！"
           });
-          this.echartsFn();
         }
       })
       .catch(err => {
@@ -566,7 +570,18 @@ export default class ArcDiagram extends Component {
       },
       () => {
         // this.echartsFn();
-        this.updateFn();
+        if (
+          name === "nodeValue" ||
+          name === "lineValue" ||
+          name === "main_title"
+        ) {
+          clearTimeout(timerInput);
+          timerInput = setTimeout(() => {
+            this.updateFn();
+          }, 500);
+        } else {
+          this.updateFn();
+        }
       }
     );
   };
@@ -919,6 +934,63 @@ export default class ArcDiagram extends Component {
       });
   };
 
+  callBackFile = (obj, success, type) => {
+    let stateObj = {};
+    let disappear = {};
+    if (success) {
+      if (type === "first_props") {
+        let dataObj = columnsData(obj);
+        stateObj = {
+          submitState: 0,
+          uploadState: true,
+          isFontweight: true,
+          plot_file_path2: "",
+          error: "文件上传成功",
+          dataSource: dataObj.data,
+          columns: dataObj.columns,
+          plot_file_path: obj.file_save_path
+        };
+        disappear = {
+          error: "",
+          uploadState: false
+        };
+      } else {
+        let groupObj = columnsData(obj);
+        stateObj = {
+          submitState: 0,
+          uploadState2: true,
+          isFontweight2: true,
+          error2: "文件上传成功",
+          columns2: groupObj.columns,
+          dataSource2: groupObj.data,
+          plot_file_path2: obj.file_save_path
+        };
+        disappear = {
+          error2: "",
+          uploadState2: false
+        };
+      }
+    } else {
+      stateObj =
+        type === "first_props"
+          ? {
+              ...obj.error,
+              uploadState: false
+            }
+          : {
+              ...obj.error,
+              uploadState2: false
+            };
+    }
+    this.setState(stateObj, () => {
+      if (obj.code !== 2000) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        this.setState(disappear);
+      }, 3000);
+    });
+  };
+
   render() {
     const {
       tab,
@@ -1045,26 +1117,6 @@ export default class ArcDiagram extends Component {
               callBackFile={this.callBackFile}
               plot_file_path2={plot_file_path2}
             />
-
-            {/* <FileUploadComponent
-              tab={tab}
-              error={error}
-              columns={columns}
-              textareaHide={true}
-              submitTxt={submitTxt}
-              tooltipVisible={true}
-              fileTab={this.fileTab}
-              dataSource={dataSource}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              submitState={submitState}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-              tooltipTxt="下框仅展示部分上传数据"
-            /> */}
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse
@@ -1079,7 +1131,7 @@ export default class ArcDiagram extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <RadioWordwrap
                     value={nodeSwitch}
@@ -1270,7 +1322,7 @@ export default class ArcDiagram extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={main_title}
@@ -1309,7 +1361,7 @@ export default class ArcDiagram extends Component {
                   header={
                     <TooltipComponent content="标签设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}
@@ -1346,7 +1398,7 @@ export default class ArcDiagram extends Component {
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
                   style={{ display: categories.length ? "block" : "none" }}
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}

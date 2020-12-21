@@ -674,6 +674,7 @@ export default class AssoNetWorkPlot extends Component {
     }
     this.setState(stateObj, () => {
       if (obj.code !== 2000) return;
+      clearTimeout(timer);
       timer = setTimeout(() => {
         this.setState(disappear);
       }, 3000);
