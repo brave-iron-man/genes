@@ -10,6 +10,7 @@ import "echarts/lib/component/legend";
 // import "echarts/extension/dataTool";
 import $ from "jquery";
 
+import Uploadfile from "../common/plotCommon/Uploadfile";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   storageFn,
@@ -105,826 +106,32 @@ const lineShapeArr = [
 export default class ArcDiagram extends Component {
   state = {
     tab: 0,
-    width: 0,
-    height: 0,
     error: "",
+    error2: "",
+    columns: [],
+    columns2: [],
+    fileState: 0,
+    fileState2: 0,
+    select: false,
     submitState: 0,
-    sample_path: "",
+    select2: false,
+    dataSource: [],
+    dataSource2: [],
+    downloadUrl: "",
+    downloadUrl2: "",
     cloudFile: false,
-    plot_file_path: "",
+    cloudFile2: false,
     uploadState: false,
+    plot_file_path: "",
+    plot_file_path2: "",
+    uploadState2: false,
     isFontweight: false,
+    isFontweight2: false,
     submitTxt: "提交绘图",
 
-    links: [
-      { source: "1", target: "0" },
-      { source: "2", target: "0" },
-      { source: "3", target: "0" },
-      { source: "3", target: "2" },
-      { source: "4", target: "0" },
-      { source: "5", target: "0" },
-      { source: "6", target: "0" },
-      { source: "7", target: "0" },
-      { source: "8", target: "0" },
-      { source: "9", target: "0" },
-      { source: "11", target: "2" },
-      { source: "11", target: "3" },
-      { source: "11", target: "10" },
-      { source: "11", target: "0" },
-      { source: "12", target: "11" },
-      { source: "13", target: "11" },
-      { source: "14", target: "11" },
-      { source: "15", target: "11" },
-      { source: "17", target: "16" },
-      { source: "18", target: "16" },
-      { source: "18", target: "17" },
-      { source: "19", target: "16" },
-      { source: "19", target: "17" },
-      { source: "19", target: "18" },
-      { source: "20", target: "16" },
-      { source: "20", target: "17" },
-      { source: "20", target: "18" },
-      { source: "20", target: "19" },
-      { source: "21", target: "16" },
-      { source: "21", target: "17" },
-      { source: "21", target: "18" },
-      { source: "21", target: "19" },
-      { source: "21", target: "20" },
-      { source: "22", target: "16" },
-      { source: "22", target: "17" },
-      { source: "22", target: "18" },
-      { source: "22", target: "19" },
-      { source: "22", target: "20" },
-      { source: "22", target: "21" },
-      { source: "23", target: "16" },
-      { source: "23", target: "17" },
-      { source: "23", target: "18" },
-      { source: "23", target: "19" },
-      { source: "23", target: "20" },
-      { source: "23", target: "21" },
-      { source: "23", target: "22" },
-      { source: "23", target: "12" },
-      { source: "23", target: "11" },
-      { source: "24", target: "11" },
-      { source: "24", target: "23" },
-      { source: "25", target: "11" },
-      { source: "25", target: "24" },
-      { source: "25", target: "23" },
-      { source: "26", target: "11" },
-      { source: "26", target: "16" },
-      { source: "26", target: "24" },
-      { source: "26", target: "25" },
-      { source: "27", target: "11" },
-      { source: "27", target: "23" },
-      { source: "27", target: "24" },
-      { source: "27", target: "25" },
-      { source: "27", target: "26" },
-      { source: "28", target: "11" },
-      { source: "28", target: "27" },
-      { source: "29", target: "11" },
-      { source: "29", target: "23" },
-      { source: "29", target: "27" },
-      { source: "30", target: "23" },
-      { source: "31", target: "11" },
-      { source: "31", target: "23" },
-      { source: "31", target: "27" },
-      { source: "31", target: "30" },
-      { source: "32", target: "11" },
-      { source: "33", target: "11" },
-      { source: "33", target: "27" },
-      { source: "34", target: "11" },
-      { source: "34", target: "29" },
-      { source: "35", target: "11" },
-      { source: "35", target: "29" },
-      { source: "35", target: "34" },
-      { source: "36", target: "34" },
-      { source: "36", target: "35" },
-      { source: "36", target: "11" },
-      { source: "36", target: "29" },
-      { source: "37", target: "34" },
-      { source: "37", target: "35" },
-      { source: "37", target: "36" },
-      { source: "37", target: "11" },
-      { source: "37", target: "29" },
-      { source: "38", target: "34" },
-      { source: "38", target: "35" },
-      { source: "38", target: "36" },
-      { source: "38", target: "37" },
-      { source: "38", target: "11" },
-      { source: "38", target: "29" },
-      { source: "39", target: "25" },
-      { source: "40", target: "25" },
-      { source: "41", target: "24" },
-      { source: "41", target: "25" },
-      { source: "42", target: "41" },
-      { source: "42", target: "24" },
-      { source: "42", target: "25" },
-      { source: "43", target: "11" },
-      { source: "43", target: "26" },
-      { source: "43", target: "27" },
-      { source: "44", target: "11" },
-      { source: "44", target: "28" },
-      { source: "45", target: "28" },
-      { source: "47", target: "46" },
-      { source: "48", target: "47" },
-      { source: "48", target: "25" },
-      { source: "48", target: "27" },
-      { source: "48", target: "11" },
-      { source: "49", target: "11" },
-      { source: "49", target: "26" },
-      { source: "50", target: "24" },
-      { source: "50", target: "49" },
-      { source: "51", target: "49" },
-      { source: "51", target: "26" },
-      { source: "51", target: "11" },
-      { source: "52", target: "39" },
-      { source: "52", target: "51" },
-      { source: "53", target: "51" },
-      { source: "54", target: "51" },
-      { source: "54", target: "49" },
-      { source: "55", target: "26" },
-      { source: "54", target: "26" },
-      { source: "55", target: "51" },
-      { source: "55", target: "49" },
-      { source: "55", target: "39" },
-      { source: "55", target: "54" },
-      { source: "55", target: "11" },
-      { source: "55", target: "16" },
-      { source: "55", target: "25" },
-      { source: "55", target: "41" },
-      { source: "55", target: "48" },
-      { source: "56", target: "49" },
-      { source: "56", target: "55" },
-      { source: "57", target: "41" },
-      { source: "57", target: "48" },
-      { source: "57", target: "55" },
-      { source: "58", target: "27" },
-      { source: "58", target: "48" },
-      { source: "58", target: "55" },
-      { source: "58", target: "57" },
-      { source: "58", target: "11" },
-      { source: "59", target: "55" },
-      { source: "59", target: "48" },
-      { source: "59", target: "57" },
-      { source: "59", target: "58" },
-      { source: "60", target: "48" },
-      { source: "60", target: "58" },
-      { source: "60", target: "59" },
-      { source: "61", target: "48" },
-      { source: "61", target: "58" },
-      { source: "61", target: "60" },
-      { source: "61", target: "59" },
-      { source: "61", target: "57" },
-      { source: "61", target: "55" },
-      { source: "62", target: "55" },
-      { source: "62", target: "57" },
-      { source: "62", target: "58" },
-      { source: "62", target: "59" },
-      { source: "62", target: "48" },
-      { source: "62", target: "41" },
-      { source: "62", target: "60" },
-      { source: "62", target: "61" },
-      { source: "63", target: "48" },
-      { source: "63", target: "57" },
-      { source: "63", target: "58" },
-      { source: "63", target: "59" },
-      { source: "63", target: "60" },
-      { source: "63", target: "62" },
-      { source: "64", target: "48" },
-      { source: "63", target: "55" },
-      { source: "63", target: "61" },
-      { source: "64", target: "55" },
-      { source: "64", target: "62" },
-      { source: "64", target: "63" },
-      { source: "64", target: "58" },
-      { source: "64", target: "61" },
-      { source: "64", target: "60" },
-      { source: "64", target: "59" },
-      { source: "64", target: "57" },
-      { source: "64", target: "11" },
-      { source: "65", target: "63" },
-      { source: "65", target: "64" },
-      { source: "65", target: "48" },
-      { source: "65", target: "58" },
-      { source: "65", target: "60" },
-      { source: "65", target: "62" },
-      { source: "65", target: "61" },
-      { source: "65", target: "59" },
-      { source: "65", target: "57" },
-      { source: "65", target: "55" },
-      { source: "66", target: "64" },
-      { source: "66", target: "58" },
-      { source: "66", target: "59" },
-      { source: "66", target: "62" },
-      { source: "66", target: "65" },
-      { source: "66", target: "48" },
-      { source: "66", target: "63" },
-      { source: "66", target: "61" },
-      { source: "66", target: "60" },
-      { source: "67", target: "57" },
-      { source: "68", target: "11" },
-      { source: "68", target: "24" },
-      { source: "68", target: "25" },
-      { source: "68", target: "27" },
-      { source: "68", target: "41" },
-      { source: "68", target: "48" },
-      { source: "69", target: "25" },
-      { source: "69", target: "68" },
-      { source: "69", target: "11" },
-      { source: "69", target: "24" },
-      { source: "69", target: "27" },
-      { source: "69", target: "48" },
-      { source: "69", target: "41" },
-      { source: "70", target: "25" },
-      { source: "70", target: "69" },
-      { source: "70", target: "68" },
-      { source: "70", target: "11" },
-      { source: "70", target: "24" },
-      { source: "70", target: "27" },
-      { source: "70", target: "41" },
-      { source: "70", target: "58" },
-      { source: "71", target: "27" },
-      { source: "71", target: "48" },
-      { source: "71", target: "69" },
-      { source: "71", target: "68" },
-      { source: "71", target: "70" },
-      { source: "71", target: "41" },
-      { source: "71", target: "25" },
-      { source: "72", target: "26" },
-      { source: "72", target: "27" },
-      { source: "72", target: "11" },
-      { source: "73", target: "48" },
-      { source: "74", target: "48" },
-      { source: "74", target: "73" },
-      { source: "75", target: "69" },
-      { source: "75", target: "68" },
-      { source: "75", target: "25" },
-      { source: "75", target: "41" },
-      { source: "75", target: "48" },
-      { source: "75", target: "70" },
-      { source: "75", target: "71" },
-      { source: "76", target: "64" },
-      { source: "76", target: "65" },
-      { source: "76", target: "66" },
-      { source: "76", target: "63" },
-      { source: "76", target: "62" },
-      { source: "76", target: "48" },
-      { source: "76", target: "58" }
-    ],
-    nodes: [
-      {
-        id: "0",
-        category: "a",
-        name: "Myriel",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "1",
-        category: "a",
-        name: "Napoleon",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "2",
-        category: "b",
-        name: "MlleBaptistine",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "3",
-        category: "b",
-        name: "MmeMagloire",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "4",
-        category: "a",
-        name: "CountessDeLo",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "5",
-        category: "a",
-        name: "Geborand",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "6",
-        category: "a",
-        name: "Champtercier",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "7",
-        category: "a",
-        name: "Cravatte",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "8",
-        category: "a",
-        name: "Count",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "9",
-        category: "a",
-        name: "OldMan",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "10",
-        category: "b",
-        name: "Labarre",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "11",
-        category: "b",
-        name: "Valjean",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "12",
-        category: "b",
-        name: "Marguerite",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "13",
-        category: "b",
-        name: "MmeDeR",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "14",
-        category: "b",
-        name: "Isabeau",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "15",
-        category: "b",
-        name: "Gervais",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "16",
-        category: "c",
-        name: "Tholomyes",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "17",
-        category: "c",
-        name: "Listolier",
-        value: 10,
-        symbolsize: 20
-      },
-      {
-        id: "18",
-        category: "c",
-        name: "Fameuil",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "19",
-        category: "c",
-        name: "Blacheville",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "20",
-        category: "c",
-        name: "Favourite",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "21",
-        category: "c",
-        name: "Dahlia",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "22",
-        category: "c",
-        name: "Zephine",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "23",
-        category: "c",
-        name: "Fantine",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "24",
-        category: "h",
-        name: "MmeThenardier",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "25",
-        category: "h",
-        name: "Thenardier",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "26",
-        category: "g",
-        name: "Cosette",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "27",
-        category: "h",
-        name: "Javert",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "28",
-        category: "e",
-        name: "Fauchelevent",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "29",
-        category: "d",
-        name: "Bamatabois",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "30",
-        category: "c",
-        name: "Perpetue",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "31",
-        category: "c",
-        name: "Simplice",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "32",
-        category: "b",
-        name: "Scaufflaire",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "33",
-        category: "b",
-        name: "Woman1",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "34",
-        category: "d",
-        name: "Judge",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "35",
-        category: "d",
-        name: "Champmathieu",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "36",
-        category: "d",
-        name: "Brevet",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "37",
-        category: "d",
-        name: "Chenildieu",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "38",
-        category: "d",
-        name: "Cochepaille",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "39",
-        category: "g",
-        name: "Pontmercy",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "40",
-        category: "h",
-        name: "Boulatruelle",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "41",
-        category: "h",
-        name: "Eponine",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "42",
-        category: "h",
-        name: "Anzelma",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "43",
-        category: "g",
-        name: "Woman2",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "44",
-        category: "e",
-        name: "MotherInnocent",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "45",
-        category: "e",
-        name: "Gribier",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "46",
-        category: "f",
-        name: "Jondrette",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "47",
-        category: "f",
-        name: "MmeBurgon",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "48",
-        category: "i",
-        name: "Gavroche",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "49",
-        category: "g",
-        name: "Gillenormand",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "50",
-        category: "g",
-        name: "Magnon",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "51",
-        category: "g",
-        name: "MlleGillenormand",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "52",
-        category: "g",
-        name: "MmePontmercy",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "53",
-        category: "g",
-        name: "MlleVaubois",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "54",
-        category: "g",
-        name: "LtGillenormand",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "55",
-        category: "g",
-        name: "Marius",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "56",
-        category: "g",
-        name: "BaronessT",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "57",
-        category: "i",
-        name: "Mabeuf",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "58",
-        category: "i",
-        name: "Enjolras",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "59",
-        category: "i",
-        name: "Combeferre",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "60",
-        category: "i",
-        name: "Prouvaire",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "61",
-        category: "i",
-        name: "Feuilly",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "62",
-        category: "i",
-        name: "Courfeyrac",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "63",
-        category: "i",
-        name: "Bahorel",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "64",
-        category: "i",
-        name: "Bossuet",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "65",
-        category: "i",
-        name: "Joly",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "66",
-        category: "i",
-        name: "Grantaire",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "67",
-        category: "i",
-        name: "MotherPlutarch",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "68",
-        category: "h",
-        name: "Gueulemer",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "69",
-        category: "h",
-        name: "Babet",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "70",
-        category: "h",
-        name: "Claquesous",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "71",
-        category: "h",
-        name: "Montparnasse",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "72",
-        category: "b",
-        name: "Toussaint",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "73",
-        category: "i",
-        name: "Child1",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "74",
-        category: "i",
-        name: "Child2",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "75",
-        category: "h",
-        name: "Brujon",
-        value: 10,
-        symbolSize: 20
-      },
-      {
-        id: "76",
-        category: "i",
-        value: 10,
-        symbolSize: 20,
-        name: "MmeHucheloup"
-      }
-    ],
-    columns: [],
-    dataSource: [],
-    categories: [
-      { name: "a" },
-      { name: "b" },
-      { name: "c" },
-      { name: "d" },
-      { name: "e" },
-      { name: "f" },
-      { name: "g" },
-      { name: "h" },
-      { name: "i" }
-    ],
+    links: [],
+    nodes: [],
+    categories: [],
 
     lineShape: "solid",
     multicolor: "AAAS",
@@ -1004,32 +211,26 @@ export default class ArcDiagram extends Component {
   };
 
   componentDidMount() {
-    // this.container = document.getElementById("pc-img-box-diagram");
-    // this.setState({
-    //   width: this.container.clientWidth,
-    //   height: this.container.clientHeight
-    // });
-    // const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("arcDiagram")) {
-    //   this.setState(
-    //     {
-    //       ...JSON.parse(sessionStorage.getItem("arcDiagram"))
-    //     },
-    //     () => {
-    //       this.drawFn();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn("default");
-    // }
-    // $(window).bind("resize", this.resizeFn);
-    this.echartsFn();
+    const { state } = this.props.location;
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("arcDiagramCircle")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("arcDiagramCircle"))
+        },
+        () => {
+          this.echartsFn();
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
+    $(window).bind("resize", this.resizeFn);
   }
 
   componentDidUpdate() {
@@ -1038,10 +239,25 @@ export default class ArcDiagram extends Component {
         {
           submitState: 0,
           cloudFile: false,
+          plot_file_path2: "",
           plot_file_path: this.props.args.path
         },
         () => {
-          this.cloudFileFn(this.props.args.path);
+          this.cloudFileFn(this.props.args.path, "data");
+        }
+      );
+    }
+
+    if (this.state.cloudFile2 && this.props.args.path) {
+      this.setState(
+        {
+          submitState: 0,
+          cloudFile2: false,
+          // plot_file_path: "",
+          plot_file_path2: this.props.args.path
+        },
+        () => {
+          this.cloudFileFn(this.props.args.path, "group");
         }
       );
     }
@@ -1052,37 +268,81 @@ export default class ArcDiagram extends Component {
     clearTimeout(timerInput);
     clearTimeout(timerResize);
     $(window).unbind("resize", this.resizeFn);
-    sessionStorage.removeItem("arcDiagram");
+    sessionStorage.removeItem("arcDiagramCircle");
   }
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.arc_sample)
+    handleFetchGet(api.circle_sample)
       .then(({ data }) => {
+        let nodes = [];
+        let stateObj = {};
         if (data.code === 2000) {
-          let obj = {};
-          if (type === "default") {
-            const tableObj = columnsData(data.data);
-            obj = {
-              plotData: data.json,
-              columns: tableObj.columns,
-              dataSource: tableObj.data,
-              plot_file_path: data.data.data_path
+          const dataObj = columnsData(data.link);
+          const groupObj = columnsData(data.node);
+          if (type === "preview") {
+            this.setState({
+              downloadUrl: data.link.data_path,
+              downloadUrl2: data.node.data_path
+            });
+            return;
+          } else if (type === "data") {
+            stateObj = {
+              columns: dataObj.columns,
+              dataSource: dataObj.data,
+              plot_file_path: data.link.data_path
+            };
+          } else if (type === "group") {
+            stateObj = {
+              columns2: groupObj.columns,
+              dataSource2: groupObj.data,
+              plot_file_path2: data.node.data_path
+            };
+          } else {
+            data.json.nodes.forEach((item, index) => {
+              nodes.push({
+                ...item,
+                symbolSize: item.value
+              });
+            });
+            stateObj = {
+              nodes,
+              categories: data.json.categories,
+              links: data.json.links,
+              // nodes: data.json.nodes,
+              columns: dataObj.columns,
+              dataSource: dataObj.data,
+              columns2: groupObj.columns,
+              dataSource2: groupObj.data,
+              plot_file_path: data.link.data_path,
+              plot_file_path2: data.node.data_path
             };
           }
-          obj.submitState = 0;
-          obj.sample_path = data.data.data_path;
-          this.setState(obj, () => {
-            if (type === "default") {
-              this.drawFn();
-            }
-          });
+          stateObj.error = "";
+          stateObj.error2 = "";
+          stateObj.submitState = 0;
+          stateObj.downloadUrl = data.link.data_path;
+          stateObj.downloadUrl2 = data.node.data_path;
         } else {
-          message.error(data.message);
+          if (type === "preview") {
+            message.error(data.message);
+            return;
+          }
+          stateObj = {
+            downloadUrl: "",
+            downloadUrl2: "",
+            error: data.message || "示例文件出错啦",
+            error2: data.message || "示例文件出错啦"
+          };
         }
+        this.setState(stateObj, () => {
+          if (type === "default") {
+            this.echartsFn();
+          }
+        });
       })
       .catch(err => {
-        message.error("获取数据失败！");
+        message.error("获取示例数据失败！");
       });
   };
 
@@ -1095,26 +355,50 @@ export default class ArcDiagram extends Component {
         let stateObj = {};
         let disappear = {};
         if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          stateObj = {
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
+          if (type === "data") {
+            let dataObj = columnsData({
+              show_data: data.show_data
+            });
+            stateObj = {
+              uploadState: true,
+              isFontweight: true,
+              error: "文件上传成功！",
+              columns: dataObj.columns,
+              dataSource: dataObj.data,
+              plot_file_path: data.data_path
+            };
+            disappear = {
+              error: "",
+              uploadState: false
+            };
+          } else {
+            let groupObj = columnsData({
+              show_data: data.show_data
+            });
+            stateObj = {
+              uploadState2: true,
+              isFontweight2: true,
+              error2: "文件上传成功！",
+              columns2: groupObj.columns,
+              dataSource2: groupObj.data,
+              plot_file_path2: data.data_path
+            };
+            disappear = {
+              error2: "",
+              uploadState2: false
+            };
+          }
         } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
+          stateObj =
+            type === "data"
+              ? {
+                  uploadState: false,
+                  error: data.message
+                }
+              : {
+                  uploadState2: false,
+                  error2: data.message
+                };
         }
         this.setState(stateObj, () => {
           if (data.code !== 2000) return;
@@ -1130,28 +414,40 @@ export default class ArcDiagram extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.arc_preview, {
+    handleFetchPostJson(api.circle_previw, {
       project_id: id
     })
       .then(({ data }) => {
+        let nodes = [];
         if (data.code === 2000) {
-          const dataObj = columnsData(data.data_file);
-          this.setState(
-            {
-              tab: 1,
-              submitState: 2,
-              ...data.param_data,
-              columns: dataObj.columns,
-              dataSource: dataObj.data,
-              plotData: data.plot_data,
-              plot_file_path: data.data_file.path
-            },
-            () => {
-              this.drawFn();
-            }
-          );
+          const dataObj = columnsData(data.link);
+          const groupObj = columnsData(data.node);
+          data.plot_data.nodes.forEach((item, index) => {
+            nodes.push({
+              ...item,
+              symbolSize: item.value
+            });
+          });
+          this.setState({
+            nodes,
+            tab: 1,
+            submitState: 2,
+            ...data.param_data,
+            columns: dataObj.columns,
+            dataSource: dataObj.data,
+            columns2: groupObj.columns,
+            dataSource2: groupObj.data,
+            links: data.plot_data.links,
+            plot_file_path: data.link.data_path,
+            plot_file_path2: data.node.data_path,
+            categories: data.plot_data.categories
+          });
         } else {
-          message.error(data.message);
+          this.setState({
+            error: data.message || "获取文件失败！",
+            error2: data.message || "获取文件失败！"
+          });
+          this.echartsFn();
         }
       })
       .catch(err => {
@@ -1161,15 +457,13 @@ export default class ArcDiagram extends Component {
 
   resizeFn = () => {
     this.setState({
-      update: true,
-      width: this.container.clientWidth,
-      height: this.container.clientHeight
+      update: true
     });
     clearTimeout(timerResize);
     timerResize = setTimeout(() => {
       clearTimeout(timerResize);
       if (this.state.update) {
-        this.drawFn();
+        this.echartsFn();
       }
       this.setState({
         update: false
@@ -1184,52 +478,56 @@ export default class ArcDiagram extends Component {
     });
   };
 
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
-  };
-
-  // 文件上传选择
   fileTab = index => {
+    if (!storageFn("token") && index !== 3) {
+      return false;
+    } else if (index === 3) {
+      this.sampleFn("data");
+    }
     if (index === 2) {
+      this.props.args.cloudFile(1);
       this.setState({
         cloudFile: true
       });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
     }
+    this.setState({
+      select: false,
+      fileState: index
+    });
+  };
+
+  fileTab2 = index => {
+    if (!storageFn("token") && index !== 3) {
+      return false;
+    } else if (index === 3) {
+      this.sampleFn("group");
+    }
+    if (index === 2) {
+      this.props.args.cloudFile(1);
+      this.setState({
+        cloudFile2: true
+      });
+    }
+    this.setState({
+      select2: false,
+      fileState2: index
+    });
+  };
+
+  showUpload = () => {
+    const { select } = this.state;
+    this.setState({
+      error: "",
+      select: !select
+    });
+  };
+
+  showUpload2 = () => {
+    const { select2 } = this.state;
+    this.setState({
+      error2: "",
+      select2: !select2
+    });
   };
 
   // 选择类
@@ -1267,8 +565,8 @@ export default class ArcDiagram extends Component {
         nodes
       },
       () => {
-        this.echartsFn();
-        // this.updateFn(sortValue);
+        // this.echartsFn();
+        this.updateFn();
       }
     );
   };
@@ -1285,8 +583,8 @@ export default class ArcDiagram extends Component {
         nodeShapeArr
       },
       () => {
-        this.echartsFn();
-        // this.updateFn();
+        // this.echartsFn();
+        this.updateFn();
       }
     );
   };
@@ -1340,8 +638,8 @@ export default class ArcDiagram extends Component {
             [name]: "#" + hex
           },
           () => {
-            // this.updateFn();
-            this.echartsFn();
+            this.updateFn();
+            // this.echartsFn();
           }
         );
         $(el).colpickHide();
@@ -1380,7 +678,6 @@ export default class ArcDiagram extends Component {
       nodeObj = {
         color: moncolor
       };
-
       lineObj = {
         color: lineColor
       };
@@ -1406,6 +703,7 @@ export default class ArcDiagram extends Component {
     let index = nodeShapeArr.findIndex((item, i) => item.checked === true);
     let symbol = index === -1 ? "circle" : nodeShapeArr[index].symbol;
     var container = document.getElementById("pc-img-box-diagram");
+    this.myEcharts && this.myEcharts.clear();
     this.myEcharts = echarts.init(container, null, { renderer: "svg" });
     let options = {
       color: colorsArr,
@@ -1415,7 +713,7 @@ export default class ArcDiagram extends Component {
         textStyle: {
           color: main_title_color,
           fontFamily: main_title_font,
-          fontSize: main_title_size + "px"
+          fontSize: main_title_size
         }
       },
       tooltip: {},
@@ -1428,7 +726,7 @@ export default class ArcDiagram extends Component {
         textStyle: {
           color: legend_text_color,
           fontFamily: legend_text_font,
-          fontSize: legend_text_size + "px"
+          fontSize: legend_text_size
         }
       },
       animationDurationUpdate: 1500,
@@ -1494,19 +792,33 @@ export default class ArcDiagram extends Component {
   saveArg = () => {
     const {
       tab,
+      links,
+      nodes,
       error,
-      width,
-      height,
+      error2,
+      select,
+      select2,
       columns,
-      plotData,
-      cloudFile,
+      columns2,
       submitTxt,
+      fileState,
+      cloudFile,
+      fileState2,
+      categories,
+      cloudFile2,
+      project_id,
       dataSource,
       submitState,
-      sample_path,
       uploadState,
+      dataSource2,
+      downloadUrl,
+      downloadUrl2,
+      uploadState2,
       isFontweight,
+      isFontweight2,
+      downloadUrlObj,
       plot_file_path,
+      plot_file_path2,
       ...other
     } = this.state;
     return other;
@@ -1514,7 +826,7 @@ export default class ArcDiagram extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
+    const { submitState, plot_file_path, plot_file_path2 } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -1523,39 +835,53 @@ export default class ArcDiagram extends Component {
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
+    } else if (!plot_file_path2) {
+      message.warning("请上传分组文件！");
+      return;
     }
     this.setState({
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.arc, {
-      data_file: plot_file_path,
+    handleFetchPostJson(api.circle, {
+      link_file: plot_file_path,
+      node_file: plot_file_path2,
       plot_param: this.saveArg()
     })
       .then(({ data }) => {
+        let obj = {};
+        let nodes = [];
         if (data.code === 2000) {
           history.replace(location.pathname);
-          this.setState(
-            {
-              tab: 1,
-              plotData: data.plot_data,
-              project_id: data.project_id
-            },
-            () => {
-              this.drawFn();
-            }
-          );
+          data.plot_data.nodes.forEach((item, index) => {
+            nodes.push({
+              ...item,
+              symbolSize: item.value
+            });
+          });
+          obj = {
+            nodes,
+            tab: 1,
+            links: data.plot_data.links,
+            // ...data.plot_data,
+            project_id: data.project_id,
+            categories: data.plot_data.categories
+          };
         } else {
           message.error(data.message);
         }
         this.setState(
           {
+            ...obj,
             submitTxt: "提交绘图",
             submitState: data.code === 2000 ? 2 : 0
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem("arcDiagram", JSON.stringify(this.state));
+              sessionStorage.setItem(
+                "arcDiagramCircle",
+                JSON.stringify(this.state)
+              );
             }
           }
         );
@@ -1569,27 +895,21 @@ export default class ArcDiagram extends Component {
   };
 
   // 更新
-  updateFn = value => {
-    const { sort, project_id, chartTypeArr } = this.state;
+  updateFn = () => {
+    const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.arc, {
+    handleFetchPut(api.circle, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          if (value) {
-            if (chartTypeArr[0].checked) {
-              this.updateX(value);
-              this.updateX(sort);
-            } else {
-              this.updateY(sort);
-            }
-          } else {
-            this.drawFn();
-          }
+          this.echartsFn();
           history.replace(location.pathname);
-          sessionStorage.setItem("arcDiagram", JSON.stringify(this.state));
+          sessionStorage.setItem(
+            "arcDiagramCircle",
+            JSON.stringify(this.state)
+          );
         } else {
           message.error(data.message);
         }
@@ -1603,15 +923,26 @@ export default class ArcDiagram extends Component {
     const {
       tab,
       error,
-      submitTxt,
-      sample_path,
+      error2,
+      select,
+      select2,
+      columns,
+      columns2,
+      dataSource,
+      dataSource2,
+      fileState,
+      fileState2,
       uploadState,
+      uploadState2,
+      submitTxt,
+      downloadUrl,
+      downloadUrl2,
       submitState,
       isFontweight,
+      isFontweight2,
       plot_file_path,
+      plot_file_path2,
 
-      columns,
-      dataSource,
       categories,
 
       moncolor,
@@ -1677,8 +1008,45 @@ export default class ArcDiagram extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            {/* 文件上传 */}
-            <FileUploadComponent
+
+            {/* 上传+表格+提交按钮 */}
+            <Uploadfile
+              tab={tab}
+              error={error}
+              select={select}
+              columns={columns}
+              data={dataSource}
+              submitTxt={submitTxt}
+              fileState={fileState}
+              fileTab={this.fileTab}
+              uploadState={uploadState}
+              downloadUrl={downloadUrl}
+              // uploadProps={uploadProps}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              isFontweight={isFontweight}
+              showUpload={this.showUpload}
+              plot_file_path={plot_file_path}
+              /*********** 
+               这是分割线
+                
+                *************/
+              error2={error2}
+              select2={select2}
+              columns2={columns2}
+              data2={dataSource2}
+              fileState2={fileState2}
+              fileTab2={this.fileTab2}
+              downloadUrl2={downloadUrl2}
+              uploadState2={uploadState2}
+              // uploadProps2={uploadProps2}
+              isFontweight2={isFontweight2}
+              showUpload2={this.showUpload2}
+              callBackFile={this.callBackFile}
+              plot_file_path2={plot_file_path2}
+            />
+
+            {/* <FileUploadComponent
               tab={tab}
               error={error}
               columns={columns}
@@ -1696,7 +1064,7 @@ export default class ArcDiagram extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
-            />
+            /> */}
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse

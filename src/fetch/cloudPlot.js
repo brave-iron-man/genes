@@ -42,5 +42,10 @@ export default {
   // 交互弧线图
   arc: "plottool/arc/", // 提交绘图、更新绘图
   arc_preview: "plottool/arc_preview/", // 结果预览
-  arc_sample: "plottool/arc_sample/" // 示例数据获取
+  arc_sample: "plottool/arc_sample/", // 示例数据获取
+
+  // 交互环形相关图
+  circle: "plottool/circle/", // 提交绘图、更新绘图
+  circle_previw: "plottool/circle_previw/", //
+  circle_sample: "plottool/circle_sample/", // 示例数据获取
 };
