@@ -133,10 +133,10 @@ export default class ArcDiagram extends Component {
     nodes: [],
     categories: [],
 
+    lineColor: "#999",
     lineShape: "solid",
     multicolor: "AAAS",
     moncolor: "#3967F2",
-    lineColor: "#FCCA67",
     nodeSwitch: "multicolor",
 
     lineValue: 1,
@@ -146,7 +146,7 @@ export default class ArcDiagram extends Component {
 
     nodeShapeArr: [
       {
-        title: "圆圈",
+        title: "圆形",
         checked: true,
         symbol: "circle",
         icon: "icon-g_circle",
@@ -1310,7 +1310,7 @@ export default class ArcDiagram extends Component {
                       width: 230
                     }}
                     lineStyleBox={{
-                      marginTop: 10,
+                      marginTop: 24,
                       paddingLeft: 25
                     }}
                   />

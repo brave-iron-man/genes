@@ -266,7 +266,8 @@ export default class Feedback extends Component {
       textarea,
       attachUrl,
       recipients,
-      recipientsErr
+      recipientsErr,
+      recipientsRadio
     } = this.state;
     if (!title) {
       message.error("标题不能为空！");
@@ -308,6 +309,15 @@ export default class Feedback extends Component {
       params.feed_id = state.id;
     }
 
+    if (
+      state.status === "mail" &&
+      recipientsRadio !== "all" &&
+      recipients &&
+      !recipientsErr
+    ) {
+      params.rec_user = recipients;
+    }
+
     let submit;
     if (state.status === "reply") {
       // 管理员回复
@@ -315,9 +325,6 @@ export default class Feedback extends Component {
     } else if (state.status === "mail") {
       // 管理员发送信息
       submit = api.sys_mess;
-      if (recipients && !recipientsErr) {
-        params.rec_user = recipients;
-      }
     } else {
       // 用户提交
       submit = api.feedback;
@@ -435,6 +442,7 @@ export default class Feedback extends Component {
               </Radio.Group>
               <Input
                 value={recipients}
+                placeholder="请输入用户名"
                 onChange={this.inputChagne}
                 className="recipients-radio-input"
                 disabled={recipientsRadio === "person" ? false : true}
