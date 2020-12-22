@@ -944,7 +944,10 @@ class HeatmapAnalysis extends Component {
                             </div>
                           </div>
 
-                          <div className="form-details">
+                          <div
+                            className="form-details"
+                            style={{ paddingTop: "0" }}
+                          >
                             <span className="form-label">字体大小</span>
                             <div className="form-element">
                               <Select
