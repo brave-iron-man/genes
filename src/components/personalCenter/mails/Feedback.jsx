@@ -315,7 +315,6 @@ export default class Feedback extends Component {
       recipients &&
       !recipientsErr
     ) {
-      console.log(11);
       params.rec_user = recipients;
     }
 
@@ -443,6 +442,7 @@ export default class Feedback extends Component {
               </Radio.Group>
               <Input
                 value={recipients}
+                placeholder="请输入用户名"
                 onChange={this.inputChagne}
                 className="recipients-radio-input"
                 disabled={recipientsRadio === "person" ? false : true}
