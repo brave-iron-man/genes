@@ -712,7 +712,8 @@ export default class ArcDiagram extends Component {
       .attr("pointer-events", "all")
       .attr(
         "transform",
-        `translate(${margin.left}, ${chartTypeArr[1].checked ? 0 : margin.top})`
+        `translate(0, ${chartTypeArr[1].checked ? 0 : margin.top})`
+        // `translate(${margin.left}, ${chartTypeArr[1].checked ? 0 : margin.top})`
       )
       .selectAll("rect")
       .data(this.graph.nodes)
