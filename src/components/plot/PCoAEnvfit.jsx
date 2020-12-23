@@ -1108,9 +1108,7 @@ class PCoAEnvfit extends Component {
 
   callBackFile = (obj, success, type) => {
     if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
+      const dataSource = dataReorganization(obj.show_data);
       if (type == "first_props") {
         this.setState(
           {
