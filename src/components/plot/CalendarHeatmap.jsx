@@ -1000,7 +1000,21 @@ class CalendarHeatmap extends Component {
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
-          <div className="plot-content-item1">
+          <div className="plot-content-item1" style={{ position: "relative" }}>
+            <div
+              className="menu-down-container"
+              style={{ right: "60px", top: "100px" }}
+            >
+              <Dropdown overlay={downMenu} placement="bottomCenter">
+                <Icon
+                  type="menu"
+                  style={{
+                    fontSize: "20px",
+                    cursor: "pointer"
+                  }}
+                />
+              </Dropdown>
+            </div>
             <CloudTitleComponent
               helpBool={true}
               title="交互日历图"
@@ -1011,17 +1025,6 @@ class CalendarHeatmap extends Component {
               id="plot-content-img-box"
               style={{ position: "relative" }}
             >
-              <div className="menu-down-container">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
-              </div>
               <div className="chart-conteiner">
                 <div
                   id="calendarHeatmap-charts"
