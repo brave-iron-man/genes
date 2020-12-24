@@ -24,6 +24,61 @@ import { colorRgb } from "../../../utils/tableMethods";
 import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
 
+// 热图离散色
+const heatMapColors = {
+  first_color: ["#8C510A", "#F5F1E7", "#01665E"],
+  second_color: ["#C51B7D", "#F8F0F4", "#4D9221"],
+  third_color: ["#B2182B", "#F8EFE9", "#2166AC"],
+  fourth_color: ["#0000FF", "#0CE2F2", "#FF0000"],
+  fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
+  sixth_color: ["#0000FF", "#ffffff", "#FF0000"],
+  seventh_color: ["#0000AA", "#A1FFDB", "#AA0000"],
+  eighth_color: ["#3399CC", "#ffffff", "#FF6666"]
+};
+
+const heatMapColorsArr = [
+  {
+    name: "BrBG",
+    value: "first_color",
+    icon: "icon-brbg"
+  },
+  {
+    name: "PiYG",
+    value: "second_color",
+    icon: "icon-piyg"
+  },
+  {
+    name: "RdBu",
+    value: "third_color",
+    icon: "icon-rdbu"
+  },
+  {
+    name: "bl2rd",
+    value: "fourth_color",
+    icon: "icon-blrd"
+  },
+  {
+    name: "gnbu",
+    value: "fifth_color",
+    icon: "icon-gnbu"
+  },
+  {
+    name: "Gwr",
+    value: "sixth_color",
+    icon: "icon-gwr"
+  },
+  {
+    name: "matlablike",
+    value: "seventh_color",
+    icon: "icon-matlablike"
+  },
+  {
+    name: "Bwr",
+    value: "eighth_color",
+    icon: "icon-bwr"
+  }
+];
+
 // 离散颜色icon
 const discreteColorsArr = [
   {
@@ -2442,6 +2497,72 @@ class NodeSizeInput extends Component {
   }
 }
 
+// 宽、高
+class WidthHeightComponent extends Component {
+  render() {
+    const {
+      leftBool,
+      rightBool,
+      leftValue,
+      rightValue,
+      leftTitle,
+      labelName,
+      rightTitle,
+      widthStyle,
+      heightStyle,
+      labelNameStyle,
+      widthHeightWrap,
+      widthHeightStyle,
+
+      inputChange
+    } = this.props;
+    const leftObj = leftBool
+      ? {
+          defaultValue: leftValue
+        }
+      : {
+          value: leftValue
+        };
+    const rightObj = rightBool
+      ? {
+          defaultValue: rightValue
+        }
+      : {
+          value: rightValue
+        };
+    return (
+      <div
+        className="width-height-component-style"
+        style={{ ...widthHeightStyle }}
+      >
+        <div className="wh-component-style-label" style={{ ...labelNameStyle }}>
+          {labelName || "图形高度"}
+        </div>
+        <div className="wd-component-style-wrap" style={{ ...widthHeightWrap }}>
+          <div className="wdc-style-wrap-left">
+            <div className="wdcs-wrap-left-title">{leftTitle || "宽"}</div>
+            <InputNumber
+              {...leftObj}
+              style={{ ...widthStyle }}
+              className="wdcs-wrap-left-input"
+              onChange={(value => inputChange(value), "left")}
+            />
+          </div>
+          <div className="wdc-style-wrap-right">
+            <div className="wdcs-wrap-right-title">{rightTitle || "高"}</div>
+            <InputNumber
+              {...rightObj}
+              style={{ ...heightStyle }}
+              className="wdcs-wrap-right-input"
+              onChange={(value => inputChange(value), "right")}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,
@@ -2457,6 +2578,7 @@ export {
   ChartColorsComponent,
   CloudUpdateComponent,
   CustomColorComponent,
+  WidthHeightComponent,
   TableSubmitComponent,
   FileUploadComponent,
   CloudTitleComponent,
@@ -2467,7 +2589,9 @@ export {
   gradientColorsArr,
   TooltipComponent,
   SelectComponent,
+  heatMapColorsArr,
   SliderComponent,
   disGraColorsArr,
-  NodeSizeInput
+  NodeSizeInput,
+  heatMapColors
 };

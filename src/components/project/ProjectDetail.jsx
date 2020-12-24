@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-12-17 10:43:10
+ * @Last Modified time: 2020-12-23 16:59:14
  */
 
 import React, { Component } from "react";
@@ -75,6 +75,7 @@ const plotRoute = [
   "IntePCA",
   "Volcano",
   "GOenrich",
+  "TDBarPlot",
   "SwissProt",
   "InteRadar",
   "ArcDiagram",

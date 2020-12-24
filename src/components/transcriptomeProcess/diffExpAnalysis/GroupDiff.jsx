@@ -3110,7 +3110,7 @@ class GroupDiff extends Component {
                       selectChange={(value, option) => {
                         let compare_detail_arr = [];
                         record_list[option.props.index].compare_detail.forEach(
-                          () => {
+                          (item, index) => {
                             compare_detail_arr.push({
                               name: item,
                               value: item,
