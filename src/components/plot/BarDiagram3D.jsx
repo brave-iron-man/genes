@@ -859,11 +859,11 @@ export default class BarDiagram3D extends Component {
             label: {
               textStyle: {
                 fontSize: 20,
-                color: "red"
+                color: "#900"
               }
             },
             itemStyle: {
-              color: "red"
+              color: "#900"
             }
           }
         }
