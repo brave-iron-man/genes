@@ -478,7 +478,8 @@ export const fontTransform = {
   TreeChordDiagram: "icon-TreeChordDiagram",
   Spiralheatmap: "icon-Spiralheatmap",
   Sunburst: "icon-Sunburst",
-  TDBarPlot: "icon-3D_histogram"
+  TDBarPlot: "icon-3D_histogram",
+  SpiralHeatmap: "icon-Spiralheatmap"
 };
 
 // 匹配h1、h2标签、属性、内容
