@@ -90,7 +90,8 @@ const plotRoute = [
   "AssoNetWorkPlot",
   "RadarBarPlot",
   "CircleCorPlot",
-  "HexagonHeatmap"
+  "HexagonHeatmap",
+  "SpiralHeatmap"
 ];
 // 绘图、云分析回退
 const goObj = {

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
+import { Input, Select, Menu, Dropdown, Icon, Checkbox, message } from "antd";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -40,8 +40,6 @@ import $ from "jquery";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
-import chartData from "./sprialData";
-
 const { Option } = Select;
 class SpiralHeatmap extends Component {
   constructor(...props) {
@@ -67,7 +65,9 @@ class SpiralHeatmap extends Component {
       yaxisState: false,
       legendState: false,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        x_tag: true,
+        y_tag: true
       },
       themeParam: {
         main_title: "",
@@ -103,7 +103,7 @@ class SpiralHeatmap extends Component {
       },
       chartData: []
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -270,7 +270,7 @@ class SpiralHeatmap extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=StreamGraph").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=SpiralHeatmap").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -419,6 +419,25 @@ class SpiralHeatmap extends Component {
     );
   };
 
+  plotStyleFn = (e, name) => {
+    const { chartParam } = this.state;
+    const value = e.target.checked;
+    chartParam[name] = value;
+    if (name == "x_tag") {
+      d3.selectAll(".arc-label-details").attr(
+        "display",
+        value ? "block" : "none"
+      );
+    }
+    if (name == "y_tag") {
+      d3.selectAll(".coil-label").attr("display", value ? "block" : "none");
+    }
+    this.updateFn();
+    this.setState({
+      chartParam: chartParam
+    });
+  };
+
   updateMethodTag = type => {
     const { xaxisParam, yaxisParam, legendParam } = this.state;
     if (type == "xaxisParam") {
@@ -527,7 +546,8 @@ class SpiralHeatmap extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      chartData
     } = this.state;
 
     const colors = heatMapColor[chartParam.color_name];
@@ -589,13 +609,15 @@ class SpiralHeatmap extends Component {
       .selectAll(".arc-label-details")
       .attr("fill", xaxisParam.x_text_color)
       .attr("font-size", xaxisParam.x_text_size)
-      .attr("font-family", xaxisParam.x_text_font);
+      .attr("font-family", xaxisParam.x_text_font)
+      .attr("display", chartParam.x_tag ? "block" : "none");
 
     draw_container
       .selectAll(".coil-label")
       .attr("fill", yaxisParam.y_text_color)
       .attr("font-size", yaxisParam.y_text_size)
-      .attr("font-family", yaxisParam.y_text_font);
+      .attr("font-family", yaxisParam.y_text_font)
+      .attr("display", chartParam.y_tag ? "block" : "none");
 
     svg
       .append("g")
@@ -694,34 +716,34 @@ class SpiralHeatmap extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const {
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   legendParam,
-    //   project_id
-    // } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   legendParam
-    // );
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.saveArg();
-    //     this.resizeChange();
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      project_id
+    } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    );
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.saveArg();
+        this.resizeChange();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   paramsFn = () => {
@@ -744,48 +766,48 @@ class SpiralHeatmap extends Component {
     );
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
-    params["plot_name"] = "StreamGraph";
+    params["plot_name"] = "SpiralHeatmap";
     return params;
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     let chartData = res.data.plot_data.plot_data;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: chartData
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        let chartData = res.data.plot_data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: chartData
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   saveArg = () => {
@@ -1018,6 +1040,27 @@ class SpiralHeatmap extends Component {
                         );
                       })}
                     </Select>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      图表样式
+                    </div>
+                    <div className="chart-style-item2">
+                      <Checkbox
+                        checked={chartParam.x_tag}
+                        onChange={e => this.plotStyleFn(e, "x_tag")}
+                      >
+                        <span className="check-val">显示X轴标签</span>
+                      </Checkbox>
+
+                      <Checkbox
+                        checked={chartParam.y_tag}
+                        onChange={e => this.plotStyleFn(e, "y_tag")}
+                      >
+                        <span className="check-val">显示Y轴标签</span>
+                      </Checkbox>
+                    </div>
                   </div>
                 </ItemListContainer>
 

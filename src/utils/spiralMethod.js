@@ -13,7 +13,6 @@ function spiralHeatmap(chartRadius, margin) {
     selection.each(function (data) {
       const arcAngle = 360 / arcsPerCoil;
       const labelRadius = radius + 10;
-
       var arcLabelsArray = [];
 
       for (var i = 0; i < arcsPerCoil; i++) {

@@ -285,9 +285,11 @@ class PCoAEnvfit extends Component {
           table3 = dataReorganization(resource.group_file.show_data);
         let project_path = resource.plot_data.png.preview;
 
-        const download_obj = { png: "", pdf: "" };
+        const download_obj = { png: "", pdf: "", table: "" };
         download_obj["pdf"] = resource.plot_data.pdf.down_url;
         download_obj["png"] = resource.plot_data.png.down_url;
+        download_obj["table"] = resource.plot_data.table;
+
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
@@ -533,9 +535,10 @@ class PCoAEnvfit extends Component {
           second_group.push(item[group_show.columns[1].title]);
         });
 
-        const download_obj = { png: "", pdf: "" };
+        const download_obj = { png: "", pdf: "", table: "" };
         download_obj["pdf"] = res.data.sample_data.pdf.down_url;
         download_obj["png"] = res.data.sample_data.png.down_url;
+        download_obj["table"] = res.data.sample_data.table;
 
         const { parameterParam } = this.state;
         parameterParam["select_factor"] = first_factor.toString();
@@ -1018,9 +1021,11 @@ class PCoAEnvfit extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "" };
+          const download_obj = { png: "", pdf: "", table: "" };
           download_obj["pdf"] = res.data.plot_data.pdf.down_url;
           download_obj["png"] = res.data.plot_data.png.down_url;
+          download_obj["table"] = res.data.plot_data.table;
+
           storageFn("tab", 1);
           this.setState(
             {
@@ -1084,9 +1089,11 @@ class PCoAEnvfit extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "" };
+        const download_obj = { png: "", pdf: "", table: "" };
         download_obj["pdf"] = res.data.plot_data.pdf.down_url;
         download_obj["png"] = res.data.plot_data.png.down_url;
+        download_obj["table"] = res.data.plot_data.table;
+
         this.setState(
           {
             project_path: res.data.plot_data.png.preview,
@@ -1252,6 +1259,9 @@ class PCoAEnvfit extends Component {
         </Menu.Item>
         <Menu.Item key="pdf">
           <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
+        </Menu.Item>
+        <Menu.Item key="table">
+          <a onClick={() => this.downloadButton("table")}>结果表格</a>
         </Menu.Item>
       </Menu>
     );
