@@ -2,11 +2,9 @@ import React, { Component } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
 import echarts from "echarts/lib/echarts";
 import echartsGL from "echarts-gl";
-// import EchartGl from "echarts-gl/dist/echarts-gl";
-// import "echarts-gl/lib/chart/bar3D";
-// import "echarts/lib/component/tooltip";
+import "echarts/lib/component/tooltip";
 // import "echarts/lib/component/toolbox";
-// import "echarts/lib/component/title";
+import "echarts/lib/component/title";
 // import "echarts/lib/component/legend";
 import $ from "jquery";
 
@@ -97,6 +95,8 @@ export default class BarDiagram3D extends Component {
     dataSource: [],
 
     depth: 20,
+    chartWidth: 200,
+    chartHeight: 100,
     chartColor: "first_color",
     chartStyleArr: [
       {
@@ -509,9 +509,10 @@ export default class BarDiagram3D extends Component {
 
   // 绘图
   echartsFn = () => {
+    const {} = this.state;
     let container = document.getElementById("pc-img-box-diagram");
-    this.myEcharts && this.myEcharts.clear();
-    this.myEcharts = echarts.init(container, null, { renderer: "svg" });
+    // this.myEcharts && this.myEcharts.clear();
+    this.myEcharts = echarts.init(container);
     var hours = [
       "12a",
       "1a",
@@ -719,135 +720,135 @@ export default class BarDiagram3D extends Component {
       [6, 23, 6]
     ];
 
-    // let options = {
-    //   title: {
-    //     text: "1111",
+    let options = {
+      title: {
+        text: "1111",
 
-    //     textStyle: {
-    //       fontSize: 20,
-    //       color: "red"
-    //     },
-    //     textAlign: "center",
-    //     left: "50%"
-    //   },
-    //   tooltip: {},
-    //   visualMap: {
-    //     max: 20,
-    //     top: "50%",
-    //     right: 0,
-    //     inRange: {
-    //       color: [
-    //         "#313695",
-    //         "#4575b4",
-    //         "#74add1",
-    //         "#abd9e9",
-    //         "#e0f3f8",
-    //         "#ffffbf",
-    //         "#fee090",
-    //         "#fdae61",
-    //         "#f46d43",
-    //         "#d73027",
-    //         "#a50026"
-    //       ]
-    //     }
-    //   },
-    //   xAxis3D: {
-    //     type: "category",
-    //     data: hours,
-    //     name: "XX",
-    //     nameTextStyle: {
-    //       color: "blue",
-    //       fontSize: 10
-    //     },
-    //     axisLabel: {
-    //       color: "red"
-    //     }
-    //   },
-    //   yAxis3D: {
-    //     type: "category",
-    //     data: days,
-    //     name: "YY",
-    //     nameGap: 30,
-    //     nameTextStyle: {
-    //       color: "blue",
-    //       fontSize: 20
-    //     },
-    //     axisLabel: {
-    //       color: "red"
-    //     }
-    //   },
-    //   zAxis3D: {
-    //     type: "value",
-    //     name: "ZZ",
-    //     nameTextStyle: {
-    //       color: "blue",
-    //       fontSize: 20
-    //     },
-    //     axisLabel: {
-    //       color: "red"
-    //     }
-    //   },
-    //   grid3D: {
-    //     boxWidth: 200,
-    //     boxDepth: 80,
-    //     viewControl: {
-    //       // projection: 'orthographic'
-    //     },
-    //     splitLine: {
-    //       show: false
-    //     },
-    //     splitArea: {
-    //       show: true
-    //     },
-    //     light: {
-    //       main: {
-    //         intensity: 1.2,
-    //         shadow: true
-    //       },
-    //       ambient: {
-    //         intensity: 0.3
-    //       }
-    //     }
-    //   },
-    //   series: [
-    //     {
-    //       type: "bar3D",
-    //       data: data.map(function(item) {
-    //         return {
-    //           value: [item[1], item[0], item[2]]
-    //         };
-    //       }),
-    //       shading: "lambert",
+        textStyle: {
+          fontSize: 20,
+          color: "red"
+        },
+        textAlign: "center",
+        left: "50%"
+      },
+      tooltip: {},
+      visualMap: {
+        max: 20,
+        top: "50%",
+        right: 0,
+        inRange: {
+          color: [
+            "#313695",
+            "#4575b4",
+            "#74add1",
+            "#abd9e9",
+            "#e0f3f8",
+            "#ffffbf",
+            "#fee090",
+            "#fdae61",
+            "#f46d43",
+            "#d73027",
+            "#a50026"
+          ]
+        }
+      },
+      xAxis3D: {
+        type: "category",
+        data: hours,
+        name: "XX",
+        nameTextStyle: {
+          color: "blue",
+          fontSize: 10
+        },
+        axisLabel: {
+          color: "red"
+        }
+      },
+      yAxis3D: {
+        type: "category",
+        data: days,
+        name: "YY",
+        nameGap: 30,
+        nameTextStyle: {
+          color: "blue",
+          fontSize: 20
+        },
+        axisLabel: {
+          color: "red"
+        }
+      },
+      zAxis3D: {
+        type: "value",
+        name: "ZZ",
+        nameTextStyle: {
+          color: "blue",
+          fontSize: 20
+        },
+        axisLabel: {
+          color: "red"
+        }
+      },
+      grid3D: {
+        boxWidth: 200,
+        boxDepth: 80,
+        viewControl: {
+          // projection: 'orthographic'
+        },
+        splitLine: {
+          show: false
+        },
+        splitArea: {
+          show: true
+        },
+        light: {
+          main: {
+            intensity: 1.2,
+            shadow: true
+          },
+          ambient: {
+            intensity: 0.3
+          }
+        }
+      },
+      series: [
+        {
+          type: "bar3D",
+          data: data.map(function(item) {
+            return {
+              value: [item[1], item[0], item[2]]
+            };
+          }),
+          shading: "lambert",
 
-    //       label: {
-    //         textStyle: {
-    //           fontSize: 16,
-    //           borderWidth: 1
-    //         }
-    //       },
+          label: {
+            textStyle: {
+              fontSize: 16,
+              borderWidth: 1
+            }
+          },
 
-    //       emphasis: {
-    //         label: {
-    //           textStyle: {
-    //             fontSize: 20,
-    //             color: "green"
-    //           }
-    //         },
-    //         itemStyle: {
-    //           color: "pink"
-    //         }
-    //       }
-    //     }
-    //   ]
+          emphasis: {
+            label: {
+              textStyle: {
+                fontSize: 20,
+                color: "green"
+              }
+            },
+            itemStyle: {
+              color: "pink"
+            }
+          }
+        }
+      ]
+    };
+
+    this.myEcharts.setOption(options);
+    // echarts自适应
+    window.onresize = this.myEcharts.resize;
+    // 下面写法可以让多个图例自适应;
+    // window.onresize = function() {
+    //   myEcharts.resize();
     // };
-
-    // this.myEcharts.setOption(options);
-    // // echarts自适应
-    // window.onresize = this.myEcharts.resize;
-    // 下面写法可以让多个图例自适应
-    // window.onresize = function(){
-    //     myEcharts.resize();
-    // }
   };
 
   // 下载
@@ -994,7 +995,9 @@ export default class BarDiagram3D extends Component {
       dataSource,
 
       depth,
+      chartWidth,
       chartColor,
+      chartHeight,
       chartStyleArr,
 
       main_title,
@@ -1138,7 +1141,10 @@ export default class BarDiagram3D extends Component {
                       paddingLeft: 25
                     }}
                   />
-                  <WidthHeightComponent />
+                  <WidthHeightComponent
+                    leftValue={chartWidth}
+                    rightValue={chartHeight}
+                  />
 
                   <NodeSizeInput
                     iconType="symbol"
