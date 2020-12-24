@@ -125,6 +125,9 @@ const AsyncArcDiagramCircle = asyncComponent(() =>
 const AsyncHexagonPlot = asyncComponent(() =>
   import("../components/plot/HexagonPlot")
 );
+const AsyncBarDiagram = asyncComponent(() =>
+  import("../components/plot/BarDiagram3D")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -223,6 +226,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncHexagonPlot}
         />
+        <Route path="/chart/TDBarPlot" exact component={AsyncBarDiagram} />
       </Switch>
     );
   }

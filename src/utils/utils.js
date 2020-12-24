@@ -477,7 +477,8 @@ export const fontTransform = {
   HexagonHeatmap: "icon-Six-sidedheatmap",
   TreeChordDiagram: "icon-TreeChordDiagram",
   Spiralheatmap: "icon-Spiralheatmap",
-  Sunburst: "icon-Sunburst"
+  Sunburst: "icon-Sunburst",
+  TDBarPlot: "icon-3D_histogram"
 };
 
 // 匹配h1、h2标签、属性、内容

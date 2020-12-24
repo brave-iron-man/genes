@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "18987096",
+      "name": "flat",
+      "font_class": "flat",
+      "unicode": "e7ac",
+      "unicode_decimal": 59308
+    },
+    {
+      "icon_id": "18987099",
+      "name": "solid",
+      "font_class": "solid",
+      "unicode": "e7ad",
+      "unicode_decimal": 59309
+    },
+    {
+      "icon_id": "18969990",
+      "name": "3D_histogram",
+      "font_class": "3D_histogram",
+      "unicode": "e7ab",
+      "unicode_decimal": 59307
+    },
+    {
       "icon_id": "18908087",
       "name": "Sunburst",
       "font_class": "Sunburst",
