@@ -778,6 +778,7 @@ export default class BarDiagram3D extends Component {
           fontFamily: x_title_font
         },
         axisLabel: {
+          interval: 0,
           textStyle: {
             color: x_text_color,
             fontSize: x_text_size,
@@ -797,6 +798,7 @@ export default class BarDiagram3D extends Component {
           fontFamily: y_title_font
         },
         axisLabel: {
+          interval: 0,
           textStyle: {
             color: y_text_color,
             fontSize: y_text_size,
