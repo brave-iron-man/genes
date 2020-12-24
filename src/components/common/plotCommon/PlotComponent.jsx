@@ -2545,7 +2545,7 @@ class WidthHeightComponent extends Component {
               {...leftObj}
               style={{ ...widthStyle }}
               className="wdcs-wrap-left-input"
-              onChange={(value => inputChange(value), "left")}
+              onChange={value => inputChange(value, "left")}
             />
           </div>
           <div className="wdc-style-wrap-right">
@@ -2554,7 +2554,7 @@ class WidthHeightComponent extends Component {
               {...rightObj}
               style={{ ...heightStyle }}
               className="wdcs-wrap-right-input"
-              onChange={(value => inputChange(value), "right")}
+              onChange={value => inputChange(value, "right")}
             />
           </div>
         </div>

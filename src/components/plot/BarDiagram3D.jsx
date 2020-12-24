@@ -3,9 +3,7 @@ import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
 import echarts from "echarts/lib/echarts";
 import echartsGL from "echarts-gl";
 import "echarts/lib/component/tooltip";
-// import "echarts/lib/component/toolbox";
 import "echarts/lib/component/title";
-// import "echarts/lib/component/legend";
 import $ from "jquery";
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -24,20 +22,15 @@ import {
   heatMapColorsArr,
   TooltipComponent,
   ThemeSetComponent,
-  discreteColorsArr,
-  LineStyleComponent,
   CloudTitleComponent,
   FileUploadComponent,
-  CustomColorComponent,
   WidthHeightComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
-  ThemeSetRotateComponent,
-  discreteColorsCollection,
-  MultiCheckedIconComponent
+  ThemeSetRotateComponent
 } from "../common/plotCommon/PlotComponent";
 import {
-  RadioWordwrap,
+  InputAddonComponent,
   MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
 import {
@@ -62,14 +55,6 @@ const downloadArr = [
   {
     type: "png",
     txt: "下载 PNG 图片"
-  },
-  {
-    type: "pdf",
-    txt: "下载 PDF 图片"
-  },
-  {
-    type: "svg",
-    txt: "下载 SVG 图片"
   }
 ];
 
@@ -79,6 +64,7 @@ export default class BarDiagram3D extends Component {
     width: 0,
     height: 0,
     error: "",
+    project_id: "",
     submitState: 0,
     sample_path: "",
     cloudFile: false,
@@ -88,15 +74,14 @@ export default class BarDiagram3D extends Component {
     submitTxt: "提交绘图",
 
     columns: [],
-    plotData: {
-      links: [],
-      nodes: []
-    },
+    x_label: [],
+    y_label: [],
+    plot_data: [],
     dataSource: [],
 
-    depth: 20,
-    chartWidth: 200,
-    chartHeight: 100,
+    depth: 60,
+    chartWidth: 150,
+    chartHeight: 80,
     chartColor: "first_color",
     chartStyleArr: [
       {
@@ -115,6 +100,7 @@ export default class BarDiagram3D extends Component {
     main_title_color: "#000000",
 
     x_title: "",
+    x_title_margin: 20,
     x_title_font: "Arial",
     x_title_size: "12",
     x_title_color: "#000000",
@@ -123,6 +109,7 @@ export default class BarDiagram3D extends Component {
     x_text_color: "#000000",
 
     y_title: "",
+    y_title_margin: 20,
     y_title_font: "Arial",
     y_title_size: "12",
     y_title_color: "#000000",
@@ -131,6 +118,7 @@ export default class BarDiagram3D extends Component {
     y_text_color: "#000000",
 
     z_title: "",
+    z_title_margin: 20,
     z_title_font: "Arial",
     z_title_size: "12",
     z_title_color: "#000000",
@@ -140,30 +128,30 @@ export default class BarDiagram3D extends Component {
   };
 
   componentDidMount() {
-    // this.container = document.getElementById("pc-img-box-diagram");
-    // this.setState({
-    //   width: this.container.clientWidth,
-    //   height: this.container.clientHeight
-    // });
-    // const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("barDiagram3D")) {
-    //   this.setState(
-    //     {
-    //       ...JSON.parse(sessionStorage.getItem("barDiagram3D"))
-    //     },
-    //     () => {
-    //       this.echartsFn();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn("default");
-    // }
+    this.container = document.getElementById("pc-img-box-diagram");
+    this.setState({
+      width: this.container.clientWidth,
+      height: this.container.clientHeight
+    });
+    const { state } = this.props.location;
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("barDiagram3D")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("barDiagram3D"))
+        },
+        () => {
+          this.echartsFn();
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
     // $(window).bind("resize", this.resizeFn);
 
     this.echartsFn();
@@ -202,7 +190,7 @@ export default class BarDiagram3D extends Component {
           if (type === "default") {
             const tableObj = columnsData(data.data);
             obj = {
-              plotData: data.json,
+              ...data.json,
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path
@@ -279,10 +267,10 @@ export default class BarDiagram3D extends Component {
             {
               tab: 1,
               submitState: 2,
+              ...data.plot_data,
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
-              plotData: data.plot_data,
               plot_file_path: data.data_file.path
             },
             () => {
@@ -299,8 +287,8 @@ export default class BarDiagram3D extends Component {
   };
 
   resizeFn = () => {
-    const { plotData } = this.state;
-    if (!plotData.nodes.length) return;
+    const { plot_data } = this.state;
+    if (!plot_data.length) return;
     this.setState({
       update: true,
       width: this.container.clientWidth,
@@ -375,61 +363,53 @@ export default class BarDiagram3D extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    let sortValue;
     let obj = {};
     if (name === "family" || name === "size") {
       obj[name === "family" ? "l_title_font" : "l_title_size"] = value;
     } else {
       obj[name] = value;
     }
-    if (name === "sort") {
-      sortValue = this.state.sort;
-    }
+
     this.setState(obj, () => {
-      // this.updateFn(sortValue);
+      // this.echartsFn();
+      this.updateFn();
     });
   };
 
   // 图表类型、样式
   multiChange = (value, index, type) => {
-    let { iconArr, chartTypeArr, chartColorArr } = this.state;
-    if (type === "chartType") {
-      chartTypeArr.forEach((item, i) => {
-        chartTypeArr[i].checked = false;
-      });
-      chartTypeArr[index].checked = true;
-    } else if (type === "chartColor") {
-      chartColorArr.forEach((item, i) => {
-        chartColorArr[i].checked = false;
-      });
-      chartColorArr[index].checked = true;
-    } else {
-      chartStyleArr[index].checked = value;
-    }
-
+    let { chartStyleArr } = this.state;
+    chartStyleArr[index].checked = value;
     this.setState(
       {
-        iconArr,
-        chartTypeArr,
-        chartColorArr
+        chartStyleArr
       },
       () => {
         // this.echartsFn();
-        // this.updateFn();
+        this.updateFn();
       }
     );
   };
 
   // 花瓣形状、大小、间隙
   sliderChange = (value, name, type) => {
+    let obj = {};
+    if (name === "left") {
+      obj.chartWidth = value;
+    } else if (name === "right") {
+      obj.chartHeight = value;
+    } else {
+      obj[name] = value;
+    }
     this.setState(
       {
-        [name]: value / 10
+        ...obj
       },
       () => {
         clearTimeout(timerInput);
         timerInput = setTimeout(() => {
-          // this.updateFn();
+          // this.echartsFn();
+          this.updateFn();
         }, 1000);
       }
     );
@@ -463,11 +443,15 @@ export default class BarDiagram3D extends Component {
     if (key.includes("yAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#yAxis-set-color",
+          "#yAxis-set-title-color",
           "yAxisSet",
           "y_title_color"
         );
-        this.bindColpickMethods("#yAxis-set-color", "yAxisSet", "y_text_color");
+        this.bindColpickMethods(
+          "#yAxis-set-text-color",
+          "yAxisSet",
+          "y_text_color"
+        );
       });
     }
     if (key.includes("zAxisSet")) {
@@ -498,7 +482,7 @@ export default class BarDiagram3D extends Component {
             [name]: "#" + hex
           },
           () => {
-            // this.updateFn();
+            this.updateFn();
             // this.echartsFn();
           }
         );
@@ -509,9 +493,47 @@ export default class BarDiagram3D extends Component {
 
   // 绘图
   echartsFn = () => {
-    const {} = this.state;
+    const {
+      depth,
+      chartWidth,
+      chartHeight,
+      chartColor,
+      chartStyleArr,
+
+      main_title,
+      main_title_size,
+      main_title_font,
+      main_title_color,
+
+      x_title,
+      x_title_margin,
+      x_title_font,
+      x_title_size,
+      x_title_color,
+      x_text_font,
+      x_text_size,
+      x_text_color,
+
+      y_title,
+      y_title_margin,
+      y_title_font,
+      y_title_size,
+      y_title_color,
+      y_text_font,
+      y_text_size,
+      y_text_color,
+
+      z_title,
+      z_title_margin,
+      z_title_font,
+      z_title_size,
+      z_title_color,
+      z_text_font,
+      z_text_size,
+      z_text_color
+    } = this.state;
     let container = document.getElementById("pc-img-box-diagram");
-    // this.myEcharts && this.myEcharts.clear();
+    this.myEcharts && this.myEcharts.clear();
     this.myEcharts = echarts.init(container);
     var hours = [
       "12a",
@@ -722,11 +744,11 @@ export default class BarDiagram3D extends Component {
 
     let options = {
       title: {
-        text: "1111",
-
+        text: main_title,
         textStyle: {
-          fontSize: 20,
-          color: "red"
+          fontSize: main_title_size,
+          color: main_title_color,
+          fontFamily: main_title_font
         },
         textAlign: "center",
         left: "50%"
@@ -737,68 +759,74 @@ export default class BarDiagram3D extends Component {
         top: "50%",
         right: 0,
         inRange: {
-          color: [
-            "#313695",
-            "#4575b4",
-            "#74add1",
-            "#abd9e9",
-            "#e0f3f8",
-            "#ffffbf",
-            "#fee090",
-            "#fdae61",
-            "#f46d43",
-            "#d73027",
-            "#a50026"
-          ]
+          color: heatMapColors[chartColor]
         }
       },
       xAxis3D: {
         type: "category",
         data: hours,
-        name: "XX",
+        name: x_title,
+        nameGap: x_title_margin,
         nameTextStyle: {
-          color: "blue",
-          fontSize: 10
+          color: x_title_color,
+          fontSize: x_title_size,
+          fontFamily: x_title_font
         },
         axisLabel: {
-          color: "red"
+          textStyle: {
+            color: x_text_color,
+            fontSize: x_text_size,
+            fontFamily: x_text_font
+          }
         }
       },
       yAxis3D: {
         type: "category",
         data: days,
-        name: "YY",
-        nameGap: 30,
+        name: y_title,
+        nameGap: y_title_margin,
         nameTextStyle: {
-          color: "blue",
-          fontSize: 20
+          color: y_title_color,
+          fontSize: y_title_size,
+          fontFamily: y_title_font
         },
         axisLabel: {
-          color: "red"
+          textStyle: {
+            color: y_text_color,
+            fontSize: y_text_size,
+            fontFamily: y_text_font
+          }
         }
       },
       zAxis3D: {
         type: "value",
-        name: "ZZ",
+        name: z_title,
+        nameGap: z_title_margin,
         nameTextStyle: {
-          color: "blue",
-          fontSize: 20
+          color: z_title_color,
+          fontSize: z_title_size,
+          fontFamily: z_title_font
         },
         axisLabel: {
-          color: "red"
+          textStyle: {
+            color: z_text_color,
+            fontSize: z_text_size,
+            fontFamily: z_text_font
+          }
         }
       },
       grid3D: {
-        boxWidth: 200,
-        boxDepth: 80,
+        boxWidth: chartWidth,
+        boxHeight: chartHeight,
+        boxDepth: depth,
         viewControl: {
           // projection: 'orthographic'
         },
         splitLine: {
-          show: false
+          show: chartStyleArr[0].checked
         },
         splitArea: {
-          show: true
+          show: chartStyleArr[1].checked
         },
         light: {
           main: {
@@ -853,16 +881,16 @@ export default class BarDiagram3D extends Component {
 
   // 下载
   downloadButton = type => {
-    let svg = document.querySelector("#pc-img-box-diagram svg");
-    downloadImg(
-      svg,
-      "交互弧线图",
-      type,
-      svg.clientWidth,
-      svg.clientHeight,
-      handleFetchPostJson,
-      message
-    );
+    // let svg = document.querySelector("#pc-img-box-diagram svg");
+    // downloadImg(
+    //   svg,
+    //   "交互弧线图",
+    //   type,
+    //   svg.clientWidth,
+    //   svg.clientHeight,
+    //   handleFetchPostJson,
+    //   message
+    // );
   };
 
   // 保存参数
@@ -873,9 +901,12 @@ export default class BarDiagram3D extends Component {
       width,
       height,
       columns,
-      plotData,
+      x_label,
+      y_label,
+      plot_data,
       cloudFile,
       submitTxt,
+      project_id,
       dataSource,
       submitState,
       sample_path,
@@ -915,7 +946,7 @@ export default class BarDiagram3D extends Component {
           this.setState(
             {
               tab: 1,
-              plotData: data.plot_data,
+              ...data.plot_data,
               project_id: data.project_id
             },
             () => {
@@ -950,7 +981,7 @@ export default class BarDiagram3D extends Component {
 
   // 更新
   updateFn = value => {
-    const { sort, project_id, chartTypeArr, plotData } = this.state;
+    const { project_id, plot_data } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
       project_id: project_id,
@@ -958,17 +989,8 @@ export default class BarDiagram3D extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          if (value) {
-            if (chartTypeArr[0].checked) {
-              this.updateX(value);
-              this.updateX(sort);
-            } else {
-              this.updateY(sort);
-            }
-          } else {
-            if (!plotData.nodes.length) return;
-            this.echartsFn();
-          }
+          if (!plot_data.length) return;
+          this.echartsFn();
           history.replace(location.pathname);
           sessionStorage.setItem("barDiagram3D", JSON.stringify(this.state));
         } else {
@@ -1012,6 +1034,7 @@ export default class BarDiagram3D extends Component {
       x_text_font,
       x_text_size,
       x_text_color,
+      x_title_margin,
 
       y_title,
       y_title_font,
@@ -1020,6 +1043,7 @@ export default class BarDiagram3D extends Component {
       y_text_font,
       y_text_size,
       y_text_color,
+      y_title_margin,
 
       z_title,
       z_title_font,
@@ -1027,7 +1051,8 @@ export default class BarDiagram3D extends Component {
       z_title_color,
       z_text_font,
       z_text_size,
-      z_text_color
+      z_text_color,
+      z_title_margin
     } = this.state;
     return (
       <div className="plot">
@@ -1101,7 +1126,7 @@ export default class BarDiagram3D extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -1123,9 +1148,9 @@ export default class BarDiagram3D extends Component {
                   <MultiCheckboxComponent
                     labelName="图表样式"
                     checkedArr={chartStyleArr}
-                    //  checkboxChartChange={(value, index) =>
-                    //    this.multiChange(value, index, "chartStyle")
-                    //  }
+                    checkboxChartChange={(value, index) =>
+                      this.multiChange(value, index, "chartStyle")
+                    }
                     labelNameStyle={{
                       display: "block",
                       width: 86
@@ -1144,6 +1169,7 @@ export default class BarDiagram3D extends Component {
                   <WidthHeightComponent
                     leftValue={chartWidth}
                     rightValue={chartHeight}
+                    inputChange={this.sliderChange}
                   />
 
                   <NodeSizeInput
@@ -1153,11 +1179,11 @@ export default class BarDiagram3D extends Component {
                     iconRight="icon-solid"
                     sliderValue={Number(depth)}
                     sliderChange={value =>
-                      this.selectChange(value, "depth", "slider")
+                      this.sliderChange(value, "depth", "slider")
                     }
                     inputValue={depth}
                     inputChange={e =>
-                      this.selectChange(e.target.value, "depth", "input")
+                      this.sliderChange(e.target.value, "depth", "input")
                     }
                     nodeSizeStyle={{
                       marginTop: 25
@@ -1178,7 +1204,7 @@ export default class BarDiagram3D extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={main_title}
@@ -1187,11 +1213,13 @@ export default class BarDiagram3D extends Component {
                     familyValue={main_title_font}
                     colorClass="theme-set-color"
                     inputChange={e =>
-                      this.selectChange(e.target.value, "main_title")
+                      this.sliderChange(e.target.value, "main_title")
                     }
-                    selectChange={(value, type) =>
-                      this.selectChange(value, type, "themeSet")
-                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "main_title_size" : "main_title_font";
+                      this.selectChange(value, font, "themeSet");
+                    }}
                     labelNameStyle={{
                       marginLeft: -5
                     }}
@@ -1217,7 +1245,7 @@ export default class BarDiagram3D extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={x_title}
@@ -1228,9 +1256,11 @@ export default class BarDiagram3D extends Component {
                     inputChange={e =>
                       this.selectChange(e.target.value, "x_title")
                     }
-                    selectChange={(value, type) =>
-                      this.selectChange(value, type, "xAxisSet")
-                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "x_title_size" : "x_title_font";
+                      this.selectChange(value, font, "xAxisSet");
+                    }}
                     labelNameStyle={{
                       marginLeft: -5
                     }}
@@ -1250,15 +1280,37 @@ export default class BarDiagram3D extends Component {
                       width: 230
                     }}
                   />
+                  <InputAddonComponent
+                    labelName="标题轴间距"
+                    inputValue={x_title_margin}
+                    onChange={e =>
+                      this.sliderChange(e.target.value, "x_title_margin")
+                    }
+                    inputStyle={{
+                      width: 230,
+                      marginLeft: 20
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86
+                    }}
+                    inputAddonStyle={{
+                      paddingLeft: 25,
+                      marginTop: 24,
+                      marginBottom: 15
+                    }}
+                  />
                   <ThemeSetRotateComponent
                     rotateHide={true}
                     colorBg={x_text_color}
                     sizeValue={x_text_size}
                     colorClass="xAxis-set-text-color"
                     familyValue={x_text_font}
-                    selectChange={(value, type) =>
-                      this.selectChange(value, type, "xAxisSet")
-                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "x_text_size" : "x_text_font";
+                      this.selectChange(value, font, "xAxisSet");
+                    }}
                     labelNameStyle={{
                       marginLeft: -5
                     }}
@@ -1284,7 +1336,7 @@ export default class BarDiagram3D extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={y_title}
@@ -1295,9 +1347,11 @@ export default class BarDiagram3D extends Component {
                     inputChange={e =>
                       this.selectChange(e.target.value, "y_title")
                     }
-                    selectChange={(value, type) =>
-                      this.selectChange(value, type, "yAxisSet")
-                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "y_title_size" : "y_title_font";
+                      this.selectChange(value, font, "yAxisSet");
+                    }}
                     labelNameStyle={{
                       marginLeft: -5
                     }}
@@ -1317,15 +1371,37 @@ export default class BarDiagram3D extends Component {
                       width: 230
                     }}
                   />
+                  <InputAddonComponent
+                    labelName="标题轴间距"
+                    inputValue={y_title_margin}
+                    onChange={e =>
+                      this.sliderChange(e.target.value, "y_title_margin")
+                    }
+                    inputStyle={{
+                      width: 230,
+                      marginLeft: 20
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86
+                    }}
+                    inputAddonStyle={{
+                      paddingLeft: 25,
+                      marginTop: 24,
+                      marginBottom: 15
+                    }}
+                  />
                   <ThemeSetRotateComponent
                     rotateHide={true}
                     colorBg={y_text_color}
                     sizeValue={y_text_size}
                     colorClass="yAxis-set-text-color"
                     familyValue={y_text_font}
-                    selectChange={(value, type) =>
-                      this.selectChange(value, type, "yAxisSet")
-                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "y_text_size" : "y_text_font";
+                      this.selectChange(value, font, "yAxisSet");
+                    }}
                     labelNameStyle={{
                       marginLeft: -5
                     }}
@@ -1351,7 +1427,7 @@ export default class BarDiagram3D extends Component {
                   header={
                     <TooltipComponent content="Z轴设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={z_title}
@@ -1362,9 +1438,11 @@ export default class BarDiagram3D extends Component {
                     inputChange={e =>
                       this.selectChange(e.target.value, "z_title")
                     }
-                    selectChange={(value, type) =>
-                      this.selectChange(value, type, "zAxisSet")
-                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "z_title_size" : "z_title_font";
+                      this.selectChange(value, font, "zAxisSet");
+                    }}
                     labelNameStyle={{
                       marginLeft: -5
                     }}
@@ -1384,15 +1462,37 @@ export default class BarDiagram3D extends Component {
                       width: 230
                     }}
                   />
+                  <InputAddonComponent
+                    labelName="标题轴间距"
+                    inputValue={z_title_margin}
+                    onChange={e =>
+                      this.sliderChange(e.target.value, "z_title_margin")
+                    }
+                    inputStyle={{
+                      width: 230,
+                      marginLeft: 20
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86
+                    }}
+                    inputAddonStyle={{
+                      paddingLeft: 25,
+                      marginTop: 24,
+                      marginBottom: 15
+                    }}
+                  />
                   <ThemeSetRotateComponent
                     rotateHide={true}
                     colorBg={z_text_color}
                     sizeValue={z_text_size}
                     colorClass="zAxis-set-text-color"
                     familyValue={z_text_font}
-                    selectChange={(value, type) =>
-                      this.selectChange(value, type, "zAxisSet")
-                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "z_text_size" : "z_text_font";
+                      this.selectChange(value, font, "zAxisSet");
+                    }}
                     labelNameStyle={{
                       marginLeft: -5
                     }}

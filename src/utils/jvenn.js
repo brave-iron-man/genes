@@ -5005,7 +5005,9 @@ const jvenndownloadIcon =
         select_form.hide();
         var export_canvas = document.createElement("canvas");
         var export_ctx = export_canvas.getContext("2d");
+        // export_canvas.width = 700;
         export_canvas.width = __canvasWidth;
+        // export_canvas.height = 500;
         export_canvas.height = __canvasHeight;
         var img = document.createElement("img"),
           $expDiv = $("<div></div>");
