@@ -923,6 +923,10 @@ class DiffStats extends Component {
           }
           series.push(obj);
         }
+        this.selectChange(
+          "base_record",
+          resource.base_record !== null ? resource.base_record : "origin"
+        );
         this.setState(
           {
             categories: categories,
