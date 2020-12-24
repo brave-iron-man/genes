@@ -769,6 +769,7 @@ export default class BarDiagram3D extends Component {
       xAxis3D: {
         type: "category",
         data: x_label,
+        // data: hours,
         name: x_title,
         nameGap: x_title_margin,
         nameTextStyle: {
@@ -787,6 +788,7 @@ export default class BarDiagram3D extends Component {
       yAxis3D: {
         type: "category",
         data: y_label,
+        // data: days,
         name: y_title,
         nameGap: y_title_margin,
         nameTextStyle: {
@@ -845,12 +847,11 @@ export default class BarDiagram3D extends Component {
       series: [
         {
           type: "bar3D",
-          data: plot_data,
-          // data: data.map(function(item) {
-          //   return {
-          //     value: [item[1], item[0], item[2]]
-          //   };
-          // }),
+          data: plot_data.map(function(item) {
+            return {
+              value: [item[1], item[0], item[2]]
+            };
+          }),
           shading: "lambert",
 
           label: {
