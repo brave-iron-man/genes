@@ -288,7 +288,7 @@ class PCoAEnvfit extends Component {
         const download_obj = { png: "", pdf: "", table: "" };
         download_obj["pdf"] = resource.plot_data.pdf.down_url;
         download_obj["png"] = resource.plot_data.png.down_url;
-        download_obj["table"] = resource.plot_data.table;
+        download_obj["table"] = resource.plot_data.table.down_url;
 
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
@@ -538,7 +538,7 @@ class PCoAEnvfit extends Component {
         const download_obj = { png: "", pdf: "", table: "" };
         download_obj["pdf"] = res.data.sample_data.pdf.down_url;
         download_obj["png"] = res.data.sample_data.png.down_url;
-        download_obj["table"] = res.data.sample_data.table;
+        download_obj["table"] = res.data.sample_data.table.down_url;
 
         const { parameterParam } = this.state;
         parameterParam["select_factor"] = first_factor.toString();
@@ -1024,7 +1024,7 @@ class PCoAEnvfit extends Component {
           const download_obj = { png: "", pdf: "", table: "" };
           download_obj["pdf"] = res.data.plot_data.pdf.down_url;
           download_obj["png"] = res.data.plot_data.png.down_url;
-          download_obj["table"] = res.data.plot_data.table;
+          download_obj["table"] = res.data.plot_data.table.down_url;
 
           storageFn("tab", 1);
           this.setState(
@@ -1092,7 +1092,7 @@ class PCoAEnvfit extends Component {
         const download_obj = { png: "", pdf: "", table: "" };
         download_obj["pdf"] = res.data.plot_data.pdf.down_url;
         download_obj["png"] = res.data.plot_data.png.down_url;
-        download_obj["table"] = res.data.plot_data.table;
+        download_obj["table"] = res.data.plot_data.table.down_url;
 
         this.setState(
           {
