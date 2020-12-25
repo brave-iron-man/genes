@@ -115,8 +115,10 @@ const jvenndownloadIcon =
       ]
     };
     var opts = $.extend(defaults, options),
-      __canvasWidth = 500,
-      __canvasHeight = 415,
+      __canvasWidth = 600,
+      __canvasHeight = 500,
+      // __canvasWidth = 500,
+      // __canvasHeight = 415,
       __context = null;
 
     function drawEllipse(x, y, r, w, h, a, fillcolor) {
