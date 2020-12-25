@@ -971,7 +971,7 @@ class RadialBarChart extends Component {
       source: xml,
       prefix: "radialBarChart",
       type: value,
-      size: [width, height]
+      size: [width, height + 150]
     }).then(res => {
       window.location.href = res.data.file_url;
     });
