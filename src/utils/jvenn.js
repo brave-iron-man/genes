@@ -115,8 +115,10 @@ const jvenndownloadIcon =
       ]
     };
     var opts = $.extend(defaults, options),
-      __canvasWidth = 500,
-      __canvasHeight = 415,
+      __canvasWidth = 600,
+      __canvasHeight = 500,
+      // __canvasWidth = 500,
+      // __canvasHeight = 415,
       __context = null;
 
     function drawEllipse(x, y, r, w, h, a, fillcolor) {
@@ -5070,7 +5072,6 @@ const jvenndownloadIcon =
           export_ctx.drawImage(img, 50, 42);
           // export_ctx.drawImage(img, 0, 0);
           var export_img = export_canvas.toDataURL("image/png");
-          console.log(export_img);
           $("#" + cpref + "-data-export").attr("href", export_img);
           $("#" + cpref + "-data-export").attr("download", "venn.png");
           $("#" + cpref + "-data-export")[0].click();

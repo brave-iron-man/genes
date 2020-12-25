@@ -799,7 +799,7 @@ export default class ArcDiagram extends Component {
 
     let a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
-    a.download = "花式饼图";
+    a.download = "3D旋转柱状图";
     a.click();
   };
 
