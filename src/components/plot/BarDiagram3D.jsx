@@ -82,7 +82,7 @@ export default class BarDiagram3D extends Component {
     depth: 60,
     chartWidth: 150,
     chartHeight: 80,
-    chartColor: "first_color",
+    chartColor: "eighth_color",
     chartStyleArr: [
       {
         checked: false,
@@ -100,30 +100,34 @@ export default class BarDiagram3D extends Component {
     main_title_color: "#000000",
 
     x_title: "",
+    x_title_size: "12",
     x_title_margin: 20,
     x_title_font: "Arial",
-    x_title_size: "12",
     x_title_color: "#000000",
-    x_text_font: "Arial",
     x_text_size: "12",
+    x_text_margin: "8",
+    x_text_font: "Arial",
+    x_text_interval: "0",
     x_text_color: "#000000",
 
     y_title: "",
+    y_title_size: "12",
     y_title_margin: 20,
     y_title_font: "Arial",
-    y_title_size: "12",
     y_title_color: "#000000",
-    y_text_font: "Arial",
     y_text_size: "12",
+    y_text_margin: "8",
+    y_text_font: "Arial",
+    y_text_interval: "0",
     y_text_color: "#000000",
 
     z_title: "",
+    z_title_size: "12",
     z_title_margin: 20,
     z_title_font: "Arial",
-    z_title_size: "12",
     z_title_color: "#000000",
-    z_text_font: "Arial",
     z_text_size: "12",
+    z_text_font: "Arial",
     z_text_color: "#000000"
   };
 
@@ -494,14 +498,14 @@ export default class BarDiagram3D extends Component {
   // 绘图
   echartsFn = () => {
     const {
-      plot_data,
       x_label,
       y_label,
+      plot_data,
 
       depth,
       chartWidth,
-      chartHeight,
       chartColor,
+      chartHeight,
       chartStyleArr,
 
       main_title,
@@ -510,28 +514,32 @@ export default class BarDiagram3D extends Component {
       main_title_color,
 
       x_title,
-      x_title_margin,
       x_title_font,
       x_title_size,
       x_title_color,
+      x_title_margin,
       x_text_font,
       x_text_size,
       x_text_color,
+      x_text_margin,
+      x_text_interval,
 
       y_title,
-      y_title_margin,
       y_title_font,
       y_title_size,
       y_title_color,
+      y_title_margin,
       y_text_font,
       y_text_size,
       y_text_color,
+      y_text_margin,
+      y_text_interval,
 
       z_title,
-      z_title_margin,
       z_title_font,
       z_title_size,
       z_title_color,
+      z_title_margin,
       z_text_font,
       z_text_size,
       z_text_color
@@ -778,11 +786,13 @@ export default class BarDiagram3D extends Component {
           fontFamily: x_title_font
         },
         axisLabel: {
-          interval: 0,
+          interval: Number(x_text_interval),
+          margin: Number(x_text_margin),
           textStyle: {
             color: x_text_color,
             fontSize: x_text_size,
-            fontFamily: x_text_font
+            fontFamily: x_text_font,
+            align: "middle"
           }
         }
       },
@@ -798,7 +808,8 @@ export default class BarDiagram3D extends Component {
           fontFamily: y_title_font
         },
         axisLabel: {
-          interval: 0,
+          interval: Number(y_text_interval),
+          margin: Number(y_text_margin),
           textStyle: {
             color: y_text_color,
             fontSize: y_text_size,
@@ -889,16 +900,16 @@ export default class BarDiagram3D extends Component {
 
   // 下载
   downloadButton = type => {
-    // let svg = document.querySelector("#pc-img-box-diagram svg");
-    // downloadImg(
-    //   svg,
-    //   "交互弧线图",
-    //   type,
-    //   svg.clientWidth,
-    //   svg.clientHeight,
-    //   handleFetchPostJson,
-    //   message
-    // );
+    let canvas = document.querySelector("#pc-img-box-diagram canvas");
+    if (!canvas) {
+      message.warning("暂无数据！");
+      return;
+    }
+
+    let a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "花式饼图";
+    a.click();
   };
 
   // 保存参数
@@ -1042,7 +1053,9 @@ export default class BarDiagram3D extends Component {
       x_text_font,
       x_text_size,
       x_text_color,
+      x_text_margin,
       x_title_margin,
+      x_text_interval,
 
       y_title,
       y_title_font,
@@ -1051,7 +1064,9 @@ export default class BarDiagram3D extends Component {
       y_text_font,
       y_text_size,
       y_text_color,
+      y_text_margin,
       y_title_margin,
+      y_text_interval,
 
       z_title,
       z_title_font,
@@ -1338,6 +1353,46 @@ export default class BarDiagram3D extends Component {
                       width: 230
                     }}
                   />
+                  <InputAddonComponent
+                    labelName="标签隐藏"
+                    inputValue={x_text_interval}
+                    onChange={e =>
+                      this.sliderChange(e.target.value, "x_text_interval")
+                    }
+                    inputStyle={{
+                      width: 230,
+                      marginLeft: 20
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86
+                    }}
+                    inputAddonStyle={{
+                      paddingLeft: 25,
+                      marginTop: 24,
+                      marginBottom: 15
+                    }}
+                  />
+                  <InputAddonComponent
+                    labelName="标签轴间距"
+                    inputValue={x_text_margin}
+                    onChange={e =>
+                      this.sliderChange(e.target.value, "x_text_margin")
+                    }
+                    inputStyle={{
+                      width: 230,
+                      marginLeft: 20
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86
+                    }}
+                    inputAddonStyle={{
+                      paddingLeft: 25,
+                      marginTop: 24,
+                      marginBottom: 15
+                    }}
+                  />
                 </Panel>
                 <Panel
                   key="yAxisSet"
@@ -1427,6 +1482,46 @@ export default class BarDiagram3D extends Component {
                     }}
                     colorTemplateStyle={{
                       width: 230
+                    }}
+                  />
+                  <InputAddonComponent
+                    labelName="标签隐藏"
+                    inputValue={y_text_interval}
+                    onChange={e =>
+                      this.sliderChange(e.target.value, "y_text_interval")
+                    }
+                    inputStyle={{
+                      width: 230,
+                      marginLeft: 20
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86
+                    }}
+                    inputAddonStyle={{
+                      paddingLeft: 25,
+                      marginTop: 24,
+                      marginBottom: 15
+                    }}
+                  />
+                  <InputAddonComponent
+                    labelName="标签轴间距"
+                    inputValue={y_text_margin}
+                    onChange={e =>
+                      this.sliderChange(e.target.value, "y_text_margin")
+                    }
+                    inputStyle={{
+                      width: 230,
+                      marginLeft: 20
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86
+                    }}
+                    inputAddonStyle={{
+                      paddingLeft: 25,
+                      marginTop: 24,
+                      marginBottom: 15
                     }}
                   />
                 </Panel>
