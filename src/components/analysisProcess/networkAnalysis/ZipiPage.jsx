@@ -1083,7 +1083,7 @@ class ZipiPage extends Component {
                         <span className="value-tips1"></span>
                       </div>
                       <div>
-                        <span>phylum</span>
+                        <span>{this.state.level}</span>
                         <span className="group-tips1"></span>
                       </div>
                     </div>

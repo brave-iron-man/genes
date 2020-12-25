@@ -57,6 +57,10 @@ const exportArr = [
   {
     value: "下载 svg",
     type: "svg"
+  },
+  {
+    value: "表格文件",
+    type: "table"
   }
 ];
 const long_chapter = "3_alpha_div/3.2_rarefaction";
@@ -1127,28 +1131,38 @@ class SparseCurve extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const svg = document.querySelector("#sparse-curve");
-    if (svg == null) {
-      message.info("绘图失败，暂不支持下载！");
-      return;
-    }
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "稀疏曲线",
-      type: type,
-      size: [this.state.width + this.state.margin.right, this.state.height]
-    })
-      .then(res => {
-        if (res.data.errMsg === "ok") {
-          window.location.href = res.data.file_url;
-        } else {
-          message.error("下载失败！");
+    if (type == "table") {
+      handleFetchPostJson("/imdiv/rare_table/", {
+        project_id: this.state.project_id
+      }).then(res => {
+        if (res.data.code === 2000) {
+          window.location.href = res.data.return_url;
         }
-      })
-      .catch(err => {
-        message.error("下载失败！");
       });
+    } else {
+      const svg = document.querySelector("#sparse-curve");
+      if (svg == null) {
+        message.info("绘图失败，暂不支持下载！");
+        return;
+      }
+      const xml = new XMLSerializer().serializeToString(svg);
+      handleFetchPostJson("transformer/svg", {
+        source: xml,
+        prefix: "稀疏曲线",
+        type: type,
+        size: [this.state.width + this.state.margin.right, this.state.height]
+      })
+        .then(res => {
+          if (res.data.errMsg === "ok") {
+            window.location.href = res.data.file_url;
+          } else {
+            message.error("下载失败！");
+          }
+        })
+        .catch(err => {
+          message.error("下载失败！");
+        });
+    }
   };
 
   createPlan = () => {

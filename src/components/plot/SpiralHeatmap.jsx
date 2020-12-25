@@ -857,8 +857,8 @@ class SpiralHeatmap extends Component {
       prefix: "spiralHeatmap",
       type: value,
       size: [
-        width / 3 + margin.left + margin.right,
-        width / 3 + margin.top + margin.bottom
+        (width / 3) * 2 + margin.left + margin.right,
+        (width / 3) * 2 + margin.top + margin.bottom
       ]
     }).then(res => {
       window.location.href = res.data.file_url;
