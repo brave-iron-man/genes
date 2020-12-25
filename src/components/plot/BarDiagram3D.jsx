@@ -867,22 +867,23 @@ export default class BarDiagram3D extends Component {
           }),
           shading: "lambert",
 
-          label: {
-            textStyle: {
-              fontSize: 16,
-              borderWidth: 1
-            }
-          },
+          // label: {
+          //   textStyle: {
+          //     fontSize: 16,
+          //     borderWidth: 1
+          //   }
+          // },
 
           emphasis: {
             label: {
               textStyle: {
                 fontSize: 20,
-                color: "#900"
+                color: "#43aeff",
+                fontWeight: "bold"
               }
             },
             itemStyle: {
-              color: "#900"
+              color: "#43aeff"
             }
           }
         }
