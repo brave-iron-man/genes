@@ -107,11 +107,11 @@ class WaterfallChart extends Component {
         },
         {
           type: "应酬交际",
-          value: 2000
+          value: -2000
         },
         {
           type: "总费用",
-          value: 5900
+          value: 1900
         }
       ]
     };
