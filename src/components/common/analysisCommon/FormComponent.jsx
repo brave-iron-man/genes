@@ -2374,7 +2374,8 @@ class CheckedAlternativeScheme extends Component {
       checkboxChange,
       checkboxAllChange,
       indeterminate,
-      checkedAll
+      checkedAll,
+      alternativeBox
     } = this.props;
     const value = defaultBool
       ? { defaultValue: selectValue }
@@ -2407,47 +2408,74 @@ class CheckedAlternativeScheme extends Component {
               </Select.Option>
             ))}
           </Select>
-          <ul
+          <div
             style={{
               position: "relative",
               display: displayArr.length ? "block" : "none",
               width: 220,
-              minHeight: 136,
-              maxHeight: 168,
+              // minHeight: 136,
+              // maxHeight: 168,
               paddingTop: 8,
               // paddingLeft: 16,
-              paddingBottom: 32,
+              // paddingBottom: 32,
               marginTop: 10,
-              whiteSpace: "nowrap",
-              textOverflow: "ellipsis",
-              overflowX: "hidden",
-              overflowY: "auto",
               border: "1px solid #E1E1E1",
               color: checkedDisabled ? "rgba(0, 0, 0, 0.25)" : "inherit",
               background: checkedDisabled ? "#f5f5f5" : "#fff",
-              ...alternativeUl
+              ...alternativeBox
             }}
           >
-            {displayArr.map((item, index) => (
-              <li
+            <ul
+              style={{
+                height: 128,
+                overflow: "auto",
+                whiteSpace: "nowrap",
+                marginBottom: 32,
+                ...alternativeUl
+              }}
+            >
+              {displayArr.map((item, index) => (
+                <li
+                  style={{
+                    height: 32,
+                    paddingLeft: 16,
+                    lineHeight: "32px",
+                    ...alternativeLi
+                  }}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  <Checkbox
+                    onChange={e => checkboxChange(e.target.checked, index)}
+                    checked={item.checked}
+                  >
+                    {typeof item === "object" ? item.value : item}
+                  </Checkbox>
+                </li>
+              ))}
+
+              {/* <li
                 style={{
+                  position: "absolute",
+                  bottom: 0,
                   height: 32,
+                  width: "100%",
                   paddingLeft: 16,
                   lineHeight: "32px",
+                  background: "#f5f5f5",
                   ...alternativeLi
                 }}
-                key={typeof item === "object" ? item.value : item}
               >
                 <Checkbox
-                  onChange={e => checkboxChange(e.target.checked, index)}
-                  checked={item.checked}
+                  checked={checkedAll}
+                  indeterminate={indeterminate}
+                  onChange={checkboxAllChange}
+                  disabled={!displayArr.length}
                 >
-                  {typeof item === "object" ? item.value : item}
+                  全选
                 </Checkbox>
-              </li>
-            ))}
-
-            <li
+              </li> */}
+            </ul>
+            <div
               style={{
                 position: "absolute",
                 bottom: 0,
@@ -2467,8 +2495,8 @@ class CheckedAlternativeScheme extends Component {
               >
                 全选
               </Checkbox>
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
       </div>
     );
