@@ -1543,7 +1543,6 @@ const jvenndownloadIcon =
       } else {
         return rgba;
       }
-     
     }
 
     function getOpacity(rgba) {
@@ -2056,11 +2055,14 @@ const jvenndownloadIcon =
         );
 
         $("#" + cpref + "-label1")
-          .css("left", 0)
-          .css("top", 100)
+          .css("left", 40)
+          .css("top", 80)
+          // .css("left", 00)
+          // .css("top", 100)
           .css("color", opts.labelColors[0]);
         $("#" + cpref + "-label2")
-          .css("left", 310)
+          .css("left", 320)
+          // .css("left", 310)
           .css("top", 15)
           .css("color", opts.labelColors[1]);
         $("#" + cpref + "-label3")
@@ -2244,7 +2246,8 @@ const jvenndownloadIcon =
         );
 
         $("#" + cpref + "-label1")
-          .css("left", 5)
+          .css("left", 30)
+          // .css("left", 5)
           .css("top", 70)
           .css("color", opts.labelColors[0]);
         $("#" + cpref + "-label2")
@@ -5007,10 +5010,10 @@ const jvenndownloadIcon =
         select_form.hide();
         var export_canvas = document.createElement("canvas");
         var export_ctx = export_canvas.getContext("2d");
-        export_canvas.width = 600;
-        // export_canvas.width = __canvasWidth;
-        export_canvas.height = 500;
-        // export_canvas.height = __canvasHeight;
+        // export_canvas.width = 600;
+        export_canvas.width = __canvasWidth;
+        // export_canvas.height = 500;
+        export_canvas.height = __canvasHeight;
         var img = document.createElement("img"),
           $expDiv = $("<div></div>");
         $expDiv.append(__context.getSerializedSvg(true));
@@ -5060,7 +5063,7 @@ const jvenndownloadIcon =
                 $(this).css("font-weight"),
                 true
               )
-            );
+            )
         });
         img.setAttribute(
           "src",
@@ -5069,8 +5072,8 @@ const jvenndownloadIcon =
         img.setAttribute("height", "700px");
         img.setAttribute("width", "500px");
         img.onload = function() {
-          export_ctx.drawImage(img, 50, 42);
-          // export_ctx.drawImage(img, 0, 0);
+          // export_ctx.drawImage(img, 50, 42);
+          export_ctx.drawImage(img, 0, 0);
           var export_img = export_canvas.toDataURL("image/png");
           $("#" + cpref + "-data-export").attr("href", export_img);
           $("#" + cpref + "-data-export").attr("download", "venn.png");

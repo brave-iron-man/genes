@@ -2645,7 +2645,6 @@ class GroupDiff extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    console.log(type);
     const {
       width,
       height,
