@@ -111,7 +111,6 @@ class CcaAnalysis extends Component {
       fileState3: 0,
       select3: false,
 
-      chartState: false,
       graphState: false,
       themeState: false,
       xaxisState: false,
