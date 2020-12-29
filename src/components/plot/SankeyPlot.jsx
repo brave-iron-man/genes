@@ -849,7 +849,7 @@ export default class SankeyPlot extends Component {
     let svg = document.querySelector("#pc-img-box-svg svg");
     downloadImg(
       svg,
-      "交货桑基图",
+      "交互桑基图",
       type,
       svg.clientWidth,
       svg.clientHeight,
