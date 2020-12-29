@@ -21,9 +21,7 @@ import {
 import {
   colorRgb,
   removeColPickMethod,
-  dataReorganization,
-  font_list_image,
-  fontsize_list
+  dataReorganization
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
@@ -94,7 +92,7 @@ const sign_arr = [
   { name: "n", value: "n" },
   { name: "label_sig", value: "label_sig" }
 ];
-const sign_number = ["自动", "3", "5", "7", "9", "11"];
+const sign_number = ["NULL", "3", "5", "7", "9", "11"];
 
 class Correlation extends Component {
   constructor(...props) {
@@ -123,26 +121,49 @@ class Correlation extends Component {
       tagState: false,
       legendState: false,
 
+      color_tip: "first_color",
       chartParam: {
-        color_tip: "first_color",
         color: "BrBG",
-        plot_type: "none"
+        type: "none",
+        style: "circle",
+        upper_style: "pie",
+        lower_style: "circle",
+        scale: "none",
+        cor_method: "pearson",
+        order_cor: "AOE",
+        hclust_method: "complete",
+        rect_num: "3",
+        rect_col: "#000000",
+        rect_lwd: "1",
+        addCoef: false,
+        number_col: "#000000",
+        number_cex: "0.8",
+        number_digits: "2",
+        addshade: "all",
+        shade_col: "#ffffff",
+        add_insig: false,
+        sig_level: "0.05",
+        insig: "pch",
+        pch_cex: "3",
+        pch_col: "#000000",
+        diag: false,
+        family: "sans"
       },
       themeParam: {
         main_title: "",
-        main_title_font: "serif",
-        main_title_size: "12",
-        main_title_color: "#000000"
+        main_cex: "1",
+        main_col: "#000000"
       },
-      tagParam: {},
+      tagParam: {
+        tl_pos: "d",
+        tl_col: "#000000",
+        tl_cex: "1",
+        tl_srt: "45"
+      },
       legendParam: {
-        legend_title: "",
-        legend_title_font: "serif",
-        legend_title_size: "12",
-        legend_title_color: "#000000",
-        legend_text_font: "serif",
-        legend_text_size: "12",
-        legend_text_color: "#000000"
+        cl_pos: "r",
+        cl_length: "NULL",
+        cl_cex: "0.8"
       },
       iconSelectedArr: [
         {
@@ -178,7 +199,7 @@ class Correlation extends Component {
       // const selected = this.state.selected;
       // const typeArr = ["none", "hull", "ellipse"];
       // typeArr.forEach((item, index) => {
-      //   if (item == plot.chartParam.plot_type) {
+      //   if (item == plot.chartParam.type) {
       //     selected[index] = true;
       //   } else {
       //     selected[index] = false;
@@ -187,6 +208,7 @@ class Correlation extends Component {
       // this.setState({
       //   chartParam: plot.chartParam,
       //   themeParam: plot.themeParam,
+      //   tagParam: plot.tagParam,
       //   legendParam: plot.legendParam,
       //   ...plot.submit,
       //   ...plot.other,
@@ -210,11 +232,13 @@ class Correlation extends Component {
     // let {
     //   chartParam,
     //   themeParam,
+    //   tagParam,
     //   legendParam
     // } = this.state;
     // let param = {
     //   chartParam: chartParam,
     //   themeParam: themeParam,
+    //   tagParam: tagParam,
     //   legendParam: legendParam
     // };
     // handleFetchPostJson("/plottool/cca_preview/", {
@@ -225,6 +249,7 @@ class Correlation extends Component {
     //       chartParam,
     //       themeParam,
     //       legendParam,
+    //       tagParam
     //     } = this.state;
     //     let resource = res.data;
     //     let plot_file_path = resource.data_file.path,
@@ -248,6 +273,9 @@ class Correlation extends Component {
     //       }
     //       if (legendParam.hasOwnProperty(key)) {
     //         param["legendParam"][key] = value;
+    //       }
+    //       if (tagParam.hasOwnProperty(key)) {
+    //         param["tagParam"][key] = value;
     //       }
     //     }
     //     const checkedList = resource.param_data.select_factor.split(","),
@@ -278,7 +306,7 @@ class Correlation extends Component {
     //     const selected = this.state.selected;
     //     const typeArr = ["none", "hull", "ellipse"];
     //     typeArr.forEach((item, index) => {
-    //       if (item == resource.param_data.plot_type) {
+    //       if (item == resource.param_data.type) {
     //         selected[index] = true;
     //       } else {
     //         selected[index] = false;
@@ -290,25 +318,9 @@ class Correlation extends Component {
     //         isFactor: !param.show_factor,
     //         is_show_species: resource.param_data.show_species,
     //         isFontweight: true,
-    //         isFontweight2: true,
-    //         isFontweight3: true,
-    //         checkAll: checkAll,
-    //         checkAll2: checkAll2,
-    //         indeterminate: indeterminate,
-    //         indeterminate2: indeterminate2,
-    //         plainOptions: first_factor,
-    //         plainOptions2: second_group,
-    //         checkedList: checkedList,
-    //         checkedList2: checkedList2,
     //         plot_file_path: plot_file_path,
-    //         plot_file_path2: plot_file_path2,
-    //         plot_file_path3: plot_file_path3,
     //         data: table.data,
     //         columns: table.columns,
-    //         data2: table2.data,
-    //         columns2: table2.columns,
-    //         data3: table3.data,
-    //         columns3: table3.columns,
     //         project_path: project_path,
     //         selected: selected,
     //         download_obj: download_obj,
@@ -452,25 +464,39 @@ class Correlation extends Component {
     }
   };
 
-  formValueChange = (value, name, param, types) => {
-    const { chartParam, themeParam, legendParam } = this.state;
+  formValueChange = (value, name, param) => {
+    const { chartParam, themeParam, legendParam, tagParam } = this.state;
     if (param == "chartParam") {
       if (name == "color_tip") {
         chartParam["color"] = color_backup[value];
+        this.setState({
+          color_tip: value
+        });
+      } else {
+        chartParam[name] = value;
       }
-      chartParam[name] = value;
     } else if (param == "themeParam") {
       themeParam[name] = value;
+    } else if (param == "tagParam") {
+      tagParam[name] = value;
     } else {
       legendParam[name] = value;
     }
     this.setState({
       chartParam: chartParam,
       themeParam: themeParam,
+      tagParam: tagParam,
       legendParam: legendParam
     });
   };
 
+  radioChange = (e, name) => {
+    const chartParam = this.state.chartParam;
+    chartParam[name] = e.target.value;
+    this.setState({
+      chartParam: chartParam
+    });
+  };
   selectClick = index => {
     let { selected, chartParam } = this.state;
     for (let i = 0; i < selected.length; i++) {
@@ -478,11 +504,11 @@ class Correlation extends Component {
     }
     selected[index] = true;
     if (index == 0) {
-      chartParam["plot_type"] = "none";
+      chartParam["type"] = "none";
     } else if (index == 1) {
-      chartParam["plot_type"] = "hull";
+      chartParam["type"] = "hull";
     } else {
-      chartParam["plot_type"] = "ellipse";
+      chartParam["type"] = "ellipse";
     }
     this.setState({
       selected,
@@ -492,23 +518,32 @@ class Correlation extends Component {
 
   colorSelectWrap = () => {
     this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".legend-color", ".legend-color-colpick");
-    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
+    this.colorSelect(".rect-color", ".rect-color-colpick");
+    this.colorSelect(".correlation-color", ".correlation-color-colpick");
+    this.colorSelect(".shadow-color", ".shadow-color-colpick");
+    this.colorSelect(".sign-color", ".sign-color-colpick");
+    this.colorSelect(".tag-color", ".tag-color-colpick");
   };
 
   fixColor = val => {
-    const { themeParam, legendParam } = this.state;
+    const { themeParam, chartParam, tagParam } = this.state;
     if (val == ".theme-color") {
-      return colorPrefix(themeParam.main_title_color);
-    } else if (val == ".legend-color") {
-      return colorPrefix(legendParam.legend_title_color);
-    } else {
-      return colorPrefix(legendParam.legend_text_color);
+      return colorPrefix(themeParam.main_col);
+    } else if (val == ".rect-color") {
+      return colorPrefix(chartParam.rect_col);
+    } else if (val == ".correlation-color") {
+      return colorPrefix(chartParam.number_col);
+    } else if (val == ".shadow-color") {
+      return colorPrefix(chartParam.shade_col);
+    } else if (val == ".sign-color") {
+      return colorPrefix(chartParam.pch_col);
+    } else if (val == ".tag-color") {
+      return colorPrefix(tagParam.tl_col);
     }
   };
 
   colorSelect = (val, el) => {
-    const { themeParam, legendParam } = this.state;
+    const { chartParam, themeParam, tagParam } = this.state;
     $(val).colpick({
       layout: "rgbhex",
       color: this.fixColor(val),
@@ -516,15 +551,22 @@ class Correlation extends Component {
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
         if (val == ".theme-color") {
-          themeParam.main_title_color = "#" + hex;
-        } else if (val == ".legend-color") {
-          legendParam.legend_title_color = "#" + hex;
-        } else {
-          legendParam.legend_text_color = "#" + hex;
+          themeParam.main_col = "#" + hex;
+        } else if (val == ".rect-color") {
+          chartParam.rect_col = "#" + hex;
+        } else if (val == ".correlation-color") {
+          chartParam.number_col = "#" + hex;
+        } else if (val == ".shadow-color") {
+          chartParam.shade_col = "#" + hex;
+        } else if (val == ".sign-color") {
+          chartParam.pch_col = "#" + hex;
+        } else if (val == ".tag-color") {
+          tagParam.tl_col = "#" + hex;
         }
         this.setState({
+          chartParam: chartParam,
           themeParam: themeParam,
-          legendParam: legendParam
+          tagParam: tagParam
         });
         $(el).colpickHide();
       }
@@ -533,8 +575,20 @@ class Correlation extends Component {
 
   paramsFn = () => {
     const params = {};
-    const { chartParam, themeParam, legendParam, plot_file_path } = this.state;
-    let plot_param = Object.assign({}, chartParam, themeParam, legendParam);
+    const {
+      chartParam,
+      themeParam,
+      tagParam,
+      legendParam,
+      plot_file_path
+    } = this.state;
+    let plot_param = Object.assign(
+      {},
+      tagParam,
+      chartParam,
+      themeParam,
+      legendParam
+    );
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
     return params;
@@ -547,12 +601,15 @@ class Correlation extends Component {
       fileState,
       graphState,
       themeState,
+      tagState,
       legendState,
       submitState,
       project_path,
       chartParam,
       themeParam,
+      tagParam,
       legendParam,
+      color_tip,
       plot_file_path,
       project_id,
       download_obj
@@ -564,6 +621,7 @@ class Correlation extends Component {
       },
       chartParam: chartParam,
       themeParam: themeParam,
+      tagParam: tagParam,
       legendParam: legendParam,
       project_id: project_id,
       other: {
@@ -571,11 +629,13 @@ class Correlation extends Component {
         columns: columns,
         fileState: fileState,
         graphState: graphState,
+        tagState: tagState,
         themeState: themeState,
         legendState: legendState,
         submitState: submitState,
         project_path: project_path,
-        download_obj: download_obj
+        download_obj: download_obj,
+        color_tip: color_tip
       }
     };
     storageFn("Correlation", JSON.stringify(plotparams));
@@ -735,6 +795,7 @@ class Correlation extends Component {
       select,
       chartParam,
       themeParam,
+      tagParam,
       legendParam
     } = this.state;
     const random = new Date();
@@ -746,9 +807,6 @@ class Correlation extends Component {
         </Menu.Item>
         <Menu.Item key="pdf">
           <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="table">
-          <a onClick={() => this.downloadButton("table")}>结果表格</a>
         </Menu.Item>
       </Menu>
     );
@@ -822,7 +880,7 @@ class Correlation extends Component {
                       图表颜色
                     </div>
                     <Select
-                      value={chartParam.color_tip}
+                      value={this.state.color_tip}
                       className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(value, "color_tip", "chartParam")
@@ -868,10 +926,10 @@ class Correlation extends Component {
                       图形样式
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.style}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "style", "chartParam")
                       }
                     >
                       {plot_arr.map((item, index) => {
@@ -886,13 +944,13 @@ class Correlation extends Component {
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
-                      上三角样式
+                      组合图形样式上
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.upper_style}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "upper_style", "chartParam")
                       }
                     >
                       {plot_arr.map((item, index) => {
@@ -907,13 +965,13 @@ class Correlation extends Component {
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
-                      下三角样式
+                      组合图形样式下
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.lower_style}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "lower_style", "chartParam")
                       }
                     >
                       {plot_arr.map((item, index) => {
@@ -932,8 +990,8 @@ class Correlation extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "latin_italics")}
-                        value={chartParam.latin_italics}
+                        onChange={e => this.radioChange(e, "diag")}
+                        value={chartParam.diag}
                       >
                         <Radio value={true}>是</Radio>
                         <Radio value={false}>否</Radio>
@@ -947,8 +1005,8 @@ class Correlation extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "latin_italics")}
-                        value={chartParam.latin_italics}
+                        onChange={e => this.radioChange(e, "scale")}
+                        value={chartParam.scale}
                       >
                         <Radio value={"none"}>无</Radio>
                         <Radio value={"log10"}>log10</Radio>
@@ -961,10 +1019,10 @@ class Correlation extends Component {
                       相关性算法
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.cor_method}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "cor_method", "chartParam")
                       }
                     >
                       <Option value="pearson">pearson</Option>
@@ -978,10 +1036,10 @@ class Correlation extends Component {
                       排序方式
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.order_cor}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "order_cor", "chartParam")
                       }
                     >
                       {sort_arr.map((item, index) => {
@@ -999,10 +1057,14 @@ class Correlation extends Component {
                       聚类方式
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.hclust_method}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(
+                          value,
+                          "hclust_method",
+                          "chartParam"
+                        )
                       }
                     >
                       {clustering_arr.map((item, index) => {
@@ -1026,12 +1088,12 @@ class Correlation extends Component {
                       数目
                     </div>
                     <Input
-                      value={themeParam.main_title}
+                      value={chartParam.rect_num}
                       onChange={e =>
                         this.formValueChange(
                           e.target.value,
-                          "main_title",
-                          "themeParam"
+                          "rect_num",
+                          "chartParam"
                         )
                       }
                       className="caption-item2 new-right-element"
@@ -1051,11 +1113,11 @@ class Correlation extends Component {
                       </div>
                       <div className="color-template-item2 new-right-element-color">
                         <div
-                          style={{ background: themeParam.main_title_color }}
+                          style={{ background: chartParam.rect_col }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
+                          {colorRgb(chartParam.rect_col)}
                         </div>
                         <div className="rect-color color-template-icon">
                           <img
@@ -1073,12 +1135,12 @@ class Correlation extends Component {
                       宽度
                     </div>
                     <Input
-                      value={themeParam.main_title}
+                      value={chartParam.rect_lwd}
                       onChange={e =>
                         this.formValueChange(
                           e.target.value,
-                          "main_title",
-                          "themeParam"
+                          "rect_lwd",
+                          "chartParam"
                         )
                       }
                       placeholder="整数[1,5]"
@@ -1092,8 +1154,8 @@ class Correlation extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "latin_italics")}
-                        value={chartParam.latin_italics}
+                        onChange={e => this.radioChange(e, "addCoef")}
+                        value={chartParam.addCoef}
                       >
                         <Radio value={true}>是</Radio>
                         <Radio value={false}>否</Radio>
@@ -1114,11 +1176,11 @@ class Correlation extends Component {
                       </div>
                       <div className="color-template-item2 new-right-element-color">
                         <div
-                          style={{ background: themeParam.main_title_color }}
+                          style={{ background: chartParam.number_col }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
+                          {colorRgb(chartParam.number_col)}
                         </div>
                         <div className="correlation-color color-template-icon">
                           <img
@@ -1136,10 +1198,10 @@ class Correlation extends Component {
                       系数值大小
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.number_cex}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "number_cex", "chartParam")
                       }
                     >
                       {correlation_arr.map((item, index) => {
@@ -1157,10 +1219,14 @@ class Correlation extends Component {
                       小数位数
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.number_digits}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(
+                          value,
+                          "number_digits",
+                          "chartParam"
+                        )
                       }
                     >
                       {number_arr.map((item, index) => {
@@ -1178,10 +1244,10 @@ class Correlation extends Component {
                       添加阴影
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.addshade}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "addshade", "chartParam")
                       }
                     >
                       {shadow_arr.map((item, index) => {
@@ -1207,11 +1273,11 @@ class Correlation extends Component {
                       </div>
                       <div className="color-template-item2 new-right-element-color">
                         <div
-                          style={{ background: themeParam.main_title_color }}
+                          style={{ background: chartParam.shade_col }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
+                          {colorRgb(chartParam.shade_col)}
                         </div>
                         <div className="shadow-color color-template-icon">
                           <img
@@ -1224,7 +1290,7 @@ class Correlation extends Component {
                     <div className="colpick-move shadow-color-colpick"></div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  {/* <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       阴影宽度
                     </div>
@@ -1243,7 +1309,7 @@ class Correlation extends Component {
                         );
                       })}
                     </Select>
-                  </div>
+                  </div> */}
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
@@ -1251,8 +1317,8 @@ class Correlation extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "latin_italics")}
-                        value={chartParam.latin_italics}
+                        onChange={e => this.radioChange(e, "add_insig")}
+                        value={chartParam.add_insig}
                       >
                         <Radio value={true}>是</Radio>
                         <Radio value={false}>否</Radio>
@@ -1260,31 +1326,31 @@ class Correlation extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  {/* <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       置信水平
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.sig_level}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "sig_level", "chartParam")
                       }
                     >
                       <Option value="0.99">0.99</Option>
                       <Option value="0.95">0.95</Option>
                     </Select>
-                  </div>
+                  </div> */}
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       显著水平
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.sig_level}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "sig_level", "chartParam")
                       }
                     >
                       <Option value="0.01">0.01</Option>
@@ -1297,10 +1363,10 @@ class Correlation extends Component {
                       标识类型
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.insig}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "insig", "chartParam")
                       }
                     >
                       {sign_arr.map((item, index) => {
@@ -1326,11 +1392,11 @@ class Correlation extends Component {
                       </div>
                       <div className="color-template-item2 new-right-element-color">
                         <div
-                          style={{ background: themeParam.main_title_color }}
+                          style={{ background: chartParam.pch_col }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
+                          {colorRgb(chartParam.pch_col)}
                         </div>
                         <div className="sign-color color-template-icon">
                           <img
@@ -1348,10 +1414,10 @@ class Correlation extends Component {
                       标识大小
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.pch_cex}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "pch_cex", "chartParam")
                       }
                     >
                       {correlation_arr.map((item, index) => {
@@ -1369,10 +1435,10 @@ class Correlation extends Component {
                       全局字体
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={chartParam.family}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "family", "chartParam")
                       }
                     >
                       <Option value="sans">sans</Option>
@@ -1406,37 +1472,26 @@ class Correlation extends Component {
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
                     <Select
-                      value={themeParam.main_title_font}
+                      value={themeParam.main_cex}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "main_title_font",
-                          "themeParam"
-                        )
+                        this.formValueChange(value, "main_cex", "themeParam")
                       }
-                      className="family-item2 new-family-item2"
+                      style={{ width: "230px" }}
                     >
-                      {font_list_image.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={themeParam.main_title_size}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "main_title_size",
-                          "themeParam"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
+                      {[
+                        "0.2",
+                        "0.5",
+                        "0.8",
+                        "1",
+                        "1.2",
+                        "1.5",
+                        "1.8",
+                        "2",
+                        "2.5",
+                        "3"
+                      ].map((item, index) => (
+                        <Option key={index} value={item}>
+                          {item}
                         </Option>
                       ))}
                     </Select>
@@ -1449,11 +1504,11 @@ class Correlation extends Component {
                       </div>
                       <div className="color-template-item2 new-right-element-color">
                         <div
-                          style={{ background: themeParam.main_title_color }}
+                          style={{ background: themeParam.main_col }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
+                          {colorRgb(themeParam.main_col)}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
@@ -1479,10 +1534,10 @@ class Correlation extends Component {
                       位置
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={tagParam.tl_pos}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "tl_pos", "tagParam")
                       }
                     >
                       <Option value="lt">lt</Option>
@@ -1506,11 +1561,11 @@ class Correlation extends Component {
                       </div>
                       <div className="color-template-item2 new-right-element-color">
                         <div
-                          style={{ background: themeParam.main_title_color }}
+                          style={{ background: tagParam.tl_col }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
+                          {colorRgb(tagParam.tl_col)}
                         </div>
                         <div className="tag-color color-template-icon">
                           <img
@@ -1528,10 +1583,10 @@ class Correlation extends Component {
                       大小
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={tagParam.tl_cex}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "tl_cex", "tagParam")
                       }
                     >
                       {correlation_arr.map((item, index) => {
@@ -1541,6 +1596,29 @@ class Correlation extends Component {
                           </Option>
                         );
                       })}
+                    </Select>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1 new-chart-title">
+                      标签角度
+                    </div>
+                    <Select
+                      value={tagParam.tl_srt}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(value, "tl_srt", "tagParam")
+                      }
+                    >
+                      {["0", "30", "45", "60", "90", "270"].map(
+                        (item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        }
+                      )}
                     </Select>
                   </div>
                 </ItemListContainer>
@@ -1556,16 +1634,14 @@ class Correlation extends Component {
                       位置
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={legendParam.cl_pos}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "cl_pos", "legendParam")
                       }
                     >
-                      <Option value="lt">lt</Option>
-                      <Option value="ld">ld</Option>
-                      <Option value="td">td</Option>
-                      <Option value="d">d</Option>
+                      <Option value="r">r</Option>
+                      <Option value="b">b</Option>
                       <Option value="n">n</Option>
                     </Select>
                   </div>
@@ -1575,10 +1651,10 @@ class Correlation extends Component {
                       标签数目
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={legendParam.cl_length}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "cl_length", "legendParam")
                       }
                     >
                       {sign_number.map((item, index) => {
@@ -1595,10 +1671,10 @@ class Correlation extends Component {
                       大小
                     </div>
                     <Select
-                      value={chartParam.clustering}
+                      value={legendParam.cl_cex}
                       className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
+                        this.formValueChange(value, "cl_cex", "legendParam")
                       }
                     >
                       {correlation_arr.map((item, index) => {

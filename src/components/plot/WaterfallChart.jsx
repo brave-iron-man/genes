@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
-import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
+import { Input, Select, Menu, Dropdown, Icon, Radio, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
@@ -12,8 +12,6 @@ import {
   font_list,
   fontsize_list
 } from "../../utils/tableMethods";
-import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -29,6 +27,43 @@ import $ from "jquery";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
+
+let lineShapeArr = [
+  {
+    value: "0",
+    name: (
+      <img
+        src={require("../../image/straigh_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "10 10",
+    name: (
+      <img
+        src={require("../../image/short_straight_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "2 2",
+    name: <img src={require("../../image/point.png")} style={{ width: 180 }} />
+  },
+  {
+    value: "10 10 2 2",
+    name: (
+      <img src={require("../../image/dash_dot.png")} style={{ width: 180 }} />
+    )
+  },
+  {
+    value: "20 10 2 2",
+    name: (
+      <img src={require("../../image/long_dash.png")} style={{ width: 180 }} />
+    )
+  }
+];
 
 class WaterfallChart extends Component {
   constructor(...props) {
@@ -52,7 +87,11 @@ class WaterfallChart extends Component {
       xaxisState: false,
       yaxisState: false,
       chartParam: {
-        color_name: "first_color"
+        chart_color: "#1890FF",
+        total_color: "#8c8c8c",
+        other_color: "#ed143d",
+        line: true,
+        line_style: "2 2"
       },
       xaxisParam: {
         x_title: "",
@@ -61,7 +100,8 @@ class WaterfallChart extends Component {
         x_title_color: "#000000",
         x_text_font: "Arial",
         x_text_size: "12",
-        x_text_color: "#000000"
+        x_text_color: "#000000",
+        rotate_x: "0"
       },
       yaxisParam: {
         y_title: "",
@@ -74,43 +114,37 @@ class WaterfallChart extends Component {
       },
       width: 0,
       height: 0,
-      margin: {
-        top: 50,
-        right: 90,
-        bottom: 50,
-        left: 70
-      },
       chartData: [
         {
-          type: "日用品",
+          name: "日用品",
           value: 300
         },
         {
-          type: "伙食费",
+          name: "伙食费",
           value: 900
         },
         {
-          type: "交通费",
+          name: "交通费",
           value: 200
         },
         {
-          type: "水电费",
+          name: "水电费",
           value: 300
         },
         {
-          type: "房租",
+          name: "房租",
           value: 1200
         },
         {
-          type: "商场消费",
+          name: "商场消费",
           value: 1000
         },
         {
-          type: "应酬交际",
+          name: "应酬交际",
           value: -2000
         },
         {
-          type: "总费用",
+          name: "总费用",
           value: 1900
         }
       ]
@@ -365,16 +399,38 @@ class WaterfallChart extends Component {
     // this.updateFn();
   };
 
+  radioChange = e => {
+    const chartParam = this.state.chartParam;
+    chartParam["line"] = e.target.value;
+    this.setState(
+      {
+        chartParam: chartParam
+      },
+      () => {
+        this.createChart();
+      }
+    );
+  };
+
   colorSelectWrap = () => {
     this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
     this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
+    this.colorSelect(".chart-all-color", ".chart-all-color-colpick");
+    this.colorSelect(".total-all-color", ".total-all-color-colpick");
+    this.colorSelect(".other-all-color", ".other-all-color-colpick");
     this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
     this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
   };
 
   fixColor = val => {
-    const { xaxisParam, yaxisParam } = this.state;
-    if (val === ".xaxis-color") {
+    const { chartParam, xaxisParam, yaxisParam } = this.state;
+    if (val == ".chart-all-color") {
+      return colorPrefix(chartParam.chart_color);
+    } else if (val == ".total-all-color") {
+      return colorPrefix(chartParam.total_color);
+    } else if (val == ".other-all-color") {
+      return colorPrefix(chartParam.other_color);
+    } else if (val === ".xaxis-color") {
       return colorPrefix(xaxisParam.x_title_color);
     } else if (val === ".yaxis-color") {
       return colorPrefix(yaxisParam.y_title_color);
@@ -392,8 +448,14 @@ class WaterfallChart extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
-        const { xaxisParam, yaxisParam } = this.state;
-        if (val === ".xaxis-color") {
+        const { chartParam, xaxisParam, yaxisParam } = this.state;
+        if (val == ".chart-all-color") {
+          chartParam.chart_color = "#" + hex;
+        } else if (val == ".total-all-color") {
+          chartParam.total_color = "#" + hex;
+        } else if (val == ".other-all-color") {
+          chartParam.other_color = "#" + hex;
+        } else if (val === ".xaxis-color") {
           xaxisParam.x_title_color = "#" + hex;
         } else if (val === ".yaxis-color") {
           yaxisParam.y_title_color = "#" + hex;
@@ -403,6 +465,7 @@ class WaterfallChart extends Component {
           yaxisParam.y_text_color = "#" + hex;
         }
         this.setState({
+          chartParam: chartParam,
           xaxisParam: xaxisParam,
           yaxisParam: yaxisParam
         });
@@ -550,7 +613,7 @@ class WaterfallChart extends Component {
     const chartDataFields = [];
     chartData.forEach(item => {
       let obj = {};
-      obj["type"] = item.type;
+      obj["name"] = item.name;
       obj["value"] = item.value;
       chartDataFields.push(obj);
     });
@@ -580,8 +643,8 @@ class WaterfallChart extends Component {
           container.addShape("path", {
             attrs: {
               path: linkPath,
-              stroke: "#8c8c8c",
-              lineDash: [4, 2]
+              stroke: chartParam.line ? "#8c8c8c" : "#ffffff",
+              lineDash: chartParam.line_style.split(" ")
             }
           });
         }
@@ -612,43 +675,65 @@ class WaterfallChart extends Component {
       forceFit: true,
       height: height,
       animate: false,
-      padding: [70, 120, 70, 70]
+      padding: [70, 70, 70, 70]
     });
     chart.source(chartDataFields);
     // 自定义图例
-    chart.legend({
-      custom: true,
-      position: "right-center",
-      clickable: false,
-      items: [
-        {
-          value: "各项花销",
-          marker: {
-            symbol: "square",
-            fill: "#1890FF",
-            radius: 5
-          }
-        },
-        {
-          value: "总费用",
-          marker: {
-            symbol: "square",
-            fill: "#8c8c8c",
-            radius: 5
-          }
-        }
-      ]
-    });
+    chart.legend(false);
+    // chart.legend({
+    //   custom: true,
+    //   position: "right-center",
+    //   clickable: false,
+    //   items: [
+    //     {
+    //       value: "各项花销",
+    //       marker: {
+    //         symbol: "square",
+    //         fill: "#1890FF",
+    //         radius: 5
+    //       }
+    //     },
+    //     {
+    //       value: "总费用",
+    //       marker: {
+    //         symbol: "square",
+    //         fill: "#8c8c8c",
+    //         radius: 5
+    //       }
+    //     }
+    //   ]
+    // });
     chart
       .interval()
-      .position("type*value")
-      .color("type", type => {
-        if (type === "总费用") {
-          return "#8c8c8c";
+      .position("name*value")
+      .color("name", name => {
+        for (let i = 0; i < chartData.length; i++) {
+          let item = chartData[i];
+          if (item.name == name) {
+            if (name == "总费用") {
+              return chartParam.total_color;
+            } else {
+              if (item.value >= 0) {
+                return chartParam.chart_color;
+              }
+              if (item.value < 0) {
+                return chartParam.other_color;
+              }
+            }
+          }
         }
-        return "#1890FF";
+
+        // if (name === "总费用") {
+        //   return chartParam.total_color;
+        // } else {
+        //   if (value >= 0) {
+        //     return chartParam.chart_color;
+        //   } else {
+        //     return chartParam.other_color;
+        //   }
+        // }
       })
-      .tooltip("type*value", (type, value) => {
+      .tooltip("name*value", (name, value) => {
         if (G2.Util.isArray(value)) {
           return {
             name: "生活费",
@@ -664,7 +749,7 @@ class WaterfallChart extends Component {
       .shape("waterfall");
 
     chart.scale({
-      type: {
+      name: {
         sync: true,
         alias: xaxisParam.x_title
       },
@@ -674,7 +759,7 @@ class WaterfallChart extends Component {
       }
     });
 
-    chart.axis("type", {
+    chart.axis("name", {
       title:
         xaxisParam.x_title.trim() == ""
           ? null
@@ -687,29 +772,25 @@ class WaterfallChart extends Component {
               }
             },
       label: {
+        rotate: xaxisParam.rotate_x,
+        offset:
+          xaxisParam.rotate_x == "0"
+            ? 15
+            : xaxisParam.rotate_x == "30"
+            ? 20
+            : xaxisParam.rotate_x == "45"
+            ? 20
+            : xaxisParam.rotate_x == "60"
+            ? 25
+            : 30,
         textStyle: {
           fontWeight: "normal",
           fontSize: xaxisParam.x_text_size,
           fill: xaxisParam.x_text_color,
-          fontFamily: xaxisParam.x_text_font
+          fontFamily: xaxisParam.x_text_font,
+          textBaseline: "top"
         }
       }
-      // grid: {
-      //   zIndex: -1,
-      //   align: "center",
-      //   alternateColor: "#f5f5f5",
-      //   type: "polygon",
-      //   lineStyle: {
-      //     stroke: "white"
-      //   }
-      // },
-      // line: {
-      //   stroke: "#909090" // 设置线的颜色
-      // },
-      // tickLine: {
-      //   alignWithLabel: false,
-      //   stroke: "#909090"
-      // }
     });
 
     chart.axis("value", {
@@ -732,14 +813,6 @@ class WaterfallChart extends Component {
           fontFamily: yaxisParam.y_text_font
         }
       }
-      // line: {
-      //   lineWidth: 0.5,
-      //   stroke: "#909090"
-      // },
-      // tickLine: {
-      //   stroke: "#909090"
-      // },
-      // grid: null
     });
 
     chart.render();
@@ -895,39 +968,122 @@ class WaterfallChart extends Component {
                   chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  {/* <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div
-                      className="chart-color-item1"
-                      style={{ width: "70px" }}
-                    >
-                      图表颜色
+                  <div
+                    className="color-template-box"
+                    style={{ marginTop: "20px" }}
+                  >
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        图表颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: chartParam.chart_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(chartParam.chart_color)}
+                        </div>
+                        <div className="chart-all-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move chart-all-color-colpick"></div>
+                  </div>
+
+                  <div
+                    className="color-template-box"
+                    style={{ marginTop: "20px" }}
+                  >
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        汇总颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: chartParam.total_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(chartParam.total_color)}
+                        </div>
+                        <div className="total-all-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move total-all-color-colpick"></div>
+                  </div>
+
+                  <div
+                    className="color-template-box"
+                    style={{ marginTop: "20px" }}
+                  >
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        负值颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: chartParam.other_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(chartParam.other_color)}
+                        </div>
+                        <div className="other-all-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move other-all-color-colpick"></div>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      显示连接线
+                    </div>
+                    <div className="chart-style-item2">
+                      <Radio.Group
+                        onChange={e => this.radioChange(e, "line")}
+                        value={chartParam.line}
+                      >
+                        <Radio value={true}>是</Radio>
+                        <Radio value={false}>否</Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1 new-chart-title">
+                      连接线样式
                     </div>
                     <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select"
-                      style={{ width: "225px" }}
+                      value={chartParam.line_style}
+                      className="chart-color-select new-right-element"
                       onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
+                        this.formValueChange(value, "line_style", "chartParam")
                       }
                     >
-                      {coloArr.map((item, index) => {
+                      {lineShapeArr.map((item, index) => {
                         return (
                           <Option key={index} value={item.value}>
-                            <span
-                              style={{ position: "absolute", top: "-35px" }}
-                            >
-                              <IconFontSymbol
-                                icon={item.icon}
-                                style={{ fontSize: "100px" }}
-                              />
-                            </span>
-                            <span style={{ marginRight: "110px" }}></span>
                             {item.name}
                           </Option>
                         );
                       })}
                     </Select>
-                  </div> */}
+                  </div>
                 </ItemListContainer>
 
                 <XaxisSet
@@ -1078,6 +1234,30 @@ class WaterfallChart extends Component {
                       </div>
                     </div>
                     <div className="colpick-move xaxis-text-color-colpick"></div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-color-item1 new-chart-title">
+                      角度
+                    </div>
+                    <Select
+                      value={xaxisParam.rotate_x}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(value, "rotate_x", "xaxisParam")
+                      }
+                    >
+                      {["0", "30", "45", "60", "90"].map((item, index) => {
+                        return (
+                          <Option key={index} value={item}>
+                            {item}
+                          </Option>
+                        );
+                      })}
+                    </Select>
                   </div>
                 </ItemListContainer>
 
