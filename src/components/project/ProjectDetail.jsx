@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-12-24 15:43:35
+ * @Last Modified time: 2020-12-30 16:55:29
  */
 
 import React, { Component } from "react";
@@ -91,7 +91,10 @@ const plotRoute = [
   "RadarBarPlot",
   "CircleCorPlot",
   "HexagonHeatmap",
-  "SpiralHeatmap"
+  "SpiralHeatmap",
+  "CorPlot",
+  "CirclePhyTree",
+  "InteWaterfallPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
