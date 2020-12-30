@@ -1,5 +1,14 @@
 import React, { Component } from "react";
-import { Input, Select, message, Radio, Menu, Dropdown, Icon } from "antd";
+import {
+  Input,
+  Select,
+  message,
+  Radio,
+  Switch,
+  Menu,
+  Dropdown,
+  Icon
+} from "antd";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -15,6 +24,7 @@ import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   ChartSet,
   ThemeSet,
+  ParameterSet,
   TagSet,
   LegendSet
 } from "../common/plotCommon/SetComponent";
@@ -24,7 +34,11 @@ import {
   dataReorganization
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
 import "../../style/flowerplot";
@@ -92,7 +106,13 @@ const sign_arr = [
   { name: "n", value: "n" },
   { name: "label_sig", value: "label_sig" }
 ];
-const sign_number = ["NULL", "3", "5", "7", "9", "11"];
+const sign_number = ["3", "5", "7", "9", "11"];
+const tag_obj = {
+  full: ["lt", "d", "n"],
+  lower: ["ld", "lt", "n"],
+  upper: ["td", "lt", "n"],
+  combine: ["lt", "d", "n"]
+};
 
 class Correlation extends Component {
   constructor(...props) {
@@ -117,6 +137,7 @@ class Correlation extends Component {
       select: false,
 
       graphState: false,
+      parameterState: false,
       themeState: false,
       tagState: false,
       legendState: false,
@@ -124,7 +145,7 @@ class Correlation extends Component {
       color_tip: "first_color",
       chartParam: {
         color: "BrBG",
-        type: "none",
+        type: "full",
         style: "circle",
         upper_style: "pie",
         lower_style: "circle",
@@ -155,36 +176,42 @@ class Correlation extends Component {
         main_col: "#000000"
       },
       tagParam: {
-        tl_pos: "d",
+        tl_pos: tag_obj["full"][0],
         tl_col: "#000000",
         tl_cex: "1",
         tl_srt: "45"
       },
       legendParam: {
         cl_pos: "r",
-        cl_length: "NULL",
+        cl_length: "5",
         cl_cex: "0.8"
       },
       iconSelectedArr: [
         {
-          icon: "icon-g_scatter_plot",
-          iconActive: "icon-scatter_plot1",
-          name: "散点图"
+          icon: "icon-g_all",
+          iconActive: "icon-all",
+          name: "full"
         },
         {
-          icon: "icon-g_group_connection",
-          iconActive: "icon-group_connection",
-          name: "按组连线",
+          icon: "icon-g_left_half",
+          iconActive: "icon-left_half",
+          name: "lower",
           disabled: false
         },
         {
-          icon: "icon-g_confidence_ellipse",
-          iconActive: "icon-confidence_ellipse",
-          name: "置信椭圆",
+          icon: "icon-g_right_half",
+          iconActive: "icon-right_half",
+          name: "upper",
+          disabled: false
+        },
+        {
+          icon: "icon-g_space",
+          iconActive: "icon-space",
+          name: "combine",
           disabled: false
         }
       ],
-      selected: [true, false, false]
+      selected: [true, false, false, false]
     };
     this.timeOut = null;
   }
@@ -195,27 +222,27 @@ class Correlation extends Component {
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
     if (storageFn("Correlation")) {
-      // const plot = JSON.parse(storageFn("Correlation"));
-      // const selected = this.state.selected;
-      // const typeArr = ["none", "hull", "ellipse"];
-      // typeArr.forEach((item, index) => {
-      //   if (item == plot.chartParam.type) {
-      //     selected[index] = true;
-      //   } else {
-      //     selected[index] = false;
-      //   }
-      // });
-      // this.setState({
-      //   chartParam: plot.chartParam,
-      //   themeParam: plot.themeParam,
-      //   tagParam: plot.tagParam,
-      //   legendParam: plot.legendParam,
-      //   ...plot.submit,
-      //   ...plot.other,
-      //   updateState: 2,
-      //   selected: selected,
-      //   project_id: plot.project_id,
-      // });
+      const plot = JSON.parse(storageFn("Correlation"));
+      const selected = this.state.selected;
+      const typeArr = ["full", "lower", "upper", "combine"];
+      typeArr.forEach((item, index) => {
+        if (item == plot.chartParam.type) {
+          selected[index] = true;
+        } else {
+          selected[index] = false;
+        }
+      });
+      this.setState({
+        chartParam: plot.chartParam,
+        themeParam: plot.themeParam,
+        tagParam: plot.tagParam,
+        legendParam: plot.legendParam,
+        ...plot.submit,
+        ...plot.other,
+        updateState: 2,
+        selected: selected,
+        project_id: plot.project_id
+      });
     } else {
       if (this.props.location.state) {
         let project_id = this.props.location.state.project_id;
@@ -227,114 +254,72 @@ class Correlation extends Component {
   }
 
   previewData = project_id => {
-    // storageFn("tab", 1);
-    // this.chartOpen = true;
-    // let {
-    //   chartParam,
-    //   themeParam,
-    //   tagParam,
-    //   legendParam
-    // } = this.state;
-    // let param = {
-    //   chartParam: chartParam,
-    //   themeParam: themeParam,
-    //   tagParam: tagParam,
-    //   legendParam: legendParam
-    // };
-    // handleFetchPostJson("/plottool/cca_preview/", {
-    //   project_id: project_id
-    // }).then(res => {
-    //   if (res.data.code === 2000) {
-    //     let {
-    //       chartParam,
-    //       themeParam,
-    //       legendParam,
-    //       tagParam
-    //     } = this.state;
-    //     let resource = res.data;
-    //     let plot_file_path = resource.data_file.path,
-    //       plot_file_path2 = resource.factor_file.path,
-    //       plot_file_path3 = resource.group_file.path;
-    //     let table = dataReorganization(resource.data_file.show_data),
-    //       table2 = dataReorganization(resource.factor_file.show_data),
-    //       table3 = dataReorganization(resource.group_file.show_data);
-    //     let project_path = resource.plot_data.png.preview;
-    //     const download_obj = { png: "", pdf: "", table: "" };
-    //     download_obj["pdf"] = resource.plot_data.pdf.down_url;
-    //     download_obj["png"] = resource.plot_data.png.down_url;
-    //     download_obj["table"] = resource.plot_data.table;
-    //     for (let key in resource.param_data) {
-    //       let value = resource.param_data[key];
-    //       if (chartParam.hasOwnProperty(key)) {
-    //         param["chartParam"][key] = value;
-    //       }
-    //       if (themeParam.hasOwnProperty(key)) {
-    //         param["themeParam"][key] = value;
-    //       }
-    //       if (legendParam.hasOwnProperty(key)) {
-    //         param["legendParam"][key] = value;
-    //       }
-    //       if (tagParam.hasOwnProperty(key)) {
-    //         param["tagParam"][key] = value;
-    //       }
-    //     }
-    //     const checkedList = resource.param_data.select_factor.split(","),
-    //       checkedList2 = resource.param_data.select_group.split(",");
-    //     const first_factor = [...resource.factor_file.show_data[0]];
-    //     first_factor.shift();
-    //     let second_group = [],
-    //       backup_group = [];
-    //     table3.data.forEach(item => {
-    //       backup_group.push(item.Group);
-    //     });
-    //     second_group = [...new Set(backup_group)];
-    //     let indeterminate2, checkAll2, indeterminate, checkAll;
-    //     if (checkedList.length < first_factor.length) {
-    //       indeterminate = true;
-    //       checkAll = false;
-    //     } else {
-    //       indeterminate = false;
-    //       checkAll = true;
-    //     }
-    //     if (checkedList2.length < second_group.length) {
-    //       indeterminate2 = true;
-    //       checkAll2 = false;
-    //     } else {
-    //       indeterminate2 = false;
-    //       checkAll2 = true;
-    //     }
-    //     const selected = this.state.selected;
-    //     const typeArr = ["none", "hull", "ellipse"];
-    //     typeArr.forEach((item, index) => {
-    //       if (item == resource.param_data.type) {
-    //         selected[index] = true;
-    //       } else {
-    //         selected[index] = false;
-    //       }
-    //     });
-    //     this.setState(
-    //       {
-    //         ...param,
-    //         isFactor: !param.show_factor,
-    //         is_show_species: resource.param_data.show_species,
-    //         isFontweight: true,
-    //         plot_file_path: plot_file_path,
-    //         data: table.data,
-    //         columns: table.columns,
-    //         project_path: project_path,
-    //         selected: selected,
-    //         download_obj: download_obj,
-    //         submitState: 2,
-    //         updateState: 2,
-    //         tab: 1,
-    //         project_id: this.props.location.state.project_id
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   }
-    // });
+    storageFn("tab", 1);
+    this.chartOpen = true;
+    let { chartParam, themeParam, tagParam, legendParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      tagParam: tagParam,
+      legendParam: legendParam
+    };
+    handleFetchPostJson("/plottool/cor_preview/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data;
+        let plot_file_path = resource.input_data.data_path;
+        let table = dataReorganization(resource.input_data.show_data);
+        let project_path = resource.result_data.png.preview;
+        const download_obj = { png: "", pdf: "", table: "" };
+        download_obj["pdf"] = resource.result_data.pdf.down_url;
+        download_obj["png"] = resource.result_data.png.down_url;
+        download_obj["table"] = resource.result_data.zip.down_url;
+        for (let key in resource.param_data) {
+          let value = resource.param_data[key];
+          if (chartParam.hasOwnProperty(key)) {
+            param["chartParam"][key] = value;
+          }
+          if (themeParam.hasOwnProperty(key)) {
+            param["themeParam"][key] = value;
+          }
+          if (legendParam.hasOwnProperty(key)) {
+            param["legendParam"][key] = value;
+          }
+          if (tagParam.hasOwnProperty(key)) {
+            param["tagParam"][key] = value;
+          }
+        }
+        const selected = this.state.selected;
+        const typeArr = ["full", "lower", "upper", "combine"];
+        typeArr.forEach((item, index) => {
+          if (item == resource.param_data.type) {
+            selected[index] = true;
+          } else {
+            selected[index] = false;
+          }
+        });
+        this.setState(
+          {
+            ...param,
+            isFontweight: true,
+            plot_file_path: plot_file_path,
+            data: table.data,
+            columns: table.columns,
+            project_path: project_path,
+            selected: selected,
+            download_obj: download_obj,
+            submitState: 2,
+            updateState: 2,
+            tab: 1,
+            project_id: this.props.location.state.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      }
+    });
   };
   componentDidUpdate() {
     if (this.state.cloudFile && this.props.args.path) {
@@ -378,31 +363,32 @@ class Correlation extends Component {
   }
 
   sampleFn = isFontweight => {
-    // handleFetchGet("/plottool/cca_sample/").then(res => {
-    //   if (res.data.code === 2000) {
-    //     const data = res.data.data
-    //     const dataSource = dataReorganization(data.show_data)
-    //     const download_obj = { png: "", pdf: "", table: "" };
-    //     download_obj["pdf"] = res.data.sample_data.pdf.down_url;
-    //     download_obj["png"] = res.data.sample_data.png.down_url;
-    //     this.setState({
-    //       plot_file_path: data.data_path,
-    //       downloadUrl: data.data_path,
-    //       isFontweight: isFontweight,
-    //       columns: dataSource.columns,
-    //       data: dataSource.data,
-    //       error: "",
-    //       submitState: 0,
-    //       project_path: res.data.sample_data.png.preview,
-    //       download_obj: download_obj,
-    //     });
-    //   } else {
-    //     this.setState({
-    //       downloadUrl: "",
-    //       error: (res && res.data && res.data.message) || "示例文件出错啦",
-    //     });
-    //   }
-    // });
+    handleFetchGet("/plottool/cor_sample/").then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data_file;
+        const dataSource = dataReorganization(data.show_data);
+        const download_obj = { png: "", pdf: "", table: "" };
+        download_obj["pdf"] = res.data.result_data.pdf.down_url;
+        download_obj["png"] = res.data.result_data.png.down_url;
+        download_obj["table"] = res.data.result_data.zip.down_url;
+        this.setState({
+          plot_file_path: data.file_path,
+          downloadUrl: data.file_path,
+          isFontweight: isFontweight,
+          columns: dataSource.columns,
+          data: dataSource.data,
+          error: "",
+          submitState: 0,
+          project_path: res.data.result_data.png.preview,
+          download_obj: download_obj
+        });
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   tabFn = index => {
@@ -439,7 +425,13 @@ class Correlation extends Component {
 
   diagramFn = name => {
     if (!storageFn("token")) return false;
-    const { graphState, themeState, legendState, tagState } = this.state;
+    const {
+      graphState,
+      themeState,
+      legendState,
+      tagState,
+      parameterState
+    } = this.state;
     switch (name) {
       case "graph":
         this.setState({
@@ -449,6 +441,11 @@ class Correlation extends Component {
       case "theme":
         this.setState({
           themeState: !themeState
+        });
+        break;
+      case "parameter":
+        this.setState({
+          parameterState: !parameterState
         });
         break;
       case "tag":
@@ -497,22 +494,38 @@ class Correlation extends Component {
       chartParam: chartParam
     });
   };
+
+  switchChange = (checked, name) => {
+    const chartParam = this.state.chartParam;
+    chartParam[name] = checked;
+    this.setState({
+      chartParam: chartParam
+    });
+  };
+
   selectClick = index => {
-    let { selected, chartParam } = this.state;
+    let { selected, chartParam, tagParam } = this.state;
     for (let i = 0; i < selected.length; i++) {
       selected[i] = false;
     }
     selected[index] = true;
     if (index == 0) {
-      chartParam["type"] = "none";
+      chartParam["type"] = "full";
+      tagParam["tl_pos"] = tag_obj["full"][0];
     } else if (index == 1) {
-      chartParam["type"] = "hull";
+      chartParam["type"] = "lower";
+      tagParam["tl_pos"] = tag_obj["lower"][0];
+    } else if (index == 2) {
+      chartParam["type"] = "upper";
+      tagParam["tl_pos"] = tag_obj["upper"][0];
     } else {
-      chartParam["type"] = "ellipse";
+      chartParam["type"] = "combine";
+      tagParam["tl_pos"] = tag_obj["combine"][0];
     }
     this.setState({
       selected,
-      chartParam: chartParam
+      chartParam: chartParam,
+      tagParam: tagParam
     });
   };
 
@@ -642,106 +655,108 @@ class Correlation extends Component {
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // this.paramsFn();
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // this.setState({
-    //   submitState: 1,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/cca/", this.paramsFn())
-    //   .then(res => {
-    //     if (res.data.code !== 2000) {
-    //       this.setState({
-    //         submitState: 0,
-    //         updateState: 0,
-    //         submitTxt: "提交绘图"
-    //       });
-    //       message.warning(res.data.message);
-    //     } else {
-    //       message.success("绘图成功");
-    //       const download_obj = { png: "", pdf: "", table: "" };
-    //       download_obj["pdf"] = res.data.plot_data.pdf.down_url;
-    //       download_obj["png"] = res.data.plot_data.png.down_url;
-    //       download_obj["table"] = res.data.plot_data.table;
-    //       storageFn("tab", 1);
-    //       this.setState(
-    //         {
-    //           project_path: res.data.plot_data.png.preview,
-    //           tab: 1,
-    //           submitState: 2,
-    //           updateState: 2,
-    //           submitTxt: "提交绘图",
-    //           download_obj: download_obj,
-    //           project_id: res.data.project_id
-    //         },
-    //         () => {
-    //           this.saveArg();
-    //         }
-    //       );
-    //     }
-    //   })
-    //   .catch(() => {
-    //     this.setState({
-    //       submitState: 0,
-    //       updateState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //   });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    this.paramsFn();
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    this.setState({
+      submitState: 1,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/cor/", this.paramsFn())
+      .then(res => {
+        if (res.data.code !== 2000) {
+          this.setState({
+            submitState: 0,
+            updateState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.warning(res.data.message);
+        } else {
+          message.success("绘图成功");
+          const download_obj = { png: "", pdf: "", table: "" };
+          download_obj["pdf"] = res.data.result_data.pdf.down_url;
+          download_obj["png"] = res.data.result_data.png.down_url;
+          download_obj["table"] = res.data.result_data.zip.down_url;
+          storageFn("tab", 1);
+          this.setState(
+            {
+              project_path: res.data.result_data.png.preview,
+              tab: 1,
+              submitState: 2,
+              updateState: 2,
+              submitTxt: "提交绘图",
+              download_obj: download_obj,
+              project_id: res.data.project_id
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+        }
+      })
+      .catch(() => {
+        this.setState({
+          submitState: 0,
+          updateState: 0,
+          submitTxt: "提交绘图"
+        });
+      });
   };
 
   updateImg = () => {
-    // const {
-    //   project_id,
-    //   chartParam,
-    //   themeParam,
-    //   legendParam,
-    // } = this.state;
-    // if (!this.state.updateState) {
-    //   return false;
-    // }
-    // this.setState({
-    //   updateState: 1,
-    //   updateTxt: "更新中..."
-    // });
-    // const plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   themeParam,
-    //   legendParam,
-    // );
-    // const params = {};
-    // params["project_id"] = project_id;
-    // params["plot_param"] = plot_param;
-    // handleFetchPostJson("/plottool/cca_update/", params).then(res => {
-    //   this.setState({
-    //     updateState: 2,
-    //     updateTxt: "更新绘图"
-    //   });
-    //   if (res.data.code === 2000) {
-    //     message.success("更新成功");
-    //     const download_obj = { png: "", pdf: "", table: "" };
-    //     download_obj["pdf"] = res.data.plot_data.pdf.down_url;
-    //     download_obj["png"] = res.data.plot_data.png.down_url;
-    //     download_obj["table"] = res.data.plot_data.table;
-    //     this.setState(
-    //       {
-    //         project_path: res.data.plot_data.png.preview,
-    //         download_obj: download_obj
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error("更新失败");
-    //   }
-    // });
+    const {
+      project_id,
+      chartParam,
+      themeParam,
+      tagParam,
+      legendParam
+    } = this.state;
+    if (!this.state.updateState) {
+      return false;
+    }
+    this.setState({
+      updateState: 1,
+      updateTxt: "更新中..."
+    });
+    const plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      tagParam,
+      legendParam
+    );
+    const params = {};
+    params["project_id"] = project_id;
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/cor/", params).then(res => {
+      this.setState({
+        updateState: 2,
+        updateTxt: "更新绘图"
+      });
+      if (res.data.code === 2000) {
+        message.success("更新成功");
+        const download_obj = { png: "", pdf: "", table: "" };
+        download_obj["pdf"] = res.data.result_data.pdf.down_url;
+        download_obj["png"] = res.data.result_data.png.down_url;
+        download_obj["table"] = res.data.result_data.zip.down_url;
+        this.setState(
+          {
+            project_path: res.data.result_data.png.preview,
+            download_obj: download_obj
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error("更新失败");
+      }
+    });
   };
 
   downloadButton = value => {
@@ -799,7 +814,6 @@ class Correlation extends Component {
       legendParam
     } = this.state;
     const random = new Date();
-
     const downMenu = (
       <Menu>
         <Menu.Item key="png">
@@ -807,6 +821,9 @@ class Correlation extends Component {
         </Menu.Item>
         <Menu.Item key="pdf">
           <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
+        </Menu.Item>
+        <Menu.Item key="table">
+          <a onClick={() => this.downloadButton("table")}>结果表格</a>
         </Menu.Item>
       </Menu>
     );
@@ -863,13 +880,11 @@ class Correlation extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
+              isCorrelation={true}
             />
 
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
-                {/* 
-                  图表设置与详情
-                */}
                 <ChartSet
                   graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
@@ -905,7 +920,6 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  {/* 图表类型 */}
                   <div className="chart-type">
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
@@ -925,6 +939,12 @@ class Correlation extends Component {
                     <div className="chart-color-item1 new-chart-title">
                       图形样式
                     </div>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1 new-chart-title">
+                      整体元素
+                    </div>
                     <Select
                       value={chartParam.style}
                       className="chart-color-select new-right-element"
@@ -942,46 +962,126 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      组合图形样式上
-                    </div>
-                    <Select
-                      value={chartParam.upper_style}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "upper_style", "chartParam")
-                      }
+                  <div
+                    style={{
+                      display: chartParam.type == "combine" ? "block" : "none"
+                    }}
+                  >
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
                     >
-                      {plot_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
+                      <div className="chart-color-item1 new-chart-title">
+                        上三角
+                      </div>
+                      <Select
+                        value={chartParam.upper_style}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "upper_style",
+                            "chartParam"
+                          )
+                        }
+                      >
+                        {plot_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        下三角
+                      </div>
+                      <Select
+                        value={chartParam.lower_style}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "lower_style",
+                            "chartParam"
+                          )
+                        }
+                      >
+                        {plot_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      组合图形样式下
-                    </div>
-                    <Select
-                      value={chartParam.lower_style}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "lower_style", "chartParam")
-                      }
+                  <div
+                    style={{
+                      display: chartParam.style == "shade" ? "block" : "none"
+                    }}
+                  >
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
                     >
-                      {plot_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
+                      <div className="chart-color-item1 new-chart-title">
+                        添加阴影
+                      </div>
+                      <Select
+                        value={chartParam.addshade}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(value, "addshade", "chartParam")
+                        }
+                      >
+                        {shadow_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
+
+                    <div
+                      className="color-template-box chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div
+                        className="color-template"
+                        style={{ marginBottom: "0px" }}
+                      >
+                        <div className="color-template-item1 new-chart-title">
+                          阴影颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{ background: chartParam.shade_col }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(chartParam.shade_col)}
+                          </div>
+                          <div className="shadow-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                              alt=""
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="colpick-move shadow-color-colpick"></div>
+                    </div>
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
@@ -993,12 +1093,36 @@ class Correlation extends Component {
                         onChange={e => this.radioChange(e, "diag")}
                         value={chartParam.diag}
                       >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
+                        <Radio value={true}>显示</Radio>
+                        <Radio value={false}>隐藏</Radio>
                       </Radio.Group>
                     </div>
                   </div>
 
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1 new-chart-title">
+                      全局字体
+                    </div>
+                    <Select
+                      value={chartParam.family}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(value, "family", "chartParam")
+                      }
+                    >
+                      <Option value="sans">sans</Option>
+                      <Option value="serif">serif</Option>
+                      <Option value="mono">mono</Option>
+                    </Select>
+                  </div>
+                </ItemListContainer>
+
+                <ParameterSet
+                  parameterState={this.state.parameterState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
+                <ItemListContainer tips={this.state.parameterState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
                       数据处理
@@ -1052,114 +1176,130 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      聚类方式
-                    </div>
-                    <Select
-                      value={chartParam.hclust_method}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "hclust_method",
-                          "chartParam"
-                        )
-                      }
-                    >
-                      {clustering_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
-
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      聚类矩形设置
-                    </div>
-                  </div>
-
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      数目
-                    </div>
-                    <Input
-                      value={chartParam.rect_num}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "rect_num",
-                          "chartParam"
-                        )
-                      }
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
-
                   <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
+                    style={{
+                      display:
+                        chartParam.order_cor == "hclust" ? "block" : "none"
+                    }}
                   >
                     <div
-                      className="color-template"
-                      style={{ marginBottom: "0px" }}
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
                     >
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
+                      <div className="chart-color-item1 new-chart-title">
+                        聚类方式
                       </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.rect_col }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.rect_col)}
-                        </div>
-                        <div className="rect-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                            alt=""
-                          />
-                        </div>
-                      </div>
+                      <Select
+                        value={chartParam.hclust_method}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "hclust_method",
+                            "chartParam"
+                          )
+                        }
+                      >
+                        {clustering_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
+                      </Select>
                     </div>
-                    <div className="colpick-move rect-color-colpick"></div>
-                  </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      宽度
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        聚类矩形
+                      </div>
                     </div>
-                    <Input
-                      value={chartParam.rect_lwd}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "rect_lwd",
-                          "chartParam"
-                        )
-                      }
-                      placeholder="整数[1,5]"
-                      className="caption-item2 new-right-element"
-                    />
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        数目
+                      </div>
+                      <Input
+                        value={chartParam.rect_num}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "rect_num",
+                            "chartParam"
+                          )
+                        }
+                        className="caption-item2 new-right-element"
+                      />
+                    </div>
+
+                    <div
+                      className="color-template-box chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div
+                        className="color-template"
+                        style={{ marginBottom: "0px" }}
+                      >
+                        <div className="color-template-item1 new-chart-title">
+                          颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{ background: chartParam.rect_col }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(chartParam.rect_col)}
+                          </div>
+                          <div className="rect-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                              alt=""
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="colpick-move rect-color-colpick"></div>
+                    </div>
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        宽度
+                      </div>
+                      <Input
+                        value={chartParam.rect_lwd}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "rect_lwd",
+                            "chartParam"
+                          )
+                        }
+                        placeholder="整数[1,5]"
+                        className="caption-item2 new-right-element"
+                      />
+                    </div>
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
-                      添加系数值
+                      系数值
                     </div>
                     <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "addCoef")}
-                        value={chartParam.addCoef}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
+                      <Switch
+                        checked={chartParam.addCoef}
+                        onChange={e => this.switchChange(e, "addCoef")}
+                      />
                     </div>
                   </div>
 
@@ -1239,108 +1379,17 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      添加阴影
-                    </div>
-                    <Select
-                      value={chartParam.addshade}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "addshade", "chartParam")
-                      }
-                    >
-                      {shadow_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
-
-                  <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
-                  >
-                    <div
-                      className="color-template"
-                      style={{ marginBottom: "0px" }}
-                    >
-                      <div className="color-template-item1 new-chart-title">
-                        阴影颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.shade_col }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.shade_col)}
-                        </div>
-                        <div className="shadow-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                            alt=""
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="colpick-move shadow-color-colpick"></div>
-                  </div>
-
-                  {/* <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      阴影宽度
-                    </div>
-                    <Select
-                      value={chartParam.clustering}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
-                      }
-                    >
-                      {correlation_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div> */}
-
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
-                      添加非显著性标识
+                      非显著性标识
                     </div>
                     <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "add_insig")}
-                        value={chartParam.add_insig}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
+                      <Switch
+                        checked={chartParam.add_insig}
+                        onChange={e => this.switchChange(e, "add_insig")}
+                      />
                     </div>
                   </div>
-
-                  {/* <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      置信水平
-                    </div>
-                    <Select
-                      value={chartParam.sig_level}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "sig_level", "chartParam")
-                      }
-                    >
-                      <Option value="0.99">0.99</Option>
-                      <Option value="0.95">0.95</Option>
-                    </Select>
-                  </div> */}
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
@@ -1429,26 +1478,8 @@ class Correlation extends Component {
                       })}
                     </Select>
                   </div>
-
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      全局字体
-                    </div>
-                    <Select
-                      value={chartParam.family}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "family", "chartParam")
-                      }
-                    >
-                      <Option value="sans">sans</Option>
-                      <Option value="serif">serif</Option>
-                      <Option value="mono">mono</Option>
-                    </Select>
-                  </div>
                 </ItemListContainer>
 
-                {/* 主标题设置 */}
                 <ThemeSet
                   themeState={this.state.themeState}
                   diagramFn={this.diagramFn}
@@ -1522,7 +1553,6 @@ class Correlation extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* 标签设置 */}
                 <TagSet
                   tagState={this.state.tagState}
                   diagramFn={this.diagramFn}
@@ -1540,11 +1570,11 @@ class Correlation extends Component {
                         this.formValueChange(value, "tl_pos", "tagParam")
                       }
                     >
-                      <Option value="lt">lt</Option>
-                      <Option value="ld">ld</Option>
-                      <Option value="td">td</Option>
-                      <Option value="d">d</Option>
-                      <Option value="n">n</Option>
+                      {tag_obj[chartParam.type].map((item, index) => (
+                        <Option key={index} value={item}>
+                          {item}
+                        </Option>
+                      ))}
                     </Select>
                   </div>
 
@@ -1623,7 +1653,6 @@ class Correlation extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* 图例设置 */}
                 <LegendSet
                   legendState={this.state.legendState}
                   diagramFn={this.diagramFn}
@@ -1689,7 +1718,6 @@ class Correlation extends Component {
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>
-            {/* 更新视图 */}
             {this.state.tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}

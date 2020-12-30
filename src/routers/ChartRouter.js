@@ -212,7 +212,7 @@ class ChartRouter extends React.Component {
         />
         <Route path="/chart/PlateletsPie" exact component={AsyncFancyPie} />
         <Route
-          path="/chart/WaterfallChart"
+          path="/chart/InteWaterfallPlot"
           exact
           component={AsyncWaterfallChart}
         />
@@ -238,7 +238,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncSpiralHeatmap}
         />
-        <Route path="/chart/Correlation" exact component={AsyncCorrelation} />
+        <Route path="/chart/CorPlot" exact component={AsyncCorrelation} />
       </Switch>
     );
   }

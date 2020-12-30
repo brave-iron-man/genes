@@ -522,7 +522,6 @@ class RdaAnalysis extends Component {
     clearTimeout(this.timeOut);
   }
 
-  //示例文件
   sampleFn = isFontweight => {
     handleFetchGet("/plottool/rda_sample/").then(res => {
       if (res.data.code === 2000) {
@@ -722,7 +721,7 @@ class RdaAnalysis extends Component {
     }
   };
 
-  formValueChange = (value, name, param, types) => {
+  formValueChange = (value, name, param) => {
     const {
       parameterParam,
       chartParam,
@@ -771,7 +770,6 @@ class RdaAnalysis extends Component {
     });
   };
 
-  // 图表类型
   selectClick = index => {
     let { selected, chartParam } = this.state;
     for (let i = 0; i < selected.length; i++) {
@@ -902,7 +900,6 @@ class RdaAnalysis extends Component {
     });
   };
 
-  // 花瓣图参数
   paramsFn = () => {
     const params = {};
     const {
@@ -932,7 +929,6 @@ class RdaAnalysis extends Component {
     return params;
   };
 
-  //保存参数
   saveArg = () => {
     const {
       data,
@@ -1008,7 +1004,6 @@ class RdaAnalysis extends Component {
     storageFn("RdaPlot", JSON.stringify(plotparams));
   };
 
-  //提交绘图
   submitImg = () => {
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
@@ -1064,7 +1059,6 @@ class RdaAnalysis extends Component {
       });
   };
 
-  // 更新视图
   updateImg = () => {
     const {
       project_id,
@@ -1283,7 +1277,6 @@ class RdaAnalysis extends Component {
     return (
       <div className="plot flower-plot">
         <div className="plot-content">
-          {/* 左侧内容  */}
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
@@ -1291,7 +1284,6 @@ class RdaAnalysis extends Component {
               helpTitle="查看帮助"
             />
             <div className="plot-content-img-box">
-              {/* 展示绘图 */}
               <div className="plot-content-img-download">
                 <Zmage
                   className="zmage-container"
@@ -1313,12 +1305,8 @@ class RdaAnalysis extends Component {
             </div>
           </div>
 
-          {/* 右侧内容 */}
           <div className="plot-content-item2">
-            {/* 图表头部切换 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
-
-            {/* 文件上传 */}
             <UploadfileThree
               tab={tab}
               submitState={submitState}
@@ -1359,14 +1347,8 @@ class RdaAnalysis extends Component {
               isFontweight3={isFontweight3}
               callBackFile={this.callBackFile}
             />
-
-            {/*分界线*/}
-
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
-                {/* 
-                  图表设置与详情
-                */}
                 <ChartSet
                   graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
@@ -1401,8 +1383,6 @@ class RdaAnalysis extends Component {
                       })}
                     </Select>
                   </div>
-
-                  {/* 图表类型 */}
                   <div className="chart-type">
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
@@ -1419,7 +1399,6 @@ class RdaAnalysis extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/*参数调整 */}
                 <ParameterSet
                   parameterState={this.state.parameterState}
                   diagramFn={this.diagramFn}
@@ -1627,7 +1606,6 @@ class RdaAnalysis extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* 主标题设置 */}
                 <ThemeSet
                   themeState={this.state.themeState}
                   diagramFn={this.diagramFn}
@@ -1712,7 +1690,6 @@ class RdaAnalysis extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* X轴设置 */}
                 <XaxisSet
                   xaxisState={this.state.xaxisState}
                   diagramFn={this.diagramFn}
@@ -1863,7 +1840,6 @@ class RdaAnalysis extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* Y轴设置 */}
                 <YaxisSet
                   yaxisState={this.state.yaxisState}
                   diagramFn={this.diagramFn}
@@ -2014,7 +1990,6 @@ class RdaAnalysis extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* 图例设置 */}
                 <LegendSet
                   legendState={this.state.legendState}
                   diagramFn={this.diagramFn}
@@ -2166,7 +2141,6 @@ class RdaAnalysis extends Component {
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>
-            {/* 更新视图 */}
             {this.state.tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
