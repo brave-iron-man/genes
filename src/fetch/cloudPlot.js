@@ -52,5 +52,10 @@ export default {
   // 交互绘图公用接口
   common_result: "plottool/common_result/", // 交互图结果预览的公共接口
   common_sample: "plottool/common_sample/", // 交互图示例数据获取的公用接口
-  common_plot: "plottool/common_plot/" // 交互图提交绘图的公共接口、交互图更新绘图的公共接口
+  common_plot: "plottool/common_plot/", // 交互图提交绘图的公共接口、交互图更新绘图的公共接口
+
+  // 交互环形进化树
+  cirtree: "plottool/cirtree/", // 提交绘图、更新绘图,
+  cirtree_preview: "plottool/cirtree_preview/", // 结果预览
+  cirtree_sample: "plottool/cirtree_sample/" // 示例数据获取
 };
