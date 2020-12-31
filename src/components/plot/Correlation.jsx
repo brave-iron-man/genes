@@ -185,7 +185,7 @@ class Correlation extends Component {
         insig: "pch",
         pch_cex: "3",
         pch_col: "#000000",
-        diag: false,
+        diag: true,
         family: "sans"
       },
       themeParam: {
