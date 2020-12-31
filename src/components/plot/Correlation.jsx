@@ -55,16 +55,15 @@ const color_backup = {
   eight_color: "Bwr"
 };
 const plot_arr = [
-  { name: "circle", value: "circle" },
-  { name: "color", value: "color" },
-  { name: "ellipse", value: "ellipse" },
-  { name: "number", value: "number" },
-  { name: "pie", value: "pie" },
-  { name: "shade", value: "shade" },
-  { name: "square", value: "square" }
+  { name: "circle", value: "circle", icon: "icon-circle1" },
+  { name: "color", value: "color", icon: "icon-heatmap1" },
+  { name: "ellipse", value: "ellipse", icon: "icon-oval" },
+  { name: "number", value: "number", icon: "icon-number" },
+  { name: "pie", value: "pie", icon: "icon-pie" },
+  { name: "shade", value: "shade", icon: "icon-shadow" },
+  { name: "square", value: "square", icon: "icon-Square" }
 ];
 const sort_arr = [
-  { name: "original", value: "original" },
   { name: "AOE", value: "AOE" },
   { name: "FPC", value: "FPC" },
   { name: "hclust", value: "hclust" },
@@ -960,6 +959,13 @@ class Correlation extends Component {
                       {plot_arr.map((item, index) => {
                         return (
                           <Option key={index} value={item.value}>
+                            <span>
+                              <IconFontSymbol
+                                icon={item.icon}
+                                style={{ fontSize: "14px" }}
+                              />
+                            </span>
+                            <span style={{ marginRight: "10px" }}></span>
                             {item.name}
                           </Option>
                         );
@@ -993,6 +999,13 @@ class Correlation extends Component {
                         {plot_arr.map((item, index) => {
                           return (
                             <Option key={index} value={item.value}>
+                              <span>
+                                <IconFontSymbol
+                                  icon={item.icon}
+                                  style={{ fontSize: "14px" }}
+                                />
+                              </span>
+                              <span style={{ marginRight: "10px" }}></span>
                               {item.name}
                             </Option>
                           );
@@ -1021,6 +1034,13 @@ class Correlation extends Component {
                         {plot_arr.map((item, index) => {
                           return (
                             <Option key={index} value={item.value}>
+                              <span>
+                                <IconFontSymbol
+                                  icon={item.icon}
+                                  style={{ fontSize: "14px" }}
+                                />
+                              </span>
+                              <span style={{ marginRight: "10px" }}></span>
                               {item.name}
                             </Option>
                           );

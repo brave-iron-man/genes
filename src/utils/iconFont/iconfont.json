@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "19164561",
+      "name": "pie",
+      "font_class": "pie",
+      "unicode": "e7cb",
+      "unicode_decimal": 59339
+    },
+    {
       "icon_id": "19137102",
       "name": "cross",
       "font_class": "cross",

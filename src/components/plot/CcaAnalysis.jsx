@@ -374,7 +374,7 @@ class CcaAnalysis extends Component {
             columns2: table2.columns,
             data3: table3.data,
             columns3: table3.columns,
-            project_path: project_path,
+            project_path: project_path + "?random=" + new Date().toUTCString(),
 
             selected: selected,
             download_obj: download_obj,
@@ -564,7 +564,10 @@ class CcaAnalysis extends Component {
           data3: group_show.data,
           error3: "",
           submitState: 0,
-          project_path: res.data.sample_data.png.preview,
+          project_path:
+            res.data.sample_data.png.preview +
+            "?random=" +
+            new Date().toUTCString(),
           download_obj: download_obj,
           checkedList: first_factor,
           plainOptions: first_factor,
@@ -1026,7 +1029,10 @@ class CcaAnalysis extends Component {
           storageFn("tab", 1);
           this.setState(
             {
-              project_path: res.data.plot_data.png.preview,
+              project_path:
+                res.data.plot_data.png.preview +
+                "?random=" +
+                new Date().toUTCString(),
               tab: 1,
               submitState: 2,
               updateState: 2,
@@ -1092,7 +1098,10 @@ class CcaAnalysis extends Component {
 
         this.setState(
           {
-            project_path: res.data.plot_data.png.preview,
+            project_path:
+              res.data.plot_data.png.preview +
+              "?random=" +
+              new Date().toUTCString(),
             download_obj: download_obj
           },
           () => {
@@ -1246,8 +1255,6 @@ class CcaAnalysis extends Component {
       legendParam,
       parameterParam
     } = this.state;
-    const random = new Date();
-
     const downMenu = (
       <Menu>
         <Menu.Item key="png">
@@ -1272,10 +1279,7 @@ class CcaAnalysis extends Component {
             />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
-                <Zmage
-                  className="zmage-container"
-                  src={project_path + "?random=" + random.toUTCString()}
-                />
+                <Zmage className="zmage-container" src={project_path} />
               </div>
 
               <div className="menu-down-container menu-down-container-other">
