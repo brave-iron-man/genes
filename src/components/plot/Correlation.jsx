@@ -958,32 +958,41 @@ class Correlation extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      整体元素
-                    </div>
-                    <Select
-                      value={chartParam.style}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "style", "chartParam")
-                      }
+                  <div
+                    style={{
+                      display: chartParam.type == "combine" ? "none" : "block"
+                    }}
+                  >
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
                     >
-                      {plot_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <span>
-                              <IconFontSymbol
-                                icon={item.icon}
-                                style={{ fontSize: "14px" }}
-                              />
-                            </span>
-                            <span style={{ marginRight: "10px" }}></span>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
+                      <div className="chart-color-item1 new-chart-title">
+                        图形样式
+                      </div>
+                      <Select
+                        value={chartParam.style}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(value, "style", "chartParam")
+                        }
+                      >
+                        {plot_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item.value}>
+                              <span>
+                                <IconFontSymbol
+                                  icon={item.icon}
+                                  style={{ fontSize: "14px" }}
+                                />
+                              </span>
+                              <span style={{ marginRight: "10px" }}></span>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
                   </div>
 
                   <div
@@ -996,7 +1005,7 @@ class Correlation extends Component {
                       style={{ borderBottom: "none" }}
                     >
                       <div className="chart-color-item1 new-chart-title">
-                        上三角
+                        上三角样式
                       </div>
                       <Select
                         value={chartParam.upper_style}
@@ -1031,7 +1040,7 @@ class Correlation extends Component {
                       style={{ borderBottom: "none" }}
                     >
                       <div className="chart-color-item1 new-chart-title">
-                        下三角
+                        下三角样式
                       </div>
                       <Select
                         value={chartParam.lower_style}
@@ -1342,79 +1351,93 @@ class Correlation extends Component {
                   </div>
 
                   <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
+                    style={{ display: chartParam.addCoef ? "block" : "none" }}
                   >
                     <div
-                      className="color-template"
-                      style={{ marginBottom: "0px" }}
+                      className="color-template-box chart-style"
+                      style={{ borderBottom: "none" }}
                     >
-                      <div className="color-template-item1 new-chart-title">
-                        系数值颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.number_col }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.number_col)}
+                      <div
+                        className="color-template"
+                        style={{ marginBottom: "0px" }}
+                      >
+                        <div className="color-template-item1 new-chart-title">
+                          系数值颜色
                         </div>
-                        <div className="correlation-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                            alt=""
-                          />
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{ background: chartParam.number_col }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(chartParam.number_col)}
+                          </div>
+                          <div className="correlation-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                              alt=""
+                            />
+                          </div>
                         </div>
                       </div>
+                      <div className="colpick-move correlation-color-colpick"></div>
                     </div>
-                    <div className="colpick-move correlation-color-colpick"></div>
-                  </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      系数值大小
-                    </div>
-                    <Select
-                      value={chartParam.number_cex}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "number_cex", "chartParam")
-                      }
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
                     >
-                      {correlation_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                      <div className="chart-color-item1 new-chart-title">
+                        系数值大小
+                      </div>
+                      <Select
+                        value={chartParam.number_cex}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "number_cex",
+                            "chartParam"
+                          )
+                        }
+                      >
+                        {correlation_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      小数位数
-                    </div>
-                    <Select
-                      value={chartParam.number_digits}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "number_digits",
-                          "chartParam"
-                        )
-                      }
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
                     >
-                      {number_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
+                      <div className="chart-color-item1 new-chart-title">
+                        小数位数
+                      </div>
+                      <Select
+                        value={chartParam.number_digits}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "number_digits",
+                            "chartParam"
+                          )
+                        }
+                      >
+                        {number_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
@@ -1429,92 +1452,105 @@ class Correlation extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      显著水平
-                    </div>
-                    <Select
-                      value={chartParam.sig_level}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "sig_level", "chartParam")
-                      }
-                    >
-                      <Option value="0.01">0.01</Option>
-                      <Option value="0.05">0.05</Option>
-                    </Select>
-                  </div>
-
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      标识类型
-                    </div>
-                    <Select
-                      value={chartParam.insig}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "insig", "chartParam")
-                      }
-                    >
-                      {sign_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
-
                   <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
+                    style={{ display: chartParam.add_insig ? "block" : "none" }}
                   >
                     <div
-                      className="color-template"
-                      style={{ marginBottom: "0px" }}
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
                     >
-                      <div className="color-template-item1 new-chart-title">
-                        标识颜色
+                      <div className="chart-color-item1 new-chart-title">
+                        显著水平
                       </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.pch_col }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.pch_col)}
-                        </div>
-                        <div className="sign-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                            alt=""
-                          />
-                        </div>
-                      </div>
+                      <Select
+                        value={chartParam.sig_level}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(value, "sig_level", "chartParam")
+                        }
+                      >
+                        <Option value="0.01">0.01</Option>
+                        <Option value="0.05">0.05</Option>
+                      </Select>
                     </div>
-                    <div className="colpick-move sign-color-colpick"></div>
-                  </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      标识大小
-                    </div>
-                    <Select
-                      value={chartParam.pch_cex}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "pch_cex", "chartParam")
-                      }
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
                     >
-                      {correlation_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
+                      <div className="chart-color-item1 new-chart-title">
+                        标识类型
+                      </div>
+                      <Select
+                        value={chartParam.insig}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(value, "insig", "chartParam")
+                        }
+                      >
+                        {sign_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item.value}>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
+
+                    <div
+                      className="color-template-box chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div
+                        className="color-template"
+                        style={{ marginBottom: "0px" }}
+                      >
+                        <div className="color-template-item1 new-chart-title">
+                          标识颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{ background: chartParam.pch_col }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(chartParam.pch_col)}
+                          </div>
+                          <div className="sign-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                              alt=""
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="colpick-move sign-color-colpick"></div>
+                    </div>
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        标识大小
+                      </div>
+                      <Select
+                        value={chartParam.pch_cex}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(value, "pch_cex", "chartParam")
+                        }
+                      >
+                        {correlation_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
                   </div>
                 </ItemListContainer>
 
