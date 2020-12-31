@@ -960,12 +960,6 @@ class Correlation extends Component {
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
-                      图形样式
-                    </div>
-                  </div>
-
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
                       整体元素
                     </div>
                     <Select
