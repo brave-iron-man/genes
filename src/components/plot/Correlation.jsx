@@ -64,6 +64,7 @@ const plot_arr = [
   { name: "square", value: "square", icon: "icon-Square" }
 ];
 const sort_arr = [
+  { name: "original", value: "original" },
   { name: "AOE", value: "AOE" },
   { name: "FPC", value: "FPC" },
   { name: "hclust", value: "hclust" },
@@ -107,10 +108,28 @@ const sign_arr = [
 ];
 const sign_number = ["3", "5", "7", "9", "11"];
 const tag_obj = {
-  full: ["lt", "d", "n"],
-  lower: ["ld", "lt", "n"],
-  upper: ["td", "lt", "n"],
-  combine: ["lt", "d", "n"]
+  full: [
+    { value: "lt", name: "left-top" },
+    { value: "d", name: "diag" },
+    { value: "n", name: "none" }
+  ],
+  lower: [
+    { value: "ld", name: "left-diag" },
+    { value: "lt", name: "left-top" },
+    { value: "n", name: "none" },
+    { value: "d", name: "diag" }
+  ],
+  upper: [
+    { value: "td", name: "top-diag" },
+    { value: "lt", name: "left-top" },
+    { value: "n", name: "none" },
+    { value: "d", name: "diag" }
+  ],
+  combine: [
+    { value: "lt", name: "left-top" },
+    { value: "d", name: "diag" },
+    { value: "n", name: "none" }
+  ]
 };
 
 class Correlation extends Component {
@@ -175,7 +194,7 @@ class Correlation extends Component {
         main_col: "#000000"
       },
       tagParam: {
-        tl_pos: tag_obj["full"][0],
+        tl_pos: tag_obj["full"][0].value,
         tl_col: "#000000",
         tl_cex: "1",
         tl_srt: "45"
@@ -513,16 +532,16 @@ class Correlation extends Component {
     selected[index] = true;
     if (index == 0) {
       chartParam["type"] = "full";
-      tagParam["tl_pos"] = tag_obj["full"][0];
+      tagParam["tl_pos"] = tag_obj["full"][0].value;
     } else if (index == 1) {
       chartParam["type"] = "lower";
-      tagParam["tl_pos"] = tag_obj["lower"][0];
+      tagParam["tl_pos"] = tag_obj["lower"][0].value;
     } else if (index == 2) {
       chartParam["type"] = "upper";
-      tagParam["tl_pos"] = tag_obj["upper"][0];
+      tagParam["tl_pos"] = tag_obj["upper"][0].value;
     } else {
       chartParam["type"] = "combine";
-      tagParam["tl_pos"] = tag_obj["combine"][0];
+      tagParam["tl_pos"] = tag_obj["combine"][0].value;
     }
     this.setState({
       selected,
@@ -1596,8 +1615,8 @@ class Correlation extends Component {
                       }
                     >
                       {tag_obj[chartParam.type].map((item, index) => (
-                        <Option key={index} value={item}>
-                          {item}
+                        <Option key={index} value={item.value}>
+                          {item.name}
                         </Option>
                       ))}
                     </Select>
@@ -1694,9 +1713,9 @@ class Correlation extends Component {
                         this.formValueChange(value, "cl_pos", "legendParam")
                       }
                     >
-                      <Option value="r">r</Option>
-                      <Option value="b">b</Option>
-                      <Option value="n">n</Option>
+                      <Option value="r">right</Option>
+                      <Option value="b">bottom</Option>
+                      <Option value="n">none</Option>
                     </Select>
                   </div>
 
