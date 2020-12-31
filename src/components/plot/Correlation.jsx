@@ -306,7 +306,7 @@ class Correlation extends Component {
             plot_file_path: plot_file_path,
             data: table.data,
             columns: table.columns,
-            project_path: project_path,
+            project_path: project_path + "?random=" + new Date().toUTCString(),
             selected: selected,
             download_obj: download_obj,
             submitState: 2,
@@ -379,7 +379,10 @@ class Correlation extends Component {
           data: dataSource.data,
           error: "",
           submitState: 0,
-          project_path: res.data.result_data.png.preview,
+          project_path:
+            res.data.result_data.png.preview +
+            "?random=" +
+            new Date().toUTCString(),
           download_obj: download_obj
         });
       } else {
@@ -685,7 +688,10 @@ class Correlation extends Component {
           storageFn("tab", 1);
           this.setState(
             {
-              project_path: res.data.result_data.png.preview,
+              project_path:
+                res.data.result_data.png.preview +
+                "?random=" +
+                new Date().toUTCString(),
               tab: 1,
               submitState: 2,
               updateState: 2,
@@ -746,7 +752,10 @@ class Correlation extends Component {
         download_obj["table"] = res.data.result_data.zip.down_url;
         this.setState(
           {
-            project_path: res.data.result_data.png.preview,
+            project_path:
+              res.data.result_data.png.preview +
+              "?random=" +
+              new Date().toUTCString(),
             download_obj: download_obj
           },
           () => {
@@ -813,7 +822,6 @@ class Correlation extends Component {
       tagParam,
       legendParam
     } = this.state;
-    const random = new Date();
     const downMenu = (
       <Menu>
         <Menu.Item key="png">
@@ -838,10 +846,7 @@ class Correlation extends Component {
             />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
-                <Zmage
-                  className="zmage-container"
-                  src={project_path + "?random=" + random.toUTCString()}
-                />
+                <Zmage className="zmage-container" src={project_path} />
               </div>
 
               <div className="menu-down-container menu-down-container-other">
