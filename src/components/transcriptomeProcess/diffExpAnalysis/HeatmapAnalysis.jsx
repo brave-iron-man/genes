@@ -535,14 +535,14 @@ class HeatmapAnalysis extends Component {
         if (res.data.is_async.is_async) {
           message.success(
             `已更新,请稍后选择刷新,记录号为：${
-              res.data.rnumber == "null" ? "origin" : res.data.rnumber
+              res.data.rnumber == null ? "origin" : res.data.rnumber
             }`
           );
         } else {
           this.setState({ recordValue: res.data.rnumber });
           message.success(
             `分析成功,记录号为：${
-              res.data.rnumber == "null" ? "origin" : res.data.rnumber
+              res.data.rnumber == null ? "origin" : res.data.rnumber
             }`
           );
           this.sequence({
