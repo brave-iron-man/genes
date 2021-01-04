@@ -119,11 +119,11 @@ const theme_arr = [
   { name: "theme_void", value: "12" }
 ];
 const sign_arr = [
-  { name: "pch", value: "pch" },
-  { name: "p-value", value: "p-value" },
-  { name: "blank", value: "blank" },
-  { name: "n", value: "n" },
-  { name: "label_sig", value: "label_sig" }
+  { name: "不显著点", value: "pch" },
+  { name: "显著点", value: "label_sig" },
+  { name: "不显著点p值", value: "p-value" },
+  { name: "不显著点空白", value: "blank" },
+  { name: "不标识", value: "n" }
 ];
 const sign_number = ["3", "5", "7", "9", "11"];
 const tag_obj = {
@@ -1549,7 +1549,7 @@ class Correlation extends Component {
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
-                      非显著性标识
+                      显著性标识
                     </div>
                     <div className="chart-style-item2">
                       <Switch
