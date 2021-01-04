@@ -6,6 +6,48 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "19189252",
+      "name": "border_heat_map",
+      "font_class": "border_heat_map",
+      "unicode": "e7ce",
+      "unicode_decimal": 59342
+    },
+    {
+      "icon_id": "19189253",
+      "name": "border_triangle_down",
+      "font_class": "border_triangle_down",
+      "unicode": "e7cf",
+      "unicode_decimal": 59343
+    },
+    {
+      "icon_id": "19189254",
+      "name": "border_triangle_up",
+      "font_class": "border_triangle_up",
+      "unicode": "e7d0",
+      "unicode_decimal": 59344
+    },
+    {
+      "icon_id": "19189255",
+      "name": "g_border_heat_map",
+      "font_class": "g_border_heat_map",
+      "unicode": "e7d1",
+      "unicode_decimal": 59345
+    },
+    {
+      "icon_id": "19189256",
+      "name": "g_border_triangle_up",
+      "font_class": "g_border_triangle_up",
+      "unicode": "e7d2",
+      "unicode_decimal": 59346
+    },
+    {
+      "icon_id": "19189258",
+      "name": "g_border_triangle_down",
+      "font_class": "g_border_triangle_down",
+      "unicode": "e7d3",
+      "unicode_decimal": 59347
+    },
+    {
       "icon_id": "19186562",
       "name": "thick_branches",
       "font_class": "thick_branches",

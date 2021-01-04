@@ -1802,7 +1802,6 @@ class StreamgraphChart extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* 图例设置 */}
                 <LegendSet
                   legendState={this.state.legendState}
                   diagramFn={this.diagramFn}

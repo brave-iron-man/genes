@@ -22,7 +22,11 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 
@@ -114,42 +118,9 @@ class WaterfallChart extends Component {
       },
       width: 0,
       height: 0,
-      chartData: [
-        {
-          name: "日用品",
-          value: 300
-        },
-        {
-          name: "伙食费",
-          value: 900
-        },
-        {
-          name: "交通费",
-          value: 200
-        },
-        {
-          name: "水电费",
-          value: 300
-        },
-        {
-          name: "房租",
-          value: 1200
-        },
-        {
-          name: "商场消费",
-          value: 1000
-        },
-        {
-          name: "应酬交际",
-          value: -2000
-        },
-        {
-          name: "总费用",
-          value: 1900
-        }
-      ]
+      chartData: []
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -160,79 +131,81 @@ class WaterfallChart extends Component {
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
 
-    this.resizeChange();
-
     if (storageFn("WaterfallChart")) {
-      // let plot = JSON.parse(storageFn("WaterfallChart"));
-      // this.chartOpen = plot.noState.chartOpen;
-      // this.setState(
-      //   {
-      //     ...plot.submit,
-      //     ...plot.other
-      //   },
-      //   () => {
-      //     this.resizeChange();
-      //   }
-      // );
+      let plot = JSON.parse(storageFn("WaterfallChart"));
+      this.chartOpen = plot.noState.chartOpen;
+      this.setState(
+        {
+          ...plot.submit,
+          ...plot.other
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
     } else {
-      // if (this.props.location.state) {
-      //   let project_id = this.props.location.state.project_id;
-      //   this.previewData(project_id);
-      // } else {
-      //   this.sampleFn();
-      // }
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
     }
   }
 
   previewData = project_id => {
-    // this.chartOpen = true;
-    // let { chartParam, xaxisParam, yaxisParam } = this.state;
-    // let param = {
-    //   chartParam: chartParam,
-    //   xaxisParam: xaxisParam,
-    //   yaxisParam: yaxisParam
-    // };
-    // handleFetchPostJson("/plottool/violin_preview/", {
-    //   project_id: project_id
-    // }).then(res => {
-    //   if (res.data.code === 2000) {
-    //     let { chartParam, xaxisParam, yaxisParam } = this.state;
-    //     let data_file = res.data.data_file,
-    //       param_data = res.data.param_data,
-    //       chartData = res.data.plot_data;
-    //     for (let key in param_data) {
-    //       let value = param_data[key];
-    //       if (chartParam.hasOwnProperty(key)) {
-    //         param["chartParam"][key] = value;
-    //       }
-    //       if (xaxisParam.hasOwnProperty(key)) {
-    //         param["xaxisParam"][key] = value;
-    //       }
-    //       if (yaxisParam.hasOwnProperty(key)) {
-    //         param["yaxisParam"][key] = value;
-    //       }
-    //     }
-    //     let data = dataReorganization(data_file.show_data);
-    //     this.setState(
-    //       {
-    //         ...param,
-    //         submitState: 1,
-    //         project_id: project_id,
-    //         plot_file_path: data_file.path,
-    //         data: data.data,
-    //         columns: data.columns,
-    //         tab: 1,
-    //         chartData: chartData,
-    //         isFontweight: true,
-    //       },
-    //       () => {
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     message.warning(res.data.message);
-    //   }
-    // });
+    this.chartOpen = true;
+    let { chartParam, xaxisParam, yaxisParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam
+    };
+    handleFetchPostJson("/plottool/common_result/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let { chartParam, xaxisParam, yaxisParam } = this.state;
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          chartData = res.data.plot_data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (chartParam.hasOwnProperty(key)) {
+            param["chartParam"][key] = value;
+          }
+          if (xaxisParam.hasOwnProperty(key)) {
+            param["xaxisParam"][key] = value;
+          }
+          if (yaxisParam.hasOwnProperty(key)) {
+            param["yaxisParam"][key] = value;
+          }
+        }
+        let data = dataReorganization(
+          data_file.show_data.length > 51
+            ? data_file.show_data.slice(0, 51)
+            : data_file.show_data
+        );
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            isFontweight: true,
+            chartData: chartData
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
   };
 
   resizeChange = () => {
@@ -295,36 +268,39 @@ class WaterfallChart extends Component {
   }
 
   sampleFn = isFontweight => {
-    // handleFetchGet("/plottool/vio_sample/").then(res => {
-    //   if (res.data.code === 2000) {
-    //     const data = res.data.data;
-    //     const dataSource = dataReorganization(
-    //       data.show_data.length > 51
-    //         ? data.show_data.slice(0, 51)
-    //         : data.show_data
-    //     );
-    //     this.setState(
-    //       {
-    //         plot_file_path: data.data_path,
-    //         downloadUrl: data.data_path,
-    //         isFontweight: isFontweight,
-    //         columns: dataSource.columns,
-    //         data: dataSource.data,
-    //         error: "",
-    //         submitState: 0,
-    //         chartData: res.data.json || [],
-    //       },
-    //       () => {
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       downloadUrl: "",
-    //       error: (res && res.data && res.data.message) || "示例文件出错啦"
-    //     });
-    //   }
-    // });
+    handleFetchGet("/plottool/common_sample/?plot_type=InteWaterfallPlot").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          const plot_data = res.data.json.plot_data;
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              chartData: plot_data
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
+      }
+    );
   };
 
   showUpload = () => {
@@ -396,7 +372,7 @@ class WaterfallChart extends Component {
       yaxisParam: yaxisParam
     });
     this.createChart();
-    // this.updateFn();
+    this.updateFn();
   };
 
   radioChange = e => {
@@ -408,6 +384,7 @@ class WaterfallChart extends Component {
       },
       () => {
         this.createChart();
+        this.updateFn();
       }
     );
   };
@@ -470,134 +447,105 @@ class WaterfallChart extends Component {
           yaxisParam: yaxisParam
         });
         this.createChart();
-        // this.updateFn();
+        this.updateFn();
         $(el).colpickHide();
       }
     });
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/violin/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: res.data.plot_data || []
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        let chartData = res.data.plot_data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: chartData
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   paramsFn = () => {
     const params = {};
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      plot_file_path
-    } = this.state;
-    let plot_param = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam
-    );
+    const { chartParam, xaxisParam, yaxisParam, plot_file_path } = this.state;
+    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
+    params["plot_name"] = "InteWaterfallPlot";
     return params;
   };
 
   saveArg = () => {
-    // const { chartParam, xaxisParam, yaxisParam, chartData } = this.state;
-    // const stateValue = this.state;
-    // const plotparams = {
-    //   submit: {
-    //     chartParam: chartParam,
-    //     xaxisParam: xaxisParam,
-    //     yaxisParam: yaxisParam
-    //   },
-    //   other: {
-    //     data: stateValue.data,
-    //     columns: stateValue.columns,
-    //     fileState: stateValue.fileState,
-    //     graphState: stateValue.graphState,
-    //     xaxisState: stateValue.xaxisState,
-    //     yaxisState: stateValue.yaxisState,
-    //     submitState: stateValue.submitState,
-    //     project_id: stateValue.project_id,
-    //     chartData: chartData,
-    //     plot_file_path: stateValue.plot_file_path
-    //   },
-    //   noState: {
-    //     chartOpen: this.chartOpen
-    //   }
-    // };
-    // storageFn("WaterfallChart", JSON.stringify(plotparams));
+    const { chartParam, xaxisParam, yaxisParam, chartData } = this.state;
+    const stateValue = this.state;
+    const plotparams = {
+      submit: {
+        chartParam: chartParam,
+        xaxisParam: xaxisParam,
+        yaxisParam: yaxisParam
+      },
+      other: {
+        data: stateValue.data,
+        columns: stateValue.columns,
+        fileState: stateValue.fileState,
+        graphState: stateValue.graphState,
+        xaxisState: stateValue.xaxisState,
+        yaxisState: stateValue.yaxisState,
+        submitState: stateValue.submitState,
+        project_id: stateValue.project_id,
+        chartData: chartData,
+        plot_file_path: stateValue.plot_file_path
+      },
+      noState: {
+        chartOpen: this.chartOpen
+      }
+    };
+    storageFn("WaterfallChart", JSON.stringify(plotparams));
   };
 
   updateFn = debounceOther(() => {
-    // const {
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   project_id
-    // } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam
-    // );
-    // params["plot_param"] = plot_param;
-    // handleFetchPostJson("/plottool/violin_update/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.saveArg();
+        this.resizeChange();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   createChart = () => {
@@ -609,7 +557,7 @@ class WaterfallChart extends Component {
       xaxisParam,
       yaxisParam
     } = this.state;
-
+    const total = chartData[chartData.length - 1].name;
     const chartDataFields = [];
     chartData.forEach(item => {
       let obj = {};
@@ -710,7 +658,7 @@ class WaterfallChart extends Component {
         for (let i = 0; i < chartData.length; i++) {
           let item = chartData[i];
           if (item.name == name) {
-            if (name == "总费用") {
+            if (name == total) {
               return chartParam.total_color;
             } else {
               if (item.value >= 0) {
@@ -722,27 +670,17 @@ class WaterfallChart extends Component {
             }
           }
         }
-
-        // if (name === "总费用") {
-        //   return chartParam.total_color;
-        // } else {
-        //   if (value >= 0) {
-        //     return chartParam.chart_color;
-        //   } else {
-        //     return chartParam.other_color;
-        //   }
-        // }
       })
       .tooltip("name*value", (name, value) => {
         if (G2.Util.isArray(value)) {
           return {
-            name: "生活费",
+            name: "value",
             value: value[1] - value[0]
           };
         }
 
         return {
-          name: "生活费",
+          name: "value",
           value: value
         };
       })
@@ -974,7 +912,7 @@ class WaterfallChart extends Component {
                   >
                     <div className="color-template">
                       <div className="color-template-item1 new-chart-title">
-                        图表颜色
+                        正值颜色
                       </div>
                       <div className="color-template-item2 new-right-element-color">
                         <div
@@ -993,33 +931,6 @@ class WaterfallChart extends Component {
                       </div>
                     </div>
                     <div className="colpick-move chart-all-color-colpick"></div>
-                  </div>
-
-                  <div
-                    className="color-template-box"
-                    style={{ marginTop: "20px" }}
-                  >
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        汇总颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.total_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.total_color)}
-                        </div>
-                        <div className="total-all-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                            alt=""
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="colpick-move total-all-color-colpick"></div>
                   </div>
 
                   <div
@@ -1049,6 +960,33 @@ class WaterfallChart extends Component {
                     <div className="colpick-move other-all-color-colpick"></div>
                   </div>
 
+                  <div
+                    className="color-template-box"
+                    style={{ marginTop: "20px" }}
+                  >
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        汇总颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: chartParam.total_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(chartParam.total_color)}
+                        </div>
+                        <div className="total-all-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move total-all-color-colpick"></div>
+                  </div>
+
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
                       显示连接线
@@ -1058,8 +996,8 @@ class WaterfallChart extends Component {
                         onChange={e => this.radioChange(e, "line")}
                         value={chartParam.line}
                       >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
+                        <Radio value={true}>显示</Radio>
+                        <Radio value={false}>隐藏</Radio>
                       </Radio.Group>
                     </div>
                   </div>

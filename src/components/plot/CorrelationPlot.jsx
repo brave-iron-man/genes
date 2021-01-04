@@ -2565,7 +2565,6 @@ class CorrelationPlot extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/*参数调整 */}
                 <ParameterSet
                   parameterState={this.state.parameterState}
                   diagramFn={this.diagramFn}

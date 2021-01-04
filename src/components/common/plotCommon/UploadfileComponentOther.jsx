@@ -255,31 +255,48 @@ class UploadfileComponentOther extends Component {
         </div>
         {/* 提交绘图 */}
 
-        <div className="submit-box" style={{ paddingBottom: "15px" }}>
-          {this.props.submitTxt.length > 4 ? (
-            <div className="submit linear-gradient-btn-hover">
-              {this.props.submitTxt}
-            </div>
-          ) : this.props.submitState === 2 ? (
-            <div
-              className={`submit linear-gradient-btn"
-              }`}
-            >
-              {this.props.submitTxt}
-            </div>
-          ) : (
+        {this.props.isCorrelation ? (
+          <div className="submit-box">
             <div
               onClick={this.submitImg}
               className={`submit${
-                this.props.submitState
+                this.props.submitState === 2
                   ? " submit-disable"
+                  : this.props.submitState === 1
+                  ? " linear-gradient-btn"
                   : " linear-gradient-btn-hover"
               }`}
             >
               {this.props.submitTxt}
             </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="submit-box" style={{ paddingBottom: "15px" }}>
+            {this.props.submitTxt.length > 4 ? (
+              <div className="submit linear-gradient-btn-hover">
+                {this.props.submitTxt}
+              </div>
+            ) : this.props.submitState === 2 ? (
+              <div
+                className={`submit linear-gradient-btn"
+              }`}
+              >
+                {this.props.submitTxt}
+              </div>
+            ) : (
+              <div
+                onClick={this.submitImg}
+                className={`submit${
+                  this.props.submitState
+                    ? " submit-disable"
+                    : " linear-gradient-btn-hover"
+                }`}
+              >
+                {this.props.submitTxt}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   }

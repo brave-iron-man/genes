@@ -1294,8 +1294,6 @@ class SpiralHeatmap extends Component {
                     <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
-
-                {/* 图例设置 */}
                 <LegendSet
                   legendState={this.state.legendState}
                   diagramFn={this.diagramFn}
