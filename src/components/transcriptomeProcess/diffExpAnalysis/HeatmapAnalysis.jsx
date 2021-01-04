@@ -524,7 +524,7 @@ class HeatmapAnalysis extends Component {
       drawing: true
     });
     handleFetchPut("trans/static_heatmap/", {
-      record: recordValue,
+      record: recordValue === "origin" ? null : recordValue,
       project_id: project_id,
       plot_param: paramSet
     }).then(res => {
@@ -534,7 +534,9 @@ class HeatmapAnalysis extends Component {
         });
         if (res.data.is_async.is_async) {
           message.success(
-            `已更新,请稍后选择刷新,记录号为：${res.data.rnumber}`
+            `已更新,请稍后选择刷新,记录号为：${
+              res.data.rnumber == "null" ? "origin" : res.data.rnumber
+            }`
           );
         } else {
           this.setState({ recordValue: res.data.rnumber });

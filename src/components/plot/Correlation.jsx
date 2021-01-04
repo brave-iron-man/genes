@@ -99,6 +99,21 @@ const shadow_arr = [
   { name: "positive", value: "positive" },
   { name: "all", value: "all" }
 ];
+
+const theme_arr = [
+  { name: "theme_grid", value: "1" },
+  { name: "theme_calc", value: "2" },
+  { name: "theme_classic", value: "3" },
+  { name: "theme_excel", value: "4" },
+  { name: "theme_few", value: "5" },
+  { name: "theme_gdocs", value: "6" },
+  { name: "theme_gray", value: "7" },
+  { name: "theme_minimal", value: "8" },
+  { name: "theme_pander", value: "9" },
+  { name: "theme_solarized", value: "10" },
+  { name: "theme_stata", value: "11" },
+  { name: "theme_void", value: "12" }
+];
 const sign_arr = [
   { name: "pch", value: "pch" },
   { name: "p-value", value: "p-value" },
@@ -165,6 +180,7 @@ class Correlation extends Component {
         color: "BrBG",
         type: "full",
         style: "circle",
+        gg_theme: "1",
         upper_style: "circle",
         lower_style: "color",
         scale: "none",
@@ -227,9 +243,27 @@ class Correlation extends Component {
           iconActive: "icon-space",
           name: "combine",
           disabled: false
+        },
+        {
+          icon: "icon-g_border_heat_map",
+          iconActive: "icon-border_heat_map",
+          name: "gfull",
+          disabled: false
+        },
+        {
+          icon: "icon-g_border_triangle_up",
+          iconActive: "icon-border_triangle_up",
+          name: "gupper",
+          disabled: false
+        },
+        {
+          icon: "icon-g_border_triangle_down",
+          iconActive: "icon-border_triangle_down",
+          name: "glower",
+          disabled: false
         }
       ],
-      selected: [true, false, false, false]
+      selected: [true, false, false, false, false, false, false]
     };
     this.timeOut = null;
   }
@@ -539,9 +573,18 @@ class Correlation extends Component {
     } else if (index == 2) {
       chartParam["type"] = "upper";
       tagParam["tl_pos"] = tag_obj["upper"][0].value;
-    } else {
+    } else if (index == 3) {
       chartParam["type"] = "combine";
       tagParam["tl_pos"] = tag_obj["combine"][0].value;
+    } else if (index == 4) {
+      chartParam["type"] = "gfull";
+      tagParam["tl_pos"] = "d";
+    } else if (index == 5) {
+      chartParam["type"] = "gupper";
+      tagParam["tl_pos"] = "d";
+    } else {
+      chartParam["type"] = "glower";
+      tagParam["tl_pos"] = "d";
     }
     this.setState({
       selected,
@@ -943,7 +986,7 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-type">
+                  <div className="chart-type" style={{ paddingBottom: "0" }}>
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
@@ -953,6 +996,7 @@ class Correlation extends Component {
                           selectClick={this.selectClick}
                           selected={this.state.selected}
                           iconSelectedArr={this.state.iconSelectedArr}
+                          isCorrelation={true}
                         />
                       </div>
                     </div>
@@ -987,6 +1031,41 @@ class Correlation extends Component {
                                 />
                               </span>
                               <span style={{ marginRight: "10px" }}></span>
+                              {item.name}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      display:
+                        chartParam.type == "gfull" ||
+                        chartParam.type == "gupper" ||
+                        chartParam.type == "glower"
+                          ? "block"
+                          : "none"
+                    }}
+                  >
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        主题样式
+                      </div>
+                      <Select
+                        value={chartParam.gg_theme}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(value, "gg_theme", "chartParam")
+                        }
+                      >
+                        {theme_arr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item.value}>
                               {item.name}
                             </Option>
                           );
@@ -1643,8 +1722,20 @@ class Correlation extends Component {
                       onChange={value =>
                         this.formValueChange(value, "tl_pos", "tagParam")
                       }
+                      disabled={
+                        chartParam.type == "gfull" ||
+                        chartParam.type == "gupper" ||
+                        chartParam.type == "glower"
+                          ? true
+                          : false
+                      }
                     >
-                      {tag_obj[chartParam.type].map((item, index) => (
+                      {(chartParam.type == "gfull" ||
+                      chartParam.type == "gupper" ||
+                      chartParam.type == "glower"
+                        ? tag_obj["full"]
+                        : tag_obj[chartParam.type]
+                      ).map((item, index) => (
                         <Option key={index} value={item.value}>
                           {item.name}
                         </Option>
