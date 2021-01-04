@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "19186562",
+      "name": "thick_branches",
+      "font_class": "thick_branches",
+      "unicode": "e7cc",
+      "unicode_decimal": 59340
+    },
+    {
+      "icon_id": "19186563",
+      "name": "branch_fine",
+      "font_class": "branch_fine",
+      "unicode": "e7cd",
+      "unicode_decimal": 59341
+    },
+    {
+      "icon_id": "19164561",
+      "name": "pie",
+      "font_class": "pie",
+      "unicode": "e7cb",
+      "unicode_decimal": 59339
+    },
+    {
       "icon_id": "19137102",
       "name": "cross",
       "font_class": "cross",

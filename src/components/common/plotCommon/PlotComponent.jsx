@@ -670,6 +670,7 @@ class FileUploadComponent extends Component {
           defaultAcceptType;
 
         const strArr = file.name.split(".");
+        console.log(strArr);
         if (strArr.length !== 2) {
           uploadCallback("error", "文件名格式不正确！");
           return false;

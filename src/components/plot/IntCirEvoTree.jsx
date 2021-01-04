@@ -5,6 +5,7 @@ import $ from "jquery";
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
+  symbolIcon,
   storageFn,
   storageDel,
   downloadImg,
@@ -13,12 +14,14 @@ import {
   cloudPlotMsgSuccess
 } from "../../utils/utils";
 import {
+  NodeSizeInput,
   SliderComponent,
   TooltipComponent,
   ThemeSetComponent,
   CloudTitleComponent,
   FileUploadComponent,
   ChartColorsComponent,
+  CustomColorComponent,
   DownloadMenuComponent,
   DecimalDigitsComponent,
   ThemeSetRotateComponent,
@@ -27,6 +30,7 @@ import {
 import {
   valueArr,
   Transparency,
+  RadioWordwrap,
   InputAddonComponent,
   MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
@@ -40,11 +44,10 @@ import {
   handleFetchPostJson
 } from "../../request/request";
 import api from "../../fetch/cloudPlot";
-import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 import { data } from "../plot/treeData";
 const { Panel } = Collapse;
-
+let timer = null;
 let timerInput = null;
 const downloadArr = [
   {
@@ -61,12 +64,23 @@ const downloadArr = [
   }
 ];
 
+const radioArr = [
+  {
+    name: "显示",
+    value: true
+  },
+  {
+    name: "隐藏",
+    value: false
+  }
+];
+
+const re = /^([0-9]{0,1}|10)$/;
 export default class IntCirEvoTree extends Component {
   state = {
     tab: 0,
-    width: 0,
-    height: 0,
     error: "",
+    textarea: "",
     submitState: 0,
     sample_path: "",
     cloudFile: false,
@@ -75,11 +89,68 @@ export default class IntCirEvoTree extends Component {
     isFontweight: false,
     submitTxt: "提交绘图",
 
-    columns: [],
-    dataSource: [],
-    plotData: {},
+    plotData: "",
 
-    treeWidth: 1000
+    treeWidth: 1000,
+    branchWidth: 1,
+    topShapeArr: [
+      {
+        title: "圆形",
+        checked: true,
+        symbol: "circle",
+        icon: "icon-g_circle",
+        iconActive: "icon-circle"
+      },
+      {
+        title: "正方形",
+        checked: false,
+        symbol: "square",
+        icon: "icon-g_rect",
+        iconActive: "icon-rect"
+      },
+      {
+        title: "三角形",
+        checked: false,
+        symbol: "triangle",
+        icon: "icon-g_equilateral",
+        iconActive: "icon-equilateral"
+      },
+      {
+        title: "十字形",
+        checked: false,
+        symbol: "cross",
+        icon: "icon-g_cross",
+        iconActive: "icon-cross"
+      },
+      {
+        title: "星形",
+        checked: false,
+        symbol: "star",
+        icon: "icon-g_star",
+        iconActive: "icon-star"
+      },
+      {
+        title: "菱形",
+        checked: false,
+        symbol: "diamond",
+        icon: "icon-g_diamond",
+        iconActive: "icon-diamond"
+      },
+      {
+        title: "Y形",
+        checked: false,
+        symbol: "wye",
+        icon: "icon-g_Y",
+        iconActive: "icon-Y"
+      }
+    ],
+    branchLength: true,
+    topColor: "#FF5C77",
+    branchColor: "#53A9FF",
+
+    l_text_size: "10",
+    l_text_font: "Arial",
+    l_text_color: "#000000"
   };
 
   componentDidMount() {
@@ -120,6 +191,7 @@ export default class IntCirEvoTree extends Component {
   }
 
   componentWillUnmount() {
+    clearTimeout(timer);
     clearTimeout(timerInput);
     sessionStorage.removeItem("evoTree");
   }
@@ -131,19 +203,21 @@ export default class IntCirEvoTree extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
-          // if (type === "default") {
-          //   const tableObj = columnsData(data.data);
-          //   obj = {
-          //     plotData: data.json,
-          //     columns: tableObj.columns,
-          //     dataSource: tableObj.data,
-          //     plot_file_path: data.data.data_path
-          //   };
-          // }
-          // obj.submitState = 0;
-          // obj.sample_path = data.data.data_path;
+          if (type === "default") {
+            obj = {
+              plot_file_path: data.path,
+              textarea: data.show_data[0],
+              plotData: data.show_data[0]
+            };
+          }
+          obj.submitState = 0;
+          obj.sample_path = data.path;
           this.setState(obj, () => {
             if (type === "default") {
+              if (!data.show_data || !data.show_data.length) {
+                message.warning("暂无数据！");
+                return;
+              }
               this.draw();
             }
           });
@@ -158,23 +232,19 @@ export default class IntCirEvoTree extends Component {
 
   // 云端接口
   cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
+    handleFetchPostJson(api.box_file, {
+      path
     })
       .then(({ data }) => {
         let stateObj = {};
         let disappear = {};
         if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
           stateObj = {
             uploadState: true,
             isFontweight: true,
+            plot_file_path: path,
             error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
+            textarea: data.show_data[0]
           };
           disappear = {
             error: "",
@@ -206,21 +276,23 @@ export default class IntCirEvoTree extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          // const dataObj = columnsData(data.data_file);
-          // this.setState(
-          //   {
-          //     tab: 1,
-          //     submitState: 2,
-          //     ...data.param_data,
-          //     plotData: data.plot_data,
-          //     columns: dataObj.columns,
-          //     dataSource: dataObj.data,
-          //     plot_file_path: data.data_file.path
-          //   },
-          //   () => {
-          //     this.draw();
-          //   }
-          // );
+          this.setState(
+            {
+              tab: 1,
+              submitState: 2,
+              ...data.param_data,
+              plotData: data.plot_data[0],
+              plot_file_path: data.data_file.path,
+              textarea: data.data_file.show_data[0]
+            },
+            () => {
+              if (!data.plot_data || !data.plot_data.length) {
+                message.warning("暂无数据！");
+                return;
+              }
+              this.draw();
+            }
+          );
         } else {
           message.error(data.message);
         }
@@ -265,15 +337,13 @@ export default class IntCirEvoTree extends Component {
       });
     } else {
       if (data.code === 2000) {
-        const tableObj = columnsData(data);
         this.setState(
           {
             submitState: 0,
             uploadState: true,
             isFontweight: true,
             error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
+            textarea: data.show_data[0],
             plot_file_path: data.file_save_path
           },
           () => {
@@ -308,68 +378,32 @@ export default class IntCirEvoTree extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    if (name === "chartColors") {
+    if (type === "input") {
+      if (value.length && !re.test(value)) return;
       obj[name] = value;
+    } else if (type === "label") {
+      obj = {
+        [name === "size" ? "l_text_size" : "l_text_font"]: value
+      };
     } else {
-      obj[name] = value / 100;
+      obj[name] = value;
     }
     this.setState(obj, () => {
       // this.draw();
       this.updateFn();
     });
-  };
-
-  selectOtherChange = (value, subType, type, form) => {
-    let obj = {};
-    if (type === "theme") {
-      if (subType === "family") {
-        obj.main_title_font = value;
-      } else {
-        obj.main_title_size = value;
-      }
-    } else {
-      if (form === "title") {
-        if (subType === "family") {
-          obj.l_title_font = value;
-        } else {
-          obj.l_title_size = value;
-        }
-      } else {
-        if (subType === "family") {
-          obj.l_text_font = value;
-        } else {
-          obj.l_text_size = value;
-        }
-      }
-    }
-    this.setState(obj, () => {
-      // this.draw();
-      this.updateFn();
-    });
-  };
-
-  // checkbox类
-  checkboxChartChange = (value, index) => {
-    let { chartStyleArr } = this.state;
-    chartStyleArr[index].checked = value;
-    this.setState(
-      {
-        chartStyleArr
-      },
-      () => {
-        // this.draw();
-        this.updateFn();
-      }
-    );
   };
 
   // 移动模式
   multiChange = (checked, index) => {
-    let { iconArr } = this.state;
-    iconArr[index].checked = !checked;
+    let { topShapeArr } = this.state;
+    topShapeArr.forEach((item, i) => {
+      topShapeArr[i].checked = false;
+    });
+    topShapeArr[index].checked = !checked;
     this.setState(
       {
-        iconArr
+        topShapeArr
       },
       () => {
         // this.draw();
@@ -378,54 +412,20 @@ export default class IntCirEvoTree extends Component {
     );
   };
 
-  formatter = (value, name) => {
-    let valueStr = value.toString();
-    if (nodeLink.test(valueStr) || !value.length) {
-      return valueStr;
-    } else {
-      return this.state[name === "node" ? "nodeValue" : "linkValue"];
-    }
-  };
-
-  // 输入类
-  inputChange = (value, type) => {
-    let obj = {};
-    if (type === "node") {
-      if (!nodeLink.test(value)) return;
-      obj.nodeValue = value;
-    } else if (type === "link") {
-      if (!nodeLink.test(value)) return;
-      obj.linkValue = value;
-    } else {
-      obj.main_title = value;
-    }
-
-    clearTimeout(timerInput);
-    this.setState(obj, () => {
-      // this.draw();
-      timerInput = setTimeout(this.updateFn, 1000);
-      // this.updateFn();
-    });
-  };
-
   // 图表展开折叠
   collapseChange = key => {
-    if (key.includes("themeSet")) {
+    if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#theme-set-title-color",
-          "themeSet",
-          "main_title_color"
+          "#chart-set-branch-color",
+          "chartSet",
+          "branchColor"
         );
+        this.bindColpickMethods("#chart-set-top-color", "chartSet", "topColor");
       });
     }
     if (key.includes("labelSet")) {
       this.setState({}, () => {
-        this.bindColpickMethods(
-          "#label-set-title-color",
-          "labelSet",
-          "l_title_color"
-        );
         this.bindColpickMethods(
           "#label-set-text-color",
           "labelSet",
@@ -458,17 +458,27 @@ export default class IntCirEvoTree extends Component {
 
   // 绘图
   draw = () => {
-    const { treeWidth } = this.state;
+    const {
+      topColor,
+      treeWidth,
+      topShapeArr,
+      branchColor,
+      branchWidth,
+      branchLength,
 
-    // let data = JSON.parse(JSON.stringify(plotData));
+      l_text_size,
+      l_text_font,
+      l_text_color
+    } = this.state;
+    let index = topShapeArr.findIndex((item, i) => item.checked === true);
     d3.select("#tree-of-life svg").remove();
     let outerRadius = treeWidth / 2;
     this.innerRadius = outerRadius - 170;
-    let legendArr = ["Curriculum", "Community", "Facilities"];
-    let color = d3
-      .scaleOrdinal()
-      .domain(legendArr)
-      .range(d3.schemeAccent);
+    // let legendArr = ["Curriculum", "Community", "Facilities"];
+    // let color = d3
+    //   .scaleOrdinal()
+    //   .domain(legendArr)
+    //   .range(d3.schemeAccent);
 
     let cluster = d3
       .cluster()
@@ -476,7 +486,7 @@ export default class IntCirEvoTree extends Component {
       .separation((a, b) => 1);
 
     function setColor(d) {
-      var name = d.data.name;
+      // var name = d.data.name;
       d.color = "red";
       // d.color =
       //   color.domain().indexOf(name) >= 0
@@ -518,8 +528,8 @@ export default class IntCirEvoTree extends Component {
         treeWidth,
         treeWidth
       ])
-      .attr("font-family", "sans-serif")
-      .attr("font-size", 10);
+      .attr("font-family", "sans-serif");
+    // .attr("font-size", 10);
 
     // let legend = svg => {
     //   const g = svg
@@ -556,7 +566,7 @@ export default class IntCirEvoTree extends Component {
         "d",
         d3
           .symbol()
-          .type(d3.symbolCross)
+          .type(symbolIcon[topShapeArr[index].symbol])
           .size(20)
       )
       .attr(
@@ -573,7 +583,8 @@ export default class IntCirEvoTree extends Component {
             d.x < 180 ? "" : " rotate(180)"
           }`
       )
-      .attr("fill", "rgba(160, 212, 190, 1)");
+      .attr("fill", topColor);
+    // .attr("fill", "rgba(160, 212, 190, 1)");
     // .attr("r", 2.1);
 
     this.linkExtension = svg
@@ -584,7 +595,7 @@ export default class IntCirEvoTree extends Component {
       .selectAll("path")
       .data(root.links().filter(d => !d.target.children))
       .join("path")
-      // .attr("stroke-width", 5)
+      .attr("stroke-width", branchWidth)
       .each(function(d) {
         d.target.linkExtensionNode = this;
       })
@@ -593,16 +604,17 @@ export default class IntCirEvoTree extends Component {
     this.link = svg
       .append("g")
       .attr("fill", "none")
-      .attr("stroke", "#000")
+      // .attr("stroke", "#000")
       .selectAll("path")
       .data(root.links())
       .join("path")
-      // .attr("stroke-width", 5)
+      .attr("stroke-width", branchWidth)
       .each(function(d) {
         d.target.linkNode = this;
       })
       .attr("d", this.linkConstant)
-      .attr("stroke", d => d.target.color);
+      // .attr("stroke", d => d.target.color);
+      .attr("stroke", branchColor);
 
     svg
       .append("g")
@@ -610,7 +622,7 @@ export default class IntCirEvoTree extends Component {
       .selectAll("text")
       .data(root.leaves())
       .join("text")
-      .attr("font-size", 12)
+      // .attr("font-size", 12)
       .attr("dy", ".31em")
       .attr(
         "transform",
@@ -621,6 +633,9 @@ export default class IntCirEvoTree extends Component {
       )
       .attr("text-anchor", d => (d.x < 180 ? "start" : "end"))
       .text(d => d.data.name)
+      .attr("font-family", l_text_font)
+      .attr("font-size", l_text_size)
+      .attr("fill", l_text_color)
       .on("mouseover", this.mouseovered(true))
       .on("mouseout", this.mouseovered(false));
 
@@ -639,7 +654,7 @@ export default class IntCirEvoTree extends Component {
               .getBBox().width;
     });
 
-    this.update(false);
+    this.update(branchLength);
     svg
       .attr("width", treeWidth + textWidth)
       .attr("height", treeWidth + textWidth);
@@ -730,7 +745,7 @@ export default class IntCirEvoTree extends Component {
     let svg = document.querySelector("#tree-of-life svg");
     downloadImg(
       svg,
-      "交互桑基图",
+      "交互环形进化树",
       type,
       svg.clientWidth,
       svg.clientHeight,
@@ -744,13 +759,10 @@ export default class IntCirEvoTree extends Component {
     const {
       tab,
       error,
-      width,
-      height,
-      columns,
+      textarea,
       plotData,
       submitTxt,
       cloudFile,
-      dataSource,
       submitState,
       sample_path,
       uploadState,
@@ -789,14 +801,14 @@ export default class IntCirEvoTree extends Component {
           this.setState(
             {
               tab: 1,
-              plotData: data.plot_data,
+              plotData: data.plot_data[0],
               project_id: data.project_id
             },
             () => {
-              // if (!data.plot_data.list || !data.plot_data.list.length) {
-              //   message.error("暂无数据！");
-              //   return;
-              // }
+              if (!data.plot_data || !data.plot_data.length) {
+                message.warning("暂无数据！");
+                return;
+              }
               this.draw();
             }
           );
@@ -826,7 +838,7 @@ export default class IntCirEvoTree extends Component {
   // 更新
   updateFn = () => {
     const { project_id, plotData } = this.state;
-    if (!project_id) return;
+    if (!project_id || !plotData) return;
     handleFetchPut(api.cirtree, {
       // handleFetchPut(api.sankey, {
       project_id: project_id,
@@ -834,11 +846,9 @@ export default class IntCirEvoTree extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          this.draw();
           history.replace(location.pathname);
           sessionStorage.setItem("evoTree", JSON.stringify(this.state));
-          if (plotData.nodes.length) {
-            this.draw();
-          }
         } else {
           message.error(data.message);
         }
@@ -852,6 +862,7 @@ export default class IntCirEvoTree extends Component {
     const {
       tab,
       error,
+      textarea,
       submitTxt,
       sample_path,
       uploadState,
@@ -859,8 +870,16 @@ export default class IntCirEvoTree extends Component {
       isFontweight,
       plot_file_path,
 
-      columns,
-      dataSource
+      topColor,
+      treeWidth,
+      branchWidth,
+      topShapeArr,
+      branchLength,
+      branchColor,
+
+      l_text_size,
+      l_text_font,
+      l_text_color
     } = this.state;
     return (
       <div className="plot">
@@ -904,14 +923,12 @@ export default class IntCirEvoTree extends Component {
             <FileUploadComponent
               tab={tab}
               error={error}
+              file_type="txt"
               tableHide={true}
-              columns={columns}
-              textarea=""
-              // textareaHide={true}
+              textarea={textarea}
               submitTxt={submitTxt}
               tooltipVisible={true}
               fileTab={this.fileTab}
-              dataSource={dataSource}
               uploadState={uploadState}
               sample_path={sample_path}
               submitState={submitState}
@@ -921,6 +938,7 @@ export default class IntCirEvoTree extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
+              acceptTypeArr={[".txt", ".tre", ".nwk"]}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
@@ -932,144 +950,140 @@ export default class IntCirEvoTree extends Component {
                 onChange={key => this.collapseChange(key)}
               >
                 <Panel
-                  key="globalSet"
+                  key="chartSet"
                   header={
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <ChartColorsComponent
-                    labelName="图表颜色"
-                    selectValue={chartColors}
-                    selectChange={value =>
-                      this.selectChange(value, "chartColors", "globalSet")
-                    }
+                  <CustomColorComponent
+                    colorBg={branchColor}
+                    labelName="分支颜色"
+                    colorClass="chart-set-branch-color"
                     labelNameStyle={{
-                      marginRight: 30
+                      display: "block",
+                      width: 86,
+                      marginRight: 20
+                    }}
+                    customColorStyle={{
+                      paddingLeft: 25,
+                      marginBottom: 25
+                    }}
+                    customTemplatStyle={{
+                      width: 230
                     }}
                   />
-
-                  <MultiCheckboxComponent
-                    labelName="图表样式"
-                    checkedArr={chartStyleArr}
-                    checkboxChartChange={this.checkboxChartChange}
-                    labelNameStyle={{
-                      marginRight: 6,
-                      marginLeft: 30
-                    }}
-                    checkboxStyle={{
-                      marginBottom: 20
-                    }}
-                    checkedContainer={{
+                  <NodeSizeInput
+                    endMax={10}
+                    sliderMax={10}
+                    iconType="symbol"
+                    labelName="分支宽度"
+                    iconLeft="icon-thick_branches"
+                    iconRight="icon-branch_fine"
+                    sliderValue={Number(branchWidth)}
+                    sliderChange={value =>
+                      this.selectChange(value, "branchWidth", "slider")
+                    }
+                    inputValue={branchWidth.toString()}
+                    inputChange={e =>
+                      this.selectChange(e.target.value, "branchWidth", "input")
+                    }
+                    nodeSizeStyle={{
                       marginTop: 25
                     }}
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7
+                    }}
                   />
 
-                  <SliderComponent
-                    lastIconType="symbol"
-                    firstIconType="symbol"
-                    lastIcon="icon-opaque"
-                    firstIcon="icon-transparent"
-                    sliderValue={opacity * 100}
-                    sliderChange={value =>
-                      this.selectChange(value, "opacity", "globalSet")
-                    }
+                  <RadioWordwrap
+                    labelName="分支长度"
+                    value={branchLength}
+                    radioArr={radioArr}
                     labelNameStyle={{
-                      marginRight: 43
+                      display: "block",
+                      width: 86,
+                      marginRight: 20
+                    }}
+                    radioStyle={{
+                      marginTop: 25,
+                      marginLeft: 25,
+                      marginBottom: 15
+                    }}
+                    radioChange={value =>
+                      this.selectChange(value, "branchLength")
+                    }
+                  />
+
+                  <CustomColorComponent
+                    colorBg={topColor}
+                    labelName="分支颜色"
+                    colorClass="chart-set-top-color"
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20
+                    }}
+                    customColorStyle={{
+                      paddingLeft: 25,
+                      marginBottom: 25
+                    }}
+                    customTemplatStyle={{
+                      width: 230
                     }}
                   />
 
                   <MultiCheckedIconComponent
-                    iconArr={iconArr}
-                    labelName="移动模式"
+                    labelName="顶点形状"
+                    iconArr={topShapeArr}
                     multiChange={this.multiChange}
                     multiCheckedIconStyle={{
                       marginTop: 25,
-                      marginBottom: 20
+                      marginBottom: 20,
+                      paddingLeft: 25,
+                      alignItems: "inherit"
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                      whiteSpace: "nowrap"
+                    }}
+                    multiCheckedIconWrap={{
+                      width: 230
+                    }}
+                    iconContainerStyle={{
+                      marginBottom: 10
                     }}
                   />
-
-                  <SliderComponent
-                    labelName="线条疏密"
-                    lastIcon="icon-dense"
-                    lastIconType="sample"
-                    firstIconType="sample"
-                    firstIcon="icon-sparse"
-                    sliderValue={density * 100}
-                    sliderChange={value =>
-                      this.selectChange(value, "density", "globalSet")
-                    }
-                  />
-
-                  <DecimalDigitsComponent
-                    max={3}
-                    min={0}
-                    step={1}
-                    labelName="小数位数"
-                    nodeValue={Number(nodeValue)}
-                    linkValue={Number(linkValue)}
-                    formatter={this.formatter}
-                    inputChange={this.inputChange}
-                    decimalContainerStyle={{
-                      marginTop: 25
-                    }}
-                  /> */}
-                </Panel>
-                <Panel
-                  key="themeSet"
-                  header={
-                    <TooltipComponent
-                      content="主标题设置"
-                      status={submitState}
-                    />
-                  }
-                  // disabled={storageFn("token") && submitState ? false : true}
-                >
-                  {/* <ThemeSetComponent
-                    inputValue={main_title}
-                    colorBg={main_title_color}
-                    sizeValue={main_title_size}
-                    familyValue={main_title_font}
-                    colorClass="theme-set-title-color"
-                    inputChange={e =>
-                      this.inputChange(e.target.value, "main_title")
-                    }
-                    selectChange={(value, type) =>
-                      this.selectOtherChange(value, type, "theme")
-                    }
-                  /> */}
                 </Panel>
                 <Panel
                   key="labelSet"
                   header={
                     <TooltipComponent content="标签设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <ThemeSetRotateComponent
-                    rotateHide={true}
-                    colorBg={l_title_color}
-                    sizeValue={l_title_size}
-                    familyValue={l_title_font}
-                    colorClass="label-set-title-color"
-                    selectChange={(value, type) =>
-                      this.selectOtherChange(value, type, "label", "title")
-                    }
-                  />
                   <ThemeSetRotateComponent
                     rotateHide={true}
-                    labelName="数值样式"
+                    // labelName="数值样式"
                     colorBg={l_text_color}
                     sizeValue={l_text_size}
                     familyValue={l_text_font}
                     colorClass="label-set-text-color"
                     selectChange={(value, type) =>
-                      this.selectOtherChange(value, type, "label", "text")
+                      this.selectChange(value, type, "label", "text")
                     }
                     themeBox={{
                       marginTop: 25
                     }}
-                  /> */}
+                    labelNameStyle={{
+                      display: "none"
+                    }}
+                  />
                 </Panel>
               </Collapse>
             </AdjustmentContainer>
