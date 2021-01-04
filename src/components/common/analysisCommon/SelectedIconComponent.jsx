@@ -18,7 +18,14 @@ class SelectedIcon extends Component {
   render() {
     const { selected, iconSelectedArr, isImageContainer } = this.props;
     return (
-      <div className="image-container1" style={{ display: "flex" }}>
+      <div
+        className="image-container1"
+        style={
+          this.props.isCorrelation
+            ? { display: "flex", flexWrap: "wrap", marginLeft: "30px" }
+            : { display: "flex" }
+        }
+      >
         {iconSelectedArr.map((item, index) => {
           return (
             <Popover
@@ -35,7 +42,18 @@ class SelectedIcon extends Component {
                 className="image-details"
                 onClick={() => this.selectClick(index)}
                 key={index}
-                style={{ marginRight: "20px", cursor: "pointer" }}
+                style={
+                  this.props.isCorrelation
+                    ? {
+                        marginRight: "20px",
+                        cursor: "pointer",
+                        marginBottom: "20px"
+                      }
+                    : {
+                        marginRight: "20px",
+                        cursor: "pointer"
+                      }
+                }
               >
                 {selected[index] ? (
                   isImageContainer ? (
