@@ -63,6 +63,10 @@ const plot_arr = [
   { name: "shade", value: "shade", icon: "icon-shadow" },
   { name: "square", value: "square", icon: "icon-Square" }
 ];
+const plot_arr_other = [
+  { name: "circle", value: "circle", icon: "icon-circle1" },
+  { name: "square", value: "square", icon: "icon-Square" }
+];
 const sort_arr = [
   { name: "original", value: "original" },
   { name: "AOE", value: "AOE" },
@@ -595,12 +599,15 @@ class Correlation extends Component {
     } else if (index == 4) {
       chartParam["type"] = "gfull";
       tagParam["tl_pos"] = "d";
+      chartParam["style"] = "circle";
     } else if (index == 5) {
       chartParam["type"] = "gupper";
       tagParam["tl_pos"] = "d";
+      chartParam["style"] = "circle";
     } else {
       chartParam["type"] = "glower";
       tagParam["tl_pos"] = "d";
+      chartParam["style"] = "circle";
     }
     this.setState({
       selected,
@@ -1037,7 +1044,12 @@ class Correlation extends Component {
                           this.formValueChange(value, "style", "chartParam")
                         }
                       >
-                        {plot_arr.map((item, index) => {
+                        {(chartParam.type == "gfull" ||
+                        chartParam.type == "gupper" ||
+                        chartParam.type == "glower"
+                          ? plot_arr_other
+                          : plot_arr
+                        ).map((item, index) => {
                           return (
                             <Option key={index} value={item.value}>
                               <span>
