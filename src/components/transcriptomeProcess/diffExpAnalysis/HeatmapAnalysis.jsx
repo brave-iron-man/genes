@@ -540,7 +540,11 @@ class HeatmapAnalysis extends Component {
           );
         } else {
           this.setState({ recordValue: res.data.rnumber });
-          message.success(`分析成功,记录号为：${res.data.rnumber}`);
+          message.success(
+            `分析成功,记录号为：${
+              res.data.rnumber == "null" ? "origin" : res.data.rnumber
+            }`
+          );
           this.sequence({
             project_id: this.state.project_id,
             record: res.data.rnumber
