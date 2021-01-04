@@ -18,6 +18,7 @@ import {
   SliderComponent,
   TooltipComponent,
   ThemeSetComponent,
+  ChartWidthComponent,
   CloudTitleComponent,
   FileUploadComponent,
   ChartColorsComponent,
@@ -75,6 +76,7 @@ const radioArr = [
   }
 ];
 
+const reNumber = /^[0-9]+$/;
 const re = /^([0-9]{0,1}|10)$/;
 export default class IntCirEvoTree extends Component {
   state = {
@@ -408,6 +410,33 @@ export default class IntCirEvoTree extends Component {
       () => {
         // this.draw();
         this.updateFn();
+      }
+    );
+  };
+
+  // formatter = value => {
+  //   let { treeWidth } = this.state;
+  //   let val = value.toString();
+  //   if (val && !reNumber.test(val)) {
+  //     return val;
+  //   } else {
+  //     return treeWidth.toString();
+  //   }
+  // };
+
+  inputChange = value => {
+    // let { treeWidth } = this.state;
+    // let val = value.toString();
+    // if (val && !reNumber.test(val)) {
+    //   val = treeWidth;
+    // }
+    this.setState(
+      {
+        treeWidth: value
+      },
+      () => {
+        clearTimeout(timerInput);
+        timerInput = setTimeout(this.updateFn, 500);
       }
     );
   };
@@ -954,7 +983,7 @@ export default class IntCirEvoTree extends Component {
                   header={
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <CustomColorComponent
                     colorBg={branchColor}
@@ -1058,6 +1087,12 @@ export default class IntCirEvoTree extends Component {
                     iconContainerStyle={{
                       marginBottom: 10
                     }}
+                  />
+
+                  <ChartWidthComponent
+                    inputValue={Number(treeWidth)}
+                    formatter={this.formatter}
+                    inputChange={this.inputChange}
                   />
                 </Panel>
                 <Panel

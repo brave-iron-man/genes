@@ -2564,6 +2564,47 @@ class WidthHeightComponent extends Component {
   }
 }
 
+class ChartWidthComponent extends Component {
+  render() {
+    const {
+      labelName,
+      inputValue,
+      inputStyle,
+      defaultBool,
+      labelNameStyle,
+      chartWidthStyle,
+
+      formatter,
+      inputChange
+    } = this.props;
+    const valueObj = defaultBool
+      ? {
+          defaultValue: inputValue
+        }
+      : {
+          value: inputValue
+        };
+    return (
+      <div
+        className="chart-width-component-style"
+        style={{ ...chartWidthStyle }}
+      >
+        <div className="cw-component-style-label" style={{ ...labelNameStyle }}>
+          {labelName || "图形宽度"}
+        </div>
+        <InputNumber
+          {...valueObj}
+          autoFocus={true}
+          className="cw-component-style-input"
+          style={{ ...inputStyle }}
+          formatter={formatter}
+          onChange={inputChange}
+        />
+      </div>
+    );
+  }
+}
+
 export {
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,
@@ -2583,6 +2624,7 @@ export {
   TableSubmitComponent,
   FileUploadComponent,
   CloudTitleComponent,
+  ChartWidthComponent,
   ChartTypeComponent,
   LineStyleComponent,
   ThemeSetComponent,
