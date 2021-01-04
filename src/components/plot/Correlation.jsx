@@ -276,7 +276,15 @@ class Correlation extends Component {
     if (storageFn("Correlation")) {
       const plot = JSON.parse(storageFn("Correlation"));
       const selected = this.state.selected;
-      const typeArr = ["full", "lower", "upper", "combine"];
+      const typeArr = [
+        "full",
+        "lower",
+        "upper",
+        "combine",
+        "gfull",
+        "gupper",
+        "glower"
+      ];
       typeArr.forEach((item, index) => {
         if (item == plot.chartParam.type) {
           selected[index] = true;
@@ -343,7 +351,15 @@ class Correlation extends Component {
           }
         }
         const selected = this.state.selected;
-        const typeArr = ["full", "lower", "upper", "combine"];
+        const typeArr = [
+          "full",
+          "lower",
+          "upper",
+          "combine",
+          "gfull",
+          "gupper",
+          "glower"
+        ];
         typeArr.forEach((item, index) => {
           if (item == resource.param_data.type) {
             selected[index] = true;
