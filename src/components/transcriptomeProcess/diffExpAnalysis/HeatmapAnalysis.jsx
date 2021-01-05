@@ -476,8 +476,8 @@ class HeatmapAnalysis extends Component {
             dataSource: originalResponse.data,
             xls_url: res.data.res.xls_table.down_link,
             isSpin: false,
-            pdf: response.res.pdf.down_url,
-            png: response.res.png.down_url,
+            pdf_url: response.res.pdf.down_url,
+            png_url: response.res.png.down_url,
             img_data: response.res.png.preview_url,
             base_record:
               response.base_record === null ? "origin" : response.base_record,
