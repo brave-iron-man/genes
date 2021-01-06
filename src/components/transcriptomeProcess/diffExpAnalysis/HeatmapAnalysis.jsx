@@ -476,8 +476,8 @@ class HeatmapAnalysis extends Component {
             dataSource: originalResponse.data,
             xls_url: res.data.res.xls_table.down_link,
             isSpin: false,
-            pdf: response.res.pdf.down_url,
-            png: response.res.png.down_url,
+            pdf_url: response.res.pdf.down_url,
+            png_url: response.res.png.down_url,
             img_data: response.res.png.preview_url,
             base_record:
               response.base_record === null ? "origin" : response.base_record,
@@ -535,12 +535,16 @@ class HeatmapAnalysis extends Component {
         if (res.data.is_async.is_async) {
           message.success(
             `已更新,请稍后选择刷新,记录号为：${
-              res.data.rnumber == "null" ? "origin" : res.data.rnumber
+              res.data.rnumber == null ? "origin" : res.data.rnumber
             }`
           );
         } else {
           this.setState({ recordValue: res.data.rnumber });
-          message.success(`分析成功,记录号为：${res.data.rnumber}`);
+          message.success(
+            `分析成功,记录号为：${
+              res.data.rnumber == null ? "origin" : res.data.rnumber
+            }`
+          );
           this.sequence({
             project_id: this.state.project_id,
             record: res.data.rnumber

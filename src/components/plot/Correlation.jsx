@@ -63,6 +63,10 @@ const plot_arr = [
   { name: "shade", value: "shade", icon: "icon-shadow" },
   { name: "square", value: "square", icon: "icon-Square" }
 ];
+const plot_arr_other = [
+  { name: "circle", value: "circle", icon: "icon-circle1" },
+  { name: "square", value: "square", icon: "icon-Square" }
+];
 const sort_arr = [
   { name: "original", value: "original" },
   { name: "AOE", value: "AOE" },
@@ -115,11 +119,11 @@ const theme_arr = [
   { name: "theme_void", value: "12" }
 ];
 const sign_arr = [
-  { name: "pch", value: "pch" },
-  { name: "p-value", value: "p-value" },
-  { name: "blank", value: "blank" },
-  { name: "n", value: "n" },
-  { name: "label_sig", value: "label_sig" }
+  { name: "不显著点", value: "pch" },
+  { name: "显著点", value: "label_sig" },
+  { name: "不显著点p值", value: "p-value" },
+  { name: "不显著点空白", value: "blank" },
+  { name: "不标识", value: "n" }
 ];
 const sign_number = ["3", "5", "7", "9", "11"];
 const tag_obj = {
@@ -276,7 +280,15 @@ class Correlation extends Component {
     if (storageFn("Correlation")) {
       const plot = JSON.parse(storageFn("Correlation"));
       const selected = this.state.selected;
-      const typeArr = ["full", "lower", "upper", "combine"];
+      const typeArr = [
+        "full",
+        "lower",
+        "upper",
+        "combine",
+        "gfull",
+        "gupper",
+        "glower"
+      ];
       typeArr.forEach((item, index) => {
         if (item == plot.chartParam.type) {
           selected[index] = true;
@@ -343,7 +355,15 @@ class Correlation extends Component {
           }
         }
         const selected = this.state.selected;
-        const typeArr = ["full", "lower", "upper", "combine"];
+        const typeArr = [
+          "full",
+          "lower",
+          "upper",
+          "combine",
+          "gfull",
+          "gupper",
+          "glower"
+        ];
         typeArr.forEach((item, index) => {
           if (item == resource.param_data.type) {
             selected[index] = true;
@@ -579,12 +599,15 @@ class Correlation extends Component {
     } else if (index == 4) {
       chartParam["type"] = "gfull";
       tagParam["tl_pos"] = "d";
+      chartParam["style"] = "circle";
     } else if (index == 5) {
       chartParam["type"] = "gupper";
       tagParam["tl_pos"] = "d";
+      chartParam["style"] = "circle";
     } else {
       chartParam["type"] = "glower";
       tagParam["tl_pos"] = "d";
+      chartParam["style"] = "circle";
     }
     this.setState({
       selected,
@@ -1021,7 +1044,12 @@ class Correlation extends Component {
                           this.formValueChange(value, "style", "chartParam")
                         }
                       >
-                        {plot_arr.map((item, index) => {
+                        {(chartParam.type == "gfull" ||
+                        chartParam.type == "gupper" ||
+                        chartParam.type == "glower"
+                          ? plot_arr_other
+                          : plot_arr
+                        ).map((item, index) => {
                           return (
                             <Option key={index} value={item.value}>
                               <span>
@@ -1521,7 +1549,7 @@ class Correlation extends Component {
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
-                      非显著性标识
+                      显著性标识
                     </div>
                     <div className="chart-style-item2">
                       <Switch
