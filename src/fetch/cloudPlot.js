@@ -1,5 +1,8 @@
 // 云图汇
 export default {
+  // 交互图绘图结果回调
+  callback: "plottool/callback/", //
+
   // CARD
   box_file: "plot/box_file/", // 云端选择文件
   card: "plottool/card/", // CARD数据库注释提交分析

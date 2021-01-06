@@ -670,7 +670,6 @@ class FileUploadComponent extends Component {
           defaultAcceptType;
 
         const strArr = file.name.split(".");
-        console.log(strArr);
         if (strArr.length !== 2) {
           uploadCallback("error", "文件名格式不正确！");
           return false;
@@ -2575,7 +2574,9 @@ class ChartWidthComponent extends Component {
       chartWidthStyle,
 
       formatter,
-      inputChange
+      inputChange,
+
+      ...other
     } = this.props;
     const valueObj = defaultBool
       ? {
@@ -2593,12 +2594,12 @@ class ChartWidthComponent extends Component {
           {labelName || "图形宽度"}
         </div>
         <InputNumber
+          {...other}
           {...valueObj}
-          autoFocus={true}
-          className="cw-component-style-input"
-          style={{ ...inputStyle }}
           formatter={formatter}
           onChange={inputChange}
+          style={{ ...inputStyle }}
+          className="cw-component-style-input"
         />
       </div>
     );
