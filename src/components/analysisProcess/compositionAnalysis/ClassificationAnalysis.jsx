@@ -121,6 +121,15 @@ class ClassificationAnalysis extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
+      legendSet: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: "12",
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: "12",
+        legend_text_color: "#000000"
+      },
       treat: "",
       recordValue: "origin",
       newPlan: true,
@@ -181,7 +190,6 @@ class ClassificationAnalysis extends Component {
         let recordParams = "origin";
         let { state } = this.props.location;
         if (data.route !== location.pathname) return;
-        // if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
           data.operateType === "setDelete"
@@ -211,7 +219,6 @@ class ClassificationAnalysis extends Component {
           ...requestParams,
           project_id: this.state.project_id
         });
-        // }
       }
     );
   }
@@ -325,25 +332,29 @@ class ClassificationAnalysis extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.selectAll(".main-title-text").text(value);
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
       d3.selectAll(".x-title-text").text(value);
-    } else {
+    } else if (obj_name === "legednSet") {
       yAxisSet[name] = value;
       d3.selectAll(".y-title-text").text(value);
+    } else {
+      legendSet[name] = value;
+      d3.selectAll(".legend-title").text(value);
     }
     this.setState({
       xAxisSet: xAxisSet,
-      yAxisSet: yAxisSet
+      yAxisSet: yAxisSet,
+      legendSet: legendSet
     });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       let mainTitleText = d3.selectAll(".main-title-text");
       if (type === "font") {
@@ -373,7 +384,7 @@ class ClassificationAnalysis extends Component {
           xaxisContainer.selectAll("text").attr("font-size", value);
         }
       }
-    } else {
+    } else if (obj_name == "yAxisSet") {
       if (style === "title") {
         let yTitleText = d3.selectAll(".y-title-text");
         if (type === "font") {
@@ -391,6 +402,26 @@ class ClassificationAnalysis extends Component {
         } else {
           yAxisSet["y_text_size"] = value;
           yaxisContainer.selectAll("text").attr("font-size", value);
+        }
+      }
+    } else {
+      if (style === "title") {
+        let legend_title = d3.selectAll(".legend-title");
+        if (type === "font") {
+          legendSet["legend_title_font"] = value;
+          legend_title.attr("font-family", value);
+        } else {
+          legendSet["legend_title_size"] = value;
+          legend_title.attr("font-size", value);
+        }
+      } else {
+        let legend_text = d3.selectAll(".legend-text-details");
+        if (type === "font") {
+          legendSet["legend_text_font"] = value;
+          legend_text.attr("font-family", value);
+        } else {
+          legendSet["legend_text_size"] = value;
+          legend_text.attr("font-size", value);
         }
       }
     }
@@ -548,7 +579,7 @@ class ClassificationAnalysis extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -566,7 +597,7 @@ class ClassificationAnalysis extends Component {
               .selectAll("text")
               .attr("fill", `#${hex}`);
           }
-        } else {
+        } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
           if (name === "y_title_color") {
             d3.selectAll(".y-title-text").attr("fill", `#${hex}`);
@@ -575,11 +606,19 @@ class ClassificationAnalysis extends Component {
               .selectAll("text")
               .attr("fill", `#${hex}`);
           }
+        } else {
+          legendSet[name] = `#${hex}`;
+          if (name == "legend_title_color") {
+            d3.selectAll(".legend-title").attr("fill", `#${hex}`);
+          } else {
+            d3.selectAll(".legend-text-details").attr("fill", `#${hex}`);
+          }
         }
         this.setState({
           themeSet: themeSet,
           xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet
+          yAxisSet: yAxisSet,
+          legendSet: legendSet
         });
         $(el).colpickHide();
       }
@@ -621,6 +660,20 @@ class ClassificationAnalysis extends Component {
           "#color-button-yAxis-text",
           "yAxisSet",
           "y_text_color"
+        );
+      });
+    }
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-legend-title",
+          "legendSet",
+          "legend_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "legend_text_color"
         );
       });
     }
@@ -894,7 +947,8 @@ class ClassificationAnalysis extends Component {
       eventsArr,
       chartSet,
       groupDetail,
-      legend_max_length
+      legend_max_length,
+      legendSet
     } = this.state;
     let color = valueArr[chartSet.color_name];
     let backup_color = [...valueArr[chartSet.color_name]];
@@ -912,6 +966,17 @@ class ClassificationAnalysis extends Component {
         "transform",
         `translate(${width + 10},50)`
       );
+
+      legend
+        .append("g")
+        .append("text")
+        .attr("transform", `translate(0,-10)`)
+        .text(legendSet.legend_title)
+        .attr("class", "legend-title")
+        .attr("fill", legendSet.legend_title_color)
+        .attr("font-size", legendSet.legend_title_size)
+        .attr("font-family", legendSet.legend_title_font);
+
       for (let i = 0; i < eventsArr.length; i++) {
         let legend_items = legend
           .append("g")
@@ -927,9 +992,10 @@ class ClassificationAnalysis extends Component {
         let text_details = legend_items
           .append("text")
           .text(eventsArr[i])
-          .attr("fill", "#000000")
-          .attr("font-size", "11px")
-          .attr("font-family", "Arial")
+          .attr("class", "legend-text-details")
+          .attr("fill", legendSet.legend_text_color)
+          .attr("font-size", legendSet.legend_text_size)
+          .attr("font-family", legendSet.legend_text_font)
           .attr("font-style", chartSet.latin_italics ? "italic" : "normal");
 
         if (groupDetail.group == 1) {
@@ -1070,7 +1136,6 @@ class ClassificationAnalysis extends Component {
         });
       });
 
-      // const backupArr_beforeflat = newYSpotArrBackUp.flat("Infinity");
       const backupArr_beforeflat = [];
       newYSpotArrBackUp.forEach((item, index) => {
         backupArr_beforeflat.push(...item);
@@ -1528,6 +1593,7 @@ class ClassificationAnalysis extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
+      legendSet,
       newPlan,
       recordValue,
       renameVisible,
@@ -1540,7 +1606,6 @@ class ClassificationAnalysis extends Component {
         <HeaderComponent
           firstTitle="物种组成分析"
           secondTitle="分类学组成分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1917,6 +1982,54 @@ class ClassificationAnalysis extends Component {
                               value,
                               type,
                               "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={legendSet.legend_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title"
+                            )
+                          }
+                          isValue={true}
+                          inputValue={legendSet.legend_title}
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.legend_text_color}
+                          color_button={"color-button-legend-text"}
+                          type="tag"
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
                               "tag"
                             );
                           }}

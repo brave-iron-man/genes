@@ -760,7 +760,6 @@ class HexagonPlot extends Component {
       submitState,
       submitTxt,
       isFontweight,
-      graphState,
       chartParam,
       xaxisParam,
       yaxisParam,
@@ -837,11 +836,11 @@ class HexagonPlot extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={graphState}
+                  graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
                   chartOpen={this.chartOpen}
                 />
-                <ItemListContainer tips={graphState}>
+                <ItemListContainer tips={this.state.graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色

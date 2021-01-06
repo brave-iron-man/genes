@@ -1769,7 +1769,6 @@ class KeggEnrichmentPlot extends Component {
       submitTxt,
       isFontweight,
       isFontweight2,
-      graphState,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1902,12 +1901,12 @@ class KeggEnrichmentPlot extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={graphState}
+                  graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
                   chartOpen={this.chartOpen}
                 />
                 {imageType ? (
-                  <ItemListContainer tips={graphState}>
+                  <ItemListContainer tips={this.state.graphState}>
                     <div
                       className="chart-color"
                       style={{ borderBottom: "none" }}
@@ -1990,7 +1989,7 @@ class KeggEnrichmentPlot extends Component {
                     </div>
                   </ItemListContainer>
                 ) : (
-                  <ItemListContainer tips={graphState}>
+                  <ItemListContainer tips={this.state.graphState}>
                     <div
                       className="chart-color"
                       style={{ borderBottom: "none" }}

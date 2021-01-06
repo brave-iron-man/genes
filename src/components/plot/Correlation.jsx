@@ -7,7 +7,8 @@ import {
   Switch,
   Menu,
   Dropdown,
-  Icon
+  Icon,
+  Tooltip
 } from "antd";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -52,7 +53,7 @@ const color_backup = {
   fifth_color: "gnbu",
   sixth_color: "Gwr",
   seventh_color: "matlablike",
-  eight_color: "Bwr"
+  eighth_color: "Bwr"
 };
 const plot_arr = [
   { name: "circle", value: "circle", icon: "icon-circle1" },
@@ -203,7 +204,7 @@ class Correlation extends Component {
         add_insig: false,
         sig_level: "0.05",
         insig: "pch",
-        pch_cex: "3",
+        pch_cex: "1",
         pch_col: "#000000",
         diag: true,
         family: "sans"
@@ -228,42 +229,42 @@ class Correlation extends Component {
         {
           icon: "icon-g_all",
           iconActive: "icon-all",
-          name: "full"
+          name: "完整图"
         },
         {
           icon: "icon-g_left_half",
           iconActive: "icon-left_half",
-          name: "lower",
+          name: "下三角图",
           disabled: false
         },
         {
           icon: "icon-g_right_half",
           iconActive: "icon-right_half",
-          name: "upper",
+          name: "上三角图",
           disabled: false
         },
         {
           icon: "icon-g_space",
           iconActive: "icon-space",
-          name: "combine",
+          name: "组合图",
           disabled: false
         },
         {
           icon: "icon-g_border_heat_map",
           iconActive: "icon-border_heat_map",
-          name: "gfull",
+          name: "主题完整图",
           disabled: false
         },
         {
           icon: "icon-g_border_triangle_up",
           iconActive: "icon-border_triangle_up",
-          name: "gupper",
+          name: "主题上三角图",
           disabled: false
         },
         {
           icon: "icon-g_border_triangle_down",
           iconActive: "icon-border_triangle_down",
-          name: "glower",
+          name: "主题下三角图",
           disabled: false
         }
       ],
@@ -1854,6 +1855,20 @@ class Correlation extends Component {
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       位置
+                      <Tooltip
+                        placement="top"
+                        title="该参数只有当“图形类型”选择“full”时候生效"
+                      >
+                        <Icon
+                          type="question-circle"
+                          style={{
+                            marginLeft: "5px",
+                            fontSize: "14px",
+                            cursor: "pointer",
+                            color: "rgba(0, 0, 0, 0.4)"
+                          }}
+                        />
+                      </Tooltip>
                     </div>
                     <Select
                       value={legendParam.cl_pos}

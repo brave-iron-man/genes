@@ -137,6 +137,9 @@ const AsyncCorrelation = asyncComponent(() =>
 const AsyncCirclePhyTree = asyncComponent(() =>
   import("../components/plot/IntCirEvoTree")
 );
+const AsyncAreaChart = asyncComponent(() =>
+  import("../components/plot/AreaChart")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -247,6 +250,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncCirclePhyTree}
         />
+        <Route path="/chart/AreaChart" exact component={AsyncAreaChart} />
       </Switch>
     );
   }

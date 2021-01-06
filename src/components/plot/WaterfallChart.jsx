@@ -832,7 +832,6 @@ class WaterfallChart extends Component {
       submitState,
       submitTxt,
       isFontweight,
-      graphState,
       chartParam,
       xaxisParam,
       yaxisParam
@@ -901,11 +900,11 @@ class WaterfallChart extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={graphState}
+                  graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
                   chartOpen={this.chartOpen}
                 />
-                <ItemListContainer tips={graphState}>
+                <ItemListContainer tips={this.state.graphState}>
                   <div
                     className="color-template-box"
                     style={{ marginTop: "20px" }}
