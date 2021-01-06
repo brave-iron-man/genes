@@ -5,6 +5,8 @@ import $ from "jquery";
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
+  parseNewickBox,
+  parseNewick,
   symbolIcon,
   storageFn,
   storageDel,
@@ -13,6 +15,7 @@ import {
   columnsData,
   cloudPlotMsgSuccess
 } from "../../utils/utils";
+
 import {
   NodeSizeInput,
   SliderComponent,
@@ -46,7 +49,6 @@ import {
 } from "../../request/request";
 import api from "../../fetch/cloudPlot";
 import { history } from "../../App";
-import { data } from "../plot/treeData";
 const { Panel } = Collapse;
 let timer = null;
 let timerInput = null;
@@ -93,7 +95,7 @@ export default class IntCirEvoTree extends Component {
 
     plotData: "",
 
-    treeWidth: 1000,
+    treeWidth: 800,
     branchWidth: 1,
     topShapeArr: [
       {
@@ -205,18 +207,19 @@ export default class IntCirEvoTree extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
+          let parseObj = parseNewickBox(data.plot_data[0]);
           if (type === "default") {
             obj = {
               plot_file_path: data.path,
               textarea: data.show_data[0],
-              plotData: data.show_data[0]
+              plotData: parseObj.data
             };
           }
           obj.submitState = 0;
           obj.sample_path = data.path;
           this.setState(obj, () => {
             if (type === "default") {
-              if (!data.show_data || !data.show_data.length) {
+              if (!data.plot_data || !data.plot_data.length || parseObj.error) {
                 message.warning("暂无数据！");
                 return;
               }
@@ -278,17 +281,18 @@ export default class IntCirEvoTree extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          let parseObj = parseNewickBox(data.plot_data[0]);
           this.setState(
             {
               tab: 1,
               submitState: 2,
               ...data.param_data,
-              plotData: data.plot_data[0],
+              plotData: parseObj.data,
               plot_file_path: data.data_file.path,
               textarea: data.data_file.show_data[0]
             },
             () => {
-              if (!data.plot_data || !data.plot_data.length) {
+              if (!data.plot_data || !data.plot_data.length || parseObj.error) {
                 message.warning("暂无数据！");
                 return;
               }
@@ -414,22 +418,18 @@ export default class IntCirEvoTree extends Component {
     );
   };
 
-  // formatter = value => {
-  //   let { treeWidth } = this.state;
-  //   let val = value.toString();
-  //   if (val && !reNumber.test(val)) {
-  //     return val;
-  //   } else {
-  //     return treeWidth.toString();
-  //   }
-  // };
+  formatter = value => {
+    let { treeWidth } = this.state;
+    let val = value.toString();
+    if (reNumber.test(val) || !val) {
+      return val;
+    } else {
+      return treeWidth;
+    }
+  };
 
   inputChange = value => {
-    // let { treeWidth } = this.state;
-    // let val = value.toString();
-    // if (val && !reNumber.test(val)) {
-    //   val = treeWidth;
-    // }
+    if (!reNumber.test(value)) return;
     this.setState(
       {
         treeWidth: value
@@ -488,6 +488,8 @@ export default class IntCirEvoTree extends Component {
   // 绘图
   draw = () => {
     const {
+      plotData,
+
       topColor,
       treeWidth,
       topShapeArr,
@@ -499,10 +501,12 @@ export default class IntCirEvoTree extends Component {
       l_text_font,
       l_text_color
     } = this.state;
+
     let index = topShapeArr.findIndex((item, i) => item.checked === true);
     d3.select("#tree-of-life svg").remove();
     let outerRadius = treeWidth / 2;
-    this.innerRadius = outerRadius - 170;
+    this.innerRadius = outerRadius - 200;
+    // this.innerRadius = outerRadius - 170;
     // let legendArr = ["Curriculum", "Community", "Facilities"];
     // let color = d3
     //   .scaleOrdinal()
@@ -516,7 +520,7 @@ export default class IntCirEvoTree extends Component {
 
     function setColor(d) {
       // var name = d.data.name;
-      d.color = "red";
+      d.color = topColor;
       // d.color =
       //   color.domain().indexOf(name) >= 0
       //     ? color(name)
@@ -536,7 +540,7 @@ export default class IntCirEvoTree extends Component {
     }
 
     const root = d3
-      .hierarchy(data, d => d.branchset)
+      .hierarchy(plotData, d => d.branchset)
       .sum(d => (d.branchset ? 0 : 1))
       .sort(
         (a, b) =>
@@ -552,12 +556,13 @@ export default class IntCirEvoTree extends Component {
       .select("#tree-of-life")
       .append("svg")
       .attr("viewBox", [
-        -outerRadius - 50,
-        -outerRadius - 50,
+        -outerRadius - 15,
+        -outerRadius - 15,
         treeWidth,
         treeWidth
       ])
       .attr("font-family", "sans-serif");
+
     // .attr("font-size", 10);
 
     // let legend = svg => {
@@ -670,23 +675,37 @@ export default class IntCirEvoTree extends Component {
 
     var textWidth = 0;
     d3.selectAll(".tree-text text")._groups[0].forEach((item, index) => {
+      var eleObj = d3
+        .select(item)
+        .node()
+        .getBBox();
       textWidth =
-        textWidth >
-        d3
-          .select(item)
-          .node()
-          .getBBox().width
-          ? textWidth
-          : d3
-              .select(item)
-              .node()
-              .getBBox().width;
+        eleObj.width > eleObj.height
+          ? eleObj.width > textWidth
+            ? eleObj.width
+            : textWidth
+          : eleObj.height > textWidth
+          ? eleObj.height
+          : textWidth;
     });
-
-    this.update(branchLength);
+    let svgW = treeWidth + textWidth;
     svg
-      .attr("width", treeWidth + textWidth)
-      .attr("height", treeWidth + textWidth);
+      .attr("width", svgW)
+      .attr("height", svgW)
+      .style("position", "absolute");
+    this.update(branchLength);
+
+    let parentsEl = document.querySelector("#tree-of-life");
+    if (parentsEl.clientWidth > svgW && parentsEl.clientWidth > svgW) {
+      svg
+        .style("left", "50%")
+        .style("top", "50%")
+        .style("transform", "translate(-50%, -50%)");
+    } else if (parentsEl.clientWidth > svgW) {
+      svg.style("left", "50%").style("transform", "translate(-50%, 0)");
+    } else if (parentsEl.clientWidth > svgW) {
+      svg.style("top", "50%").style("transform", "translate(0, -50%)");
+    }
   };
   update = checked => {
     const t = d3.transition().duration(750);
@@ -818,6 +837,7 @@ export default class IntCirEvoTree extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
+
     handleFetchPostJson(api.cirtree, {
       // handleFetchPostJson(api.sankey, {
       plot_name: "CirclePhyTree",
@@ -827,20 +847,25 @@ export default class IntCirEvoTree extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
+          let parseObj = parseNewickBox(data.plot_data[0]);
           this.setState(
             {
               tab: 1,
-              plotData: data.plot_data[0],
+              plotData: parseObj.data,
               project_id: data.project_id
             },
             () => {
-              if (!data.plot_data || !data.plot_data.length) {
-                message.warning("暂无数据！");
-                return;
+              if (!data.plot_data || !data.plot_data.length || parseObj.error) {
+                message.warning("文件数据有问题！");
+              } else {
+                this.draw();
               }
-              this.draw();
             }
           );
+          this.callbackFn({
+            project_id: data.project_id,
+            state: parseObj.error ? "failed" : "successed"
+          });
         } else {
           message.error(data.message);
         }
@@ -864,10 +889,17 @@ export default class IntCirEvoTree extends Component {
       });
   };
 
+  // 改变状态
+  callbackFn = params => {
+    handleFetchPostJson(api.callback, params)
+      .then(() => {})
+      .catch(err => {});
+  };
+
   // 更新
   updateFn = () => {
     const { project_id, plotData } = this.state;
-    if (!project_id || !plotData) return;
+    if (!project_id || !Object.keys(plotData).length) return;
     handleFetchPut(api.cirtree, {
       // handleFetchPut(api.sankey, {
       project_id: project_id,
@@ -967,7 +999,7 @@ export default class IntCirEvoTree extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
-              acceptTypeArr={[".txt", ".tre", ".nwk"]}
+              acceptTypeArr={[".tre", ".nwk"]}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
@@ -983,7 +1015,7 @@ export default class IntCirEvoTree extends Component {
                   header={
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <CustomColorComponent
                     colorBg={branchColor}
@@ -1049,7 +1081,7 @@ export default class IntCirEvoTree extends Component {
 
                   <CustomColorComponent
                     colorBg={topColor}
-                    labelName="分支颜色"
+                    labelName="顶点颜色"
                     colorClass="chart-set-top-color"
                     labelNameStyle={{
                       display: "block",
@@ -1090,8 +1122,11 @@ export default class IntCirEvoTree extends Component {
                   />
 
                   <ChartWidthComponent
-                    inputValue={Number(treeWidth)}
+                    min={0}
+                    step={1}
+                    placeholder="最小值为450"
                     formatter={this.formatter}
+                    inputValue={Number(treeWidth)}
                     inputChange={this.inputChange}
                   />
                 </Panel>

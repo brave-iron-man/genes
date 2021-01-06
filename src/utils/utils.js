@@ -762,7 +762,7 @@ export const fontSizeArr = [
   "19",
   "20"
 ];
-function parseNewick(a) {
+export const parseNewick = a => {
   for (
     var e = [], r = {}, s = a.split(/\s*(;|\(|\)|,|:)\s*/), t = 0;
     t < s.length;
@@ -791,14 +791,30 @@ function parseNewick(a) {
     }
   }
   return r;
-}
-export const parseNewickBox = (str) => {
+};
+
+const parseObj = {
+  data: {},
+  error: "文件数据有问题！"
+};
+
+export const parseNewickBox = str => {
   if (!str || Object.prototype.toString.call("str") !== "[object String]") {
-    return {
-      data: {},
-      error: true
-    }
+    return parseObj;
   } else {
-    
+    try {
+      let data = parseNewick(str);
+      let arr = Object.keys(data);
+      if (!arr.length || arr.length === 1) {
+        return parseObj;
+      } else {
+        return {
+          data: data,
+          error: ""
+        };
+      }
+    } catch (err) {
+      return parseObj;
+    }
   }
 };

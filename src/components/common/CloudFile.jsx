@@ -18,7 +18,8 @@ const apiJson = {
 const selectFiles = ["txt", "tsv", "csv"];
 const selectFilesObj = {
   "/chart/CARD": ["fas", "fasta", "faa"],
-  "/chart/VFDB": ["fas", "fasta", "faa"]
+  "/chart/VFDB": ["fas", "fasta", "faa"],
+  "/chart/CirclePhyTree": ["tre", "nwk"]
 };
 class CloudFile extends Component {
   state = {
