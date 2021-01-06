@@ -140,7 +140,7 @@ class ViolinPlot extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
+    handleFetchPostJson("/plottool/violin_preview/", {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
@@ -248,43 +248,41 @@ class ViolinPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=ViolinPlot").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0,
-              chartData: res.data.json || [],
-              group: res.data.json
-                ? res.data.json[0].group !== undefined
-                  ? "true"
-                  : "false"
-                : "none"
-            },
-            () => {
-              this.resizeChange();
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet("/plottool/vio_sample/").then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            chartData: res.data.json || [],
+            group: res.data.json
+              ? res.data.json[0].group !== undefined
+                ? "true"
+                : "false"
+              : "none"
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -462,7 +460,7 @@ class ViolinPlot extends Component {
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/violin/", params).then(res => {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         this.setState(
@@ -501,7 +499,6 @@ class ViolinPlot extends Component {
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
     params["group"] = group == "none" ? "none" : group == "true" ? true : false;
-    params["plot_name"] = "ViolinPlot";
     return params;
   };
 
@@ -539,7 +536,7 @@ class ViolinPlot extends Component {
     params["project_id"] = project_id;
     let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     params["plot_param"] = plot_param;
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/violin_update/", params).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
