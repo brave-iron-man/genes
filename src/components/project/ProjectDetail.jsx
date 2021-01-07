@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-12-30 16:55:29
+ * @Last Modified time: 2021-01-07 13:57:27
  */
 
 import React, { Component } from "react";
@@ -94,7 +94,8 @@ const plotRoute = [
   "SpiralHeatmap",
   "CorPlot",
   "CirclePhyTree",
-  "InteWaterfallPlot"
+  "InteWaterfallPlot",
+  "InteAreaPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
@@ -1205,6 +1206,7 @@ export default class ProjectDetail extends Component {
       traData
     } = this.state;
     let { state } = this.props.location;
+    console.log(this.props);
     // 监听checkbox变化
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {

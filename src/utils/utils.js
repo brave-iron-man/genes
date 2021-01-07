@@ -483,7 +483,8 @@ export const fontTransform = {
   CorPlot: "icon-static_heat_map",
   InteWaterfallPlot: "icon-waterfall_chart",
   circular_tree: "icon-circular_tree",
-  CirclePhyTree: "icon-circular_tree"
+  CirclePhyTree: "icon-circular_tree",
+  InteAreaPlot: "icon-area_chart"
 };
 
 // 匹配h1、h2标签、属性、内容
