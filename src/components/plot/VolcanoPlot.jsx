@@ -710,7 +710,7 @@ class VolcanoPlot extends Component {
     plot_param["ylimit"] =
       parameterParam.ylimit.trim() === "" ? "None" : parameterParam.ylimit;
     params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/common_plot/", params).then(res => {
+    handleFetchPut("/plottool/volcano/", params).then(res => {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         const resource = res.data.plot_data;
@@ -759,7 +759,6 @@ class VolcanoPlot extends Component {
       parameterParam.ylimit.trim() === "" ? "None" : parameterParam.ylimit;
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
-    params["plot_name"] = "Volcano";
     return params;
   };
 
@@ -776,7 +775,7 @@ class VolcanoPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/volcano/", params).then(res => {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         const resource = res.data.plot_data;
