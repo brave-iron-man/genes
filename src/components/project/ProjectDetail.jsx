@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2021-01-08 14:53:23
+ * @Last Modified time: 2021-01-08 15:44:42
  */
 
 import React, { Component, Fragment } from "react";
@@ -410,125 +410,133 @@ class EditableTable extends Component {
           }
           const { editingKey } = this.state;
           const editable = this.isEditing(record);
-          return editable ? (
+          return (
             <span>
-              <span
-                onClick={e => {
-                  if (record.type === "directory") return;
-                  this.downloadfileFn(e, [this.deleteSprit(record.key)]);
-                }}
-                className={`${
-                  record.type === "directory" ? "forbid" : "file-txt"
-                }`}
-              >
-                下载
-              </span>
-              <EditableContext.Consumer>
-                {form => (
+              {editable ? (
+                <span>
+                  <span
+                    onClick={e => {
+                      if (record.type === "directory") return;
+                      this.downloadfileFn(e, [this.deleteSprit(record.key)]);
+                    }}
+                    className={`${
+                      record.type === "directory" ? "forbid" : "file-txt"
+                    }`}
+                  >
+                    下载
+                  </span>
+                  <EditableContext.Consumer>
+                    {form => (
+                      <a
+                        onClick={e => {
+                          e.stopPropagation();
+                          form.validateFields((error, row) => {
+                            if (error) {
+                              return;
+                            }
+                            let former_path = record.key;
+                            const newData = [...this.state.data];
+                            const index = newData.findIndex(
+                              item => record.key === item.key
+                            );
+                            let val = {
+                              ...row,
+                              path:
+                                record.key.substr(
+                                  0,
+                                  record.key.lastIndexOf("/")
+                                ) +
+                                "/" +
+                                row.fname
+                            };
+                            if (index === -1) {
+                              const item = newData[index];
+                              item.key = val.path;
+                              item.value = row.fname;
+                              item.fname = (
+                                <span>
+                                  <span
+                                    className={`file-style ${
+                                      fileType[record.type]
+                                        ? fileType[val.suffix]
+                                          ? fileType[val.suffix]
+                                          : "unknown-icon"
+                                        : " unknown-icon"
+                                    }`}
+                                  ></span>
+                                  <span
+                                    onClick={e => this.rowCell(e, val, index)}
+                                    className="file-txt"
+                                  >
+                                    {row.fname}
+                                  </span>
+                                </span>
+                              );
+                              newData.splice(index, 1, {
+                                ...item
+                              });
+                              this.setState(
+                                {
+                                  data: newData,
+                                  editingKey: ""
+                                },
+                                () => {
+                                  handleFetchPostJson(api.rename_file, {
+                                    new_name: row.fname,
+                                    former_path: former_path
+                                  })
+                                    .then(res => {})
+                                    .catch(err => {});
+                                }
+                              );
+                            } else {
+                              this.setState({
+                                data: newData,
+                                editingKey: ""
+                              });
+                            }
+                          });
+                        }}
+                        style={{ marginRight: 8, marginLeft: 8 }}
+                      >
+                        保存
+                      </a>
+                    )}
+                  </EditableContext.Consumer>
+                  {this.deleteComponent(record, "del")}
+                  {/* {this.deleteComponent(record)} */}
+                </span>
+              ) : (
+                <span>
+                  <span
+                    onClick={e => {
+                      if (record.type === "directory") return;
+                      this.downloadfileFn(e, [this.deleteSprit(record.key)]);
+                    }}
+                    className={`${
+                      record.type === "directory" ? "forbid" : "file-txt"
+                    }`}
+                  >
+                    下载
+                  </span>
+
                   <a
+                    disabled={editingKey !== ""}
                     onClick={e => {
                       e.stopPropagation();
-                      form.validateFields((error, row) => {
-                        if (error) {
-                          return;
-                        }
-                        let former_path = record.key;
-                        const newData = [...this.state.data];
-                        const index = newData.findIndex(
-                          item => record.key === item.key
-                        );
-                        let val = {
-                          ...row,
-                          path:
-                            record.key.substr(0, record.key.lastIndexOf("/")) +
-                            "/" +
-                            row.fname
-                        };
-                        if (index === -1) {
-                          const item = newData[index];
-                          item.key = val.path;
-                          item.value = row.fname;
-                          item.fname = (
-                            <span>
-                              <span
-                                className={`file-style ${
-                                  fileType[record.type]
-                                    ? fileType[val.suffix]
-                                      ? fileType[val.suffix]
-                                      : "unknown-icon"
-                                    : " unknown-icon"
-                                }`}
-                              ></span>
-                              <span
-                                onClick={e => this.rowCell(e, val, index)}
-                                className="file-txt"
-                              >
-                                {row.fname}
-                              </span>
-                            </span>
-                          );
-                          newData.splice(index, 1, {
-                            ...item
-                          });
-                          this.setState(
-                            {
-                              data: newData,
-                              editingKey: ""
-                            },
-                            () => {
-                              handleFetchPostJson(api.rename_file, {
-                                new_name: row.fname,
-                                former_path: former_path
-                              })
-                                .then(res => {})
-                                .catch(err => {});
-                            }
-                          );
-                        } else {
-                          this.setState({
-                            data: newData,
-                            editingKey: ""
-                          });
-                        }
+                      this.setState({
+                        editingKey: record.key,
+                        rename: record.key
                       });
                     }}
-                    style={{ marginRight: 8, marginLeft: 8 }}
+                    style={{ marginLeft: 8, marginRight: 8 }}
+                    className={`${record.type ? "" : "hide"}`}
                   >
-                    保存
+                    <Icon type="edit" title="编辑" />
                   </a>
-                )}
-              </EditableContext.Consumer>
-              {this.deleteComponent(record, "del")}
-              {/* {this.deleteComponent(record)} */}
-            </span>
-          ) : (
-            <span>
-              <span
-                onClick={e => {
-                  if (record.type === "directory") return;
-                  this.downloadfileFn(e, [this.deleteSprit(record.key)]);
-                }}
-                className={`${
-                  record.type === "directory" ? "forbid" : "file-txt"
-                }`}
-              >
-                下载
-              </span>
-
-              <a
-                disabled={editingKey !== ""}
-                onClick={e => {
-                  e.stopPropagation();
-                  this.setState({
-                    editingKey: record.key,
-                    rename: record.key
-                  });
-                }}
-                style={{ marginLeft: 8, marginRight: 8 }}
-                className={`${record.type ? "" : "hide"}`}
-              >
-                <Icon type="edit" title="编辑" />
-              </a>
+                  {/* {this.deleteComponent(record)} */}
+                </span>
+              )}
               {/* {this.deleteComponent(record)} */}
             </span>
           );

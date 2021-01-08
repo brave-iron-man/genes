@@ -171,111 +171,125 @@ class EditableTable extends React.Component {
         render: (text, record) => {
           const { editingKey } = this.state;
           const editable = this.isEditing(record);
-          return editable ? (
+          return (
             <span>
-              <EditableContext.Consumer>
-                {form => (
-                  <a
-                    onClick={e => {
-                      e.stopPropagation();
-                      form.validateFields((error, row) => {
-                        if (error) {
-                          return;
-                        }
-                        const newData = [...this.state[record.mode]];
-                        const index = newData.findIndex(
-                          item => record.key === item.key
-                        );
-                        let val = {
-                          ...row,
-                          type: record.type,
-                          path:
-                            record.key.substr(0, record.key.lastIndexOf("/")) +
-                            "/" +
-                            row.fname
-                        };
-                        if (index === -1) {
-                          const item = newData[index];
-                          item.key = val.path;
-                          item.value = row.fname;
-                          item.fname = (
-                            <span>
-                              <span
-                                className={`file-style ${
-                                  fileType[record.type]
-                                    ? fileType[val.suffix]
-                                      ? fileType[val.suffix]
-                                      : "unknown-icon"
-                                    : " unknown-icon"
-                                }`}
-                              ></span>
-                              <span
-                                onClick={e => this.rowCell(e, val, record.mode)}
-                                className="file-txt"
-                              >
-                                {row.fname}
-                              </span>
-                            </span>
-                          );
-                          newData.splice(index, 1, {
-                            ...item
-                            // ...row
-                          });
-                          this.setState(
-                            {
-                              [record.mode]: newData,
-                              editingKey: ""
-                            },
-                            () => {
-                              handleFetchPostJson(api.rename_file, {
-                                new_name: row.fname,
-                                former_path: this.state.rename[
-                                  this.state.tab ? 1 : 0
-                                ]
-                              })
-                                .then(res => {})
-                                .catch(err => {});
+              {editable ? (
+                <span>
+                  <EditableContext.Consumer>
+                    {form => (
+                      <a
+                        onClick={e => {
+                          e.stopPropagation();
+                          form.validateFields((error, row) => {
+                            if (error) {
+                              return;
                             }
-                          );
-                        } else {
-                          this.setState({
-                            [record.mode]: newData,
-                            editingKey: ""
+                            const newData = [...this.state[record.mode]];
+                            const index = newData.findIndex(
+                              item => record.key === item.key
+                            );
+                            let val = {
+                              ...row,
+                              type: record.type,
+                              path:
+                                record.key.substr(
+                                  0,
+                                  record.key.lastIndexOf("/")
+                                ) +
+                                "/" +
+                                row.fname
+                            };
+                            if (index === -1) {
+                              const item = newData[index];
+                              item.key = val.path;
+                              item.value = row.fname;
+                              item.fname = (
+                                <span>
+                                  <span
+                                    className={`file-style ${
+                                      fileType[record.type]
+                                        ? fileType[val.suffix]
+                                          ? fileType[val.suffix]
+                                          : "unknown-icon"
+                                        : " unknown-icon"
+                                    }`}
+                                  ></span>
+                                  <span
+                                    onClick={e =>
+                                      this.rowCell(e, val, record.mode)
+                                    }
+                                    className="file-txt"
+                                  >
+                                    {row.fname}
+                                  </span>
+                                </span>
+                              );
+                              newData.splice(index, 1, {
+                                ...item
+                                // ...row
+                              });
+                              this.setState(
+                                {
+                                  [record.mode]: newData,
+                                  editingKey: ""
+                                },
+                                () => {
+                                  handleFetchPostJson(api.rename_file, {
+                                    new_name: row.fname,
+                                    former_path: this.state.rename[
+                                      this.state.tab ? 1 : 0
+                                    ]
+                                  })
+                                    .then(res => {})
+                                    .catch(err => {});
+                                }
+                              );
+                            } else {
+                              this.setState({
+                                [record.mode]: newData,
+                                editingKey: ""
+                              });
+                            }
                           });
-                        }
-                      });
-                    }}
-                    style={{ marginRight: 8 }}
-                  >
-                    保存
-                  </a>
-                )}
-              </EditableContext.Consumer>
-              {this.deleteComponent(record, "del")}
-              {this.deleteComponent(record)}
-            </span>
-          ) : (
-            <span>
-              {record.mode === "publicData" && !this.state.admin ? (
-                <a>
-                  <Icon type="edit" style={{ color: "#ccc" }} title="编辑" />
-                </a>
+                        }}
+                        style={{ marginRight: 8 }}
+                      >
+                        保存
+                      </a>
+                    )}
+                  </EditableContext.Consumer>
+                  {this.deleteComponent(record, "del")}
+                  {/* {this.deleteComponent(record)} */}
+                </span>
               ) : (
-                <a
-                  disabled={editingKey !== ""}
-                  onClick={e => {
-                    e.stopPropagation();
-                    let data = [...this.state.rename];
-                    data[this.state.tab ? 1 : 0] = record.key;
-                    this.setState({
-                      editingKey: record.key,
-                      rename: data
-                    });
-                  }}
-                  className={`${record.type ? "" : "hide"}`}
-                >
-                  <Icon type="edit" title="编辑" />
-                </a>
+                <span>
+                  {record.mode === "publicData" && !this.state.admin ? (
+                    <a>
+                      <Icon
+                        type="edit"
+                        style={{ color: "#ccc" }}
+                        title="编辑"
+                      />
+                    </a>
+                  ) : (
+                    <a
+                      disabled={editingKey !== ""}
+                      onClick={e => {
+                        e.stopPropagation();
+                        let data = [...this.state.rename];
+                        data[this.state.tab ? 1 : 0] = record.key;
+                        this.setState({
+                          editingKey: record.key,
+                          rename: data
+                        });
+                      }}
+                      className={`${record.type ? "" : "hide"}`}
+                    >
+                      <Icon type="edit" title="编辑" />
+                    </a>
+                  )}
+                  {/* {this.deleteComponent(record)} */}
+                </span>
               )}
               {this.deleteComponent(record)}
             </span>
