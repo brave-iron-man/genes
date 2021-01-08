@@ -2,7 +2,16 @@ import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
-import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
+import {
+  Input,
+  Select,
+  Menu,
+  Dropdown,
+  Icon,
+  Slider,
+  Radio,
+  message
+} from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -16,7 +25,8 @@ import {
   fontsize_list
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
+import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
+import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -54,63 +64,17 @@ class AreaChart extends Component {
       uploadState: false,
       columns: [],
       data: [],
-      chartData: [
-        {
-          country: "One",
-          value: 3025
-        },
-        {
-          country: "Two",
-          value: 1882
-        },
-        {
-          country: "Three",
-          value: 1809
-        },
-        {
-          country: "Four",
-          value: 1322
-        },
-        {
-          country: "Five",
-          value: 1122
-        },
-        {
-          country: "Six",
-          value: -1114
-        },
-        {
-          country: "Seven",
-          value: -984
-        },
-        {
-          country: "Eight",
-          value: 711
-        },
-        {
-          country: "Nine",
-          value: 665
-        },
-        {
-          country: "Ten",
-          value: -580
-        },
-        {
-          country: "Eleven",
-          value: 443
-        },
-        {
-          country: "Twelve",
-          value: 441
-        }
-      ],
+      chartData: [],
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false,
       xaxisState: false,
       yaxisState: false,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        type: "first",
+        opacity: 0.7,
+        orderBy: "none"
       },
       xaxisParam: {
         x_title: "",
@@ -131,9 +95,23 @@ class AreaChart extends Component {
         y_text_color: "#000000"
       },
       width: 0,
-      height: 0
+      height: 0,
+      iconSelectedArr: [
+        {
+          icon: "icon-g_sleek",
+          iconActive: "icon-sleek",
+          name: "圆滑面积图"
+        },
+        {
+          icon: "icon-g_right_angle",
+          iconActive: "icon-right_angle",
+          name: "三角面积图",
+          disabled: false
+        }
+      ],
+      selected: [true, false]
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -146,11 +124,21 @@ class AreaChart extends Component {
 
     if (storageFn("AreaChart")) {
       let plot = JSON.parse(storageFn("AreaChart"));
+      const selected = this.state.selected;
+      const typeArr = ["first", "second"];
+      typeArr.forEach((item, index) => {
+        if (item == plot.submit.chartParam.type) {
+          selected[index] = true;
+        } else {
+          selected[index] = false;
+        }
+      });
       this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
           ...plot.submit,
-          ...plot.other
+          ...plot.other,
+          selected: selected
         },
         () => {
           this.resizeChange();
@@ -161,65 +149,69 @@ class AreaChart extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        // this.sampleFn();
-        this.resizeChange();
+        this.sampleFn();
       }
     }
   }
 
   previewData = project_id => {
-    // this.chartOpen = true;
-    // let { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    // let param = {
-    //   chartParam: chartParam,
-    //   xaxisParam: xaxisParam,
-    //   yaxisParam: yaxisParam,
-    //   legendParam: legendParam
-    // };
-    // handleFetchPostJson("/plottool/common_result/", {
-    //   project_id: project_id
-    // }).then(res => {
-    //   if (res.data.code === 2000) {
-    //     let { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    //     let data_file = res.data.data_file,
-    //       param_data = res.data.param_data,
-    //       chartData = res.data.plot_data.chartData;
-    //     for (let key in param_data) {
-    //       let value = param_data[key];
-    //       if (chartParam.hasOwnProperty(key)) {
-    //         param["chartParam"][key] = value;
-    //       }
-    //       if (xaxisParam.hasOwnProperty(key)) {
-    //         param["xaxisParam"][key] = value;
-    //       }
-    //       if (yaxisParam.hasOwnProperty(key)) {
-    //         param["yaxisParam"][key] = value;
-    //       }
-    //       if (legendParam.hasOwnProperty(key)) {
-    //         param["legendParam"][key] = value;
-    //       }
-    //     }
-    //     let data = dataReorganization(data_file.show_data);
-    //     this.setState(
-    //       {
-    //         ...param,
-    //         submitState: 1,
-    //         project_id: project_id,
-    //         plot_file_path: data_file.path,
-    //         data: data.data,
-    //         columns: data.columns,
-    //         tab: 1,
-    //         chartData: chartData,
-    //         isFontweight: true
-    //       },
-    //       () => {
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     message.warning(res.data.message);
-    //   }
-    // });
+    this.chartOpen = true;
+    let { chartParam, xaxisParam, yaxisParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam
+    };
+    handleFetchPostJson("/plottool/common_result/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let { chartParam, xaxisParam, yaxisParam, selected } = this.state;
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          chartData = res.data.plot_data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (chartParam.hasOwnProperty(key)) {
+            param["chartParam"][key] = value;
+          }
+          if (xaxisParam.hasOwnProperty(key)) {
+            param["xaxisParam"][key] = value;
+          }
+          if (yaxisParam.hasOwnProperty(key)) {
+            param["yaxisParam"][key] = value;
+          }
+        }
+        const typeArr = ["first", "second"];
+        typeArr.forEach((item, index) => {
+          if (item == param_data.type) {
+            selected[index] = true;
+          } else {
+            selected[index] = false;
+          }
+        });
+        let data = dataReorganization(data_file.show_data);
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            chartData: chartData,
+            isFontweight: true,
+            selected: selected
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
   };
 
   resizeChange = () => {
@@ -282,38 +274,41 @@ class AreaChart extends Component {
   }
 
   sampleFn = isFontweight => {
-    // handleFetchGet("/plottool/common_sample/?plot_type=HexagonHeatmap").then(
-    //   res => {
-    //     if (res.data.code === 2000) {
-    //       const data = res.data.data;
-    //       const dataSource = dataReorganization(
-    //         data.show_data.length > 51
-    //           ? data.show_data.slice(0, 51)
-    //           : data.show_data
-    //       );
-    //       this.setState(
-    //         {
-    //           plot_file_path: data.data_path,
-    //           downloadUrl: data.data_path,
-    //           isFontweight: isFontweight,
-    //           columns: dataSource.columns,
-    //           data: dataSource.data,
-    //           error: "",
-    //           submitState: 0,
-    //           chartData: res.data.json.chartData || []
-    //         },
-    //         () => {
-    //           this.resizeChange();
-    //         }
-    //       );
-    //     } else {
-    //       this.setState({
-    //         downloadUrl: "",
-    //         error: (res && res.data && res.data.message) || "示例文件出错啦"
-    //       });
-    //     }
-    //   }
-    // );
+    handleFetchGet("/plottool/common_sample/?plot_type=InteAreaPlot").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          const chartParam = this.state.chartParam;
+          chartParam["orderBy"] = "none";
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              chartParam: chartParam,
+              chartData: res.data.json.plot_data || []
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
+      }
+    );
   };
 
   showUpload = () => {
@@ -368,6 +363,49 @@ class AreaChart extends Component {
         });
         break;
     }
+  };
+
+  selectClick = index => {
+    let { selected, chartParam } = this.state;
+    for (let i = 0; i < selected.length; i++) {
+      selected[i] = false;
+    }
+    selected[index] = true;
+    if (index == 0) {
+      chartParam["type"] = "first";
+    } else {
+      chartParam["type"] = "second";
+    }
+    this.setState(
+      {
+        selected,
+        chartParam: chartParam
+      },
+      () => {
+        this.createChart();
+        this.updateFn();
+      }
+    );
+  };
+
+  transparencyChange = (value, name) => {
+    const { chartParam } = this.state;
+    chartParam[name] = value;
+    this.setState({
+      chartParam: chartParam
+    });
+    this.series.columns.template.fillOpacity = value;
+    this.updateFn();
+  };
+
+  radioChange = (e, name) => {
+    const { chartParam } = this.state;
+    chartParam[name] = e.target.value;
+    this.setState({
+      chartParam: chartParam
+    });
+    this.createChart();
+    this.updateFn();
   };
 
   formValueChange = (value, name, param) => {
@@ -476,12 +514,47 @@ class AreaChart extends Component {
 
   createChart = () => {
     const { chartData, chartParam, xaxisParam, yaxisParam } = this.state;
+
+    const backup_data1 = [],
+      backup_data2 = [],
+      backup_data3 = [],
+      nameArr = [];
+    chartData.forEach(item => {
+      let obj = {};
+      obj["name"] = item.name;
+      obj["value"] = item.value;
+      backup_data1.push(obj);
+      backup_data2.push(obj);
+      nameArr.push(item.name);
+    });
+    backup_data2.sort((a, b) => {
+      return a.value - b.value;
+    });
+
+    nameArr.sort();
+    nameArr.forEach(item => {
+      chartData.forEach(data => {
+        if (item == data.name) {
+          let obj = {};
+          obj["name"] = data.name;
+          obj["value"] = data.value;
+          backup_data3.push(obj);
+        }
+      });
+    });
+
     let chart = am4core.create("chartdiv", am4charts.XYChart);
-    chart.data = chartData;
+    if (chartParam.orderBy == "none") {
+      chart.data = backup_data1;
+    } else if (chartParam.orderBy == "number") {
+      chart.data = backup_data2;
+    } else {
+      chart.data = backup_data3;
+    }
 
     let categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
     categoryAxis.renderer.grid.template.location = 0;
-    categoryAxis.dataFields.category = "country";
+    categoryAxis.dataFields.category = "name";
     categoryAxis.renderer.minGridDistance = 40;
 
     this.labels_template_x = categoryAxis.renderer.labels.template;
@@ -509,69 +582,70 @@ class AreaChart extends Component {
     this.yTitle.fontSize = yaxisParam.y_title_size;
     this.yTitle.fontFamily = yaxisParam.y_title_font;
 
-    const series = chart.series.push(new am4charts.CurvedColumnSeries());
-    series.dataFields.categoryX = "country";
-    series.dataFields.valueY = "value";
-    series.tooltipText = "value: {valueY.value}";
-    series.columns.template.strokeOpacity = 0;
-    series.columns.template.fillOpacity = 0.75;
-    // series.columns.template.tension = 1;
+    this.series = chart.series.push(new am4charts.CurvedColumnSeries());
+    this.series.dataFields.categoryX = "name";
+    this.series.dataFields.valueY = "value";
+    this.series.tooltipText = "value: {valueY.value}";
+    this.series.columns.template.strokeOpacity = 0;
+    this.series.columns.template.fillOpacity = chartParam.opacity;
+    if (chartParam.type == "second") {
+      this.series.columns.template.tension = 1;
+    }
 
-    const hoverState = series.columns.template.states.create("hover");
+    const hoverState = this.series.columns.template.states.create("hover");
     hoverState.properties.fillOpacity = 1;
     hoverState.properties.tension = 0.5;
 
     chart.cursor = new am4charts.XYCursor();
     chart.cursor.behavior = "panX";
 
-    // Add distinctive colors for each column using adapter
-    series.columns.template.adapter.add("fill", function (fill, target) {
+    this.series.columns.template.adapter.add("fill", function (fill, target) {
       return valueArr[chartParam.color_name][target.dataItem.index];
     });
 
-    let eles = document.querySelectorAll("[aria-labelledby$=-title]");
-    eles.forEach(ele => {
-      ele.style.visibility = "hidden";
+    let tips = document.querySelectorAll("[aria-labelledby$=-title]");
+    tips.forEach(element => {
+      element.style.visibility = "hidden";
     });
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: res.data.plot_data.chartData || []
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: res.data.plot_data.plot_data || []
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   paramsFn = () => {
@@ -580,7 +654,7 @@ class AreaChart extends Component {
     let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
-    params["plot_name"] = "HexagonHeatmap";
+    params["plot_name"] = "InteAreaPlot";
     return params;
   };
 
@@ -613,27 +687,27 @@ class AreaChart extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {
@@ -643,7 +717,7 @@ class AreaChart extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "面积图",
+      prefix: "交互面积图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -738,7 +812,7 @@ class AreaChart extends Component {
             </div>
             <CloudTitleComponent
               helpBool={true}
-              title="面积图"
+              title="交互面积图"
               helpTitle="查看帮助"
             />
             <div
@@ -813,6 +887,86 @@ class AreaChart extends Component {
                         );
                       })}
                     </Select>
+                  </div>
+
+                  <div
+                    className="chart-type"
+                    style={{ paddingBottom: "0", borderBottom: "none" }}
+                  >
+                    <div className="chart-type-item1 new-chart-title">
+                      图表类型
+                    </div>
+                    <div className="chart-type-item2">
+                      <div className="chart-top form-element">
+                        <SelectedIcon
+                          selectClick={this.selectClick}
+                          selected={this.state.selected}
+                          iconSelectedArr={this.state.iconSelectedArr}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-style-item1 new-chart-title">
+                      透明度
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <IconFont
+                        icon="icon-transparent"
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
+                        }}
+                      />
+                      <Slider
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={chartParam.opacity}
+                        onChange={value =>
+                          this.transparencyChange(value, "opacity")
+                        }
+                        style={{
+                          width: 144,
+                          marginLeft: 20,
+                          marginRight: 20,
+                          position: "relative",
+                          top: 2
+                        }}
+                      />
+                      <IconFont
+                        icon="icon-opaque"
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      排序方式
+                    </div>
+                    <div className="chart-style-item2">
+                      <Radio.Group
+                        onChange={e => this.radioChange(e, "orderBy")}
+                        value={chartParam.orderBy}
+                      >
+                        <Radio value="none">不排序</Radio>
+                        <Radio value="number">按数值</Radio>
+                        <Radio value="name">按名称</Radio>
+                      </Radio.Group>
+                    </div>
                   </div>
                 </ItemListContainer>
 

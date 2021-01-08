@@ -250,7 +250,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncCirclePhyTree}
         />
-        <Route path="/chart/AreaChart" exact component={AsyncAreaChart} />
+        <Route path="/chart/InteAreaPlot" exact component={AsyncAreaChart} />
       </Switch>
     );
   }
