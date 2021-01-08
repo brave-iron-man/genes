@@ -2,11 +2,20 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2021-01-07 13:57:27
+ * @Last Modified time: 2021-01-08 14:53:23
  */
 
-import React, { Component } from "react";
-import { Breadcrumb, Table, message, Popconfirm, Upload } from "antd";
+import React, { Component, Fragment } from "react";
+import {
+  Breadcrumb,
+  Table,
+  message,
+  Popconfirm,
+  Upload,
+  Form,
+  Input,
+  Icon
+} from "antd";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import PreviewInfo from "../common/PreviewInfo";
 import { history } from "../../App";
@@ -24,6 +33,7 @@ import {
   IconFontSymbol
 } from "../../components/common/IconFontComponent";
 import {
+  folder,
   fileType,
   interacteRouter,
   forbidFile,
@@ -44,6 +54,10 @@ const typeApi = {
   tec_transcriptome: manageApi.trans_inner,
   com_transcriptome: manageApi.shared_trans
 };
+
+// 满足新建文件夹条件
+const newFolder = ["technique", "tec_transcriptome"];
+
 // 面包屑内容
 const breadcrumbType = {
   plot: ["项目概况", "云图汇", "项目详情"],
@@ -213,28 +227,28 @@ const status = {
 };
 
 // 表格头
-const columns = [
-  {
-    title: "文件名称",
-    dataIndex: "fname"
-  },
-  {
-    title: "文件大小",
-    dataIndex: "fsize"
-  },
-  {
-    title: "项目分析时间",
-    dataIndex: "ftime"
-  },
-  {
-    title: "创建者",
-    dataIndex: "user"
-  },
-  {
-    title: "操作",
-    dataIndex: "download"
-  }
-];
+// const columns = [
+//   {
+//     title: "文件名称",
+//     dataIndex: "fname"
+//   },
+//   {
+//     title: "文件大小",
+//     dataIndex: "fsize"
+//   },
+//   {
+//     title: "项目分析时间",
+//     dataIndex: "ftime"
+//   },
+//   {
+//     title: "创建者",
+//     dataIndex: "user"
+//   },
+//   {
+//     title: "操作",
+//     dataIndex: "download"
+//   }
+// ];
 
 // 技术内部项目上传路径
 const uploadPathFn = params => {
@@ -242,46 +256,286 @@ const uploadPathFn = params => {
   let path, index, arr;
   if (params.substr(-1) === "/") {
     arr = params.split("/");
-    path = arr.slice(0, arr.length - 2).join("/");
+    path = arr.slice(0, arr.length - 2).join("/") + "/";
   } else {
     index = params.lastIndexOf("/");
-    path = params.substr(0, index);
+    path = params.substr(0, index + 1);
   }
   return path;
 };
 
-export default class ProjectDetail extends Component {
-  state = {
-    tab: 0, //tab切换'
-    download: true, // 下载
-    loading: false, //加载
-    data: [], //表格数据
-    argArr: [], //参数
-    type: false, //调用接口类型
-    fileType: "", //文件类型
-    path: "", //文件路径
-    preview: false, //预览
-    previewPath: "", //预览路径
-    uploadPath: "", // 上传路径
-    uploadBool: false,
-    breadcrumb: [
-      {
-        fname: "Home",
-        path: ""
-      }
-    ],
-    selectedRowKeys: [], // 选中keys
-    sample_info_file: "",
-    analysisColumns: [], // 云分析表格columns
-    analysisData: [], // 云分析表格data
-    project_state: "failed", // 绘图、云分析状态
-    image: "",
-    getStatus: "",
-    traColumns: [],
-    traData: []
+const EditableContext = React.createContext();
+class EditableCell extends React.Component {
+  // 点击edit编辑时是显示输入框还是其他标签
+  getInput = () => {
+    if (this.props.inputType === "number") {
+      return <div>{this.props.children}</div>;
+    }
+    return (
+      <Input
+        onClick={e => {
+          e.stopPropagation();
+        }}
+      />
+    );
   };
-  blankType = this.props.match.params.type;
-  blankProjectId = this.props.match.params.project_id;
+
+  // input框初始值
+  initialValue = (record, arg) => {
+    if (typeof arg == "object") {
+      return record.value;
+    } else {
+      return arg;
+    }
+  };
+  //渲染单元格
+  renderCell = ({ getFieldDecorator }) => {
+    const {
+      editing,
+      dataIndex,
+      title,
+      inputType,
+      record,
+      index,
+      children,
+      type,
+      ...restProps
+    } = this.props;
+    return (
+      <td {...restProps}>
+        {editing ? (
+          <Form.Item style={{ margin: 0 }}>
+            {getFieldDecorator(dataIndex, {
+              rules: [
+                {
+                  required: dataIndex && dataIndex === "fname" ? true : false,
+                  message: `请填写${title}!`
+                }
+              ],
+              initialValue: this.initialValue(record, record[dataIndex])
+            })(this.getInput())}
+          </Form.Item>
+        ) : (
+          children
+        )}
+      </td>
+    );
+  };
+
+  render() {
+    return (
+      <EditableContext.Consumer>{this.renderCell}</EditableContext.Consumer>
+    );
+  }
+}
+
+class EditableTable extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 0, //tab切换
+      rename: "",
+      editingKey: "",
+      download: true, // 下载
+      loading: false, //加载
+      data: [], //表格数据
+      argArr: [], //参数
+      type: false, //调用接口类型
+      fileType: "", //文件类型
+      path: "", //文件路径
+      preview: false, //预览
+      previewPath: "", //预览路径
+      uploadPath: "", // 上传路径
+      uploadBool: false,
+      breadcrumb: [
+        {
+          fname: "Home",
+          path: ""
+        }
+      ],
+      selectedRowKeys: [], // 选中keys
+      sample_info_file: "",
+      analysisColumns: [], // 云分析表格columns
+      analysisData: [], // 云分析表格data
+      project_state: "failed", // 绘图、云分析状态
+      image: "",
+      getStatus: "",
+      traColumns: [],
+      traData: []
+    };
+    this.blankType = this.props.match.params.type;
+    this.blankProjectId = this.props.match.params.project_id;
+    this.columns = [
+      {
+        title: "文件名称",
+        dataIndex: "fname",
+        editable: true
+        // sorter: true
+      },
+      {
+        title: "大小",
+        dataIndex: "fsize",
+        editable: true
+        // sorter: true
+      },
+      {
+        title: "项目分析时间",
+        dataIndex: "ftime",
+        editable: true
+        // sorter: true
+      },
+      {
+        title: "创建者",
+        dataIndex: "user",
+        editable: true
+      },
+      {
+        title: "操作",
+        dataIndex: "operate",
+        render: (text, record) => {
+          if (newFolder.indexOf(this.props.match.params.type) === -1) {
+            return (
+              <span
+                onClick={e => {
+                  if (record.type === "directory") return;
+                  this.downloadfileFn(e, [this.deleteSprit(record.key)]);
+                }}
+                className={`${
+                  record.type === "directory" ? "forbid" : "file-txt"
+                }`}
+              >
+                下载
+              </span>
+            );
+          }
+          const { editingKey } = this.state;
+          const editable = this.isEditing(record);
+          return editable ? (
+            <span>
+              <span
+                onClick={e => {
+                  if (record.type === "directory") return;
+                  this.downloadfileFn(e, [this.deleteSprit(record.key)]);
+                }}
+                className={`${
+                  record.type === "directory" ? "forbid" : "file-txt"
+                }`}
+              >
+                下载
+              </span>
+              <EditableContext.Consumer>
+                {form => (
+                  <a
+                    onClick={e => {
+                      e.stopPropagation();
+                      form.validateFields((error, row) => {
+                        if (error) {
+                          return;
+                        }
+                        let former_path = record.key;
+                        const newData = [...this.state.data];
+                        const index = newData.findIndex(
+                          item => record.key === item.key
+                        );
+                        let val = {
+                          ...row,
+                          path:
+                            record.key.substr(0, record.key.lastIndexOf("/")) +
+                            "/" +
+                            row.fname
+                        };
+                        if (index === -1) {
+                          const item = newData[index];
+                          item.key = val.path;
+                          item.value = row.fname;
+                          item.fname = (
+                            <span>
+                              <span
+                                className={`file-style ${
+                                  fileType[record.type]
+                                    ? fileType[val.suffix]
+                                      ? fileType[val.suffix]
+                                      : "unknown-icon"
+                                    : " unknown-icon"
+                                }`}
+                              ></span>
+                              <span
+                                onClick={e => this.rowCell(e, val, index)}
+                                className="file-txt"
+                              >
+                                {row.fname}
+                              </span>
+                            </span>
+                          );
+                          newData.splice(index, 1, {
+                            ...item
+                          });
+                          this.setState(
+                            {
+                              data: newData,
+                              editingKey: ""
+                            },
+                            () => {
+                              handleFetchPostJson(api.rename_file, {
+                                new_name: row.fname,
+                                former_path: former_path
+                              })
+                                .then(res => {})
+                                .catch(err => {});
+                            }
+                          );
+                        } else {
+                          this.setState({
+                            data: newData,
+                            editingKey: ""
+                          });
+                        }
+                      });
+                    }}
+                    style={{ marginRight: 8, marginLeft: 8 }}
+                  >
+                    保存
+                  </a>
+                )}
+              </EditableContext.Consumer>
+              {this.deleteComponent(record, "del")}
+              {/* {this.deleteComponent(record)} */}
+            </span>
+          ) : (
+            <span>
+              <span
+                onClick={e => {
+                  if (record.type === "directory") return;
+                  this.downloadfileFn(e, [this.deleteSprit(record.key)]);
+                }}
+                className={`${
+                  record.type === "directory" ? "forbid" : "file-txt"
+                }`}
+              >
+                下载
+              </span>
+
+              <a
+                disabled={editingKey !== ""}
+                onClick={e => {
+                  e.stopPropagation();
+                  this.setState({
+                    editingKey: record.key,
+                    rename: record.key
+                  });
+                }}
+                style={{ marginLeft: 8, marginRight: 8 }}
+                className={`${record.type ? "" : "hide"}`}
+              >
+                <Icon type="edit" title="编辑" />
+              </a>
+              {/* {this.deleteComponent(record)} */}
+            </span>
+          );
+        }
+      }
+    ];
+  }
 
   componentDidMount() {
     const { state } = this.props.location;
@@ -740,7 +994,7 @@ export default class ProjectDetail extends Component {
               }`}
             ></span>
             <span
-              onClick={() => this.rowCell(val, index)}
+              onClick={e => this.rowCell(e, val, index)}
               className={`${
                 val.type === "directory" ? "file-txt" : "file-hover"
               }`}
@@ -749,29 +1003,30 @@ export default class ProjectDetail extends Component {
             </span>
           </span>
         ),
+        value: val.fname,
         fsize: val.fsize,
         ftime: val.ftime ? val.ftime : "--",
         user: val.user,
-        type: val.type,
-        download: (
-          <span
-            onClick={e => {
-              if (val.type === "directory") return;
-              this.downloadfileFn(e, [this.deleteSprit(val.path)]);
-            }}
-            className={`${val.type === "directory" ? "forbid" : "file-txt"}`}
-          >
-            下载
-          </span>
-        )
+        type: val.type
+        // download: (
+        // <span
+        //   onClick={e => {
+        //     if (val.type === "directory") return;
+        //     this.downloadfileFn(e, [this.deleteSprit(val.path)]);
+        //   }}
+        //   className={`${val.type === "directory" ? "forbid" : "file-txt"}`}
+        // >
+        //   下载
+        // </span>
+        // )
       });
     });
     this.setState({
       data: dataArr,
       loading: false,
       uploadBool: true,
-      selectedRowKeys: []
-      // uploadPath: data.length ? uploadPathFn(data[0].path) : ""
+      selectedRowKeys: [],
+      uploadPath: data.length ? uploadPathFn(data[0].path) : ""
     });
   };
 
@@ -867,10 +1122,10 @@ export default class ProjectDetail extends Component {
   };
 
   // 删除项目文件
-  delfileFn = () => {
+  delfileFn = (type, list) => {
     if (!this.state.selectedRowKeys.length) return;
     let params = {
-      del_filepath_list: this.state.selectedRowKeys
+      del_filepath_list: list || this.state.selectedRowKeys
     };
     const { state } = this.props.location;
     handleFetchPostJson(api.delfile, params)
@@ -997,7 +1252,8 @@ export default class ProjectDetail extends Component {
   };
 
   // 单元格事件
-  rowCell = (val, index) => {
+  rowCell = (e, val, index) => {
+    e.stopPropagation();
     if (val.type !== "directory") {
       this.setState({
         preview: true,
@@ -1014,8 +1270,8 @@ export default class ProjectDetail extends Component {
       {
         path: val.path,
         breadcrumb: data,
-        fileType: val.type,
-        uploadPath: val.path
+        fileType: val.type
+        // uploadPath: val.path
       },
       () => {
         this.getFileinfo();
@@ -1192,6 +1448,147 @@ export default class ProjectDetail extends Component {
     }
   };
 
+  // 新建文件件接口
+  buildFolderFn = folder => {
+    let { type, uploadPath } = this.state;
+    let params = {
+      folder_name: folder,
+      folder_build_path: uploadPath
+    };
+    handleFetchPostJson(api.buildFolder, params)
+      .then(res => {
+        let value = {
+          type: "directory",
+          path: uploadPath
+        };
+        if (type) {
+          this.getFileinfo();
+        } else {
+          this.projectAnalysisFile();
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 添加
+  add = () => {
+    let { data } = this.state;
+    let time = new Date().getTime();
+    const newData = {
+      key: time.toString(),
+      fname: this.fnameFn("newDir")
+    };
+    this.setState({
+      data: [newData, ...data]
+    });
+  };
+
+  // 添加Input输入框
+  fnameFn = value => {
+    return (
+      <span>
+        <span className="file-style directory-icon"></span>
+        <Input
+          onChange={this.addChange}
+          value={value}
+          className={`add-in${!value ? " fail-border" : ""}`}
+        />
+        <Icon
+          type="check"
+          className="add-check"
+          onClick={() => {
+            if (!folder.test(value)) {
+              message.error("文件夹名字只能为下划线、数字、字母、中横线、中文");
+              return;
+            }
+            let data = [...this.state.data];
+            let time = new Date().getTime();
+            let sameName = false;
+            for (let i = 0; i < data.length; i++) {
+              if (data[i].value === value) {
+                sameName = true;
+                break;
+              }
+            }
+            if (sameName) {
+              this.buildFolderFn(value + "_" + time);
+            } else {
+              this.buildFolderFn(value);
+            }
+          }}
+        />
+        <Icon
+          type="close"
+          className="add-close"
+          onClick={() => {
+            let data = [...this.state.data];
+            this.setState({
+              data: data.splice(1)
+            });
+          }}
+        />
+      </span>
+    );
+  };
+  // 修改新建文件夹名
+  addChange = e => {
+    let value = e.target.value;
+    let data = [...this.state.data];
+    data[0].fname = this.fnameFn(value);
+    this.setState({
+      data
+    });
+  };
+
+  // 删除组件
+  deleteComponent = (record, del) => {
+    return record.mode === "publicData" && !this.state.admin ? (
+      <a style={{ marginLeft: 10, color: "#ccc" }}>
+        <Icon type="delete" title="删除" />
+      </a>
+    ) : (
+      <Popconfirm
+        title={`${del ? "确定要取消吗?" : "确定要删除吗?"}`}
+        // disabled={false}
+        cancelText="取消"
+        okText="确定"
+        onCancel={e => {
+          e.stopPropagation();
+        }}
+        onConfirm={e => {
+          e.stopPropagation();
+          this.setState({
+            editingKey: ""
+          });
+
+          if (!del && record.type === "directory") {
+            message.warning("文件夹暂时不能删除！");
+          } else if (!del) {
+            this.delfileFn("single", [record.key]);
+          }
+        }}
+        onClick={e => {
+          e.stopPropagation();
+        }}
+      >
+        {del ? (
+          <a>取消</a>
+        ) : (
+          <a
+            style={{ marginLeft: 10 }}
+            className={`${record.type ? "" : "hide"}`}
+          >
+            <Icon type="delete" title="删除" />
+          </a>
+        )}
+      </Popconfirm>
+    );
+  };
+  //编辑
+  isEditing = record => {
+    return record.key === this.state.editingKey;
+  };
+
   render() {
     let {
       analysisColumns,
@@ -1206,7 +1603,6 @@ export default class ProjectDetail extends Component {
       traData
     } = this.state;
     let { state } = this.props.location;
-    console.log(this.props);
     // 监听checkbox变化
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
@@ -1222,6 +1618,31 @@ export default class ProjectDetail extends Component {
       }),
       selectedRowKeys: this.state.selectedRowKeys
     };
+    // 编辑单元格组件
+    const components = {
+      body: {
+        cell: EditableCell
+      }
+    };
+
+    let columns = this.columns.map(col => {
+      if (!col.editable) {
+        return col;
+      }
+      return {
+        ...col,
+        onCell: record => {
+          return {
+            record,
+            inputType: col.dataIndex === "fname" ? "text" : "number",
+            dataIndex: col.dataIndex,
+            title: col.title,
+            editing: this.isEditing(record)
+          };
+        }
+      };
+    });
+
     return (
       <div className="project-detail">
         {/* 文件预览组件 */}
@@ -1469,17 +1890,17 @@ export default class ProjectDetail extends Component {
                 <span>上传</span>
               </Upload>
             </div>
-            {/* <div
+            <div
+              onClick={this.add}
               className={`btn-item4${
-                sessionStorage.getItem("role") === "support" &&
-                state.userType === "inner"
+                newFolder.indexOf(this.props.match.params.type) !== -1
                   ? ""
                   : " hide"
               }`}
             >
               <div className="folder"></div>
               <span>新建文件夹</span>
-            </div> */}
+            </div>
           </div>
           {/* Breadcrumb面包屑 */}
           <div className="breadcrumb">
@@ -1503,13 +1924,17 @@ export default class ProjectDetail extends Component {
           </div>
           {/* table */}
           <div className="table">
-            <Table
-              pagination={false}
-              loading={this.state.loading}
-              rowSelection={rowSelection}
-              columns={columns}
-              dataSource={data}
-            />
+            <EditableContext.Provider value={this.props.form}>
+              <Table
+                pagination={false}
+                components={components}
+                loading={this.state.loading}
+                rowSelection={rowSelection}
+                // columns={this.columns}
+                columns={columns}
+                dataSource={data}
+              />
+            </EditableContext.Provider>
           </div>
         </div>
         {/* 参数设置 */}
@@ -1585,3 +2010,5 @@ export default class ProjectDetail extends Component {
     );
   }
 }
+const EditableFormTable = Form.create()(EditableTable);
+export default EditableFormTable;

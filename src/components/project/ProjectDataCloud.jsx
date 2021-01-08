@@ -194,7 +194,7 @@ class EditableTable extends React.Component {
                             "/" +
                             row.fname
                         };
-                        if (index > -1) {
+                        if (index === -1) {
                           const item = newData[index];
                           item.key = val.path;
                           item.value = row.fname;
@@ -309,6 +309,7 @@ class EditableTable extends React.Component {
           this.setState({
             editingKey: ""
           });
+
           if (!del && record.type === "directory") {
             message.warning("文件夹暂时不能删除！");
           } else if (!del) {
