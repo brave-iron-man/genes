@@ -416,19 +416,9 @@ class AreaChart extends Component {
       this.createChart();
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
-      if (name == "x_title") {
-        if (value.trim().length == 0) {
-          this.createChart();
-        }
-      }
       this.updateMethod("xaxisParam");
     } else {
       yaxisParam[name] = value;
-      if (name == "y_title") {
-        if (value.trim().length == 0) {
-          this.createChart();
-        }
-      }
       this.updateMethod("yaxisParam");
     }
     this.setState({
@@ -562,7 +552,7 @@ class AreaChart extends Component {
     this.labels_template_x = categoryAxis.renderer.labels.template;
     this.labels_template_x.fill = xaxisParam.x_text_color;
     this.labels_template_x.fontSize = xaxisParam.x_text_size;
-    this.labels_template_x.fontFamily = xaxisParam.x_title_font;
+    this.labels_template_x.fontFamily = xaxisParam.x_text_font;
     this.labels_template_x.rotation = xaxisParam.rotate;
 
     this.xTitle = categoryAxis.title;
@@ -577,7 +567,7 @@ class AreaChart extends Component {
     this.labels_template_y = valueAxis.renderer.labels.template;
     this.labels_template_y.fill = yaxisParam.y_text_color;
     this.labels_template_y.fontSize = yaxisParam.y_text_size;
-    this.labels_template_y.fontFamily = yaxisParam.y_title_font;
+    this.labels_template_y.fontFamily = yaxisParam.y_text_font;
 
     this.yTitle = valueAxis.title;
     this.yTitle.text = yaxisParam.y_title;

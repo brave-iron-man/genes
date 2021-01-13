@@ -402,8 +402,8 @@ class KeggEnrichmentPlot extends Component {
 
   getCloudData = (path, tips) => {
     getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
       if (tips == "annotation_data") {
+        let obj = getShowTable(res);
         this.setState(
           {
             dataSource: obj.data,
@@ -423,6 +423,7 @@ class KeggEnrichmentPlot extends Component {
           }
         );
       } else {
+        let obj = getShowTable(res, "enrichment");
         this.setState(
           {
             dataSource2: obj.data,
@@ -461,11 +462,16 @@ class KeggEnrichmentPlot extends Component {
             ? data_origin.show_data.slice(0, 51)
             : data_origin.show_data
         );
-        let data2 = dataReorganization(
-          data_origin2.show_data.length > 51
-            ? data_origin2.show_data.slice(0, 51)
-            : data_origin2.show_data
-        );
+        let newShow = [];
+        newShow.push(["genelist"]);
+        if (data_origin2.show_data.length > 0) {
+          data_origin2.show_data.slice(0, 51).forEach(item => {
+            let arr = [];
+            arr[0] = item[0];
+            newShow.push(arr);
+          });
+        }
+        let data2 = dataReorganization(newShow);
         const plot_data = res.data.json;
         const Pathway = plot_data.Pathway;
 
@@ -1688,10 +1694,10 @@ class KeggEnrichmentPlot extends Component {
 
   callBackFile = (obj, success, type) => {
     if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
       if (type == "first_props") {
+        const dataSource = dataReorganization(
+          obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
+        );
         this.setState(
           {
             submitState: 0,
@@ -1713,6 +1719,16 @@ class KeggEnrichmentPlot extends Component {
           }
         );
       } else {
+        let newShow = [];
+        newShow.push(["genelist"]);
+        if (obj.show_data.length > 0) {
+          obj.show_data.slice(0, 51).forEach(item => {
+            let arr = [];
+            arr[0] = item[0];
+            newShow.push(arr);
+          });
+        }
+        const dataSource = dataReorganization(newShow);
         this.setState(
           {
             submitState: 0,

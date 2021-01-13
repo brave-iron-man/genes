@@ -140,6 +140,15 @@ const AsyncCirclePhyTree = asyncComponent(() =>
 const AsyncAreaChart = asyncComponent(() =>
   import("../components/plot/AreaChart")
 );
+const AsyncRadarArea = asyncComponent(() =>
+  import("../components/plot/RadarArea")
+);
+const AsyncAxisBreak = asyncComponent(() =>
+  import("../components/plot/AxisBreak")
+);
+const AsyncBarChartRace = asyncComponent(() =>
+  import("../components/plot/BarChartRace")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -251,6 +260,9 @@ class ChartRouter extends React.Component {
           component={AsyncCirclePhyTree}
         />
         <Route path="/chart/InteAreaPlot" exact component={AsyncAreaChart} />
+        <Route path="/chart/RadarArea" exact component={AsyncRadarArea} />
+        <Route path="/chart/AxisBreak" exact component={AsyncAxisBreak} />
+        <Route path="/chart/BarChartRace" exact component={AsyncBarChartRace} />
       </Switch>
     );
   }

@@ -7,17 +7,38 @@ async function getShowTableResponse(path) {
   return res;
 }
 
-const getShowTable = res => {
+const getShowTable = (res, type) => {
   if (res.data.code == 2000) {
-    let data = dataReorganization(res.data.show_data);
-    let obj = {
-      data: data.data,
-      columns: data.columns,
-      error: "文件上传成功",
-      uploadState: true,
-      isFontweight: true
-    };
-    return obj;
+    if (type == "enrichment") {
+      let newShow = [];
+      newShow.push(["genelist"]);
+      if (res.data.show_data.length > 0) {
+        res.data.show_data.forEach(item => {
+          let arr = [];
+          arr[0] = item[0];
+          newShow.push(arr);
+        });
+      }
+      let data = dataReorganization(newShow);
+      let obj = {
+        data: data.data,
+        columns: data.columns,
+        error: "文件上传成功",
+        uploadState: true,
+        isFontweight: true
+      };
+      return obj;
+    } else {
+      let data = dataReorganization(res.data.show_data);
+      let obj = {
+        data: data.data,
+        columns: data.columns,
+        error: "文件上传成功",
+        uploadState: true,
+        isFontweight: true
+      };
+      return obj;
+    }
   } else {
     message.error(res.data.message);
   }
