@@ -157,8 +157,6 @@ export default class BarDiagram3D extends Component {
       this.sampleFn("default");
     }
     // $(window).bind("resize", this.resizeFn);
-
-    this.echartsFn();
   }
 
   componentDidUpdate() {

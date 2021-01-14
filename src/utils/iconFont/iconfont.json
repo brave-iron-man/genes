@@ -6,6 +6,69 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "19423292",
+      "name": "Polarcoordinates",
+      "font_class": "Polarcoordinates",
+      "unicode": "e7df",
+      "unicode_decimal": 59359
+    },
+    {
+      "icon_id": "19420506",
+      "name": "broken_axis_column_1",
+      "font_class": "broken_axis_column_1",
+      "unicode": "e7e2",
+      "unicode_decimal": 59362
+    },
+    {
+      "icon_id": "19420363",
+      "name": "running_bar_graph",
+      "font_class": "running_bar_graph",
+      "unicode": "e7de",
+      "unicode_decimal": 59358
+    },
+    {
+      "icon_id": "19420248",
+      "name": "Interactive_chord_diagram",
+      "font_class": "Interactive_chord_diagram",
+      "unicode": "e7e0",
+      "unicode_decimal": 59360
+    },
+    {
+      "icon_id": "19419243",
+      "name": "g_point_hexian",
+      "font_class": "g_point_hexian",
+      "unicode": "e7da",
+      "unicode_decimal": 59354
+    },
+    {
+      "icon_id": "19419244",
+      "name": "g_move",
+      "font_class": "g_move",
+      "unicode": "e7db",
+      "unicode_decimal": 59355
+    },
+    {
+      "icon_id": "19419245",
+      "name": "move",
+      "font_class": "move1",
+      "unicode": "e7dc",
+      "unicode_decimal": 59356
+    },
+    {
+      "icon_id": "19419246",
+      "name": "point_hexian",
+      "font_class": "point_hexian",
+      "unicode": "e7dd",
+      "unicode_decimal": 59357
+    },
+    {
+      "icon_id": "19336628",
+      "name": "Chorddiagram",
+      "font_class": "Chorddiagram",
+      "unicode": "e7d9",
+      "unicode_decimal": 59353
+    },
+    {
       "icon_id": "19267827",
       "name": "area_chart",
       "font_class": "area_chart",

@@ -484,7 +484,11 @@ export const fontTransform = {
   InteWaterfallPlot: "icon-waterfall_chart",
   circular_tree: "icon-circular_tree",
   CirclePhyTree: "icon-circular_tree",
-  InteAreaPlot: "icon-area_chart"
+  InteAreaPlot: "icon-area_chart",
+  chord_diagram: "icon-Interactive_chord_diagram",
+  PolarAreaPlot: "icon-Polarcoordinates",
+  bar_graph: "icon-running_bar_graph",
+  InteBreakBarplot: "icon-broken_axis_column_1"
 };
 
 // 匹配h1、h2标签、属性、内容
