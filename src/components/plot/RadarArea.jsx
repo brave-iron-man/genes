@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
-import { Select, Menu, Dropdown, Icon, message } from "antd";
+import { Select, Menu, Dropdown, Icon, Radio, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -36,7 +36,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import "../../style/InteStripBarplot";
-import RadarAreaData from "./RadarAreaData";
 
 const { Option } = Select;
 am4core.useTheme(am4themes_animated);
@@ -57,64 +56,7 @@ class RadarArea extends Component {
       uploadState: false,
       columns: [],
       data: [],
-      chartData: [
-        {
-          category: "One",
-          value1: 8,
-          value2: 2,
-          value3: 4,
-          value4: 3
-        },
-        {
-          category: "Two",
-          value1: 11,
-          value2: 4,
-          value3: 2,
-          value4: 4
-        },
-        {
-          category: "Three",
-          value1: 7,
-          value2: 6,
-          value3: 6,
-          value4: 2
-        },
-        {
-          category: "Four",
-          value1: 13,
-          value2: 8,
-          value3: 3,
-          value4: 2
-        },
-        {
-          category: "Five",
-          value1: 12,
-          value2: 10,
-          value3: 5,
-          value4: 1
-        },
-        {
-          category: "Six",
-          value1: 15,
-          value2: 12,
-          value3: 4,
-          value4: 4
-        },
-        {
-          category: "Seven",
-          value1: 9,
-          value2: 14,
-          value3: 6,
-          value4: 2
-        },
-        {
-          category: "Eight",
-          value1: 6,
-          value2: 16,
-          value3: 5,
-          value4: 1
-        }
-      ],
+      chartData: {},
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false,
@@ -122,7 +64,8 @@ class RadarArea extends Component {
       yaxisState: false,
       legendState: false,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        sortType: "none"
       },
       xaxisParam: {
         x_text_font: "Arial",
@@ -142,7 +85,7 @@ class RadarArea extends Component {
       width: 0,
       height: 0
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -167,11 +110,10 @@ class RadarArea extends Component {
       );
     } else {
       if (this.props.location.state) {
-        // let project_id = this.props.location.state.project_id;
-        // this.previewData(project_id);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
-        this.resizeChange();
-        // this.sampleFn();
+        this.sampleFn();
       }
     }
   }
@@ -291,7 +233,7 @@ class RadarArea extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=InteAreaPlot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=PolarAreaPlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -300,8 +242,6 @@ class RadarArea extends Component {
               ? data.show_data.slice(0, 51)
               : data.show_data
           );
-          const chartParam = this.state.chartParam;
-          chartParam["orderBy"] = "none";
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -311,8 +251,7 @@ class RadarArea extends Component {
               data: dataSource.data,
               error: "",
               submitState: 0,
-              chartParam: chartParam,
-              chartData: res.data.json.plot_data || []
+              chartData: res.data.json.plot_data || {}
             },
             () => {
               this.resizeChange();
@@ -411,6 +350,20 @@ class RadarArea extends Component {
     this.updateFn();
   };
 
+  radioChange = (e, name) => {
+    const chartParam = this.state.chartParam;
+    chartParam[name] = e.target.value;
+    this.setState(
+      {
+        chartParam: chartParam
+      },
+      () => {
+        this.createChart();
+        this.updateFn();
+      }
+    );
+  };
+
   updateMethod = param => {
     const { xaxisParam, yaxisParam, legendParam } = this.state;
     if (param == "xaxisParam") {
@@ -485,24 +438,86 @@ class RadarArea extends Component {
       yaxisParam,
       legendParam
     } = this.state;
-    // console.log(RadarAreaData);
+
+    let plot_data = chartData;
+
+    let backup_data = {};
+    backup_data["name"] = [];
+    backup_data["data"] = [];
+    plot_data.name.forEach(item => {
+      backup_data["name"].push(item);
+    });
+    plot_data.data.forEach(item => {
+      let obj = {};
+      obj["value"] = [];
+      obj["category"] = item.category;
+      item.value.forEach(data => {
+        obj["value"].push(data);
+      });
+      backup_data["data"].push(obj);
+    });
+
+    let allCategory = [];
+    plot_data.data.forEach(item => {
+      allCategory.push(item.category);
+    });
+    allCategory.sort();
+    let sortData = {};
+    sortData["name"] = backup_data.name;
+    sortData["data"] = [];
+    allCategory.forEach(item => {
+      backup_data.data.forEach(data => {
+        if (item === data.category) {
+          sortData["data"].push(data);
+        }
+      });
+    });
+
+    let sortNumberData = {};
+    let allNumber = [];
+    plot_data.data.forEach(item => {
+      let obj = {};
+      let number = item.value.reduce((prev, next) => {
+        return prev + next;
+      }, 0);
+      obj["total"] = number;
+      obj["category"] = item.category;
+      allNumber.push(obj);
+    });
+    allNumber.sort((a, b) => {
+      return a.total - b.total;
+    });
+
+    sortNumberData["name"] = plot_data.name;
+    sortNumberData["data"] = [];
+    allNumber.forEach(item => {
+      backup_data.data.forEach(data => {
+        if (item.category == data.category) {
+          sortNumberData["data"].push(data);
+        }
+      });
+    });
+
     let newData = [],
-      originKey = [];
-    RadarAreaData.forEach(item => {
+      originData;
+    originData =
+      chartParam.sortType == "none"
+        ? plot_data
+        : chartParam.sortType == "number"
+        ? sortNumberData
+        : sortData;
+
+    originData.data.forEach(item => {
       let obj = {};
       obj["category"] = item.category;
       item.value.forEach((data, index) => {
-        obj[stripscript(item.name[index])] = data;
+        obj[stripscript(originData.name[index])] = data;
       });
       newData.push(obj);
     });
 
-    RadarAreaData[0].name.forEach(item => {
-      originKey.push(item);
-    });
-
     var chart = am4core.create("chartdiv", am4charts.RadarChart);
-    chart.data = newData; //chartData;
+    chart.data = newData;
 
     var categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
     categoryAxis.dataFields.category = "category";
@@ -539,17 +554,15 @@ class RadarArea extends Component {
         valueArr[chartParam["color_name"]][index];
       this[item].columns.template.strokeWidth = "0";
       this[item].columns.template.tooltipText = "{name}: {valueY.value}";
-      this[item].name = originKey[index]; //`Value ${index + 1}`;
+      this[item].name = plot_data.name[index];
       this[item].dataFields.categoryX = "category";
       this[item].dataFields.valueY = item;
       this[item].stacked = true;
       this[item].cursorHoverEnabled = false;
     });
 
-    // put it behind axes
     chart.seriesContainer.zIndex = -1;
 
-    // add cursor
     chart.cursor = new am4charts.RadarCursor();
     chart.cursor.xAxis = categoryAxis;
     chart.cursor.fullWidthLineX = true;
@@ -557,7 +570,6 @@ class RadarArea extends Component {
     chart.cursor.lineX.fillOpacity = 0.1;
     chart.cursor.lineX.fill = am4core.color("#000000");
 
-    // add legend
     chart.legend = new am4charts.Legend();
     this.legend_container = chart.legend;
     this.legend_container.position = "right";
@@ -577,42 +589,42 @@ class RadarArea extends Component {
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: res.data.plot_data.plot_data || []
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: res.data.plot_data.plot_data || []
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   paramsFn = () => {
@@ -633,7 +645,7 @@ class RadarArea extends Component {
     );
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
-    params["plot_name"] = "InteAreaPlot";
+    params["plot_name"] = "PolarAreaPlot";
     return params;
   };
 
@@ -674,27 +686,39 @@ class RadarArea extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const { chartParam, xaxisParam, yaxisParam,legendParam, project_id } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam,legendParam);
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      project_id
+    } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    );
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {
@@ -876,6 +900,22 @@ class RadarArea extends Component {
                       })}
                     </Select>
                   </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      排序方式
+                    </div>
+                    <div className="chart-style-item2">
+                      <Radio.Group
+                        onChange={e => this.radioChange(e, "sortType")}
+                        value={chartParam.sortType}
+                      >
+                        <Radio value="none">不排序</Radio>
+                        <Radio value="number">按数值</Radio>
+                        <Radio value="name">按名称</Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
                 </ItemListContainer>
 
                 <XaxisSet
@@ -1027,6 +1067,7 @@ class RadarArea extends Component {
                 <LegendSet
                   legendState={this.state.legendState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.legendState}>
                   <div className="third-title">标签样式</div>

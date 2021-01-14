@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
-import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
+import { Input, Select, Menu, Dropdown, Radio, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -54,63 +54,17 @@ class AxisBreak extends Component {
       uploadState: false,
       columns: [],
       data: [],
-      chartData: [
-        {
-          name: "USA",
-          value: 23725
-        },
-        {
-          name: "China",
-          value: 1882
-        },
-        {
-          name: "Japan",
-          value: 1809
-        },
-        {
-          name: "Germany",
-          value: 1322
-        },
-        {
-          name: "UK",
-          value: 1122
-        },
-        {
-          name: "France",
-          value: 1114
-        },
-        {
-          name: "India",
-          value: 984
-        },
-        {
-          name: "Spain",
-          value: 711
-        },
-        {
-          name: "Netherlands",
-          value: 665
-        },
-        {
-          name: "Russia",
-          value: 580
-        },
-        {
-          name: "South Korea",
-          value: 443
-        },
-        {
-          name: "Canada",
-          value: 441
-        }
-      ],
+      chartData: [],
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false,
       xaxisState: false,
       yaxisState: false,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        sortType: "none",
+        start_number: "",
+        end_number: ""
       },
       xaxisParam: {
         x_title: "",
@@ -134,7 +88,7 @@ class AxisBreak extends Component {
       width: 0,
       height: 0
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -159,11 +113,10 @@ class AxisBreak extends Component {
       );
     } else {
       if (this.props.location.state) {
-        // let project_id = this.props.location.state.project_id;
-        // this.previewData(project_id);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
-        this.resizeChange();
-        // this.sampleFn();
+        this.sampleFn();
       }
     }
   }
@@ -279,7 +232,7 @@ class AxisBreak extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=InteAreaPlot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=InteBreakBarplot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -350,7 +303,7 @@ class AxisBreak extends Component {
 
   diagramFn = name => {
     if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, xaxisState, yaxisState, legendState } = this.state;
+    const { graphState, xaxisState, yaxisState } = this.state;
     switch (name) {
       case "graph":
         this.setState({
@@ -373,8 +326,14 @@ class AxisBreak extends Component {
   formValueChange = (value, name, param) => {
     const { chartParam, xaxisParam, yaxisParam } = this.state;
     if (param === "chartParam") {
-      chartParam[name] = value;
-      this.createChart();
+      if (name == "color_name") {
+        chartParam[name] = value;
+        this.createChart();
+      }
+      if (name == "start_number" || name == "end_number") {
+        chartParam[name] = value;
+        this.createChart();
+      }
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod("xaxisParam");
@@ -388,6 +347,20 @@ class AxisBreak extends Component {
       yaxisParam: yaxisParam
     });
     this.updateFn();
+  };
+
+  radioChange = (e, name) => {
+    const chartParam = this.state.chartParam;
+    chartParam[name] = e.target.value;
+    this.setState(
+      {
+        chartParam: chartParam
+      },
+      () => {
+        this.createChart();
+        this.updateFn();
+      }
+    );
   };
 
   updateMethod = param => {
@@ -468,9 +441,45 @@ class AxisBreak extends Component {
   createChart = () => {
     const { chartData, chartParam, xaxisParam, yaxisParam } = this.state;
 
+    let orderData = [],
+      nameArr = [];
+    chartData.forEach(item => {
+      nameArr.push(item.name);
+    });
+    nameArr.sort();
+    nameArr.forEach(item => {
+      let obj = {};
+      chartData.forEach(data => {
+        if (item == data.name) {
+          obj["name"] = item;
+          obj["value"] = data.value;
+        }
+      });
+      orderData.push(obj);
+    });
+
+    let backup_data = [];
+    chartData.forEach(item => {
+      let obj = {};
+      obj["name"] = item.name;
+      obj["value"] = item.value;
+      backup_data.push(obj);
+    });
+
+    backup_data.sort((a, b) => {
+      return a.value - b.value;
+    });
+
+    let plot_data =
+      chartParam.sortType == "none"
+        ? chartData
+        : chartParam.sortType == "number"
+        ? backup_data
+        : orderData;
+
     let chart = am4core.create("chartdiv", am4charts.XYChart);
     chart.hiddenState.properties.opacity = 0;
-    chart.data = chartData;
+    chart.data = plot_data;
 
     let categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
     categoryAxis.renderer.grid.template.location = 0;
@@ -508,9 +517,14 @@ class AxisBreak extends Component {
     this.yTitle.fontFamily = yaxisParam.y_title_font;
 
     var axisBreak = valueAxis.axisBreaks.create();
-    axisBreak.startValue = 2100;
-    axisBreak.endValue = 22900;
-    //axisBreak.breakSize = 0.005;
+    if (chartParam.start_number !== "" && chartParam.end_number !== "") {
+      axisBreak.startValue = Number(
+        chartParam.start_number == "" ? 0 : chartParam.start_number
+      );
+      axisBreak.endValue = Number(
+        chartParam.end_number == "" ? 0 : chartParam.end_number
+      );
+    }
 
     var d =
       (axisBreak.endValue - axisBreak.startValue) /
@@ -542,42 +556,42 @@ class AxisBreak extends Component {
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: res.data.plot_data.plot_data || []
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: res.data.plot_data.plot_data || []
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   paramsFn = () => {
@@ -586,7 +600,7 @@ class AxisBreak extends Component {
     let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
-    params["plot_name"] = "InteAreaPlot";
+    params["plot_name"] = "InteBreakBarplot";
     return params;
   };
 
@@ -619,27 +633,27 @@ class AxisBreak extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const { chartParam, xaxisParam, yaxisParam,legendParam, project_id } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam,legendParam);
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {
@@ -819,6 +833,59 @@ class AxisBreak extends Component {
                         );
                       })}
                     </Select>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      排序方式
+                    </div>
+                    <div className="chart-style-item2">
+                      <Radio.Group
+                        onChange={e => this.radioChange(e, "sortType")}
+                        value={chartParam.sortType}
+                      >
+                        <Radio value="none">不排序</Radio>
+                        <Radio value="number">按数值</Radio>
+                        <Radio value="name">按名称</Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      间断值范围
+                    </div>
+                    <div className="chart-style-item2">
+                      <Input
+                        type="number"
+                        value={chartParam.start_number}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "start_number",
+                            "chartParam"
+                          )
+                        }
+                        style={{ width: "100px" }}
+                        className="caption-item2"
+                      />
+                      <span style={{ marginRight: "10px", marginLeft: "10px" }}>
+                        —
+                      </span>
+                      <Input
+                        type="number"
+                        value={chartParam.end_number}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "end_number",
+                            "chartParam"
+                          )
+                        }
+                        style={{ width: "100px" }}
+                        className="caption-item2"
+                      />
+                    </div>
                   </div>
                 </ItemListContainer>
 
