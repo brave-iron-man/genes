@@ -83,7 +83,8 @@ class AreaChart extends Component {
         x_title_color: "#000000",
         x_text_font: "Arial",
         x_text_size: "12",
-        x_text_color: "#000000"
+        x_text_color: "#000000",
+        rotate: "0"
       },
       yaxisParam: {
         y_title: "",
@@ -415,19 +416,9 @@ class AreaChart extends Component {
       this.createChart();
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
-      if (name == "x_title") {
-        if (value.trim().length == 0) {
-          this.createChart();
-        }
-      }
       this.updateMethod("xaxisParam");
     } else {
       yaxisParam[name] = value;
-      if (name == "y_title") {
-        if (value.trim().length == 0) {
-          this.createChart();
-        }
-      }
       this.updateMethod("yaxisParam");
     }
     this.setState({
@@ -444,6 +435,7 @@ class AreaChart extends Component {
       this.labels_template_x.fill = xaxisParam.x_text_color;
       this.labels_template_x.fontSize = xaxisParam.x_text_size;
       this.labels_template_x.fontFamily = xaxisParam.x_title_font;
+      this.labels_template_x.rotation = xaxisParam.rotate;
 
       this.xTitle.text = xaxisParam.x_title;
       this.xTitle.fill = xaxisParam.x_title_color;
@@ -560,7 +552,8 @@ class AreaChart extends Component {
     this.labels_template_x = categoryAxis.renderer.labels.template;
     this.labels_template_x.fill = xaxisParam.x_text_color;
     this.labels_template_x.fontSize = xaxisParam.x_text_size;
-    this.labels_template_x.fontFamily = xaxisParam.x_title_font;
+    this.labels_template_x.fontFamily = xaxisParam.x_text_font;
+    this.labels_template_x.rotation = xaxisParam.rotate;
 
     this.xTitle = categoryAxis.title;
     this.xTitle.text = xaxisParam.x_title;
@@ -574,7 +567,7 @@ class AreaChart extends Component {
     this.labels_template_y = valueAxis.renderer.labels.template;
     this.labels_template_y.fill = yaxisParam.y_text_color;
     this.labels_template_y.fontSize = yaxisParam.y_text_size;
-    this.labels_template_y.fontFamily = yaxisParam.y_title_font;
+    this.labels_template_y.fontFamily = yaxisParam.y_text_font;
 
     this.yTitle = valueAxis.title;
     this.yTitle.text = yaxisParam.y_title;
@@ -1118,6 +1111,30 @@ class AreaChart extends Component {
                       </div>
                     </div>
                     <div className="colpick-move xaxis-text-color-colpick"></div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-color-item1 new-chart-title">
+                      角度
+                    </div>
+                    <Select
+                      value={xaxisParam.rotate}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(value, "rotate", "xaxisParam")
+                      }
+                    >
+                      {["0", "30", "45", "60", "90"].map((item, index) => {
+                        return (
+                          <Option key={index} value={item}>
+                            {item}
+                          </Option>
+                        );
+                      })}
+                    </Select>
                   </div>
                 </ItemListContainer>
 

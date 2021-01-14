@@ -109,7 +109,9 @@ const plotRoute = [
   "CorPlot",
   "CirclePhyTree",
   "InteWaterfallPlot",
-  "InteAreaPlot"
+  "InteAreaPlot",
+  "PolarAreaPlot",
+  "InteBreakBarplot"
 ];
 // 绘图、云分析回退
 const goObj = {

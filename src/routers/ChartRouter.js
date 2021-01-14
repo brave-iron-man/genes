@@ -140,8 +140,19 @@ const AsyncCirclePhyTree = asyncComponent(() =>
 const AsyncAreaChart = asyncComponent(() =>
   import("../components/plot/AreaChart")
 );
+<<<<<<< HEAD
 const AsyncToggleableChordDiagram = asyncComponent(() =>
   import("../components/plot/ToggleableChordDiagram")
+=======
+const AsyncRadarArea = asyncComponent(() =>
+  import("../components/plot/RadarArea")
+);
+const AsyncAxisBreak = asyncComponent(() =>
+  import("../components/plot/AxisBreak")
+);
+const AsyncBarChartRace = asyncComponent(() =>
+  import("../components/plot/BarChartRace")
+>>>>>>> dc67d616d7be71850c639d10f1f31a30b218a92a
 );
 
 class ChartRouter extends React.Component {
@@ -259,6 +270,13 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncToggleableChordDiagram}
         />
+        <Route path="/chart/PolarAreaPlot" exact component={AsyncRadarArea} />
+        <Route
+          path="/chart/InteBreakBarplot"
+          exact
+          component={AsyncAxisBreak}
+        />
+        <Route path="/chart/BarChartRace" exact component={AsyncBarChartRace} />
       </Switch>
     );
   }
