@@ -274,7 +274,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncAxisBreak}
         />
-        <Route path="/chart/BarChartRace" exact component={AsyncBarChartRace} />
+        <Route path="/chart/RaceBarplot" exact component={AsyncBarChartRace} />
       </Switch>
     );
   }

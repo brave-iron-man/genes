@@ -111,7 +111,8 @@ const plotRoute = [
   "InteWaterfallPlot",
   "InteAreaPlot",
   "PolarAreaPlot",
-  "InteBreakBarplot"
+  "InteBreakBarplot",
+  "RaceBarplot"
 ];
 // 绘图、云分析回退
 const goObj = {
