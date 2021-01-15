@@ -1973,7 +1973,8 @@ class ChartTypeComponent extends Component {
       labelName,
       selectChart,
       chartTypeBox,
-      labelNameStyle
+      labelNameStyle,
+      iconWrapStyle
     } = this.props;
     return (
       <div className="chart-type-component-style" style={{ ...chartTypeBox }}>
@@ -1988,6 +1989,7 @@ class ChartTypeComponent extends Component {
             type === "single" ? (
               <Tooltip placement="bottom" title={item.title} key={item.title}>
                 <div
+                  style={{ ...iconWrapStyle }}
                   onClick={() => selectChart(index)}
                   className={`ctc-style-icon-wrap ${
                     item.disabled ? " ctc-style-icon-wrap--disabled" : ""
@@ -2002,6 +2004,7 @@ class ChartTypeComponent extends Component {
             ) : (
               <Tooltip placement="bottom" title={item.title} key={item.title}>
                 <div
+                  style={{ ...iconWrapStyle }}
                   onClick={() => selectChart(index)}
                   className={`ctc-style-icon-wrap ${
                     item.disabled ? " ctc-style-icon-wrap--disabled" : ""
@@ -2392,7 +2395,8 @@ class NodeSizeInput extends Component {
 
       iconType,
       iconLeft,
-      iconRight
+      iconRight,
+      iconStyle
     } = this.props;
     let radioObj = radioBool
       ? {
@@ -2450,12 +2454,12 @@ class NodeSizeInput extends Component {
             {iconType === "symbol" ? (
               <IconFontSymbol
                 icon={iconLeft || "icon-small1"}
-                style={{ marginTop: 2, fontSize: 27 }}
+                style={{ marginTop: 2, fontSize: 27, ...iconStyle }}
               />
             ) : (
               <IconFont
                 icon={iconLeft || "icon-small1"}
-                style={{ fontSize: 18, color: "#ccc" }}
+                style={{ fontSize: 18, color: "#ccc", ...iconStyle }}
               />
             )}
             <Slider
@@ -2470,12 +2474,12 @@ class NodeSizeInput extends Component {
             {iconType === "symbol" ? (
               <IconFontSymbol
                 icon={iconRight || "icon-big1"}
-                style={{ marginTop: 2, fontSize: 27 }}
+                style={{ marginTop: 2, fontSize: 27, ...iconStyle }}
               />
             ) : (
               <IconFont
                 icon={iconRight || "icon-big1"}
-                style={{ fontSize: 18, color: "#ccc" }}
+                style={{ fontSize: 18, color: "#ccc", ...iconStyle }}
               />
             )}
           </div>

@@ -426,7 +426,10 @@ export const fontIconSymbolArr = [
   "SwissProt",
   "StreamGraph",
   "CalendarPlot",
-  "SunburstChart"
+  "SunburstChart",
+  "InteBreakBarplot",
+  "PolarAreaPlot",
+  "ActiveChordPlot"
 ];
 
 // 字体库名转换
@@ -485,9 +488,9 @@ export const fontTransform = {
   circular_tree: "icon-circular_tree",
   CirclePhyTree: "icon-circular_tree",
   InteAreaPlot: "icon-area_chart",
-  chord_diagram: "icon-Interactive_chord_diagram",
+  ActiveChordPlot: "icon-Interactive_chord_diagram",
   PolarAreaPlot: "icon-Polarcoordinates",
-  bar_graph: "icon-running_bar_graph",
+  RaceBarplot: "icon-running_bar_graph",
   InteBreakBarplot: "icon-broken_axis_column_1"
 };
 

@@ -31,6 +31,7 @@ import {
   heatMapColorsArr,
   TooltipComponent,
   ThemeSetComponent,
+  ChartTypeComponent,
   CloudTitleComponent,
   FileUploadComponent,
   WidthHeightComponent,
@@ -39,6 +40,7 @@ import {
   ThemeSetRotateComponent
 } from "../common/plotCommon/PlotComponent";
 import {
+  RadioWordwrap,
   InputAddonComponent,
   MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
@@ -59,7 +61,7 @@ const { Panel } = Collapse;
 
 let timer = null;
 let timerInput = null;
-let timerResize = null;
+let re = /^(0|[1-9][0-9]?|100)$/;
 
 const downloadArr = [
   {
@@ -76,26 +78,77 @@ const downloadArr = [
   }
 ];
 
+const speedArr = [
+  {
+    name: "慢",
+    value: 30000
+  },
+  {
+    name: "中",
+    value: 10000
+  },
+  {
+    name: "快",
+    value: 3000
+  }
+];
+
+const linkArr = [
+  {
+    name: "多色",
+    value: "gradient"
+  },
+  {
+    name: "灰色",
+    value: "solid"
+  }
+];
+
 const colorsName = {
-  dark: am4themes_dark,
+  // dark: am4themes_dark,
   kelly: am4themes_kelly,
   frozen: am4themes_frozen,
-  dataviz: am4themes_dataviz,
+  // dataviz: am4themes_dataviz,
   amcharts: am4themes_amcharts,
-  animated: am4themes_animated,
+  // animated: am4themes_animated,
   material: am4themes_material,
-  patterns: am4themes_patterns,
-  microchart: am4themes_microchart,
-  amchartsdark: am4themes_amchartsdark,
-  spiritedaway: am4themes_spiritedaway,
-  moonrisekingdom: am4themes_moonrisekingdom
+  // patterns: am4themes_patterns,
+  // microchart: am4themes_microchart,
+  // amchartsdark: am4themes_amchartsdark,
+  spirit: am4themes_spiritedaway,
+  moon: am4themes_moonrisekingdom
 };
+const colorArr = [
+  {
+    name: "方案一",
+    value: "amcharts",
+    icon: "icon-amcharts"
+  },
+  {
+    name: "方案二",
+    value: "spirit",
+    icon: "icon-spirit"
+  },
+  {
+    name: "方案三",
+    value: "moon",
+    icon: "icon-moon"
+  },
+  {
+    name: "方案四",
+    value: "material",
+    icon: "icon-material"
+  },
+  {
+    name: "方案五",
+    value: "frozen",
+    icon: "icon-frozen"
+  }
+];
 
 export default class ToggleableChordDiagram extends Component {
   state = {
     tab: 0,
-    width: 0,
-    height: 0,
     error: "",
     project_id: "",
     submitState: 0,
@@ -107,13 +160,28 @@ export default class ToggleableChordDiagram extends Component {
     submitTxt: "提交绘图",
 
     columns: [],
-    x_label: [],
-    y_label: [],
     plot_data: [],
     dataSource: [],
 
+    chartColor: "amcharts",
     innerRadius: 10,
-    linkOpacity: 0.5,
+    linkOpacity: 50,
+    chartType: [
+      {
+        checked: false,
+        title: "可折叠和弦图",
+        icon: "icon-g_move",
+        iconActive: "icon-move1"
+      },
+      {
+        checked: true,
+        title: "34 粒子动效和弦图",
+        icon: "icon-g_point_hexian",
+        iconActive: "icon-point_hexian"
+      }
+    ],
+    speedValue: 30000,
+    linkColor: "gradient",
 
     l_text_size: "12",
     l_text_font: "Arial",
@@ -121,11 +189,6 @@ export default class ToggleableChordDiagram extends Component {
   };
 
   componentDidMount() {
-    this.container = document.getElementById("pc-img-box-diagram");
-    this.setState({
-      width: this.container.clientWidth,
-      height: this.container.clientHeight
-    });
     const { state } = this.props.location;
     if (state && state.project_id) {
       this.sampleFn("preview");
@@ -133,21 +196,18 @@ export default class ToggleableChordDiagram extends Component {
       this.setState({
         project_id: state.project_id
       });
-    } else if (sessionStorage.getItem("barDiagram3D")) {
+    } else if (sessionStorage.getItem("chordDiagram")) {
       this.setState(
         {
-          ...JSON.parse(sessionStorage.getItem("barDiagram3D"))
+          ...JSON.parse(sessionStorage.getItem("chordDiagram"))
         },
         () => {
-          // this.echartsFn();
+          this.draw();
         }
       );
     } else {
       this.sampleFn("default");
     }
-    // $(window).bind("resize", this.resizeFn);
-
-    this.draw();
   }
 
   componentDidUpdate() {
@@ -168,14 +228,12 @@ export default class ToggleableChordDiagram extends Component {
   componentWillUnmount() {
     clearTimeout(timer);
     clearTimeout(timerInput);
-    clearTimeout(timerResize);
-    $(window).unbind("resize", this.resizeFn);
-    sessionStorage.removeItem("barDiagram3D");
+    sessionStorage.removeItem("chordDiagram");
   }
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=TDBarPlot")
+    handleFetchGet(api.common_sample + "?plot_type=ActiveChordPlot")
       // handleFetchGet(api.arc_sample )
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -186,6 +244,7 @@ export default class ToggleableChordDiagram extends Component {
               ...data.json,
               columns: tableObj.columns,
               dataSource: tableObj.data,
+              plot_data: data.json.plot_data,
               plot_file_path: data.data.data_path
             };
           }
@@ -193,7 +252,7 @@ export default class ToggleableChordDiagram extends Component {
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
-              // this.echartsFn();
+              this.draw();
             }
           });
         } else {
@@ -267,7 +326,7 @@ export default class ToggleableChordDiagram extends Component {
               plot_file_path: data.data_file.path
             },
             () => {
-              // this.echartsFn();
+              this.draw();
             }
           );
         } else {
@@ -277,26 +336,6 @@ export default class ToggleableChordDiagram extends Component {
       .catch(err => {
         message.error("获取失败！");
       });
-  };
-
-  resizeFn = () => {
-    const { plot_data } = this.state;
-    if (!plot_data.length) return;
-    this.setState({
-      update: true,
-      width: this.container.clientWidth,
-      height: this.container.clientHeight
-    });
-    clearTimeout(timerResize);
-    timerResize = setTimeout(() => {
-      clearTimeout(timerResize);
-      if (this.state.update) {
-        // this.echartsFn();
-      }
-      this.setState({
-        update: false
-      });
-    }, 1000);
   };
 
   // 右侧图表数据、图表调整
@@ -357,43 +396,29 @@ export default class ToggleableChordDiagram extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    if (name === "family" || name === "size") {
-      obj[name === "family" ? "l_title_font" : "l_title_size"] = value;
+    let { chartType } = this.state;
+    if (name === "chartType") {
+      chartType.forEach((item, index) => {
+        chartType[index].checked = false;
+      });
+      chartType[value].checked = true;
+      obj.chartType = chartType;
     } else {
       obj[name] = value;
     }
 
     this.setState(obj, () => {
-      // this.echartsFn();
       this.updateFn();
     });
-  };
-
-  // 图表类型、样式
-  multiChange = (value, index, type) => {
-    let { chartStyleArr } = this.state;
-    chartStyleArr[index].checked = value;
-    this.setState(
-      {
-        chartStyleArr
-      },
-      () => {
-        // this.echartsFn();
-        this.updateFn();
-      }
-    );
   };
 
   // 花瓣形状、大小、间隙
   sliderChange = (value, name, type) => {
     let obj = {};
-    if (name === "left") {
-      obj.chartWidth = value;
-    } else if (name === "right") {
-      obj.chartHeight = value;
-    } else {
-      obj[name] = value;
+    if (type === "input") {
+      if (!(!value.length || re.test(value))) return;
     }
+    obj[name] = value;
     this.setState(
       {
         ...obj
@@ -401,7 +426,6 @@ export default class ToggleableChordDiagram extends Component {
       () => {
         clearTimeout(timerInput);
         timerInput = setTimeout(() => {
-          // this.echartsFn();
           this.updateFn();
         }, 1000);
       }
@@ -410,55 +434,9 @@ export default class ToggleableChordDiagram extends Component {
 
   // 图表展开折叠
   collapseChange = key => {
-    if (key.includes("themeSet")) {
+    if (key.includes("labelSet")) {
       this.setState({}, () => {
-        this.bindColpickMethods(
-          "#theme-set-color",
-          "themeSet",
-          "main_title_color"
-        );
-      });
-    }
-    if (key.includes("xAxisSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#xAxis-set-title-color",
-          "xAxisSet",
-          "x_title_color"
-        );
-        this.bindColpickMethods(
-          "#xAxis-set-text-color",
-          "xAxisSet",
-          "x_text_color"
-        );
-      });
-    }
-    if (key.includes("yAxisSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#yAxis-set-title-color",
-          "yAxisSet",
-          "y_title_color"
-        );
-        this.bindColpickMethods(
-          "#yAxis-set-text-color",
-          "yAxisSet",
-          "y_text_color"
-        );
-      });
-    }
-    if (key.includes("zAxisSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#zAxis-set-title-color",
-          "zAxisSet",
-          "z_title_color"
-        );
-        this.bindColpickMethods(
-          "#zAxis-set-text-color",
-          "zAxisSet",
-          "z_text_color"
-        );
+        this.bindColpickMethods("#label-set-color", "labelSet", "l_text_color");
       });
     }
   };
@@ -476,7 +454,6 @@ export default class ToggleableChordDiagram extends Component {
           },
           () => {
             this.updateFn();
-            // this.echartsFn();
           }
         );
         $(el).colpickHide();
@@ -486,137 +463,27 @@ export default class ToggleableChordDiagram extends Component {
 
   draw = () => {
     const {
+      plot_data,
+      chartColor,
+      chartType,
       innerRadius,
       linkOpacity,
+      speedValue,
+      linkColor,
       l_text_color,
       l_text_font,
       l_text_size
     } = this.state;
-    am4core.useTheme(am4themes_kelly);
+    $("#pc-img-box-diagram svg").remove();
+    am4core.useTheme(colorsName[chartColor]);
     let chart = am4core.create("pc-img-box-diagram", am4charts.ChordDiagram);
-
+    // var container = am4core.create("container", am4core.Container);
+    // container.width = am4core.percent(110);
+    // container.height = am4core.percent(200);
     chart.colors.saturation = 0.45;
     chart.colors.step = 3;
-    chart.innerRadius = -innerRadius;
-    chart.data = [
-      // { from: "Monica", image: "monica.png", color: colors.Monica },
-      // { from: "Rachel", image: "rachel.png", color: colors.Rachel },
-      // { from: "Chandler", image: "chandler.png", color: colors.Chandler },
-      // { from: "Ross", image: "ross.png", color: colors.Ross },
-      // { from: "Joey", color: colors.Joey, image: "joey.png" },
-      // { from: "Phoebe", image: "phoebe.png", color: colors.Phoebe },
-
-      // real data
-      { from: "Monica", to: "Rachel", value: 4 },
-      { from: "Monica", to: "Chandler", value: 113 },
-      { from: "Monica", to: "Ross", value: 16 },
-      { from: "Monica", to: "Joey", value: 9 },
-      { from: "Monica", to: "Phoebe", value: 3 },
-      { from: "Monica", to: "Paul the wine guy", value: 1 },
-      { from: "Monica", to: "Mr Geller", value: 6 },
-      { from: "Monica", to: "Mrs Geller", value: 5 },
-      { from: "Monica", to: "Aunt Lilian", value: 1 },
-      { from: "Monica", to: "Nana", value: 1 },
-      { from: "Monica", to: "Young Ethan", value: 5 },
-      { from: "Monica", to: "Ben", value: 3 },
-      { from: "Monica", to: "Fun Bobby", value: 3 },
-      { from: "Monica", to: "Richard", value: 16 },
-      { from: "Monica", to: "Mrs Green", value: 1 },
-      { from: "Monica", to: "Paolo2", value: 1 },
-      { from: "Monica", to: "Pete", value: 10 },
-      { from: "Monica", to: "Chip", value: 1 },
-      { from: "Monica", to: "Timothy (Burke)", value: 1 },
-      { from: "Monica", to: "Emily", value: 1 },
-      { from: "Monica", to: "Dr. Roger", value: 3 },
-      { from: "Rachel", to: "Chandler", value: 7 },
-      { from: "Rachel", to: "Ross", value: 80 },
-      { from: "Rachel", to: "Joey", value: 30 },
-      { from: "Rachel", to: "Phoebe", value: 6 },
-      { from: "Rachel", to: "Paolo", value: 5 },
-      { from: "Rachel", to: "Mr Geller", value: 2 },
-      { from: "Rachel", to: "Mrs Geller", value: 1 },
-      { from: "Rachel", to: "Barry", value: 1 },
-      { from: "Rachel", to: "Dr Green", value: 3 },
-      { from: "Rachel", to: "Mark3", value: 1 },
-      { from: "Rachel", to: "Josh", value: 2 },
-      { from: "Rachel", to: "Gunther", value: 1 },
-      { from: "Rachel", to: "Joshua", value: 3 },
-      { from: "Rachel", to: "Danny", value: 1 },
-      { from: "Rachel", to: "Mr. Zelner", value: 1 },
-      { from: "Rachel", to: "Paul Stevens", value: 3 },
-      { from: "Rachel", to: "Tag", value: 4 },
-      { from: "Rachel", to: "Melissa", value: 1 },
-      { from: "Rachel", to: "Gavin", value: 2 },
-      { from: "Chandler", to: "Joey", value: 1 },
-      { from: "Chandler", to: "Phoebe", value: 7 },
-      { from: "Chandler", to: "Aurora", value: 2 },
-      { from: "Chandler", to: "Jill Goodacre", value: 1 },
-      { from: "Chandler", to: "Janice", value: 11 },
-      { from: "Chandler", to: "Mrs Bing", value: 3 },
-      { from: "Chandler", to: "Nina", value: 1 },
-      { from: "Chandler", to: "Susie", value: 5 },
-      { from: "Chandler", to: "Mary Theresa", value: 1 },
-      { from: "Chandler", to: "Ginger", value: 2 },
-      { from: "Chandler", to: "Joanna", value: 5 },
-      { from: "Chandler", to: "Kathy", value: 7 },
-      { from: "Chandler", to: "Mr Bing", value: 1 },
-      { from: "Ross", to: "Joey", value: 3 },
-      { from: "Ross", to: "Phoebe", value: 18 },
-      { from: "Ross", to: "Carol", value: 10 },
-      { from: "Ross", to: "Mrs Geller", value: 8 },
-      { from: "Ross", to: "Aunt Lilian", value: 1 },
-      { from: "Ross", to: "Mrs Bing", value: 3 },
-      { from: "Ross", to: "Celia", value: 2 },
-      { from: "Ross", to: "Julie", value: 6 },
-      { from: "Ross", to: "Ben", value: 6 },
-      { from: "Ross", to: "Mrs Green", value: 2 },
-      { from: "Ross", to: "Chloe", value: 1 },
-      { from: "Ross", to: "Bonnie", value: 4 },
-      { from: "Ross", to: "Messy Girl (Cheryl)", value: 5 },
-      { from: "Ross", to: "Emily", value: 12 },
-      { from: "Ross", to: "Jill", value: 1 },
-      { from: "Ross", to: "Elizabeth", value: 8 },
-      { from: "Ross", to: "Aunt Millie", value: 2 },
-      { from: "Ross", to: "Mona", value: 11 },
-      { from: "Ross", to: "Emma", value: 7 },
-      { from: "Ross", to: "Charlie", value: 10 },
-      { from: "Joey", to: "Phoebe", value: 6 },
-      { from: "Joey", to: "Janice", value: 1 },
-      { from: "Joey", to: "Lorraine", value: 2 },
-      { from: "Joey", to: "Melanie", value: 2 },
-      { from: "Joey", to: "Erica", value: 2 },
-      { from: "Joey", to: "Mrs Green", value: 1 },
-      { from: "Joey", to: "Kate", value: 4 },
-      { from: "Joey", to: "Lauren", value: 2 },
-      { from: "Joey", to: "Estelle", value: 1 },
-      { from: "Joey", to: "Kathy", value: 2 },
-      { from: "Joey", to: "Emily", value: 4 },
-      { from: "Joey", to: "Katie", value: 2 },
-      { from: "Joey", to: "Janine", value: 9 },
-      { from: "Joey", to: "Erin", value: 1 },
-      { from: "Joey", to: "Cecilia", value: 3 },
-      { from: "Joey", to: "Charlie", value: 3 },
-      { from: "Phoebe", to: "David", value: 14 },
-      { from: "Phoebe", to: "Roger", value: 1 },
-      { from: "Phoebe", to: "Duncan", value: 1 },
-      { from: "Phoebe", to: "Rob Dohnen", value: 2 },
-      { from: "Phoebe", to: "Ryan", value: 5 },
-      { from: "Phoebe", to: "Malcom", value: 1 },
-      { from: "Phoebe", to: "Robert", value: 1 },
-      { from: "Phoebe", to: "Sergei", value: 1 },
-      { from: "Phoebe", to: "Vince", value: 2 },
-      { from: "Phoebe", to: "Jason", value: 1 },
-      { from: "Phoebe", to: "Rick", value: 2 },
-      { from: "Phoebe", to: "Gunther", value: 1 },
-      { from: "Phoebe", to: "Gary", value: 7 },
-      { from: "Phoebe", to: "Jake", value: 2 },
-      { from: "Phoebe", to: "Eric", value: 3 },
-      { from: "Phoebe", to: "Mike", value: 18 },
-      { from: "Carol", to: "Ben", value: 1 },
-      { from: "Carol", to: "Susan", value: 1 },
-      { from: "Mr Geller", to: "Mrs Geller", value: 3 },
-      { from: "Frank", to: "Alice", value: 5 }
-    ];
+    chart.innerRadius = -innerRadius * 2.5;
+    chart.data = plot_data;
 
     chart.dataFields.fromName = "from";
     chart.dataFields.toName = "to";
@@ -692,8 +559,8 @@ export default class ToggleableChordDiagram extends Component {
     // link template
     let linkTemplate = chart.links.template;
     linkTemplate.strokeOpacity = 0;
-    linkTemplate.fillOpacity = linkOpacity;
-    linkTemplate.colorMode = "gradient";
+    linkTemplate.fillOpacity = linkOpacity / 100;
+    linkTemplate.colorMode = linkColor;
     // linkTemplate.middleLine.strokeWidth = 3;
     // linkTemplate.middleLine.strokeOpacity = 0.4;
     linkTemplate.tooltipText = "{fromName} & {toName}:{value.value}";
@@ -702,7 +569,7 @@ export default class ToggleableChordDiagram extends Component {
     hoverState.properties.fillOpacity = 0.7;
     hoverState.properties.strokeOpacity = 0.7;
 
-    if (false) {
+    if (chartType[1].checked) {
       let bullet = linkTemplate.bullets.push(new am4charts.CircleBullet());
       bullet.fillOpacity = 1;
       bullet.circle.radius = 5;
@@ -719,7 +586,7 @@ export default class ToggleableChordDiagram extends Component {
       });
 
       function animateBullet(bullet) {
-        let duration = 3000 * Math.random() + 2000;
+        let duration = speedValue * Math.random() + 2000;
         let animation = bullet.animate(
           [{ property: "locationX", from: 0, to: 1 }],
           duration
@@ -730,22 +597,36 @@ export default class ToggleableChordDiagram extends Component {
       }
     }
 
+    console.log(document.querySelector("#pc-img-box-diagram svg").clientHeight);
+
     $("[aria-labelledby$=title]").hide();
   };
 
   // 下载
-  downloadButton = type => {};
+  downloadButton = type => {
+    const { plot_data } = this.state;
+    if (!plot_data.length) {
+      message.warning("暂无数据！");
+      return;
+    }
+    let svg = document.querySelector("#pc-img-box-diagram svg");
+    downloadImg(
+      svg,
+      "动感和弦图",
+      type,
+      svg.clientWidth,
+      svg.clientHeight,
+      handleFetchPostJson,
+      message
+    );
+  };
 
   // 保存参数
   saveArg = () => {
     const {
       tab,
       error,
-      width,
-      height,
       columns,
-      x_label,
-      y_label,
       plot_data,
       cloudFile,
       submitTxt,
@@ -779,7 +660,7 @@ export default class ToggleableChordDiagram extends Component {
     });
     handleFetchPostJson(api.common_plot, {
       // handleFetchPostJson(api.arc, {
-      plot_name: "TDBarPlot",
+      plot_name: "ActiveChordPlot",
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -793,7 +674,7 @@ export default class ToggleableChordDiagram extends Component {
               project_id: data.project_id
             },
             () => {
-              // this.echartsFn();
+              this.draw();
             }
           );
         } else {
@@ -807,7 +688,7 @@ export default class ToggleableChordDiagram extends Component {
           () => {
             if (data.code === 2000) {
               sessionStorage.setItem(
-                "barDiagram3D",
+                "chordDiagram",
                 JSON.stringify(this.state)
               );
             }
@@ -833,9 +714,9 @@ export default class ToggleableChordDiagram extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           if (!plot_data.length) return;
-          // this.echartsFn();
+          this.draw();
           history.replace(location.pathname);
-          sessionStorage.setItem("barDiagram3D", JSON.stringify(this.state));
+          sessionStorage.setItem("chordDiagram", JSON.stringify(this.state));
         } else {
           message.error(data.message);
         }
@@ -859,11 +740,12 @@ export default class ToggleableChordDiagram extends Component {
       columns,
       dataSource,
 
-      depth,
-      chartWidth,
       chartColor,
-      chartHeight,
-      chartStyleArr,
+      chartType,
+      innerRadius,
+      linkOpacity,
+      speedValue,
+      linkColor,
 
       l_text_font,
       l_text_size,
@@ -883,9 +765,9 @@ export default class ToggleableChordDiagram extends Component {
             <div className="plot-content-img-box">
               <DownloadMenuComponent
                 downloadStyle={{
-                  position: "fixed",
-                  top: 175,
-                  right: 515,
+                  position: "absolute",
+                  top: 20,
+                  right: 9,
                   zIndex: 1
                 }}
                 downloadArr={downloadArr}
@@ -899,7 +781,9 @@ export default class ToggleableChordDiagram extends Component {
                   top: 40,
                   width: "100%",
                   // minHeight: 480,
-                  height: "calc(100% - 60px)"
+                  height: "calc(100% - 60px)",
+                  // height: "calc(100% + 60px)",
+                  overflow: "auto"
                 }}
               ></div>
             </div>
@@ -939,69 +823,64 @@ export default class ToggleableChordDiagram extends Component {
                 <Panel
                   key="chartSet"
                   header={
-                    <TooltipComponent content="图表设置" status={submitState} />
+                    <TooltipComponent content="全局设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <ChartColorsComponent
+                  <ChartColorsComponent
                     labelName="图表颜色"
                     selectValue={chartColor}
-                    colorArrIcon={heatMapColorsArr}
+                    colorArrIcon={colorArr}
                     selectChange={value =>
                       this.selectChange(value, "chartColor", "chartSet")
                     }
+                    selectStyle={{
+                      width: 230
+                    }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 20
                     }}
                     chartColorsBox={{
-                      paddingLeft: 25
+                      paddingLeft: 25,
+                      marginBottom: 25
                     }}
                   />
 
-                  <MultiCheckboxComponent
-                    labelName="图表样式"
-                    checkedArr={chartStyleArr}
-                    checkboxChartChange={(value, index) =>
-                      this.multiChange(value, index, "chartStyle")
-                    }
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86
-                    }}
-                    checkedStyle={{
-                      marginLeft: 20
-                    }}
-                    checkboxStyle={{
-                      marginBottom: 20
-                    }}
-                    checkedContainer={{
-                      marginTop: 25,
+                  <ChartTypeComponent
+                    iconArr={chartType}
+                    selectChart={index => this.selectChange(index, "chartType")}
+                    chartTypeBox={{
+                      alignItems: "center",
                       paddingLeft: 25
                     }}
-                  />
-                  <WidthHeightComponent
-                    leftValue={chartWidth}
-                    rightValue={chartHeight}
-                    inputChange={this.sliderChange}
+                    labelNameStyle={{
+                      diplay: "block",
+                      width: 86,
+                      marginRight: 20
+                    }}
+                    iconWrapStyle={{
+                      marginBottom: 0
+                    }}
                   />
 
                   <NodeSizeInput
-                    iconType="symbol"
-                    labelName="图形深度"
-                    iconLeft="icon-flat"
-                    iconRight="icon-solid"
-                    sliderValue={Number(depth)}
+                    labelName="图形半径"
+                    sliderValue={Number(innerRadius)}
                     sliderChange={value =>
-                      this.sliderChange(value, "depth", "slider")
+                      this.sliderChange(value, "innerRadius", "slider")
                     }
-                    inputValue={depth}
+                    inputValue={innerRadius}
                     inputChange={e =>
-                      this.sliderChange(e.target.value, "depth", "input")
+                      this.sliderChange(e.target.value, "innerRadius", "input")
                     }
                     nodeSizeStyle={{
-                      marginTop: 25
+                      marginTop: 25,
+                      alignItems: "baseline"
+                    }}
+                    labelNameStyle={{
+                      marginRight: 11
                     }}
                     radioStyle={{
                       display: "none"
@@ -1009,31 +888,93 @@ export default class ToggleableChordDiagram extends Component {
                     nodeSizeWrap={{
                       marginTop: -7
                     }}
-                  /> */}
+                    inputStyle={{
+                      marginTop: 5
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                  />
+                  <RadioWordwrap
+                    labelName="连接颜色"
+                    value={linkColor}
+                    radioArr={linkArr}
+                    radioChange={value => this.selectChange(value, "linkColor")}
+                    radioStyle={{
+                      marginTop: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                      marginLeft: 25
+                    }}
+                  />
+                  <NodeSizeInput
+                    labelName="连线不透明度"
+                    sliderValue={Number(linkOpacity)}
+                    sliderChange={value =>
+                      this.sliderChange(value, "linkOpacity", "slider")
+                    }
+                    inputValue={linkOpacity}
+                    inputChange={e =>
+                      this.sliderChange(e.target.value, "linkOpacity", "input")
+                    }
+                    nodeSizeStyle={{
+                      marginTop: 25,
+                      alignItems: "baseline"
+                    }}
+                    labelNameStyle={{
+                      marginRight: 11
+                    }}
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7
+                    }}
+                    inputStyle={{
+                      marginTop: 5
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                  />
+                  <RadioWordwrap
+                    labelName="粒子速度"
+                    value={speedValue}
+                    radioArr={speedArr}
+                    radioChange={value =>
+                      this.selectChange(value, "speedValue")
+                    }
+                    radioStyle={{
+                      marginTop: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                      marginLeft: 25
+                    }}
+                  />
                 </Panel>
                 <Panel
-                  key="themeSet"
+                  key="labelSet"
                   header={
-                    <TooltipComponent
-                      content="主标题设置"
-                      status={submitState}
-                    />
+                    <TooltipComponent content="标签设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <ThemeSetComponent
-                    inputValue={main_title}
-                    colorBg={main_title_color}
-                    sizeValue={main_title_size}
-                    familyValue={main_title_font}
-                    colorClass="theme-set-color"
-                    inputChange={e =>
-                      this.sliderChange(e.target.value, "main_title")
-                    }
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    colorBg={l_text_color}
+                    sizeValue={l_text_size}
+                    familyValue={l_text_font}
+                    colorClass="label-set-color"
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "main_title_size" : "main_title_font";
-                      this.selectChange(value, font, "themeSet");
+                        type === "size" ? "l_text_size" : "l_text_font";
+                      this.selectChange(value, font, "labelSet");
                     }}
                     labelNameStyle={{
                       marginLeft: -5
@@ -1044,16 +985,13 @@ export default class ToggleableChordDiagram extends Component {
                       marginRight: 20,
                       marginLeft: -5
                     }}
-                    inputStyle={{
-                      width: 230
-                    }}
                     selectFontStyle={{
                       width: 155
                     }}
                     colorTemplateStyle={{
                       width: 230
                     }}
-                  /> */}
+                  />
                 </Panel>
               </Collapse>
             </AdjustmentContainer>

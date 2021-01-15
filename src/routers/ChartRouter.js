@@ -264,7 +264,7 @@ class ChartRouter extends React.Component {
         />
         <Route path="/chart/InteAreaPlot" exact component={AsyncAreaChart} />
         <Route
-          path="/chart/ChordDiagram"
+          path="/chart/ActiveChordPlot"
           exact
           component={AsyncToggleableChordDiagram}
         />
