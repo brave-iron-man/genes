@@ -168,14 +168,14 @@ export default class ToggleableChordDiagram extends Component {
     linkOpacity: 50,
     chartType: [
       {
-        checked: false,
+        checked: true,
         title: "可折叠和弦图",
         icon: "icon-g_move",
         iconActive: "icon-move1"
       },
       {
-        checked: true,
-        title: "34 粒子动效和弦图",
+        checked: false,
+        title: "粒子动效和弦图",
         icon: "icon-g_point_hexian",
         iconActive: "icon-point_hexian"
       }
@@ -474,7 +474,8 @@ export default class ToggleableChordDiagram extends Component {
       l_text_font,
       l_text_size
     } = this.state;
-    $("#pc-img-box-diagram svg").remove();
+    // $("#pc-img-box-diagram svg").remove();
+    am4core.unuseAllThemes();
     am4core.useTheme(colorsName[chartColor]);
     let chart = am4core.create("pc-img-box-diagram", am4charts.ChordDiagram);
     // var container = am4core.create("container", am4core.Container);
@@ -596,8 +597,6 @@ export default class ToggleableChordDiagram extends Component {
         });
       }
     }
-
-    console.log(document.querySelector("#pc-img-box-diagram svg").clientHeight);
 
     $("[aria-labelledby$=title]").hide();
   };
