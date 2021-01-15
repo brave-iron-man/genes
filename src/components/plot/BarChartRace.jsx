@@ -8,7 +8,7 @@ import {
   Menu,
   Slider,
   Dropdown,
-  Switch,
+  Checkbox,
   Radio,
   Icon,
   message
@@ -45,7 +45,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import "../../style/InteStripBarplot";
-import BarChartRaceData from "./BarChartRaceData";
 
 const { Option } = Select;
 am4core.useTheme(am4themes_animated);
@@ -66,7 +65,7 @@ class BarChartRace extends Component {
       uploadState: false,
       columns: [],
       data: [],
-      chartData: BarChartRaceData,
+      chartData: [],
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false,
@@ -78,7 +77,8 @@ class BarChartRace extends Component {
         opacity: 0.5,
         radius: 0,
         display: true,
-        orderBy: "des"
+        orderBy: "des",
+        step: "4000"
       },
       xaxisParam: {
         x_title: "",
@@ -92,6 +92,10 @@ class BarChartRace extends Component {
       },
       tagParam: {
         tagDisabled: true,
+        tagNumberDisabled: true,
+        tag_number_text_color: "#000000",
+        tag_number_text_font: "Arial",
+        tag_number_text_size: "12",
         tag_text_color: "#000000",
         tag_text_font: "Arial",
         tag_text_size: "50"
@@ -108,7 +112,7 @@ class BarChartRace extends Component {
       width: 0,
       height: 0
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -133,11 +137,10 @@ class BarChartRace extends Component {
       );
     } else {
       if (this.props.location.state) {
-        // let project_id = this.props.location.state.project_id;
-        // this.previewData(project_id);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
-        this.resizeChange();
-        // this.sampleFn();
+        this.sampleFn();
       }
     }
   }
@@ -257,7 +260,7 @@ class BarChartRace extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=InteAreaPlot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=RaceBarplot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -387,7 +390,10 @@ class BarChartRace extends Component {
   switchChange = (checked, name) => {
     const tagParam = this.state.tagParam;
     tagParam[name] = checked;
-    this.labelOther.fillOpacity = checked ? 1 : 0;
+    if (name == "tagDisabled") {
+      this.labelOther.fillOpacity = checked ? 1 : 0;
+    } else {
+    }
     this.setState({
       tagParam: tagParam
     });
@@ -395,7 +401,7 @@ class BarChartRace extends Component {
 
   radioChange = (e, name) => {
     const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.value;
+    chartParam[name] = name == "display" ? e.target.checked : e.target.value;
     this.setState(
       {
         chartParam: chartParam
@@ -429,6 +435,9 @@ class BarChartRace extends Component {
       this.labelOther.fontSize = tagParam.tag_text_size;
       this.labelOther.fontFamily = tagParam.tag_text_font;
       this.labelOther.fill = tagParam.tag_text_color;
+      // this.labelBullet.label.fill = tagParam.tag_number_text_color;
+      // this.labelBullet.label.fontSize = tagParam.tag_number_text_size;
+      // this.labelBullet.label.fontFamily = tagParam.tag_number_text_font;
     } else {
       this.labels_template_y.fill = yaxisParam.y_text_color;
       this.labels_template_y.fontSize = yaxisParam.y_text_size;
@@ -447,6 +456,10 @@ class BarChartRace extends Component {
     this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
     this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
     this.colorSelect(".tag-text-color", ".tag-text-color-colpick");
+    this.colorSelect(
+      ".tag-number-text-color",
+      ".tag-number-text-color-colpick"
+    );
   };
 
   fixColor = val => {
@@ -459,6 +472,8 @@ class BarChartRace extends Component {
       return colorPrefix(xaxisParam.x_text_color);
     } else if (val === ".tag-text-color") {
       return colorPrefix(tagParam.tag_text_color);
+    } else if (val === ".tag-number-text-color") {
+      return colorPrefix(tagParam.tag_number_text_color);
     } else {
       return colorPrefix(yaxisParam.y_text_color);
     }
@@ -483,6 +498,9 @@ class BarChartRace extends Component {
           this.updateMethod("xaxisParam");
         } else if (val === ".tag-text-color") {
           tagParam.tag_text_color = "#" + hex;
+          this.updateMethod("tagParam");
+        } else if (val === ".tag-number-text-color") {
+          tagParam.tag_number_text_color = "#" + hex;
           this.updateMethod("tagParam");
         } else {
           yaxisParam.y_text_color = "#" + hex;
@@ -516,7 +534,7 @@ class BarChartRace extends Component {
     });
 
     let chart = am4core.create("chartdiv", am4charts.XYChart);
-    let stepDuration = 4000;
+    let stepDuration = Number(chartParam.step);
 
     // chart.numberFormatter.bigNumberPrefixes = [
     //   { number: 1e4, suffix: "万" }
@@ -598,12 +616,15 @@ class BarChartRace extends Component {
     this.seriesOther.interpolationDuration = stepDuration;
     this.seriesOther.interpolationEasing = am4core.ease.linear;
 
-    let labelBullet = series.bullets.push(new am4charts.LabelBullet());
-    labelBullet.label.horizontalCenter = "left";
-    labelBullet.label.text = "{values.valueX.workingValue}";
+    this.labelBullet = series.bullets.push(new am4charts.LabelBullet());
+    this.labelBullet.label.horizontalCenter = "left";
+    this.labelBullet.label.text = "{values.valueX.workingValue}";
     // "{values.valueX.workingValue.formatNumber('#.0as')}";
-    labelBullet.label.textAlign = "end";
-    labelBullet.label.dx = 10;
+    this.labelBullet.label.textAlign = "end";
+    this.labelBullet.label.dx = 10;
+    this.labelBullet.label.fill = tagParam.tag_number_text_color;
+    this.labelBullet.label.fontSize = tagParam.tag_number_text_size;
+    this.labelBullet.label.fontFamily = tagParam.tag_number_text_font;
 
     chart.zoomOutButton.disabled = true;
 
@@ -677,42 +698,42 @@ class BarChartRace extends Component {
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: res.data.plot_data.plot_data || []
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: res.data.plot_data.plot_data || []
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   paramsFn = () => {
@@ -733,7 +754,7 @@ class BarChartRace extends Component {
     );
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
-    params["plot_name"] = "InteAreaPlot";
+    params["plot_name"] = "RaceBarplot";
     return params;
   };
 
@@ -774,27 +795,39 @@ class BarChartRace extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const { chartParam, xaxisParam, yaxisParam,tagParam project_id } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam,tagParam);
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      tagParam,
+      project_id
+    } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      tagParam
+    );
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {
@@ -1022,6 +1055,27 @@ class BarChartRace extends Component {
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
+                      步长值
+                    </div>
+                    <div className="chart-style-item2">
+                      <Input
+                        type="number"
+                        value={chartParam.step}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "step",
+                            "chartParam"
+                          )
+                        }
+                        style={{ width: "100px" }}
+                        className="caption-item2"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
                       排序方式
                     </div>
                     <div className="chart-style-item2">
@@ -1040,13 +1094,12 @@ class BarChartRace extends Component {
                       播放按钮
                     </div>
                     <div className="chart-style-item2">
-                      <Radio.Group
+                      <Checkbox
+                        checked={chartParam.display}
                         onChange={e => this.radioChange(e, "display")}
-                        value={chartParam.display}
                       >
-                        <Radio value={true}>显示</Radio>
-                        <Radio value={false}>不显示</Radio>
-                      </Radio.Group>
+                        <span className="check-val">显示</span>
+                      </Checkbox>
                     </div>
                   </div>
 
@@ -1103,15 +1156,121 @@ class BarChartRace extends Component {
                   chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.tagState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  {/* <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
-                      标签
+                      数值标签
                     </div>
                     <div className="chart-style-item2">
-                      <Switch
+                      <Checkbox
+                        checked={tagParam.tagNumberDisabled}
+                        onChange={e =>
+                          this.switchChange(
+                            e.target.checked,
+                            "tagNumberDisabled"
+                          )
+                        }
+                      >
+                        <span className="check-val">显示</span>
+                      </Checkbox>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: tagParam.tagNumberDisabled ? "block" : "none",
+                      marginTop: "10px"
+                    }}
+                  >
+                    <div className="family">
+                      <div className="family-item1 new-chart-title">字体</div>
+                      <Select
+                        value={tagParam.tag_number_text_font}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "tag_number_text_font",
+                            "tagParam",
+                            "tag"
+                          )
+                        }
+                        className="family-item2 new-family-item2"
+                      >
+                        {font_list.map(item => (
+                          <Option key={item.value} value={item.value}>
+                            {item.name}
+                          </Option>
+                        ))}
+                      </Select>
+
+                      <Select
+                        value={tagParam.tag_number_text_size}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "tag_number_text_size",
+                            "tagParam",
+                            "tag"
+                          )
+                        }
+                        className="size-item2 new-size-item2"
+                      >
+                        {[
+                          "20",
+                          "30",
+                          "40",
+                          "50",
+                          "60",
+                          "70",
+                          "80",
+                          "90",
+                          "100"
+                        ].map(val => (
+                          <Option key={val} value={val}>
+                            {val}
+                          </Option>
+                        ))}
+                      </Select>
+                    </div>
+
+                    <div className="color-template-box">
+                      <div className="color-template">
+                        <div className="color-template-item1 new-chart-title">
+                          颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{
+                              background: tagParam.tag_number_text_color
+                            }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(tagParam.tag_number_text_color)}
+                          </div>
+                          <div className="tag-number-text-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                              alt=""
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="colpick-move tag-number-text-color-colpick"></div>
+                    </div>
+                  </div> */}
+
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      分类标签
+                    </div>
+                    <div className="chart-style-item2">
+                      <Checkbox
                         checked={tagParam.tagDisabled}
-                        onChange={e => this.switchChange(e, "tagDisabled")}
-                      />
+                        onChange={e =>
+                          this.switchChange(e.target.checked, "tagDisabled")
+                        }
+                      >
+                        <span className="check-val">显示</span>
+                      </Checkbox>
                     </div>
                   </div>
                   <div

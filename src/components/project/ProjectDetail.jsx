@@ -112,6 +112,7 @@ const plotRoute = [
   "InteAreaPlot",
   "PolarAreaPlot",
   "InteBreakBarplot",
+  "RaceBarplot",
   "ActiveChordPlot"
 ];
 // 绘图、云分析回退

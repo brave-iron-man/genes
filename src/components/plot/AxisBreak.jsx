@@ -2,7 +2,17 @@ import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
-import { Input, Select, Menu, Dropdown, Radio, Icon, message } from "antd";
+import {
+  Input,
+  Select,
+  Menu,
+  Dropdown,
+  Radio,
+  Icon,
+  Slider,
+  Button,
+  message
+} from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -16,7 +26,7 @@ import {
   fontsize_list
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
+import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -64,7 +74,8 @@ class AxisBreak extends Component {
         color_name: "first_color",
         sortType: "none",
         start_number: "",
-        end_number: ""
+        end_number: "",
+        breakSizeSign: 0.05
       },
       xaxisParam: {
         x_title: "",
@@ -329,24 +340,45 @@ class AxisBreak extends Component {
       if (name == "color_name") {
         chartParam[name] = value;
         this.createChart();
+        this.updateFn();
       }
       if (name == "start_number" || name == "end_number") {
         chartParam[name] = value;
-        this.createChart();
       }
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod("xaxisParam");
+      this.updateFn();
     } else {
       yaxisParam[name] = value;
       this.updateMethod("yaxisParam");
+      this.updateFn();
     }
     this.setState({
       chartParam: chartParam,
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     });
+  };
+
+  transparencyChange = (value, name) => {
+    const { chartParam } = this.state;
+    chartParam[name] = value;
+    this.setState({
+      chartParam: chartParam
+    });
+    this.createChart();
     this.updateFn();
+  };
+
+  submitClick = () => {
+    const chartParam = this.state.chartParam;
+    if (Number(chartParam.start_number) > Number(chartParam.end_number)) {
+      message.warning("开始值必须小于或等于结束值！");
+      return false;
+    }
+    this.updateFn();
+    this.createChart();
   };
 
   radioChange = (e, name) => {
@@ -525,11 +557,10 @@ class AxisBreak extends Component {
         chartParam.end_number == "" ? 0 : chartParam.end_number
       );
     }
-
     var d =
       (axisBreak.endValue - axisBreak.startValue) /
       (valueAxis.max - valueAxis.min);
-    axisBreak.breakSize = (0.05 * (1 - d)) / d;
+    axisBreak.breakSize = (chartParam.breakSizeSign * (1 - d)) / d;
 
     var hoverState = axisBreak.states.create("hover");
     hoverState.properties.breakSize = 1;
@@ -866,7 +897,7 @@ class AxisBreak extends Component {
                             "chartParam"
                           )
                         }
-                        style={{ width: "100px" }}
+                        style={{ width: "70px", fontSize: "12px" }}
                         className="caption-item2"
                       />
                       <span style={{ marginRight: "10px", marginLeft: "10px" }}>
@@ -882,9 +913,69 @@ class AxisBreak extends Component {
                             "chartParam"
                           )
                         }
-                        style={{ width: "100px" }}
+                        style={{ width: "70px", fontSize: "12px" }}
                         className="caption-item2"
                       />
+
+                      <Button
+                        style={{ marginLeft: "5px", height: "35px" }}
+                        onClick={this.submitClick}
+                      >
+                        确定
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                  >
+                    <div className="chart-style-item1 new-chart-title">
+                      断轴间距
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <Slider
+                        min={0}
+                        max={0.1}
+                        step={0.01}
+                        value={chartParam.breakSizeSign}
+                        onChange={value =>
+                          this.transparencyChange(value, "breakSizeSign")
+                        }
+                        style={{
+                          width: 220,
+                          marginLeft: 0,
+                          marginRight: 0,
+                          position: "relative",
+                          top: 0
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-style-item1 new-chart-title"></div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <span>0</span>
+                      <Input
+                        style={{
+                          width: "52px",
+                          marginLeft: "80px",
+                          marginRight: "70px"
+                        }}
+                        disabled={true}
+                        value={chartParam.breakSizeSign}
+                      />
+                      <span>0.1</span>
                     </div>
                   </div>
                 </ItemListContainer>
