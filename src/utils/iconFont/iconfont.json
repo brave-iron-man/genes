@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "19449320",
+      "name": "amcharts",
+      "font_class": "amcharts",
+      "unicode": "e7e7",
+      "unicode_decimal": 59367
+    },
+    {
+      "icon_id": "19449307",
+      "name": "spirit",
+      "font_class": "spirit",
+      "unicode": "e7e3",
+      "unicode_decimal": 59363
+    },
+    {
+      "icon_id": "19449308",
+      "name": "moon",
+      "font_class": "moon",
+      "unicode": "e7e4",
+      "unicode_decimal": 59364
+    },
+    {
+      "icon_id": "19449309",
+      "name": "material",
+      "font_class": "material",
+      "unicode": "e7e5",
+      "unicode_decimal": 59365
+    },
+    {
+      "icon_id": "19449310",
+      "name": "frozen",
+      "font_class": "frozen",
+      "unicode": "e7e6",
+      "unicode_decimal": 59366
+    },
+    {
+      "icon_id": "19447341",
+      "name": "kelly",
+      "font_class": "kelly",
+      "unicode": "e7e1",
+      "unicode_decimal": 59361
+    },
+    {
+      "icon_id": "19438143",
+      "name": "move",
+      "font_class": "move1",
+      "unicode": "e7dc",
+      "unicode_decimal": 59356
+    },
+    {
+      "icon_id": "19438144",
+      "name": "point_hexian",
+      "font_class": "point_hexian",
+      "unicode": "e7dd",
+      "unicode_decimal": 59357
+    },
+    {
       "icon_id": "19423292",
       "name": "Polarcoordinates",
       "font_class": "Polarcoordinates",
@@ -46,20 +102,6 @@
       "font_class": "g_move",
       "unicode": "e7db",
       "unicode_decimal": 59355
-    },
-    {
-      "icon_id": "19419245",
-      "name": "move",
-      "font_class": "move1",
-      "unicode": "e7dc",
-      "unicode_decimal": 59356
-    },
-    {
-      "icon_id": "19419246",
-      "name": "point_hexian",
-      "font_class": "point_hexian",
-      "unicode": "e7dd",
-      "unicode_decimal": 59357
     },
     {
       "icon_id": "19336628",
