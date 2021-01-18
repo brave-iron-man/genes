@@ -377,6 +377,13 @@ class AxisBreak extends Component {
       message.warning("开始值必须小于或等于结束值！");
       return false;
     }
+    if (
+      parseFloat(Number(chartParam.start_number)).toString() == "NaN" ||
+      parseFloat(Number(chartParam.end_number)).toString() == "NaN"
+    ) {
+      message.warning("输入的值必须为数字");
+      return false;
+    }
     this.updateFn();
     this.createChart();
   };
@@ -694,7 +701,7 @@ class AxisBreak extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "断轴柱状图",
+      prefix: "交互断轴柱状图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -789,7 +796,7 @@ class AxisBreak extends Component {
             </div>
             <CloudTitleComponent
               helpBool={true}
-              title="断轴柱状图"
+              title="交互断轴柱状图"
               helpTitle="查看帮助"
             />
             <div
@@ -888,7 +895,6 @@ class AxisBreak extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Input
-                        type="number"
                         value={chartParam.start_number}
                         onChange={e =>
                           this.formValueChange(
@@ -904,7 +910,6 @@ class AxisBreak extends Component {
                         —
                       </span>
                       <Input
-                        type="number"
                         value={chartParam.end_number}
                         onChange={e =>
                           this.formValueChange(

@@ -778,8 +778,15 @@ class PrintPreview extends React.Component {
                         (Quast et al., 2013)；
                       </p>
                       <p>
-                        2) 对于真核微生物18S
-                        rRNA基因，默认选用Silva数据库(Release132)；
+                        2) 对于真核微生物18S rRNA基因，默认选用本地化的nt(2019.8下载，
+                          <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="ftp://ftp.ncbi.nih.gov/blast/db/"
+                        >
+                          ftp://ftp.ncbi.nih.gov/blast/db/
+                        </a>
+                        )数据库，也可选用Silva数据库(Release132)；
                       </p>
                       <p>
                         3) 对于真菌ITS序列的， 默认选用UNITE数据库(Release 8.0，
