@@ -618,7 +618,8 @@ class BarChartRace extends Component {
 
     this.labelBullet = series.bullets.push(new am4charts.LabelBullet());
     this.labelBullet.label.horizontalCenter = "left";
-    this.labelBullet.label.text = "{values.valueX.workingValue}";
+    this.labelBullet.label.text =
+      "{values.valueX.workingValue.formatNumber('#.')}";
     // "{values.valueX.workingValue.formatNumber('#.0as')}";
     this.labelBullet.label.textAlign = "end";
     this.labelBullet.label.dx = 10;
@@ -1055,7 +1056,7 @@ class BarChartRace extends Component {
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
-                      步长值
+                      动画速率
                     </div>
                     <div className="chart-style-item2">
                       <Input
@@ -1071,6 +1072,9 @@ class BarChartRace extends Component {
                         style={{ width: "100px" }}
                         className="caption-item2"
                       />
+                      <span style={{ marginLeft: "10px", fontSize: "16px" }}>
+                        ms
+                      </span>
                     </div>
                   </div>
 
@@ -1366,6 +1370,156 @@ class BarChartRace extends Component {
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
                     <Input
+                      value={yaxisParam.y_title}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "y_title",
+                          "yaxisParam"
+                        )
+                      }
+                      className="caption-item2 new-right-element"
+                    />
+                  </div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={yaxisParam.y_title_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_title_font",
+                          "yaxisParam"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={yaxisParam.y_title_size}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_title_size",
+                          "yaxisParam"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: yaxisParam.y_title_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(yaxisParam.y_title_color)}
+                        </div>
+                        <div className="yaxis-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
+                  </div>
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={yaxisParam.y_text_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_text_font",
+                          "yaxisParam",
+                          "tag"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={yaxisParam.y_text_size}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_text_size",
+                          "yaxisParam",
+                          "tag"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: yaxisParam.y_text_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(yaxisParam.y_text_color)}
+                        </div>
+                        <div className="yaxis-text-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+
+                <YaxisSet
+                  yaxisState={this.state.yaxisState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
+                <ItemListContainer tips={this.state.yaxisState}>
+                  <div className="third-title">文本样式</div>
+                  <div className="caption">
+                    <div className="caption-item1 new-chart-title">标题</div>
+                    <Input
                       value={xaxisParam.x_title}
                       onChange={e =>
                         this.formValueChange(
@@ -1527,156 +1681,6 @@ class BarChartRace extends Component {
                         );
                       })}
                     </Select>
-                  </div>
-                </ItemListContainer>
-
-                <YaxisSet
-                  yaxisState={this.state.yaxisState}
-                  diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
-                />
-                <ItemListContainer tips={this.state.yaxisState}>
-                  <div className="third-title">文本样式</div>
-                  <div className="caption">
-                    <div className="caption-item1 new-chart-title">标题</div>
-                    <Input
-                      value={yaxisParam.y_title}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "y_title",
-                          "yaxisParam"
-                        )
-                      }
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={yaxisParam.y_title_font}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_title_font",
-                          "yaxisParam"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={yaxisParam.y_title_size}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_title_size",
-                          "yaxisParam"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_title_color)}
-                        </div>
-                        <div className="yaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                            alt=""
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
-                  </div>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={yaxisParam.y_text_font}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={yaxisParam.y_text_size}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_text_color)}
-                        </div>
-                        <div className="yaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                            alt=""
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>
