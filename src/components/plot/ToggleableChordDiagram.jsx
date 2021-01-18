@@ -163,9 +163,9 @@ export default class ToggleableChordDiagram extends Component {
     plot_data: [],
     dataSource: [],
 
-    chartColor: "amcharts",
-    innerRadius: 10,
-    linkOpacity: 50,
+    chartColor: "material",
+    innerRadius: 90,
+    linkOpacity: 80,
     chartType: [
       {
         checked: true,
@@ -185,7 +185,8 @@ export default class ToggleableChordDiagram extends Component {
 
     l_text_size: "12",
     l_text_font: "Arial",
-    l_text_color: "#000000"
+    l_text_color: "#000000",
+    l_text_opacity: 60
   };
 
   componentDidMount() {
@@ -472,7 +473,8 @@ export default class ToggleableChordDiagram extends Component {
       linkColor,
       l_text_color,
       l_text_font,
-      l_text_size
+      l_text_size,
+      l_text_opacity
     } = this.state;
     // $("#pc-img-box-diagram svg").remove();
     am4core.unuseAllThemes();
@@ -483,7 +485,13 @@ export default class ToggleableChordDiagram extends Component {
     // container.height = am4core.percent(200);
     chart.colors.saturation = 0.45;
     chart.colors.step = 3;
-    chart.innerRadius = -innerRadius * 2.5;
+    // chart.innerRadius = -innerRadius * 2.5;
+    if (innerRadius === 100) {
+      chart.innerRadius = -0.1;
+    } else {
+      chart.innerRadius = -(200 - innerRadius * 2);
+    }
+
     chart.data = plot_data;
 
     chart.dataFields.fromName = "from";
@@ -501,7 +509,7 @@ export default class ToggleableChordDiagram extends Component {
     // nodeTemplate.readerTitle = "Click to show/hide or drag to rearrange";
     nodeTemplate.showSystemTooltip = true;
     nodeTemplate.propertyFields.fill = "color";
-    nodeTemplate.tooltipText = "{name}'s kisses: {total}";
+    nodeTemplate.tooltipText = "{name}: {total}";
 
     // when rolled over the node, make all the links rolled-over
     nodeTemplate.events.on("over", function(event) {
@@ -548,7 +556,7 @@ export default class ToggleableChordDiagram extends Component {
     label.fill = am4core.color(l_text_color);
     label.disabled = false;
 
-    label.fillOpacity = 0.4;
+    label.fillOpacity = 1 - l_text_opacity / 100;
     let labelHS = label.states.create("hover");
     labelHS.properties.fillOpacity = 1;
 
@@ -560,7 +568,7 @@ export default class ToggleableChordDiagram extends Component {
     // link template
     let linkTemplate = chart.links.template;
     linkTemplate.strokeOpacity = 0;
-    linkTemplate.fillOpacity = linkOpacity / 100;
+    linkTemplate.fillOpacity = 1 - linkOpacity / 100;
     linkTemplate.colorMode = linkColor;
     // linkTemplate.middleLine.strokeWidth = 3;
     // linkTemplate.middleLine.strokeOpacity = 0.4;
@@ -597,7 +605,6 @@ export default class ToggleableChordDiagram extends Component {
         });
       }
     }
-
     $("[aria-labelledby$=title]").hide();
   };
 
@@ -748,7 +755,8 @@ export default class ToggleableChordDiagram extends Component {
 
       l_text_font,
       l_text_size,
-      l_text_color
+      l_text_color,
+      l_text_opacity
     } = this.state;
     return (
       <div className="plot">
@@ -781,7 +789,6 @@ export default class ToggleableChordDiagram extends Component {
                   width: "100%",
                   // minHeight: 480,
                   height: "calc(100% - 60px)",
-                  // height: "calc(100% + 60px)",
                   overflow: "auto"
                 }}
               ></div>
@@ -865,7 +872,7 @@ export default class ToggleableChordDiagram extends Component {
                   />
 
                   <NodeSizeInput
-                    labelName="图形半径"
+                    labelName="内环半径"
                     sliderValue={Number(innerRadius)}
                     sliderChange={value =>
                       this.sliderChange(value, "innerRadius", "slider")
@@ -910,7 +917,7 @@ export default class ToggleableChordDiagram extends Component {
                     }}
                   />
                   <NodeSizeInput
-                    labelName="连线不透明度"
+                    labelName="连线透明度"
                     sliderValue={Number(linkOpacity)}
                     sliderChange={value =>
                       this.sliderChange(value, "linkOpacity", "slider")
@@ -989,6 +996,40 @@ export default class ToggleableChordDiagram extends Component {
                     }}
                     colorTemplateStyle={{
                       width: 230
+                    }}
+                  />
+                  <NodeSizeInput
+                    labelName="透明度"
+                    sliderValue={Number(l_text_opacity)}
+                    sliderChange={value =>
+                      this.sliderChange(value, "l_text_opacity", "slider")
+                    }
+                    inputValue={l_text_opacity}
+                    inputChange={e =>
+                      this.sliderChange(
+                        e.target.value,
+                        "l_text_opacity",
+                        "input"
+                      )
+                    }
+                    nodeSizeStyle={{
+                      marginTop: 25,
+                      alignItems: "baseline"
+                    }}
+                    labelNameStyle={{
+                      marginRight: 11
+                    }}
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7
+                    }}
+                    inputStyle={{
+                      marginTop: 5
+                    }}
+                    iconStyle={{
+                      display: "none"
                     }}
                   />
                 </Panel>
