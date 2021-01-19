@@ -969,7 +969,7 @@ class LEfSe extends Component {
             message.success(`分析成功！记录号为：${res.data.rnumber}`);
             this.sequence(
               {
-                project_id: this.project_id,
+                project_id: this.state.project_id,
                 record: res.data.rnumber
               },
               "run"
