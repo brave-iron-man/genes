@@ -429,13 +429,11 @@ class FunctionalUnit extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -1142,16 +1140,16 @@ class FunctionalUnit extends Component {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
     });
-    let minX = d3.min(arr, function(d) {
+    let minX = d3.min(arr, function (d) {
       return d[0];
     });
-    let minY = d3.min(arr, function(d) {
+    let minY = d3.min(arr, function (d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function(d) {
+    let maxX = d3.max(arr, function (d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function(d) {
+    let maxY = d3.max(arr, function (d) {
       return d[1];
     });
 
@@ -1529,10 +1527,7 @@ class FunctionalUnit extends Component {
     let r =
       (!d3.select(".legend-pca-g path").empty() &&
         Math.ceil(
-          d3
-            .select(".legend-pca-g path")
-            .node()
-            .getBBox().width / 2
+          d3.select(".legend-pca-g path").node().getBBox().width / 2
         )) ||
       0;
     d3.selectAll(".legend-pca-g text").attr("x", r + 5);
@@ -1562,21 +1557,14 @@ class FunctionalUnit extends Component {
     d3.selectAll(".legend-pca-g").attr(
       "transform",
       (d, i) =>
-        `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${(i % sNumber) *
-          (lHeight + 2)})`
+        `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${
+          (i % sNumber) * (lHeight + 2)
+        })`
     );
     let svgWidth =
-      d3
-        .select(".legend-pca")
-        .node()
-        .getBBox().width > 120
+      d3.select(".legend-pca").node().getBBox().width > 120
         ? (100 *
-            (width -
-              120 +
-              d3
-                .select(".legend-pca")
-                .node()
-                .getBBox().width)) /
+            (width - 120 + d3.select(".legend-pca").node().getBBox().width)) /
             width +
           "%"
         : "100%";
@@ -2072,7 +2060,7 @@ class FunctionalUnit extends Component {
     const { startIndex, endIndex, chartSet } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(hoverR[chartSet.dotSize]));
         d3.select(".svgtooltip")
           .html(
@@ -2087,44 +2075,40 @@ class FunctionalUnit extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(realR[chartSet.dotSize]));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function(d, i) {
-        d3.select(this)
-          .attr("fill", "#000")
-          .style("font-weight", "bold");
+      .on("mouseover", function (d, i) {
+        d3.select(this).attr("fill", "#000").style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function(d, i) {
-        d3.select(this)
-          .attr("fill", "#666")
-          .style("font-weight", "normal");
+      .on("mouseout", function (d, i) {
+        d3.select(this).attr("fill", "#666").style("font-weight", "normal");
         _this.opacityFn();
       });
 
-    d3.selectAll(".legend-pca text").on("click", function(d, i) {
+    d3.selectAll(".legend-pca text").on("click", function (d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
     });
-    d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
+    d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
