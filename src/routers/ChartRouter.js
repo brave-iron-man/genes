@@ -158,6 +158,12 @@ const AsyncTraceSankeyPlot = asyncComponent(() =>
 const AsyncCylinderPlot = asyncComponent(() =>
   import("../components/plot/CylinderPlot")
 );
+const AsyncWordCloud = asyncComponent(() =>
+  import("../components/plot/WordCloud")
+);
+const AsyncRadarHeatMap = asyncComponent(() =>
+  import("../components/plot/RadarHeatMap")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -287,6 +293,8 @@ class ChartRouter extends React.Component {
           component={AsyncTraceSankeyPlot}
         />
         <Route path="/chart/CylinderPlot" exact component={AsyncCylinderPlot} />
+        <Route path="/chart/WordCloud" exact component={AsyncWordCloud} />
+        <Route path="/chart/RadarHeatMap" exact component={AsyncRadarHeatMap} />
       </Switch>
     );
   }
