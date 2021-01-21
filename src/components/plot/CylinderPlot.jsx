@@ -197,10 +197,10 @@ export default class CylinderPlot extends Component {
       this.setState({
         project_id: state.project_id
       });
-    } else if (sessionStorage.getItem("chordDiagram")) {
+    } else if (sessionStorage.getItem("cylinder")) {
       this.setState(
         {
-          ...JSON.parse(sessionStorage.getItem("chordDiagram"))
+          ...JSON.parse(sessionStorage.getItem("cylinder"))
         },
         () => {
           this.draw();
@@ -229,12 +229,12 @@ export default class CylinderPlot extends Component {
   componentWillUnmount() {
     clearTimeout(timer);
     clearTimeout(timerInput);
-    sessionStorage.removeItem("chordDiagram");
+    sessionStorage.removeItem("cylinder");
   }
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=ActiveChordPlot")
+    handleFetchGet(api.common_sample + "?plot_type=CylinderPlot")
       // handleFetchGet(api.arc_sample )
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -409,7 +409,8 @@ export default class CylinderPlot extends Component {
     }
 
     this.setState(obj, () => {
-      this.updateFn();
+      // this.updateFn();
+      this.draw();
     });
   };
 
@@ -427,7 +428,8 @@ export default class CylinderPlot extends Component {
       () => {
         clearTimeout(timerInput);
         timerInput = setTimeout(() => {
-          this.updateFn();
+          // this.updateFn();
+          this.draw();
         }, 1000);
       }
     );
@@ -454,7 +456,8 @@ export default class CylinderPlot extends Component {
             [name]: "#" + hex
           },
           () => {
-            this.updateFn();
+            // this.updateFn();
+            this.draw();
           }
         );
         $(el).colpickHide();
@@ -476,135 +479,106 @@ export default class CylinderPlot extends Component {
       l_text_size,
       l_text_opacity
     } = this.state;
-    // $("#pc-img-box-diagram svg").remove();
-    am4core.unuseAllThemes();
-    am4core.useTheme(colorsName[chartColor]);
-    let chart = am4core.create("pc-img-box-diagram", am4charts.ChordDiagram);
-    // var container = am4core.create("container", am4core.Container);
-    // container.width = am4core.percent(110);
-    // container.height = am4core.percent(200);
-    chart.colors.saturation = 0.45;
-    chart.colors.step = 3;
-    // chart.innerRadius = -innerRadius * 2.5;
-    if (innerRadius === 100) {
-      chart.innerRadius = -0.1;
-    } else {
-      chart.innerRadius = -(200 - innerRadius * 2);
-    }
+    // Themes begin
+    am4core.useTheme(am4themes_animated);
+    // Themes end
 
-    chart.data = plot_data;
+    // Create chart instance
+    var chart = am4core.create("pc-img-box-diagram", am4charts.XYChart3D);
 
-    chart.dataFields.fromName = "from";
-    chart.dataFields.toName = "to";
-    chart.dataFields.value = "value";
+    chart.titles.create().text = "Crude oil reserves";
 
-    chart.nodePadding = 0.5;
-    chart.minNodeSize = 0.01;
-    chart.startAngle = 80;
-    chart.endAngle = chart.startAngle + 360;
-    chart.sortBy = "value";
-    chart.fontSize = 10;
-
-    let nodeTemplate = chart.nodes.template;
-    // nodeTemplate.readerTitle = "Click to show/hide or drag to rearrange";
-    nodeTemplate.showSystemTooltip = true;
-    nodeTemplate.propertyFields.fill = "color";
-    nodeTemplate.tooltipText = "{name}: {total}";
-
-    // when rolled over the node, make all the links rolled-over
-    nodeTemplate.events.on("over", function(event) {
-      let node = event.target;
-      node.outgoingDataItems.each(function(dataItem) {
-        if (dataItem.toNode) {
-          dataItem.link.isHover = true;
-          dataItem.toNode.label.isHover = true;
-        }
-      });
-      node.incomingDataItems.each(function(dataItem) {
-        if (dataItem.fromNode) {
-          dataItem.link.isHover = true;
-          dataItem.fromNode.label.isHover = true;
-        }
-      });
-
-      node.label.isHover = true;
-    });
-
-    // when rolled out from the node, make all the links rolled-out
-    nodeTemplate.events.on("out", function(event) {
-      let node = event.target;
-      node.outgoingDataItems.each(function(dataItem) {
-        if (dataItem.toNode) {
-          dataItem.link.isHover = false;
-          dataItem.toNode.label.isHover = false;
-        }
-      });
-      node.incomingDataItems.each(function(dataItem) {
-        if (dataItem.fromNode) {
-          dataItem.link.isHover = false;
-          dataItem.fromNode.label.isHover = false;
-        }
-      });
-
-      node.label.isHover = false;
-    });
-
-    let label = nodeTemplate.label;
-    label.relativeRotation = 90;
-    label.fontSize = l_text_size;
-    label.fontFamily = l_text_font;
-    label.fill = am4core.color(l_text_color);
-    label.disabled = false;
-
-    label.fillOpacity = 1 - l_text_opacity / 100;
-    let labelHS = label.states.create("hover");
-    labelHS.properties.fillOpacity = 1;
-
-    // nodeTemplate.clickable = false;
-    // nodeTemplate.draggable = false;
-
-    nodeTemplate.cursorOverStyle = am4core.MouseCursorStyle.pointer;
-
-    // link template
-    let linkTemplate = chart.links.template;
-    linkTemplate.strokeOpacity = 0;
-    linkTemplate.fillOpacity = 1 - linkOpacity / 100;
-    linkTemplate.colorMode = linkColor;
-    // linkTemplate.middleLine.strokeWidth = 3;
-    // linkTemplate.middleLine.strokeOpacity = 0.4;
-    linkTemplate.tooltipText = "{fromName} & {toName}:{value.value}";
-
-    let hoverState = linkTemplate.states.create("hover");
-    hoverState.properties.fillOpacity = 0.7;
-    hoverState.properties.strokeOpacity = 0.7;
-
-    if (chartType[1].checked) {
-      let bullet = linkTemplate.bullets.push(new am4charts.CircleBullet());
-      bullet.fillOpacity = 1;
-      bullet.circle.radius = 5;
-      bullet.locationX = 0.5;
-
-      // create animations
-      chart.events.on("ready", function() {
-        for (var i = 0; i < chart.links.length; i++) {
-          let link = chart.links.getIndex(i);
-          let bullet = link.bullets.getIndex(0);
-
-          animateBullet(bullet);
-        }
-      });
-
-      function animateBullet(bullet) {
-        let duration = speedValue * Math.random() + 2000;
-        let animation = bullet.animate(
-          [{ property: "locationX", from: 0, to: 1 }],
-          duration
-        );
-        animation.events.on("animationended", function(event) {
-          animateBullet(event.target.object);
-        });
+    // Add data
+    chart.data = [
+      {
+        category: "2018 Q1",
+        value1: 30,
+        value2: 70
+      },
+      {
+        category: "2018 Q2",
+        value1: 15,
+        value2: 85
+      },
+      {
+        category: "2018 Q3",
+        value1: 40,
+        value2: 60
+      },
+      {
+        category: "2018 Q4",
+        value1: 55,
+        value2: 45
       }
-    }
+    ];
+
+    // Create axes
+    var categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
+    categoryAxis.dataFields.category = "category";
+    categoryAxis.renderer.grid.template.location = 0;
+    categoryAxis.renderer.grid.template.strokeOpacity = 0;
+    categoryAxis.title.text = "Local country offices";
+    categoryAxis.title.fontSize = 10;
+    categoryAxis.title.fill = "red";
+    categoryAxis.renderer.labels.template.fontSize = 10;
+    categoryAxis.renderer.labels.template.fill = "red";
+
+    var valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
+    valueAxis.renderer.grid.template.strokeOpacity = 0;
+    valueAxis.title.text = "Expenditure (%)";
+    // valueAxis.calculateTotals = true;
+    valueAxis.min = -15;
+    valueAxis.max = 115;
+    valueAxis.strictMinMax = true;
+    valueAxis.renderer.labels.template.adapter.add("text", function(text) {
+      return text + "%";
+    });
+
+    // valueAxis.min = -10;
+    // valueAxis.max = 120;
+    // valueAxis.strictMinMax = true;
+    valueAxis.renderer.baseGrid.disabled = true;
+    // valueAxis.renderer.labels.template.adapter.add("text", function(text) {
+    //   if ((text > 100) || (text < 0)) {
+    //     return "";
+    //   }
+    //   else {
+    //     return text + "%";
+    //   }
+    // });
+    valueAxis.title.text = "Expenditure (%)";
+    valueAxis.title.fontSize = 10;
+    valueAxis.title.fill = "red";
+    valueAxis.renderer.labels.template.fontSize = 10;
+    valueAxis.renderer.labels.template.fill = "red";
+
+    // Create series
+    var series1 = chart.series.push(new am4charts.ConeSeries());
+    series1.dataFields.valueY = "value1";
+    series1.dataFields.categoryX = "category";
+    series1.columns.template.width = am4core.percent(80);
+    series1.columns.template.fillOpacity = 0.9;
+    series1.columns.template.strokeOpacity = 1;
+    series1.columns.template.strokeWidth = 2;
+    series1.columns.template.fill = am4core.color("pink");
+    series1.columns.template.stroke = am4core.color("yellow");
+    series1.name = "value1";
+    series1.tooltipText = "{name}: [bold]{valueY}[/]";
+
+    var series2 = chart.series.push(new am4charts.ConeSeries());
+    series2.dataFields.valueY = "value2";
+    series2.dataFields.categoryX = "category";
+    series2.stacked = true;
+    series2.columns.template.width = am4core.percent(80);
+    series2.columns.template.fill = am4core.color("red");
+    series2.columns.template.fillOpacity = 0.1;
+    series2.columns.template.stroke = am4core.color("yellow");
+    series2.columns.template.strokeOpacity = 0.2;
+    series2.columns.template.strokeWidth = 2;
+    series2.name = "value2";
+    series2.tooltipText = "{name}: [bold]{valueY}[/]";
+
+    chart.cursor = new am4charts.XYCursor();
     $("[aria-labelledby$=title]").hide();
   };
 
@@ -666,7 +640,7 @@ export default class CylinderPlot extends Component {
     });
     handleFetchPostJson(api.common_plot, {
       // handleFetchPostJson(api.arc, {
-      plot_name: "ActiveChordPlot",
+      plot_name: "CylinderPlot",
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -693,10 +667,7 @@ export default class CylinderPlot extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem(
-                "chordDiagram",
-                JSON.stringify(this.state)
-              );
+              sessionStorage.setItem("cylinder", JSON.stringify(this.state));
             }
           }
         );
@@ -722,7 +693,7 @@ export default class CylinderPlot extends Component {
           if (!plot_data.length) return;
           this.draw();
           history.replace(location.pathname);
-          sessionStorage.setItem("chordDiagram", JSON.stringify(this.state));
+          sessionStorage.setItem("cylinder", JSON.stringify(this.state));
         } else {
           message.error(data.message);
         }
@@ -831,9 +802,9 @@ export default class CylinderPlot extends Component {
                   header={
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
-                  <ChartColorsComponent
+                  {/* <ChartColorsComponent
                     labelName="图表颜色"
                     selectValue={chartColor}
                     colorArrIcon={colorArr}
@@ -962,16 +933,16 @@ export default class CylinderPlot extends Component {
                       marginRight: 20,
                       marginLeft: 25
                     }}
-                  />
+                  /> */}
                 </Panel>
                 <Panel
                   key="labelSet"
                   header={
                     <TooltipComponent content="标签设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
-                  <ThemeSetRotateComponent
+                  {/* <ThemeSetRotateComponent
                     rotateHide={true}
                     colorBg={l_text_color}
                     sizeValue={l_text_size}
@@ -1031,7 +1002,7 @@ export default class CylinderPlot extends Component {
                     iconStyle={{
                       display: "none"
                     }}
-                  />
+                  /> */}
                 </Panel>
               </Collapse>
             </AdjustmentContainer>
