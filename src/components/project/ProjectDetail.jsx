@@ -115,6 +115,8 @@ const plotRoute = [
   "RaceBarplot",
   "ActiveChordPlot",
   "InteOriHeatmap",
+  "TraceSankeyPlot",
+  "CylinderPlot",
   "InteWordCloud"
 ];
 // 绘图、云分析回退

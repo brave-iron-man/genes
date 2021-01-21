@@ -328,7 +328,7 @@ const discreteColorsCollection = {
     "#6E6E6A",
     "#B69A80"
   ],
-  report: [
+  Report: [
     "#BF5A17",
     "#F0017F",
     "#386CB0",

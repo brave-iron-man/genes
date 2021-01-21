@@ -6,6 +6,69 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "19513206",
+      "name": "g_heat_map_with_legend",
+      "font_class": "g_heat_map_with_legend",
+      "unicode": "e7ed",
+      "unicode_decimal": 59373
+    },
+    {
+      "icon_id": "19513207",
+      "name": "g_radar_heat_map",
+      "font_class": "g_radar_heat_map",
+      "unicode": "e7ef",
+      "unicode_decimal": 59375
+    },
+    {
+      "icon_id": "19513190",
+      "name": "heat_map_with_legend",
+      "font_class": "heat_map_with_legend",
+      "unicode": "e7ee",
+      "unicode_decimal": 59374
+    },
+    {
+      "icon_id": "19513192",
+      "name": "radar_heat_map",
+      "font_class": "radar_heat_map",
+      "unicode": "e7f0",
+      "unicode_decimal": 59376
+    },
+    {
+      "icon_id": "19507831",
+      "name": "forest",
+      "font_class": "forest",
+      "unicode": "e7e8",
+      "unicode_decimal": 59368
+    },
+    {
+      "icon_id": "19507832",
+      "name": "heat_map_legend",
+      "font_class": "heat_map_legend",
+      "unicode": "e7e9",
+      "unicode_decimal": 59369
+    },
+    {
+      "icon_id": "19507833",
+      "name": "raceable_sanke",
+      "font_class": "raceable_sanke",
+      "unicode": "e7ea",
+      "unicode_decimal": 59370
+    },
+    {
+      "icon_id": "19507834",
+      "name": "cylinder_gauge",
+      "font_class": "cylinder_gauge",
+      "unicode": "e7eb",
+      "unicode_decimal": 59371
+    },
+    {
+      "icon_id": "19507835",
+      "name": "word_cloud_1",
+      "font_class": "word_cloud_1",
+      "unicode": "e7ec",
+      "unicode_decimal": 59372
+    },
+    {
       "icon_id": "19449320",
       "name": "amcharts",
       "font_class": "amcharts",
