@@ -65,48 +65,7 @@ class RadarHeatMap extends Component {
       uploadState: false,
       columns: [],
       data: [],
-      chartData: [
-        {
-          x: "A",
-          y: "Sunday",
-          value: 2990
-        },
-        {
-          x: "B",
-          y: "Sunday",
-          value: 2520
-        },
-        {
-          x: "C",
-          y: "Sunday",
-          value: 2334
-        },
-        {
-          x: "D",
-          y: "Sunday",
-          value: 2230
-        },
-        {
-          x: "A",
-          y: "Monday",
-          value: 3346
-        },
-        {
-          x: "B",
-          y: "Monday",
-          value: 2725
-        },
-        {
-          x: "C",
-          y: "Monday",
-          value: 3052
-        },
-        {
-          x: "D",
-          y: "Monday",
-          value: 3876
-        }
-      ],
+      chartData: [],
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false,
@@ -115,7 +74,7 @@ class RadarHeatMap extends Component {
       legendState: false,
       chartParam: {
         color_name: "first_color",
-        plot_type: "rect"
+        plot_type: "radar"
       },
       xaxisParam: {
         x_text_font: "Arial",
@@ -138,7 +97,7 @@ class RadarHeatMap extends Component {
       width: 0,
       height: 0
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -163,11 +122,10 @@ class RadarHeatMap extends Component {
       );
     } else {
       if (this.props.location.state) {
-        // let project_id = this.props.location.state.project_id;
-        // this.previewData(project_id);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
-        this.resizeChange();
-        // this.sampleFn();
+        this.sampleFn();
       }
     }
   }
@@ -287,7 +245,7 @@ class RadarHeatMap extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=RaceBarplot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=InteOriHeatmap").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -666,42 +624,42 @@ class RadarHeatMap extends Component {
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: res.data.plot_data.plot_data || []
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: res.data.plot_data.plot_data || []
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   paramsFn = () => {
@@ -722,7 +680,7 @@ class RadarHeatMap extends Component {
     );
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
-    params["plot_name"] = "RaceBarplot";
+    params["plot_name"] = "InteOriHeatmap";
     return params;
   };
 
@@ -763,37 +721,27 @@ class RadarHeatMap extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const {
-    //   chartParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   project_id
-    // } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    // );
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {

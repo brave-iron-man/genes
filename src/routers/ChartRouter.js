@@ -158,6 +158,9 @@ const AsyncWordCloud = asyncComponent(() =>
 const AsyncRadarHeatMap = asyncComponent(() =>
   import("../components/plot/RadarHeatMap")
 );
+const AsyncForestPlot = asyncComponent(() =>
+  import("../components/plot/ForestPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -281,8 +284,13 @@ class ChartRouter extends React.Component {
           component={AsyncAxisBreak}
         />
         <Route path="/chart/RaceBarplot" exact component={AsyncBarChartRace} />
-        <Route path="/chart/WordCloud" exact component={AsyncWordCloud} />
-        <Route path="/chart/RadarHeatMap" exact component={AsyncRadarHeatMap} />
+        <Route path="/chart/InteWordCloud" exact component={AsyncWordCloud} />
+        <Route
+          path="/chart/InteOriHeatmap"
+          exact
+          component={AsyncRadarHeatMap}
+        />
+        <Route path="/chart/ForestPlot" exact component={AsyncForestPlot} />
       </Switch>
     );
   }

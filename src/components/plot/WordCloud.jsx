@@ -79,7 +79,7 @@ class WordCloud extends Component {
       fileState: 0,
       submitState: 0,
       uploadState: false,
-      chartData: [],
+      chartData: "",
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false,
@@ -90,9 +90,10 @@ class WordCloud extends Component {
         word_size: "80"
       },
       width: 0,
-      height: 0
+      height: 0,
+      show_data: ""
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -116,11 +117,11 @@ class WordCloud extends Component {
       );
     } else {
       if (this.props.location.state) {
-        // let project_id = this.props.location.state.project_id;
-        // this.previewData(project_id);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
         this.resizeChange();
-        // this.sampleFn();
+        this.sampleFn();
       }
     }
   }
@@ -131,13 +132,14 @@ class WordCloud extends Component {
     let param = {
       chartParam: chartParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
+    handleFetchPostJson("/plottool/word_preview/", {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
         let { chartParam } = this.state;
         let param_data = res.data.param_data,
-          chartData = res.data.plot_data.plot_data;
+          chartData = res.data.plot_data.plot_data || "",
+          data_file = res.data.data_file;
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
@@ -150,6 +152,7 @@ class WordCloud extends Component {
             submitState: 1,
             project_id: project_id,
             plot_file_path: data_file.path,
+            show_data: data_file.show_data[0],
             tab: 1,
             chartData: chartData,
             isFontweight: true
@@ -223,31 +226,30 @@ class WordCloud extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=RaceBarplot").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              error: "",
-              submitState: 0,
-              chartData: res.data.json.plot_data || []
-            },
-            () => {
-              this.resizeChange();
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet("/plottool/word_sample/").then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data;
+        this.setState(
+          {
+            plot_file_path: data.show_data.path,
+            downloadUrl: data.show_data.path,
+            show_data: data.show_data.show_data[0],
+            isFontweight: isFontweight,
+            error: "",
+            submitState: 0,
+            chartData: res.data.plot_data.plot_data || ""
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -307,7 +309,7 @@ class WordCloud extends Component {
   };
 
   createChart = () => {
-    const { chartParam } = this.state;
+    const { chartParam, chartData } = this.state;
 
     am4core.useTheme(colorsName[chartParam.color_name]);
     let chart = am4core.create("chartdiv", am4plugins_wordCloud.WordCloud);
@@ -321,10 +323,9 @@ class WordCloud extends Component {
     series.minWordLength = Number(chartParam.word_length);
     series.labels.template.margin(4, 4, 4, 4);
     series.maxFontSize = Number(chartParam.word_size);
-    series.text =
-      "Though yet of Hamlet our dear brother's death The memory be green, and that it us befitted To bear our hearts in grief and our whole kingdom To be contracted in one brow of woe, Yet so far hath discretion fought with nature That we with wisest sorrow think on him, Together with remembrance of ourselves. Therefore our sometime sister, now our queen, The imperial jointress to this warlike state, Have we, as 'twere with a defeated joy,-- With an auspicious and a dropping eye, With mirth in funeral and with dirge in marriage, In equal scale weighing delight and dole,-- Taken to wife: nor have we herein barr'd Your better wisdoms, which have freely gone With this affair along. For all, our thanks. Now follows, that you know, young Fortinbras, Holding a weak supposal of our worth, Or thinking by our late dear brother's death Our state to be disjoint and out of frame, Colleagued with the dream of his advantage, He hath not fail'd to pester us with message, Importing the surrender of those lands Lost by his father, with all bonds of law, To our most valiant brother. So much for him. Now for ourself and for this time of meeting: Thus much the business is: we have here writ To Norway, uncle of young Fortinbras,-- Who, impotent and bed-rid, scarcely hears Of this his nephew's purpose,--to suppress His further gait herein; in that the levies, The lists and full proportions, are all made Out of his subject: and we here dispatch You, good Cornelius, and you, Voltimand, For bearers of this greeting to old Norway; Giving to you no further personal power To business with the king, more than the scope Of these delated articles allow. Farewell, and let your haste commend your duty. Tis sweet and commendable in your nature, Hamlet,To give these mourning duties to your father: But, you must know, your father lost a father; That father lost, lost his, and the survivor bound In filial obligation for some term To do obsequious sorrow: but to persever In obstinate condolement is a course Of impious stubbornness; 'tis unmanly grief; It shows a will most incorrect to heaven, A heart unfortified, a mind impatient, An understanding simple and unschool'd: For what we know must be and is as common As any the most vulgar thing to sense, Why should we in our peevish opposition Take it to heart? Fie! 'tis a fault to heaven, A fault against the dead, a fault to nature, To reason most absurd: whose common theme Is death of fathers, and who still hath cried, From the first corse till he that died to-day, 'This must be so.' We pray you, throw to earth This unprevailing woe, and think of us As of a father: for let the world take note, You are the most immediate to our throne; And with no less nobility of love Than that which dearest father bears his son, Do I impart toward you. For your intent In going back to school in Wittenberg, It is most retrograde to our desire: And we beseech you, bend you to remain Here, in the cheer and comfort of our eye, Our chiefest courtier, cousin, and our son.";
+    series.text = chartData;
     series.colors = new am4core.ColorSet();
-    series.colors.passOptions = {}; // makes it loop
+    series.colors.passOptions = {};
     series.angles = [0, -90];
     series.fontWeight = "700";
 
@@ -341,42 +342,42 @@ class WordCloud extends Component {
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: res.data.plot_data.plot_data || []
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: res.data.plot_data.plot_data || ""
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   paramsFn = () => {
@@ -385,12 +386,12 @@ class WordCloud extends Component {
     let plot_param = Object.assign({}, chartParam);
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
-    params["plot_name"] = "RaceBarplot";
+    params["plot_name"] = "InteWordCloud";
     return params;
   };
 
   saveArg = () => {
-    const { chartParam, chartData } = this.state;
+    const { chartParam, chartData, show_data } = this.state;
     const stateValue = this.state;
     const plotparams = {
       submit: {
@@ -402,7 +403,8 @@ class WordCloud extends Component {
         submitState: stateValue.submitState,
         project_id: stateValue.project_id,
         chartData: chartData,
-        plot_file_path: stateValue.plot_file_path
+        plot_file_path: stateValue.plot_file_path,
+        show_data: show_data
       },
       noState: {
         chartOpen: this.chartOpen
@@ -412,27 +414,27 @@ class WordCloud extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const { chartParam, project_id } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign({}, chartParam);
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const { chartParam, project_id } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign({}, chartParam);
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {
@@ -488,7 +490,8 @@ class WordCloud extends Component {
       submitState,
       submitTxt,
       isFontweight,
-      chartParam
+      chartParam,
+      show_data
     } = this.state;
 
     const downMenu = (
@@ -563,6 +566,7 @@ class WordCloud extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
+              show_data={show_data}
             />
 
             <AdjustmentContainer tab={tab}>

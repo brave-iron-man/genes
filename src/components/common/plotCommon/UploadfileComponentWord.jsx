@@ -220,6 +220,7 @@ class UploadfileComponentWord extends Component {
               overflow: "auto",
               resize: "none"
             }}
+            value={this.props.show_data}
           />
         </div>
         {/* 提交绘图 */}
