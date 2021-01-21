@@ -47,6 +47,7 @@ const { Panel } = Collapse;
 let timer = null;
 let timerInput = null;
 let timerResize = null;
+let timerTransition = null;
 
 const downloadArr = [
   {
@@ -206,6 +207,7 @@ export default class ArcDiagram extends Component {
     clearTimeout(timer);
     clearTimeout(timerInput);
     clearTimeout(timerResize);
+    clearTimeout(timerTransition);
     $(window).unbind("resize", this.resizeFn);
     sessionStorage.removeItem("arcDiagram");
   }
@@ -739,6 +741,8 @@ export default class ArcDiagram extends Component {
         this.path.classed("primary", false).order();
       });
 
+    // console.log(this.textObj.height);
+    // console.log(this.pathObj.height);
     if (chartTypeArr[1].checked) {
       this.overlay
         .attr("width", this.textObj.width + this.pathObj.width)
@@ -778,7 +782,10 @@ export default class ArcDiagram extends Component {
       }
     } else {
       this.overlay
-        .attr("height", this.textObj.height + this.pathObj.height)
+        .attr(
+          "height",
+          this.textObj.height + this.pathObj.height + margin.left + margin.right
+        )
         .attr("width", this.step)
         .attr("x", d => this.x(d.id) - this.step / 2);
 
@@ -834,6 +841,11 @@ export default class ArcDiagram extends Component {
       .transition(t)
       .delay((d, i) => i * 20)
       .attr("y", d => this.y(d.id) - this.step / 2);
+
+    clearTimeout(timerTransition);
+    timerTransition = setTimeout(() => {
+      this.drawFn();
+    }, this.graph.nodes.length * 25);
   };
 
   updateX = value => {
@@ -861,6 +873,11 @@ export default class ArcDiagram extends Component {
       .transition(t)
       .delay((d, i) => i * 20)
       .attr("x", d => this.x(d.id) - this.step / 2);
+
+    clearTimeout(timerTransition);
+    timerTransition = setTimeout(() => {
+      this.drawFn();
+    }, this.graph.nodes.length * 25);
   };
 
   // 下载

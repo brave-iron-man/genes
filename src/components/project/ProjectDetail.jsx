@@ -113,7 +113,11 @@ const plotRoute = [
   "PolarAreaPlot",
   "InteBreakBarplot",
   "RaceBarplot",
-  "ActiveChordPlot"
+  "ActiveChordPlot",
+  "InteOriHeatmap",
+  "TraceSankeyPlot",
+  "CylinderPlot",
+  "InteWordCloud"
 ];
 // 绘图、云分析回退
 const goObj = {

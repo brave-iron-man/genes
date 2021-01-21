@@ -429,7 +429,9 @@ export const fontIconSymbolArr = [
   "SunburstChart",
   "InteBreakBarplot",
   "PolarAreaPlot",
-  "ActiveChordPlot"
+  "ActiveChordPlot",
+  "InteOriHeatmap",
+  "CylinderPlot"
 ];
 
 // 字体库名转换
@@ -491,7 +493,12 @@ export const fontTransform = {
   ActiveChordPlot: "icon-Interactive_chord_diagram",
   PolarAreaPlot: "icon-Polarcoordinates",
   RaceBarplot: "icon-running_bar_graph",
-  InteBreakBarplot: "icon-broken_axis_column_1"
+  InteBreakBarplot: "icon-broken_axis_column_1",
+  forest: "icon-forest",
+  InteOriHeatmap: "icon-heat_map_legend",
+  TraceSankeyPlot: "icon-raceable_sanke",
+  CylinderPlot: "icon-cylinder_gauge",
+  InteWordCloud: "icon-word_cloud_1"
 };
 
 // 匹配h1、h2标签、属性、内容

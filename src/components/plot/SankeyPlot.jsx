@@ -209,7 +209,7 @@ export default class SankeyPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(sankeyApi.sankey_sample + "?plot_type=SankeyPlot")
+    handleFetchGet(sankeyApi.common_sample + "?plot_type=SankeyPlot")
       // handleFetchGet(sankeyApi.sankey_sample)
       .then(({ data }) => {
         if (data.code === 2000) {

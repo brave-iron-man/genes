@@ -152,6 +152,12 @@ const AsyncAxisBreak = asyncComponent(() =>
 const AsyncBarChartRace = asyncComponent(() =>
   import("../components/plot/BarChartRace")
 );
+const AsyncTraceSankeyPlot = asyncComponent(() =>
+  import("../components/plot/TraceSankeyPlot")
+);
+const AsyncCylinderPlot = asyncComponent(() =>
+  import("../components/plot/CylinderPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -275,6 +281,12 @@ class ChartRouter extends React.Component {
           component={AsyncAxisBreak}
         />
         <Route path="/chart/RaceBarplot" exact component={AsyncBarChartRace} />
+        <Route
+          path="/chart/TraceSankeyPlot"
+          exact
+          component={AsyncTraceSankeyPlot}
+        />
+        <Route path="/chart/CylinderPlot" exact component={AsyncCylinderPlot} />
       </Switch>
     );
   }
