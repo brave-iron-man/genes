@@ -28,6 +28,7 @@ import {
   heatMapColor
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
+import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -95,7 +96,21 @@ class RadarHeatMap extends Component {
         legend_width: "40"
       },
       width: 0,
-      height: 0
+      height: 0,
+      iconSelectedArr: [
+        {
+          icon: "icon-g_radar_heat_map",
+          iconActive: "icon-radar_heat_map",
+          name: "圆形图"
+        },
+        {
+          icon: "icon-g_heat_map_with_legend",
+          iconActive: "icon-heat_map_with_legend",
+          name: "矩形图",
+          disabled: false
+        }
+      ],
+      selected: [true, false]
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -110,11 +125,21 @@ class RadarHeatMap extends Component {
 
     if (storageFn("RadarHeatMap")) {
       let plot = JSON.parse(storageFn("RadarHeatMap"));
+      const selected = this.state.selected;
+      const typeArr = ["radar", "rect"];
+      typeArr.forEach((item, index) => {
+        if (item == plot.submit.chartParam.plot_type) {
+          selected[index] = true;
+        } else {
+          selected[index] = false;
+        }
+      });
       this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
           ...plot.submit,
-          ...plot.other
+          ...plot.other,
+          selected: selected
         },
         () => {
           this.resizeChange();
@@ -132,7 +157,13 @@ class RadarHeatMap extends Component {
 
   previewData = project_id => {
     this.chartOpen = true;
-    let { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    let {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      selected
+    } = this.state;
     let param = {
       chartParam: chartParam,
       xaxisParam: xaxisParam,
@@ -143,7 +174,6 @@ class RadarHeatMap extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
-        let { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
           chartData = res.data.plot_data.plot_data;
@@ -162,6 +192,14 @@ class RadarHeatMap extends Component {
             param["legendParam"][key] = value;
           }
         }
+        const typeArr = ["radar", "rect"];
+        typeArr.forEach((item, index) => {
+          if (item == param_data.plot_type) {
+            selected[index] = true;
+          } else {
+            selected[index] = false;
+          }
+        });
         let data = dataReorganization(data_file.show_data);
         this.setState(
           {
@@ -173,7 +211,8 @@ class RadarHeatMap extends Component {
             columns: data.columns,
             tab: 1,
             chartData: chartData,
-            isFontweight: true
+            isFontweight: true,
+            selected: selected
           },
           () => {
             this.resizeChange();
@@ -448,6 +487,29 @@ class RadarHeatMap extends Component {
         $(el).colpickHide();
       }
     });
+  };
+
+  selectClick = index => {
+    let { selected, chartParam } = this.state;
+    for (let i = 0; i < selected.length; i++) {
+      selected[i] = false;
+    }
+    selected[index] = true;
+    if (index == 0) {
+      chartParam["plot_type"] = "radar";
+    } else {
+      chartParam["plot_type"] = "rect";
+    }
+    this.setState(
+      {
+        selected,
+        chartParam: chartParam
+      },
+      () => {
+        this.createChart();
+        this.updateFn();
+      }
+    );
   };
 
   createChart = () => {
@@ -922,6 +984,24 @@ class RadarHeatMap extends Component {
                         );
                       })}
                     </Select>
+                  </div>
+
+                  <div
+                    className="chart-type"
+                    style={{ paddingBottom: "0", borderBottom: "none" }}
+                  >
+                    <div className="chart-type-item1 new-chart-title">
+                      图表类型
+                    </div>
+                    <div className="chart-type-item2">
+                      <div className="chart-top form-element">
+                        <SelectedIcon
+                          selectClick={this.selectClick}
+                          selected={this.state.selected}
+                          iconSelectedArr={this.state.iconSelectedArr}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </ItemListContainer>
 
