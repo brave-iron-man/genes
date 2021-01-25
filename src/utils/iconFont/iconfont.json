@@ -6,6 +6,118 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "19613323",
+      "name": "g_parallel",
+      "font_class": "g_parallel",
+      "unicode": "e7fa",
+      "unicode_decimal": 59386
+    },
+    {
+      "icon_id": "19613324",
+      "name": "parallel",
+      "font_class": "parallel",
+      "unicode": "e7fe",
+      "unicode_decimal": 59390
+    },
+    {
+      "icon_id": "19611513",
+      "name": "g_stacked_graph",
+      "font_class": "g_stacked_graph",
+      "unicode": "e7ff",
+      "unicode_decimal": 59391
+    },
+    {
+      "icon_id": "19611514",
+      "name": "stacked_graph",
+      "font_class": "stacked_graph",
+      "unicode": "e800",
+      "unicode_decimal": 59392
+    },
+    {
+      "icon_id": "19584253",
+      "name": "gray",
+      "font_class": "gray1",
+      "unicode": "e7fc",
+      "unicode_decimal": 59388
+    },
+    {
+      "icon_id": "19584254",
+      "name": "g_gray",
+      "font_class": "g_gray",
+      "unicode": "e7fd",
+      "unicode_decimal": 59389
+    },
+    {
+      "icon_id": "19584065",
+      "name": "x_level",
+      "font_class": "x_level",
+      "unicode": "e7f5",
+      "unicode_decimal": 59381
+    },
+    {
+      "icon_id": "19584066",
+      "name": "g_monochrome",
+      "font_class": "g_monochrome",
+      "unicode": "e7f6",
+      "unicode_decimal": 59382
+    },
+    {
+      "icon_id": "19584067",
+      "name": "xg_vertical",
+      "font_class": "xg_vertical",
+      "unicode": "e7f7",
+      "unicode_decimal": 59383
+    },
+    {
+      "icon_id": "19584068",
+      "name": "xg_level",
+      "font_class": "xg_level",
+      "unicode": "e7f8",
+      "unicode_decimal": 59384
+    },
+    {
+      "icon_id": "19584069",
+      "name": "x_vertical",
+      "font_class": "x_vertical",
+      "unicode": "e7f9",
+      "unicode_decimal": 59385
+    },
+    {
+      "icon_id": "19584071",
+      "name": "monochrome",
+      "font_class": "monochrome",
+      "unicode": "e7fb",
+      "unicode_decimal": 59387
+    },
+    {
+      "icon_id": "19581128",
+      "name": "gary_unread",
+      "font_class": "gary_unread",
+      "unicode": "e7f2",
+      "unicode_decimal": 59378
+    },
+    {
+      "icon_id": "19581129",
+      "name": "wihte_unread",
+      "font_class": "wihte_unread",
+      "unicode": "e7f3",
+      "unicode_decimal": 59379
+    },
+    {
+      "icon_id": "19581130",
+      "name": "graypiont_notice",
+      "font_class": "graypiont_notice",
+      "unicode": "e7f4",
+      "unicode_decimal": 59380
+    },
+    {
+      "icon_id": "19580657",
+      "name": "unread",
+      "font_class": "unread",
+      "unicode": "e7f1",
+      "unicode_decimal": 59377
+    },
+    {
       "icon_id": "19513206",
       "name": "g_heat_map_with_legend",
       "font_class": "g_heat_map_with_legend",
