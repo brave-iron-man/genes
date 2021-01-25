@@ -872,7 +872,6 @@ class RadarHeatMap extends Component {
       legendParam
     } = this.state;
 
-    //hdjahsdjash
     const downMenu = (
       <Menu>
         <Menu.Item key="png">
