@@ -103,10 +103,12 @@ export default class TraceSankeyPlot extends Component {
 
     chartColor: "AAAS",
     linkColor: "colour",
-    linkOpacity: 50,
+    linkOpacity: 75,
     nodeWidth: "20",
     paddingLeft: "50",
     paddingRight: "50",
+    paddingTop: 30,
+    paddingBottom: 40,
     chartType: [
       {
         checked: true,
@@ -425,6 +427,8 @@ export default class TraceSankeyPlot extends Component {
       nodeWidth,
       paddingLeft,
       paddingRight,
+      paddingTop,
+      paddingBottom,
       l_text_color,
       l_text_font,
       l_text_size,
@@ -477,6 +481,11 @@ export default class TraceSankeyPlot extends Component {
     nodeTemplate.readerTitle = "Drag me!";
     nodeTemplate.showSystemTooltip = true;
     nodeTemplate.width = Number(nodeWidth);
+    if (chartType[1].checked) {
+      nodeTemplate.nameLabel.rotation = 90;
+      nodeTemplate.nameLabel.paddingLeft = paddingTop;
+      chart.paddingBottom = paddingBottom;
+    }
     nodeTemplate.nameLabel.label.fontSize = l_text_size;
     nodeTemplate.nameLabel.label.fill = l_text_color;
     nodeTemplate.nameLabel.label.fontFamily = l_text_font;
@@ -634,6 +643,8 @@ export default class TraceSankeyPlot extends Component {
       nodeWidth,
       paddingLeft,
       paddingRight,
+      paddingBottom,
+      paddingTop,
       l_text_color,
       l_text_font,
       l_text_size,
@@ -796,63 +807,105 @@ export default class TraceSankeyPlot extends Component {
                       display: "none"
                     }}
                   />
-                  <InputAddonComponent
-                    inputValue={nodeWidth}
-                    onChange={e =>
-                      this.inputChange(e.target.value, "nodeWidth")
-                    }
-                    labelName="节点宽度"
-                    labelNameStyle={{
-                      diplay: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: 25
-                    }}
-                    inputStyle={{
-                      width: 230
-                    }}
-                    inputAddonStyle={{
-                      marginTop: 25
-                    }}
-                  />
-                  <InputAddonComponent
-                    inputValue={paddingLeft}
-                    onChange={e =>
-                      this.inputChange(e.target.value, "paddingLeft")
-                    }
-                    labelName="左边距"
-                    labelNameStyle={{
-                      diplay: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: 25
-                    }}
-                    inputStyle={{
-                      width: 230
-                    }}
-                    inputAddonStyle={{
-                      marginTop: 25
-                    }}
-                  />
-                  <InputAddonComponent
-                    inputValue={paddingRight}
-                    onChange={e =>
-                      this.inputChange(e.target.value, "paddingRight")
-                    }
-                    labelName="右边距"
-                    labelNameStyle={{
-                      diplay: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: 25
-                    }}
-                    inputStyle={{
-                      width: 230
-                    }}
-                    inputAddonStyle={{
-                      marginTop: 25
-                    }}
-                  />
+                  <div className={`${chartType[0].checked ? "" : " hide"}`}>
+                    <InputAddonComponent
+                      inputValue={nodeWidth}
+                      onChange={e =>
+                        this.inputChange(e.target.value, "nodeWidth")
+                      }
+                      labelName="节点宽度"
+                      labelNameStyle={{
+                        diplay: "block",
+                        width: 86,
+                        marginRight: 10,
+                        marginLeft: 25
+                      }}
+                      inputStyle={{
+                        width: 230
+                      }}
+                      inputAddonStyle={{
+                        marginTop: 25
+                      }}
+                    />
+                    <InputAddonComponent
+                      inputValue={paddingLeft}
+                      onChange={e =>
+                        this.inputChange(e.target.value, "paddingLeft")
+                      }
+                      labelName="左边距"
+                      labelNameStyle={{
+                        diplay: "block",
+                        width: 86,
+                        marginRight: 10,
+                        marginLeft: 25
+                      }}
+                      inputStyle={{
+                        width: 230
+                      }}
+                      inputAddonStyle={{
+                        marginTop: 25
+                      }}
+                    />
+                    <InputAddonComponent
+                      inputValue={paddingRight}
+                      onChange={e =>
+                        this.inputChange(e.target.value, "paddingRight")
+                      }
+                      labelName="右边距"
+                      labelNameStyle={{
+                        diplay: "block",
+                        width: 86,
+                        marginRight: 10,
+                        marginLeft: 25
+                      }}
+                      inputStyle={{
+                        width: 230
+                      }}
+                      inputAddonStyle={{
+                        marginTop: 25
+                      }}
+                    />
+                  </div>
+                  <div className={`${chartType[1].checked ? "" : " hide"}`}>
+                    <InputAddonComponent
+                      inputValue={paddingTop}
+                      onChange={e =>
+                        this.inputChange(e.target.value, "paddingTop")
+                      }
+                      labelName="上边距"
+                      labelNameStyle={{
+                        diplay: "block",
+                        width: 86,
+                        marginRight: 10,
+                        marginLeft: 25
+                      }}
+                      inputStyle={{
+                        width: 230
+                      }}
+                      inputAddonStyle={{
+                        marginTop: 25
+                      }}
+                    />
+                    <InputAddonComponent
+                      inputValue={paddingBottom}
+                      onChange={e =>
+                        this.inputChange(e.target.value, "paddingBottom")
+                      }
+                      labelName="下边距"
+                      labelNameStyle={{
+                        diplay: "block",
+                        width: 86,
+                        marginRight: 10,
+                        marginLeft: 25
+                      }}
+                      inputStyle={{
+                        width: 230
+                      }}
+                      inputAddonStyle={{
+                        marginTop: 25
+                      }}
+                    />
+                  </div>
                 </Panel>
                 <Panel
                   key="labelSet"

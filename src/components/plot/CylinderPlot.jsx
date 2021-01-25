@@ -104,7 +104,7 @@ export default class CylinderPlot extends Component {
       }
     ],
 
-    x_title: "11",
+    x_title: "",
     x_text_font: "Arial",
     x_text_size: "12",
     x_text_color: "#000000",
@@ -112,7 +112,7 @@ export default class CylinderPlot extends Component {
     x_title_size: "12",
     x_title_color: "#000000",
 
-    y_title: "22",
+    y_title: "",
     y_text_font: "Arial",
     y_text_size: "12",
     y_text_color: "#000000",
