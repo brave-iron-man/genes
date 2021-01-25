@@ -111,13 +111,13 @@ class RadarHeatMap extends Component {
       legendState: false,
       chartParam: {
         color_name: "first_color",
-        plot_type: "radar"
+        plot_type: "rect"
       },
       xaxisParam: {
         x_text_font: "Arial",
         x_text_size: "12",
         x_text_color: "#000000",
-        rotate: "0"
+        rotate: "30"
       },
       yaxisParam: {
         y_text_font: "Arial",
@@ -129,20 +129,20 @@ class RadarHeatMap extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000",
         legend_position: "right",
-        legend_width: "40"
+        legend_width: "60"
       },
       width: 0,
       height: 0,
       iconSelectedArr: [
         {
-          icon: "icon-g_radar_heat_map",
-          iconActive: "icon-radar_heat_map",
-          name: "圆形图"
-        },
-        {
           icon: "icon-g_heat_map_with_legend",
           iconActive: "icon-heat_map_with_legend",
-          name: "矩形图",
+          name: "矩形图"
+        },
+        {
+          icon: "icon-g_radar_heat_map",
+          iconActive: "icon-radar_heat_map",
+          name: "圆形图",
           disabled: false
         }
       ],
@@ -162,7 +162,7 @@ class RadarHeatMap extends Component {
     if (storageFn("RadarHeatMap")) {
       let plot = JSON.parse(storageFn("RadarHeatMap"));
       const selected = this.state.selected;
-      const typeArr = ["radar", "rect"];
+      const typeArr = ["rect", "radar"];
       typeArr.forEach((item, index) => {
         if (item == plot.submit.chartParam.plot_type) {
           selected[index] = true;
@@ -228,7 +228,7 @@ class RadarHeatMap extends Component {
             param["legendParam"][key] = value;
           }
         }
-        const typeArr = ["radar", "rect"];
+        const typeArr = ["rect", "radar"];
         typeArr.forEach((item, index) => {
           if (item == param_data.plot_type) {
             selected[index] = true;
@@ -532,9 +532,9 @@ class RadarHeatMap extends Component {
     }
     selected[index] = true;
     if (index == 0) {
-      chartParam["plot_type"] = "radar";
-    } else {
       chartParam["plot_type"] = "rect";
+    } else {
+      chartParam["plot_type"] = "radar";
     }
     this.setState(
       {
