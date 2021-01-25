@@ -23,10 +23,6 @@ import {
   font_list,
   fontsize_list
 } from "../../utils/tableMethods";
-import {
-  heatMapcoloArr,
-  heatMapColor
-} from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
@@ -49,6 +45,46 @@ import $ from "jquery";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
+const heatMapColor = {
+  first_color: ["#f44335", "#ffd668"],
+  second_color: ["#f44335", "#FCCCCA"],
+  third_color: ["#CE1256", "#E7E1EF"],
+  fourth_color: ["#238443", "#D9F0A3"],
+  fifth_color: ["#0868AC", "#E0F3DB"],
+  sixth_color: ["#810F7C", "#BFD3E6"]
+};
+const heatMapcoloArr = [
+  {
+    name: "ReOr",
+    value: "first_color",
+    icon: "icon-ReOr"
+  },
+  {
+    name: "Reds",
+    value: "second_color",
+    icon: "icon-Reds"
+  },
+  {
+    name: "RdPu",
+    value: "third_color",
+    icon: "icon-RdPu"
+  },
+  {
+    name: "Greens",
+    value: "fourth_color",
+    icon: "icon-Greens"
+  },
+  {
+    name: "BuGr",
+    value: "fifth_color",
+    icon: "icon-BuGr"
+  },
+  {
+    name: "PuBu",
+    value: "sixth_color",
+    icon: "icon-PuBu"
+  }
+];
 
 class RadarHeatMap extends Component {
   constructor(...props) {
@@ -633,8 +669,8 @@ class RadarHeatMap extends Component {
     series.heatRules.push({
       target: columnTemplate,
       property: "fill",
-      min: am4core.color(heatMapColor[chartParam.color_name][0]),
-      max: am4core.color(heatMapColor[chartParam.color_name][2])
+      min: am4core.color(heatMapColor[chartParam.color_name][1]),
+      max: am4core.color(heatMapColor[chartParam.color_name][0])
     });
 
     let heatLegend = null;
