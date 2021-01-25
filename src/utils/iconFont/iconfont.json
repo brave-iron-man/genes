@@ -6,6 +6,48 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "19618050",
+      "name": "Reds",
+      "font_class": "Reds",
+      "unicode": "e801",
+      "unicode_decimal": 59393
+    },
+    {
+      "icon_id": "19618051",
+      "name": "RdPu",
+      "font_class": "RdPu",
+      "unicode": "e802",
+      "unicode_decimal": 59394
+    },
+    {
+      "icon_id": "19618052",
+      "name": "ReOr",
+      "font_class": "ReOr",
+      "unicode": "e803",
+      "unicode_decimal": 59395
+    },
+    {
+      "icon_id": "19618053",
+      "name": "PuBu",
+      "font_class": "PuBu",
+      "unicode": "e804",
+      "unicode_decimal": 59396
+    },
+    {
+      "icon_id": "19618054",
+      "name": "BuGr",
+      "font_class": "BuGr",
+      "unicode": "e805",
+      "unicode_decimal": 59397
+    },
+    {
+      "icon_id": "19618055",
+      "name": "Greens",
+      "font_class": "Greens",
+      "unicode": "e806",
+      "unicode_decimal": 59398
+    },
+    {
       "icon_id": "19613323",
       "name": "g_parallel",
       "font_class": "g_parallel",

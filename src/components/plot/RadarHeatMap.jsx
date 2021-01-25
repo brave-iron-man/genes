@@ -23,10 +23,6 @@ import {
   font_list,
   fontsize_list
 } from "../../utils/tableMethods";
-import {
-  heatMapcoloArr,
-  heatMapColor
-} from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
@@ -49,6 +45,46 @@ import $ from "jquery";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
+const heatMapColor = {
+  first_color: ["#f44335", "#ffd668"],
+  second_color: ["#f44335", "#FCCCCA"],
+  third_color: ["#CE1256", "#E7E1EF"],
+  fourth_color: ["#238443", "#D9F0A3"],
+  fifth_color: ["#0868AC", "#E0F3DB"],
+  sixth_color: ["#810F7C", "#BFD3E6"]
+};
+const heatMapcolorArr = [
+  {
+    name: "ReOr",
+    value: "first_color",
+    icon: "icon-ReOr"
+  },
+  {
+    name: "Reds",
+    value: "second_color",
+    icon: "icon-Reds"
+  },
+  {
+    name: "RdPu",
+    value: "third_color",
+    icon: "icon-RdPu"
+  },
+  {
+    name: "Greens",
+    value: "fourth_color",
+    icon: "icon-Greens"
+  },
+  {
+    name: "BuGr",
+    value: "fifth_color",
+    icon: "icon-BuGr"
+  },
+  {
+    name: "PuBu",
+    value: "sixth_color",
+    icon: "icon-PuBu"
+  }
+];
 
 class RadarHeatMap extends Component {
   constructor(...props) {
@@ -75,13 +111,13 @@ class RadarHeatMap extends Component {
       legendState: false,
       chartParam: {
         color_name: "first_color",
-        plot_type: "radar"
+        plot_type: "rect"
       },
       xaxisParam: {
         x_text_font: "Arial",
         x_text_size: "12",
         x_text_color: "#000000",
-        rotate: "0"
+        rotate: "30"
       },
       yaxisParam: {
         y_text_font: "Arial",
@@ -93,20 +129,20 @@ class RadarHeatMap extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000",
         legend_position: "right",
-        legend_width: "40"
+        legend_width: "60"
       },
       width: 0,
       height: 0,
       iconSelectedArr: [
         {
-          icon: "icon-g_radar_heat_map",
-          iconActive: "icon-radar_heat_map",
-          name: "圆形图"
-        },
-        {
           icon: "icon-g_heat_map_with_legend",
           iconActive: "icon-heat_map_with_legend",
-          name: "矩形图",
+          name: "矩形图"
+        },
+        {
+          icon: "icon-g_radar_heat_map",
+          iconActive: "icon-radar_heat_map",
+          name: "圆形图",
           disabled: false
         }
       ],
@@ -126,7 +162,7 @@ class RadarHeatMap extends Component {
     if (storageFn("RadarHeatMap")) {
       let plot = JSON.parse(storageFn("RadarHeatMap"));
       const selected = this.state.selected;
-      const typeArr = ["radar", "rect"];
+      const typeArr = ["rect", "radar"];
       typeArr.forEach((item, index) => {
         if (item == plot.submit.chartParam.plot_type) {
           selected[index] = true;
@@ -192,7 +228,7 @@ class RadarHeatMap extends Component {
             param["legendParam"][key] = value;
           }
         }
-        const typeArr = ["radar", "rect"];
+        const typeArr = ["rect", "radar"];
         typeArr.forEach((item, index) => {
           if (item == param_data.plot_type) {
             selected[index] = true;
@@ -496,9 +532,9 @@ class RadarHeatMap extends Component {
     }
     selected[index] = true;
     if (index == 0) {
-      chartParam["plot_type"] = "radar";
-    } else {
       chartParam["plot_type"] = "rect";
+    } else {
+      chartParam["plot_type"] = "radar";
     }
     this.setState(
       {
@@ -633,8 +669,8 @@ class RadarHeatMap extends Component {
     series.heatRules.push({
       target: columnTemplate,
       property: "fill",
-      min: am4core.color(heatMapColor[chartParam.color_name][0]),
-      max: am4core.color(heatMapColor[chartParam.color_name][2])
+      min: am4core.color(heatMapColor[chartParam.color_name][1]),
+      max: am4core.color(heatMapColor[chartParam.color_name][0])
     });
 
     let heatLegend = null;
@@ -967,7 +1003,7 @@ class RadarHeatMap extends Component {
                         this.formValueChange(value, "color_name", "chartParam")
                       }
                     >
-                      {heatMapcoloArr.map((item, index) => {
+                      {heatMapcolorArr.map((item, index) => {
                         return (
                           <Option key={index} value={item.value}>
                             <span

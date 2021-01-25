@@ -242,7 +242,6 @@ class GoEnrichmentPlot extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
-        let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
         let annotation_data = res.data.annotation_data,
           genelist_data = res.data.genelist_data,
           param_data = res.data.param_data,
