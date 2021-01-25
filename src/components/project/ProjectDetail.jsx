@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2021-01-08 15:44:42
+ * @Last Modified time: 2021-01-25 14:15:50
  */
 
 import React, { Component, Fragment } from "react";
@@ -1514,7 +1514,9 @@ class EditableTable extends Component {
           className="add-check"
           onClick={() => {
             if (!folder.test(value)) {
-              message.error("文件夹名字只能为下划线、数字、字母、中横线、中文");
+              message.error(
+                "文件夹名字只能为下划线、小数点、数字、字母、中横线、中文"
+              );
               return;
             }
             let data = [...this.state.data];

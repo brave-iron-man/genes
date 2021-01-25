@@ -111,21 +111,21 @@ export default class TraceSankeyPlot extends Component {
       {
         checked: true,
         title: "水平",
-        icon: "icon-g_move",
-        iconActive: "icon-move1"
+        icon: "icon-xg_level",
+        iconActive: "icon-x_level"
       },
       {
         checked: false,
         title: "垂直",
-        icon: "icon-g_point_hexian",
-        iconActive: "icon-point_hexian"
+        icon: "icon-xg_vertical",
+        iconActive: "icon-x_vertical"
       }
     ],
 
     l_text_size: "12",
     l_text_font: "Arial",
     l_text_color: "#000000",
-    l_text_disabled: false
+    l_text_disabled: true
   };
 
   componentDidMount() {
@@ -480,7 +480,7 @@ export default class TraceSankeyPlot extends Component {
     nodeTemplate.nameLabel.label.fontSize = l_text_size;
     nodeTemplate.nameLabel.label.fill = l_text_color;
     nodeTemplate.nameLabel.label.fontFamily = l_text_font;
-    nodeTemplate.nameLabel.label.disabled = l_text_disabled;
+    nodeTemplate.nameLabel.label.disabled = !l_text_disabled;
 
     // make nodes draggable
     nodeTemplate.readerTitle = "Click to show/hide or drag to rearrange";
@@ -502,7 +502,7 @@ export default class TraceSankeyPlot extends Component {
     let svg = document.querySelector("#pc-img-box-diagram svg");
     downloadImg(
       svg,
-      "动感和弦图",
+      "追踪桑基图",
       type,
       svg.clientWidth,
       svg.clientHeight,
@@ -646,7 +646,7 @@ export default class TraceSankeyPlot extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="动感和弦图"
+              title="追踪桑基图"
               helpTitle="查看帮助"
             />
             {/* 表格数据 */}
@@ -712,7 +712,7 @@ export default class TraceSankeyPlot extends Component {
                   header={
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <RadioWordwrap
                     labelName="颜色模式"
@@ -859,20 +859,31 @@ export default class TraceSankeyPlot extends Component {
                   header={
                     <TooltipComponent content="标签设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}
                     colorBg={l_text_color}
                     sizeValue={l_text_size}
                     familyValue={l_text_font}
+                    sizeDisabled={!l_text_disabled}
+                    fontDisabled={!l_text_disabled}
+                    colorDisabled={!l_text_disabled}
+                    checkedValue={l_text_disabled}
                     colorClass="label-set-color"
+                    checkedChange={e =>
+                      this.selectChange(e.target.checked, "l_text_disabled")
+                    }
                     selectChange={(value, type) => {
                       let font =
                         type === "size" ? "l_text_size" : "l_text_font";
                       this.selectChange(value, font, "labelSet");
                     }}
+                    labelNumberStyle={{
+                      display: "flex"
+                    }}
                     labelNameStyle={{
+                      display: "none",
                       marginLeft: -5
                     }}
                     labelNameOtherStyle={{

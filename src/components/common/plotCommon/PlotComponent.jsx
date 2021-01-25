@@ -11,7 +11,8 @@ import {
   message,
   Tooltip,
   Dropdown,
-  InputNumber
+  InputNumber,
+  Checkbox
 } from "antd";
 import { Link } from "react-router-dom";
 import $ from "jquery";
@@ -1693,18 +1694,25 @@ class ThemeSetRotateComponent extends Component {
       colorClass,
       rotateHide,
       sizeDefault,
+      labelNumber,
       rotateValue,
       familyValue,
+      checkedValue,
       selectChange,
+      fontDisabled,
+      sizeDisabled,
       rotateDefault,
       familyDefault,
       colorDisabled,
+      checkedChange,
       labelNameStyle,
       selectFontStyle,
       selectSizeStyle,
+      labelNumberStyle,
       selectRotateStyle,
       colorTemplateStyle,
-      labelNameOtherStyle
+      labelNameOtherStyle,
+      labelNumberTxtStyle
     } = this.props;
     const familyValueObj = familyDefault
       ? {
@@ -1729,10 +1737,25 @@ class ThemeSetRotateComponent extends Component {
       : {
           value: rotateValue
         };
+
     return (
       <div className="theme-set-component-style" style={{ ...themeBox }}>
         <div className="ts-component-style-label" style={{ ...labelNameStyle }}>
           {labelName || "标签样式"}
+        </div>
+        <div
+          style={{ display: "none", ...labelNumberStyle }}
+          className="ts-component-style-number"
+        >
+          <div
+            className="tsc-style-number-txt"
+            style={{ ...labelNumberTxtStyle }}
+          >
+            {labelNumber || "数值标签"}
+          </div>
+          <Checkbox checked={checkedValue} onChange={checkedChange}>
+            显示
+          </Checkbox>
         </div>
         <div className="ts-component-style-select">
           <span
@@ -1743,6 +1766,7 @@ class ThemeSetRotateComponent extends Component {
           </span>
           <div className="tsc-style-select-wrap">
             <Select
+              disabled={fontDisabled}
               {...familyValueObj}
               style={{ ...selectFontStyle }}
               className="tscs-select-wrap-first"
@@ -1758,6 +1782,7 @@ class ThemeSetRotateComponent extends Component {
               ))}
             </Select>
             <Select
+              disabled={sizeDisabled}
               {...sizeValueObj}
               style={{ ...selectSizeStyle }}
               className="tscs-select-wrap-second"
@@ -1793,26 +1818,29 @@ class ThemeSetRotateComponent extends Component {
                 className="tscs-color-template-bg"
               ></div>
               <div className="tscs-color-template-rgb">{colorRgb(colorBg)}</div>
-              {colorDisabled ? (
-                <div className="tscs-color-template-img--disabled">
-                  <img
-                    alt="color_template.png"
-                    className="tscsc-tempate-img-item"
-                    src={require("../../../image/color_template.png")}
-                  />
-                </div>
-              ) : (
-                <div
-                  className="tscs-color-template-img"
-                  id={`${colorClass || ""}`}
-                >
-                  <img
-                    alt="color_template.png"
-                    className="tscsc-tempate-img-item"
-                    src={require("../../../image/color_template.png")}
-                  />
-                </div>
-              )}
+              <div
+                className={`tscs-color-template-img--disabled ${
+                  colorDisabled ? "" : " hide"
+                }`}
+              >
+                <img
+                  alt="color_template.png"
+                  className="tscsc-tempate-img-item"
+                  src={require("../../../image/color_template.png")}
+                />
+              </div>
+              <div
+                className={`tscs-color-template-img ${
+                  colorDisabled ? " hide" : ""
+                }`}
+                id={`${colorClass || ""}`}
+              >
+                <img
+                  alt="color_template.png"
+                  className="tscsc-tempate-img-item"
+                  src={require("../../../image/color_template.png")}
+                />
+              </div>
             </div>
           </div>
         )}

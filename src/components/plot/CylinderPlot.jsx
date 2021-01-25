@@ -2,18 +2,6 @@ import React, { Component } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
-import am4themes_dark from "@amcharts/amcharts4/themes/dark";
-import am4themes_kelly from "@amcharts/amcharts4/themes/kelly";
-import am4themes_frozen from "@amcharts/amcharts4/themes/frozen";
-import am4themes_dataviz from "@amcharts/amcharts4/themes/dataviz";
-import am4themes_amcharts from "@amcharts/amcharts4/themes/amcharts";
-import am4themes_animated from "@amcharts/amcharts4/themes/animated";
-import am4themes_material from "@amcharts/amcharts4/themes/material";
-import am4themes_patterns from "@amcharts/amcharts4/themes/patterns";
-import am4themes_microchart from "@amcharts/amcharts4/themes/microchart";
-import am4themes_amchartsdark from "@amcharts/amcharts4/themes/amchartsdark";
-import am4themes_spiritedaway from "@amcharts/amcharts4/themes/spiritedaway";
-import am4themes_moonrisekingdom from "@amcharts/amcharts4/themes/moonrisekingdom";
 import $ from "jquery";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
@@ -35,6 +23,7 @@ import {
   CloudTitleComponent,
   FileUploadComponent,
   WidthHeightComponent,
+  CustomColorComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent
@@ -78,74 +67,6 @@ const downloadArr = [
   }
 ];
 
-const speedArr = [
-  {
-    name: "慢",
-    value: 30000
-  },
-  {
-    name: "中",
-    value: 10000
-  },
-  {
-    name: "快",
-    value: 3000
-  }
-];
-
-const linkArr = [
-  {
-    name: "多色",
-    value: "gradient"
-  },
-  {
-    name: "灰色",
-    value: "solid"
-  }
-];
-
-const colorsName = {
-  // dark: am4themes_dark,
-  kelly: am4themes_kelly,
-  frozen: am4themes_frozen,
-  // dataviz: am4themes_dataviz,
-  amcharts: am4themes_amcharts,
-  // animated: am4themes_animated,
-  material: am4themes_material,
-  // patterns: am4themes_patterns,
-  // microchart: am4themes_microchart,
-  // amchartsdark: am4themes_amchartsdark,
-  spirit: am4themes_spiritedaway,
-  moon: am4themes_moonrisekingdom
-};
-const colorArr = [
-  {
-    name: "方案一",
-    value: "amcharts",
-    icon: "icon-amcharts"
-  },
-  {
-    name: "方案二",
-    value: "spirit",
-    icon: "icon-spirit"
-  },
-  {
-    name: "方案三",
-    value: "moon",
-    icon: "icon-moon"
-  },
-  {
-    name: "方案四",
-    value: "material",
-    icon: "icon-material"
-  },
-  {
-    name: "方案五",
-    value: "frozen",
-    icon: "icon-frozen"
-  }
-];
-
 export default class CylinderPlot extends Component {
   state = {
     tab: 0,
@@ -163,30 +84,41 @@ export default class CylinderPlot extends Component {
     plot_data: [],
     dataSource: [],
 
-    chartColor: "material",
-    innerRadius: 90,
-    linkOpacity: 80,
+    barTopColor: "#3bf2ff",
+    barBottomColor: "#65bdfc",
+    barBorderColor: "#7ab8ff",
+    barWidth: 50,
+
     chartType: [
       {
         checked: true,
-        title: "可折叠和弦图",
-        icon: "icon-g_move",
-        iconActive: "icon-move1"
+        title: "堆叠图",
+        icon: "icon-g_stacked_graph",
+        iconActive: "icon-stacked_graph"
       },
       {
         checked: false,
-        title: "粒子动效和弦图",
-        icon: "icon-g_point_hexian",
-        iconActive: "icon-point_hexian"
+        title: "并行图",
+        icon: "icon-g_parallel",
+        iconActive: "icon-parallel"
       }
     ],
-    speedValue: 30000,
-    linkColor: "gradient",
 
-    l_text_size: "12",
-    l_text_font: "Arial",
-    l_text_color: "#000000",
-    l_text_opacity: 60
+    x_title: "11",
+    x_text_font: "Arial",
+    x_text_size: "12",
+    x_text_color: "#000000",
+    x_title_font: "Arial",
+    x_title_size: "12",
+    x_title_color: "#000000",
+
+    y_title: "22",
+    y_text_font: "Arial",
+    y_text_size: "12",
+    y_text_color: "#000000",
+    y_title_font: "Arial",
+    y_title_size: "12",
+    y_title_color: "#000000"
   };
 
   componentDidMount() {
@@ -235,7 +167,6 @@ export default class CylinderPlot extends Component {
   // 示例接口
   sampleFn = type => {
     handleFetchGet(api.common_sample + "?plot_type=CylinderPlot")
-      // handleFetchGet(api.arc_sample )
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -245,7 +176,6 @@ export default class CylinderPlot extends Component {
               ...data.json,
               columns: tableObj.columns,
               dataSource: tableObj.data,
-              plot_data: data.json.plot_data,
               plot_file_path: data.data.data_path
             };
           }
@@ -310,7 +240,6 @@ export default class CylinderPlot extends Component {
   // 结果预览
   resultPreview = id => {
     handleFetchPostJson(api.common_result, {
-      // handleFetchPostJson(api.arc_preview, {
       project_id: id
     })
       .then(({ data }) => {
@@ -320,10 +249,10 @@ export default class CylinderPlot extends Component {
             {
               tab: 1,
               submitState: 2,
-              ...data.plot_data,
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
+              plot_data: data.plot_data,
               plot_file_path: data.data_file.path
             },
             () => {
@@ -409,8 +338,8 @@ export default class CylinderPlot extends Component {
     }
 
     this.setState(obj, () => {
-      // this.updateFn();
-      this.draw();
+      this.updateFn();
+      // this.draw();
     });
   };
 
@@ -428,8 +357,8 @@ export default class CylinderPlot extends Component {
       () => {
         clearTimeout(timerInput);
         timerInput = setTimeout(() => {
-          // this.updateFn();
-          this.draw();
+          this.updateFn();
+          // this.draw();
         }, 1000);
       }
     );
@@ -437,9 +366,47 @@ export default class CylinderPlot extends Component {
 
   // 图表展开折叠
   collapseChange = key => {
-    if (key.includes("labelSet")) {
+    if (key.includes("chartSet")) {
       this.setState({}, () => {
-        this.bindColpickMethods("#label-set-color", "labelSet", "l_text_color");
+        this.bindColpickMethods("#chartSet-bar-top", "chartSet", "barTopColor");
+        this.bindColpickMethods(
+          "#chartSet-bar-bottom",
+          "chartSet",
+          "barBottomColor"
+        );
+        this.bindColpickMethods(
+          "#chartSet-bar-border",
+          "chartSet",
+          "barBorderColor"
+        );
+      });
+    }
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#xAxisSet-title-color",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#xAxisSet-text-color",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#yAxisSet-title-color",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#yAxisSet-text-color",
+          "yAxisSet",
+          "y_text_color"
+        );
       });
     }
   };
@@ -456,8 +423,8 @@ export default class CylinderPlot extends Component {
             [name]: "#" + hex
           },
           () => {
-            // this.updateFn();
-            this.draw();
+            this.updateFn();
+            // this.draw();
           }
         );
         $(el).colpickHide();
@@ -465,134 +432,135 @@ export default class CylinderPlot extends Component {
     });
   };
 
+  dataFn = (arr, first, second) => {
+    let total = arr.reduce(function(prev, curr) {
+      return prev + curr;
+    });
+    let one = Math.floor((arr[0] / total) * 100);
+    let two = 100 - one;
+    return {
+      one,
+      two,
+      [first]: arr[0],
+      [second]: arr[1]
+    };
+  };
+
   draw = () => {
     const {
       plot_data,
-      chartColor,
-      chartType,
-      innerRadius,
-      linkOpacity,
-      speedValue,
-      linkColor,
-      l_text_color,
-      l_text_font,
-      l_text_size,
-      l_text_opacity
-    } = this.state;
-    // Themes begin
-    am4core.useTheme(am4themes_animated);
-    // Themes end
 
+      barWidth,
+      chartType,
+      barTopColor,
+      barBottomColor,
+      barBorderColor,
+
+      x_title,
+      x_text_font,
+      x_text_size,
+      x_text_color,
+      x_title_font,
+      x_title_size,
+      x_title_color,
+
+      y_title,
+      y_text_font,
+      y_text_size,
+      y_text_color,
+      y_title_font,
+      y_title_size,
+      y_title_color
+    } = this.state;
+    var data = [];
     // Create chart instance
     var chart = am4core.create("pc-img-box-diagram", am4charts.XYChart3D);
+    let t_value_one = plot_data.name[0];
+    let t_value_two = plot_data.name[1];
+    plot_data.data.forEach((item, index) => {
+      data.push({
+        ...item,
+        ...this.dataFn(item.value, t_value_one, t_value_two)
+      });
+    });
 
-    chart.titles.create().text = "Crude oil reserves";
-
+    // chart.titles.create().text = main_title;
     // Add data
-    chart.data = [
-      {
-        category: "2018 Q1",
-        value1: 30,
-        value2: 70
-      },
-      {
-        category: "2018 Q2",
-        value1: 15,
-        value2: 85
-      },
-      {
-        category: "2018 Q3",
-        value1: 40,
-        value2: 60
-      },
-      {
-        category: "2018 Q4",
-        value1: 55,
-        value2: 45
-      }
-    ];
-
+    chart.data = data;
     // Create axes
     var categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
     categoryAxis.dataFields.category = "category";
     categoryAxis.renderer.grid.template.location = 0;
     categoryAxis.renderer.grid.template.strokeOpacity = 0;
-    categoryAxis.title.text = "Local country offices";
-    categoryAxis.title.fontSize = 10;
-    categoryAxis.title.fill = "red";
-    categoryAxis.renderer.labels.template.fontSize = 10;
-    categoryAxis.renderer.labels.template.fill = "red";
+    categoryAxis.title.text = x_title;
+    categoryAxis.title.fontSize = x_title_size;
+    categoryAxis.title.fill = x_title_color;
+    categoryAxis.title.fontFamily = x_title_font;
+    categoryAxis.renderer.labels.template.fontSize = x_text_size;
+    categoryAxis.renderer.labels.template.fill = x_text_color;
+    categoryAxis.renderer.labels.template.fontFamily = x_text_font;
 
     var valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
     valueAxis.renderer.grid.template.strokeOpacity = 0;
-    valueAxis.title.text = "Expenditure (%)";
-    // valueAxis.calculateTotals = true;
+    valueAxis.title.text = y_title;
+    valueAxis.title.fontSize = y_title_size;
+    valueAxis.title.fill = y_title_color;
+    valueAxis.title.fontFamily = y_title_font;
     valueAxis.min = -15;
     valueAxis.max = 115;
     valueAxis.strictMinMax = true;
     valueAxis.renderer.labels.template.adapter.add("text", function(text) {
       return text + "%";
     });
-
-    // valueAxis.min = -10;
-    // valueAxis.max = 120;
-    // valueAxis.strictMinMax = true;
     valueAxis.renderer.baseGrid.disabled = true;
-    // valueAxis.renderer.labels.template.adapter.add("text", function(text) {
-    //   if ((text > 100) || (text < 0)) {
-    //     return "";
-    //   }
-    //   else {
-    //     return text + "%";
-    //   }
-    // });
-    valueAxis.title.text = "Expenditure (%)";
-    valueAxis.title.fontSize = 10;
-    valueAxis.title.fill = "red";
-    valueAxis.renderer.labels.template.fontSize = 10;
-    valueAxis.renderer.labels.template.fill = "red";
+    valueAxis.renderer.labels.template.fontSize = y_text_size;
+    valueAxis.renderer.labels.template.fill = y_text_color;
+    valueAxis.renderer.labels.template.fontFamily = y_text_font;
 
     // Create series
     var series1 = chart.series.push(new am4charts.ConeSeries());
-    series1.dataFields.valueY = "value1";
+    series1.dataFields.valueY = "one";
+    series1.dataFields.valueY_first = t_value_one;
     series1.dataFields.categoryX = "category";
-    series1.columns.template.width = am4core.percent(80);
+    series1.columns.template.width = am4core.percent(barWidth);
     series1.columns.template.fillOpacity = 0.9;
     series1.columns.template.strokeOpacity = 1;
     series1.columns.template.strokeWidth = 2;
-    series1.columns.template.fill = am4core.color("pink");
-    series1.columns.template.stroke = am4core.color("yellow");
-    series1.name = "value1";
-    series1.tooltipText = "{name}: [bold]{valueY}[/]";
+    series1.columns.template.fill = am4core.color(barBottomColor);
+    series1.columns.template.stroke = am4core.color(barBorderColor);
+    series1.name = t_value_one;
+    series1.tooltipText = "[bold]{name}[/]: [bold]{valueY_first}[/]";
 
     var series2 = chart.series.push(new am4charts.ConeSeries());
-    series2.dataFields.valueY = "value2";
+    series2.dataFields.valueY = "two";
+    series2.dataFields.valueY_second = t_value_two;
     series2.dataFields.categoryX = "category";
-    series2.stacked = true;
-    series2.columns.template.width = am4core.percent(80);
-    series2.columns.template.fill = am4core.color("red");
-    series2.columns.template.fillOpacity = 0.1;
-    series2.columns.template.stroke = am4core.color("yellow");
+    series2.stacked = chartType[0].checked;
+    series2.columns.template.width = am4core.percent(barWidth);
+    series2.columns.template.fill = am4core.color(barTopColor);
+    series2.columns.template.fillOpacity = 0.2;
+    series2.columns.template.stroke = am4core.color(barBorderColor);
     series2.columns.template.strokeOpacity = 0.2;
     series2.columns.template.strokeWidth = 2;
-    series2.name = "value2";
-    series2.tooltipText = "{name}: [bold]{valueY}[/]";
+    series2.name = t_value_two;
+    series2.tooltipText = "[bold]{name}[/]: [bold]{valueY_second}[/]";
 
     chart.cursor = new am4charts.XYCursor();
+
     $("[aria-labelledby$=title]").hide();
   };
 
   // 下载
   downloadButton = type => {
     const { plot_data } = this.state;
-    if (!plot_data.length) {
+    if (!plot_data.data.length) {
       message.warning("暂无数据！");
       return;
     }
     let svg = document.querySelector("#pc-img-box-diagram svg");
     downloadImg(
       svg,
-      "动感和弦图",
+      "圆柱图",
       type,
       svg.clientWidth,
       svg.clientHeight,
@@ -681,7 +649,7 @@ export default class CylinderPlot extends Component {
   };
 
   // 更新
-  updateFn = value => {
+  updateFn = () => {
     const { project_id, plot_data } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
@@ -690,7 +658,7 @@ export default class CylinderPlot extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          if (!plot_data.length) return;
+          if (!plot_data.data.length) return;
           this.draw();
           history.replace(location.pathname);
           sessionStorage.setItem("cylinder", JSON.stringify(this.state));
@@ -717,17 +685,27 @@ export default class CylinderPlot extends Component {
       columns,
       dataSource,
 
-      chartColor,
+      barWidth,
       chartType,
-      innerRadius,
-      linkOpacity,
-      speedValue,
-      linkColor,
+      barTopColor,
+      barBottomColor,
+      barBorderColor,
 
-      l_text_font,
-      l_text_size,
-      l_text_color,
-      l_text_opacity
+      x_title,
+      x_text_font,
+      x_text_size,
+      x_text_color,
+      x_title_font,
+      x_title_size,
+      x_title_color,
+
+      y_title,
+      y_text_font,
+      y_text_size,
+      y_text_color,
+      y_title_font,
+      y_title_size,
+      y_title_color
     } = this.state;
     return (
       <div className="plot">
@@ -736,7 +714,7 @@ export default class CylinderPlot extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="动感和弦图"
+              title="圆柱图"
               helpTitle="查看帮助"
             />
             {/* 表格数据 */}
@@ -802,35 +780,66 @@ export default class CylinderPlot extends Component {
                   header={
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <ChartColorsComponent
-                    labelName="图表颜色"
-                    selectValue={chartColor}
-                    colorArrIcon={colorArr}
-                    selectChange={value =>
-                      this.selectChange(value, "chartColor", "chartSet")
-                    }
-                    selectStyle={{
-                      width: 230
+                  <CustomColorComponent
+                    colorBg={barTopColor}
+                    labelName="柱上颜色"
+                    colorClass="chartSet-bar-top"
+                    customColorStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 20
                     }}
-                    chartColorsBox={{
-                      paddingLeft: 25,
-                      marginBottom: 25
+                    customTemplatStyle={{
+                      width: 230
                     }}
                   />
-
+                  <CustomColorComponent
+                    colorBg={barBottomColor}
+                    labelName="柱下颜色"
+                    colorClass="chartSet-bar-bottom"
+                    customColorStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20
+                    }}
+                    customTemplatStyle={{
+                      width: 230
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={barBorderColor}
+                    labelName="边框颜色"
+                    colorClass="chartSet-bar-border"
+                    customColorStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20
+                    }}
+                    customTemplatStyle={{
+                      width: 230
+                    }}
+                  />
                   <ChartTypeComponent
                     iconArr={chartType}
                     selectChart={index => this.selectChange(index, "chartType")}
                     chartTypeBox={{
                       alignItems: "center",
-                      paddingLeft: 25
+                      paddingLeft: 25,
+                      marginTop: 25
                     }}
                     labelNameStyle={{
                       diplay: "block",
@@ -841,16 +850,15 @@ export default class CylinderPlot extends Component {
                       marginBottom: 0
                     }}
                   />
-
                   <NodeSizeInput
-                    labelName="内环半径"
-                    sliderValue={Number(innerRadius)}
+                    labelName="柱形宽度"
+                    sliderValue={Number(barWidth)}
                     sliderChange={value =>
-                      this.sliderChange(value, "innerRadius", "slider")
+                      this.sliderChange(value, "barWidth", "slider")
                     }
-                    inputValue={innerRadius}
+                    inputValue={barWidth}
                     inputChange={e =>
-                      this.sliderChange(e.target.value, "innerRadius", "input")
+                      this.sliderChange(e.target.value, "barWidth", "input")
                     }
                     nodeSizeStyle={{
                       marginTop: 25,
@@ -872,86 +880,27 @@ export default class CylinderPlot extends Component {
                       display: "none"
                     }}
                   />
-                  <RadioWordwrap
-                    labelName="连接颜色"
-                    value={linkColor}
-                    radioArr={linkArr}
-                    radioChange={value => this.selectChange(value, "linkColor")}
-                    radioStyle={{
-                      marginTop: 25
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 20,
-                      marginLeft: 25
-                    }}
-                  />
-                  <NodeSizeInput
-                    labelName="连线透明度"
-                    sliderValue={Number(linkOpacity)}
-                    sliderChange={value =>
-                      this.sliderChange(value, "linkOpacity", "slider")
-                    }
-                    inputValue={linkOpacity}
-                    inputChange={e =>
-                      this.sliderChange(e.target.value, "linkOpacity", "input")
-                    }
-                    nodeSizeStyle={{
-                      marginTop: 25,
-                      alignItems: "baseline"
-                    }}
-                    labelNameStyle={{
-                      marginRight: 11
-                    }}
-                    radioStyle={{
-                      display: "none"
-                    }}
-                    nodeSizeWrap={{
-                      marginTop: -7
-                    }}
-                    inputStyle={{
-                      marginTop: 5
-                    }}
-                    iconStyle={{
-                      display: "none"
-                    }}
-                  />
-                  <RadioWordwrap
-                    labelName="粒子速度"
-                    value={speedValue}
-                    radioArr={speedArr}
-                    radioChange={value =>
-                      this.selectChange(value, "speedValue")
-                    }
-                    radioStyle={{
-                      marginTop: 25
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 20,
-                      marginLeft: 25
-                    }}
-                  /> */}
                 </Panel>
                 <Panel
-                  key="labelSet"
+                  key="xAxisSet"
                   header={
-                    <TooltipComponent content="标签设置" status={submitState} />
+                    <TooltipComponent content="X轴设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <ThemeSetRotateComponent
-                    rotateHide={true}
-                    colorBg={l_text_color}
-                    sizeValue={l_text_size}
-                    familyValue={l_text_font}
-                    colorClass="label-set-color"
+                  <ThemeSetComponent
+                    inputValue={x_title}
+                    colorBg={x_title_color}
+                    sizeValue={x_title_size}
+                    familyValue={x_title_font}
+                    colorClass="xAxisSet-title-color"
+                    inputChange={e =>
+                      this.selectChange(e.target.value, "x_title")
+                    }
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "l_text_size" : "l_text_font";
-                      this.selectChange(value, font, "labelSet");
+                        type === "size" ? "x_title_size" : "x_title_font";
+                      this.selectChange(value, font, "xAxisSet");
                     }}
                     labelNameStyle={{
                       marginLeft: -5
@@ -969,40 +918,104 @@ export default class CylinderPlot extends Component {
                       width: 230
                     }}
                   />
-                  <NodeSizeInput
-                    labelName="透明度"
-                    sliderValue={Number(l_text_opacity)}
-                    sliderChange={value =>
-                      this.sliderChange(value, "l_text_opacity", "slider")
-                    }
-                    inputValue={l_text_opacity}
-                    inputChange={e =>
-                      this.sliderChange(
-                        e.target.value,
-                        "l_text_opacity",
-                        "input"
-                      )
-                    }
-                    nodeSizeStyle={{
-                      marginTop: 25,
-                      alignItems: "baseline"
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    colorBg={x_text_color}
+                    sizeValue={x_text_size}
+                    familyValue={x_text_font}
+                    colorClass="xAxisSet-text-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "x_text_size" : "x_text_font";
+                      this.selectChange(value, font, "xAxisSet");
                     }}
                     labelNameStyle={{
-                      marginRight: 11
+                      marginLeft: -5
                     }}
-                    radioStyle={{
-                      display: "none"
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                      marginLeft: -5
                     }}
-                    nodeSizeWrap={{
-                      marginTop: -7
+                    selectFontStyle={{
+                      width: 155
                     }}
-                    inputStyle={{
-                      marginTop: 5
+                    colorTemplateStyle={{
+                      width: 230
                     }}
-                    iconStyle={{
-                      display: "none"
+                    themeBox={{
+                      marginTop: 20
                     }}
-                  /> */}
+                  />
+                </Panel>
+                <Panel
+                  key="yAxisSet"
+                  header={
+                    <TooltipComponent content="Y轴设置" status={submitState} />
+                  }
+                  disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <ThemeSetComponent
+                    inputValue={y_title}
+                    colorBg={y_title_color}
+                    sizeValue={y_title_size}
+                    familyValue={y_title_font}
+                    colorClass="yAxisSet-title-color"
+                    inputChange={e =>
+                      this.selectChange(e.target.value, "y_title")
+                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "y_title_size" : "y_title_font";
+                      this.selectChange(value, font, "yAxisSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 155
+                    }}
+                    colorTemplateStyle={{
+                      width: 230
+                    }}
+                  />
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    colorBg={y_text_color}
+                    sizeValue={y_text_size}
+                    familyValue={y_text_font}
+                    colorClass="yAxisSet-text-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "y_text_size" : "y_text_font";
+                      this.selectChange(value, font, "yAxisSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 155
+                    }}
+                    colorTemplateStyle={{
+                      width: 230
+                    }}
+                    themeBox={{
+                      marginTop: 20
+                    }}
+                  />
                 </Panel>
               </Collapse>
             </AdjustmentContainer>
