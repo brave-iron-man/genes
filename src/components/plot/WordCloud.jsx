@@ -18,7 +18,7 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import { ChartSet } from "../common/plotCommon/SetComponent";
+import { ChartSet, TagSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -83,6 +83,7 @@ class WordCloud extends Component {
       submitTxt: "提交绘图",
       isFontweight: false,
       graphState: false,
+      tagState: false,
       chartParam: {
         color_name: "amcharts",
         word_number: "200",
@@ -286,11 +287,16 @@ class WordCloud extends Component {
 
   diagramFn = name => {
     if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState } = this.state;
+    const { graphState, tagState } = this.state;
     switch (name) {
       case "graph":
         this.setState({
           graphState: !graphState
+        });
+        break;
+      case "tag":
+        this.setState({
+          tagState: !tagState
         });
         break;
     }
@@ -400,6 +406,7 @@ class WordCloud extends Component {
       other: {
         fileState: stateValue.fileState,
         graphState: stateValue.graphState,
+        tagState: stateValue.tagState,
         submitState: stateValue.submitState,
         project_id: stateValue.project_id,
         chartData: chartData,
@@ -606,13 +613,20 @@ class WordCloud extends Component {
                       })}
                     </Select>
                   </div>
-
+                </ItemListContainer>
+                <TagSet
+                  tagState={this.state.tagState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                />
+                <ItemListContainer tips={this.state.tagState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
                       最大单词数
                     </div>
                     <div className="chart-style-item2 new-right-element">
                       <Input
+                        addonBefore="TOP"
                         value={chartParam.word_number}
                         onChange={e =>
                           this.formValueChange(
@@ -621,7 +635,8 @@ class WordCloud extends Component {
                             "chartParam"
                           )
                         }
-                        className="caption-item2"
+                        style={{ width: "242px" }}
+                        // className="caption-item2"
                       />
                     </div>
                   </div>
@@ -640,6 +655,7 @@ class WordCloud extends Component {
                             "chartParam"
                           )
                         }
+                        placeholder="请输入1—10的数字"
                         className="caption-item2"
                       />
                     </div>
@@ -652,6 +668,7 @@ class WordCloud extends Component {
                     <div className="chart-style-item2 new-right-element">
                       <Input
                         value={chartParam.word_size}
+                        type="number"
                         onChange={e =>
                           this.formValueChange(
                             e.target.value,
