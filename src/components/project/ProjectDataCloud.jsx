@@ -390,7 +390,9 @@ class EditableTable extends React.Component {
           className="add-check"
           onClick={() => {
             if (!folder.test(value)) {
-              message.error("文件夹名字只能为下划线、数字、字母、中横线、中文");
+              message.error(
+                "文件夹名字只能为下划线、小数点、数字、字母、中横线、中文"
+              );
               return;
             }
             let data = [

@@ -56,7 +56,7 @@ export const excludeOther = /[^0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\]]/;
 export const emailRe = /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
 
 // 文件夹名
-export const folder = /^[a-zA-Z0-9-_\u4e00-\u9fa5]+$/;
+export const folder = /^[a-zA-Z0-9-_\u4e00-\u9fa5\.]+$/;
 
 // 禁止上传格式文件
 export const forbidFile = /\.(php|php3|php5|phtml|asp|aspx|ascx|jsp|cfm|cfc|pl|bat|exe|dll|cgi|reg)$/i;
