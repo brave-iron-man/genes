@@ -210,7 +210,6 @@ class HeatMapPlot extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
-        let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
         let data_file = res.data.data_file,
           group_file = res.data.group_file,
           param_data = res.data.param_data,

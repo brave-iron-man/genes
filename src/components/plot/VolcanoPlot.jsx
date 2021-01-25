@@ -202,14 +202,6 @@ class VolcanoPlot extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
-        let {
-          chartParam,
-          themeParam,
-          xaxisParam,
-          yaxisParam,
-          legendParam,
-          parameterParam
-        } = this.state;
         let data_file = res.data.data_file,
           resource = res.data.plot_data,
           param_data = res.data.param_data;

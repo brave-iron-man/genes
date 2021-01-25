@@ -53,7 +53,7 @@ const heatMapColor = {
   fifth_color: ["#0868AC", "#E0F3DB"],
   sixth_color: ["#810F7C", "#BFD3E6"]
 };
-const heatMapcoloArr = [
+const heatMapcolorArr = [
   {
     name: "ReOr",
     value: "first_color",
@@ -1003,7 +1003,7 @@ class RadarHeatMap extends Component {
                         this.formValueChange(value, "color_name", "chartParam")
                       }
                     >
-                      {heatMapcoloArr.map((item, index) => {
+                      {heatMapcolorArr.map((item, index) => {
                         return (
                           <Option key={index} value={item.value}>
                             <span

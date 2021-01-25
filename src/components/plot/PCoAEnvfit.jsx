@@ -267,14 +267,6 @@ class PCoAEnvfit extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
-        let {
-          chartParam,
-          themeParam,
-          xaxisParam,
-          yaxisParam,
-          legendParam,
-          parameterParam
-        } = this.state;
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
           plot_file_path2 = resource.factor_file.path,

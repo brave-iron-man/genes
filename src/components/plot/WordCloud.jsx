@@ -137,7 +137,6 @@ class WordCloud extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
-        let { chartParam } = this.state;
         let param_data = res.data.param_data,
           chartData = res.data.plot_data.plot_data || "",
           data_file = res.data.data_file;
