@@ -109,6 +109,7 @@ export default class TraceSankeyPlot extends Component {
     paddingRight: "50",
     paddingTop: 30,
     paddingBottom: 40,
+    labelPaddingTop: 30,
     chartType: [
       {
         checked: true,
@@ -429,6 +430,7 @@ export default class TraceSankeyPlot extends Component {
       paddingRight,
       paddingTop,
       paddingBottom,
+      labelPaddingTop,
       l_text_color,
       l_text_font,
       l_text_size,
@@ -483,7 +485,8 @@ export default class TraceSankeyPlot extends Component {
     nodeTemplate.width = Number(nodeWidth);
     if (chartType[1].checked) {
       nodeTemplate.nameLabel.rotation = 90;
-      nodeTemplate.nameLabel.paddingLeft = paddingTop;
+      nodeTemplate.nameLabel.paddingLeft = labelPaddingTop;
+      chart.paddingTop = paddingTop;
       chart.paddingBottom = paddingBottom;
     }
     nodeTemplate.nameLabel.label.fontSize = l_text_size;
@@ -644,6 +647,7 @@ export default class TraceSankeyPlot extends Component {
       paddingLeft,
       paddingRight,
       paddingBottom,
+      labelPaddingTop,
       paddingTop,
       l_text_color,
       l_text_font,
@@ -952,6 +956,28 @@ export default class TraceSankeyPlot extends Component {
                       width: 230
                     }}
                   />
+                  <div className={`${chartType[1].checked ? "" : " hide"}`}>
+                    <InputAddonComponent
+                      inputValue={labelPaddingTop}
+                      disabled={!l_text_disabled}
+                      onChange={e =>
+                        this.inputChange(e.target.value, "labelPaddingTop")
+                      }
+                      labelName="上边距"
+                      labelNameStyle={{
+                        diplay: "block",
+                        width: 86,
+                        marginRight: 10,
+                        marginLeft: 25
+                      }}
+                      inputStyle={{
+                        width: 230
+                      }}
+                      inputAddonStyle={{
+                        marginTop: 25
+                      }}
+                    />
+                  </div>
                 </Panel>
               </Collapse>
             </AdjustmentContainer>
