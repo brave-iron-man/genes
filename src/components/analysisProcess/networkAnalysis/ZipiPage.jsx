@@ -17,7 +17,6 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { zipiPage_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   checkBoxChangeMethod,
@@ -171,7 +170,6 @@ class ZipiPage extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -201,7 +199,6 @@ class ZipiPage extends Component {
         ...requestParams,
         project_id: this.state.project_id
       });
-      // }
     });
   }
 

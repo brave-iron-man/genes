@@ -140,7 +140,6 @@ class PrintPreview extends React.Component {
         : processApi.projectOverviewApi,
       { project_id: this.state.project_id, type: this.state.type }
     ).then(res => {
-      // 新增技术云分析的sample_data和para_info可能无数据
       if (res.data && res.data.para_info && res.data.code === 2000) {
         let first_data = this.state.first_data,
           project_info = res.data.project_info;
@@ -149,7 +148,6 @@ class PrintPreview extends React.Component {
         first_data[2]["detail"] = project_info.iproject_id;
         first_data[3]["detail"] = project_info.project_name;
         first_data[4]["detail"] = project_info.project_class;
-        // first_data[5]["detail"] = project_info.project_description;
         first_data[5]["detail"] = project_info.project_type;
         first_data[6]["detail"] = project_info.project_endtime
           ? formatDate(new Date(project_info.project_endtime))
@@ -778,8 +776,9 @@ class PrintPreview extends React.Component {
                         (Quast et al., 2013)；
                       </p>
                       <p>
-                        2) 对于真核微生物18S rRNA基因，默认选用本地化的nt(2019.8下载，
-                          <a
+                        2) 对于真核微生物18S
+                        rRNA基因，默认选用本地化的nt(2019.8下载，
+                        <a
                           target="_blank"
                           rel="noopener noreferrer"
                           href="ftp://ftp.ncbi.nih.gov/blast/db/"

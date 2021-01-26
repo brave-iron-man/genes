@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
-import { Input, Icon, Popover } from "antd";
+import { Input, Icon } from "antd";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
@@ -78,6 +78,12 @@ class BackendNav extends Component {
     if (value !== "") {
       history.push(value);
     }
+  };
+
+  goMail = () => {
+    history.push({
+      pathname: "/backend/mailWrap/mail"
+    });
   };
 
   render() {
@@ -171,10 +177,13 @@ class BackendNav extends Component {
               </span>
             </a>
             {/* </Popover> */}
-            <div style={{ marginRight: "20px" }}>
+            <div
+              style={{ marginRight: "20px", cursor: "pointer" }}
+              onClick={this.goMail}
+            >
               <IconFontSymbol
                 icon={messageCount > 0 ? "icon-unread" : "icon-wihte_unread"}
-                style={{ fontSize: "15px" }}
+                style={{ fontSize: "18px" }}
               />
             </div>
 

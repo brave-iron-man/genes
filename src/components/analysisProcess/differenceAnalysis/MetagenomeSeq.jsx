@@ -31,7 +31,6 @@ import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { history } from "../../../App";
 import { MetagenomeSeq_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -171,7 +170,6 @@ class MetagenomeSeq extends Component {
         let recordParams = "origin";
         let { state } = this.props.location;
         if (data.route !== location.pathname) return;
-        // if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
           data.operateType === "setDelete"
@@ -179,13 +177,11 @@ class MetagenomeSeq extends Component {
           if (state) {
             history.push(location.pathname);
           }
-          console.log(this.props);
           return;
         } else if (data.operateType === "taskDelete") {
           if (state && state.state === "successful") {
             history.push(state.route);
           }
-          console.log(this.props);
         } else if (data.operateType === "taskRoute") {
           requestParams =
             data.state === "successful"
@@ -203,7 +199,6 @@ class MetagenomeSeq extends Component {
           ...requestParams,
           project_id: this.state.project_id
         });
-        // }
       }
     );
   }

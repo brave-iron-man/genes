@@ -16,7 +16,6 @@ import {
 import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { topologicalIndex_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
@@ -104,7 +103,6 @@ class TopologicalIndex extends Component {
           originRecord: record
         });
       } else {
-        // message.error(res.data.message);
         this.setState({
           submitDisable: true
         });
@@ -115,7 +113,6 @@ class TopologicalIndex extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -123,13 +120,11 @@ class TopologicalIndex extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -147,7 +142,6 @@ class TopologicalIndex extends Component {
         ...requestParams,
         project_id: this.state.project_id
       });
-      // }
     });
   }
 

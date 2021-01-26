@@ -27,7 +27,6 @@ import { SelectComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { LEfSe_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponentOther from "../../common/AnalysisSetComponentOther";
@@ -37,8 +36,6 @@ import {
 } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
 import { history } from "../../../App";
-import { number } from "echarts/lib/export";
-import { NumberSet } from "../../common/plotCommon/SetComponent";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -230,7 +227,6 @@ class LEfSe extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -238,13 +234,11 @@ class LEfSe extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -263,7 +257,6 @@ class LEfSe extends Component {
         project_id: this.state.project_id,
         plot_type: this.state.selectValue == "first_image" ? 0 : 1
       });
-      // }
     });
   }
 
