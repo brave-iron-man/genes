@@ -3,7 +3,7 @@ const baiduTongji = () => {
   let sc;
   (function () {
     if ((sc = document.getElementById("baiduStatistics"))) {
-      document.removeChild(sc);
+      sc.parentNode.removeChild(sc);
     }
     let hm = document.createElement("script");
     hm.src = "https://hm.baidu.com/hm.js?fc5f162e47ac7e7d9e8d9a81bf4a4120";
