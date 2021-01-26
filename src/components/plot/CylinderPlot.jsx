@@ -607,7 +607,6 @@ export default class CylinderPlot extends Component {
       submitTxt: "绘图中..."
     });
     handleFetchPostJson(api.common_plot, {
-      // handleFetchPostJson(api.arc, {
       plot_name: "CylinderPlot",
       data_file: plot_file_path,
       plot_param: this.saveArg()
@@ -618,7 +617,7 @@ export default class CylinderPlot extends Component {
           this.setState(
             {
               tab: 1,
-              ...data.plot_data,
+              plot_data: data.plot_data,
               project_id: data.project_id
             },
             () => {

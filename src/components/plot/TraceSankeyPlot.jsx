@@ -72,7 +72,7 @@ const downloadArr = [
 const sankeyArr = [
   {
     name: "彩色",
-    value: "colour"
+    value: "fromNode"
   },
   {
     name: "渐变",
@@ -102,7 +102,7 @@ export default class TraceSankeyPlot extends Component {
     dataSource: [],
 
     chartColor: "AAAS",
-    linkColor: "colour",
+    linkColor: "fromNode",
     linkOpacity: 75,
     nodeWidth: "20",
     paddingLeft: "50",
@@ -465,9 +465,7 @@ export default class TraceSankeyPlot extends Component {
     chart.dataFields.color = "nodeColor";
 
     chart.links.template.propertyFields.id = "id";
-    if (linkColor !== "colour") {
-      chart.links.template.colorMode = linkColor;
-    }
+    chart.links.template.colorMode = linkColor;
     chart.links.template.fill = new am4core.InterfaceColorSet().getFor(
       "alternativeBackground"
     );

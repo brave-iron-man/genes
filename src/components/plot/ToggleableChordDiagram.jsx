@@ -95,7 +95,11 @@ const speedArr = [
 
 const linkArr = [
   {
-    name: "多色",
+    name: "彩色",
+    value: "fromNode"
+  },
+  {
+    name: "渐变",
     value: "gradient"
   },
   {
@@ -181,7 +185,7 @@ export default class ToggleableChordDiagram extends Component {
       }
     ],
     speedValue: 30000,
-    linkColor: "gradient",
+    linkColor: "fromNode",
 
     l_text_size: "12",
     l_text_font: "Arial",
