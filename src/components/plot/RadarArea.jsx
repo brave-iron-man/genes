@@ -727,7 +727,7 @@ class RadarArea extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "交互面积图",
+      prefix: "极坐标面积图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -823,7 +823,7 @@ class RadarArea extends Component {
             </div>
             <CloudTitleComponent
               helpBool={true}
-              title="交互面积图"
+              title="极坐标面积图"
               helpTitle="查看帮助"
             />
             <div
