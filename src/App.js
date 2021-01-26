@@ -21,6 +21,7 @@ import "./style/base";
 import "./style/appendixPage";
 import { Provider } from "react-redux";
 import store from "./redux/config/Store";
+import { baiduTongji } from "./utils/baiduStatistics";
 
 export const history = createBrowserHistory();
 message.config({
@@ -47,7 +48,34 @@ window.onbeforeunload = function () {
     }
   }
 };
+const pathArr = [
+  "/home",
+  "/chart/",
+  "/analysis/diversityAnalysis",
+  "/cloudClassroom",
+  "/project/overview",
+  "/backend/overviewInfo"
+];
 class App extends Component {
+  componentDidMount() {
+    history.listen(location => {
+      // https://www.genescloud.cn/home
+      // https://www.genescloud.cn/chart/
+      // https://www.genescloud.cn/analysis/diversityAnalysis
+      // https://www.genescloud.cn/cloudClassroom
+      // https://www.genescloud.cn/project/overview
+      // https://www.genescloud.cn/backend/overviewInfo
+      if (
+        process.env.NODE_ENV === "production" &&
+        window.location.origin === "https://www.genescloud.cn:9090" &&
+        pathArr.indexOf(location.pathname) != -1
+      ) {
+        const _hmt = window._hmt || [];
+        _hmt.push(["_trackPageview", location.pathname]);
+        baiduTongji();
+      }
+    });
+  }
   render() {
     return (
       <Provider store={store}>

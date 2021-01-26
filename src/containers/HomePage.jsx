@@ -510,7 +510,7 @@ class HomePage extends Component {
             </div>
           </Popover>
           <div className="h-modules-bottom">
-            2019-2020 genescloud.cn 版权所有{" "}
+            2019-2021 genescloud.cn 版权所有{" "}
             <a
               style={{ color: "rgba(255, 255, 255, 0.8)" }}
               href=" http://www.beian.miit.gov.cn"

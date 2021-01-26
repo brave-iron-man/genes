@@ -49,7 +49,7 @@ const interactArr = [
   {
     name: "静态表",
     value: "静态表"
-  },
+  }
 ];
 class ChartOverview extends Component {
   state = {
@@ -320,7 +320,18 @@ class ChartOverview extends Component {
                 key={val.plot_en_name}
                 onClick={() => this.goChart(val)}
               >
-                <div className="flex">
+                <div className="flex" style={{ position: "relative" }}>
+                  {val.is_new ? (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "-10px",
+                        right: "-1px"
+                      }}
+                    >
+                      <img src={require("../../image/new_plot_img.png")} />
+                    </div>
+                  ) : null}
                   <div className="left">
                     <div className={`left-item ${val.plot_en_name}`}></div>
                   </div>
