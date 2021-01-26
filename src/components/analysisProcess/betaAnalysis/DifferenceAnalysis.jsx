@@ -1199,14 +1199,24 @@ class DifferenceAnalysis extends Component {
 
   storageButton = () => {
     const { project_id, recordValue } = this.state;
+    const svg = document.querySelector("#createNetwork");
+    if (svg == null) {
+      message.info("存入报告失败");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
     const params = {
       project_info: {
         project_id: project_id,
         record_id: recordValue,
         chapter: long_chapter
       },
-      args_info: null,
-      method: null
+      args_info: {
+        source: xml,
+        prefix: "组间差异分析",
+        size: [this.state.width, this.state.height]
+      },
+      method: "add_svg"
     };
     storageRequest(params);
   };
