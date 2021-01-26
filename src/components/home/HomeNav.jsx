@@ -4,7 +4,8 @@ import { storageFn } from "../../utils/utils";
 import { Icon, Popover } from "antd";
 import LoginInfo from "../common/LoginInfo";
 import { history } from "../../App";
-import { IconFont } from "../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import store from "../../redux/config/Store";
 import $ from "jquery";
 import "../../style/homeNav";
 
@@ -87,6 +88,7 @@ class HomeNav extends React.Component {
 
   render() {
     const { isColor } = this.props;
+    const { messageCount } = store.getState().messageCount;
     return (
       <div className={`home-nav${isColor ? " home-nav-color" : ""}`}>
         <div className={`h-nav ${this.props.class ? this.props.class : ""}`}>
@@ -123,20 +125,14 @@ class HomeNav extends React.Component {
               >
                 <Icon type="sound" />
               </div>
-              <div style={{ width: "560px" }}>
+              <div style={{ width: "685px" }}>
                 <div className="home-marquee-top">
                   <p>
                     <span className="home-marquee-tips">
-                      {/* 有参转录组分析系统开学盛启，欢迎前往体验！建议您使用谷歌chrome浏览器，体验更佳！ */}
-                      云图汇
-                      又双叒上新啦，RDA分析、交互火山图、小提琴图、PCA图...一键出图
-                      交互酷炫，欢迎体验！使用谷歌chrome浏览器，体验更佳！
+                      云图汇上新啦：相关系数图、动感和弦图、追踪桑基图、赛跑条形图...交互酷炫，欢迎体验！使用谷歌chrome浏览器，体验更佳！
                     </span>
                     <span className="home-marquee-tips">
-                      {/* 有参转录组分析系统开学盛启，欢迎前往体验！建议您使用谷歌chrome浏览器，体验更佳！ */}
-                      云图汇
-                      又双叒上新啦，RDA分析、交互火山图、小提琴图、PCA图...一键出图
-                      交互酷炫，欢迎体验！使用谷歌chrome浏览器，体验更佳！
+                      云图汇上新啦：相关系数图、动感和弦图、追踪桑基图、赛跑条形图...交互酷炫，欢迎体验！使用谷歌chrome浏览器，体验更佳！
                     </span>
                   </p>
                 </div>
@@ -218,6 +214,15 @@ class HomeNav extends React.Component {
                 项目中心
               </span>
             </a>
+            {this.props.isClassroom ? (
+              <div style={{ marginRight: "15px" }}>
+                <IconFontSymbol
+                  icon={messageCount > 0 ? "icon-unread" : "icon-wihte_unread"}
+                  style={{ fontSize: "16px" }}
+                />
+              </div>
+            ) : null}
+
             {/* </Popover> */}
             <div className={`h-login-header${this.state.img ? "" : " hide"}`}>
               <img src={this.state.img} alt="" className="h-login-portrait" />
@@ -227,7 +232,7 @@ class HomeNav extends React.Component {
               />
             </div>
             {/* 个人信息下拉 */}
-            <div className="h-login-info-wrap">
+            <div className="h-login-info-wrap" style={{ left: "-50px" }}>
               <LoginInfo setAvatar={this.setAvatar} />
             </div>
           </div>

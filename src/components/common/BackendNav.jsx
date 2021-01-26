@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { Input, Icon, Popover } from "antd";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
-import { IconFont } from "../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import store from "../../redux/config/Store";
 import LoginInfo from "./LoginInfo";
 import $ from "jquery";
 import "../../style/backendNav";
@@ -80,6 +81,7 @@ class BackendNav extends Component {
   };
 
   render() {
+    const { messageCount } = store.getState().messageCount;
     return (
       <div className="backend-nav">
         <div className="bn-flex">
@@ -169,6 +171,13 @@ class BackendNav extends Component {
               </span>
             </a>
             {/* </Popover> */}
+            <div style={{ marginRight: "20px" }}>
+              <IconFontSymbol
+                icon={messageCount > 0 ? "icon-unread" : "icon-wihte_unread"}
+                style={{ fontSize: "15px" }}
+              />
+            </div>
+
             <div
               className={`bn-login${
                 (this.props.userInfo && this.props.userInfo.avatar) ||
@@ -192,7 +201,7 @@ class BackendNav extends Component {
               )}
               <Icon type="caret-down" className="bn-icon transition" />
             </div>
-            <div className="bn-login-info-wrap">
+            <div className="bn-login-info-wrap" style={{ left: "-50px" }}>
               <LoginInfo
                 userInfo={this.props.userInfo}
                 setAvatar={this.setAvatar}

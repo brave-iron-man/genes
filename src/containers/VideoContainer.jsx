@@ -16,7 +16,7 @@ class VideoContainer extends Component {
       (this.props.location.pathname === "/video/upload" ||
         this.props.location.pathname === "/video/manage") &&
       sessionStorage.getItem("role") !== "support" &&
-        sessionStorage.getItem("admin") !== "true"
+      sessionStorage.getItem("admin") !== "true"
     ) {
       history.push("/cloudClassroom");
     }

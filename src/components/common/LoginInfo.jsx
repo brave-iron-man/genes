@@ -3,8 +3,11 @@ import { Link } from "react-router-dom";
 import PubSub from "pubsub-js";
 import { history } from "../../App";
 import { Icon, message } from "antd";
+import { connect } from "react-redux";
+import { bindActionCreators } from "redux";
 import api from "../../fetch/fetch";
 import { IconFont } from "../common/IconFontComponent";
+import { storageCount } from "../../redux/actions/storageCount";
 import { storageDel, storageFn } from "../../utils/utils";
 import { GETSERIALIZE, handleFetchPostJson } from "../../request/request";
 import "../../style/loginInfo";
@@ -108,6 +111,9 @@ class LoginInfo extends Component {
         if (data.code === 2000) {
           this.setState({
             infoCount: data.unread
+          });
+          this.props.storageMessageCountAction({
+            messageCount: data.unread
           });
         } else {
           message.error(data.message);
@@ -279,4 +285,16 @@ class LoginInfo extends Component {
   }
 }
 
-export default LoginInfo;
+const mapStateToProps = state => {
+  return {};
+};
+
+const mapDispatchToProps = dispatch => {
+  return {
+    storageMessageCountAction: bindActionCreators(storageCount, dispatch)
+  };
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(LoginInfo);
+
+// export default LoginInfo;
