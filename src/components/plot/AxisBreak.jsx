@@ -478,12 +478,14 @@ class AxisBreak extends Component {
 
   createChart = () => {
     const { chartData, chartParam, xaxisParam, yaxisParam } = this.state;
-
     let orderData = [],
-      nameArr = [];
+      nameArr = [],
+      allValue = [];
     chartData.forEach(item => {
       nameArr.push(item.name);
+      allValue.push(item.value);
     });
+    let maxValue = Math.max(...allValue);
     nameArr.sort();
     nameArr.forEach(item => {
       let obj = {};
@@ -539,8 +541,8 @@ class AxisBreak extends Component {
 
     let valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
     valueAxis.min = 0;
-    valueAxis.max = 24000;
-    valueAxis.strictMinMax = true;
+    valueAxis.max = maxValue;
+    // valueAxis.strictMinMax = true;
     valueAxis.renderer.minGridDistance = 30;
 
     this.labels_template_y = valueAxis.renderer.labels.template;

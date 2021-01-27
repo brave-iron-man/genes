@@ -205,7 +205,8 @@ class WordCloud extends Component {
       let obj = getShowTable(res);
       this.setState(
         {
-          ...obj
+          ...obj,
+          show_data: res.data.show_data[0]
         },
         () => {
           this.timeOut = setTimeout(() => {
@@ -460,12 +461,17 @@ class WordCloud extends Component {
 
   callBackFile = (obj, success) => {
     if (success) {
+      let show_data = "";
+      obj.show_data.forEach(item => {
+        show_data = show_data + " " + item.toString();
+      });
       this.setState(
         {
           submitState: 0,
           uploadState: true,
           plot_file_path: obj.file_save_path,
           isFontweight: true,
+          show_data: show_data,
           error: "文件上传成功"
         },
         () => {
