@@ -1,17 +1,14 @@
 import React, { Component } from "react";
-import { Input, message, Icon, Tooltip } from "antd";
+import { Input, Icon, Tooltip } from "antd";
 import { connect } from "react-redux";
-
 import {
   ScreenComponent,
   SecondScreenComponent
 } from "../common/VideosComponent";
 import { SelectOwnComponent } from "../common/analysisCommon/FormComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
-import { handleFetchGet } from "../../request/request";
+import { IconFont } from "../common/IconFontComponent";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
-import api from "../../fetch/fetch";
 import "../../style/chartOverview";
 
 const productArr = [
@@ -53,7 +50,6 @@ const interactArr = [
 ];
 class ChartOverview extends Component {
   state = {
-    // data: [],
     show: false,
     update: false,
     searchValue: "",
@@ -253,7 +249,6 @@ class ChartOverview extends Component {
 
   render() {
     const {
-      show,
       searchValue,
       funClassArr,
       hotRecentArr,
@@ -263,6 +258,15 @@ class ChartOverview extends Component {
       hotRecenValue
     } = this.state;
     const { data, thumbsUp, showPopup, dataVisible } = this.props.args;
+    let new_count = 0,
+      new_arr = [];
+    !!data.length &&
+      data.forEach((item, index) => {
+        if (item.is_new) {
+          new_arr.push(index);
+        }
+      });
+    new_count = new_arr.length;
     return (
       <div className="chart-overview">
         {/* title */}
@@ -310,7 +314,11 @@ class ChartOverview extends Component {
             />
           </div>
         </div>
-        <SecondScreenComponent arr={hotRecentArr} fn={this.hotRecentFn} />
+        <SecondScreenComponent
+          arr={hotRecentArr}
+          fn={this.hotRecentFn}
+          new_count={new_count}
+        />
         {/* 图表列表 */}
         <ul className="list clear">
           {!!data.length &&
@@ -321,7 +329,7 @@ class ChartOverview extends Component {
                 onClick={() => this.goChart(val)}
               >
                 <div className="flex" style={{ position: "relative" }}>
-                  {val.is_new ? (
+                  {val.is_new && hotRecenValue === "ctime" ? (
                     <div
                       style={{
                         position: "absolute",

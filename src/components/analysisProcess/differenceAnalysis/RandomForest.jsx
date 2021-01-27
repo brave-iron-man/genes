@@ -34,7 +34,6 @@ import store from "../../../redux/config/Store";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
 import { stochasticAnalysis_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,
@@ -208,7 +207,6 @@ class RandomForest extends Component {
         let recordParams = "origin";
         let { state } = this.props.location;
         if (data.route !== location.pathname) return;
-        // if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
           data.operateType === "setDelete"
@@ -238,7 +236,6 @@ class RandomForest extends Component {
           ...requestParams,
           project_id: this.state.project_id
         });
-        // }
       }
     );
     window.addEventListener("resize", () => {

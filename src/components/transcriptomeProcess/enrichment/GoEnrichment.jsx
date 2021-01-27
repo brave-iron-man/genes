@@ -141,10 +141,6 @@ class GoEnrichment extends Component {
       chartSetSecond: {
         color_name: "first_color",
         isPvalue: "Pvalue"
-        // type: "v",
-        // add_grid: true,
-        // number: false,
-        // bar_width: "0.4"
       },
       themeSetSecond: {
         main_title: "GO Enrichment",

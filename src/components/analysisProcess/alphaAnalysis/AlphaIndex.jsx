@@ -248,7 +248,6 @@ class AlphaIndex extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -278,7 +277,6 @@ class AlphaIndex extends Component {
         ...requestParams,
         project_id: this.state.project_id
       });
-      // }
     });
   }
 

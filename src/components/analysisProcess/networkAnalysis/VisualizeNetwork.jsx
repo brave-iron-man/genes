@@ -19,7 +19,6 @@ import { removeColPickMethod } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { constructionNetwork_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponentNot from "../../common/AnalysisSetComponentNot";
@@ -176,7 +175,6 @@ class VisualizeNetwork extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -184,7 +182,6 @@ class VisualizeNetwork extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
@@ -207,7 +204,6 @@ class VisualizeNetwork extends Component {
         ...requestParams,
         project_id: this.state.project_id
       });
-      // }
     });
   }
 

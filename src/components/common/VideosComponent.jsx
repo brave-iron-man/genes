@@ -259,7 +259,7 @@ const ScreenComponent = props => {
 
 // 二级筛选
 const SecondScreenComponent = props => {
-  const { arr, fn } = props;
+  const { arr, fn, new_count } = props;
   return (
     <ul className="second-screen-component-style ">
       {!!arr.length &&
@@ -275,7 +275,14 @@ const SecondScreenComponent = props => {
                 item.checked ? item.activeClass : ""
               }`}
             >
-              {item.title}
+              {new_count && item.title === "最近更新" ? (
+                <span>
+                  <span>{item.title}</span>
+                  <span style={{ color: "#FF5C50" }}>({new_count}款)</span>
+                </span>
+              ) : (
+                <span>{item.title}</span>
+              )}
             </span>
           </li>
         ))}
@@ -343,7 +350,7 @@ const TitleIconMore = props => {
         className={`ti-more-style-right ${moreBool ? "" : " hide"}`}
         style={{ ...moreStyle }}
       >
-        {moreTxt ? moreTxt : "查看更多"}>
+        {moreTxt ? moreTxt : "查看更多"}&gt;
       </div>
     </div>
   );

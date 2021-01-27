@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { storageFn } from "../../utils/utils";
-import { Icon, Popover } from "antd";
+import { Icon } from "antd";
 import LoginInfo from "../common/LoginInfo";
 import { history } from "../../App";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
@@ -84,6 +84,12 @@ class HomeNav extends React.Component {
         pathname: "/cloudClassroom"
       });
     }
+  };
+
+  goMail = () => {
+    history.push({
+      pathname: "/backend/mailWrap/mail"
+    });
   };
 
   render() {
@@ -215,10 +221,21 @@ class HomeNav extends React.Component {
               </span>
             </a>
             {this.props.isClassroom ? (
-              <div style={{ marginRight: "15px" }}>
+              <div
+                style={{ marginRight: "15px", cursor: "pointer" }}
+                onClick={this.goMail}
+              >
                 <IconFontSymbol
-                  icon={messageCount > 0 ? "icon-unread" : "icon-wihte_unread"}
-                  style={{ fontSize: "16px" }}
+                  icon={
+                    isColor
+                      ? messageCount > 0
+                        ? "icon-graypiont_notice"
+                        : "icon-gary_unread"
+                      : messageCount > 0
+                      ? "icon-unread"
+                      : "icon-wihte_unread"
+                  }
+                  style={{ fontSize: "18px" }}
                 />
               </div>
             ) : null}

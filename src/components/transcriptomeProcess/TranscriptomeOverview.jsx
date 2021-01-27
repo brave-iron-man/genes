@@ -17,7 +17,6 @@ import { columnsDataIndex } from "../../utils/utils";
 import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/transcriptome";
 import manageApi from "../../fetch/manageApi";
-import { Parser } from "json2csv";
 
 const { TabPane } = Tabs;
 
@@ -39,21 +38,6 @@ class TranscriptomeOverview extends Component {
         {
           title: "detail",
           dataIndex: "detail"
-          // render: (text, record) => {
-          //   if (record.other) {
-          //     if (record.detail.methods) {
-          //       return (
-          //         <div className="render-tip" style={{ width: "100px" }}>
-          //           <div>{record.detail.methods}</div>
-          //         </div>
-          //       );
-          //     } else {
-          //       return <span></span>;
-          //     }
-          //   } else {
-          //     return <span>{text}</span>;
-          //   }
-          // }
         }
       ],
       first_data: [
@@ -77,10 +61,6 @@ class TranscriptomeOverview extends Component {
           name: "项目类别",
           detail: ""
         },
-        // {
-        //   name: "项目描述",
-        //   detail: ""
-        // },
         {
           name: "项目类型",
           detail: ""
@@ -106,23 +86,17 @@ class TranscriptomeOverview extends Component {
 
       annotation_url: ""
     };
-    // this.project_id =
-    //   store.getState().transcriptome.transcriptome_data &&
-    //   store.getState().transcriptome.transcriptome_data.project_id;
   }
 
   componentDidMount() {
     let param;
     if (this.props.location.state) {
       this.state.transcriptome_data = this.props.location.state;
-      // this.state.transcriptome_data["project_id"] = "TR202007171757YT8N"; //临时调试使用的project_id
       param = this.props.location.state;
       this.props.storageTranscriptomeAction(this.state.transcriptome_data);
     } else {
       const transcriptome_data = this.props.transcriptome_data || {};
-      // transcriptome_data["project_id"] = "TR202007171757YT8N"; //临时调试使用的project_id
       this.state.transcriptome_data = transcriptome_data;
-      // this.props.storageTranscriptomeAction(this.state.transcriptome_data);
       param = transcriptome_data;
     }
     this.projectInfo(param);
@@ -139,7 +113,6 @@ class TranscriptomeOverview extends Component {
           first_data[2]["detail"] = data.project_info.iproject_id;
           first_data[3]["detail"] = data.project_info.project_name;
           first_data[4]["detail"] = data.project_info.project_class;
-          // first_data[5]["detail"] = data.project_info.project_description;
           first_data[5]["detail"] = data.project_info.project_type;
           first_data[6]["detail"] = data.project_info.project_endtime
             ? formatDate(new Date(data.project_info.project_endtime))
@@ -212,23 +185,6 @@ class TranscriptomeOverview extends Component {
     } else {
       location.href = annotation_url;
     }
-    // if (this.state.fourth_data.length === 0) {
-    // message.info("无数据不可使用！", 1);
-    // return;
-    // }
-    // let json2csvParser = new Parser({ delimiter: "\t" });
-    // const data = json2csvParser.parse(this.state.fourth_data);
-    // let blob = new Blob([data.replace(/\"/g, "")], { type: `text/tsv` });
-    // let pom = document.createElement("a");
-    // pom.setAttribute("href", URL.createObjectURL(blob));
-    // pom.setAttribute("download", "参考基因组" + `.tsv`);
-    // if (document.createEvent) {
-    //   var event = document.createEvent("MouseEvents");
-    //   event.initEvent("click", true, true);
-    //   pom.dispatchEvent(event);
-    // } else {
-    //   pom.click();
-    // }
   };
 
   render() {
@@ -292,12 +248,6 @@ class TranscriptomeOverview extends Component {
                   rowKey={(record, index) => `tableKey${index}`}
                 />
               </div>
-              {/* <div className="other-table-container" style={{ marginTop: -50 }}>
-                <TableComponent
-                  columns={thirdColumns}
-                  dataSource={third_data}
-                />
-              </div> */}
             </TabPane>
             <TabPane tab="参考基因组" key="4">
               <div className="project-overview other-table-container">
@@ -318,12 +268,6 @@ class TranscriptomeOverview extends Component {
                   点击下载参考基因组序列文件
                 </a>
               </div>
-              {/* <div className="other-table-container" style={{ marginTop: -50 }}>
-                <TableComponent
-                  columns={fourthColumns}
-                  dataSource={fourth_data}
-                />
-              </div> */}
             </TabPane>
           </Tabs>
         </div>

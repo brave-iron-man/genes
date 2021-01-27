@@ -20,10 +20,7 @@ import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import NewComparisonScheme from "./NewComparisonScheme";
-import {
-  StorageReport,
-  storageRequest
-} from "../../common/analysisCommon/StorageReport";
+import { storageRequest } from "../../common/analysisCommon/StorageReport";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -35,7 +32,6 @@ class DiffExp extends Component {
     super(props);
     this.state = {
       visible: false,
-      // project_id: "TR202007241037REZM",
       project_id:
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
@@ -433,11 +429,6 @@ class DiffExp extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
-            {/* <StorageReport
-              {...{
-                storageButton: this.storageButton
-              }}
-            /> */}
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               {/* <TabPane
                 tab={
