@@ -233,7 +233,7 @@ class ChartOverview extends Component {
     hotRecentArr.forEach((item, i) => {
       hotRecentArr[i].checked = false;
     });
-    hotRecentArr[index].checked = !checked;
+    hotRecentArr[index].checked = true;
     this.setState({
       hotRecentArr,
       hotRecenValue
