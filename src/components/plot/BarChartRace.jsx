@@ -524,6 +524,11 @@ class BarChartRace extends Component {
       yaxisParam,
       tagParam
     } = this.state;
+    let colorArr = valueArr[chartParam.color_name];
+    let backup_color = [...valueArr[chartParam.color_name]];
+    for (let i = 0; i < 10; i++) {
+      colorArr = colorArr.concat(backup_color);
+    }
 
     let allValue = [];
     chartData.forEach(item => {
@@ -631,7 +636,7 @@ class BarChartRace extends Component {
     this.seriesOther.columns.template.adapter.add(
       "fill",
       function (fill, target) {
-        return valueArr[chartParam.color_name][target.dataItem.index];
+        return colorArr[target.dataItem.index];
       }
     );
 

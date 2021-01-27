@@ -631,7 +631,7 @@ class HomePage extends Component {
             2019-2021 genescloud.cn 版权所有
             <a
               style={{ color: "rgba(255, 255, 255, 0.8)" }}
-              href=" http://www.beian.miit.gov.cn"
+              href="https://beian.miit.gov.cn/#/Integrated/index"
             >
               沪ICP备16045426号-2
             </a>
