@@ -7,6 +7,7 @@ import {
 } from "../components/common/IconFontComponent";
 import HomeNav from "../components/home/HomeNav";
 import { handleFetchGet } from "../request/request";
+import { homeScreen } from "../utils/utils";
 import $ from "jquery";
 import "../style/home";
 const new_project = require("../image/new-project.png");
@@ -45,6 +46,88 @@ const routeObj = {
   analysis: "/analysis/diversityAnalysis",
   transcriptome: "/analysis/transcriptome"
 };
+
+const singleCube = [
+  {
+    id: "2",
+    route: "",
+    style: {},
+    img: require("./../image/2.jpg"),
+    transform: "rotateY(90deg) translateZ(-300px)"
+  },
+  {
+    id: "3",
+    route: "",
+    style: {},
+    img: require("./../image/3.jpg"),
+    transform: "rotateY(-90deg) translateZ(-300px)"
+  },
+  {
+    id: "4",
+    route: "",
+    style: {},
+    img: require("./../image/4.jpg"),
+    transform: "rotateY(180deg) translateZ(-400px)"
+  },
+  {
+    id: "5",
+    route: "",
+    style: {},
+    img: require("./../image/5.jpg"),
+    transform: "rotateX(90deg) translateZ(-170px)"
+    // transform: "rotateX(90deg) translateZ(-190px)"
+  },
+  {
+    id: "6",
+    route: "",
+    style: {},
+    img: require("./../image/6.jpg"),
+    transform: "rotateX(-90deg) translateZ(-190px)"
+  },
+  {
+    id: "7",
+    route: "",
+    style: { visibility: "hidden" },
+    img: require("./../image/7.jpg"),
+    transform: "rotateY(180deg) translateZ(305px)"
+  }
+];
+const moreCube = [
+  {
+    alt: "7",
+    img: require("./../image/7.jpg"),
+    transform: "translateY(-60px) translateZ(-340px) scale(0.5)"
+  },
+  {
+    alt: "2",
+    img: require("./../image/2.jpg"),
+    transform:
+      "translateX(-145px) translateY(-60px) translateZ(-340px) scale(0.5)"
+  },
+  {
+    alt: "6",
+    img: require("./../image/6.jpg"),
+    transform:
+      "translateX(145px) translateY(-60px) translateZ(-340px) scale(0.5)"
+  },
+  {
+    alt: "4",
+    img: require("./../image/4.jpg"),
+    transform: "translateY(50px) translateZ(-340px) scale(0.5)"
+  },
+  {
+    alt: "5",
+    img: require("./../image/5.jpg"),
+    transform:
+      "translateX(-145px) translateY(50px) translateZ(-340px) scale(0.5)"
+  },
+  {
+    alt: "3",
+    img: require("./../image/3.jpg"),
+    transform:
+      "translateX(145px) translateY(50px) translateZ(-340px) scale(0.5)"
+  }
+];
 class HomePage extends Component {
   constructor(props) {
     super(props);
@@ -73,6 +156,7 @@ class HomePage extends Component {
     //     });
     //   }
     // });
+    homeScreen();
   }
 
   // 去图表总览
@@ -141,6 +225,39 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
+            {/* <div className="h-carousel-one carousel1"> */}
+            <div id="home-screen">
+              <div id="home-screen-cube" className="home-screen-cube">
+                {/* cube images */}
+                <img
+                  id="1"
+                  src={require("./../image/1.jpg")}
+                  className="hs-cube-face"
+                  data-transform="translateZ(-400px)"
+                  style={{ outline: "none !important" }}
+                />
+                {singleCube.map((item, index) => (
+                  <div
+                    id={item.id}
+                    className="hs-cube-face"
+                    data-transform={item.transform}
+                    style={item.style}
+                  >
+                    <img src={item.img} className="hsc-face-img" />
+                    <div className="hsc-face-btn">222</div>
+                  </div>
+                ))}
+                {/* buttons */}
+                {moreCube.map((item, index) => (
+                  <img
+                    alt={item.alt}
+                    src={item.img}
+                    className="hs-cube-face hs-cube-button"
+                    data-transform={item.transform}
+                  />
+                ))}
+              </div>
+            </div>
             <div className="h-carousel-one carousel1">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -250,6 +367,35 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
+            <div className="h-carousel-one carousel1">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <img
+                    src={require("../image/school_font.png")}
+                    alt=""
+                    className="hc-one-left-item1"
+                    // style={{ width: "55%" }}
+                  />
+                  <div className="hc-one-left-item2">
+                    多样化的在线知识，让学识技能快速精进
+                  </div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("cloudClassroom")}
+                  >
+                    点击查看
+                  </div>
+                </div>
+                <div style={{ position: "relative", textAlign: "right" }}>
+                  <img
+                    src={require("../image/cloud_school.png")}
+                    alt="cloud_school.png"
+                    style={{ width: "70%", display: "inline-block" }}
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* <div className="h-carousel-one carousel0">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -280,34 +426,6 @@ class HomePage extends Component {
                 </div>
               </div>
             </div> */}
-            <div className="h-carousel-one carousel1">
-              <div className="h-carousel-one-child">
-                <div className="hc-one-left">
-                  <img
-                    src={require("../image/school_font.png")}
-                    alt=""
-                    className="hc-one-left-item1"
-                    // style={{ width: "55%" }}
-                  />
-                  <div className="hc-one-left-item2">
-                    多样化的在线知识，让学识技能快速精进
-                  </div>
-                  <div
-                    className="hc-one-left-item3"
-                    onClick={() => this.goChart("cloudClassroom")}
-                  >
-                    点击查看
-                  </div>
-                </div>
-                <div style={{ position: "relative", textAlign: "right" }}>
-                  <img
-                    src={require("../image/cloud_school.png")}
-                    alt="cloud_school.png"
-                    style={{ width: "70%", display: "inline-block" }}
-                  />
-                </div>
-              </div>
-            </div>
             {/* <div className="h-carousel-one carousel1">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -510,7 +628,7 @@ class HomePage extends Component {
             </div>
           </Popover>
           <div className="h-modules-bottom">
-            2019-2021 genescloud.cn 版权所有{" "}
+            2019-2021 genescloud.cn 版权所有
             <a
               style={{ color: "rgba(255, 255, 255, 0.8)" }}
               href=" http://www.beian.miit.gov.cn"

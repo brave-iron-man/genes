@@ -29,7 +29,7 @@ message.config({
 });
 
 // 页面刷新操作，防止store 数据丢失
-window.onbeforeunload = function () {
+window.onbeforeunload = function() {
   if (window.event === undefined) {
     return;
   } else {
