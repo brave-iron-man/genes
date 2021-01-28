@@ -167,6 +167,9 @@ const AsyncRadarHeatMap = asyncComponent(() =>
 const AsyncForestPlot = asyncComponent(() =>
   import("../components/plot/ForestPlot")
 );
+const AsyncRidgeline = asyncComponent(() =>
+  import("../components/plot/Ridgeline")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -303,6 +306,7 @@ class ChartRouter extends React.Component {
           component={AsyncTraceSankeyPlot}
         />
         <Route path="/chart/CylinderPlot" exact component={AsyncCylinderPlot} />
+        <Route path="/chart/Ridgeline" exact component={AsyncRidgeline} />
       </Switch>
     );
   }
