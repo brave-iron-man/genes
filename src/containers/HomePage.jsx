@@ -50,28 +50,29 @@ const routeObj = {
 const singleCube = [
   {
     id: "2",
-    route: "",
+    route: "/chart/BoxPlot",
     style: {},
-    img: require("./../image/2.jpg"),
+    img: require("./../image/2.gif"),
     transform: "rotateY(90deg) translateZ(-300px)"
   },
   {
     id: "3",
-    route: "",
+    route: "/chart/IntePCA",
     style: {},
-    img: require("./../image/3.jpg"),
+    img: require("./../image/3.gif"),
     transform: "rotateY(-90deg) translateZ(-300px)"
   },
   {
     id: "4",
-    route: "",
+    route: "/chart/InteStripBarplot",
     style: {},
     img: require("./../image/4.jpg"),
     transform: "rotateY(180deg) translateZ(-400px)"
+    // transform: "rotateY(180deg) translateZ(-400px)"
   },
   {
     id: "5",
-    route: "",
+    route: "/chart/ActiveChordPlot",
     style: {},
     img: require("./../image/5.jpg"),
     transform: "rotateX(90deg) translateZ(-170px)"
@@ -79,14 +80,14 @@ const singleCube = [
   },
   {
     id: "6",
-    route: "",
+    route: "/chart/CorPlot",
     style: {},
     img: require("./../image/6.jpg"),
     transform: "rotateX(-90deg) translateZ(-190px)"
   },
   {
     id: "7",
-    route: "",
+    route: "/chart/RDA",
     style: { visibility: "hidden" },
     img: require("./../image/7.jpg"),
     transform: "rotateY(180deg) translateZ(305px)"
@@ -100,7 +101,7 @@ const moreCube = [
   },
   {
     alt: "2",
-    img: require("./../image/2.jpg"),
+    img: require("./../image/2.gif"),
     transform:
       "translateX(-145px) translateY(-60px) translateZ(-340px) scale(0.5)"
   },
@@ -123,7 +124,7 @@ const moreCube = [
   },
   {
     alt: "3",
-    img: require("./../image/3.jpg"),
+    img: require("./../image/3.gif"),
     transform:
       "translateX(145px) translateY(50px) translateZ(-340px) scale(0.5)"
   }
@@ -170,8 +171,8 @@ class HomePage extends Component {
     $(".carousel" + index).css("z-index", "99");
   };
 
-  buttonClick = () => {
-    history.push("analysis/transcriptome");
+  buttonClick = route => {
+    history.push(route);
   };
 
   render() {
@@ -209,7 +210,10 @@ class HomePage extends Component {
               <div className="item">1. 分析内容 完整全面</div>
               <div className="item">2. 比较方案 自由调整</div>
               <div className="item">3. 图表丰富 交互炫酷</div>
-              <div className="bottom-button" onClick={this.buttonClick}>
+              <div
+                className="bottom-button"
+                onClick={() => this.buttonClick("analysis/transcriptome")}
+              >
                 立即体验
               </div>
             </div>
@@ -238,18 +242,25 @@ class HomePage extends Component {
                 />
                 {singleCube.map((item, index) => (
                   <div
+                    key={item.id}
                     id={item.id}
                     className="hs-cube-face"
                     data-transform={item.transform}
                     style={item.style}
                   >
                     <img src={item.img} className="hsc-face-img" />
-                    <div className="hsc-face-btn">222</div>
+                    <div
+                      className="hsc-face-btn"
+                      onClick={() => this.buttonClick(item.route)}
+                    >
+                      立即体验
+                    </div>
                   </div>
                 ))}
                 {/* buttons */}
                 {moreCube.map((item, index) => (
                   <img
+                    key={item.alt}
                     alt={item.alt}
                     src={item.img}
                     className="hs-cube-face hs-cube-button"
@@ -258,7 +269,7 @@ class HomePage extends Component {
                 ))}
               </div>
             </div>
-            <div className="h-carousel-one carousel1">
+            {/* <div className="h-carousel-one carousel1">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
@@ -394,7 +405,7 @@ class HomePage extends Component {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
 
             {/* <div className="h-carousel-one carousel0">
               <div className="h-carousel-one-child">

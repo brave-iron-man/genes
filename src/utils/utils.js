@@ -990,7 +990,8 @@ export const homeScreen = () => {
     // ---- initial transformation ----
     for (var i = 0, len = faces.length; i < len; i++) {
       var face = faces[i];
-      face.style[transform] = face.getAttribute("data-transform");
+      face.style.transform = face.getAttribute("data-transform");
+      // face.style[transform] = face.getAttribute("data-transform");
     }
     // ---- target photo ----
     pointer.tap = function(e) {
