@@ -183,7 +183,7 @@ class BackendNav extends Component {
             >
               <IconFontSymbol
                 icon={messageCount > 0 ? "icon-unread" : "icon-wihte_unread"}
-                style={{ fontSize: "18px" }}
+                style={{ fontSize: messageCount > 0 ? "18px" : "16px" }}
               />
             </div>
 
