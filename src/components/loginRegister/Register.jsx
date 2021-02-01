@@ -1444,6 +1444,14 @@ class Register extends Component {
                 </div>
               </div>
             </div>
+            <div className="recommend recommend-register">
+              <div className="recommend-left"></div>
+              <div className="recommend-center">
+                <span className="recommend-center-snow">*</span>
+                使用Google Chrome浏览器，体验更佳
+              </div>
+              <div className="recommend-right"></div>
+            </div>
           </div>
         </div>
       </div>
