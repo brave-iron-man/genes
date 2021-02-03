@@ -16,7 +16,12 @@ import ShareProject from "../common/ShareProject";
 import ExportJsonExcel from "js-export-excel";
 import FilterComponent from "../common/FilterComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
-import { handleFetchGet, handleFetchPatch } from "../../request/request";
+import EditProjectName from "../common/EditProjectName";
+import {
+  handleFetchGet,
+  handleFetchPatch,
+  handleFetchPostJson
+} from "../../request/request";
 // import { userLenRe, reD } from "../../utils/utils";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
@@ -137,6 +142,10 @@ const columns = [
     title: "状态",
     dataIndex: "analysis_project_state",
     sorter: true
+  },
+  {
+    title: "操作",
+    dataIndex: "operate"
   }
 ];
 
@@ -181,6 +190,10 @@ const columnsIn = [
     title: "状态",
     dataIndex: "analysis_project_state",
     sorter: true
+  },
+  {
+    title: "操作",
+    dataIndex: "operate"
   }
 ];
 // 选择框内容
@@ -436,6 +449,15 @@ const shareColumns = [
 export default class AnalyseProject extends Component {
   constructor(props) {
     super(props);
+    // let {
+    //   page,
+    //   page_size,
+    //   order_regulation,
+    //   order_fileds,
+    //   searchStart,
+    //   type,
+    //   download
+    // } = params;
     this.state = {
       tab: 1,
       selectedRowKeys: [], //keys
@@ -470,7 +492,11 @@ export default class AnalyseProject extends Component {
       shareData: [],
       shareLoading: false,
       checkedShare: false,
-      selectedRowKeysShare: []
+      selectedRowKeysShare: [],
+      nameType: "",
+      originName: "",
+      name_project_id: "",
+      nameVisisble: false
     };
   }
 
@@ -541,15 +567,28 @@ export default class AnalyseProject extends Component {
           </a>
         ),
         analysis_project_name: (
-          <span
-            style={{
-              display: "block",
-              maxWidth: 150,
-              overflow: "hidden",
-              textOverflow: "ellipsis"
-            }}
-          >
-            {val.analysis_project_name}
+          <span style={{ display: "flex", alignItems: "center" }}>
+            <span
+              style={{
+                display: "block",
+                maxWidth: 150,
+                overflow: "hidden",
+                textOverflow: "ellipsis"
+              }}
+            >
+              {val.analysis_project_name}
+            </span>
+            {type === "internal" ? (
+              <Tooltip title="修改名称">
+                <Icon
+                  type="edit"
+                  className="share-alt"
+                  onClick={() => this.showName("analysis", val)}
+                />
+              </Tooltip>
+            ) : (
+              ""
+            )}
           </span>
         ),
         analysis_project_class: val.analysis_project_class.analysis_apply_name,
@@ -572,32 +611,29 @@ export default class AnalyseProject extends Component {
         analysis_project_endtime: val.analysis_project_endtime
           ? val.analysis_project_endtime
           : "--",
-        analysis_project_state:
-          type === "internal" ? (
-            <span
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center"
-              }}
-            >
-              <span className={`${status(val.analysis_project_state).class}`}>
-                {val.analysis_project_state}
-              </span>
-              {/* <Tooltip title="分享功能暂未开放！"> */}
-              <Icon
-                type="share-alt"
-                className="share-alt"
-                // style={{ cursor: "not-allowed" }}
-                onClick={() => this.modalVisibleFn(val)}
-              />
-              {/* </Tooltip> */}
-            </span>
-          ) : (
-            <span className={`${status(val.analysis_project_state).class}`}>
-              {val.analysis_project_state}
-            </span>
-          ),
+        analysis_project_state: (
+          <span className={`${status(val.analysis_project_state).class}`}>
+            {val.analysis_project_state}
+          </span>
+        ),
+        operate: (
+          <span
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}
+          >
+            {/* <Tooltip title="分享功能暂未开放！"> */}
+            <Icon
+              type="share-alt"
+              className="share-alt"
+              // style={{ cursor: "not-allowed" }}
+              onClick={() => this.modalVisibleFn(val)}
+            />
+            {/* </Tooltip> */}
+          </span>
+        ),
         analysis_project_createtime: val.analysis_project_createtime
       });
     });
@@ -608,6 +644,56 @@ export default class AnalyseProject extends Component {
       [paramsObj[type].selectedRowKeys]: [],
       [paramsObj[type].total]: res.count
     });
+  };
+
+  showName = (type, obj) => {
+    this.setState({
+      nameType: type,
+      nameVisisble: true,
+      originName: obj.analysis_project_name,
+      name_project_id: obj.analysis_project_id
+    });
+  };
+
+  editName = (type, value) => {
+    const { tab, nameType, name_project_id } = this.state;
+    let selectType = tab ? "internal" : "ordinary";
+
+    if (type === "cancel") {
+      this.setState({
+        nameVisisble: false
+      });
+    } else {
+      handleFetchPostJson(api.alter_proname, {
+        type: nameType,
+        new_name: value,
+        project_id: name_project_id
+      })
+        .then(({ data }) => {
+          if (data.code === 2000) {
+            this.setState({
+              nameVisisble: false
+            });
+            if (nameType === "share") {
+              this.shareList();
+            } else {
+              this.plotprojectFn({
+                type: selectType,
+                range: this.state[paramsObj[selectType].range],
+                fields: this.state[paramsObj[selectType].fields],
+                content: this.state[paramsObj[selectType].content],
+                page: this.state[paramsObj[selectType].page],
+                page_size: this.state[paramsObj[selectType].pageSize],
+                order_regulation: this.state[paramsObj[selectType].order],
+                order_fileds: this.state[paramsObj[selectType].field],
+                searchStart: this.state[paramsObj[selectType].searchStart]
+              });
+            }
+          }
+          message.success(data.message);
+        })
+        .catch(err => {});
+    }
   };
 
   // 导出全部
@@ -964,7 +1050,20 @@ export default class AnalyseProject extends Component {
             {item.analysis_project_id}
           </a>
         ),
-        analysis_project_name: item.analysis_project_name,
+
+        analysis_project_name: (
+          <span>
+            {item.analysis_project_name}
+            <Tooltip title="修改名称">
+              <Icon
+                type="edit"
+                className="share-alt"
+                style={{ marginLeft: 5 }}
+                onClick={() => this.showName("share", item)}
+              />
+            </Tooltip>
+          </span>
+        ),
         analysis_apply_name: item.analysis_project_class.analysis_apply_name,
         username: item.analysis_user.username,
         contract_id: item.contract_id,
@@ -1018,6 +1117,8 @@ export default class AnalyseProject extends Component {
       project_id,
       shareData,
       shareLoading,
+      originName,
+      nameVisisble,
       selectedRowKeysShare
     } = this.state;
     // 设置rowSelection
@@ -1178,6 +1279,15 @@ export default class AnalyseProject extends Component {
                 visible={modalVisible}
                 sureCancel={this.sureCancel}
                 {...this.props}
+              />
+            ) : (
+              ""
+            )}
+            {nameVisisble ? (
+              <EditProjectName
+                value={originName}
+                callback={this.editName}
+                originDisabled={true}
               />
             ) : (
               ""

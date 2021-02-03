@@ -730,21 +730,12 @@ export default class OperateMange extends Component {
               marginBottom: 30
             }}
           >
-            <div className="operate">
-              <div
-                className="operatep-item1 linear-gradient-btn-hover"
-                onClick={() =>
-                  history.push({
-                    pathname: "/project/projectManage/newProject",
-                    state: {
-                      type: "new",
-                      bread: ["项目管理", "云分析", "新建项目"]
-                    }
-                  })
-                }
-              >
-                添加项目
-              </div>
+            <div
+              className="operate"
+              style={{
+                paddingLeft: 28
+              }}
+            >
               <FilterComponent
                 {...{
                   exportAll: this.exportAll,
@@ -765,6 +756,20 @@ export default class OperateMange extends Component {
                   columnsCheckbox: true
                 }}
               />
+              <div
+                className="operatep-item1 linear-gradient-btn-hover"
+                onClick={() =>
+                  history.push({
+                    pathname: "/project/projectManage/newProject",
+                    state: {
+                      type: "new",
+                      bread: ["项目管理", "云分析", "新建项目"]
+                    }
+                  })
+                }
+              >
+                添加项目
+              </div>
             </div>
 
             <ConfigProvider locale={locale}>

@@ -211,7 +211,7 @@ class ChartRouter extends React.Component {
         <Route path="/chart/RDA" exact component={AsyncRdaAnalysis} />
         <Route path="/chart/VFDB" exact component={AsyncVFDB} />
         <Route path="/chart/CARD" exact component={AsyncCARD} />
-        <Route path="/chart/volcano" exact component={AsyncVolcanoPlot} />
+        <Route path="/chart/Volcano" exact component={AsyncVolcanoPlot} />
         <Route path="/chart/CCA" exact component={AsyncCcaAnalysis} />
         <Route path="/chart/IntePCA" exact component={AsyncIntPlanarPCA} />
         <Route

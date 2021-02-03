@@ -897,7 +897,9 @@ class VolcanoPlot extends Component {
 
     let svg, offsetX;
     if (selectValue == "first-image") {
-      d3.selectAll(".charts1").select("svg").remove();
+      d3.selectAll(".charts1")
+        .select("svg")
+        .remove();
       svg = d3
         .select(".charts1")
         .append("svg")
@@ -907,7 +909,9 @@ class VolcanoPlot extends Component {
       offsetX =
         $("#volcano-chart-first").offset().left - $(".charts1").offset().left;
     } else {
-      d3.selectAll(".charts2").select("svg").remove();
+      d3.selectAll(".charts2")
+        .select("svg")
+        .remove();
       svg = d3
         .select(".charts2")
         .append("svg")
@@ -990,9 +994,8 @@ class VolcanoPlot extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeParam.main_title)
@@ -1007,9 +1010,8 @@ class VolcanoPlot extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${height - margin.bottom / 2 + 20})`
       )
       .append("text")
       .text(xaxisParam.x_title)
@@ -1024,9 +1026,9 @@ class VolcanoPlot extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
+          2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(yaxisParam.y_title)
@@ -1111,7 +1113,7 @@ class VolcanoPlot extends Component {
         return chartColor[regulationArr.indexOf(d.Regu)];
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         const tip_content =
           selectValue === "first-image"
             ? d3.select(".tips-content1")
@@ -1145,7 +1147,7 @@ class VolcanoPlot extends Component {
         value_tips.text(selectValue == "first-image" ? e.Y : e.X);
         group_tips.text(e.name);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         const tip_content =
           selectValue === "first-image"
             ? d3.select(".tips-content1")

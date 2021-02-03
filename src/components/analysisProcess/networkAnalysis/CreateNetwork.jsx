@@ -26,7 +26,6 @@ import {
 } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
 import { history } from "../../../App";
-
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const exportArr = [
@@ -413,7 +412,9 @@ class CreateNetwork extends Component {
       threshold
     } = this.state;
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -460,14 +461,14 @@ class CreateNetwork extends Component {
       .attr("stroke-width", 2)
       .attr("stroke", "rgba(0, 0, 0, 0.5)")
       .attr("threshold", threshold)
-      .on("mouseover", function () {
+      .on("mouseover", function() {
         d3.select(".tips-threshold")
           .style("display", "block")
           .style("left", d3.event.x + 10 + "px")
           .style("top", d3.event.y + "px")
           .text(`阈值：${threshold}`);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         d3.select(".tips-threshold").style("display", "none");
       });
 
@@ -502,9 +503,8 @@ class CreateNetwork extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
-          margin.top / 2
-        })`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -519,9 +519,9 @@ class CreateNetwork extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
+          margin.bottom / 2 +
+          20})`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -536,9 +536,8 @@ class CreateNetwork extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${
-          (height - margin.top) / 2 + margin.bottom / 2
-        }) rotate(-90)`
+        `translate(${margin.left / 2},${(height - margin.top) / 2 +
+          margin.bottom / 2}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -550,10 +549,10 @@ class CreateNetwork extends Component {
 
     let lineGen = d3
       .line()
-      .x(function (d) {
+      .x(function(d) {
         return xScale(d.x);
       })
-      .y(function (d) {
+      .y(function(d) {
         return yScale(d.y);
       });
 
@@ -656,9 +655,9 @@ class CreateNetwork extends Component {
         .append("path")
         .attr(
           "d",
-          `M${width - margin.right - 150} ${margin.top}L${
-            width - margin.right - 150
-          } ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
+          `M${width - margin.right - 150} ${margin.top}L${width -
+            margin.right -
+            150} ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
         )
         .attr("stroke", "#000000")
         .attr("fill", "none");
@@ -745,8 +744,6 @@ class CreateNetwork extends Component {
   };
 
   submitClick = () => {
-    // message.warning("示例数据暂不支持分析！");
-    // return false;
     let smap = [];
     let {
       otu_size,
@@ -759,6 +756,11 @@ class CreateNetwork extends Component {
       runBool
     } = this.state;
     if (runBool) return;
+    let otuFreq = Number(otu_freq);
+    if (otu_freq && !(otuFreq && otuFreq >= 5 && otuFreq <= 20)) {
+      message.warning("请填写正确的物种频数！");
+      return;
+    }
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,
