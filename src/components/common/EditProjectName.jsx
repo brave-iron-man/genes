@@ -33,6 +33,7 @@ export default class EditProjectName extends Component {
     return (
       <Modal
         visible={true}
+        centered={true}
         title="项目名称修改"
         onCancel={() => callback("cancel", name)}
         onOk={() => {
