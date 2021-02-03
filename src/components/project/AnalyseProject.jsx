@@ -377,7 +377,12 @@ const TableComponent = props => {
           // className={`${this.state.data.length ? " show" : " hide"}`}
         />
       </ConfigProvider>
-      <div className={`delete${props.data.length ? " show-flex" : " hide"}`}>
+      <div
+        className={`delete${props.data.length ? " show-flex" : " hide"}`}
+        style={{
+          marginLeft: 16
+        }}
+      >
         <Checkbox
           className="delete-item1"
           indeterminate={
@@ -569,12 +574,12 @@ export default class AnalyseProject extends Component {
         analysis_project_name: (
           <span style={{ display: "flex", alignItems: "center" }}>
             <span
-              style={{
-                display: "block",
-                maxWidth: 150,
-                overflow: "hidden",
-                textOverflow: "ellipsis"
-              }}
+            // style={{
+            //   display: "block",
+            //   maxWidth: 150,
+            //   overflow: "hidden",
+            //   textOverflow: "ellipsis"
+            // }}
             >
               {val.analysis_project_name}
             </span>
