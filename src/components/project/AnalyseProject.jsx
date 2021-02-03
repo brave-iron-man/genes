@@ -377,12 +377,7 @@ const TableComponent = props => {
           // className={`${this.state.data.length ? " show" : " hide"}`}
         />
       </ConfigProvider>
-      <div
-        className={`delete${props.data.length ? " show-flex" : " hide"}`}
-        style={{
-          marginLeft: 16
-        }}
-      >
+      <div className={`delete${props.data.length ? " show-flex" : " hide"}`}>
         <Checkbox
           className="delete-item1"
           indeterminate={
