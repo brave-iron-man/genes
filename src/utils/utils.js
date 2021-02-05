@@ -431,7 +431,8 @@ export const fontIconSymbolArr = [
   "PolarAreaPlot",
   "ActiveChordPlot",
   "InteOriHeatmap",
-  "CylinderPlot"
+  "CylinderPlot",
+  "ridgeline_Plot"
 ];
 
 // 字体库名转换
@@ -498,7 +499,9 @@ export const fontTransform = {
   InteOriHeatmap: "icon-heat_map_legend",
   TraceSankeyPlot: "icon-raceable_sanke",
   CylinderPlot: "icon-cylinder_gauge",
-  InteWordCloud: "icon-word_cloud_1"
+  InteWordCloud: "icon-word_cloud_1",
+  GradientLinePlot: "icon-Gradient_line",
+  ridgeline_Plot: "icon-ridgeline_Plot"
 };
 
 // 匹配h1、h2标签、属性、内容
@@ -1079,4 +1082,31 @@ export const homeScreen = () => {
     };
     run();
   })();
+};
+
+export const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 图片"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 图片"
+  }
+];
+
+export const gradienLineColors = {
+  interpolateRdPu: d3.interpolateRdPu,
+  interpolateCool: d3.interpolateCool,
+  interpolateWarm: d3.interpolateWarm,
+  interpolateTurbo: d3.interpolateTurbo,
+  interpolateGreys: d3.interpolateGreys,
+  interpolateYlOrRd: d3.interpolateYlOrRd,
+  interpolateYlGnBu: d3.interpolateYlGnBu,
+  interpolateSinebow: d3.interpolateSinebow,
+  interpolateRainbow: d3.interpolateRainbow
 };

@@ -6,6 +6,90 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "19843387",
+      "name": "combination_1",
+      "font_class": "combination_1",
+      "unicode": "e813",
+      "unicode_decimal": 59411
+    },
+    {
+      "icon_id": "19835030",
+      "name": "Gradient_line",
+      "font_class": "Gradient_line",
+      "unicode": "e810",
+      "unicode_decimal": 59408
+    },
+    {
+      "icon_id": "19835031",
+      "name": "ridgeline_Plot",
+      "font_class": "ridgeline_Plot",
+      "unicode": "e811",
+      "unicode_decimal": 59409
+    },
+    {
+      "icon_id": "19826831",
+      "name": "Greys",
+      "font_class": "Greys",
+      "unicode": "e80f",
+      "unicode_decimal": 59407
+    },
+    {
+      "icon_id": "19826821",
+      "name": "turbo",
+      "font_class": "turbo",
+      "unicode": "e80e",
+      "unicode_decimal": 59406
+    },
+    {
+      "icon_id": "19826788",
+      "name": "Warm",
+      "font_class": "Warm",
+      "unicode": "e80d",
+      "unicode_decimal": 59405
+    },
+    {
+      "icon_id": "19826762",
+      "name": "Cool",
+      "font_class": "Cool",
+      "unicode": "e80c",
+      "unicode_decimal": 59404
+    },
+    {
+      "icon_id": "19826757",
+      "name": "RdPu",
+      "font_class": "RdPu1",
+      "unicode": "e80b",
+      "unicode_decimal": 59403
+    },
+    {
+      "icon_id": "19826740",
+      "name": "YlGnBu",
+      "font_class": "YlGnBu",
+      "unicode": "e80a",
+      "unicode_decimal": 59402
+    },
+    {
+      "icon_id": "19826646",
+      "name": "YlOrRd",
+      "font_class": "YlOrRd",
+      "unicode": "e809",
+      "unicode_decimal": 59401
+    },
+    {
+      "icon_id": "19826540",
+      "name": "Rainbow",
+      "font_class": "Rainbow",
+      "unicode": "e808",
+      "unicode_decimal": 59400
+    },
+    {
+      "icon_id": "19823442",
+      "name": "Sinebow",
+      "font_class": "Sinebow",
+      "unicode": "e807",
+      "unicode_decimal": 59399
+    },
+    {
       "icon_id": "19618050",
       "name": "Reds",
       "font_class": "Reds",

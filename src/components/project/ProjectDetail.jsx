@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2021-01-25 14:15:50
+ * @Last Modified time: 2021-02-05 14:20:58
  */
 
 import React, { Component, Fragment } from "react";
@@ -117,7 +117,8 @@ const plotRoute = [
   "InteOriHeatmap",
   "TraceSankeyPlot",
   "CylinderPlot",
-  "InteWordCloud"
+  "InteWordCloud",
+  "GradientLinePlot"
 ];
 // 绘图、云分析回退
 const goObj = {
@@ -991,7 +992,7 @@ class EditableTable extends Component {
   };
 
   //处理data数据
-  dataFn = data => {
+  dataFn = (data, path) => {
     let dataArr = [];
     data.forEach((val, index) => {
       dataArr.push({
@@ -1042,7 +1043,7 @@ class EditableTable extends Component {
       loading: false,
       uploadBool: true,
       selectedRowKeys: [],
-      uploadPath: data.length ? uploadPathFn(data[0].path) : ""
+      uploadPath: data.length ? uploadPathFn(data[0].path) : path
     });
   };
 
@@ -1057,7 +1058,7 @@ class EditableTable extends Component {
     )
       .then(res => {
         if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list);
+          this.dataFn(res.data.result_list, res.data.data_path);
         } else {
           this.setState({
             loading: false
@@ -1077,7 +1078,7 @@ class EditableTable extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list);
+          this.dataFn(res.data.result_list, res.data.data_path);
           // this.setState({
           //   uploadPath: res.data.data_path
           // });
@@ -1103,7 +1104,7 @@ class EditableTable extends Component {
     })
       .then(res => {
         if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list);
+          this.dataFn(res.data.result_list, res.data.data_path);
         } else {
           this.setState({
             data: [],
@@ -1126,7 +1127,7 @@ class EditableTable extends Component {
     handleFetchPostJson(api.get_fileinfo, params)
       .then(res => {
         if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list);
+          this.dataFn(res.data.result_list, res.data.data_path);
         } else {
           this.setState({
             data: [],
@@ -1466,10 +1467,10 @@ class EditableTable extends Component {
 
   // 新建文件件接口
   buildFolderFn = folder => {
-    let { type, uploadPath } = this.state;
+    let { type, uploadPath, path } = this.state;
     let params = {
       folder_name: folder,
-      folder_build_path: uploadPath
+      folder_build_path: uploadPath || path
     };
     handleFetchPostJson(api.buildFolder, params)
       .then(res => {
@@ -1874,7 +1875,10 @@ class EditableTable extends Component {
                     withCredentials
                   }) => {
                     let formData = new FormData();
-                    formData.append("dest_diectory", uploadPath);
+                    formData.append(
+                      "dest_diectory",
+                      uploadPath || this.state.path
+                    );
                     formData.append("upload_file", file);
                     handleFetchPostJson(api.upload_userfile, formData)
                       .then(res => {
@@ -1910,11 +1914,12 @@ class EditableTable extends Component {
             </div>
             <div
               onClick={this.add}
-              className={`btn-item4${
-                newFolder.indexOf(this.props.match.params.type) !== -1
-                  ? ""
-                  : " hide"
-              }`}
+              className="btn-item4"
+              // className={`btn-item4${
+              //   newFolder.indexOf(this.props.match.params.type) !== -1
+              //     ? ""
+              //     : " hide"
+              // }`}
             >
               <div className="folder"></div>
               <span>新建文件夹</span>

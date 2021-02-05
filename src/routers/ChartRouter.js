@@ -170,6 +170,9 @@ const AsyncForestPlot = asyncComponent(() =>
 const AsyncRidgeline = asyncComponent(() =>
   import("../components/plot/Ridgeline")
 );
+const AsyncGradientLine = asyncComponent(() =>
+  import("../components/plot/GradientLine")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -307,6 +310,11 @@ class ChartRouter extends React.Component {
         />
         <Route path="/chart/CylinderPlot" exact component={AsyncCylinderPlot} />
         <Route path="/chart/Ridgeline" exact component={AsyncRidgeline} />
+        <Route
+          path="/chart/GradientLinePlot"
+          exact
+          component={AsyncGradientLine}
+        />
       </Switch>
     );
   }
