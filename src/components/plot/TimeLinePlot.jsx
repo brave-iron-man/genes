@@ -99,7 +99,7 @@ const colorArrIcon = [
     value: "interpolateSinebow"
   }
 ];
-export default class GradientLine extends Component {
+export default class TimeLinePlot extends Component {
   state = {
     tab: 0,
     error: "",
@@ -195,7 +195,7 @@ export default class GradientLine extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=GradientLinePlot")
+    handleFetchGet(api.common_sample + "?plot_type=TimeLinePlot")
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -1093,7 +1093,7 @@ export default class GradientLine extends Component {
     let svg = document.querySelector("#pc-img-box-diagram svg");
     downloadImg(
       svg,
-      "渐变折线图",
+      "时间序列图",
       type,
       svg.clientWidth,
       svg.clientHeight,
@@ -1142,7 +1142,7 @@ export default class GradientLine extends Component {
       submitTxt: "绘图中..."
     });
     handleFetchPostJson(api.common_plot, {
-      plot_name: "GradientLinePlot",
+      plot_name: "TimeLinePlot",
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -1248,7 +1248,7 @@ export default class GradientLine extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="渐变折线图"
+              title="时间序列图"
               helpTitle="查看帮助"
             />
             {/* 表格数据 */}

@@ -500,7 +500,7 @@ export const fontTransform = {
   TraceSankeyPlot: "icon-raceable_sanke",
   CylinderPlot: "icon-cylinder_gauge",
   InteWordCloud: "icon-word_cloud_1",
-  GradientLinePlot: "icon-Gradient_line",
+  TimeLinePlot: "icon-Gradient_line",
   ridgeline_Plot: "icon-ridgeline_Plot"
 };
 
