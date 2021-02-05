@@ -9,7 +9,6 @@ import {
   colorPrefix,
   downloadImg,
   columnsData,
-  downloadArr,
   gradienLineColors,
   cloudPlotMsgSuccess
 } from "../../utils/utils";
@@ -52,6 +51,16 @@ const { Panel } = Collapse;
 let timer = null;
 let resizeTimer = null;
 const margin = { top: 20, right: 30, bottom: 30, left: 40 };
+export const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 图片"
+  }
+];
 const colorArrIcon = [
   {
     icon: "icon-turbo",
@@ -1093,7 +1102,7 @@ export default class TimeLinePlot extends Component {
     let svg = document.querySelector("#pc-img-box-diagram svg");
     downloadImg(
       svg,
-      "时间序列图",
+      "TimeLinePlot",
       type,
       svg.clientWidth,
       svg.clientHeight,
