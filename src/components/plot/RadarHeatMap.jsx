@@ -462,12 +462,25 @@ class RadarHeatMap extends Component {
   };
 
   updateMethod = param => {
-    const { xaxisParam, yaxisParam, legendParam } = this.state;
+    const { xaxisParam, yaxisParam, legendParam, chartParam } = this.state;
     if (param == "xaxisParam") {
       this.labels_template_x.fill = xaxisParam.x_text_color;
       this.labels_template_x.fontSize = xaxisParam.x_text_size;
       this.labels_template_x.fontFamily = xaxisParam.x_title_font;
       this.labels_template_x.rotation = xaxisParam.rotate;
+      if (chartParam.plot_type !== "radar") {
+        if (xaxisParam.rotate == 90) {
+          this.labels_template_x.dx = 15;
+        } else if (xaxisParam.rotate == 0) {
+          this.labels_template_x.dx = 0;
+        } else if (xaxisParam.rotate == 30) {
+          this.labels_template_x.dx = 15;
+        } else if (xaxisParam.rotate == 45) {
+          this.labels_template_x.dx = 20;
+        } else {
+          this.labels_template_x.dx = 20;
+        }
+      }
     } else if (param == "yaxisParam") {
       this.labels_template_y.fill = yaxisParam.y_text_color;
       this.labels_template_y.fontSize = yaxisParam.y_text_size;
@@ -627,7 +640,7 @@ class RadarHeatMap extends Component {
       yAxis.dataFields.category = "y";
 
       xAxis.renderer.grid.template.disabled = true;
-      xAxis.renderer.minGridDistance = 40;
+      xAxis.renderer.minGridDistance = 10;
 
       yAxis.renderer.grid.template.disabled = true;
       yAxis.renderer.inversed = true;
@@ -660,7 +673,19 @@ class RadarHeatMap extends Component {
     this.labels_template_x.fontSize = xaxisParam.x_text_size;
     this.labels_template_x.fontFamily = xaxisParam.x_text_font;
     this.labels_template_x.rotation = xaxisParam.rotate;
-
+    if (chartParam.plot_type !== "radar") {
+      if (xaxisParam.rotate == 90) {
+        this.labels_template_x.dx = 15;
+      } else if (xaxisParam.rotate == 0) {
+        this.labels_template_x.dx = 0;
+      } else if (xaxisParam.rotate == 30) {
+        this.labels_template_x.dx = 15;
+      } else if (xaxisParam.rotate == 45) {
+        this.labels_template_x.dx = 20;
+      } else {
+        this.labels_template_x.dx = 20;
+      }
+    }
     this.labels_template_y = yAxis.renderer.labels.template;
     this.labels_template_y.fill = yaxisParam.y_text_color;
     this.labels_template_y.fontSize = yaxisParam.y_text_size;
