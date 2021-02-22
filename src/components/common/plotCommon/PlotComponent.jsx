@@ -625,7 +625,7 @@ class FileUploadComponent extends Component {
             location.href = data.sample_url;
           } else {
             message.error(
-              `${data.message ? data.message : "示例文件不存在！"}`
+              `${data.message ? data.message : "请先登入，然后点击下载！"}`
             );
           }
         })

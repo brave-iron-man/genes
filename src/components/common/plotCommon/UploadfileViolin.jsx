@@ -46,7 +46,7 @@ class UploadfileViolin extends Component {
         if (res.data.code === 2000) {
           location.href = res.data.sample_url;
         } else {
-          message.error("示例文件不存在！");
+          message.error("请先登入，然后点击下载！");
         }
       });
     }
