@@ -35,7 +35,15 @@ class UploadfileComponent extends Component {
         if (res.data.code === 2000) {
           location.href = res.data.sample_url;
         } else {
-          message.error("请先登入，然后点击下载！");
+          message.error(
+            `${
+              data.message
+                ? data.message
+                : localStorage.getItem("token")
+                ? "示例文件不存在！"
+                : "请先登入，然后点击下载！"
+            }`
+          );
         }
       });
     }
