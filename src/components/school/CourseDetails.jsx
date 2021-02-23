@@ -175,6 +175,23 @@ class CourseDetails extends Component {
             });
           });
           console.log(detailArr);
+          detailArr.sort((a, b) => {
+            return parseFloat(a.title) - parseFloat(b.title);
+          });
+          detailArr.forEach((item, index) => {
+            detailArr[index].arr.sort((a, b) => {
+              return parseFloat(a.videoName) - parseFloat(b.videoName);
+            });
+          });
+
+          detailArr.forEach((item, i) => {
+            detailArr[i].arr.forEach((subItem, j) => {
+              detailArr[i].arr[j].subArr.sort((a, b) => {
+                return a.id - b.id;
+              });
+            });
+          });
+
           this.setState({
             subject_name: data.subject_info.subject_name,
             introduce: data.subject_info.introduce,
