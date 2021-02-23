@@ -550,7 +550,9 @@ export default class AnalysisSetComponent extends Component {
                         typeof item === "object" ? item.disabled : false
                       }
                       placeholder={
-                        item.placeholder ? item.placeholder : "请输入样品名称"
+                        item && item.placeholder
+                          ? item.placeholder
+                          : "请输入样品名称"
                       }
                       style={{ display: "block", width: 262, marginTop: 20 }}
                       onChange={e => this.renameChange(e.target.value, index)}
