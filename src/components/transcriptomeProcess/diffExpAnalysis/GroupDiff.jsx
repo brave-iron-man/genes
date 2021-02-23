@@ -239,7 +239,11 @@ const padding = {
   left: 20,
   right: 20
 };
-
+const nameObj = {
+  venn: "venn_data",
+  flower: "flower_data",
+  difference: "barSample"
+};
 const long_chapter = "5_diffExp/5.6_venn";
 const chapter = "venn";
 class GroupDiff extends Component {
@@ -305,7 +309,9 @@ class GroupDiff extends Component {
       runBool: false,
       vennValue: "",
       checkedAll: true,
-      indeterminate: false
+      indeterminate: false,
+      renameVisible: false,
+      renameArr: []
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -590,11 +596,13 @@ class GroupDiff extends Component {
                 } else {
                   this.flowerUpdate();
                 }
+                this.renameFn(data.res.json_data.flower_data);
               } else if (
                 data.res.json_data.venn_data.length &&
                 this.state.plot_mode === "venn"
               ) {
                 this.vennFn();
+                this.renameFn(data.res.json_data.venn_data);
               } else if (
                 data.res.json_data.barCircle.length &&
                 this.state.plot_mode === "difference"
@@ -604,14 +612,20 @@ class GroupDiff extends Component {
                 } else {
                   this.updateDraw();
                 }
+                this.renameFn(data.res.json_data.barSample);
               } else if (
                 !data.res.json_data.venn_data.length &&
                 this.state.plot_mode === "venn"
               ) {
-                this.setState({
-                  plot_mode: "flower",
-                  exportArr: flowerExport
-                });
+                this.setState(
+                  {
+                    plot_mode: "flower",
+                    exportArr: flowerExport
+                  },
+                  () => {
+                    this.renameFn(data.res.json_data.flower_data);
+                  }
+                );
                 if (d3.select("#svg").empty()) {
                   this.drawFlower();
                 } else {
@@ -625,6 +639,17 @@ class GroupDiff extends Component {
         }
       })
       .catch(err => {});
+  };
+
+  renameFn = arr => {
+    let { plot_mode } = this.state;
+    let renameArr = [];
+    arr.forEach((item, index) => {
+      renameArr.push(plot_mode === "flower" ? item.sample : item.name);
+    });
+    this.setState({
+      renameArr
+    });
   };
   //绘图venn
   vennFn = () => {
@@ -1032,59 +1057,59 @@ class GroupDiff extends Component {
   };
 
   // 初始化upset绘图
-  originDraw = () => {
-    let svg = d3
-      .select("#difference-container")
-      .append("svg")
-      .attr("width", "100%")
-      .attr("height", "100%")
-      .attr("class", "svg-express")
-      .attr("id", "svg-express");
+  // originDraw = () => {
+  //   let svg = d3
+  //     .select("#difference-container")
+  //     .append("svg")
+  //     .attr("width", "100%")
+  //     .attr("height", "100%")
+  //     .attr("class", "svg-express")
+  //     .attr("id", "svg-express");
 
-    // 主标题
-    let themeTitle = svg
-      .append("g")
-      .append("text")
-      .attr("class", "theme");
+  //   // 主标题
+  //   let themeTitle = svg
+  //     .append("g")
+  //     .append("text")
+  //     .attr("class", "theme");
 
-    // Y轴标题
-    let yTitle = svg
-      .append("g")
-      .append("text")
-      .attr("class", "y-title");
+  //   // Y轴标题
+  //   let yTitle = svg
+  //     .append("g")
+  //     .append("text")
+  //     .attr("class", "y-title");
 
-    // X轴标题
-    let xTitle = svg
-      .append("g")
-      .append("text")
-      .attr("class", "x-title");
+  //   // X轴标题
+  //   let xTitle = svg
+  //     .append("g")
+  //     .append("text")
+  //     .attr("class", "x-title");
 
-    // 上部柱状图
-    let barRectBox = svg.append("g").attr("class", "bar-rect-box");
-    // 底部左侧条形图
-    let vRectBox = svg.append("g").attr("class", "v-g");
-    // 底部间隔条形图
-    let bottomRect = svg.append("g").attr("class", "bottom-rect");
-    // 灰色圆圈
-    let circleBox = svg.append("g").attr("class", "circle-box");
-    // 连线
-    let line = svg.append("g").attr("class", "line-box");
-    // 高亮圆圈
-    let circleLightBox = svg.append("g").attr("class", "circle-highlight-box");
-    // 样品名
-    let sample = svg
-      .append("g")
-      .attr("class", "sample-box")
-      .attr("opacity", 0);
-    // 上部柱状图X轴
-    let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
-    // 上部柱状图Y轴
-    let yAxisCall = svg.append("g").attr("class", "bar-yaxis");
-    // 底部左侧条形图X轴
-    let vxAxisCall = svg.append("g").attr("class", "v-xaxis");
+  //   // 上部柱状图
+  //   let barRectBox = svg.append("g").attr("class", "bar-rect-box");
+  //   // 底部左侧条形图
+  //   let vRectBox = svg.append("g").attr("class", "v-g");
+  //   // 底部间隔条形图
+  //   let bottomRect = svg.append("g").attr("class", "bottom-rect");
+  //   // 灰色圆圈
+  //   let circleBox = svg.append("g").attr("class", "circle-box");
+  //   // 连线
+  //   let line = svg.append("g").attr("class", "line-box");
+  //   // 高亮圆圈
+  //   let circleLightBox = svg.append("g").attr("class", "circle-highlight-box");
+  //   // 样品名
+  //   let sample = svg
+  //     .append("g")
+  //     .attr("class", "sample-box")
+  //     .attr("opacity", 0);
+  //   // 上部柱状图X轴
+  //   let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
+  //   // 上部柱状图Y轴
+  //   let yAxisCall = svg.append("g").attr("class", "bar-yaxis");
+  //   // 底部左侧条形图X轴
+  //   let vxAxisCall = svg.append("g").attr("class", "v-xaxis");
 
-    this.updateDraw();
-  };
+  //   this.updateDraw();
+  // };
   originDraw = () => {
     let svg = d3
       .select("#difference-container")
@@ -2735,7 +2760,7 @@ class GroupDiff extends Component {
 
   // 图形切换
   menuChart = () => {
-    const { barCircle, venn_data, flower_data, plot_mode } = this.state;
+    const { barSample, venn_data, flower_data, plot_mode } = this.state;
     return (
       <Menu>
         {chartList.map((item, index) => (
@@ -2777,18 +2802,21 @@ class GroupDiff extends Component {
                   () => {
                     if (item.name === "venn" && venn_data.length) {
                       this.vennFn();
+                      this.renameFn(venn_data);
                     } else if (item.name === "flower" && flower_data.length) {
                       if (d3.select("#svg").empty()) {
                         this.drawFlower();
                       } else {
                         this.flowerUpdate();
                       }
-                    } else if (item.name === "difference" && barCircle.length) {
+                      this.renameFn(flower_data);
+                    } else if (item.name === "difference" && barSample.length) {
                       if (d3.select("#svg-express").empty()) {
                         this.originDraw();
                       } else {
                         this.updateDraw();
                       }
+                      this.renameFn(barSample);
                     }
                   }
                 );
@@ -2841,6 +2869,42 @@ class GroupDiff extends Component {
     storageRequest(params);
   };
 
+  showRename = obj => {
+    let { plot_mode } = this.state;
+    let arr = this.state[nameObj[plot_mode]];
+    if (obj.renameArr && obj.renameArr.length) {
+      obj.renameArr.forEach((item, index) => {
+        arr[index][plot_mode === "flower" ? "sample" : "name"] =
+          obj.renameArr[index];
+      });
+    }
+    this.setState(
+      {
+        ...obj,
+        [nameObj[plot_mode]]: arr
+      },
+      () => {
+        if (plot_mode === "flower" && obj.renameArr && obj.renameArr.length) {
+          this.flowerUpdate();
+        } else if (
+          plot_mode === "venn" &&
+          obj.renameArr &&
+          obj.renameArr.length
+        ) {
+          this.vennFn();
+        } else if (
+          plot_mode === "difference" &&
+          obj.renameArr &&
+          obj.renameArr.length
+        ) {
+          this.updateDraw();
+        }
+      }
+    );
+  };
+
+  renameDraw = () => {};
+
   render() {
     let {
       chartSet,
@@ -2874,7 +2938,9 @@ class GroupDiff extends Component {
       vennValue,
       compare_detail_arr,
       indeterminate,
-      checkedAll
+      checkedAll,
+      renameVisible,
+      renameArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -2921,7 +2987,11 @@ class GroupDiff extends Component {
                         project_id: this.project_id,
                         recordSelect: this.recordSelect,
                         exportFile: this.exportFile,
-                        exportArr: exportArr
+                        exportArr: exportArr,
+                        renameArr,
+                        rename: true,
+                        renameVisible: renameVisible,
+                        showHideRename: this.showRename
                       }}
                     />
                     <Dropdown

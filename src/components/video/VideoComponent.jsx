@@ -961,6 +961,8 @@ class AddCatalog extends Component {
 
   // 判断条件
   conditionFn = (arr, value) => {
+    console.log(arr);
+    console.log(value);
     if (!value) {
       return true;
     } else if (arr.indexOf(value) !== -1) {
@@ -1077,8 +1079,8 @@ class AddCatalog extends Component {
       children: []
     });
     originCatalogArr = [...JSON.parse(JSON.stringify(catalogArr))];
-    console.log(catalogArr);
-    console.log(originCatalogArr);
+    // console.log(catalogArr);
+    // console.log(originCatalogArr);
     this.setState({
       catalogArr,
       originCatalogArr,
@@ -1094,7 +1096,7 @@ class AddCatalog extends Component {
     this.disappearFn();
     catalogArr[index].fold = false;
     catalogArr[index].add = true;
-    console.log(catalogArr);
+    // console.log(catalogArr);
     this.setState(
       {
         catalogArr
@@ -1118,14 +1120,14 @@ class AddCatalog extends Component {
   renameCatalog = (firstIndex, secondIndex) => {
     let { catalogArr } = this.state;
     this.disappearFn();
-    console.log(firstIndex);
-    console.log(secondIndex);
+    // console.log(firstIndex);
+    // console.log(secondIndex);
     if (secondIndex || secondIndex === 0) {
       catalogArr[firstIndex].children[secondIndex].subModify = true;
     } else {
       catalogArr[firstIndex].modify = true;
     }
-    console.log(catalogArr);
+    // console.log(catalogArr);
     this.setState(
       {
         catalogArr
@@ -1144,8 +1146,8 @@ class AddCatalog extends Component {
   delCatalog = (firstIndex, secondIndex) => {
     let { catalogArr, originCatalogArr } = this.state;
     this.disappearFn();
-    console.log(firstIndex);
-    console.log(secondIndex);
+    // console.log(firstIndex);
+    // console.log(secondIndex);
     if (secondIndex || secondIndex === 0) {
       catalogArr[firstIndex].children.splice(secondIndex, 1);
     } else {
