@@ -411,7 +411,12 @@ class Ridgeline extends Component {
         g.selectAll("text")
           .attr("class", "xAxis-text")
           .attr("text-anchor", "middle")
-          .attr("transform", `rotate(${xaxisParam.x_text_rotate} ${0} ${0})`)
+          .attr(
+            "transform",
+            `rotate(${xaxisParam.x_text_rotate} ${
+              xaxisParam.x_text_rotate == "90" ? -12 : -15
+            } ${25})`
+          )
           .attr("fill", xaxisParam.x_text_color)
           .attr("font-size", xaxisParam.x_text_size)
           .attr("font-family", xaxisParam.x_title_font);

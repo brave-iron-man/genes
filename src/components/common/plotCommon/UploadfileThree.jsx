@@ -45,7 +45,7 @@ class UploadfileThree extends Component {
         if (res.data.code === 2000) {
           window.location.href = res.data.sample_url;
         } else {
-          message.error("示例文件不存在！");
+          message.error("请先登入，然后点击下载！");
         }
       });
     }
@@ -77,7 +77,7 @@ class UploadfileThree extends Component {
         if (res.data.code === 2000) {
           window.location.href = res.data.sample_url;
         } else {
-          message.error("示例文件不存在！");
+          message.error("请先登入，然后点击下载！");
         }
       });
     }
@@ -109,7 +109,7 @@ class UploadfileThree extends Component {
         if (res.data.code === 2000) {
           window.location.href = res.data.sample_url;
         } else {
-          message.error("示例文件不存在！");
+          message.error("请先登入，然后点击下载！");
         }
       });
     }

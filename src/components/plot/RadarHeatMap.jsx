@@ -117,7 +117,7 @@ class RadarHeatMap extends Component {
         x_text_font: "Arial",
         x_text_size: "12",
         x_text_color: "#000000",
-        rotate: "0"
+        rotate: "30"
       },
       yaxisParam: {
         y_text_font: "Arial",
