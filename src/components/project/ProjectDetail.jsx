@@ -118,7 +118,8 @@ const plotRoute = [
   "TraceSankeyPlot",
   "CylinderPlot",
   "InteWordCloud",
-  "TimeLinePlot"
+  "TimeLinePlot",
+  "InteLayerAreaPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
