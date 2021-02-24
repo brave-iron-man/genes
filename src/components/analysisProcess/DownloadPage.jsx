@@ -157,14 +157,14 @@ const DownloadPage = () => {
     <div className="appendix-container">
       <div className="details-content">
         <div className="content-body" style={{ paddingTop: "20px" }}>
-          <div className="top-title">
+          <div className="top-title" style={{ fontWeight: "600" }}>
             <span style={{ color: "red", fontStyle: "italic" }}>NEW！</span>
             标书撰写大礼包
           </div>
           <div className="content-body-details">
             <p
               className="article-container"
-              style={{ fontWeight: "600", fontSize: "20px", textIndent: "0" }}
+              style={{ fontWeight: "540", fontSize: "20px", textIndent: "0" }}
             >
               派森诺回馈新老客户——助力国家自然科学基金撰写，微生物组大礼包免费领！
             </p>
