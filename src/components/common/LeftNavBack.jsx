@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "antd";
 import { history } from "../../App";
-import { IconFont } from "./IconFontComponent";
+import { IconFont, IconFontSymbol } from "./IconFontComponent";
 import "../../style/leftNav";
 
 const { SubMenu } = Menu;
@@ -145,12 +145,13 @@ export default class LeftNav extends Component {
                       {val.name}
                     </span>
                     {val.icon2 && (
-                      <IconFont
+                      <IconFontSymbol
                         icon={val.icon2}
                         style={{
                           marginLeft: "7px",
-                          position: "relative",
-                          top: "2px"
+                          position: "absolute",
+                          top: "6px",
+                          fontSize: "40px"
                         }}
                       />
                     )}
