@@ -144,6 +144,16 @@ export default class LeftNav extends Component {
                       )}
                       {val.name}
                     </span>
+                    {val.icon2 && (
+                      <IconFont
+                        icon={val.icon2}
+                        style={{
+                          marginLeft: "7px",
+                          position: "relative",
+                          top: "2px"
+                        }}
+                      />
+                    )}
                   </Link>
                 </div>
               </Menu.Item>

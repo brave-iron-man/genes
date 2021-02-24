@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "20021128",
+      "name": "new",
+      "font_class": "new",
+      "unicode": "e812",
+      "unicode_decimal": 59410
+    },
+    {
+      "icon_id": "20021129",
+      "name": "write",
+      "font_class": "write",
+      "unicode": "e814",
+      "unicode_decimal": 59412
+    },
+    {
       "icon_id": "19843387",
       "name": "combination_1",
       "font_class": "combination_1",

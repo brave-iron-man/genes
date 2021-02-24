@@ -168,6 +168,9 @@ const AsyncMoreAnalysis = asyncProcessComponent(() =>
 const AsyncReferencePage = asyncProcessComponent(() =>
   import("../components/analysisProcess/ReferencePage")
 );
+const AsyncDownloadPage = asyncProcessComponent(() =>
+  import("../components/analysisProcess/DownloadPage")
+);
 
 class AnalysisRouter extends React.Component {
   render() {
@@ -427,6 +430,11 @@ class AnalysisRouter extends React.Component {
           path="/analysisProcess/appendixPage"
           exact
           component={AsyncAppendixPage}
+        />
+        <Route
+          path="/analysisProcess/downloadPage"
+          exact
+          component={AsyncDownloadPage}
         />
       </Switch>
     );

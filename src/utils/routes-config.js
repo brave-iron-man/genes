@@ -549,6 +549,14 @@ const AnalysisProcessRoutes = [
     key: "referencePage",
     icon: "icon-reference",
     selected: false
+  },
+  {
+    path: "/downloadPage",
+    name: "标书撰写大礼包",
+    key: "downloadPage",
+    icon: "icon-write",
+    selected: false,
+    icon2: "icon-new"
   }
 ];
 
