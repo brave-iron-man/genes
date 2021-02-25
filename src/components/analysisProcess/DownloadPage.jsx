@@ -191,7 +191,7 @@ const DownloadPage = () => {
               className="article-container"
               style={{ fontWeight: "800", fontSize: "20px", textIndent: "0" }}
             >
-              派森诺回馈新老客户——助力国家自然科学基金撰写，微生物组大礼包免费领！
+              派森诺回馈新老客户——助力国家自然科学基金申请，微生物组大礼包免费领！
             </p>
 
             <div className="article-container-new">
