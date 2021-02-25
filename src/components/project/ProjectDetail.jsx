@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2021-02-25 11:51:47
+ * @Last Modified time: 2021-02-25 11:56:24
  */
 
 import React, { Component, Fragment } from "react";
@@ -119,13 +119,9 @@ const plotRoute = [
   "CylinderPlot",
   "InteWordCloud",
   "TimeLinePlot",
-<<<<<<< HEAD
-  "InteLayerAreaPlot",
   "ErrorBarplot",
-  "ComDensityPlot"
-=======
+  "ComDensityPlot",
   "InteLayerAreaPlot"
->>>>>>> e2792fac8abf33b5bed3127fe057768cf6b20bc5
 ];
 // 绘图、云分析回退
 const goObj = {
