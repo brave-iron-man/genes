@@ -1,5 +1,6 @@
 import React from "react";
 import { Table } from "antd";
+import { IconFontSymbol } from "../common/IconFontComponent";
 
 const columns = [
   {
@@ -43,6 +44,20 @@ const dataSource = [
     name: "2021微生物组投稿选刊推荐",
     downloads: [
       "https://genescloud.cn/data/public/ref_data/mdiv_ad/2021%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E6%8A%95%E7%A8%BF%E9%80%89%E5%88%8A%E6%8E%A8%E8%8D%90.pdf"
+    ]
+  },
+  {
+    key: "16",
+    name: "Illumina-NovaSeq-6000-测序平台参数介绍",
+    downloads: [
+      "https://genescloud.cn/data/public/ref_data/mdiv_ad/Illumina-NovaSeq-6000-%E6%B5%8B%E5%BA%8F%E5%B9%B3%E5%8F%B0%E5%8F%82%E6%95%B0%E4%BB%8B%E7%BB%8D.pdf"
+    ]
+  },
+  {
+    key: "17",
+    name: "PacBio-Sequel-II-测序平台参数介绍",
+    downloads: [
+      "https://genescloud.cn/data/public/ref_data/mdiv_ad/PacBio-Sequel-II-%E6%B5%8B%E5%BA%8F%E5%B9%B3%E5%8F%B0%E5%8F%82%E6%95%B0%E4%BB%8B%E7%BB%8D.pdf"
     ]
   },
   {
@@ -130,7 +145,7 @@ const dataSource = [
     name: "《Nature Reviews Microbiology》：微生物组分析最佳实践",
     downloads: [
       "https://genescloud.cn/data/public/ref_data/mdiv_ad/Nature_Reviews_Microbiology-%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E5%88%86%E6%9E%90%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5.pdf",
-      ""
+      "https://genescloud.cn/data/public/ref_data/mdiv_ad/Nature_Reviews_Microbiology-%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E5%88%86%E6%9E%90%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5-%E7%BF%BB%E8%AF%91.pdf"
     ]
   },
   {
@@ -138,7 +153,7 @@ const dataSource = [
     name: "《Protein Cell》：扩增子和宏基因组数据分析实用指南",
     downloads: [
       "https://genescloud.cn/data/public/ref_data/mdiv_ad/Protein_Cell-%E6%89%A9%E5%A2%9E%E5%AD%90%E5%92%8C%E5%AE%8F%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E5%AE%9E%E7%94%A8%E6%8C%87%E5%8D%97.pdf",
-      ""
+      "https://genescloud.cn/data/public/ref_data/mdiv_ad/Protein_Cell-%E6%89%A9%E5%A2%9E%E5%AD%90%E5%92%8C%E5%AE%8F%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E5%AE%9E%E7%94%A8%E6%8C%87%E5%8D%97-%E7%BF%BB%E8%AF%91.pdf"
     ]
   },
   {
@@ -157,14 +172,24 @@ const DownloadPage = () => {
     <div className="appendix-container">
       <div className="details-content">
         <div className="content-body" style={{ paddingTop: "20px" }}>
-          <div className="top-title" style={{ fontWeight: "600" }}>
-            <span style={{ color: "red", fontStyle: "italic" }}>NEW！</span>
-            标书撰写大礼包
-          </div>
-          <div className="content-body-details">
+          {/* <div
+            className="top-title"
+            style={{ fontWeight: "600", fontSize: "24px" }}
+          > */}
+          {/* <span style={{ color: "red", fontStyle: "italic" }}>NEW！</span>
+            标书撰写大礼包 */}
+          <IconFontSymbol
+            icon="icon-bg_title"
+            style={{
+              fontSize: "270px",
+              height: "100px"
+            }}
+          />
+          {/* </div> */}
+          <div className="content-body-details" style={{ paddingTop: "0px" }}>
             <p
               className="article-container"
-              style={{ fontWeight: "540", fontSize: "20px", textIndent: "0" }}
+              style={{ fontWeight: "800", fontSize: "20px", textIndent: "0" }}
             >
               派森诺回馈新老客户——助力国家自然科学基金撰写，微生物组大礼包免费领！
             </p>
