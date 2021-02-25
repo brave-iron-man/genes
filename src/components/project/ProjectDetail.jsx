@@ -119,9 +119,13 @@ const plotRoute = [
   "CylinderPlot",
   "InteWordCloud",
   "TimeLinePlot",
+<<<<<<< HEAD
   "InteLayerAreaPlot",
   "ErrorBarplot",
   "ComDensityPlot"
+=======
+  "InteLayerAreaPlot"
+>>>>>>> e2792fac8abf33b5bed3127fe057768cf6b20bc5
 ];
 // 绘图、云分析回退
 const goObj = {

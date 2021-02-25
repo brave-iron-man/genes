@@ -309,7 +309,11 @@ class ChartRouter extends React.Component {
           component={AsyncTraceSankeyPlot}
         />
         <Route path="/chart/CylinderPlot" exact component={AsyncCylinderPlot} />
-        <Route path="/chart/Ridgeline" exact component={AsyncRidgeline} />
+        <Route
+          path="/chart/InteLayerAreaPlot"
+          exact
+          component={AsyncRidgeline}
+        />
         <Route path="/chart/TimeLinePlot" exact component={AsyncTimeLinePlot} />
       </Switch>
     );

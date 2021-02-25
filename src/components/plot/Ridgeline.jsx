@@ -43,7 +43,6 @@ import {
 import $ from "jquery";
 import "../../style/barplot";
 import "../../style/InteStripBarplot";
-const data = require("./RidgelineDataOther.json");
 
 let lineShapeArr = [
   {
@@ -146,63 +145,9 @@ class Ridgeline extends Component {
         bottom: 80,
         left: 0
       },
-      //data.plot_data
-      chartData: {
-        category: [
-          "AAAAA",
-          "BBBBB",
-          "CCCCC",
-          "DDDDD",
-          "EEEEE",
-          "FFFFF",
-          "GGGGG",
-          "HHHHH"
-        ],
-        series: [
-          {
-            name: "series1",
-            values: [100, 232, 54, 212, 123, 122, 125, 53]
-          },
-          {
-            name: "series2",
-            values: [342, 632, 254, 212, 523, 222, 165, 83]
-          },
-          {
-            name: "series3",
-            values: [160, 332, 544, 272, 323, 622, 225, 633]
-          },
-          {
-            name: "series4",
-            values: [40, 93, 254, 222, 133, 122, 125, 153]
-          },
-          {
-            name: "series5",
-            values: [50, 932, 254, 222, 123, 122, 125, 153]
-          },
-          {
-            name: "series6",
-            values: [540, 92, 254, 222, 123, 122, 125, 153]
-          },
-          {
-            name: "series7",
-            values: [40, 92, 254, 222, 133, 122, 125, 153]
-          },
-          {
-            name: "series8",
-            values: [40, 32, 254, 222, 123, 122, 125, 153]
-          },
-          {
-            name: "series9",
-            values: [540, 932, 254, 222, 133, 222, 125, 153]
-          },
-          {
-            name: "series10",
-            values: [40, 32, 254, 222, 233, 122, 125, 153]
-          }
-        ]
-      }
+      chartData: {}
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -227,11 +172,10 @@ class Ridgeline extends Component {
       );
     } else {
       if (this.props.location.state) {
-        // let project_id = this.props.location.state.project_id;
-        // this.previewData(project_id);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
-        // this.sampleFn(false);
-        this.resizeChange();
+        this.sampleFn(false);
       }
     }
   }
@@ -528,7 +472,7 @@ class Ridgeline extends Component {
   };
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=StreamGraph").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=InteLayerAreaPlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -821,32 +765,32 @@ class Ridgeline extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const {
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   project_id
-    // } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam
-    // );
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.saveArg();
-    //     this.resizeChange();
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      project_id
+    } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam
+    );
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.saveArg();
+        this.resizeChange();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   paramsFn = () => {
@@ -867,48 +811,48 @@ class Ridgeline extends Component {
     );
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
-    params["plot_name"] = "StreamGraph";
+    params["plot_name"] = "InteLayerAreaPlot";
     return params;
   };
 
   submitImg = () => {
-    // if (!storageFn("token")) {
-    //   this.props.args.showPopup(1);
-    //   return false;
-    // }
-    // if (this.state.submitState !== 0) {
-    //   return false;
-    // }
-    // let params = this.paramsFn();
-    // this.setState({
-    //   submitState: 2,
-    //   submitTxt: "绘图中..."
-    // });
-    // handleFetchPostJson("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     let chartData = res.data.plot_data.plot_data;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         chartData: chartData
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //         this.resizeChange();
-    //       }
-    //     );
-    //   } else {
-    //     this.setState({
-    //       submitState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //     message.error(res.data.message);
-    //   }
-    // });
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    let params = this.paramsFn();
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        let chartData = res.data.plot_data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            chartData: chartData
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   saveArg = () => {
@@ -947,7 +891,7 @@ class Ridgeline extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "交互山脊线图",
+      prefix: "交互分层面积图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -1042,7 +986,7 @@ class Ridgeline extends Component {
             </div>
             <CloudTitleComponent
               helpBool={true}
-              title="交互山脊线图"
+              title="交互分层面积图"
               helpTitle="查看帮助"
             />
             <div
