@@ -501,7 +501,9 @@ export const fontTransform = {
   CylinderPlot: "icon-cylinder_gauge",
   InteWordCloud: "icon-word_cloud_1",
   TimeLinePlot: "icon-Gradient_line",
-  ridgeline_Plot: "icon-ridgeline_Plot"
+  InteLayerAreaPlot: "icon-ridgeline_Plot",
+  ComDensityPlot: "icon-combination_1",
+  ErrorBarplot: "icon-error_map_1"
 };
 
 // 匹配h1、h2标签、属性、内容
