@@ -36,7 +36,9 @@ import {
 import {
   colorRgb,
   removeColPickMethod,
-  dataReorganization
+  dataReorganization,
+  font_list,
+  fontsize_list
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -58,9 +60,7 @@ const color_backup = {
   sixth_color: "DEF",
   seventh_color: "NPG"
 };
-
 const styleArr = ["darkgrid", "whitegrid", "dark", "white", "ticks"];
-
 const paletteArr = ["deep", "muted", "bright", "pastel", "dark", "colorblind"];
 
 class DensityMap extends Component {
@@ -91,6 +91,8 @@ class DensityMap extends Component {
       borderState: false,
       xaxisMainState: false,
       yaxisMainState: false,
+      xaxisBorderState: false,
+      yaxisBorderState: false,
       legendState: false,
 
       color_tip: "seventh_color",
@@ -108,11 +110,46 @@ class DensityMap extends Component {
       themeMainParam: {},
       parameterParam: {},
       borderParam: {},
-      xaxisMainParam: {},
-      yaxisMainParam: {},
-      xaxisBorderParam: {},
-      yaxisBorderParam: {},
-      legendParam: {},
+      xaxisMainParam: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_fontsize: "12",
+        x_title_fontcolor: "#000000",
+        x_label_font: "Arial",
+        x_label_fontsize: "12",
+        x_label_fontcolor: "#000000",
+        x_label_fontrotation: "0"
+      },
+      yaxisMainParam: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_fontsize: "12",
+        y_title_fontcolor: "#000000",
+        y_label_font: "Arial",
+        y_label_fontsize: "12",
+        y_label_fontcolor: "#000000",
+        y_label_fontrotation: "0"
+      },
+      xaxisBorderParam: {
+        x_label_font: "Arial",
+        x_label_fontsize: "12",
+        x_label_fontcolor: "#000000",
+        x_label_fontrotation: "0"
+      },
+      yaxisBorderParam: {
+        y_label_font: "Arial",
+        y_label_fontsize: "12",
+        y_label_fontcolor: "#000000",
+        y_label_fontrotation: "0"
+      },
+      legendParam: {
+        title: "",
+        pos: "0",
+        title_font: "Arial",
+        title_fontsize: "12",
+        label_font: "Arial",
+        label_fontsize: "12"
+      },
       iconSelectedArr: [
         {
           icon: "icon-g_all",
@@ -415,7 +452,14 @@ class DensityMap extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam } = this.state;
+    const {
+      chartParam,
+      xaxisMainParam,
+      yaxisMainParam,
+      xaxisBorderParam,
+      yaxisBorderParam,
+      legendParam
+    } = this.state;
     if (param == "chartParam") {
       if (name == "color_tip") {
         chartParam["color"] = color_backup[value];
@@ -430,9 +474,24 @@ class DensityMap extends Component {
       } else {
         chartParam[name] = value;
       }
+    } else if (param == "xaxisMainParam") {
+      xaxisMainParam[name] = value;
+    } else if (param == "yaxisMainParam") {
+      yaxisMainParam[name] = value;
+    } else if (param == "xaxisBorderParam") {
+      xaxisBorderParam[name] = value;
+    } else if (param == "yaxisBorderParam") {
+      yaxisBorderParam[name] = value;
+    } else if (param == "legendParam") {
+      legendParam[name] = value;
     }
     this.setState({
-      chartParam: chartParam
+      chartParam: chartParam,
+      xaxisMainParam: xaxisMainParam,
+      yaxisMainParam: yaxisMainParam,
+      xaxisBorderParam: xaxisBorderParam,
+      yaxisBorderParam: yaxisBorderParam,
+      legendParam: legendParam
     });
   };
 
@@ -453,55 +512,80 @@ class DensityMap extends Component {
     } else if (index == 4) {
       chartParam["kind"] = "reg";
     }
-    this.setState(
-      {
-        selected,
-        chartParam: chartParam
-      },
-      () => {
-        console.log(chartParam.kind);
-      }
-    );
+    this.setState({
+      selected,
+      chartParam: chartParam
+    });
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".rect-color", ".rect-color-colpick");
-    this.colorSelect(".correlation-color", ".correlation-color-colpick");
-    this.colorSelect(".shadow-color", ".shadow-color-colpick");
+    this.colorSelect(".xaxisMain-color", ".xaxisMain-color-colpick");
+    this.colorSelect(".xaxisMain-text-color", ".xaxisMain-text-color-colpick");
+    this.colorSelect(".yaxisMain-color", ".yaxisMain-color-colpick");
+    this.colorSelect(".yaxisMain-text-color", ".yaxisMain-text-color-colpick");
+    this.colorSelect(
+      ".xaxisBorder-text-color",
+      ".xaxisBorder-text-color-colpick"
+    );
+    this.colorSelect(
+      ".yaxisBorder-text-color",
+      ".yaxisBorder-text-color-colpick"
+    );
   };
 
   fixColor = val => {
-    const { chartParam } = this.state;
-    if (val == ".rect-color") {
-      return colorPrefix(chartParam.rect_col);
-    } else if (val == ".correlation-color") {
-      return colorPrefix(chartParam.number_col);
-    } else if (val == ".shadow-color") {
-      return colorPrefix(chartParam.shade_col);
-    } else if (val == ".sign-color") {
-      return colorPrefix(chartParam.pch_col);
+    const {
+      xaxisMainParam,
+      yaxisMainParam,
+      xaxisBorderParam,
+      yaxisBorderParam
+    } = this.state;
+    if (val == ".xaxisMain-color") {
+      return colorPrefix(xaxisMainParam.x_title_fontcolor);
+    } else if (val == ".xaxisMain-text-color") {
+      return colorPrefix(xaxisMainParam.x_label_fontcolor);
+    } else if (val == ".yaxisMain-text-color") {
+      return colorPrefix(yaxisMainParam.y_label_fontcolor);
+    } else if (val == ".yaxisMain-color") {
+      return colorPrefix(yaxisMainParam.y_title_fontcolor);
+    } else if (val == ".xaxisBorder-text-color") {
+      return colorPrefix(xaxisBorderParam.x_title_fontcolor);
+    } else if (val == ".yaxisBorder-text-color") {
+      return colorPrefix(yaxisBorderParam.y_title_fontcolor);
     }
   };
 
   colorSelect = (val, el) => {
-    const { chartParam } = this.state;
+    const {
+      xaxisMainParam,
+      yaxisMainParam,
+      xaxisBorderParam,
+      yaxisBorderParam
+    } = this.state;
     $(val).colpick({
       layout: "rgbhex",
       color: this.fixColor(val),
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
-        if (val == ".rect-color") {
-          chartParam.rect_col = "#" + hex;
-        } else if (val == ".correlation-color") {
-          chartParam.number_col = "#" + hex;
-        } else if (val == ".shadow-color") {
-          chartParam.shade_col = "#" + hex;
-        } else if (val == ".sign-color") {
-          chartParam.pch_col = "#" + hex;
+        if (val == ".xaxisMain-color") {
+          xaxisMainParam.x_title_fontcolor = "#" + hex;
+        } else if (val == ".xaxisMain-text-color") {
+          xaxisMainParam.x_label_fontcolor = "#" + hex;
+        } else if (val == ".yaxisMain-color") {
+          yaxisMainParam.y_title_fontcolor = "#" + hex;
+        } else if (val == ".yaxisMain-text-color") {
+          yaxisMainParam.y_label_fontcolor = "#" + hex;
+        } else if (val == ".xaxisBorder-text-color") {
+          xaxisBorderParam.x_label_fontcolor = "#" + hex;
+        } else if (val == ".yaxisBorder-text-color") {
+          yaxisBorderParam.y_label_fontcolor = "#" + hex;
         }
         this.setState({
-          chartParam: chartParam
+          xaxisMainParam: xaxisMainParam,
+          yaxisMainParam: yaxisMainParam,
+          xaxisBorderParam: xaxisBorderParam,
+          yaxisBorderParam: yaxisBorderParam
         });
         $(el).colpickHide();
       }
@@ -609,124 +693,124 @@ class DensityMap extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    this.paramsFn();
-    if (this.state.submitState !== 0) {
-      return false;
-    }
-    this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
-    });
-    handleFetchPostJson("/plottool/cor/", this.paramsFn())
-      .then(res => {
-        if (res.data.code !== 2000) {
-          this.setState({
-            submitState: 0,
-            updateState: 0,
-            submitTxt: "提交绘图"
-          });
-          message.warning(res.data.message);
-        } else {
-          message.success("绘图成功");
-          const download_obj = { png: "", pdf: "", table: "" };
-          download_obj["pdf"] = res.data.result_data.pdf.down_url;
-          download_obj["png"] = res.data.result_data.png.down_url;
-          download_obj["table"] = res.data.result_data.zip.down_url;
-          storageFn("tab", 1);
-          this.setState(
-            {
-              project_path:
-                res.data.result_data.png.preview +
-                "?random=" +
-                new Date().toUTCString(),
-              tab: 1,
-              submitState: 2,
-              updateState: 2,
-              submitTxt: "提交绘图",
-              download_obj: download_obj,
-              project_id: res.data.project_id
-            },
-            () => {
-              this.saveArg();
-            }
-          );
-        }
-      })
-      .catch(() => {
-        this.setState({
-          submitState: 0,
-          updateState: 0,
-          submitTxt: "提交绘图"
-        });
-      });
+    // if (!storageFn("token")) {
+    //   this.props.args.showPopup(1);
+    //   return false;
+    // }
+    // this.paramsFn();
+    // if (this.state.submitState !== 0) {
+    //   return false;
+    // }
+    // this.setState({
+    //   submitState: 1,
+    //   submitTxt: "绘图中..."
+    // });
+    // handleFetchPostJson("/plottool/cor/", this.paramsFn())
+    //   .then(res => {
+    //     if (res.data.code !== 2000) {
+    //       this.setState({
+    //         submitState: 0,
+    //         updateState: 0,
+    //         submitTxt: "提交绘图"
+    //       });
+    //       message.warning(res.data.message);
+    //     } else {
+    //       message.success("绘图成功");
+    //       const download_obj = { png: "", pdf: "", table: "" };
+    //       download_obj["pdf"] = res.data.result_data.pdf.down_url;
+    //       download_obj["png"] = res.data.result_data.png.down_url;
+    //       download_obj["table"] = res.data.result_data.zip.down_url;
+    //       storageFn("tab", 1);
+    //       this.setState(
+    //         {
+    //           project_path:
+    //             res.data.result_data.png.preview +
+    //             "?random=" +
+    //             new Date().toUTCString(),
+    //           tab: 1,
+    //           submitState: 2,
+    //           updateState: 2,
+    //           submitTxt: "提交绘图",
+    //           download_obj: download_obj,
+    //           project_id: res.data.project_id
+    //         },
+    //         () => {
+    //           this.saveArg();
+    //         }
+    //       );
+    //     }
+    //   })
+    //   .catch(() => {
+    //     this.setState({
+    //       submitState: 0,
+    //       updateState: 0,
+    //       submitTxt: "提交绘图"
+    //     });
+    //   });
   };
 
   updateImg = () => {
-    const {
-      project_id,
-      chartParam,
-      themeMainParam,
-      parameterParam,
-      borderParam,
-      xaxisMainParam,
-      yaxisMainParam,
-      xaxisBorderParam,
-      yaxisBorderParam,
-      legendParam
-    } = this.state;
-    if (!this.state.updateState) {
-      return false;
-    }
-    this.setState({
-      updateState: 1,
-      updateTxt: "更新中..."
-    });
-    const plot_param = Object.assign(
-      {},
-      chartParam,
-      themeMainParam,
-      parameterParam,
-      borderParam,
-      xaxisMainParam,
-      yaxisMainParam,
-      xaxisBorderParam,
-      yaxisBorderParam,
-      legendParam
-    );
-    const params = {};
-    params["project_id"] = project_id;
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/cor/", params).then(res => {
-      this.setState({
-        updateState: 2,
-        updateTxt: "更新绘图"
-      });
-      if (res.data.code === 2000) {
-        message.success("更新成功");
-        const download_obj = { png: "", pdf: "", table: "" };
-        download_obj["pdf"] = res.data.result_data.pdf.down_url;
-        download_obj["png"] = res.data.result_data.png.down_url;
-        download_obj["table"] = res.data.result_data.zip.down_url;
-        this.setState(
-          {
-            project_path:
-              res.data.result_data.png.preview +
-              "?random=" +
-              new Date().toUTCString(),
-            download_obj: download_obj
-          },
-          () => {
-            this.saveArg();
-          }
-        );
-      } else {
-        message.error("更新失败");
-      }
-    });
+    // const {
+    //   project_id,
+    //   chartParam,
+    //   themeMainParam,
+    //   parameterParam,
+    //   borderParam,
+    //   xaxisMainParam,
+    //   yaxisMainParam,
+    //   xaxisBorderParam,
+    //   yaxisBorderParam,
+    //   legendParam
+    // } = this.state;
+    // if (!this.state.updateState) {
+    //   return false;
+    // }
+    // this.setState({
+    //   updateState: 1,
+    //   updateTxt: "更新中..."
+    // });
+    // const plot_param = Object.assign(
+    //   {},
+    //   chartParam,
+    //   themeMainParam,
+    //   parameterParam,
+    //   borderParam,
+    //   xaxisMainParam,
+    //   yaxisMainParam,
+    //   xaxisBorderParam,
+    //   yaxisBorderParam,
+    //   legendParam
+    // );
+    // const params = {};
+    // params["project_id"] = project_id;
+    // params["plot_param"] = plot_param;
+    // handleFetchPut("/plottool/cor/", params).then(res => {
+    //   this.setState({
+    //     updateState: 2,
+    //     updateTxt: "更新绘图"
+    //   });
+    //   if (res.data.code === 2000) {
+    //     message.success("更新成功");
+    //     const download_obj = { png: "", pdf: "", table: "" };
+    //     download_obj["pdf"] = res.data.result_data.pdf.down_url;
+    //     download_obj["png"] = res.data.result_data.png.down_url;
+    //     download_obj["table"] = res.data.result_data.zip.down_url;
+    //     this.setState(
+    //       {
+    //         project_path:
+    //           res.data.result_data.png.preview +
+    //           "?random=" +
+    //           new Date().toUTCString(),
+    //         download_obj: download_obj
+    //       },
+    //       () => {
+    //         this.saveArg();
+    //       }
+    //     );
+    //   } else {
+    //     message.error("更新失败");
+    //   }
+    // });
   };
 
   downloadButton = value => {
@@ -1061,41 +1145,711 @@ class DensityMap extends Component {
                   xaxisMainState={this.state.xaxisMainState}
                   diagramFn={this.diagramFn}
                 />
-                <ItemListContainer
-                  tips={this.state.xaxisMainState}
-                ></ItemListContainer>
+                <ItemListContainer tips={this.state.xaxisMainState}>
+                  <div className="third-title">标题样式</div>
+                  <div className="caption">
+                    <div className="caption-item1 new-chart-title">标题</div>
+                    <Input
+                      value={xaxisMainParam.x_title}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "x_title",
+                          "xaxisMainParam"
+                        )
+                      }
+                      className="caption-item2 new-right-element"
+                    />
+                  </div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={xaxisMainParam.x_title_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_title_font",
+                          "xaxisMainParam"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={xaxisMainParam.x_title_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_title_fontsize",
+                          "xaxisMainParam"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{
+                            background: xaxisMainParam.x_title_fontcolor
+                          }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(xaxisMainParam.x_title_fontcolor)}
+                        </div>
+                        <div className="xaxisMain-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move xaxisMain-color-colpick"></div>
+                  </div>
+
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={xaxisMainParam.x_label_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_label_font",
+                          "xaxisMainParam",
+                          "tag"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={xaxisMainParam.x_label_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_label_fontsize",
+                          "xaxisMainParam",
+                          "tag"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{
+                            background: xaxisMainParam.x_label_fontcolor
+                          }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(xaxisMainParam.x_label_fontcolor)}
+                        </div>
+                        <div className="xaxisMain-text-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move xaxisMain-text-color-colpick"></div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-color-item1 new-chart-title">
+                      角度
+                    </div>
+                    <Select
+                      value={xaxisMainParam.x_label_fontrotation}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_label_fontrotation",
+                          "xaxisMainParam"
+                        )
+                      }
+                    >
+                      {["-90", "-60", "-45", "0", "45", "60", "90"].map(
+                        (item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        }
+                      )}
+                    </Select>
+                  </div>
+                </ItemListContainer>
 
                 <YaxisMainSet
                   yaxisMainState={this.state.yaxisMainState}
                   diagramFn={this.diagramFn}
                 />
-                <ItemListContainer
-                  tips={this.state.yaxisMainState}
-                ></ItemListContainer>
+                <ItemListContainer tips={this.state.yaxisMainState}>
+                  <div className="third-title">标题样式</div>
+                  <div className="caption">
+                    <div className="caption-item1 new-chart-title">标题</div>
+                    <Input
+                      value={yaxisMainParam.y_title}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "y_title",
+                          "yaxisMainParam"
+                        )
+                      }
+                      className="caption-item2 new-right-element"
+                    />
+                  </div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={yaxisMainParam.y_title_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_title_font",
+                          "yaxisMainParam"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={yaxisMainParam.y_title_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_title_fontsize",
+                          "yaxisMainParam"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{
+                            background: yaxisMainParam.y_title_fontcolor
+                          }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(yaxisMainParam.y_title_fontcolor)}
+                        </div>
+                        <div className="yaxisMain-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move yaxisMain-color-colpick"></div>
+                  </div>
+
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={yaxisMainParam.y_label_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_label_font",
+                          "yaxisMainParam",
+                          "tag"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={yaxisMainParam.y_label_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_label_fontsize",
+                          "yaxisMainParam",
+                          "tag"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{
+                            background: yaxisMainParam.y_label_fontcolor
+                          }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(yaxisMainParam.y_label_fontcolor)}
+                        </div>
+                        <div className="yaxisMain-text-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move yaxisMain-text-color-colpick"></div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-color-item1 new-chart-title">
+                      角度
+                    </div>
+                    <Select
+                      value={yaxisMainParam.y_label_fontrotation}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_label_fontrotation",
+                          "yaxisMainParam"
+                        )
+                      }
+                    >
+                      {["-90", "-60", "-45", "0", "45", "60", "90"].map(
+                        (item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        }
+                      )}
+                    </Select>
+                  </div>
+                </ItemListContainer>
 
                 <XaxisBorderSet
                   xaxisBorderState={this.state.xaxisBorderState}
                   diagramFn={this.diagramFn}
                 />
-                <ItemListContainer
-                  tips={this.state.xaxisBorderState}
-                ></ItemListContainer>
+                <ItemListContainer tips={this.state.xaxisBorderState}>
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={xaxisBorderParam.x_label_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_label_font",
+                          "xaxisBorderParam",
+                          "tag"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={xaxisBorderParam.x_label_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_label_fontsize",
+                          "xaxisBorderParam",
+                          "tag"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{
+                            background: xaxisBorderParam.x_label_fontcolor
+                          }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(xaxisBorderParam.x_label_fontcolor)}
+                        </div>
+                        <div className="xaxisBorder-text-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move xaxisBorder-text-color-colpick"></div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-color-item1 new-chart-title">
+                      角度
+                    </div>
+                    <Select
+                      value={xaxisBorderParam.x_label_fontrotation}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_label_fontrotation",
+                          "xaxisBorderParam"
+                        )
+                      }
+                    >
+                      {["-90", "-60", "-45", "0", "45", "60", "90"].map(
+                        (item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        }
+                      )}
+                    </Select>
+                  </div>
+                </ItemListContainer>
 
                 <YaxisBorderSet
                   yaxisBorderState={this.state.yaxisBorderState}
                   diagramFn={this.diagramFn}
                 />
-                <ItemListContainer
-                  tips={this.state.yaxisBorderState}
-                ></ItemListContainer>
+                <ItemListContainer tips={this.state.yaxisBorderState}>
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={yaxisBorderParam.y_label_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_label_font",
+                          "yaxisBorderParam",
+                          "tag"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={yaxisBorderParam.y_label_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_label_fontsize",
+                          "yaxisBorderParam",
+                          "tag"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{
+                            background: yaxisBorderParam.y_label_fontcolor
+                          }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(yaxisBorderParam.y_label_fontcolor)}
+                        </div>
+                        <div className="yaxisBorder-text-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move yaxisBorder-text-color-colpick"></div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-color-item1 new-chart-title">
+                      角度
+                    </div>
+                    <Select
+                      value={yaxisBorderParam.y_label_fontrotation}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_label_fontrotation",
+                          "yaxisBorderParam"
+                        )
+                      }
+                    >
+                      {["-90", "-60", "-45", "0", "45", "60", "90"].map(
+                        (item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        }
+                      )}
+                    </Select>
+                  </div>
+                </ItemListContainer>
 
                 <LegendSet
                   legendState={this.state.legendState}
                   diagramFn={this.diagramFn}
                 />
-                <ItemListContainer
-                  tips={this.state.legendState}
-                ></ItemListContainer>
+                <ItemListContainer tips={this.state.legendState}>
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 30 }}
+                  >
+                    <div className="chart-color-item1 new-chart-title">
+                      方向
+                    </div>
+                    <Select
+                      value={legendParam.pos}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(value, "pos", "legendParam")
+                      }
+                    >
+                      {[
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10"
+                      ].map((item, index) => {
+                        return (
+                          <Option key={index} value={item}>
+                            {item}
+                          </Option>
+                        );
+                      })}
+                    </Select>
+                  </div>
+
+                  <div className="third-title">标题样式</div>
+                  <div className="caption">
+                    <div className="caption-item1 new-chart-title">标题</div>
+                    <Input
+                      value={legendParam.title}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "title",
+                          "legendParam"
+                        )
+                      }
+                      className="caption-item2 new-right-element"
+                    />
+                  </div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={legendParam.title_font}
+                      onChange={value =>
+                        this.formValueChange(value, "title_font", "legendParam")
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={legendParam.title_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "title_fontsize",
+                          "legendParam"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={legendParam.label_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "label_font",
+                          "legendParam",
+                          "tag"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={legendParam.label_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "label_fontsize",
+                          "legendParam",
+                          "tag"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+                </ItemListContainer>
               </ul>
             </AdjustmentContainer>
             {this.state.tab === 1 && (
