@@ -6,6 +6,160 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "20081314",
+      "name": "poly",
+      "font_class": "poly",
+      "unicode": "e821",
+      "unicode_decimal": 59425
+    },
+    {
+      "icon_id": "20081315",
+      "name": "bars",
+      "font_class": "bars",
+      "unicode": "e822",
+      "unicode_decimal": 59426
+    },
+    {
+      "icon_id": "20081316",
+      "name": "g_poly",
+      "font_class": "g_poly",
+      "unicode": "e823",
+      "unicode_decimal": 59427
+    },
+    {
+      "icon_id": "20081317",
+      "name": "g_bars",
+      "font_class": "g_bars",
+      "unicode": "e824",
+      "unicode_decimal": 59428
+    },
+    {
+      "icon_id": "20081318",
+      "name": "g_step",
+      "font_class": "g_step",
+      "unicode": "e825",
+      "unicode_decimal": 59429
+    },
+    {
+      "icon_id": "20081319",
+      "name": "step",
+      "font_class": "step",
+      "unicode": "e826",
+      "unicode_decimal": 59430
+    },
+    {
+      "icon_id": "20081204",
+      "name": "g_dodge",
+      "font_class": "g_dodge",
+      "unicode": "e827",
+      "unicode_decimal": 59431
+    },
+    {
+      "icon_id": "20081205",
+      "name": "g_fill",
+      "font_class": "g_fill",
+      "unicode": "e828",
+      "unicode_decimal": 59432
+    },
+    {
+      "icon_id": "20081206",
+      "name": "dodge",
+      "font_class": "dodge",
+      "unicode": "e829",
+      "unicode_decimal": 59433
+    },
+    {
+      "icon_id": "20081207",
+      "name": "stack",
+      "font_class": "stack",
+      "unicode": "e82a",
+      "unicode_decimal": 59434
+    },
+    {
+      "icon_id": "20081208",
+      "name": "fill",
+      "font_class": "fill",
+      "unicode": "e82b",
+      "unicode_decimal": 59435
+    },
+    {
+      "icon_id": "20081209",
+      "name": "g_stack",
+      "font_class": "g_stack",
+      "unicode": "e82c",
+      "unicode_decimal": 59436
+    },
+    {
+      "icon_id": "20047851",
+      "name": "g_reg",
+      "font_class": "g_reg",
+      "unicode": "e820",
+      "unicode_decimal": 59424
+    },
+    {
+      "icon_id": "20047847",
+      "name": "g_scatter",
+      "font_class": "g_scatter",
+      "unicode": "e81f",
+      "unicode_decimal": 59423
+    },
+    {
+      "icon_id": "20047836",
+      "name": "g_hex",
+      "font_class": "g_hex",
+      "unicode": "e81e",
+      "unicode_decimal": 59422
+    },
+    {
+      "icon_id": "20047823",
+      "name": "g_hist",
+      "font_class": "g_hist",
+      "unicode": "e81d",
+      "unicode_decimal": 59421
+    },
+    {
+      "icon_id": "20047818",
+      "name": "g_kde",
+      "font_class": "g_kde",
+      "unicode": "e81c",
+      "unicode_decimal": 59420
+    },
+    {
+      "icon_id": "20047803",
+      "name": "reg",
+      "font_class": "reg",
+      "unicode": "e81b",
+      "unicode_decimal": 59419
+    },
+    {
+      "icon_id": "20047778",
+      "name": "scatter",
+      "font_class": "scatter",
+      "unicode": "e81a",
+      "unicode_decimal": 59418
+    },
+    {
+      "icon_id": "20047776",
+      "name": "hex",
+      "font_class": "hex",
+      "unicode": "e819",
+      "unicode_decimal": 59417
+    },
+    {
+      "icon_id": "20047746",
+      "name": "hist",
+      "font_class": "hist",
+      "unicode": "e818",
+      "unicode_decimal": 59416
+    },
+    {
+      "icon_id": "20047740",
+      "name": "kde",
+      "font_class": "kde",
+      "unicode": "e817",
+      "unicode_decimal": 59415
+    },
+    {
       "icon_id": "20045011",
       "name": "bg_title",
       "font_class": "bg_title",

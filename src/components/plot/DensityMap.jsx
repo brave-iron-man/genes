@@ -4,11 +4,11 @@ import {
   Select,
   message,
   Radio,
-  Switch,
   Menu,
   Dropdown,
   Icon,
-  Tooltip
+  Slider,
+  Checkbox
 } from "antd";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -20,7 +20,7 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { coloArr } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
+import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   ChartSet,
@@ -37,7 +37,7 @@ import {
   colorRgb,
   removeColPickMethod,
   dataReorganization,
-  font_list,
+  font_list_image,
   fontsize_list
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
@@ -97,6 +97,22 @@ class DensityMap extends Component {
 
       color_tip: "seventh_color",
       color_tip2: "seventh_color",
+
+      color_main_scatter: "seventh_color",
+      color_border_scatter: "seventh_color",
+
+      color_main_kde: "seventh_color",
+      color_border_kde: "seventh_color",
+
+      color_main_hist: "seventh_color",
+      color_border_hist: "seventh_color",
+
+      color_main_reg: "seventh_color",
+      color_border_reg: "seventh_color",
+
+      color_main_hex: "seventh_color",
+      color_border_hex: "seventh_color",
+
       chartParam: {
         color: "NPG",
         color2: "NPG",
@@ -107,37 +123,106 @@ class DensityMap extends Component {
         space: "",
         ratio: ""
       },
-      themeMainParam: {},
+      themeMainParam: {
+        alpha: 0.5,
+        scatterMain: {
+          palette: "NPG",
+          s: "10",
+          marker: "circle"
+        },
+        kdeMain: {
+          fill: true,
+          levels: "5",
+          palette: "NPG",
+          bw_method: "5",
+          bw_adjust: "5"
+        },
+        histMain: {
+          bins: "5",
+          log_scale: true,
+          palette: "NPG"
+        },
+        regMain: {
+          s: "5",
+          marker: "circle",
+          color: "NPG",
+          ci: "5",
+          logx: true,
+          fill: true
+        },
+        hexMain: {
+          gridsize: "4,6",
+          bins: "5",
+          xscale: "linear",
+          yscale: "linear",
+          cmap: "NPG"
+        }
+      },
+      borderParam: {
+        alpha: 0.5,
+        marginal_ticks: true,
+        scatterBorder: {
+          palette: "NPG",
+          fill: true
+        },
+        kdeBorder: {
+          palette: "NPG",
+          fill: true
+        },
+        histBorder: {
+          palette: "NPG",
+          kde: true,
+          bins: "5",
+          multiple: "fill",
+          element: "bars",
+          fill: true
+        },
+        regBorder: {
+          kde: true,
+          bins: "5",
+          multiple: "fill",
+          element: "bars",
+          color: "NPG",
+          fill: true
+        },
+        hexBorder: {
+          kde: true,
+          bins: "5",
+          multiple: "fill",
+          element: "bars",
+          palette: "NPG",
+          fill: true
+        }
+      },
       parameterParam: {},
-      borderParam: {},
       xaxisMainParam: {
         x_title: "",
-        x_title_font: "Arial",
+        x_title_font: "sans",
         x_title_fontsize: "12",
         x_title_fontcolor: "#000000",
-        x_label_font: "Arial",
+        x_label_font: "sans",
         x_label_fontsize: "12",
         x_label_fontcolor: "#000000",
         x_label_fontrotation: "0"
       },
       yaxisMainParam: {
         y_title: "",
-        y_title_font: "Arial",
+        y_title_font: "sans",
         y_title_fontsize: "12",
         y_title_fontcolor: "#000000",
-        y_label_font: "Arial",
+        y_label_font: "sans",
         y_label_fontsize: "12",
         y_label_fontcolor: "#000000",
         y_label_fontrotation: "0"
       },
       xaxisBorderParam: {
-        x_label_font: "Arial",
+        x_label_font: "sans",
         x_label_fontsize: "12",
         x_label_fontcolor: "#000000",
         x_label_fontrotation: "0"
       },
       yaxisBorderParam: {
-        y_label_font: "Arial",
+        y_label_font: "sans",
         y_label_fontsize: "12",
         y_label_fontcolor: "#000000",
         y_label_fontrotation: "0"
@@ -145,43 +230,169 @@ class DensityMap extends Component {
       legendParam: {
         title: "",
         pos: "0",
-        title_font: "Arial",
+        title_font: "sans",
         title_fontsize: "12",
-        label_font: "Arial",
+        label_font: "sans",
         label_fontsize: "12"
       },
       iconSelectedArr: [
         {
-          icon: "icon-g_all",
-          iconActive: "icon-all",
+          icon: "icon-g_scatter",
+          iconActive: "icon-scatter",
           name: "scatter"
         },
         {
-          icon: "icon-g_left_half",
-          iconActive: "icon-left_half",
+          icon: "icon-g_hist",
+          iconActive: "icon-hist",
           name: "hist",
           disabled: false
         },
         {
-          icon: "icon-g_right_half",
-          iconActive: "icon-right_half",
+          icon: "icon-g_hex",
+          iconActive: "icon-hex",
           name: "hex",
           disabled: false
         },
         {
-          icon: "icon-g_space",
-          iconActive: "icon-space",
+          icon: "icon-g_kde",
+          iconActive: "icon-kde",
           name: "kde",
           disabled: false
         },
         {
-          icon: "icon-g_border_heat_map",
-          iconActive: "icon-border_heat_map",
+          icon: "icon-g_reg",
+          iconActive: "icon-reg",
           name: "reg",
           disabled: false
         }
       ],
       selected: [true, false, false, false, false],
+
+      iconSelectedRegBarBorderArr: [
+        {
+          icon: "icon-g_fill",
+          iconActive: "icon-fill",
+          name: "fill"
+        },
+        {
+          icon: "icon-g_stack",
+          iconActive: "icon-stack",
+          name: "stack",
+          disabled: false
+        },
+        {
+          icon: "icon-g_dodge",
+          iconActive: "icon-dodge",
+          name: "dodge",
+          disabled: false
+        }
+      ],
+      selectedRegBarBorder: [true, false, false],
+
+      iconSelectedRegElementBorderArr: [
+        {
+          icon: "icon-g_bars",
+          iconActive: "icon-bars",
+          name: "bars"
+        },
+        {
+          icon: "icon-g_step",
+          iconActive: "icon-step",
+          name: "step",
+          disabled: false
+        },
+        {
+          icon: "icon-g_poly",
+          iconActive: "icon-poly",
+          name: "poly",
+          disabled: false
+        }
+      ],
+      selectedRegElementBorder: [true, false, false],
+
+      iconSelectedHexBarBorderArr: [
+        {
+          icon: "icon-g_fill",
+          iconActive: "icon-fill",
+          name: "fill"
+        },
+        {
+          icon: "icon-g_stack",
+          iconActive: "icon-stack",
+          name: "stack",
+          disabled: false
+        },
+        {
+          icon: "icon-g_dodge",
+          iconActive: "icon-dodge",
+          name: "dodge",
+          disabled: false
+        }
+      ],
+      selectedHexBarBorder: [true, false, false],
+
+      iconSelectedHexElementBorderArr: [
+        {
+          icon: "icon-g_bars",
+          iconActive: "icon-bars",
+          name: "bars"
+        },
+        {
+          icon: "icon-g_step",
+          iconActive: "icon-step",
+          name: "step",
+          disabled: false
+        },
+        {
+          icon: "icon-g_poly",
+          iconActive: "icon-poly",
+          name: "poly",
+          disabled: false
+        }
+      ],
+      selectedHexElementBorder: [true, false, false],
+
+      iconSelectedHistBarBorderArr: [
+        {
+          icon: "icon-g_fill",
+          iconActive: "icon-fill",
+          name: "fill"
+        },
+        {
+          icon: "icon-g_stack",
+          iconActive: "icon-stack",
+          name: "stack",
+          disabled: false
+        },
+        {
+          icon: "icon-g_dodge",
+          iconActive: "icon-dodge",
+          name: "dodge",
+          disabled: false
+        }
+      ],
+      selectedHistBarBorder: [true, false, false],
+
+      iconSelectedHistElementBorderArr: [
+        {
+          icon: "icon-g_bars",
+          iconActive: "icon-bars",
+          name: "bars"
+        },
+        {
+          icon: "icon-g_step",
+          iconActive: "icon-step",
+          name: "step",
+          disabled: false
+        },
+        {
+          icon: "icon-g_poly",
+          iconActive: "icon-poly",
+          name: "poly",
+          disabled: false
+        }
+      ],
+      selectedHistElementBorder: [true, false, false],
       group: "none"
     };
     this.timeOut = null;
@@ -193,24 +404,24 @@ class DensityMap extends Component {
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
     if (storageFn("DensityMap")) {
-      const plot = JSON.parse(storageFn("DensityMap"));
-      const selected = this.state.selected;
-      const typeArr = ["scatter", "hist", "hex", "kde", "reg"];
-      typeArr.forEach((item, index) => {
-        if (item == plot.chartParam.kind) {
-          selected[index] = true;
-        } else {
-          selected[index] = false;
-        }
-      });
-      this.setState({
-        chartParam: plot.chartParam,
-        ...plot.submit,
-        ...plot.other,
-        updateState: 2,
-        selected: selected,
-        project_id: plot.project_id
-      });
+      // const plot = JSON.parse(storageFn("DensityMap"));
+      // const selected = this.state.selected;
+      // const typeArr = ["scatter", "hist", "hex", "kde", "reg"];
+      // typeArr.forEach((item, index) => {
+      //   if (item == plot.chartParam.kind) {
+      //     selected[index] = true;
+      //   } else {
+      //     selected[index] = false;
+      //   }
+      // });
+      // this.setState({
+      //   chartParam: plot.chartParam,
+      //   ...plot.submit,
+      //   ...plot.other,
+      //   updateState: 2,
+      //   selected: selected,
+      //   project_id: plot.project_id
+      // });
     } else {
       if (this.props.location.state) {
         let project_id = this.props.location.state.project_id;
@@ -451,14 +662,16 @@ class DensityMap extends Component {
     }
   };
 
-  formValueChange = (value, name, param) => {
+  formValueChange = (value, name, param, contentsParam) => {
     const {
       chartParam,
       xaxisMainParam,
       yaxisMainParam,
       xaxisBorderParam,
       yaxisBorderParam,
-      legendParam
+      legendParam,
+      themeMainParam,
+      borderParam
     } = this.state;
     if (param == "chartParam") {
       if (name == "color_tip") {
@@ -484,6 +697,63 @@ class DensityMap extends Component {
       yaxisBorderParam[name] = value;
     } else if (param == "legendParam") {
       legendParam[name] = value;
+    } else if (param == "themeMainParam") {
+      if (name == "color_main_scatter") {
+        themeMainParam["scatterMain"]["palette"] = color_backup[value];
+        this.setState({
+          color_main_scatter: value
+        });
+      } else if (name == "color_main_kde") {
+        themeMainParam["kdeMain"]["palette"] = color_backup[value];
+        this.setState({
+          color_main_kde: value
+        });
+      } else if (name == "color_main_hist") {
+        themeMainParam["histMain"]["palette"] = color_backup[value];
+        this.setState({
+          color_main_hist: value
+        });
+      } else if (name == "color_main_reg") {
+        themeMainParam["regMain"]["color"] = color_backup[value];
+        this.setState({
+          color_main_reg: value
+        });
+      } else if (name == "color_main_hex") {
+        themeMainParam["hexMain"]["cmap"] = color_backup[value];
+        this.setState({
+          color_main_hex: value
+        });
+      } else {
+        themeMainParam[contentsParam][name] = value;
+      }
+    } else {
+      if (name == "color_border_scatter") {
+        borderParam["scatterBorder"]["palette"] = color_backup[value];
+        this.setState({
+          color_border_scatter: value
+        });
+      } else if (name == "color_border_kde") {
+        borderParam["kdeBorder"]["palette"] = color_backup[value];
+        this.setState({
+          color_border_kde: value
+        });
+      } else if (name == "color_border_hist") {
+        borderParam["histBorder"]["palette"] = color_backup[value];
+        this.setState({
+          color_border_hist: value
+        });
+      } else if (name == "color_border_reg") {
+        borderParam["regBorder"]["color"] = color_backup[value];
+        this.setState({
+          color_border_reg: value
+        });
+      } else if (name == "color_border_hex") {
+        borderParam["hexBorder"]["palette"] = color_backup[value];
+        this.setState({
+          color_border_hex: value
+        });
+      } else {
+      }
     }
     this.setState({
       chartParam: chartParam,
@@ -491,31 +761,192 @@ class DensityMap extends Component {
       yaxisMainParam: yaxisMainParam,
       xaxisBorderParam: xaxisBorderParam,
       yaxisBorderParam: yaxisBorderParam,
-      legendParam: legendParam
+      legendParam: legendParam,
+      themeMainParam: themeMainParam,
+      borderParam: borderParam
     });
   };
 
-  selectClick = index => {
-    let { selected, chartParam } = this.state;
-    for (let i = 0; i < selected.length; i++) {
-      selected[i] = false;
-    }
-    selected[index] = true;
-    if (index == 0) {
-      chartParam["kind"] = "scatter";
-    } else if (index == 1) {
-      chartParam["kind"] = "hist";
-    } else if (index == 2) {
-      chartParam["kind"] = "hex";
-    } else if (index == 3) {
-      chartParam["kind"] = "kde";
-    } else if (index == 4) {
-      chartParam["kind"] = "reg";
+  transparencyChange = (value, name, param) => {
+    const { themeMainParam, borderParam } = this.state;
+    if (param == "themeMainParam") {
+      themeMainParam[name] = value;
+    } else {
+      borderParam[name] = value;
     }
     this.setState({
-      selected,
-      chartParam: chartParam
+      themeMainParam: themeMainParam,
+      borderParam: borderParam
     });
+    // this.updateFn();
+  };
+
+  plotStyleFn = (name, e, param, contentsParam) => {
+    const { borderParam, themeMainParam } = this.state;
+    if (contentsParam) {
+      if (param == "borderParam") {
+        borderParam[contentsParam][name] = e.target.checked;
+      } else {
+        themeMainParam[contentsParam][name] = e.target.checked;
+      }
+    } else {
+      if (param == "borderParam") {
+        borderParam[name] = e.target.checked;
+      }
+    }
+    this.setState({
+      borderParam: borderParam,
+      themeMainParam: themeMainParam
+    });
+    // this.updateFn();
+  };
+
+  radioChange = (e, name, param, contentsParam) => {
+    const { themeMainParam } = this.state;
+    if (contentsParam) {
+      if (param == "themeMainParam") {
+        themeMainParam[contentsParam][name] = e.target.value;
+      }
+    }
+    this.setState(
+      {
+        themeMainParam: themeMainParam
+      },
+      () => {
+        // this.updateFn();
+      }
+    );
+  };
+
+  selectClick = (index, types) => {
+    let {
+      selected,
+      chartParam,
+      borderParam,
+      selectedHistBarBorder,
+      selectedHexElementBorder,
+      selectedHistElementBorder,
+      selectedRegBarBorder,
+      selectedRegElementBorder,
+      selectedHexBarBorder
+    } = this.state;
+    if (types === undefined) {
+      for (let i = 0; i < selected.length; i++) {
+        selected[i] = false;
+      }
+      selected[index] = true;
+      if (index == 0) {
+        chartParam["kind"] = "scatter";
+      } else if (index == 1) {
+        chartParam["kind"] = "hist";
+      } else if (index == 2) {
+        chartParam["kind"] = "hex";
+      } else if (index == 3) {
+        chartParam["kind"] = "kde";
+      } else if (index == 4) {
+        chartParam["kind"] = "reg";
+      }
+      this.setState({
+        selected,
+        chartParam: chartParam
+      });
+    } else if (types == "histBar") {
+      for (let i = 0; i < selectedHistBarBorder.length; i++) {
+        selectedHistBarBorder[i] = false;
+      }
+      selectedHistBarBorder[index] = true;
+      if (index == 0) {
+        borderParam["histBorder"]["multiple"] = "fill";
+      } else if (index == 1) {
+        borderParam["histBorder"]["multiple"] = "stack";
+      } else if (index == 2) {
+        borderParam["histBorder"]["multiple"] = "dodge";
+      }
+      this.setState({
+        selectedHistBarBorder,
+        borderParam: borderParam
+      });
+    } else if (types == "histElement") {
+      for (let i = 0; i < selectedHistElementBorder.length; i++) {
+        selectedHistElementBorder[i] = false;
+      }
+      selectedHistElementBorder[index] = true;
+      if (index == 0) {
+        borderParam["histBorder"]["element"] = "bars";
+      } else if (index == 1) {
+        borderParam["histBorder"]["element"] = "step";
+      } else if (index == 2) {
+        borderParam["histBorder"]["element"] = "poly";
+      }
+      this.setState({
+        selectedHistElementBorder,
+        borderParam: borderParam
+      });
+    } else if (types == "hexBar") {
+      for (let i = 0; i < selectedHexBarBorder.length; i++) {
+        selectedHexBarBorder[i] = false;
+      }
+      selectedHexBarBorder[index] = true;
+      if (index == 0) {
+        borderParam["hexBorder"]["multiple"] = "fill";
+      } else if (index == 1) {
+        borderParam["hexBorder"]["multiple"] = "stack";
+      } else if (index == 2) {
+        borderParam["hexBorder"]["multiple"] = "dodge";
+      }
+      this.setState({
+        selectedHexBarBorder,
+        borderParam: borderParam
+      });
+    } else if (types == "hexElement") {
+      for (let i = 0; i < selectedHexElementBorder.length; i++) {
+        selectedHexElementBorder[i] = false;
+      }
+      selectedHexElementBorder[index] = true;
+      if (index == 0) {
+        borderParam["hexBorder"]["element"] = "bars";
+      } else if (index == 1) {
+        borderParam["hexBorder"]["element"] = "step";
+      } else if (index == 2) {
+        borderParam["hexBorder"]["element"] = "poly";
+      }
+      this.setState({
+        selectedHexElementBorder,
+        borderParam: borderParam
+      });
+    } else if (types == "regBar") {
+      for (let i = 0; i < selectedRegBarBorder.length; i++) {
+        selectedRegBarBorder[i] = false;
+      }
+      selectedRegBarBorder[index] = true;
+      if (index == 0) {
+        borderParam["regBorder"]["multiple"] = "fill";
+      } else if (index == 1) {
+        borderParam["regBorder"]["multiple"] = "stack";
+      } else if (index == 2) {
+        borderParam["regBorder"]["multiple"] = "dodge";
+      }
+      this.setState({
+        selectedRegBarBorder,
+        borderParam: borderParam
+      });
+    } else {
+      for (let i = 0; i < selectedRegElementBorder.length; i++) {
+        selectedRegElementBorder[i] = false;
+      }
+      selectedRegElementBorder[index] = true;
+      if (index == 0) {
+        borderParam["regBorder"]["element"] = "bars";
+      } else if (index == 1) {
+        borderParam["regBorder"]["element"] = "step";
+      } else if (index == 2) {
+        borderParam["regBorder"]["element"] = "poly";
+      }
+      this.setState({
+        selectedRegElementBorder,
+        borderParam: borderParam
+      });
+    }
   };
 
   colorSelectWrap = () => {
@@ -880,9 +1311,6 @@ class DensityMap extends Component {
         <Menu.Item key="pdf">
           <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
         </Menu.Item>
-        <Menu.Item key="table">
-          <a onClick={() => this.downloadButton("table")}>结果表格</a>
-        </Menu.Item>
       </Menu>
     );
     return (
@@ -1050,9 +1478,12 @@ class DensityMap extends Component {
                       图表类型
                     </div>
                     <div className="chart-type-item2">
-                      <div className="chart-top form-element">
+                      <div
+                        className="chart-top form-element"
+                        style={{ marginLeft: "-20px" }}
+                      >
                         <SelectedIcon
-                          selectClick={this.selectClick}
+                          selectClick={index => this.selectClick(index)}
                           selected={this.state.selected}
                           iconSelectedArr={this.state.iconSelectedArr}
                           isCorrelation={true}
@@ -1129,17 +1560,1350 @@ class DensityMap extends Component {
                   themeMainState={this.state.themeMainState}
                   diagramFn={this.diagramFn}
                 />
-                <ItemListContainer
-                  tips={this.state.themeMainState}
-                ></ItemListContainer>
+                <ItemListContainer tips={this.state.themeMainState}>
+                  {chartParam.kind == "scatter" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          主图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_main_scatter}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_main_scatter",
+                              "themeMainParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          点的大小
+                        </div>
+                        <Input
+                          value={themeMainParam[`${chartParam.kind}Main`]["s"]}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "s",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          散点形状
+                        </div>
+                        <Select
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`]["marker"]
+                          }
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "marker",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                        >
+                          {["circle"].map((item, index) => {
+                            return (
+                              <Option key={index} value={item}>
+                                {item}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+                    </div>
+                  )}
+
+                  {chartParam.kind == "hist" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          主图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_main_hist}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_main_hist",
+                              "themeMainParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          分箱数目
+                        </div>
+                        <Input
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`]["bins"]
+                          }
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "bins",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          数值转换
+                        </div>
+                        <Radio.Group
+                          onChange={e =>
+                            this.radioChange(
+                              e,
+                              "log_scale",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`][
+                              "log_scale"
+                            ]
+                          }
+                        >
+                          <Radio value={false}>正常</Radio>
+                          <Radio value={true}>log10</Radio>
+                        </Radio.Group>
+                      </div>
+                    </div>
+                  )}
+
+                  {chartParam.kind == "hex" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          主图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_main_hex}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_main_hex",
+                              "themeMainParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          分箱数目
+                        </div>
+                        <Input
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`]["bins"]
+                          }
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "bins",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          X轴转换
+                        </div>
+                        <Radio.Group
+                          onChange={e =>
+                            this.radioChange(
+                              e,
+                              "xscale",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`]["xscale"]
+                          }
+                        >
+                          <Radio value="linear">正常</Radio>
+                          <Radio value="log">log10</Radio>
+                        </Radio.Group>
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          Y轴转换
+                        </div>
+                        <Radio.Group
+                          onChange={e =>
+                            this.radioChange(
+                              e,
+                              "yscale",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`]["yscale"]
+                          }
+                        >
+                          <Radio value="linear">正常</Radio>
+                          <Radio value="log">log10</Radio>
+                        </Radio.Group>
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          六边形数目
+                        </div>
+                      </div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          X轴
+                        </div>
+                        <Input
+                          // value={
+                          //   themeMainParam[`${chartParam.kind}Main`]["bins"]
+                          // }
+                          // onChange={e =>
+                          //   this.formValueChange(
+                          //     e.target.value,
+                          //     "bins",
+                          //     "themeMainParam",
+                          //     `${chartParam.kind}Main`
+                          //   )
+                          // }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          Y轴
+                        </div>
+                        <Input
+                          // value={
+                          //   themeMainParam[`${chartParam.kind}Main`]["bins"]
+                          // }
+                          // onChange={e =>
+                          //   this.formValueChange(
+                          //     e.target.value,
+                          //     "bins",
+                          //     "themeMainParam",
+                          //     `${chartParam.kind}Main`
+                          //   )
+                          // }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {chartParam.kind == "kde" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          主图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_main_kde}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_main_kde",
+                              "themeMainParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          颜色填充
+                        </div>
+                        <div className="chart-style-item2">
+                          <Checkbox
+                            checked={
+                              themeMainParam[`${chartParam.kind}Main`]["fill"]
+                            }
+                            onChange={e =>
+                              this.plotStyleFn(
+                                "fill",
+                                e,
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                          >
+                            <span className="check-val">填充</span>
+                          </Checkbox>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          轮廊数量
+                        </div>
+                        <Input
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`]["levels"]
+                          }
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "levels",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          带宽大小
+                        </div>
+                        <Input
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`][
+                              "bw_method"
+                            ]
+                          }
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "bw_method",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          带宽矫正
+                        </div>
+                        <Input
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`][
+                              "bw_adjust"
+                            ]
+                          }
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "bw_adjust",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {chartParam.kind == "reg" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          主图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_main_reg}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_main_reg",
+                              "themeMainParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          点的大小
+                        </div>
+                        <Input
+                          value={themeMainParam[`${chartParam.kind}Main`]["s"]}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "s",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          置信区间
+                        </div>
+                        <Input
+                          value={themeMainParam[`${chartParam.kind}Main`]["ci"]}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "ci",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          散点形状
+                        </div>
+                        <Select
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`]["marker"]
+                          }
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "marker",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                        >
+                          {["circle"].map((item, index) => {
+                            return (
+                              <Option key={index} value={item}>
+                                {item}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          对数回归
+                        </div>
+                        <Radio.Group
+                          onChange={e =>
+                            this.radioChange(
+                              e,
+                              "logx",
+                              "themeMainParam",
+                              `${chartParam.kind}Main`
+                            )
+                          }
+                          value={
+                            themeMainParam[`${chartParam.kind}Main`]["logx"]
+                          }
+                        >
+                          <Radio value={true}>是</Radio>
+                          <Radio value={false}>否</Radio>
+                        </Radio.Group>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      透明度
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <IconFont
+                        icon="icon-transparent"
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
+                        }}
+                      />
+                      <Slider
+                        min={0}
+                        max={1}
+                        step={0.1}
+                        value={themeMainParam.alpha}
+                        onChange={value =>
+                          this.transparencyChange(
+                            value,
+                            "alpha",
+                            "themeMainParam"
+                          )
+                        }
+                        style={{
+                          width: 144,
+                          marginLeft: 20,
+                          marginRight: 20,
+                          position: "relative",
+                          top: 2
+                        }}
+                      />
+                      <IconFont
+                        icon="icon-opaque"
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
+                        }}
+                      />
+                    </div>
+                  </div>
+                </ItemListContainer>
 
                 <BorderSet
                   borderState={this.state.borderState}
                   diagramFn={this.diagramFn}
                 />
-                <ItemListContainer
-                  tips={this.state.borderState}
-                ></ItemListContainer>
+                <ItemListContainer tips={this.state.borderState}>
+                  {chartParam.kind == "scatter" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          边图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_border_scatter}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_border_scatter",
+                              "borderParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          颜色填充
+                        </div>
+                        <div className="chart-style-item2">
+                          <Checkbox
+                            checked={
+                              borderParam[`${chartParam.kind}Border`]["fill"]
+                            }
+                            onChange={e =>
+                              this.plotStyleFn(
+                                "fill",
+                                e,
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                          >
+                            <span className="check-val">填充</span>
+                          </Checkbox>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {chartParam.kind == "hist" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          边图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_border_hist}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_border_hist",
+                              "borderParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+
+                      <div
+                        className="chart-type"
+                        style={{ paddingBottom: "0" }}
+                      >
+                        <div className="chart-type-item1 new-chart-title">
+                          柱形样式
+                        </div>
+                        <div className="chart-type-item2">
+                          <div
+                            className="chart-top form-element"
+                            style={{ marginLeft: "-20px" }}
+                          >
+                            <SelectedIcon
+                              selectClick={index =>
+                                this.selectClick(index, "histBar")
+                              }
+                              selected={this.state.selectedHistBarBorder}
+                              iconSelectedArr={
+                                this.state.iconSelectedHistBarBorderArr
+                              }
+                              isCorrelation={true}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-type"
+                        style={{ paddingBottom: "0" }}
+                      >
+                        <div className="chart-type-item1 new-chart-title">
+                          图形类型
+                        </div>
+                        <div className="chart-type-item2">
+                          <div
+                            className="chart-top form-element"
+                            style={{ marginLeft: "-20px" }}
+                          >
+                            <SelectedIcon
+                              selectClick={index =>
+                                this.selectClick(index, "histElement")
+                              }
+                              selected={this.state.selectedHistElementBorder}
+                              iconSelectedArr={
+                                this.state.iconSelectedHistElementBorderArr
+                              }
+                              isCorrelation={true}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          核密度曲线
+                        </div>
+                        <div className="chart-style-item2">
+                          <Checkbox
+                            checked={
+                              borderParam[`${chartParam.kind}Border`]["kde"]
+                            }
+                            onChange={e =>
+                              this.plotStyleFn(
+                                "kde",
+                                e,
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                          >
+                            <span className="check-val">显示</span>
+                          </Checkbox>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          颜色填充
+                        </div>
+                        <div className="chart-style-item2">
+                          <Checkbox
+                            checked={
+                              borderParam[`${chartParam.kind}Border`]["fill"]
+                            }
+                            onChange={e =>
+                              this.plotStyleFn(
+                                "fill",
+                                e,
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                          >
+                            <span className="check-val">显示</span>
+                          </Checkbox>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {chartParam.kind == "hex" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          边图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_border_hex}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_border_hex",
+                              "borderParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          颜色填充
+                        </div>
+                        <div className="chart-style-item2">
+                          <Checkbox
+                            checked={
+                              borderParam[`${chartParam.kind}Border`]["fill"]
+                            }
+                            onChange={e =>
+                              this.plotStyleFn(
+                                "fill",
+                                e,
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                          >
+                            <span className="check-val">填充</span>
+                          </Checkbox>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-type"
+                        style={{ paddingBottom: "0" }}
+                      >
+                        <div className="chart-type-item1 new-chart-title">
+                          柱形样式
+                        </div>
+                        <div className="chart-type-item2">
+                          <div
+                            className="chart-top form-element"
+                            style={{ marginLeft: "-20px" }}
+                          >
+                            <SelectedIcon
+                              selectClick={index =>
+                                this.selectClick(index, "hexBar")
+                              }
+                              selected={this.state.selectedHexBarBorder}
+                              iconSelectedArr={
+                                this.state.iconSelectedHexBarBorderArr
+                              }
+                              isCorrelation={true}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-type"
+                        style={{ paddingBottom: "0" }}
+                      >
+                        <div className="chart-type-item1 new-chart-title">
+                          图形类型
+                        </div>
+                        <div className="chart-type-item2">
+                          <div
+                            className="chart-top form-element"
+                            style={{ marginLeft: "-20px" }}
+                          >
+                            <SelectedIcon
+                              selectClick={index =>
+                                this.selectClick(index, "hexElement")
+                              }
+                              selected={this.state.selectedHexElementBorder}
+                              iconSelectedArr={
+                                this.state.iconSelectedHexElementBorderArr
+                              }
+                              isCorrelation={true}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          核密度曲线
+                        </div>
+                        <div className="chart-style-item2">
+                          <Checkbox
+                            checked={
+                              borderParam[`${chartParam.kind}Border`]["kde"]
+                            }
+                            onChange={e =>
+                              this.plotStyleFn(
+                                "kde",
+                                e,
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                          >
+                            <span className="check-val">显示</span>
+                          </Checkbox>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {chartParam.kind == "kde" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          边图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_border_kde}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_border_kde",
+                              "borderParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          颜色填充
+                        </div>
+                        <div className="chart-style-item2">
+                          <Checkbox
+                            checked={
+                              borderParam[`${chartParam.kind}Border`]["fill"]
+                            }
+                            onChange={e =>
+                              this.plotStyleFn(
+                                "fill",
+                                e,
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                          >
+                            <span className="check-val">填充</span>
+                          </Checkbox>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {chartParam.kind == "reg" && (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          边图颜色
+                        </div>
+                        <Select
+                          value={this.state.color_border_reg}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "color_border_reg",
+                              "borderParam"
+                            )
+                          }
+                        >
+                          {coloArr.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <span
+                                  style={{ position: "absolute", top: "-35px" }}
+                                >
+                                  <IconFontSymbol
+                                    icon={item.icon}
+                                    style={{ fontSize: "100px" }}
+                                  />
+                                </span>
+                                <span style={{ marginRight: "110px" }}></span>
+                                {item.name}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          颜色填充
+                        </div>
+                        <div className="chart-style-item2">
+                          <Checkbox
+                            checked={
+                              borderParam[`${chartParam.kind}Border`]["fill"]
+                            }
+                            onChange={e =>
+                              this.plotStyleFn(
+                                "fill",
+                                e,
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                          >
+                            <span className="check-val">填充</span>
+                          </Checkbox>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          核密度曲线
+                        </div>
+                        <div className="chart-style-item2">
+                          <Checkbox
+                            checked={
+                              borderParam[`${chartParam.kind}Border`]["kde"]
+                            }
+                            onChange={e =>
+                              this.plotStyleFn(
+                                "kde",
+                                e,
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                          >
+                            <span className="check-val">显示</span>
+                          </Checkbox>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          分箱数目
+                        </div>
+                        <Input
+                          value={
+                            borderParam[`${chartParam.kind}Border`]["bins"]
+                          }
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "bins",
+                              "borderParam",
+                              `${chartParam.kind}Border`
+                            )
+                          }
+                          placeholder=""
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+
+                      <div
+                        className="chart-type"
+                        style={{ paddingBottom: "0" }}
+                      >
+                        <div className="chart-type-item1 new-chart-title">
+                          柱形样式
+                        </div>
+                        <div className="chart-type-item2">
+                          <div
+                            className="chart-top form-element"
+                            style={{ marginLeft: "-20px" }}
+                          >
+                            <SelectedIcon
+                              selectClick={index =>
+                                this.selectClick(index, "regBar")
+                              }
+                              selected={this.state.selectedRegBarBorder}
+                              iconSelectedArr={
+                                this.state.iconSelectedRegBarBorderArr
+                              }
+                              isCorrelation={true}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className="chart-type"
+                        style={{ paddingBottom: "0" }}
+                      >
+                        <div className="chart-type-item1 new-chart-title">
+                          图形类型
+                        </div>
+                        <div className="chart-type-item2">
+                          <div
+                            className="chart-top form-element"
+                            style={{ marginLeft: "-20px" }}
+                          >
+                            <SelectedIcon
+                              selectClick={index =>
+                                this.selectClick(index, "regElement")
+                              }
+                              selected={this.state.selectedRegElementBorder}
+                              iconSelectedArr={
+                                this.state.iconSelectedRegElementBorderArr
+                              }
+                              isCorrelation={true}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      XY轴刻度
+                    </div>
+                    <div className="chart-style-item2">
+                      <Checkbox
+                        checked={borderParam.marginal_ticks}
+                        onChange={e =>
+                          this.plotStyleFn("marginal_ticks", e, "borderParam")
+                        }
+                      >
+                        <span className="check-val">显示</span>
+                      </Checkbox>
+                    </div>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      透明度
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <IconFont
+                        icon="icon-transparent"
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
+                        }}
+                      />
+                      <Slider
+                        min={0}
+                        max={1}
+                        step={0.1}
+                        value={borderParam.alpha}
+                        onChange={value =>
+                          this.transparencyChange(value, "alpha", "borderParam")
+                        }
+                        style={{
+                          width: 144,
+                          marginLeft: 20,
+                          marginRight: 20,
+                          position: "relative",
+                          top: 2
+                        }}
+                      />
+                      <IconFont
+                        icon="icon-opaque"
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          color: "#cccccc"
+                        }}
+                      />
+                    </div>
+                  </div>
+                </ItemListContainer>
 
                 <XaxisMainSet
                   xaxisMainState={this.state.xaxisMainState}
@@ -1174,7 +2938,7 @@ class DensityMap extends Component {
                       }
                       className="family-item2 new-family-item2"
                     >
-                      {font_list.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1241,7 +3005,7 @@ class DensityMap extends Component {
                       }
                       className="family-item2 new-family-item2"
                     >
-                      {font_list.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1358,7 +3122,7 @@ class DensityMap extends Component {
                       }
                       className="family-item2 new-family-item2"
                     >
-                      {font_list.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1425,7 +3189,7 @@ class DensityMap extends Component {
                       }
                       className="family-item2 new-family-item2"
                     >
-                      {font_list.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1529,7 +3293,7 @@ class DensityMap extends Component {
                       }
                       className="family-item2 new-family-item2"
                     >
-                      {font_list.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1633,7 +3397,7 @@ class DensityMap extends Component {
                       }
                       className="family-item2 new-family-item2"
                     >
-                      {font_list.map(item => (
+                      {font_list_image.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
@@ -1717,139 +3481,152 @@ class DensityMap extends Component {
                   </div>
                 </ItemListContainer>
 
-                <LegendSet
-                  legendState={this.state.legendState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.legendState}>
-                  <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 30 }}
-                  >
-                    <div className="chart-color-item1 new-chart-title">
-                      方向
-                    </div>
-                    <Select
-                      value={legendParam.pos}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "pos", "legendParam")
-                      }
-                    >
-                      {[
-                        "0",
-                        "1",
-                        "2",
-                        "3",
-                        "4",
-                        "5",
-                        "6",
-                        "7",
-                        "8",
-                        "9",
-                        "10"
-                      ].map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
-
-                  <div className="third-title">标题样式</div>
-                  <div className="caption">
-                    <div className="caption-item1 new-chart-title">标题</div>
-                    <Input
-                      value={legendParam.title}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "title",
-                          "legendParam"
-                        )
-                      }
-                      className="caption-item2 new-right-element"
+                {chartParam.kind == "kde" ||
+                chartParam.kind == "scatter" ||
+                chartParam.kind == "hist" ? (
+                  <div>
+                    <LegendSet
+                      legendState={this.state.legendState}
+                      diagramFn={this.diagramFn}
                     />
-                  </div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={legendParam.title_font}
-                      onChange={value =>
-                        this.formValueChange(value, "title_font", "legendParam")
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
 
-                    <Select
-                      value={legendParam.title_fontsize}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "title_fontsize",
-                          "legendParam"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
+                    <ItemListContainer tips={this.state.legendState}>
+                      <div
+                        className="chart-style"
+                        style={{ borderBottom: "none", paddingTop: 30 }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          方向
+                        </div>
+                        <Select
+                          value={legendParam.pos}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(value, "pos", "legendParam")
+                          }
+                        >
+                          {[
+                            "0",
+                            "1",
+                            "2",
+                            "3",
+                            "4",
+                            "5",
+                            "6",
+                            "7",
+                            "8",
+                            "9",
+                            "10"
+                          ].map((item, index) => {
+                            return (
+                              <Option key={index} value={item}>
+                                {item}
+                              </Option>
+                            );
+                          })}
+                        </Select>
+                      </div>
 
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={legendParam.label_font}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "label_font",
-                          "legendParam",
-                          "tag"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
+                      <div className="third-title">标题样式</div>
+                      <div className="caption">
+                        <div className="caption-item1 new-chart-title">
+                          标题
+                        </div>
+                        <Input
+                          value={legendParam.title}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "title",
+                              "legendParam"
+                            )
+                          }
+                          className="caption-item2 new-right-element"
+                        />
+                      </div>
+                      <div className="family">
+                        <div className="family-item1 new-chart-title">字体</div>
+                        <Select
+                          value={legendParam.title_font}
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "title_font",
+                              "legendParam"
+                            )
+                          }
+                          className="family-item2 new-family-item2"
+                        >
+                          {font_list_image.map(item => (
+                            <Option key={item.value} value={item.value}>
+                              {item.name}
+                            </Option>
+                          ))}
+                        </Select>
 
-                    <Select
-                      value={legendParam.label_fontsize}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "label_fontsize",
-                          "legendParam",
-                          "tag"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
+                        <Select
+                          value={legendParam.title_fontsize}
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "title_fontsize",
+                              "legendParam"
+                            )
+                          }
+                          className="size-item2 new-size-item2"
+                        >
+                          {fontsize_list.map(val => (
+                            <Option key={val} value={val}>
+                              {val}
+                            </Option>
+                          ))}
+                        </Select>
+                      </div>
+
+                      <div className="third-title">标签样式</div>
+                      <div className="family">
+                        <div className="family-item1 new-chart-title">字体</div>
+                        <Select
+                          value={legendParam.label_font}
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "label_font",
+                              "legendParam",
+                              "tag"
+                            )
+                          }
+                          className="family-item2 new-family-item2"
+                        >
+                          {font_list_image.map(item => (
+                            <Option key={item.value} value={item.value}>
+                              {item.name}
+                            </Option>
+                          ))}
+                        </Select>
+
+                        <Select
+                          value={legendParam.label_fontsize}
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "label_fontsize",
+                              "legendParam",
+                              "tag"
+                            )
+                          }
+                          className="size-item2 new-size-item2"
+                        >
+                          {fontsize_list.map(val => (
+                            <Option key={val} value={val}>
+                              {val}
+                            </Option>
+                          ))}
+                        </Select>
+                      </div>
+                    </ItemListContainer>
                   </div>
-                </ItemListContainer>
+                ) : null}
               </ul>
             </AdjustmentContainer>
             {this.state.tab === 1 && (
