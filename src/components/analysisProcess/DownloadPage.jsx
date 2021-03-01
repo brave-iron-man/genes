@@ -1,6 +1,8 @@
 import React from "react";
-import { Table } from "antd";
+import { Table, message } from "antd";
+import { storageFn } from "../../utils/utils";
 import { IconFontSymbol } from "../common/IconFontComponent";
+import { history } from "../../App";
 
 const columns = [
   {
@@ -34,7 +36,18 @@ const columns = [
   }
 ];
 
+if (!storageFn("token")) {
+  message.error("请先登录!");
+  history.push({
+    pathname: "/login"
+  });
+}
+
 const downloadClick = value => {
+  if (!storageFn("token")) {
+    message.error("登陆后才能下载!");
+    return false;
+  }
   window.location.href = value;
 };
 
