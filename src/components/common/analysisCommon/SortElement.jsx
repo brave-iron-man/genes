@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { sortableElement } from "react-sortable-hoc";
-import { AutoComplete } from "antd";
 
 class SortElement extends Component {
   render() {

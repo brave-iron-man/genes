@@ -718,6 +718,432 @@ class NumberSet extends Component {
   }
 }
 
+class ThemeMainSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+  render() {
+    const { tips, visible } = this.state;
+
+    return (
+      <li onClick={() => this.diagramFn("themeMain")} className="xaxis">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="xaxis-item1">
+              <Icon
+                type="caret-right"
+                className={`xaxis-icon${
+                  this.props.themeMainState ? " icon-active" : ""
+                }`}
+              />
+              <div className="xaxis-txt">主图设置</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="xaxis-item1">
+            <Icon
+              type="caret-right"
+              className={`xaxis-icon${
+                this.props.themeMainState ? " icon-active" : ""
+              }`}
+            />
+            <div className="xaxis-txt">主图设置</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
+class BorderSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+  render() {
+    const { tips, visible } = this.state;
+
+    return (
+      <li onClick={() => this.diagramFn("border")} className="xaxis">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="xaxis-item1">
+              <Icon
+                type="caret-right"
+                className={`xaxis-icon${
+                  this.props.borderState ? " icon-active" : ""
+                }`}
+              />
+              <div className="xaxis-txt">边图设置</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="xaxis-item1">
+            <Icon
+              type="caret-right"
+              className={`xaxis-icon${
+                this.props.borderState ? " icon-active" : ""
+              }`}
+            />
+            <div className="xaxis-txt">边图设置</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
+class XaxisMainSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+  render() {
+    const { tips, visible } = this.state;
+
+    return (
+      <li onClick={() => this.diagramFn("xaxisMain")} className="xaxis">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="xaxis-item1">
+              <Icon
+                type="caret-right"
+                className={`xaxis-icon${
+                  this.props.xaxisMainState ? " icon-active" : ""
+                }`}
+              />
+              <div className="xaxis-txt">主图X轴设置</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="xaxis-item1">
+            <Icon
+              type="caret-right"
+              className={`xaxis-icon${
+                this.props.xaxisMainState ? " icon-active" : ""
+              }`}
+            />
+            <div className="xaxis-txt">主图X轴设置</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
+class YaxisMainSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+  render() {
+    const { tips, visible } = this.state;
+
+    return (
+      <li onClick={() => this.diagramFn("yaxisMain")} className="xaxis">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="xaxis-item1">
+              <Icon
+                type="caret-right"
+                className={`xaxis-icon${
+                  this.props.yaxisMainState ? " icon-active" : ""
+                }`}
+              />
+              <div className="xaxis-txt">主图Y轴设置</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="xaxis-item1">
+            <Icon
+              type="caret-right"
+              className={`xaxis-icon${
+                this.props.yaxisMainState ? " icon-active" : ""
+              }`}
+            />
+            <div className="xaxis-txt">主图Y轴设置</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
+class XaxisBorderSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+  render() {
+    const { tips, visible } = this.state;
+
+    return (
+      <li onClick={() => this.diagramFn("xaxisBorder")} className="xaxis">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="xaxis-item1">
+              <Icon
+                type="caret-right"
+                className={`xaxis-icon${
+                  this.props.xaxisBorderState ? " icon-active" : ""
+                }`}
+              />
+              <div className="xaxis-txt">边图X轴设置</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="xaxis-item1">
+            <Icon
+              type="caret-right"
+              className={`xaxis-icon${
+                this.props.xaxisBorderState ? " icon-active" : ""
+              }`}
+            />
+            <div className="xaxis-txt">边图X轴设置</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
+class YaxisBorderSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+  render() {
+    const { tips, visible } = this.state;
+
+    return (
+      <li onClick={() => this.diagramFn("yaxisBorder")} className="xaxis">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="xaxis-item1">
+              <Icon
+                type="caret-right"
+                className={`xaxis-icon${
+                  this.props.yaxisBorderState ? " icon-active" : ""
+                }`}
+              />
+              <div className="xaxis-txt">边图Y轴设置</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="xaxis-item1">
+            <Icon
+              type="caret-right"
+              className={`xaxis-icon${
+                this.props.yaxisBorderState ? " icon-active" : ""
+              }`}
+            />
+            <div className="xaxis-txt">边图Y轴设置</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
 export {
   ChartSet,
   ThemeSet,
@@ -728,5 +1154,11 @@ export {
   CategorySet,
   NumberSet,
   LegendSet,
-  ParameterSet
+  ParameterSet,
+  XaxisMainSet,
+  YaxisMainSet,
+  XaxisBorderSet,
+  YaxisBorderSet,
+  ThemeMainSet,
+  BorderSet
 };

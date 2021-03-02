@@ -173,6 +173,9 @@ const AsyncRidgeline = asyncComponent(() =>
 const AsyncTimeLinePlot = asyncComponent(() =>
   import("../components/plot/TimeLinePlot")
 );
+const AsyncDensityMap = asyncComponent(() =>
+  import("../components/plot/DensityMap")
+);
 
 const AsyncErrorBarplot = asyncComponent(() =>
   import("../components/plot/ErrorBarplot")
@@ -320,6 +323,7 @@ class ChartRouter extends React.Component {
         />
         <Route path="/chart/TimeLinePlot" exact component={AsyncTimeLinePlot} />
         <Route path="/chart/ErrorBarplot" exact component={AsyncErrorBarplot} />
+        <Route path="/chart/ComDensityPlot" exact component={AsyncDensityMap} />
       </Switch>
     );
   }
