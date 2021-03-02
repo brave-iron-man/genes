@@ -133,11 +133,14 @@ class GeneBodyCoverage extends Component {
       height: 0,
       isFold: false,
       plot_data: [],
-      categories: [],
       dataSource: [],
       selectArr: [],
       selectValue: "",
-      max_x: 0
+      max_x: 0,
+
+      renameArr: [],
+      renameVisible: false,
+      rename: true
     };
   }
 
@@ -152,7 +155,8 @@ class GeneBodyCoverage extends Component {
     }).then(res => {
       if (res.data && res.data.code === 2000) {
         const plot_data = res.data.res;
-        let selectArr = [];
+        let selectArr = [],
+          renameArr = [];
         if (plot_data) {
           selectArr = ["All"].concat(Object.keys(plot_data));
           let dataSource = [];
@@ -162,6 +166,9 @@ class GeneBodyCoverage extends Component {
             obj["data"] = plot_data[key];
             dataSource.push(obj);
           }
+          dataSource.forEach(item => {
+            renameArr.push(item.name);
+          });
 
           this.setState(
             {
@@ -169,7 +176,9 @@ class GeneBodyCoverage extends Component {
               selectValue: "All",
               plot_data: plot_data,
               max_x: plot_data[Object.keys(plot_data)[0]].length,
-              dataSource: dataSource
+              dataSource: dataSource,
+              renameArr: renameArr,
+              rename: true
             },
             () => {
               this.resizeChange();
@@ -184,7 +193,8 @@ class GeneBodyCoverage extends Component {
 
   groupSelectMethod = value => {
     const plot_data = this.state.plot_data;
-    let dataSource = [];
+    let dataSource = [],
+      renameArr = [];
     if (value === "All") {
       for (let key in plot_data) {
         let obj = {};
@@ -199,10 +209,15 @@ class GeneBodyCoverage extends Component {
       obj["data"] = data;
       dataSource.push(obj);
     }
+    dataSource.forEach(item => {
+      renameArr.push(item.name);
+    });
     this.setState(
       {
         selectValue: value,
-        dataSource: dataSource
+        dataSource: dataSource,
+        rename: value === "All" ? true : false,
+        renameArr: renameArr
       },
       () => {
         if (value !== "All") {
@@ -684,6 +699,25 @@ class GeneBodyCoverage extends Component {
     storageRequest(params);
   };
 
+  showRename = obj => {
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      const dataSource = this.state.dataSource;
+      obj.renameArr.forEach((item, index) => {
+        dataSource[index].name = item;
+      });
+      this.setState(
+        {
+          renameArr: obj.renameArr,
+          dataSource: dataSource
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    }
+  };
+
   render() {
     const {
       width,
@@ -694,7 +728,10 @@ class GeneBodyCoverage extends Component {
       xAxisSet,
       yAxisSet,
       selectArr,
-      selectValue
+      selectValue,
+      renameVisible,
+      renameArr,
+      rename
     } = this.state;
     return (
       <div className="analysis-container">
@@ -729,7 +766,11 @@ class GeneBodyCoverage extends Component {
                       exportArr: exportArr,
                       selectValue: selectValue,
                       groupSelectMethod: this.groupSelectMethod,
-                      selectArr: selectArr
+                      selectArr: selectArr,
+                      renameVisible,
+                      renameArr,
+                      showHideRename: this.showRename,
+                      rename: rename
                     }}
                   />
                 </div>

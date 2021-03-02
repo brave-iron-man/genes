@@ -387,9 +387,14 @@ export default class AnalysisSetComponent extends Component {
               ))}
             </Select>
           </div>
-
           <div style={{ ...style.flex, ...style.alignCenter }}>
-            <div style={{ display: "flex" }}>
+            <div
+              style={
+                this.props.isFpkmDensity
+                  ? { display: "flex", visibility: "initial" }
+                  : { display: "flex" }
+              }
+            >
               <Tooltip placement="top" title="重新加载">
                 <Icon
                   type="sync"

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Dropdown, Menu, Select } from "antd";
+import { Dropdown, Menu, Select, Tooltip, Modal, Input } from "antd";
 import { IconFont } from "./IconFontComponent";
 import { renderOptionMethod } from "../../utils/tableMethods";
 
@@ -72,7 +72,9 @@ const style = {
 
 export default class AnalysisRecordComponentNot extends Component {
   state = {
-    spin: false
+    spin: false,
+    modifyNameArr: [],
+    copyBool: false
   };
 
   componentDidMount() {}
@@ -106,6 +108,47 @@ export default class AnalysisRecordComponentNot extends Component {
     this.props.reload && this.props.reload();
   };
 
+  renameChange = (value, index) => {
+    let { modifyNameArr, copyBool } = this.state;
+    const { renameArr } = this.props;
+    if (!copyBool) {
+      modifyNameArr = JSON.parse(JSON.stringify(renameArr));
+    }
+    if (typeof modifyNameArr[index] === "object") {
+      modifyNameArr[index].value = value.replace(/\s+/, "");
+    } else {
+      modifyNameArr[index] = value.replace(/\s+/, "");
+    }
+    this.setState({
+      copyBool: true,
+      modifyNameArr
+    });
+  };
+
+  renameOk = () => {
+    const { renameArr } = this.props;
+    const { modifyNameArr } = this.state;
+    let index = modifyNameArr.findIndex((item, index) => {
+      return typeof item === "object" ? !item.value : !item;
+    });
+    if (!renameArr && !renameArr.length && !modifyNameArr.length) {
+      message.error("样品不存在！");
+      return;
+    } else if (index !== -1) {
+      message.error("样品名称不能为空！");
+      return;
+    }
+
+    this.props.showHideRename({
+      renameVisible: false,
+      renameArr: modifyNameArr.length ? modifyNameArr : renameArr
+    });
+    this.setState({
+      copyBool: false,
+      modifyNameArr: []
+    });
+  };
+
   render() {
     const menu = (
       <Menu>
@@ -116,6 +159,14 @@ export default class AnalysisRecordComponentNot extends Component {
         ))}
       </Menu>
     );
+
+    const { rename, showHideRename, renameVisible, renameArr } = this.props;
+    const { modifyNameArr } = this.state;
+    const modifyName =
+      (modifyNameArr.length && modifyNameArr) ||
+      (renameArr && renameArr.length && renameArr) ||
+      [];
+
     return (
       <div className="analysis-record-component">
         <div style={style.box}>
@@ -135,6 +186,23 @@ export default class AnalysisRecordComponentNot extends Component {
               ...style.alignCenter
             }}
           >
+            <div style={{ display: "flex" }}>
+              {rename ? (
+                <Tooltip placement="top" title="修改名称">
+                  <div
+                    onClick={() =>
+                      showHideRename &&
+                      showHideRename({
+                        renameVisible: true
+                      })
+                    }
+                    style={{ marginRight: 20 }}
+                  >
+                    <IconFont icon="icon-edit" style={{ ...style.icon }} />
+                  </div>
+                </Tooltip>
+              ) : null}
+            </div>
             <Dropdown overlay={menu} placement="bottomCenter">
               <div style={style.icon} className="picrust-other">
                 <IconFont icon="icon-download" />
@@ -142,6 +210,83 @@ export default class AnalysisRecordComponentNot extends Component {
             </Dropdown>
           </div>
         </div>
+
+        <Modal
+          visible={renameVisible}
+          okText="确认"
+          cancelText="取消"
+          title="修改样品名称"
+          onOk={this.renameOk}
+          forceRender={true}
+          destroyOnClose={true}
+          onCancel={() => {
+            showHideRename({
+              renameVisible: false
+            });
+            this.setState({
+              copyBool: false,
+              modifyNameArr: []
+            });
+          }}
+          className="analysis-record-modal-container"
+        >
+          <div>
+            <div style={{ display: "flex" }}>
+              <div style={{ marginRight: 40 }}>
+                <div
+                  style={{
+                    fontSize: 14,
+                    fontFamily: "PingFang",
+                    fontWeight: "bold",
+                    color: "rgba(0, 0, 0, 0.6)"
+                  }}
+                >
+                  样品ID
+                </div>
+                {renameArr &&
+                  !!renameArr.length &&
+                  renameArr.map((item, index) => (
+                    <Input
+                      value={typeof item === "object" ? item.value : item}
+                      key={index}
+                      disabled={true}
+                      style={{ display: "block", width: 262, marginTop: 20 }}
+                    />
+                  ))}
+              </div>
+              <div>
+                <div
+                  style={{
+                    fontSize: 14,
+                    fontFamily: "PingFang",
+                    fontWeight: "bold",
+                    color: "rgba(0, 0, 0, 0.6)"
+                  }}
+                >
+                  显示修改名称
+                </div>
+                {!!modifyName.length &&
+                  modifyName.map((item, index) => (
+                    <Input
+                      className={`${item ? "" : "ar-modal-container-input"}`}
+                      value={typeof item === "object" ? item.value : item}
+                      key={index}
+                      disabled={
+                        typeof item === "object" ? item.disabled : false
+                      }
+                      placeholder={
+                        item && item.placeholder
+                          ? item.placeholder
+                          : "请输入样品名称"
+                      }
+                      style={{ display: "block", width: 262, marginTop: 20 }}
+                      onChange={e => this.renameChange(e.target.value, index)}
+                    />
+                  ))}
+              </div>
+            </div>
+          </div>
+        </Modal>
       </div>
     );
   }
