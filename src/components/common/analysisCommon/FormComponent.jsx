@@ -2288,7 +2288,8 @@ class SelectOwnComponent extends Component {
       defaultBool,
       selectValue,
       selectChange,
-      dropdownMatchSelectWidth
+      dropdownMatchSelectWidth,
+      ...other
     } = this.props;
     let value = defaultBool
       ? { defaultValue: selectValue }
@@ -2297,6 +2298,7 @@ class SelectOwnComponent extends Component {
       <div style={{ display: "flex", alignItems: "center", ...selectBoxStyle }}>
         <span style={{ ...labelNameStyle }}>{labelName}</span>
         <Select
+          {...other}
           style={{ width: 210, marginLeft: 14, ...selectStyle }}
           {...value}
           dropdownMatchSelectWidth={!!dropdownMatchSelectWidth}
@@ -2778,7 +2780,9 @@ class CheckedGroup extends Component {
       checkedAll,
       checkedAllName,
       checkedChange,
-      indeterminate
+      indeterminate,
+      checkboxWrapStyle,
+      checkboxSpanStyle
     } = this.props;
     return (
       <div style={{ display: "flex", ...checkedGroupStyle }}>
@@ -2819,7 +2823,8 @@ class CheckedGroup extends Component {
               paddingLeft: 15,
               overflow: "auto",
               borderRadius: 2,
-              border: "1px solid rgba(204,204,204,1)"
+              border: "1px solid rgba(204,204,204,1)",
+              ...checkboxWrapStyle
             }}
           >
             {checkedArr.map((item, index) => (
@@ -2843,7 +2848,8 @@ class CheckedGroup extends Component {
                       whiteSpace: "nowrap",
                       overflow: "hidden",
                       textOverflow: "ellipsis",
-                      verticalAlign: "middle"
+                      verticalAlign: "middle",
+                      ...checkboxSpanStyle
                     }}
                   >
                     {item.name}

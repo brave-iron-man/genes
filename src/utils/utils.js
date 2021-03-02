@@ -1112,3 +1112,60 @@ export const gradienLineColors = {
   interpolateSinebow: d3.interpolateSinebow,
   interpolateRainbow: d3.interpolateRainbow
 };
+
+export const lineShapeStatic = [
+  {
+    value: "solid",
+    name: (
+      <img
+        src={require("../image/straigh_line.png")}
+        // src={require("../../../image/straigh_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "dashed",
+    name: (
+      <img
+        src={require("../image/short_straight_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "dotted",
+    name: <img src={require("../image/point.png")} style={{ width: 180 }} />
+  },
+  {
+    value: "dashdot",
+    name: <img src={require("../image/dash_dot.png")} style={{ width: 180 }} />
+  },
+  {
+    value: "longdashdot",
+    name: <img src={require("../image/long_dash.png")} style={{ width: 180 }} />
+  }
+];
+
+// 后端绘图字体样式
+export const familyStaticArr = [
+  "Arial",
+  "Helvetica",
+  "Times New Roman",
+  "黑体",
+  "宋体"
+];
+
+// 后端绘图字体大小
+export const fontSizeStaticArr = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+
+// 颜色名称转换
+export const colorNameObj = {
+  first_color: "AAAS",
+  second_color: "Lancet",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "Report",
+  sixth_color: "DEF",
+  seventh_color: "NPG"
+};

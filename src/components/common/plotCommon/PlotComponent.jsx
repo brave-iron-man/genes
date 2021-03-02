@@ -12,7 +12,8 @@ import {
   Tooltip,
   Dropdown,
   InputNumber,
-  Checkbox
+  Checkbox,
+  Switch
 } from "antd";
 import { Link } from "react-router-dom";
 import $ from "jquery";
@@ -1547,6 +1548,7 @@ class ThemeSetComponent extends Component {
       sizeArr,
       colorBg,
       themeBox,
+      colorHide,
       familyArr,
       sizeValue,
       labelName,
@@ -1564,7 +1566,8 @@ class ThemeSetComponent extends Component {
       selectFontStyle,
       selectSizeStyle,
       colorTemplateStyle,
-      labelNameOtherStyle
+      labelNameOtherStyle,
+      colorWrapStyle
     } = this.props;
     const inputValueObj = inputDefaul
       ? {
@@ -1648,41 +1651,48 @@ class ThemeSetComponent extends Component {
             </Select>
           </div>
         </div>
-        <div className="ts-component-style-color">
+        {colorHide ? (
+          ""
+        ) : (
           <div
-            className="tsc-style-color-label"
-            style={{ ...labelNameOtherStyle }}
-          >
-            颜色
-          </div>
-          <div
-            style={{ ...colorTemplateStyle }}
-            className="tsc-style-color-template"
+            className="ts-component-style-color"
+            style={{ ...colorWrapStyle }}
           >
             <div
-              style={{ background: colorBg }}
-              className="tscs-color-template-bg"
-            ></div>
-            <div className="tscs-color-template-rgb">{colorRgb(colorBg)}</div>
-            {colorDisabled ? (
-              <div className="tscs-color-template-img--disabled">
-                <img
-                  alt="color_template.png"
-                  className="tscsc-tempate-img-item"
-                  src={require("../../../image/color_template.png")}
-                />
-              </div>
-            ) : (
-              <div className="tscs-color-template-img" id={colorClass || ""}>
-                <img
-                  alt="color_template.png"
-                  className="tscsc-tempate-img-item"
-                  src={require("../../../image/color_template.png")}
-                />
-              </div>
-            )}
+              className="tsc-style-color-label"
+              style={{ ...labelNameOtherStyle }}
+            >
+              颜色
+            </div>
+            <div
+              style={{ ...colorTemplateStyle }}
+              className="tsc-style-color-template"
+            >
+              <div
+                style={{ background: colorBg }}
+                className="tscs-color-template-bg"
+              ></div>
+              <div className="tscs-color-template-rgb">{colorRgb(colorBg)}</div>
+              {colorDisabled ? (
+                <div className="tscs-color-template-img--disabled">
+                  <img
+                    alt="color_template.png"
+                    className="tscsc-tempate-img-item"
+                    src={require("../../../image/color_template.png")}
+                  />
+                </div>
+              ) : (
+                <div className="tscs-color-template-img" id={colorClass || ""}>
+                  <img
+                    alt="color_template.png"
+                    className="tscsc-tempate-img-item"
+                    src={require("../../../image/color_template.png")}
+                  />
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }
@@ -1891,6 +1901,7 @@ class ThemeSetRotateComponent extends Component {
 class ChartColorsComponent extends Component {
   render() {
     const {
+      disabled,
       labelName,
       selectStyle,
       colorArrIcon,
@@ -1920,6 +1931,7 @@ class ChartColorsComponent extends Component {
         </span>
         <Select
           {...valueObj}
+          disabled={disabled}
           onChange={selectChange}
           style={{ ...selectStyle }}
           className="cc-component-style-select"
@@ -2436,7 +2448,8 @@ class NodeSizeInput extends Component {
       iconType,
       iconLeft,
       iconRight,
-      iconStyle
+      iconStyle,
+      step
     } = this.props;
     let radioObj = radioBool
       ? {
@@ -2503,6 +2516,7 @@ class NodeSizeInput extends Component {
               />
             )}
             <Slider
+              step={step}
               {...sliderObj}
               min={sliderMin || 0}
               max={sliderMax || 100}
@@ -2650,6 +2664,142 @@ class ChartWidthComponent extends Component {
   }
 }
 
+class SwitchComponnet extends Component {
+  render() {
+    const {
+      size,
+      checked,
+      labelName,
+      defaultBool,
+      switchStyle,
+      switchChange,
+      switchBoxStyle,
+      labelNameStyle
+    } = this.props;
+
+    const valueObj = defaultBool
+      ? {
+          defaultChecked: checked
+        }
+      : {
+          checked
+        };
+    return (
+      <div className="switch-component-style" style={{ ...switchBoxStyle }}>
+        <div className="sc-style-label" style={{ ...labelNameStyle }}>
+          {labelName}
+        </div>
+        <Switch
+          {...valueObj}
+          size={size || "default"}
+          className="sc-style-switch"
+          style={{ ...switchStyle }}
+          onClick={switchChange}
+        />
+      </div>
+    );
+  }
+}
+
+// 单个checkbox
+class SingleCheckbox extends Component {
+  render() {
+    const {
+      checkedChange,
+      singleBoxStyle,
+      labelNameStyle,
+      checkboxStyle,
+      checkedName,
+      labelName,
+      checked
+    } = this.props;
+    return (
+      <div className="single-checkbox-style" style={{ ...singleBoxStyle }}>
+        <div className="sc-style-label" style={{ ...labelNameStyle }}>
+          {labelName}
+        </div>
+        <Checkbox
+          checked={checked}
+          onChange={checkedChange}
+          style={{ ...checkboxStyle }}
+        >
+          {checkedName}
+        </Checkbox>
+      </div>
+    );
+  }
+}
+
+// 选择和输入框
+class SelectInputComponent extends Component {
+  render() {
+    const {
+      selectInputBox,
+      labelNameStyle,
+      selectInputWrap,
+      selectStyle,
+      inputStyle,
+      labelName,
+      selectValue,
+      inputValue,
+      selectDefault,
+      inputDefault,
+      selectChange,
+      inputChange,
+      selectArr,
+      ...other
+    } = this.props;
+    const selectObj = selectDefault
+      ? {
+          defaultValue: selectValue
+        }
+      : {
+          value: selectValue
+        };
+    const inputObj = inputDefault
+      ? {
+          defaultValue: inputValue
+        }
+      : {
+          value: inputValue
+        };
+    return (
+      <div
+        className="select-input-component-style"
+        style={{ ...selectInputBox }}
+      >
+        <div className="si-component-style-label" style={{ ...labelNameStyle }}>
+          {labelName}
+        </div>
+        <div className="si-component-style-wrap" style={{ ...selectInputWrap }}>
+          <Select
+            {...selectObj}
+            onChange={selectChange}
+            className="sic-style-wrap-slect"
+            style={{ ...selectStyle }}
+          >
+            {selectArr.map((item, index) => (
+              <Select.Option
+                value={typeof item === "object" ? item.value : item}
+                key={typeof item === "object" ? item.value : item}
+              >
+                {typeof item === "object" ? item.name : item}
+              </Select.Option>
+            ))}
+          </Select>
+          <Input
+            {...other}
+            {...inputObj}
+            onChange={inputChange}
+            style={{ ...inputStyle }}
+            className="sic-style-wrap-input"
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,
@@ -2667,6 +2817,7 @@ export {
   CustomColorComponent,
   WidthHeightComponent,
   TableSubmitComponent,
+  SelectInputComponent,
   FileUploadComponent,
   CloudTitleComponent,
   ChartWidthComponent,
@@ -2680,6 +2831,8 @@ export {
   heatMapColorsArr,
   SliderComponent,
   disGraColorsArr,
+  SwitchComponnet,
+  SingleCheckbox,
   NodeSizeInput,
   heatMapColors
 };

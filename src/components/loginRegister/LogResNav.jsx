@@ -86,7 +86,7 @@ class LogResNav extends React.Component {
             className="nav-item1"
             style={{ height: "32px" }}
           /> */}
-          <div className="nav-item2">
+          <div className="nav-item2" style={{ whiteSpace: "nowrap" }}>
             <div className={this.state.login === "login" ? "show" : "hide"}>
               已有帐号？
               <Link to={{ pathname: "/login", state: { login: "login" } }}>

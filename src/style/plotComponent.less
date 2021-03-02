@@ -764,6 +764,9 @@
     display: block;
     width: 30px;
   }
+  .nsis-wrap-input-item3 {
+    text-align: right;
+  }
 }
 
 // 宽、高
@@ -824,5 +827,32 @@
 
   .cw-component-style-input {
     width: 230px;
+  }
+}
+
+// 开关、单个checkbox
+.switch-component-style,
+.single-checkbox-style,
+.select-input-component-style {
+  display: flex;
+  align-items: center;
+  padding-left: 25px;
+  .sc-style-label,
+  .si-component-style-label {
+    .plot-component-label--width;
+  }
+}
+
+.select-input-component-style {
+  .si-component-style-wrap {
+    display: flex;
+    align-items: center;
+  }
+  .sic-style-wrap-slect {
+    width: 136px;
+  }
+  .sic-style-wrap-input {
+    width: 66px;
+    margin-left: 14px;
   }
 }
