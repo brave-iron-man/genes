@@ -1,7 +1,8 @@
-import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import React, { Component, lazy, Suspense } from "react";
+import { Tabs, Collapse, Icon, Tooltip, message, Checkbox } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
+import arrayMove from "array-move";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   storageFn,
@@ -49,6 +50,7 @@ import {
   ItemListContainer,
   AdjustmentContainer
 } from "../common/plotCommon/AdjustmentContainer";
+import SortContainerChecked from "../common/analysisCommon/SortContainerChecked";
 import {
   handleFetchGet,
   handleFetchPut,
@@ -99,7 +101,7 @@ const fillModeArr = [
   },
   {
     name: "无",
-    value: "boxonly "
+    value: "boxonly"
   }
 ];
 
@@ -135,39 +137,41 @@ export default class ErrorBarplot extends Component {
     submitTxt: "提交绘图",
 
     columns: [],
-    plot_data: [],
     dataSource: [],
+    plotImg: "",
 
     settings_group: true,
     settings_style: "color",
-    chartColor: "second_color",
+    chartColor: "seventh_color",
 
     draw_params_alpha: 0.75,
+
+    barSwitch: true,
+    draw_params_ls: "solid",
+    draw_params_edgecolor: "#000000",
+    draw_params_lw: 2,
+
     gridSwitch: true,
     gridChecked: true,
     grid_params_ls: "longdashdot",
-    grid_params_color: "#000",
+    grid_params_color: "#000000",
     grid_params_lw: 1,
+
     errorSwitch: true,
-    draw_params_errcolor: "#000",
+    draw_params_ci: "percent",
+    errorInput: 95,
+    draw_params_errcolor: "#000000",
     draw_params_errwidth: 3,
     draw_params_capsize: 0.03,
-    barSwitch: true,
-    draw_params_ls: "solid",
-    draw_params_edgecolor: "#000",
-    draw_params_lw: 2,
-    draw_params_ci: "standard",
-    errorInput: 95,
+
     checkedAll: false,
     indeterminate: false,
-
-    groupcheckedArr: [],
-
-    hue_order: [],
+    draw_params_hue_order: [],
+    plainOptions: [],
 
     x_label_params_title: "",
     x_label_params_font: "Arial",
-    x_label_params_fontsize: 24,
+    x_label_params_fontsize: 16,
     x_label_params_color: "#000000",
     x_tick_params_labelfont: "Arial",
     x_tick_params_labelsize: 12,
@@ -191,25 +195,20 @@ export default class ErrorBarplot extends Component {
   };
 
   componentDidMount() {
-    // const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("gradientLine")) {
-    //   this.setState(
-    //     {
-    //       ...JSON.parse(sessionStorage.getItem("gradientLine"))
-    //     },
-    //     () => {
-    //       this.draw();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn("default");
-    // }
+    const { state } = this.props.location;
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("errorBar")) {
+      this.setState({
+        ...JSON.parse(sessionStorage.getItem("errorBar"))
+      });
+    } else {
+      this.sampleFn("default");
+    }
   }
 
   componentDidUpdate() {
@@ -229,33 +228,68 @@ export default class ErrorBarplot extends Component {
 
   componentWillUnmount() {
     clearTimeout(timer);
-    sessionStorage.removeItem("gradientline");
+    sessionStorage.removeItem("errorBar");
   }
 
+  // 获取分组信息
+  groupList = path => {
+    handleFetchPostJson(api.group_list, {
+      data_file: path
+    })
+      .then(res => {
+        var obj = {};
+        if (res.status === 200) {
+          let plainOptions = [],
+            draw_params_hue_order = [];
+          res.data.forEach(item => {
+            let obj = {};
+            obj["name"] = item;
+            obj["checked"] = true;
+            plainOptions.push(obj);
+            draw_params_hue_order.push(obj);
+          });
+
+          obj = {
+            plainOptions,
+            draw_params_hue_order,
+            checkedAll: res.data.length ? true : false
+          };
+        } else {
+          obj = {
+            checkedAll: false,
+            draw_params_hue_order: []
+          };
+        }
+        this.setState(obj);
+      })
+      .catch(err => {});
+  };
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=TimeLinePlot")
+    handleFetchGet(api.errorbar + "demo")
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
           if (type === "default") {
-            const tableObj = columnsData(data.data);
+            const tableObj = columnsData(data.data_file);
             obj = {
-              ...data.json,
+              ...data.plot_data,
               columns: tableObj.columns,
               dataSource: tableObj.data,
-              plot_file_path: data.data.data_path
+              plot_file_path: data.data_file.path,
+              plotImg: data.plot_data.png + "?random=" + new Date().getTime()
             };
+            this.groupList(data.data_file.path);
           }
           obj.submitState = 0;
-          obj.sample_path = data.data.data_path;
-          this.setState(obj, () => {
-            if (type === "default") {
-              this.draw();
-            }
-          });
+          obj.sample_path = data.data_file.path;
+          this.setState(obj);
         } else {
           message.error(data.message);
+          this.setState({
+            checkedAll: false,
+            draw_params_hue_order: []
+          });
         }
       })
       .catch(err => {
@@ -276,21 +310,26 @@ export default class ErrorBarplot extends Component {
             show_data: data.show_data
           });
           stateObj = {
+            submitState: 0,
             uploadState: true,
             isFontweight: true,
             error: "文件上传成功！",
             columns: dataObj.columns,
             dataSource: dataObj.data,
+            settings_group: undefined,
             plot_file_path: data.data_path
           };
           disappear = {
             error: "",
             uploadState: false
           };
+          this.groupList(data.data_path);
         } else {
           stateObj = {
+            checkedAll: false,
             uploadState: false,
-            error: data.message
+            error: data.message,
+            draw_params_hue_order: []
           };
         }
         this.setState(stateObj, () => {
@@ -307,26 +346,31 @@ export default class ErrorBarplot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(api.errorbar + id)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
-          this.setState(
-            {
-              tab: 1,
-              submitState: 2,
-              ...data.param_data,
-              ...data.plot_data,
-              columns: dataObj.columns,
-              dataSource: dataObj.data,
-              plot_file_path: data.data_file.path
-            },
-            () => {
-              this.draw();
-            }
-          );
+          var draw_params_hue_order = [];
+          data.param_data.plainOptions.forEach((item, index) => {
+            draw_params_hue_order.push({
+              name: item.name,
+              checked:
+                data.param_data.draw_params_hue_order.indexOf(item.name) !== -1
+                  ? true
+                  : false
+            });
+          });
+          this.setState({
+            tab: 1,
+            submitState: 2,
+            ...data.plot_data,
+            ...data.param_data,
+            draw_params_hue_order,
+            columns: dataObj.columns,
+            dataSource: dataObj.data,
+            plot_file_path: data.data_file.path,
+            plotImg: data.plot_data.png + "?random=" + new Date().getTime()
+          });
         } else {
           message.error(data.message);
         }
@@ -358,6 +402,7 @@ export default class ErrorBarplot extends Component {
             uploadState: true,
             isFontweight: true,
             error: "文件上传成功！",
+            settings_group: undefined,
             columns: tableObj.columns,
             dataSource: tableObj.data,
             plot_file_path: data.file_save_path
@@ -371,9 +416,12 @@ export default class ErrorBarplot extends Component {
             }, 3000);
           }
         );
+        this.groupList(data.file_save_path);
       } else {
         this.setState({
-          error: data.message
+          checkedAll: false,
+          error: data.message,
+          draw_params_hue_order: []
         });
       }
     }
@@ -388,9 +436,35 @@ export default class ErrorBarplot extends Component {
       this.props.args.cloudFile(1);
     } else if (index === 3) {
       this.sampleFn("default");
+      this.setState({
+        settings_group: undefined
+      });
     }
   };
 
+  // 防抖
+  debounceFn = (fn, wait) => {
+    this.setState({
+      debounce: true
+    });
+    let dTimer = null;
+    clearTimeout(dTimer);
+    dTimer = setTimeout(() => {
+      if (this.state.debounce) {
+        fn && fn();
+      }
+      this.setState({
+        debounce: false
+      });
+    }, wait || 500);
+  };
+
+  // 分组信息
+  selectGroupChange = (value, name) => {
+    this.setState({
+      [name]: JSON.parse(value)
+    });
+  };
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
@@ -411,8 +485,6 @@ export default class ErrorBarplot extends Component {
     } else if (name === "draw_params_capsize") {
       if (!(!value.length || capsizeRe.test(value))) return;
       obj[name] = value;
-    } else if (name === "settings_group") {
-      obj[name] = JSON.parse(value);
     } else if (name === "draw_params_alpha") {
       if (type === "input") {
         if (!(!value.length || (re.test(value) && value <= 1))) return;
@@ -426,9 +498,73 @@ export default class ErrorBarplot extends Component {
     }
 
     this.setState(obj, () => {
-      // this.updateFn();
-      // this.draw();
+      this.debounceFn(this.updateFn);
     });
+  };
+
+  onCheckAllChange = e => {
+    const { draw_params_hue_order } = this.state;
+    draw_params_hue_order.forEach(item => {
+      if (e.target.checked) {
+        item.checked = true;
+      } else {
+        item.checked = false;
+      }
+    });
+    this.setState(
+      {
+        indeterminate: false,
+        draw_params_hue_order,
+        checkedAll: e.target.checked
+      },
+      () => {
+        this.debounceFn(this.updateFn);
+      }
+    );
+  };
+
+  onSortEnd = ({ oldIndex, newIndex }) => {
+    let { draw_params_hue_order } = this.state;
+    this.setState(
+      {
+        draw_params_hue_order: arrayMove(
+          draw_params_hue_order,
+          oldIndex,
+          newIndex
+        )
+      },
+      () => {
+        this.updateFn();
+      }
+    );
+  };
+
+  checkElementChange = (e, name) => {
+    const { draw_params_hue_order, plainOptions } = this.state;
+    const checked = e.target.checked;
+    let checkedNum = 0,
+      checkedArr = [];
+    draw_params_hue_order.forEach(item => {
+      if (item.name == name) {
+        item.checked = checked;
+      }
+    });
+    draw_params_hue_order.forEach(item => {
+      if (item.checked == true) {
+        checkedArr.push(item.name);
+      }
+    });
+    checkedNum = checkedArr.length;
+    this.setState(
+      {
+        draw_params_hue_order,
+        indeterminate: checkedNum < plainOptions.length,
+        checkedAll: checkedNum === plainOptions.length
+      },
+      () => {
+        this.updateFn();
+      }
+    );
   };
 
   // 图表展开折叠
@@ -494,8 +630,7 @@ export default class ErrorBarplot extends Component {
             [name]: "#" + hex
           },
           () => {
-            // this.updateFn();
-            // this.draw();
+            this.updateFn();
           }
         );
         $(el).colpickHide();
@@ -503,71 +638,25 @@ export default class ErrorBarplot extends Component {
     });
   };
 
-  dataFn = (arr, first, second) => {
-    let total = arr.reduce(function(prev, curr) {
-      return prev + curr;
-    });
-    let one = Math.floor((arr[0] / total) * 100);
-    let two = 100 - one;
-    return {
-      one,
-      two,
-      [first]: arr[0],
-      [second]: arr[1]
-    };
-  };
-
-  draw = () => {
-    const {
-      plot_data,
-
-      chartColor,
-
-      x_title,
-      x_text_font,
-      x_text_size,
-      x_text_color,
-      x_title_font,
-      x_title_size,
-      x_title_color,
-      x_text_rotate,
-
-      y_title,
-      y_text_font,
-      y_text_size,
-      y_text_color,
-      y_title_font,
-      y_title_size,
-      y_title_color
-    } = this.state;
-    if (!plot_data.length) return;
-  };
-
   // 下载
   downloadButton = type => {
-    const { plot_data } = this.state;
-    if (!plot_data.length) {
+    if (!this.state[type]) {
       message.warning("暂无数据！");
       return;
     }
-    let svg = document.querySelector("#pc-img-box-diagram svg");
-    downloadImg(
-      svg,
-      "TimeLinePlot",
-      type,
-      svg.clientWidth,
-      svg.clientHeight,
-      handleFetchPostJson,
-      message
-    );
+    location.href = this.state[type];
   };
 
   // 保存参数
   saveArg = () => {
     const {
       tab,
+      pdf,
+      png,
       error,
       columns,
+      plotImg,
+      debounce,
       plot_data,
       cloudFile,
       submitTxt,
@@ -578,14 +667,54 @@ export default class ErrorBarplot extends Component {
       uploadState,
       isFontweight,
       plot_file_path,
+
+      chartColor,
+      errorInput,
+      // barSwitch,
+      // gridSwitch,
+      gridChecked,
+      // errorSwitch,
+      // checkedAll,
+      // indeterminate,
+      // plainOptions,
+
+      settings_style,
+      draw_params_lw,
+      grid_params_lw,
+      draw_params_ci,
+      draw_params_alpha,
+      draw_params_errwidth,
+      draw_params_capsize,
+      draw_params_hue_order,
+
       ...other
     } = this.state;
-    return other;
+    var arr = [];
+    draw_params_hue_order.forEach(item => {
+      if (item.checked) arr.push(item.name);
+    });
+
+    return {
+      ...other,
+      gridChecked,
+      errorInput,
+      chartColor,
+      draw_params_hue_order: arr,
+      draw_params_alpha: Number(draw_params_alpha),
+      draw_params_lw: Number(draw_params_lw),
+      grid_params_lw: gridChecked ? Number(grid_params_lw) : 0,
+      draw_params_errwidth: Number(draw_params_errwidth),
+      draw_params_capsize: Number(draw_params_capsize),
+      draw_params_ci:
+        draw_params_ci === "percent" ? Number(errorInput) : draw_params_ci,
+      settings_style:
+        settings_style === "color" ? colorNameObj[chartColor] : settings_style
+    };
   };
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
+    const { submitState, plot_file_path, settings_group } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -594,29 +723,27 @@ export default class ErrorBarplot extends Component {
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
+    } else if (!settings_group) {
+      message.warning("请选择分组信息！");
+      return;
     }
     this.setState({
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
-      plot_name: "TimeLinePlot",
+    handleFetchPostJson(api.errorbar, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
-          this.setState(
-            {
-              tab: 1,
-              ...data.plot_data,
-              project_id: data.project_id
-            },
-            () => {
-              this.draw();
-            }
-          );
+          this.setState({
+            tab: 1,
+            ...data.plot_data,
+            project_id: data.project_id,
+            plotImg: data.plot_data.png + "?random=" + new Date().getTime()
+          });
         } else {
           message.error(data.message);
         }
@@ -627,10 +754,7 @@ export default class ErrorBarplot extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem(
-                "gradientline",
-                JSON.stringify(this.state)
-              );
+              sessionStorage.setItem("errorBar", JSON.stringify(this.state));
             }
           }
         );
@@ -645,18 +769,24 @@ export default class ErrorBarplot extends Component {
 
   // 更新
   updateFn = () => {
-    const { project_id, plot_data } = this.state;
+    const { project_id, settings_group } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    if (!settings_group) {
+      message.warning("请选择分组信息并提交绘图！");
+      return;
+    }
+    handleFetchPut(api.errorbar, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          if (!plot_data.length) return;
-          this.draw();
+          this.setState({
+            ...data.plot_data,
+            plotImg: data.plot_data.png + "?random=" + new Date().getTime()
+          });
           history.replace(location.pathname);
-          sessionStorage.setItem("gradientline", JSON.stringify(this.state));
+          sessionStorage.setItem("errorBar", JSON.stringify(this.state));
         } else {
           message.error(data.message);
         }
@@ -677,10 +807,11 @@ export default class ErrorBarplot extends Component {
       isFontweight,
       plot_file_path,
 
+      plotImg,
       columns,
       dataSource,
-      settings_group,
 
+      settings_group,
       settings_style,
       chartColor,
       draw_params_alpha,
@@ -701,16 +832,7 @@ export default class ErrorBarplot extends Component {
       errorInput,
       checkedAll,
       indeterminate,
-      groupcheckedArr,
-
-      x_title,
-      x_text_font,
-      x_text_size,
-      x_text_color,
-      x_title_font,
-      x_title_size,
-      x_title_color,
-      x_text_rotate,
+      draw_params_hue_order,
 
       x_label_params_title,
       x_label_params_font,
@@ -769,7 +891,9 @@ export default class ErrorBarplot extends Component {
                   height: "calc(100% - 60px)",
                   overflow: "auto"
                 }}
-              ></div>
+              >
+                <img src={plotImg} />
+              </div>
             </div>
           </div>
           <div className="plot-content-item2">
@@ -778,7 +902,6 @@ export default class ErrorBarplot extends Component {
             <PureFileUploadComponent
               tab={tab}
               error={error}
-              submitTxt={submitTxt}
               fileTab={this.fileTab}
               uploadState={uploadState}
               sample_path={sample_path}
@@ -790,9 +913,15 @@ export default class ErrorBarplot extends Component {
             <SelectOwnComponent
               placeholder="请选择"
               labelName="分组信息"
-              selectValue={settings_group.toString()}
+              selectValue={
+                settings_group !== undefined
+                  ? settings_group.toString()
+                  : settings_group
+              }
               selectArr={groupArr}
-              selectChange={value => this.selectChange(value, "settings_group")}
+              selectChange={value =>
+                this.selectGroupChange(value, "settings_group")
+              }
               selectBoxStyle={{
                 display: tab ? "none" : "block"
               }}
@@ -814,6 +943,7 @@ export default class ErrorBarplot extends Component {
               columns={columns}
               textareaHide={true}
               tooltipVisible={true}
+              submitTxt={submitTxt}
               dataSource={dataSource}
               dataSourceTitle="数据预览"
               submitImg={this.submitImg}
@@ -1171,7 +1301,36 @@ export default class ErrorBarplot extends Component {
                   }
                   // disabled={storageFn("token") && submitState ? false : true}
                 >
-                  <CheckedGroup
+                  <SingleCheckbox
+                    labelName="分组选择"
+                    checkedName="全部分组"
+                    disabled={!draw_params_hue_order.length}
+                    checked={checkedAll}
+                    indeterminate={indeterminate}
+                    checkedChange={e => this.onCheckAllChange(e)}
+                    singleBoxStyle={{
+                      marginTop: 25
+                    }}
+                  />
+                  <div
+                    style={{
+                      width: 230,
+                      height: 150,
+                      padding: 10,
+                      marginTop: 15,
+                      marginLeft: 131,
+                      overflow: "auto",
+                      border: "1px solid #ddd"
+                    }}
+                  >
+                    <SortContainerChecked
+                      arr={draw_params_hue_order}
+                      axis="y"
+                      onSortEnd={this.onSortEnd}
+                      checkElementChange={this.checkElementChange}
+                    />
+                  </div>
+                  {/* <CheckedGroup
                     labelName="分组选择"
                     checkedAll={checkedAll}
                     indeterminate={indeterminate}
@@ -1191,7 +1350,7 @@ export default class ErrorBarplot extends Component {
                       width: 230
                     }}
                     checkboxSpanStyle={{ width: 164 }}
-                  />
+                  /> */}
                 </Panel>
                 <Panel
                   key="xAxisSet"

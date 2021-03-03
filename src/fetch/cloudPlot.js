@@ -60,5 +60,9 @@ export default {
   // 交互环形进化树
   cirtree: "plottool/cirtree/", // 提交绘图、更新绘图,
   cirtree_preview: "plottool/cirtree_preview/", // 结果预览
-  cirtree_sample: "plottool/cirtree_sample/" // 示例数据获取
+  cirtree_sample: "plottool/cirtree_sample/", // 示例数据获取
+
+  // 误差条形图
+  errorbar: "plottool/errorbar/", // 示例数据获取、提交绘图、更新绘图、数据获取
+  group_list: "/plottool/group_list/" // 获取分组信息
 };

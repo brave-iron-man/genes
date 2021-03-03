@@ -199,7 +199,7 @@ export default class TimeLinePlot extends Component {
   componentWillUnmount() {
     clearTimeout(timer);
     $(window).unbind("resize", this.resizeFn);
-    sessionStorage.removeItem("gradientline");
+    sessionStorage.removeItem("gradientLine");
   }
 
   // 示例接口
@@ -814,7 +814,7 @@ export default class TimeLinePlot extends Component {
           () => {
             if (data.code === 2000) {
               sessionStorage.setItem(
-                "gradientline",
+                "gradientLine",
                 JSON.stringify(this.state)
               );
             }
@@ -842,7 +842,7 @@ export default class TimeLinePlot extends Component {
           if (!plot_data.length) return;
           this.draw();
           history.replace(location.pathname);
-          sessionStorage.setItem("gradientline", JSON.stringify(this.state));
+          sessionStorage.setItem("gradientLine", JSON.stringify(this.state));
         } else {
           message.error(data.message);
         }

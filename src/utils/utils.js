@@ -1165,7 +1165,7 @@ export const colorNameObj = {
   second_color: "Lancet",
   third_color: "NEJM",
   fourth_color: "JAMA",
-  fifth_color: "Report",
+  fifth_color: "report",
   sixth_color: "DEF",
   seventh_color: "NPG"
 };

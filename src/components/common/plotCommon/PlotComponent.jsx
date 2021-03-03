@@ -330,7 +330,7 @@ const discreteColorsCollection = {
     "#6E6E6A",
     "#B69A80"
   ],
-  Report: [
+  report: [
     "#BF5A17",
     "#F0017F",
     "#386CB0",
@@ -2711,7 +2711,8 @@ class SingleCheckbox extends Component {
       checkboxStyle,
       checkedName,
       labelName,
-      checked
+      checked,
+      ...other
     } = this.props;
     return (
       <div className="single-checkbox-style" style={{ ...singleBoxStyle }}>
@@ -2719,6 +2720,7 @@ class SingleCheckbox extends Component {
           {labelName}
         </div>
         <Checkbox
+          {...other}
           checked={checked}
           onChange={checkedChange}
           style={{ ...checkboxStyle }}
