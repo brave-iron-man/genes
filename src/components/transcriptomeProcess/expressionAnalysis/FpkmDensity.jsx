@@ -99,7 +99,10 @@ class FpkmDensity extends Component {
       chartData: [],
       samplesArr: [],
       backup_chartData: [],
-      isSpin: false
+      isSpin: false,
+
+      renameArr: [],
+      renameVisible: false
     };
   }
 
@@ -140,12 +143,17 @@ class FpkmDensity extends Component {
           delete item.y;
         });
         const backup_chartData = deepcopy(chartData);
+        let renameArr = [];
+        backup_chartData.forEach(item => {
+          renameArr.push(item.name);
+        });
         this.setState(
           {
             chartData: chartData,
             backup_chartData: backup_chartData,
             samplesArr: samplesArr,
-            isSpin: false
+            isSpin: false,
+            renameArr: renameArr
           },
           () => {
             this.resizeChange();
@@ -617,6 +625,28 @@ class FpkmDensity extends Component {
     );
   };
 
+  showRename = obj => {
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      const { chartData, backup_chartData, samplesArr } = this.state;
+      obj.renameArr.forEach((item, index) => {
+        chartData[index].name = item;
+        backup_chartData[index].name = item;
+        samplesArr[index] = item;
+      });
+      this.setState(
+        {
+          renameArr: obj.renameArr,
+          chartData: chartData,
+          backup_chartData: backup_chartData
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    }
+  };
+
   render() {
     const {
       chartSet,
@@ -626,7 +656,9 @@ class FpkmDensity extends Component {
       isSpin,
       width,
       height,
-      samplesArr
+      samplesArr,
+      renameVisible,
+      renameArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -662,7 +694,12 @@ class FpkmDensity extends Component {
                     {...{
                       recordBool: true,
                       exportFile: this.exportFile,
-                      exportArr: exportArr
+                      exportArr: exportArr,
+                      renameVisible,
+                      renameArr,
+                      showHideRename: this.showRename,
+                      rename: true,
+                      isFpkmDensity: true
                     }}
                   />
                 </div>

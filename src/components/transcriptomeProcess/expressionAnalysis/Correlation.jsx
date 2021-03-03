@@ -164,7 +164,10 @@ class Correlation extends Component {
       cluster_method_option: ["none", "single", "complete", "average"],
       cluster_distance: "euclidean",
       cluster_distance_option: ["euclidean", "manhattan"],
-      scale: "none"
+      scale: "none",
+
+      renameArr: [],
+      renameVisible: false
     };
   }
 
@@ -1862,6 +1865,7 @@ class Correlation extends Component {
             disabled: dataJson.group.length == 0 ? true : false,
             yLines: data.yLabel,
             xLines: data.xLabel,
+            renameArr: data.xLabel,
             heatMapData: data.heatMapData,
             colJSON: data.colJSON,
             rowJSON: data.rowJSON,
@@ -1940,6 +1944,54 @@ class Correlation extends Component {
     storageRequest(params);
   };
 
+  showRename = obj => {
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      let newXlinesArr = [];
+      let xLines = this.state.xLines;
+
+      obj.renameArr.forEach((item, index) => {
+        let obj = {};
+        obj["old"] = xLines[index];
+        obj["new"] = item;
+        newXlinesArr.push(obj);
+      });
+
+      d3.selectAll(".xLabels-container").selectAll("text").remove();
+
+      d3.selectAll(".xLabels-container")
+        .selectAll(".xLabels")
+        .data(newXlinesArr)
+        .enter()
+        .append("text")
+        .attr("class", d => {
+          return `x-${stripscript(d.old)}`;
+        })
+        .text(d => {
+          return d.new;
+        })
+        .attr("transform", (d, i) => {
+          return `translate(${
+            i * this.state.gridSize +
+            5 +
+            this.state.gridSize / 2 +
+            this.state.toRight
+          },${
+            this.state.yLines.length * this.state.gridSize +
+            6 +
+            this.state.toBottom
+          })rotate(-90)`;
+        })
+        .attr("text-anchor", "end")
+        .attr("fill", "#000000")
+        .attr("font-family", "Arial")
+        .attr("font-size", "12px");
+      this.setState({
+        renameArr: obj.renameArr
+      });
+    }
+  };
+
   render() {
     const {
       plainOptions,
@@ -2008,8 +2060,9 @@ class Correlation extends Component {
                       exportFile: this.exportFile,
                       exportArr: exportArr,
                       renameVisible,
+                      showHideRename: this.showRename,
                       renameArr,
-                      rename: false,
+                      rename: true,
                       qzv: false,
                       reload: () => {
                         this.sequence(

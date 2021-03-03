@@ -185,7 +185,9 @@ class Trend extends Component {
       categories: [],
       series: [],
       series_name_arr: [],
-      series_name: ""
+      series_name: "",
+      renameArr: [],
+      renameVisible: false
     };
   }
 
@@ -850,6 +852,10 @@ class Trend extends Component {
         let categories = [...new Set([...categories_other])];
         let themeSet = this.state.themeSet;
         themeSet["main_title"] = series_name_arr[0];
+        let renameArr = [];
+        categories.forEach(item => {
+          renameArr.push(item);
+        });
         this.setState(
           {
             series_arr: series_arr,
@@ -866,6 +872,7 @@ class Trend extends Component {
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             xls_url: res.data.res.cluster_file.down_link || "",
+            renameArr: renameArr,
 
             isSpin: false,
 
@@ -944,6 +951,25 @@ class Trend extends Component {
     storageRequest(params);
   };
 
+  showRename = obj => {
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      const { categories } = this.state;
+      obj.renameArr.forEach((item, index) => {
+        categories[index] = item;
+      });
+      this.setState(
+        {
+          renameArr: obj.renameArr,
+          categories: categories
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    }
+  };
+
   render() {
     const {
       width,
@@ -975,7 +1001,9 @@ class Trend extends Component {
       treat_detail,
       isSpin,
       series_name_arr,
-      series_name
+      series_name,
+      renameVisible,
+      renameArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1016,7 +1044,10 @@ class Trend extends Component {
                       recordSelect: this.recordSelect,
                       exportFile: this.exportFile,
                       exportArr: exportArr,
-                      rename: false,
+                      showHideRename: this.showRename,
+                      rename: true,
+                      renameVisible,
+                      renameArr,
                       qzv: false,
                       reload: () => {
                         this.sequence(

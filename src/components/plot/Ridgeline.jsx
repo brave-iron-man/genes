@@ -105,10 +105,10 @@ class Ridgeline extends Component {
       xaxisState: false,
       yaxisState: false,
       chartParam: {
-        color_type: "sign_color",
+        color_type: "more_color",
         color_name: "first_color",
         chart_sign_color: "#dddddd",
-        opacity: "1",
+        opacity: "0.5",
         line_style: "0",
         line_style_color: "#000000"
       },
@@ -167,6 +167,7 @@ class Ridgeline extends Component {
           ...plot.other
         },
         () => {
+          this.colorSelect(".chartParam-color", ".chartParam-color-colpick");
           this.resizeChange();
         }
       );
@@ -229,6 +230,7 @@ class Ridgeline extends Component {
             chartData: chartData
           },
           () => {
+            this.colorSelect(".chartParam-color", ".chartParam-color-colpick");
             this.resizeChange();
           }
         );
@@ -623,6 +625,7 @@ class Ridgeline extends Component {
         chartParam: chartParam
       },
       () => {
+        this.colorSelect(".chartParam-color", ".chartParam-color-colpick");
         this.createChart();
       }
     );
