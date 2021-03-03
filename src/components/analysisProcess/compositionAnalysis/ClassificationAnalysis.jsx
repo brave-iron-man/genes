@@ -29,7 +29,8 @@ import {
   InputAddonAnalysisComponent,
   SelectIconColumnComponent,
   valueArr,
-  IconFoldComponent
+  IconFoldComponent,
+  SelectComponent
 } from "../../common/analysisCommon/FormComponent";
 import { classificationAnalysis_data } from "../../../utils/collapseData";
 import $ from "jquery";
@@ -94,7 +95,8 @@ class ClassificationAnalysis extends Component {
         bar_width: "0.8",
         latin_italics: true,
         isOthers: true,
-        legend_pos: "right"
+        legend_pos: "right",
+        padding: "0.3"
       },
       themeSet: {
         main_title: "",
@@ -306,6 +308,9 @@ class ClassificationAnalysis extends Component {
     const { chartSet, xAxisSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
+      if (name == "padding") {
+        this.drawChart(true);
+      }
       if (name === "color_name") {
         this.drawChart();
       }
@@ -725,7 +730,7 @@ class ClassificationAnalysis extends Component {
       .scaleBand()
       .domain(columns_chart)
       .rangeRound([margin.left, width])
-      .padding(0.4);
+      .padding(Number(chartSet.padding));
     const y = d3
       .scaleLinear()
       .domain([0, chartSet.isOthers ? 100 : this.state.max_y])
@@ -1862,6 +1867,25 @@ class ClassificationAnalysis extends Component {
                               this.radioChartChange(value, "legend_pos");
                             }}
                           /> */}
+                          <SelectComponent
+                            labelName="条形间距"
+                            selectOptionsArr={[
+                              "0.1",
+                              "0.2",
+                              "0.3",
+                              "0.4",
+                              "0.5",
+                              "0.6"
+                            ]}
+                            value={chartSet.padding}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "padding"
+                              )
+                            }
+                          />
                         </div>
                       </div>
                     </Panel>

@@ -299,11 +299,23 @@ export default class AnalysisSetComponent extends Component {
     //   renameArr: arr,
     //   renameValue: ""
     // });
-    this.props.showHideRename({
-      renameVisible: false,
-      renameArr: modifyNameArr.length ? modifyNameArr : renameArr
-      // renameValue: ""
-    });
+    if (this.props.isNewRename) {
+      this.props.showHideRename(
+        {
+          renameVisible: false,
+          renameArr: modifyNameArr.length ? modifyNameArr : renameArr
+          // renameValue: ""
+        },
+        this.props.lineType
+      );
+    } else {
+      this.props.showHideRename({
+        renameVisible: false,
+        renameArr: modifyNameArr.length ? modifyNameArr : renameArr
+        // renameValue: ""
+      });
+    }
+
     this.setState({
       // renameValue: "",
       // selectValue: "",
@@ -453,7 +465,43 @@ export default class AnalysisSetComponent extends Component {
                 </Popover>
               ) : null}
 
-              {rename ? (
+              {this.props.isNewRename ? (
+                <div style={{ display: "flex" }}>
+                  <Tooltip placement="top" title="修改X轴名称">
+                    <div
+                      onClick={() =>
+                        showHideRename &&
+                        showHideRename(
+                          {
+                            renameVisible: true
+                          },
+                          "xline"
+                        )
+                      }
+                      style={{ marginRight: 20 }}
+                    >
+                      <IconFont icon="icon-edit" style={{ ...style.icon }} />
+                    </div>
+                  </Tooltip>
+
+                  <Tooltip placement="top" title="修改Y轴名称">
+                    <div
+                      onClick={() =>
+                        showHideRename &&
+                        showHideRename(
+                          {
+                            renameVisible: true
+                          },
+                          "yline"
+                        )
+                      }
+                      style={{ marginRight: 20 }}
+                    >
+                      <IconFont icon="icon-edit" style={{ ...style.icon }} />
+                    </div>
+                  </Tooltip>
+                </div>
+              ) : rename ? (
                 <Tooltip placement="top" title="修改名称">
                   <div
                     onClick={() =>
