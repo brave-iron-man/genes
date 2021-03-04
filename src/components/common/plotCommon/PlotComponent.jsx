@@ -2668,6 +2668,7 @@ class SwitchComponnet extends Component {
   render() {
     const {
       size,
+      title,
       checked,
       labelName,
       defaultBool,
@@ -2689,13 +2690,18 @@ class SwitchComponnet extends Component {
         <div className="sc-style-label" style={{ ...labelNameStyle }}>
           {labelName}
         </div>
-        <Switch
-          {...valueObj}
-          size={size || "default"}
-          className="sc-style-switch"
-          style={{ ...switchStyle }}
-          onClick={switchChange}
-        />
+        <div className="sc-style-switch">
+          <Switch
+            {...valueObj}
+            size={size || "default"}
+            className="scs-switch-self"
+            style={{ ...switchStyle }}
+            onClick={switchChange}
+          />
+          <Tooltip title={title} className={`${title ? "" : " hide"}`}>
+            <Icon type="question-circle" className="scs-switch-icon" />
+          </Tooltip>
+        </div>
       </div>
     );
   }

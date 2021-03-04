@@ -1,5 +1,5 @@
 import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox } from "antd";
+import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
 import $ from "jquery";
 import Zmage from "react-zmage";
 import arrayMove from "array-move";
@@ -79,17 +79,6 @@ const downloadArr = [
   }
 ];
 
-const groupArr = [
-  {
-    name: "数据不含分组",
-    value: "false"
-  },
-  {
-    name: "第一列为分组",
-    value: "true"
-  }
-];
-
 const fillModeArr = [
   {
     name: "颜色",
@@ -104,6 +93,8 @@ const fillModeArr = [
     value: "boxonly"
   }
 ];
+
+const barSpaceArr = [0, 0.02, 0.05, 0.08, 0.1, 0.12, 0.15, 0.18, 0.2];
 
 const errorRangeArr = [
   {
@@ -127,6 +118,7 @@ export default class ErrorBarplot extends Component {
   state = {
     tab: 0,
     error: "",
+    loading: false,
     project_id: "",
     submitState: 0,
     sample_path: "",
@@ -140,11 +132,11 @@ export default class ErrorBarplot extends Component {
     dataSource: [],
     plotImg: "",
 
-    settings_group: true,
     settings_style: "color",
     chartColor: "seventh_color",
 
     draw_params_alpha: 0.75,
+    settings_bar_pad: 0.2,
 
     barSwitch: true,
     draw_params_ls: "solid",
@@ -152,7 +144,6 @@ export default class ErrorBarplot extends Component {
     draw_params_lw: 2,
 
     gridSwitch: true,
-    gridChecked: true,
     grid_params_ls: "longdashdot",
     grid_params_color: "#000000",
     grid_params_lw: 1,
@@ -204,7 +195,8 @@ export default class ErrorBarplot extends Component {
       });
     } else if (sessionStorage.getItem("errorBar")) {
       this.setState({
-        ...JSON.parse(sessionStorage.getItem("errorBar"))
+        ...JSON.parse(sessionStorage.getItem("errorBar")),
+        loading: false
       });
     } else {
       this.sampleFn("default");
@@ -256,6 +248,7 @@ export default class ErrorBarplot extends Component {
           };
         } else {
           obj = {
+            plainOptions: [],
             checkedAll: false,
             draw_params_hue_order: []
           };
@@ -286,6 +279,11 @@ export default class ErrorBarplot extends Component {
           this.setState(obj);
         } else {
           message.error(data.message);
+          this.setState({
+            plainOptions: [],
+            checkedAll: false,
+            draw_params_hue_order: []
+          });
         }
       })
       .catch(err => {
@@ -312,7 +310,6 @@ export default class ErrorBarplot extends Component {
             error: "文件上传成功！",
             columns: dataObj.columns,
             dataSource: dataObj.data,
-            settings_group: undefined,
             plot_file_path: data.data_path
           };
           disappear = {
@@ -322,6 +319,9 @@ export default class ErrorBarplot extends Component {
           this.groupList(data.data_path);
         } else {
           stateObj = {
+            plainOptions: [],
+            checkedAll: false,
+            draw_params_hue_order: [],
             uploadState: false,
             error: data.message
           };
@@ -368,6 +368,7 @@ export default class ErrorBarplot extends Component {
         } else {
           message.error(data.message);
           this.setState({
+            plainOptions: [],
             checkedAll: false,
             draw_params_hue_order: []
           });
@@ -400,7 +401,6 @@ export default class ErrorBarplot extends Component {
             uploadState: true,
             isFontweight: true,
             error: "文件上传成功！",
-            settings_group: undefined,
             columns: tableObj.columns,
             dataSource: tableObj.data,
             plot_file_path: data.file_save_path
@@ -417,7 +417,10 @@ export default class ErrorBarplot extends Component {
         this.groupList(data.file_save_path);
       } else {
         this.setState({
-          error: data.message
+          error: data.message,
+          plainOptions: [],
+          checkedAll: false,
+          draw_params_hue_order: []
         });
       }
     }
@@ -432,9 +435,6 @@ export default class ErrorBarplot extends Component {
       this.props.args.cloudFile(1);
     } else if (index === 3) {
       this.sampleFn("default");
-      this.setState({
-        settings_group: undefined
-      });
     }
   };
 
@@ -650,6 +650,7 @@ export default class ErrorBarplot extends Component {
       pdf,
       png,
       error,
+      loading,
       columns,
       plotImg,
       debounce,
@@ -668,7 +669,6 @@ export default class ErrorBarplot extends Component {
       errorInput,
       // barSwitch,
       // gridSwitch,
-      gridChecked,
       // errorSwitch,
       // checkedAll,
       // indeterminate,
@@ -692,13 +692,13 @@ export default class ErrorBarplot extends Component {
 
     return {
       ...other,
-      gridChecked,
       errorInput,
       chartColor,
+      settings_group: true,
       draw_params_hue_order: arr,
       draw_params_alpha: Number(draw_params_alpha),
       draw_params_lw: Number(draw_params_lw),
-      grid_params_lw: gridChecked ? Number(grid_params_lw) : 0,
+      grid_params_lw: Number(grid_params_lw),
       draw_params_errwidth: Number(draw_params_errwidth),
       draw_params_capsize: Number(draw_params_capsize),
       draw_params_ci:
@@ -710,7 +710,7 @@ export default class ErrorBarplot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path, settings_group } = this.state;
+    const { submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -719,11 +719,9 @@ export default class ErrorBarplot extends Component {
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
-    } else if (settings_group === undefined) {
-      message.warning("请选择分组信息！");
-      return;
     }
     this.setState({
+      loading: true,
       submitState: 1,
       submitTxt: "绘图中..."
     });
@@ -734,7 +732,6 @@ export default class ErrorBarplot extends Component {
       .then(({ data }) => {
         let obj = {};
         if (data.code === 2000) {
-          this.groupList(plot_file_path);
           history.replace(location.pathname);
           obj = {
             tab: 1,
@@ -744,14 +741,11 @@ export default class ErrorBarplot extends Component {
           };
         } else {
           message.error(data.message);
-          obj = {
-            checkedAll: false,
-            draw_params_hue_order: []
-          };
         }
         this.setState(
           {
             ...obj,
+            loading: false,
             submitTxt: "提交绘图",
             submitState: data.code === 2000 ? 2 : 0
           },
@@ -765,36 +759,48 @@ export default class ErrorBarplot extends Component {
       .catch(err => {
         message.error("提交失败！");
         this.setState({
-          submitState: 0
+          submitState: 0,
+          loading: false
         });
       });
   };
 
   // 更新
   updateFn = () => {
-    const { project_id, settings_group } = this.state;
+    const { project_id } = this.state;
     if (!project_id) return;
-    if (settings_group === undefined) {
-      message.warning("请选择分组信息并提交绘图！");
-      return;
-    }
+    this.setState({
+      loading: true
+    });
     handleFetchPut(api.errorbar, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          history.replace(location.pathname);
           this.setState({
             ...data.plot_data,
             plotImg: data.plot_data.png + "?random=" + new Date().getTime()
           });
-          history.replace(location.pathname);
-          sessionStorage.setItem("errorBar", JSON.stringify(this.state));
         } else {
           message.error(data.message);
         }
+        this.setState(
+          {
+            loading: false
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem("errorBar", JSON.stringify(this.state));
+            }
+          }
+        );
       })
       .catch(err => {
+        this.setState({
+          loading: false
+        });
         message.error("更新失败！");
       });
   };
@@ -803,6 +809,7 @@ export default class ErrorBarplot extends Component {
     const {
       tab,
       error,
+      loading,
       submitTxt,
       sample_path,
       uploadState,
@@ -814,9 +821,9 @@ export default class ErrorBarplot extends Component {
       columns,
       dataSource,
 
-      settings_group,
       settings_style,
       chartColor,
+      settings_bar_pad,
       draw_params_alpha,
       grid_params_ls,
       grid_params_color,
@@ -830,7 +837,6 @@ export default class ErrorBarplot extends Component {
       draw_params_ls,
       draw_params_edgecolor,
       draw_params_lw,
-      gridChecked,
       draw_params_ci,
       errorInput,
       checkedAll,
@@ -895,16 +901,17 @@ export default class ErrorBarplot extends Component {
                   overflow: "auto"
                 }}
               >
-                <Zmage
-                  src={plotImg}
-                  style={{
-                    position: "relative",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    width: "100%"
-                  }}
-                />
-                {/* <img src={plotImg} /> */}
+                <Spin spinning={loading} wrapperClassName="error-barplot-spin">
+                  <Zmage
+                    src={plotImg}
+                    style={{
+                      position: "relative",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      width: "100%"
+                    }}
+                  />
+                </Spin>
               </div>
             </div>
           </div>
@@ -922,34 +929,6 @@ export default class ErrorBarplot extends Component {
               uploadCallback={this.localUpload}
             />
 
-            <SelectOwnComponent
-              placeholder="请选择"
-              labelName="分组信息"
-              selectValue={
-                settings_group !== undefined
-                  ? settings_group.toString()
-                  : settings_group
-              }
-              selectArr={groupArr}
-              selectChange={value =>
-                this.selectGroupChange(value, "settings_group")
-              }
-              selectBoxStyle={{
-                display: tab ? "none" : "block"
-              }}
-              labelNameStyle={{
-                display: "block",
-                fontSize: 14,
-                fontWeight: "bold",
-                fontFamily: "PingFang",
-                color: "rgba(0, 0, 0, 0.8)",
-                marginBottom: 20
-              }}
-              selectStyle={{
-                width: 250,
-                marginLeft: 0
-              }}
-            />
             <TableSubmitComponent
               tab={tab}
               columns={columns}
@@ -1047,6 +1026,23 @@ export default class ErrorBarplot extends Component {
                       )
                     }
                   />
+
+                  <SelectOwnComponent
+                    labelName="条形间距"
+                    selectValue={settings_bar_pad}
+                    selectArr={barSpaceArr}
+                    selectChange={value => this.selectChange(value, "settings_bar_pad")}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginLeft: 25,
+                      marginRight: 6
+                    }}
+                    selectBoxStyle={{
+                      marginTop: 25
+                    }}
+                  />
+
                   <SwitchComponnet
                     checked={barSwitch}
                     labelName="柱形边框设置"
@@ -1134,18 +1130,6 @@ export default class ErrorBarplot extends Component {
                     }}
                   />
                   <div className={`${gridSwitch ? "" : " hide"}`}>
-                    <SingleCheckbox
-                      labelName="网格线"
-                      checkedName="显示"
-                      checked={gridChecked}
-                      checkedChange={e =>
-                        this.selectChange(e.target.checked, "gridChecked")
-                      }
-                      singleBoxStyle={{
-                        marginTop: 25
-                      }}
-                    />
-
                     <SelectOwnComponent
                       labelName="线条样式"
                       selectValue={grid_params_ls}
@@ -1212,6 +1196,7 @@ export default class ErrorBarplot extends Component {
                   </div>
 
                   <SwitchComponnet
+                    title="分组中只有单个样品时无误差线"
                     checked={errorSwitch}
                     labelName="误差线设置"
                     switchChange={checked =>
@@ -1314,8 +1299,8 @@ export default class ErrorBarplot extends Component {
                   disabled={storageFn("token") && submitState ? false : true}
                 >
                   <SingleCheckbox
-                    labelName="分组选择"
-                    checkedName="全部分组"
+                    labelName="分组/样品"
+                    checkedName="全选"
                     disabled={!draw_params_hue_order.length}
                     checked={checkedAll}
                     indeterminate={indeterminate}
@@ -1342,27 +1327,6 @@ export default class ErrorBarplot extends Component {
                       checkElementChange={this.checkElementChange}
                     />
                   </div>
-                  {/* <CheckedGroup
-                    labelName="分组选择"
-                    checkedAll={checkedAll}
-                    indeterminate={indeterminate}
-                    checkedArr={groupcheckedArr}
-                    // checkedChange={this.checkedChange}
-                    checkedWrapStyle={{ marginLeft: 13 }}
-                    // checkedAllChange={this.checkedAllChange}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86
-                    }}
-                    checkedWrapStyle={{
-                      marginLeft: 20
-                    }}
-                    checkedGroupStyle={{ marginBottom: 30, paddingLeft: 25 }}
-                    checkboxWrapStyle={{
-                      width: 230
-                    }}
-                    checkboxSpanStyle={{ width: 164 }}
-                  /> */}
                 </Panel>
                 <Panel
                   key="xAxisSet"
