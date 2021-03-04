@@ -138,7 +138,6 @@ class Correlation extends Component {
       max_length: 0,
       max_x_length: 0,
       group_max_length: 0,
-      renameArr: [],
       is_group: false,
       isFold: false,
 
@@ -166,8 +165,8 @@ class Correlation extends Component {
       cluster_distance_option: ["euclidean", "manhattan"],
       scale: "none",
 
-      renameArr: [],
-      renameVisible: false
+      renameArr2: [],
+      lineType: "xline"
     };
   }
 
@@ -576,19 +575,27 @@ class Correlation extends Component {
     const offsetX =
       $("#heatmap_chart").offset().left - $(".charts").offset().left;
 
+    let newYlinesArr = [];
+    this.state.renameArr2.forEach((item, index) => {
+      let obj = {};
+      obj["old"] = yLines[index];
+      obj["new"] = item;
+      newYlinesArr.push(obj);
+    });
+
     svg
       .append("g")
       .attr("class", "yLabels-container")
       .attr("transform", `translate(${margin.left},${margin.top})`)
       .selectAll(".yLabels")
-      .data(yLines)
+      .data(newYlinesArr)
       .enter()
       .append("text")
       .attr("class", d => {
-        return `y-${stripscript(d)}`;
+        return `y-${stripscript(d.old)}`;
       })
       .text(d => {
-        return d;
+        return d.new;
       })
       .attr("transform", (d, i) => {
         return `translate(${xLines.length * gridSize + 5 + toRight},${
@@ -720,7 +727,9 @@ class Correlation extends Component {
                 margin.top +
                 "px"
             );
-          d3.select(".data-tips").text(day);
+          d3.select(".data-tips").text(
+            that.state.renameArr2[yLines.indexOf(day)]
+          );
           d3.select(".hour-tips").text(
             that.state.renameArr[xLines.indexOf(hour)]
           );
@@ -1845,9 +1854,10 @@ class Correlation extends Component {
         data.xLabel.forEach(item => {
           xLabel_length.push(item.length);
         });
-        let max_length = d3.max(yLabel_length, d => {
-          return d;
-        });
+        let max_length =
+          d3.max(yLabel_length, d => {
+            return d;
+          }) + 2;
         let max_x_length = d3.max(xLabel_length, d => {
           return d;
         });
@@ -1865,7 +1875,6 @@ class Correlation extends Component {
             disabled: dataJson.group.length == 0 ? true : false,
             yLines: data.yLabel,
             xLines: data.xLabel,
-            renameArr: data.xLabel,
             heatMapData: data.heatMapData,
             colJSON: data.colJSON,
             rowJSON: data.rowJSON,
@@ -1875,6 +1884,7 @@ class Correlation extends Component {
             max_x_length: max_x_length,
             group_max_length: group_max_length,
             renameArr: data.xLabel,
+            renameArr2: data.yLabel,
             chartSet: chartSet,
             is_group: dataJson.group.length == 0 ? true : false,
             groupHeight: dataJson.group.length == 0 ? -2 : 20
@@ -1944,51 +1954,112 @@ class Correlation extends Component {
     storageRequest(params);
   };
 
-  showRename = obj => {
-    this.setState(obj);
-    if (obj.renameArr && obj.renameArr.length) {
-      let newXlinesArr = [];
-      let xLines = this.state.xLines;
+  showRename = (obj, lineType) => {
+    this.setState({
+      lineType: lineType,
+      renameVisible: obj.renameVisible
+    });
+    if (lineType == "xline") {
+      if (obj.renameArr && obj.renameArr.length) {
+        let newXlinesArr = [];
+        let xLines = this.state.xLines;
 
-      obj.renameArr.forEach((item, index) => {
-        let obj = {};
-        obj["old"] = xLines[index];
-        obj["new"] = item;
-        newXlinesArr.push(obj);
-      });
+        obj.renameArr.forEach((item, index) => {
+          let obj = {};
+          obj["old"] = xLines[index];
+          obj["new"] = item;
+          newXlinesArr.push(obj);
+        });
 
-      d3.selectAll(".xLabels-container").selectAll("text").remove();
+        d3.selectAll(".xLabels-container").selectAll("text").remove();
 
-      d3.selectAll(".xLabels-container")
-        .selectAll(".xLabels")
-        .data(newXlinesArr)
-        .enter()
-        .append("text")
-        .attr("class", d => {
-          return `x-${stripscript(d.old)}`;
-        })
-        .text(d => {
-          return d.new;
-        })
-        .attr("transform", (d, i) => {
-          return `translate(${
-            i * this.state.gridSize +
-            5 +
-            this.state.gridSize / 2 +
-            this.state.toRight
-          },${
-            this.state.yLines.length * this.state.gridSize +
-            6 +
-            this.state.toBottom
-          })rotate(-90)`;
-        })
-        .attr("text-anchor", "end")
-        .attr("fill", "#000000")
-        .attr("font-family", "Arial")
-        .attr("font-size", "12px");
-      this.setState({
-        renameArr: obj.renameArr
-      });
+        d3.selectAll(".xLabels-container")
+          .selectAll(".xLabels")
+          .data(newXlinesArr)
+          .enter()
+          .append("text")
+          .attr("class", d => {
+            return `x-${stripscript(d.old)}`;
+          })
+          .text(d => {
+            return d.new;
+          })
+          .attr("transform", (d, i) => {
+            return `translate(${
+              i * this.state.gridSize +
+              5 +
+              this.state.gridSize / 2 +
+              this.state.toRight
+            },${
+              this.state.yLines.length * this.state.gridSize +
+              6 +
+              this.state.toBottom
+            })rotate(-90)`;
+          })
+          .attr("text-anchor", "end")
+          .attr("fill", "#000000")
+          .attr("font-family", "Arial")
+          .attr("font-size", "12px");
+        this.setState({
+          renameArr: obj.renameArr
+        });
+      }
+    } else {
+      if (obj.renameArr && obj.renameArr.length) {
+        let newYlinesArr = [];
+        let yLines = this.state.yLines;
+
+        obj.renameArr.forEach((item, index) => {
+          let obj = {};
+          obj["old"] = yLines[index];
+          obj["new"] = item;
+          newYlinesArr.push(obj);
+        });
+
+        d3.selectAll(".yLabels-container").selectAll("text").remove();
+
+        d3.selectAll(".yLabels-container")
+          .selectAll(".yLabels")
+          .data(newYlinesArr)
+          .enter()
+          .append("text")
+          .attr("class", d => {
+            return `y-${stripscript(d.old)}`;
+          })
+          .text(d => {
+            return d.new;
+          })
+          .attr("transform", (d, i) => {
+            return `translate(${
+              this.state.xLines.length * this.state.gridSize +
+              5 +
+              this.state.toRight
+            },${
+              i * this.state.gridSize +
+              this.state.gridSize / 2 +
+              this.state.toBottom +
+              5
+            })`;
+          })
+          .attr("text-anchor", "start")
+          .attr("fill", this.state.yAxisSet.y_text_color)
+          .attr(
+            "font-style",
+            this.state.chartSet.latin_italics ? "italic" : "normal"
+          )
+          .attr("font-family", this.state.yAxisSet.y_text_font)
+          .attr("font-size", this.state.yAxisSet.y_text_size + "px")
+          .attr(
+            "opacity",
+            this.state.chartSet.show_name === "rows" ||
+              this.state.chartSet.show_name === "cols_rows"
+              ? "1"
+              : "0"
+          );
+        this.setState({
+          renameArr2: obj.renameArr
+        });
+      }
     }
   };
 
@@ -2014,6 +2085,7 @@ class Correlation extends Component {
       recordValue,
       renameVisible,
       renameArr,
+      renameArr2,
       refresh,
       updateing
     } = this.state;
@@ -2061,9 +2133,12 @@ class Correlation extends Component {
                       exportArr: exportArr,
                       renameVisible,
                       showHideRename: this.showRename,
-                      renameArr,
+                      renameArr:
+                        this.state.lineType == "xline" ? renameArr : renameArr2,
+                      lineType: this.state.lineType,
                       rename: true,
                       qzv: false,
+                      isNewRename: true,
                       reload: () => {
                         this.sequence(
                           {

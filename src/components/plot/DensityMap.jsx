@@ -73,26 +73,7 @@ const font_list_image = [
   { name: "宋体", value: "SimSun" },
   { name: "黑体", value: "SimHei" }
 ];
-const color_backup = {
-  first_color: "AAAS",
-  second_color: "Lancet",
-  third_color: "NEJM",
-  fourth_color: "JAMA",
-  fifth_color: "report",
-  sixth_color: "DEF",
-  seventh_color: "NPG"
-};
 
-const color_backup2 = {
-  first_color: "BrBG",
-  second_color: "PiYG",
-  third_color: "RdBu",
-  fourth_color: "bl2rd",
-  fifth_color: "gnbu",
-  sixth_color: "Gwr",
-  seventh_color: "matlablike",
-  eighth_color: "Bwr"
-};
 const styleArr = ["darkgrid", "whitegrid", "dark", "white", "ticks"];
 const paletteArr = ["deep", "muted", "bright", "pastel", "dark", "colorblind"];
 
@@ -155,21 +136,24 @@ class DensityMap extends Component {
       themeMainParam: {
         alpha: 0.5,
         scatterMain: {
-          palette: "NPG",
+          palette: "Accent",
+          color: "#000000",
           s: "10",
           marker: "*"
         },
         kdeMain: {
           fill: true,
           levels: "5",
-          palette: "NPG",
+          palette: "Accent",
+          color: "#000000",
           bw_method: "5",
           bw_adjust: "5"
         },
         histMain: {
           bins: "5",
           log_scale: true,
-          palette: "RdBu"
+          palette: "Accent",
+          color: "#000000"
         },
         regMain: {
           s: "5",
@@ -184,22 +168,26 @@ class DensityMap extends Component {
           bins: "5",
           xscale: "linear",
           yscale: "linear",
-          cmap: "RdBu"
+          cmap: "Accent",
+          color: "#000000"
         }
       },
       borderParam: {
         alpha: 0.5,
         marginal_ticks: true,
         scatterBorder: {
-          palette: "NPG",
+          palette: "Accent",
+          color: "#000000",
           fill: true
         },
         kdeBorder: {
-          palette: "NPG",
+          palette: "Accent",
+          color: "#000000",
           fill: true
         },
         histBorder: {
-          palette: "NPG",
+          palette: "Accent",
+          color: "#000000",
           kde: true,
           bins: "5",
           multiple: "stack",
@@ -219,7 +207,7 @@ class DensityMap extends Component {
           bins: "5",
           multiple: "stack",
           element: "bars",
-          palette: "#000000",
+          color: "#000000",
           fill: true
         }
       },
@@ -269,7 +257,7 @@ class DensityMap extends Component {
           icon: "icon-g_scatter",
           iconActive: "icon-scatter",
           name: "scatter",
-          disable: false
+          disabled: false
         },
         {
           icon: "icon-g_hist",
@@ -468,9 +456,23 @@ class DensityMap extends Component {
   }
 
   selectGroup = value => {
-    this.setState({
-      group: value
-    });
+    this.setState(
+      {
+        group: value
+      },
+      () => {
+        this.colorSelectWrap();
+        let themeMainParam = this.state.themeMainParam;
+        if (value == "false") {
+          themeMainParam.hexMain.cmap = "#000000";
+        } else if (value == "true") {
+          themeMainParam.hexMain.cmap = "Accent";
+        }
+        this.setState({
+          themeMainParam: themeMainParam
+        });
+      }
+    );
   };
 
   previewData = project_id => {
@@ -786,72 +788,19 @@ class DensityMap extends Component {
     } else if (param == "legendParam") {
       legendParam[name] = value;
     } else if (param == "themeMainParam") {
-      if (name == "color_main_scatter") {
-        themeMainParam["scatterMain"]["palette"] = color_backup[value];
-        this.setState({
-          color_main_scatter: value
-        });
-      } else if (name == "color_main_kde") {
-        themeMainParam["kdeMain"]["palette"] = color_backup[value];
-        this.setState({
-          color_main_kde: value
-        });
-      } else if (name == "color_main_hist") {
-        themeMainParam["histMain"]["palette"] = color_backup2[value];
-        this.setState({
-          color_main_hist: value
-        });
-      } else if (name == "color_main_reg") {
-        // themeMainParam["regMain"]["color"] = color_backup[value];
-        // this.setState({
-        //   color_main_reg: value
-        // });
-      } else if (name == "color_main_hex") {
-        themeMainParam["hexMain"]["cmap"] = color_backup2[value];
-        this.setState({
-          color_main_hex: value
-        });
+      if (name == "gridsize_first") {
+        themeMainParam[contentsParam]["gridsize"] = `${value},${
+          themeMainParam[contentsParam]["gridsize"].split(",")[1]
+        }`;
+      } else if (name == "gridsize_second") {
+        themeMainParam[contentsParam]["gridsize"] = `${
+          themeMainParam[contentsParam]["gridsize"].split(",")[0]
+        },${value}`;
       } else {
-        if (name == "gridsize_first") {
-          themeMainParam[contentsParam]["gridsize"] = `${value},${
-            themeMainParam[contentsParam]["gridsize"].split(",")[1]
-          }`;
-        } else if (name == "gridsize_second") {
-          themeMainParam[contentsParam]["gridsize"] = `${
-            themeMainParam[contentsParam]["gridsize"].split(",")[0]
-          },${value}`;
-        } else {
-          themeMainParam[contentsParam][name] = value;
-        }
+        themeMainParam[contentsParam][name] = value;
       }
     } else {
-      if (name == "color_border_scatter") {
-        borderParam["scatterBorder"]["palette"] = color_backup[value];
-        this.setState({
-          color_border_scatter: value
-        });
-      } else if (name == "color_border_kde") {
-        borderParam["kdeBorder"]["palette"] = color_backup[value];
-        this.setState({
-          color_border_kde: value
-        });
-      } else if (name == "color_border_hist") {
-        borderParam["histBorder"]["palette"] = color_backup[value];
-        this.setState({
-          color_border_hist: value
-        });
-      } else if (name == "color_border_reg") {
-        // borderParam["regBorder"]["color"] = color_backup[value];
-        // this.setState({
-        //   color_border_reg: value
-        // });
-      } else if (name == "color_border_hex") {
-        // borderParam["hexBorder"]["palette"] = color_backup[value];
-        // this.setState({
-        //   color_border_hex: value
-        // });
-      } else {
-      }
+      borderParam[contentsParam][name] = value;
     }
     this.setState({
       chartParam: chartParam,
@@ -918,6 +867,7 @@ class DensityMap extends Component {
 
   selectClick = (index, types) => {
     let {
+      themeMainParam,
       selected,
       chartParam,
       borderParam,
@@ -926,7 +876,8 @@ class DensityMap extends Component {
       selectedHistElementBorder,
       selectedRegBarBorder,
       selectedRegElementBorder,
-      selectedHexBarBorder
+      selectedHexBarBorder,
+      group
     } = this.state;
     if (types === undefined) {
       for (let i = 0; i < selected.length; i++) {
@@ -939,6 +890,15 @@ class DensityMap extends Component {
         chartParam["kind"] = "hist";
       } else if (index == 2) {
         chartParam["kind"] = "hex";
+        if (group == "false") {
+          themeMainParam.hexMain.cmap = "#000000";
+        } else if (group == "true") {
+          themeMainParam.hexMain.cmap = "Accent";
+        }
+        console.log(themeMainParam);
+        this.setState({
+          themeMainParam: themeMainParam
+        });
       } else if (index == 3) {
         chartParam["kind"] = "kde";
       } else if (index == 4) {
@@ -1077,6 +1037,34 @@ class DensityMap extends Component {
       ".borderParam-hexBorder-color",
       ".borderParam-hexBorder-color-colpick"
     );
+    this.colorSelect(
+      ".themeMain-scatterMain-color",
+      ".themeMain-scatterMain-color-colpick"
+    );
+    this.colorSelect(
+      ".borderParam-scatterBorder-color",
+      ".borderParam-scatterBorder-color-colpick"
+    );
+    this.colorSelect(
+      ".themeMain-histMain-color",
+      ".themeMain-histMain-color-colpick"
+    );
+    this.colorSelect(
+      ".borderParam-histBorder-color",
+      ".borderParam-histBorder-color-colpick"
+    );
+    this.colorSelect(
+      ".themeMain-kdeMain-color",
+      ".themeMain-kdeMain-color-colpick"
+    );
+    this.colorSelect(
+      ".borderParam-kdeBorder-color",
+      "borderParam-kdeBorder-color-colpick"
+    );
+    this.colorSelect(
+      ".themeMain-hexMain-border-color",
+      ".themeMain-hexMain-border-color-colpick"
+    );
   };
 
   fixColor = val => {
@@ -1106,6 +1094,20 @@ class DensityMap extends Component {
       return colorPrefix(borderParam.regBorder.color);
     } else if (val == ".borderParam-hexBorder-color") {
       return colorPrefix(borderParam.hexBorder.palette);
+    } else if (val == ".themeMain-scatterMain-color") {
+      return colorPrefix(themeMainParam.scatterMain.color);
+    } else if (val == ".borderParam-scatterBorder-color") {
+      return colorPrefix(borderParam.scatterBorder.color);
+    } else if (val == ".themeMain-histMain-color") {
+      return colorPrefix(themeMainParam.histMain.color);
+    } else if (val == ".borderParam-histBorder-color") {
+      return colorPrefix(borderParam.histBorder.color);
+    } else if (val == ".themeMain-kdeMain-color") {
+      return colorPrefix(themeMainParam.kdeMain.color);
+    } else if (val == ".borderParam-kdeBorder-color") {
+      return colorPrefix(borderParam.kdeBorder.color);
+    } else if (val == ".themeMain-hexMain-border-color") {
+      return colorPrefix(themeMainParam.hexMain.color);
     }
   };
 
@@ -1142,6 +1144,20 @@ class DensityMap extends Component {
           borderParam.regBorder.color = "#" + hex;
         } else if (val == ".borderParam-hexBorder-color") {
           borderParam.hexBorder.palette = "#" + hex;
+        } else if (val == ".themeMain-scatterMain-color") {
+          themeMainParam.scatterMain.color = "#" + hex;
+        } else if (val == ".borderParam-scatterBorder-color") {
+          borderParam.scatterBorder.color = "#" + hex;
+        } else if (val == ".themeMain-histMain-color") {
+          themeMainParam.histMain.color = "#" + hex;
+        } else if (val == ".borderParam-histBorder-color") {
+          borderParam.histBorder.color = "#" + hex;
+        } else if (val == ".themeMain-kdeMain-color") {
+          themeMainParam.kdeMain.color = "#" + hex;
+        } else if (val == ".borderParam-kdeBorder-color") {
+          borderParam.kdeBorder.color = "#" + hex;
+        } else if (val == ".themeMain-hexMain-border-color") {
+          themeMainParam.hexMain.color = "#" + hex;
         }
         this.setState({
           xaxisMainParam: xaxisMainParam,
@@ -1282,10 +1298,11 @@ class DensityMap extends Component {
       return false;
     }
     let params = this.paramsFn();
-    if (params.group == "none") {
+    if (params.plot_param.group == "none") {
       message.warning("请选择分组信息！");
       return false;
     }
+
     if (this.state.submitState !== 0) {
       return false;
     }
@@ -1458,7 +1475,8 @@ class DensityMap extends Component {
       yaxisMainParam,
       xaxisBorderParam,
       yaxisBorderParam,
-      legendParam
+      legendParam,
+      group
     } = this.state;
     const downMenu = (
       <Menu>
@@ -1522,7 +1540,7 @@ class DensityMap extends Component {
               isFontweight={isFontweight}
               isCorrelation={true}
               selectGroup={this.selectGroup}
-              groupValue={this.state.group}
+              groupValue={group}
             />
 
             <AdjustmentContainer tab={this.state.tab}>
@@ -1682,42 +1700,80 @@ class DensityMap extends Component {
                 <ItemListContainer tips={this.state.themeMainState}>
                   {chartParam.kind == "scatter" && (
                     <div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
-                        <div className="chart-color-item1 new-chart-title">
-                          主图颜色
-                        </div>
-                        <Select
-                          value={this.state.color_main_scatter}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "color_main_scatter",
-                              "themeMainParam"
-                            )
-                          }
+                      {group == "true" && (
+                        <div
+                          className="chart-color"
+                          style={{ borderBottom: "none" }}
                         >
-                          {coloArr.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.value}>
-                                <span
-                                  style={{ position: "absolute", top: "-35px" }}
-                                >
-                                  <IconFontSymbol
-                                    icon={item.icon}
-                                    style={{ fontSize: "100px" }}
-                                  />
-                                </span>
-                                <span style={{ marginRight: "110px" }}></span>
-                                {item.name}
-                              </Option>
-                            );
-                          })}
-                        </Select>
-                      </div>
+                          <div className="chart-color-item1 new-chart-title">
+                            主图颜色
+                          </div>
+                          <Select
+                            value={themeMainParam.scatterMain.palette}
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "palette",
+                                "themeMainParam",
+                                "scatterMain"
+                              )
+                            }
+                          >
+                            {["Accent", "brg"].map((item, index) => {
+                              return (
+                                <Option key={index} value={item}>
+                                  {/* <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "-35px"
+                                    }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "100px" }}
+                                    />
+                                  </span>
+                                  <span style={{ marginRight: "110px" }}></span> */}
+                                  {/* {item.name} */}
+                                  {item}
+                                </Option>
+                              );
+                            })}
+                          </Select>
+                        </div>
+                      )}
+
+                      {group == "false" && (
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
+                        >
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: themeMainParam.scatterMain.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(themeMainParam.scatterMain.color)}
+                              </div>
+                              <div className="themeMain-scatterMain-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                  alt=""
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="colpick-move themeMain-scatterMain-color-colpick"></div>
+                        </div>
+                      )}
 
                       <div
                         className="chart-color"
@@ -1778,42 +1834,81 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "hist" && (
                     <div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
-                        <div className="chart-color-item1 new-chart-title">
-                          主图颜色
-                        </div>
-                        <Select
-                          value={this.state.color_main_hist}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "color_main_hist",
-                              "themeMainParam"
-                            )
-                          }
+                      {group == "true" && (
+                        <div
+                          className="chart-color"
+                          style={{ borderBottom: "none" }}
                         >
-                          {heatMapcoloArr.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.value}>
-                                <span
-                                  style={{ position: "absolute", top: "-35px" }}
-                                >
-                                  <IconFontSymbol
-                                    icon={item.icon}
-                                    style={{ fontSize: "100px" }}
-                                  />
-                                </span>
-                                <span style={{ marginRight: "110px" }}></span>
-                                {item.name}
-                              </Option>
-                            );
-                          })}
-                        </Select>
-                      </div>
+                          <div className="chart-color-item1 new-chart-title">
+                            主图颜色
+                          </div>
+                          <Select
+                            value={themeMainParam.histMain.palette}
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "palette",
+                                "themeMainParam",
+                                "histMain"
+                              )
+                            }
+                          >
+                            {["Accent", "brg"].map((item, index) => {
+                              return (
+                                <Option key={index} value={item}>
+                                  {/* <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "-35px"
+                                    }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "100px" }}
+                                    />
+                                  </span>
+                                  <span style={{ marginRight: "110px" }}></span> */}
+                                  {/* {item.name} */}
+                                  {item}
+                                </Option>
+                              );
+                            })}
+                          </Select>
+                        </div>
+                      )}
+
+                      {group == "false" && (
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
+                        >
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: themeMainParam.histMain.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(themeMainParam.histMain.color)}
+                              </div>
+                              <div className="themeMain-histMain-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                  alt=""
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="colpick-move themeMain-histMain-color-colpick"></div>
+                        </div>
+                      )}
+
                       <div
                         className="chart-color"
                         style={{ borderBottom: "none" }}
@@ -1869,41 +1964,108 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "hex" && (
                     <div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
-                        <div className="chart-color-item1 new-chart-title">
-                          主图颜色
-                        </div>
-                        <Select
-                          value={this.state.color_main_hex}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "color_main_hex",
-                              "themeMainParam"
-                            )
-                          }
+                      {group == "true" && (
+                        <div
+                          className="chart-color"
+                          style={{ borderBottom: "none" }}
                         >
-                          {heatMapcoloArr.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.value}>
-                                <span
-                                  style={{ position: "absolute", top: "-35px" }}
-                                >
-                                  <IconFontSymbol
-                                    icon={item.icon}
-                                    style={{ fontSize: "100px" }}
-                                  />
-                                </span>
-                                <span style={{ marginRight: "110px" }}></span>
-                                {item.name}
-                              </Option>
-                            );
-                          })}
-                        </Select>
+                          <div className="chart-color-item1 new-chart-title">
+                            主图颜色
+                          </div>
+                          <Select
+                            value={themeMainParam.hexMain.cmap}
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "cmap",
+                                "themeMainParam",
+                                "hexMain"
+                              )
+                            }
+                          >
+                            {["Accent", "brg"].map((item, index) => {
+                              return (
+                                <Option key={index} value={item}>
+                                  {/* <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "-35px"
+                                    }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "100px" }}
+                                    />
+                                  </span>
+                                  <span style={{ marginRight: "110px" }}></span> */}
+                                  {/* {item.name} */}
+                                  {item}
+                                </Option>
+                              );
+                            })}
+                          </Select>
+                        </div>
+                      )}
+
+                      {group == "false" && (
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
+                        >
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: themeMainParam.hexMain.cmap
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(themeMainParam.hexMain.cmap)}
+                              </div>
+                              <div className="themeMain-hexMain-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                  alt=""
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="colpick-move themeMain-hexMain-color-colpick"></div>
+                        </div>
+                      )}
+
+                      <div
+                        className="color-template-box"
+                        style={{ marginTop: "20px" }}
+                      >
+                        <div className="color-template">
+                          <div className="color-template-item1 new-chart-title">
+                            边框颜色
+                          </div>
+                          <div className="color-template-item2 new-right-element-color">
+                            <div
+                              style={{
+                                background: themeMainParam.hexMain.color
+                              }}
+                              className="color-template-bg"
+                            ></div>
+                            <div className="color-template-val">
+                              {colorRgb(themeMainParam.hexMain.color)}
+                            </div>
+                            <div className="themeMain-hexMain-border-color color-template-icon">
+                              <img
+                                src={require("../../image/color_template.png")}
+                                alt=""
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="colpick-move themeMain-hexMain-border-color-colpick"></div>
                       </div>
 
                       <div
@@ -2043,42 +2205,80 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "kde" && (
                     <div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
-                        <div className="chart-color-item1 new-chart-title">
-                          主图颜色
-                        </div>
-                        <Select
-                          value={this.state.color_main_kde}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "color_main_kde",
-                              "themeMainParam"
-                            )
-                          }
+                      {group == "true" && (
+                        <div
+                          className="chart-color"
+                          style={{ borderBottom: "none" }}
                         >
-                          {coloArr.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.value}>
-                                <span
-                                  style={{ position: "absolute", top: "-35px" }}
-                                >
-                                  <IconFontSymbol
-                                    icon={item.icon}
-                                    style={{ fontSize: "100px" }}
-                                  />
-                                </span>
-                                <span style={{ marginRight: "110px" }}></span>
-                                {item.name}
-                              </Option>
-                            );
-                          })}
-                        </Select>
-                      </div>
+                          <div className="chart-color-item1 new-chart-title">
+                            主图颜色
+                          </div>
+                          <Select
+                            value={themeMainParam.kdeMain.palette}
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "palette",
+                                "themeMainParam",
+                                "kdeMain"
+                              )
+                            }
+                          >
+                            {["Accent", "brg"].map((item, index) => {
+                              return (
+                                <Option key={index} value={item}>
+                                  {/* <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "-35px"
+                                    }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "100px" }}
+                                    />
+                                  </span>
+                                  <span style={{ marginRight: "110px" }}></span> */}
+                                  {/* {item.name} */}
+                                  {item}
+                                </Option>
+                              );
+                            })}
+                          </Select>
+                        </div>
+                      )}
+
+                      {group == "false" && (
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
+                        >
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: themeMainParam.kdeMain.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(themeMainParam.kdeMain.color)}
+                              </div>
+                              <div className="themeMain-kdeMain-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                  alt=""
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="colpick-move themeMain-kdeMain-color-colpick"></div>
+                        </div>
+                      )}
 
                       <div
                         className="chart-style"
@@ -2186,20 +2386,23 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "reg" && (
                     <div>
-                      <div className="color-template-box">
+                      <div
+                        className="color-template-box"
+                        style={{ marginTop: "20px" }}
+                      >
                         <div className="color-template">
                           <div className="color-template-item1 new-chart-title">
-                            颜色
+                            主图颜色
                           </div>
                           <div className="color-template-item2 new-right-element-color">
                             <div
                               style={{
-                                background: themeMainParam["regMain"]["color"]
+                                background: themeMainParam.regMain.color
                               }}
                               className="color-template-bg"
                             ></div>
                             <div className="color-template-val">
-                              {colorRgb(themeMainParam["regMain"]["color"])}
+                              {colorRgb(themeMainParam.regMain.color)}
                             </div>
                             <div className="themeMain-regMain-color color-template-icon">
                               <img
@@ -2371,42 +2574,78 @@ class DensityMap extends Component {
                 <ItemListContainer tips={this.state.borderState}>
                   {chartParam.kind == "scatter" && (
                     <div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
-                        <div className="chart-color-item1 new-chart-title">
-                          边图颜色
-                        </div>
-                        <Select
-                          value={this.state.color_border_scatter}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "color_border_scatter",
-                              "borderParam"
-                            )
-                          }
+                      {group == "true" && (
+                        <div
+                          className="chart-color"
+                          style={{ borderBottom: "none" }}
                         >
-                          {coloArr.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.value}>
-                                <span
-                                  style={{ position: "absolute", top: "-35px" }}
-                                >
-                                  <IconFontSymbol
-                                    icon={item.icon}
-                                    style={{ fontSize: "100px" }}
-                                  />
-                                </span>
-                                <span style={{ marginRight: "110px" }}></span>
-                                {item.name}
-                              </Option>
-                            );
-                          })}
-                        </Select>
-                      </div>
+                          <div className="chart-color-item1 new-chart-title">
+                            边图颜色
+                          </div>
+                          <Select
+                            value={borderParam.scatterBorder.palette}
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "palette",
+                                "borderParam",
+                                "scatterBorder"
+                              )
+                            }
+                          >
+                            {["Accent", "brg"].map((item, index) => {
+                              return (
+                                <Option key={index} value={item}>
+                                  {/* <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "-35px"
+                                    }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "100px" }}
+                                    />
+                                  </span> */}
+                                  {/* <span style={{ marginRight: "110px" }}></span> */}
+                                  {item}
+                                </Option>
+                              );
+                            })}
+                          </Select>
+                        </div>
+                      )}
+                      {group == "false" && (
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
+                        >
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: borderParam.scatterBorder.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(borderParam.scatterBorder.color)}
+                              </div>
+                              <div className="borderParam-scatterBorder-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                  alt=""
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="colpick-move borderParam-scatterBorder-color-colpick"></div>
+                        </div>
+                      )}
 
                       <div
                         className="chart-style"
@@ -2438,42 +2677,78 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "hist" && (
                     <div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
-                        <div className="chart-color-item1 new-chart-title">
-                          边图颜色
-                        </div>
-                        <Select
-                          value={this.state.color_border_hist}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "color_border_hist",
-                              "borderParam"
-                            )
-                          }
+                      {group == "true" && (
+                        <div
+                          className="chart-color"
+                          style={{ borderBottom: "none" }}
                         >
-                          {coloArr.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.value}>
-                                <span
-                                  style={{ position: "absolute", top: "-35px" }}
-                                >
-                                  <IconFontSymbol
-                                    icon={item.icon}
-                                    style={{ fontSize: "100px" }}
-                                  />
-                                </span>
-                                <span style={{ marginRight: "110px" }}></span>
-                                {item.name}
-                              </Option>
-                            );
-                          })}
-                        </Select>
-                      </div>
+                          <div className="chart-color-item1 new-chart-title">
+                            边图颜色
+                          </div>
+                          <Select
+                            value={borderParam.histBorder.palette}
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "palette",
+                                "borderParam",
+                                "histBorder"
+                              )
+                            }
+                          >
+                            {["Accent", "brg"].map((item, index) => {
+                              return (
+                                <Option key={index} value={item}>
+                                  {/* <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "-35px"
+                                    }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "100px" }}
+                                    />
+                                  </span> */}
+                                  {/* <span style={{ marginRight: "110px" }}></span> */}
+                                  {item}
+                                </Option>
+                              );
+                            })}
+                          </Select>
+                        </div>
+                      )}
+                      {group == "false" && (
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
+                        >
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: borderParam.histBorder.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(borderParam.histBorder.color)}
+                              </div>
+                              <div className="borderParam-histBorder-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                  alt=""
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="colpick-move borderParam-histBorder-color-colpick"></div>
+                        </div>
+                      )}
 
                       <div
                         className="chart-type"
@@ -2591,12 +2866,12 @@ class DensityMap extends Component {
                           <div className="color-template-item2 new-right-element-color">
                             <div
                               style={{
-                                background: borderParam["hexBorder"]["palette"]
+                                background: borderParam.hexBorder.color
                               }}
                               className="color-template-bg"
                             ></div>
                             <div className="color-template-val">
-                              {colorRgb(borderParam["hexBorder"]["palette"])}
+                              {colorRgb(borderParam.hexBorder.color)}
                             </div>
                             <div className="borderParam-hexBorder-color color-template-icon">
                               <img
@@ -2608,42 +2883,6 @@ class DensityMap extends Component {
                         </div>
                         <div className="colpick-move borderParam-hexBorder-color-colpick"></div>
                       </div>
-                      {/* <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
-                        <div className="chart-color-item1 new-chart-title">
-                          边图颜色
-                        </div>
-                        <Select
-                          value={this.state.color_border_hex}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "color_border_hex",
-                              "borderParam"
-                            )
-                          }
-                        >
-                          {coloArr.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.value}>
-                                <span
-                                  style={{ position: "absolute", top: "-35px" }}
-                                >
-                                  <IconFontSymbol
-                                    icon={item.icon}
-                                    style={{ fontSize: "100px" }}
-                                  />
-                                </span>
-                                <span style={{ marginRight: "110px" }}></span>
-                                {item.name}
-                              </Option>
-                            );
-                          })}
-                        </Select>
-                      </div> */}
 
                       <div
                         className="chart-style"
@@ -2753,42 +2992,78 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "kde" && (
                     <div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
-                        <div className="chart-color-item1 new-chart-title">
-                          边图颜色
-                        </div>
-                        <Select
-                          value={this.state.color_border_kde}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "color_border_kde",
-                              "borderParam"
-                            )
-                          }
+                      {group == "true" && (
+                        <div
+                          className="chart-color"
+                          style={{ borderBottom: "none" }}
                         >
-                          {coloArr.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.value}>
-                                <span
-                                  style={{ position: "absolute", top: "-35px" }}
-                                >
-                                  <IconFontSymbol
-                                    icon={item.icon}
-                                    style={{ fontSize: "100px" }}
-                                  />
-                                </span>
-                                <span style={{ marginRight: "110px" }}></span>
-                                {item.name}
-                              </Option>
-                            );
-                          })}
-                        </Select>
-                      </div>
+                          <div className="chart-color-item1 new-chart-title">
+                            边图颜色
+                          </div>
+                          <Select
+                            value={borderParam.kdeBorder.palette}
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "palette",
+                                "borderParam",
+                                "kdeBorder"
+                              )
+                            }
+                          >
+                            {["Accent", "brg"].map((item, index) => {
+                              return (
+                                <Option key={index} value={item}>
+                                  {/* <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "-35px"
+                                    }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "100px" }}
+                                    />
+                                  </span> */}
+                                  {/* <span style={{ marginRight: "110px" }}></span> */}
+                                  {item}
+                                </Option>
+                              );
+                            })}
+                          </Select>
+                        </div>
+                      )}
+                      {group == "false" && (
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
+                        >
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: borderParam.kdeBorder.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(borderParam.kdeBorder.color)}
+                              </div>
+                              <div className="borderParam-kdeBorder-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                  alt=""
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="colpick-move borderParam-kdeBorder-color-colpick"></div>
+                        </div>
+                      )}
 
                       <div
                         className="chart-style"
@@ -2820,7 +3095,10 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "reg" && (
                     <div>
-                      <div className="color-template-box">
+                      <div
+                        className="color-template-box"
+                        style={{ marginTop: "20px" }}
+                      >
                         <div className="color-template">
                           <div className="color-template-item1 new-chart-title">
                             颜色
@@ -2828,12 +3106,12 @@ class DensityMap extends Component {
                           <div className="color-template-item2 new-right-element-color">
                             <div
                               style={{
-                                background: borderParam["regBorder"]["color"]
+                                background: borderParam.regBorder.color
                               }}
                               className="color-template-bg"
                             ></div>
                             <div className="color-template-val">
-                              {colorRgb(borderParam["regBorder"]["color"])}
+                              {colorRgb(borderParam.regBorder.color)}
                             </div>
                             <div className="borderParam-regBorder-color color-template-icon">
                               <img
