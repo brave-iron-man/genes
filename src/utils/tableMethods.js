@@ -503,6 +503,41 @@ const fontsize_list = [
   "20"
 ];
 
+const gradualColor = [
+  { name: "winter", icon: "icon-winter" },
+  { name: "summer", icon: "icon-summer" },
+  { name: "spectral", icon: "icon-spectral" },
+  { name: "PiYG", icon: "icon-PiYG" },
+  { name: "coolwarm", icon: "icon-coolwarm" },
+  { name: "bwr", icon: "icon-bwr1" },
+  { name: "BrBG", icon: "icon-BrBG" },
+  { name: "spring", icon: "icon-spring" },
+  { name: "plasma", icon: "icon-plasma" },
+  { name: "OrRd", icon: "icon-OrRd" },
+  { name: "hot", icon: "icon-hot1" },
+  { name: "gray", icon: "icon-gray" },
+  { name: "cool", icon: "icon-cool" },
+  { name: "autumn", icon: "icon-autumn" },
+  { name: "turbo", icon: "icon-turbo1" },
+  { name: "terrain", icon: "icon-terrain" },
+  { name: "rainbow", icon: "icon-rainbow1" },
+  { name: "jet", icon: "icon-jet" },
+  { name: "gnuplot", icon: "icon-gnuplot" },
+  { name: "hsv", icon: "icon-hsv" },
+  { name: "gist_ncar", icon: "icon-gist_ncar" },
+  { name: "CMRmap", icon: "icon-CMRmap" },
+  { name: "brg", icon: "icon-brg" }
+];
+
+const dispersedColor = [
+  { name: "tab20", icon: "icon-tab20" },
+  { name: "tab10", icon: "icon-tab10" },
+  { name: "set2", icon: "icon-set2" },
+  { name: "Set1", icon: "icon-Set1" },
+  { name: "Paired", icon: "icon-Paired" },
+  { name: "Accent", icon: "icon-Accent" }
+];
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -523,5 +558,7 @@ export {
   debounceOther,
   fontsize_list,
   font_list,
-  font_list_image
+  font_list_image,
+  dispersedColor,
+  gradualColor
 };
