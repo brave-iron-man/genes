@@ -1,7 +1,7 @@
 import React, { Component, lazy, Suspense } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message, Checkbox } from "antd";
-import * as d3 from "d3";
 import $ from "jquery";
+import Zmage from "react-zmage";
 import arrayMove from "array-move";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
@@ -286,10 +286,6 @@ export default class ErrorBarplot extends Component {
           this.setState(obj);
         } else {
           message.error(data.message);
-          this.setState({
-            checkedAll: false,
-            draw_params_hue_order: []
-          });
         }
       })
       .catch(err => {
@@ -326,10 +322,8 @@ export default class ErrorBarplot extends Component {
           this.groupList(data.data_path);
         } else {
           stateObj = {
-            checkedAll: false,
             uploadState: false,
-            error: data.message,
-            draw_params_hue_order: []
+            error: data.message
           };
         }
         this.setState(stateObj, () => {
@@ -373,6 +367,10 @@ export default class ErrorBarplot extends Component {
           });
         } else {
           message.error(data.message);
+          this.setState({
+            checkedAll: false,
+            draw_params_hue_order: []
+          });
         }
       })
       .catch(err => {
@@ -419,9 +417,7 @@ export default class ErrorBarplot extends Component {
         this.groupList(data.file_save_path);
       } else {
         this.setState({
-          checkedAll: false,
-          error: data.message,
-          draw_params_hue_order: []
+          error: data.message
         });
       }
     }
@@ -723,7 +719,7 @@ export default class ErrorBarplot extends Component {
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
-    } else if (!settings_group) {
+    } else if (settings_group === undefined) {
       message.warning("请选择分组信息！");
       return;
     }
@@ -736,19 +732,26 @@ export default class ErrorBarplot extends Component {
       plot_param: this.saveArg()
     })
       .then(({ data }) => {
+        let obj = {};
         if (data.code === 2000) {
+          this.groupList(plot_file_path);
           history.replace(location.pathname);
-          this.setState({
+          obj = {
             tab: 1,
             ...data.plot_data,
             project_id: data.project_id,
             plotImg: data.plot_data.png + "?random=" + new Date().getTime()
-          });
+          };
         } else {
           message.error(data.message);
+          obj = {
+            checkedAll: false,
+            draw_params_hue_order: []
+          };
         }
         this.setState(
           {
+            ...obj,
             submitTxt: "提交绘图",
             submitState: data.code === 2000 ? 2 : 0
           },
@@ -771,7 +774,7 @@ export default class ErrorBarplot extends Component {
   updateFn = () => {
     const { project_id, settings_group } = this.state;
     if (!project_id) return;
-    if (!settings_group) {
+    if (settings_group === undefined) {
       message.warning("请选择分组信息并提交绘图！");
       return;
     }
@@ -892,7 +895,16 @@ export default class ErrorBarplot extends Component {
                   overflow: "auto"
                 }}
               >
-                <img src={plotImg} />
+                <Zmage
+                  src={plotImg}
+                  style={{
+                    position: "relative",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    width: "100%"
+                  }}
+                />
+                {/* <img src={plotImg} /> */}
               </div>
             </div>
           </div>
@@ -964,7 +976,7 @@ export default class ErrorBarplot extends Component {
                   header={
                     <TooltipComponent content="全局设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <RadioWordwrap
                     value={settings_style}
@@ -1299,7 +1311,7 @@ export default class ErrorBarplot extends Component {
                   header={
                     <TooltipComponent content="参数调整" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <SingleCheckbox
                     labelName="分组选择"
@@ -1357,7 +1369,7 @@ export default class ErrorBarplot extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={x_label_params_title}
@@ -1434,7 +1446,7 @@ export default class ErrorBarplot extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={y_label_params_title}
@@ -1506,7 +1518,7 @@ export default class ErrorBarplot extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     colorHide={true}
