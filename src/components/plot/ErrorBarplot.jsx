@@ -112,7 +112,36 @@ const errorRangeArr = [
 ];
 
 const rotateArr = [-90, -60, -45, 0, 45, 60, 90];
-const legendPositionArr = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const legendPositionArr = [
+  {
+    name: "best",
+    value: 0
+  },
+  {
+    name: "upper right",
+    value: 1
+  },
+  {
+    name: "upper left",
+    value: 2
+  },
+  {
+    name: "lower left",
+    value: 3
+  },
+  {
+    name: "lower right",
+    value: 4
+  },
+  {
+    name: "center right",
+    value: 7
+  },
+  {
+    name: "upper center",
+    value: 9
+  },
+];
 
 export default class ErrorBarplot extends Component {
   state = {
