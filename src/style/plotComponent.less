@@ -38,6 +38,20 @@
     color: rgba(0, 0, 0, 0.4);
   }
 
+  .fu-component-style-modal {
+    cursor: pointer;
+    margin-bottom: 12px;
+    .fuc-style-modal-txt {
+      margin-left: 8px;
+      font-size: 12px;
+      color: #53a9ff;
+      &:hover {
+        font-weight: 600;
+        text-decoration: underline;
+      }
+    }
+  }
+
   // 上传按钮
   .fu-component-style-upload {
     position: relative;
@@ -865,5 +879,19 @@
   .sic-style-wrap-input {
     width: 66px;
     margin-left: 14px;
+  }
+}
+
+// 表格弹框示例图
+.table-modal-style {
+  width: 780px !important;
+  height: 510px !important;
+
+  .ant-modal-title {
+    text-align: center;
+  }
+
+  .ant-modal-body {
+    padding: 24px 57px 41px 57px;
   }
 }

@@ -13,7 +13,8 @@ import {
   Dropdown,
   InputNumber,
   Checkbox,
-  Switch
+  Switch,
+  Modal
 } from "antd";
 import { Link } from "react-router-dom";
 import $ from "jquery";
@@ -964,21 +965,27 @@ class TableSubmitComponent extends Component {
     const {
       tab,
       columns,
+      onCancel,
       textarea,
       submitTxt,
       submitImg,
       tableHide,
       tooltipTxt,
       submitHide,
+      modalStyle,
       dataSource,
+      onCancelBtn,
       submitState,
+      tooltipStyle,
       textareaHide,
+      tableBoxStyle,
       tooltipVisible,
       dataSourceTitle,
       fileUploadClass
     } = this.props;
     return (
       <div
+        style={{ ...tableBoxStyle }}
         className={`file-upload-component-style ${
           fileUploadClass ? fileUploadClass : ""
         } ${tab ? " hide" : ""}`}
@@ -988,6 +995,9 @@ class TableSubmitComponent extends Component {
           className={`fu-component-style-title ${
             textareaHide && tableHide ? " hide" : ""
           }`}
+          style={{
+            ...tooltipStyle
+          }}
         >
           {dataSourceTitle || "查看数据"}
           <Tooltip placement="top" title={tooltipTxt}>
@@ -998,6 +1008,14 @@ class TableSubmitComponent extends Component {
               }`}
             />
           </Tooltip>
+        </div>
+        <div
+          onClick={onCancel}
+          className={`fu-component-style-modal ${onCancelBtn ? "" : " hide"}`}
+          style={{ modalStyle }}
+        >
+          <IconFontSymbol icon="icon-form1" />
+          <span className="fuc-style-modal-txt">查看示例数据</span>
         </div>
 
         {/* 文本区域数据 */}
@@ -2442,6 +2460,7 @@ class NodeSizeInput extends Component {
       sliderStyle,
       nodeSizeWrap,
       nodeSizeStyle,
+      inputWrapStyle,
       labelNameStyle,
       radioGroupStyle,
 
@@ -2538,7 +2557,7 @@ class NodeSizeInput extends Component {
             )}
           </div>
 
-          <div className="nsi-style-wrap-input" style={{ ...inputStyle }}>
+          <div className="nsi-style-wrap-input" style={{ ...inputWrapStyle }}>
             <span className="nsis-wrap-input-item1">{startMin || 0}</span>
             <Input
               {...inputObj}
@@ -2718,6 +2737,7 @@ class SingleCheckbox extends Component {
       checkedName,
       labelName,
       checked,
+      title,
       ...other
     } = this.props;
     return (
@@ -2725,14 +2745,29 @@ class SingleCheckbox extends Component {
         <div className="sc-style-label" style={{ ...labelNameStyle }}>
           {labelName}
         </div>
-        <Checkbox
-          {...other}
-          checked={checked}
-          onChange={checkedChange}
-          style={{ ...checkboxStyle }}
-        >
-          {checkedName}
-        </Checkbox>
+        <div className="sc-style-checkbox-wrap">
+          <Checkbox
+            {...other}
+            checked={checked}
+            onChange={checkedChange}
+            style={{ ...checkboxStyle }}
+          >
+            {checkedName}
+          </Checkbox>
+          <Tooltip title={title} className={`${title ? "" : " hide"}`}>
+            {/* <Icon
+              type="question-circle"
+              style={{ color: "#999" }}
+              className="scs-checkbox-wrap"
+            /> */}
+            <span>
+              <IconFontSymbol
+                icon="icon-rule"
+                style={{ fontSize: 16, marginLeft: 5 }}
+              />
+            </span>
+          </Tooltip>
+        </div>
       </div>
     );
   }
@@ -2808,6 +2843,25 @@ class SelectInputComponent extends Component {
   }
 }
 
+// 表格弹框示例图
+class TableModal extends Component {
+  render() {
+    const { title, visible, onCancel, modalStyle } = this.props;
+    return (
+      <Modal
+        title={title}
+        visible={visible}
+        centered={true}
+        footer={null}
+        onCancel={onCancel}
+        className="table-modal-style"
+      >
+        <img src={require("./../../../image/error_barplot.svg")} />
+      </Modal>
+    );
+  }
+}
+
 export {
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,
@@ -2842,5 +2896,6 @@ export {
   SwitchComponnet,
   SingleCheckbox,
   NodeSizeInput,
-  heatMapColors
+  heatMapColors,
+  TableModal
 };

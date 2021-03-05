@@ -18,6 +18,7 @@ import {
   cloudPlotMsgSuccess
 } from "../../utils/utils";
 import {
+  TableModal,
   NodeSizeInput,
   heatMapColors,
   SingleCheckbox,
@@ -153,6 +154,7 @@ export default class ErrorBarplot extends Component {
     sample_path: "",
     cloudFile: false,
     plot_file_path: "",
+    tableVisible: false,
     uploadState: false,
     isFontweight: false,
     submitTxt: "提交绘图",
@@ -211,7 +213,8 @@ export default class ErrorBarplot extends Component {
     legend_parmas_title_font: "Arial",
     legend_parmas_label_size: 12,
     legend_parmas_label_font: "Arial",
-    legend_parmas_pos: 0
+    legend_parmas_pos: 0,
+    count: "a"
   };
 
   componentDidMount() {
@@ -526,7 +529,8 @@ export default class ErrorBarplot extends Component {
       if (
         name === "barSwitch" ||
         name === "gridSwitch" ||
-        name === "errorSwitch"
+        name === "errorSwitch" ||
+        name === "tableVisible"
       )
         return;
       this.debounceFn(this.updateFn);
@@ -695,6 +699,7 @@ export default class ErrorBarplot extends Component {
       project_id,
       dataSource,
       submitState,
+      tableVisible,
       sample_path,
       uploadState,
       isFontweight,
@@ -745,7 +750,8 @@ export default class ErrorBarplot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
+    let params = this.saveArg();
+    const { submitState, plot_file_path, draw_params_hue_order } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -753,6 +759,9 @@ export default class ErrorBarplot extends Component {
       return;
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
+      return;
+    } else if (!params.draw_params_hue_order.length) {
+      message.warning("分组或样品不能为空！");
       return;
     }
     this.setState({
@@ -762,7 +771,7 @@ export default class ErrorBarplot extends Component {
     });
     handleFetchPostJson(api.errorbar, {
       data_file: plot_file_path,
-      plot_param: this.saveArg()
+      plot_param: params
     })
       .then(({ data }) => {
         let obj = {};
@@ -802,14 +811,19 @@ export default class ErrorBarplot extends Component {
 
   // 更新
   updateFn = () => {
-    const { project_id } = this.state;
+    const { project_id, draw_params_hue_order } = this.state;
     if (!project_id) return;
+    let params = this.saveArg();
+    if (!params.draw_params_hue_order.length) {
+      message.warning("分组或样品不能为空！");
+      return;
+    }
     this.setState({
       loading: true
     });
     handleFetchPut(api.errorbar, {
       project_id: project_id,
-      plot_param: this.saveArg()
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -847,6 +861,7 @@ export default class ErrorBarplot extends Component {
       loading,
       submitTxt,
       sample_path,
+      tableVisible,
       uploadState,
       submitState,
       isFontweight,
@@ -936,7 +951,11 @@ export default class ErrorBarplot extends Component {
                   overflow: "auto"
                 }}
               >
-                <Spin spinning={loading} wrapperClassName="error-barplot-spin">
+                <Spin
+                  tip="正在加载中..."
+                  spinning={loading}
+                  wrapperClassName="error-barplot-spin"
+                >
                   <Zmage
                     src={plotImg}
                     style={{
@@ -974,8 +993,25 @@ export default class ErrorBarplot extends Component {
               dataSourceTitle="数据预览"
               submitImg={this.submitImg}
               submitState={submitState}
+              onCancelBtn={true}
+              tooltipStyle={{
+                marginBottom: 10
+              }}
+              tableBoxStyle={{
+                marginTop: 0
+              }}
+              onCancel={() => this.selectChange(true, "tableVisible")}
               tooltipTxt="下框仅展示部分上传数据"
             />
+            <TableModal
+              title="示例数据"
+              modalStyle={{
+                marginBottom: 15
+              }}
+              visible={tableVisible}
+              onCancel={() => this.selectChange(false, "tableVisible")}
+            />
+
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse
@@ -1060,6 +1096,7 @@ export default class ErrorBarplot extends Component {
                         "input"
                       )
                     }
+                    inputStyle={{ width: 62 }}
                   />
 
                   <SelectOwnComponent
@@ -1359,12 +1396,13 @@ export default class ErrorBarplot extends Component {
                   <SingleCheckbox
                     labelName="分组/样品"
                     checkedName="全选"
+                    title="拖动标签可排序"
                     disabled={!draw_params_hue_order.length}
                     checked={checkedAll}
                     indeterminate={indeterminate}
                     checkedChange={e => this.onCheckAllChange(e)}
                     singleBoxStyle={{
-                      marginTop: 25
+                      marginTop: 9
                     }}
                   />
                   <div
