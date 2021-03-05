@@ -2094,15 +2094,12 @@ class DensityMap extends Component {
                       全选
                     </Checkbox>
                     <Tooltip placement="top" title="拖动标签可调整显示顺序">
-                      <Icon
-                        type="question-circle"
-                        style={{
-                          marginLeft: "5px",
-                          fontSize: "14px",
-                          cursor: "pointer",
-                          color: "rgba(0, 0, 0, 0.4)"
-                        }}
-                      />
+                      <span>
+                        <IconFontSymbol
+                          icon="icon-rule"
+                          style={{ fontSize: "16px", cursor: "pointer" }}
+                        />
+                      </span>
                     </Tooltip>
                   </div>
                   {group == "true" ? (

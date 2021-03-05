@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "20213623",
+      "name": "rule",
+      "font_class": "rule",
+      "unicode": "e853",
+      "unicode_decimal": 59475
+    },
+    {
+      "icon_id": "20208892",
+      "name": "form",
+      "font_class": "form1",
+      "unicode": "e852",
+      "unicode_decimal": 59474
+    },
+    {
       "icon_id": "20192725",
       "name": "P",
       "font_class": "P",
