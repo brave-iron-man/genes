@@ -1089,6 +1089,9 @@ export default class ErrorBarplot extends Component {
                     switchBoxStyle={{
                       marginTop: 25
                     }}
+                    labelNameStyle={{
+                      fontWeight: 600
+                    }}
                   />
                   <div className={`${barSwitch ? "" : " hide"}`}>
                     <SelectOwnComponent
@@ -1102,6 +1105,7 @@ export default class ErrorBarplot extends Component {
                         display: "block",
                         width: 86,
                         fontSize: 14,
+                        textAlign: "center",
                         whiteSpace: "nowrap",
                         fontFamily: "PingFang"
                       }}
@@ -1127,7 +1131,8 @@ export default class ErrorBarplot extends Component {
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 20
+                        marginRight: 20,
+                        textAlign: "center"
                       }}
                       customTemplatStyle={{
                         width: 230
@@ -1147,7 +1152,8 @@ export default class ErrorBarplot extends Component {
                         display: "block",
                         width: 86,
                         marginLeft: 25,
-                        marginRight: 20
+                        marginRight: 20,
+                        textAlign: "center"
                       }}
                       inputStyle={{
                         width: 230,
@@ -1165,6 +1171,9 @@ export default class ErrorBarplot extends Component {
                     switchBoxStyle={{
                       marginTop: 25
                     }}
+                    labelNameStyle={{
+                      fontWeight: 600
+                    }}
                   />
                   <div className={`${gridSwitch ? "" : " hide"}`}>
                     <SelectOwnComponent
@@ -1178,6 +1187,7 @@ export default class ErrorBarplot extends Component {
                         display: "block",
                         width: 86,
                         fontSize: 14,
+                        textAlign: "center",
                         whiteSpace: "nowrap",
                         fontFamily: "PingFang"
                       }}
@@ -1203,7 +1213,8 @@ export default class ErrorBarplot extends Component {
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 20
+                        marginRight: 20,
+                        textAlign: "center"
                       }}
                       customTemplatStyle={{
                         width: 230
@@ -1223,7 +1234,8 @@ export default class ErrorBarplot extends Component {
                         display: "block",
                         width: 86,
                         marginLeft: 25,
-                        marginRight: 20
+                        marginRight: 20,
+                        textAlign: "center"
                       }}
                       inputStyle={{
                         width: 230,
@@ -1242,6 +1254,9 @@ export default class ErrorBarplot extends Component {
                     switchBoxStyle={{
                       marginTop: 25
                     }}
+                    labelNameStyle={{
+                      fontWeight: 600
+                    }}
                   />
                   <div className={`${errorSwitch ? "" : " hide"}`}>
                     <SelectInputComponent
@@ -1253,6 +1268,9 @@ export default class ErrorBarplot extends Component {
                       selectChange={value =>
                         this.selectChange(value, "draw_params_ci")
                       }
+                      labelNameStyle={{
+                        textAlign: "center"
+                      }}
                       inputChange={e =>
                         this.selectChange(e.target.value, "errorInput")
                       }
@@ -1275,7 +1293,8 @@ export default class ErrorBarplot extends Component {
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 20
+                        marginRight: 20,
+                        textAlign: "center"
                       }}
                       customTemplatStyle={{
                         width: 230
@@ -1298,7 +1317,8 @@ export default class ErrorBarplot extends Component {
                         display: "block",
                         width: 86,
                         marginLeft: 25,
-                        marginRight: 20
+                        marginRight: 20,
+                        textAlign: "center"
                       }}
                       inputStyle={{
                         width: 230,
@@ -1306,7 +1326,7 @@ export default class ErrorBarplot extends Component {
                       }}
                     />
                     <InputAddonComponent
-                      labelName="帽子粗细"
+                      labelName="帽子宽度"
                       placeholder="取值范围[0, 0.1]"
                       inputValue={draw_params_capsize}
                       onChange={e =>
@@ -1319,7 +1339,8 @@ export default class ErrorBarplot extends Component {
                         display: "block",
                         width: 86,
                         marginLeft: 25,
-                        marginRight: 20
+                        marginRight: 20,
+                        textAlign: "center"
                       }}
                       inputStyle={{
                         width: 230,
