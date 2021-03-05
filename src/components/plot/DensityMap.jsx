@@ -59,20 +59,28 @@ const numberKey = [
   "bw_method",
   "bins",
   "bins",
-  "ci"
+  "ci",
+  "bw_adjust"
 ];
-const fontsize_list = [
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20"
+const style_icon = [
+  { name: "circle", value: "o", icon: "icon-o" },
+  { name: "triangle", value: "^", icon: "icon-T" },
+  { name: "square", value: "s", icon: "icon-S" },
+  { name: "pentagon", value: "p", icon: "icon-F" },
+  { name: "five-pointed star", value: "*", icon: "icon-P" },
+  { name: "cross", value: "+", icon: "icon-icon-test" },
+  { name: "diamond", value: "d", icon: "icon-L" }
+];
+const fontsize_list = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+const rotationArr = [-90, -60, -45, 0, 45, 60, 90];
+const posArr = [
+  { name: "best", value: 0 },
+  { name: "upper right", value: 1 },
+  { name: "upper left", value: 2 },
+  { name: "lower left", value: 3 },
+  { name: "lower right", value: 4 },
+  { name: "center right", value: 7 },
+  { name: "upper center", value: 9 }
 ];
 const font_list_image = [
   { name: "Arial", value: "Arial" },
@@ -135,7 +143,7 @@ class DensityMap extends Component {
         scatterMain: {
           palette: "Accent",
           color: "#000000",
-          s: 10,
+          s: 5,
           marker: "*"
         },
         kdeMain: {
@@ -2210,15 +2218,31 @@ class DensityMap extends Component {
                             )
                           }
                         >
-                          {["o", "^", "s", "p", "*", "+", "d"].map(
-                            (item, index) => {
-                              return (
-                                <Option key={index} value={item}>
-                                  {item}
-                                </Option>
-                              );
-                            }
-                          )}
+                          {style_icon.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <div
+                                  styl={{
+                                    display: "flex",
+                                    alignItems: "center"
+                                  }}
+                                >
+                                  <span
+                                    style={{ position: "relative", top: "2px" }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "20px" }}
+                                    />
+                                  </span>
+                                  <span style={{ marginRight: "10px" }}></span>
+                                  <span style={{ fontSize: "15px" }}>
+                                    {item.name}
+                                  </span>
+                                </div>
+                              </Option>
+                            );
+                          })}
                         </Select>
                       </div>
                     </div>
@@ -2959,15 +2983,31 @@ class DensityMap extends Component {
                             )
                           }
                         >
-                          {["o", "^", "s", "p", "*", "+", "d"].map(
-                            (item, index) => {
-                              return (
-                                <Option key={index} value={item}>
-                                  {item}
-                                </Option>
-                              );
-                            }
-                          )}
+                          {style_icon.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.value}>
+                                <div
+                                  styl={{
+                                    display: "flex",
+                                    alignItems: "center"
+                                  }}
+                                >
+                                  <span
+                                    style={{ position: "relative", top: "2px" }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "20px" }}
+                                    />
+                                  </span>
+                                  <span style={{ marginRight: "10px" }}></span>
+                                  <span style={{ fontSize: "15px" }}>
+                                    {item.name}
+                                  </span>
+                                </div>
+                              </Option>
+                            );
+                          })}
                         </Select>
                       </div>
 
@@ -3919,7 +3959,7 @@ class DensityMap extends Component {
                       value={xaxisMainParam.x_title_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "x_title_fontsize",
                           "xaxisMainParam"
                         )
@@ -3986,7 +4026,7 @@ class DensityMap extends Component {
                       value={xaxisMainParam.x_label_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "x_label_fontsize",
                           "xaxisMainParam",
                           "tag"
@@ -4040,21 +4080,19 @@ class DensityMap extends Component {
                       className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "x_label_fontrotation",
                           "xaxisMainParam"
                         )
                       }
                     >
-                      {["-90", "-60", "-45", "0", "45", "60", "90"].map(
-                        (item, index) => {
-                          return (
-                            <Option key={index} value={item}>
-                              {item}
-                            </Option>
-                          );
-                        }
-                      )}
+                      {rotationArr.map((item, index) => {
+                        return (
+                          <Option key={index} value={item}>
+                            {item}
+                          </Option>
+                        );
+                      })}
                     </Select>
                   </div>
                 </ItemListContainer>
@@ -4103,7 +4141,7 @@ class DensityMap extends Component {
                       value={yaxisMainParam.y_title_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "y_title_fontsize",
                           "yaxisMainParam"
                         )
@@ -4170,7 +4208,7 @@ class DensityMap extends Component {
                       value={yaxisMainParam.y_label_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "y_label_fontsize",
                           "yaxisMainParam",
                           "tag"
@@ -4224,21 +4262,19 @@ class DensityMap extends Component {
                       className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "y_label_fontrotation",
                           "yaxisMainParam"
                         )
                       }
                     >
-                      {["-90", "-60", "-45", "0", "45", "60", "90"].map(
-                        (item, index) => {
-                          return (
-                            <Option key={index} value={item}>
-                              {item}
-                            </Option>
-                          );
-                        }
-                      )}
+                      {rotationArr.map((item, index) => {
+                        return (
+                          <Option key={index} value={item}>
+                            {item}
+                          </Option>
+                        );
+                      })}
                     </Select>
                   </div>
                 </ItemListContainer>
@@ -4274,7 +4310,7 @@ class DensityMap extends Component {
                       value={xaxisBorderParam.x_label_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "x_label_fontsize",
                           "xaxisBorderParam",
                           "tag"
@@ -4328,21 +4364,19 @@ class DensityMap extends Component {
                       className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "x_label_fontrotation",
                           "xaxisBorderParam"
                         )
                       }
                     >
-                      {["-90", "-60", "-45", "0", "45", "60", "90"].map(
-                        (item, index) => {
-                          return (
-                            <Option key={index} value={item}>
-                              {item}
-                            </Option>
-                          );
-                        }
-                      )}
+                      {rotationArr.map((item, index) => {
+                        return (
+                          <Option key={index} value={item}>
+                            {item}
+                          </Option>
+                        );
+                      })}
                     </Select>
                   </div>
                 </ItemListContainer>
@@ -4378,7 +4412,7 @@ class DensityMap extends Component {
                       value={yaxisBorderParam.y_label_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "y_label_fontsize",
                           "yaxisBorderParam",
                           "tag"
@@ -4432,21 +4466,19 @@ class DensityMap extends Component {
                       className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
-                          Number(value),
+                          value,
                           "y_label_fontrotation",
                           "yaxisBorderParam"
                         )
                       }
                     >
-                      {["-90", "-60", "-45", "0", "45", "60", "90"].map(
-                        (item, index) => {
-                          return (
-                            <Option key={index} value={item}>
-                              {item}
-                            </Option>
-                          );
-                        }
-                      )}
+                      {rotationArr.map((item, index) => {
+                        return (
+                          <Option key={index} value={item}>
+                            {item}
+                          </Option>
+                        );
+                      })}
                     </Select>
                   </div>
                 </ItemListContainer>
@@ -4475,15 +4507,7 @@ class DensityMap extends Component {
                             this.formValueChange(value, "pos", "legendParam")
                           }
                         >
-                          {[
-                            { name: "best", value: 0 },
-                            { name: "upper right", value: 1 },
-                            { name: "upper left", value: 2 },
-                            { name: "lower left", value: 3 },
-                            { name: "lower right", value: 4 },
-                            { name: "center right", value: 7 },
-                            { name: "upper center", value: 9 }
-                          ].map((item, index) => {
+                          {posArr.map((item, index) => {
                             return (
                               <Option key={index} value={item.value}>
                                 {item.name}
@@ -4534,7 +4558,7 @@ class DensityMap extends Component {
                           value={legendParam.title_fontsize}
                           onChange={value =>
                             this.formValueChange(
-                              Number(value),
+                              value,
                               "title_fontsize",
                               "legendParam"
                             )
@@ -4575,7 +4599,7 @@ class DensityMap extends Component {
                           value={legendParam.label_fontsize}
                           onChange={value =>
                             this.formValueChange(
-                              Number(value),
+                              value,
                               "label_fontsize",
                               "legendParam",
                               "tag"

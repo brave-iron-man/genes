@@ -408,6 +408,56 @@ class SparseCurve extends Component {
     }
   };
 
+  showRename = obj => {
+    this.setState(obj);
+    if (obj.renameArr && obj.renameArr.length) {
+      const { chartData, margin } = this.state;
+      obj.renameArr.forEach((item, index) => {
+        chartData[index].line = item;
+      });
+      const legend_max_length =
+        d3.max(chartData, d => {
+          return d.line.length;
+        }) *
+          8 +
+        45;
+      const groupDetail = getGroupMethod(
+        chartData.length,
+        20, //每组个数
+        legend_max_length, //marginRight 向右移动的margin.right
+        legend_max_length //addRight 每组加上一个right
+      );
+      const columnLength = chartData.length;
+      groupDetail.arr.forEach((item, index) => {
+        if (index == 0) {
+          if (columnLength <= item.all) {
+            margin["right"] = item.marginRight + 15;
+          }
+        } else {
+          if (
+            columnLength > groupDetail.arr[index - 1].all &&
+            columnLength <= item.all
+          ) {
+            margin["right"] = item.marginRight + 15;
+          }
+        }
+      });
+
+      this.setState(
+        {
+          renameArr: obj.renameArr,
+          chartData: chartData,
+          groupDetail: groupDetail,
+          margin: margin,
+          legend_max_length: legend_max_length
+        },
+        () => {
+          this.createSparseCurve();
+        }
+      );
+    }
+  };
+
   createSparseCurve = () => {
     const {
       width,
@@ -1057,6 +1107,8 @@ class SparseCurve extends Component {
             if (index == 0) {
               if (columnLength <= item.all) {
                 margin["right"] = item.marginRight + 15;
+              } else {
+                margin["right"] = item.marginRight + 15;
               }
             } else {
               if (
@@ -1068,6 +1120,11 @@ class SparseCurve extends Component {
             }
           });
 
+          let renameArr = [];
+          chartData.forEach(item => {
+            renameArr.push(item.line);
+          });
+
           this.setState(
             {
               x_max_value: x_max_value,
@@ -1075,7 +1132,8 @@ class SparseCurve extends Component {
               y_min_value: y_min_value,
               chartData: chartData,
               groupDetail: groupDetail,
-              legend_max_length: legend_max_length
+              legend_max_length: legend_max_length,
+              renameArr: renameArr
             },
             () => {
               this.resizeChange();
@@ -1259,8 +1317,9 @@ class SparseCurve extends Component {
                       exportFile: this.exportFile,
                       exportArr: exportArr,
                       renameVisible,
+                      showHideRename: this.showRename,
                       renameArr,
-                      rename: false,
+                      rename: true,
                       qzv: false,
                       analysisType: "diversity"
                     }}
