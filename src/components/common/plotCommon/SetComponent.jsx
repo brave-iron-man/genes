@@ -53,7 +53,9 @@ class ChartSet extends Component {
                   this.props.graphState ? " icon-active" : ""
                 }`}
               />
-              <div className="chart-txt">图表设置</div>
+              <div className="chart-txt">
+                {this.props.isDensity ? "全局设置" : "图表设置"}
+              </div>
             </div>
           </Popover>
         ) : (
@@ -64,7 +66,9 @@ class ChartSet extends Component {
                 this.props.graphState ? " icon-active" : ""
               }`}
             />
-            <div className="chart-txt">图表设置</div>
+            <div className="chart-txt">
+              {this.props.isDensity ? "全局设置" : "图表设置"}
+            </div>
           </div>
         )}
       </li>

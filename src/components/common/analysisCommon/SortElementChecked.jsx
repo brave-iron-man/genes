@@ -7,7 +7,8 @@ class SortElementChecked extends Component {
     return (
       <div
         style={{
-          zIndex: "1000"
+          zIndex: "1000",
+          cursor: "pointer"
         }}
       >
         {
