@@ -532,7 +532,7 @@ const gradualColor = [
 const dispersedColor = [
   { name: "tab20", icon: "icon-tab20" },
   { name: "tab10", icon: "icon-tab10" },
-  { name: "set2", icon: "icon-set2" },
+  { name: "Set2", icon: "icon-set2" },
   { name: "Set1", icon: "icon-Set1" },
   { name: "Paired", icon: "icon-Paired" },
   { name: "Accent", icon: "icon-Accent" }

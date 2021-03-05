@@ -8,7 +8,9 @@ import {
   Dropdown,
   Icon,
   Slider,
-  Checkbox
+  Checkbox,
+  Tooltip,
+  Spin
 } from "antd";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -94,7 +96,6 @@ const barArr = ["fill", "stack", "dodge"];
 const elementArr = ["bars", "step", "poly"];
 const typeArr = ["scatter", "hist", "hex", "kde", "reg"];
 const styleArr = ["darkgrid", "whitegrid", "dark", "white", "ticks"];
-const paletteArr = ["deep", "muted", "bright", "pastel", "dark", "colorblind"];
 
 class DensityMap extends Component {
   constructor(...props) {
@@ -130,7 +131,6 @@ class DensityMap extends Component {
 
       chartParam: {
         kind: "kde",
-        palette: "bright",
         style: "ticks",
         height: 8,
         space: 0.3,
@@ -138,7 +138,7 @@ class DensityMap extends Component {
         hue_order: []
       },
       themeMainParam: {
-        alpha: 0.5,
+        alpha: 1,
         s: 5,
         scatterMain: {
           palette: "Accent",
@@ -176,7 +176,7 @@ class DensityMap extends Component {
         }
       },
       borderParam: {
-        alpha: 0.5,
+        alpha: 1,
         marginal_ticks: true,
         scatterBorder: {
           palette: "Accent",
@@ -258,30 +258,30 @@ class DensityMap extends Component {
         {
           icon: "icon-g_scatter",
           iconActive: "icon-scatter",
-          name: "scatter",
+          name: "散点密度图",
           disabled: false
         },
         {
           icon: "icon-g_hist",
           iconActive: "icon-hist",
-          name: "hist",
+          name: "直方密度图",
           disabled: false
         },
         {
           icon: "icon-g_hex",
           iconActive: "icon-hex",
-          name: "hex",
+          name: "六边形密度图",
           disabled: false
         },
         {
           icon: "icon-g_kde",
           iconActive: "icon-kde",
-          name: "kde"
+          name: "核密度图"
         },
         {
           icon: "icon-g_reg",
           iconActive: "icon-reg",
-          name: "reg",
+          name: "回归密度图",
           disabled: false
         }
       ],
@@ -419,7 +419,9 @@ class DensityMap extends Component {
       indeterminate: false,
       checkAll: true,
       index: [],
-      groupCheckAll: false
+      groupCheckAll: false,
+      columnLength: 0,
+      isSpin: false
     };
     this.timeOut = null;
   }
@@ -574,6 +576,9 @@ class DensityMap extends Component {
 
   previewData = project_id => {
     storageFn("tab", 1);
+    this.setState({
+      isSpin: true
+    });
     this.chartOpen = true;
     let {
       themeMainParam,
@@ -593,6 +598,9 @@ class DensityMap extends Component {
     handleFetchPostJson("/plottool/dens_preview/", {
       project_id: project_id
     }).then(res => {
+      this.setState({
+        isSpin: false
+      });
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path;
@@ -765,32 +773,35 @@ class DensityMap extends Component {
 
         let groupList = [];
         let group = "none";
+        let plainOptions = [],
+          checkedList = [];
         if (resource.data_file.show_data[0][0] == "species") {
           group = "true";
         } else {
           group = "false";
         }
-        resource.data_file.show_data.forEach(item => {
-          groupList.push(item[0]);
-        });
-        groupList.shift();
-        let newGroupList = [...new Set(groupList)];
-        let plainOptions = [],
-          checkedList = [];
-        newGroupList.forEach(item => {
-          let obj1 = {};
-          obj1["name"] = item;
-          obj1["checked"] = true;
-          let obj = {};
-          obj["name"] = item;
-          plainOptions.push(obj1);
-          if (param_data.overall_param.hue_order.indexOf(item) >= 0) {
-            obj["checked"] = true;
-          } else {
-            obj["checked"] = false;
-          }
-          checkedList.push(obj);
-        });
+        if (group == "true") {
+          resource.data_file.show_data.forEach(item => {
+            groupList.push(item[0]);
+          });
+          groupList.shift();
+          let newGroupList = [...new Set(groupList)];
+          newGroupList.forEach(item => {
+            let obj1 = {};
+            obj1["name"] = item;
+            obj1["checked"] = true;
+            let obj = {};
+            obj["name"] = item;
+            plainOptions.push(obj1);
+            if (param_data.overall_param.hue_order.indexOf(item) >= 0) {
+              obj["checked"] = true;
+            } else {
+              obj["checked"] = false;
+            }
+            checkedList.push(obj);
+          });
+        }
+
         this.setState(
           {
             chartParam: param_data.overall_param,
@@ -803,7 +814,7 @@ class DensityMap extends Component {
             borderParam: borderParam,
             isFontweight: true,
             plot_file_path: plot_file_path,
-            data: table.data,
+            data: table.data.length > 51 ? table.data.slice(0, 51) : table.data,
             group: resource.param_data.group == true ? "true" : "false",
             columns: table.columns,
             project_path: project_path + "?random=" + new Date().toUTCString(),
@@ -867,10 +878,20 @@ class DensityMap extends Component {
   }
 
   sampleFn = isFontweight => {
+    this.setState({
+      isSpin: true
+    });
     handleFetchGet("/plottool/dens_sample/").then(res => {
+      this.setState({
+        isSpin: false
+      });
       if (res.data.code === 2000) {
         let group = "none";
         let groupList = [];
+        let plainOptions = [],
+          checkedList = [],
+          hue_order = [],
+          chartParam = this.state.chartParam;
         const data = res.data.file_data;
         const dataSource = dataReorganization(data.show_data);
         const download_obj = { png: "", pdf: "" };
@@ -881,30 +902,33 @@ class DensityMap extends Component {
         } else {
           group = "false";
         }
-        data.show_data.forEach(item => {
-          groupList.push(item[0]);
-        });
-        groupList.shift();
-        let newGroupList = [...new Set(groupList)];
-        let plainOptions = [],
-          checkedList = [],
-          hue_order = [],
-          chartParam = this.state.chartParam;
-        newGroupList.forEach(item => {
-          let obj = {};
-          obj["name"] = item;
-          obj["checked"] = true;
-          plainOptions.push(obj);
-          checkedList.push(obj);
-          hue_order.push(item);
-        });
-        chartParam["hue_order"] = hue_order;
+
+        if (group == "true") {
+          data.show_data.forEach(item => {
+            groupList.push(item[0]);
+          });
+          groupList.shift();
+          let newGroupList = [...new Set(groupList)];
+
+          newGroupList.forEach(item => {
+            let obj = {};
+            obj["name"] = item;
+            obj["checked"] = true;
+            plainOptions.push(obj);
+            checkedList.push(obj);
+            hue_order.push(item);
+          });
+          chartParam["hue_order"] = hue_order;
+        }
         this.setState({
           plot_file_path: data.data_path,
           downloadUrl: data.data_path,
           isFontweight: isFontweight,
           columns: dataSource.columns,
-          data: dataSource.data,
+          data:
+            dataSource.data.length > 51
+              ? dataSource.data.slice(0, 51)
+              : dataSource.data,
           error: "",
           submitState: 0,
           group: group,
@@ -1676,12 +1700,22 @@ class DensityMap extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
+
+    if (this.state.columnLength > 3) {
+      message.warning("上传的文件不能大于三列！");
+      return false;
+    }
+
     this.setState({
       submitState: 1,
-      submitTxt: "绘图中..."
+      submitTxt: "绘图中...",
+      isSpin: true
     });
     handleFetchPostJson("/plottool/com_dens/", params)
       .then(res => {
+        this.setState({
+          isSpin: false
+        });
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
@@ -1734,12 +1768,14 @@ class DensityMap extends Component {
     }
     this.setState({
       updateState: 1,
-      updateTxt: "更新中..."
+      updateTxt: "更新中...",
+      isSpin: true
     });
     handleFetchPut("/plottool/com_dens/", params).then(res => {
       this.setState({
         updateState: 2,
-        updateTxt: "更新绘图"
+        updateTxt: "更新绘图",
+        isSpin: false
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
@@ -1768,18 +1804,60 @@ class DensityMap extends Component {
 
   callBackFile = (obj, success) => {
     if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
+      const dataSource = dataReorganization(obj.show_data);
+      if (dataSource.columns.length > 3) {
+        message.warning("上传的文件不能超过三列");
+        return false;
+      }
+      let group = "none";
+      let groupList = [];
+      let plainOptions = [],
+        checkedList = [],
+        hue_order = [],
+        chartParam = this.state.chartParam;
+      if (obj.show_data[0][0] == "species") {
+        group = "true";
+      } else {
+        group = "false";
+      }
+      if (group == "true") {
+        obj.show_data.forEach(item => {
+          groupList.push(item[0]);
+        });
+        groupList.shift();
+        let newGroupList = [...new Set(groupList)];
+
+        newGroupList.forEach(item => {
+          let obj = {};
+          obj["name"] = item;
+          obj["checked"] = true;
+          plainOptions.push(obj);
+          checkedList.push(obj);
+          hue_order.push(item);
+        });
+        chartParam["hue_order"] = hue_order;
+      }
+
       this.setState(
         {
           submitState: 0,
-          data: dataSource.data,
+          data:
+            dataSource.data.length > 51
+              ? dataSource.data.slice(0, 51)
+              : dataSource.data,
           uploadState: true,
           columns: dataSource.columns,
           plot_file_path: obj.file_save_path,
           isFontweight: true,
-          error: "文件上传成功"
+          error: "文件上传成功",
+          columnLength: dataSource.columns.length,
+
+          group: group,
+          checkedList: checkedList,
+          plainOptions: plainOptions,
+          chartParam: chartParam,
+          groupCheckAll:
+            group == "none" ? true : group == "false" ? true : false
         },
         () => {
           this.timeOut = setTimeout(() => {
@@ -1819,7 +1897,8 @@ class DensityMap extends Component {
       xaxisBorderParam,
       yaxisBorderParam,
       legendParam,
-      group
+      group,
+      isSpin
     } = this.state;
     const downMenu = (
       <Menu>
@@ -1842,7 +1921,13 @@ class DensityMap extends Component {
             />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
-                <Zmage className="zmage-container" src={project_path} />
+                {isSpin ? (
+                  <div style={{ paddingTop: "25%", textAlign: "center" }}>
+                    <Spin size="large" tip="loading" />
+                  </div>
+                ) : (
+                  <Zmage className="zmage-container" src={project_path} />
+                )}
               </div>
 
               <div className="menu-down-container menu-down-container-other">
@@ -1891,6 +1976,7 @@ class DensityMap extends Component {
                 <ChartSet
                   graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
+                  isDensity={true}
                 />
                 <ItemListContainer tips={this.state.graphState}>
                   <div className="chart-type" style={{ paddingBottom: "0" }}>
@@ -1910,25 +1996,6 @@ class DensityMap extends Component {
                         />
                       </div>
                     </div>
-                  </div>
-
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-color-item1 new-chart-title">
-                      颜色模式
-                    </div>
-                    <Select
-                      value={chartParam.palette}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "palette", "chartParam")
-                      }
-                    >
-                      {paletteArr.map(item => (
-                        <Option key={item} value={item}>
-                          {item}
-                        </Option>
-                      ))}
-                    </Select>
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
@@ -1964,7 +2031,7 @@ class DensityMap extends Component {
                         )
                       }
                       type="number"
-                      placeholder=""
+                      placeholder="取值范围[4,12]"
                       className="chart-color-select new-right-element"
                     />
                   </div>
@@ -1983,7 +2050,7 @@ class DensityMap extends Component {
                         )
                       }
                       type="number"
-                      placeholder=""
+                      placeholder="取值范围[0,0.6]"
                       className="chart-color-select new-right-element"
                     />
                   </div>
@@ -2002,7 +2069,7 @@ class DensityMap extends Component {
                         )
                       }
                       type="number"
-                      placeholder=""
+                      placeholder="取值范围[2,10]"
                       className="chart-color-select new-right-element"
                     />
                   </div>
@@ -2024,8 +2091,19 @@ class DensityMap extends Component {
                       checked={this.state.checkAll}
                       disabled={this.state.groupCheckAll}
                     >
-                      全部分组
+                      全选
                     </Checkbox>
+                    <Tooltip placement="top" title="拖动标签可调整显示顺序">
+                      <Icon
+                        type="question-circle"
+                        style={{
+                          marginLeft: "5px",
+                          fontSize: "14px",
+                          cursor: "pointer",
+                          color: "rgba(0, 0, 0, 0.4)"
+                        }}
+                      />
+                    </Tooltip>
                   </div>
                   {group == "true" ? (
                     <div
@@ -2192,7 +2270,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围(0,5]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -2371,7 +2449,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围[5,20]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -2557,7 +2635,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围[5,20]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -2642,7 +2720,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围[5,20]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -2668,7 +2746,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围[5,20]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -2824,7 +2902,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围[5,20]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -2851,7 +2929,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围[3,100]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -2878,7 +2956,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围[0.1,1]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -2934,7 +3012,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围[1,5]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -2957,7 +3035,7 @@ class DensityMap extends Component {
                             )
                           }
                           type="number"
-                          placeholder=""
+                          placeholder="取值范围[70,100]"
                           className="chart-color-select new-right-element"
                         />
                       </div>
@@ -3376,6 +3454,31 @@ class DensityMap extends Component {
                       </div>
 
                       <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          分箱数目
+                        </div>
+                        <Input
+                          value={
+                            borderParam[`${chartParam.kind}Border`]["bins"]
+                          }
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "bins",
+                              "borderParam",
+                              `${chartParam.kind}Border`
+                            )
+                          }
+                          type="number"
+                          placeholder="取值范围[5,20]"
+                          className="chart-color-select new-right-element"
+                        />
+                      </div>
+
+                      <div
                         className="chart-style"
                         style={{ borderBottom: "none" }}
                       >
@@ -3455,6 +3558,31 @@ class DensityMap extends Component {
                           </div>
                         </div>
                         <div className="colpick-move borderParam-hexBorder-color-colpick"></div>
+                      </div>
+
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title">
+                          分箱数目
+                        </div>
+                        <Input
+                          value={
+                            borderParam[`${chartParam.kind}Border`]["bins"]
+                          }
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "bins",
+                              "borderParam",
+                              `${chartParam.kind}Border`
+                            )
+                          }
+                          type="number"
+                          placeholder="取值范围[5,20]"
+                          className="chart-color-select new-right-element"
+                        />
                       </div>
 
                       <div
@@ -4483,9 +4611,10 @@ class DensityMap extends Component {
                   </div>
                 </ItemListContainer>
 
-                {chartParam.kind == "kde" ||
-                chartParam.kind == "scatter" ||
-                chartParam.kind == "hist" ? (
+                {(chartParam.kind == "kde" ||
+                  chartParam.kind == "scatter" ||
+                  chartParam.kind == "hist") &&
+                group == "true" ? (
                   <div>
                     <LegendSet
                       legendState={this.state.legendState}
