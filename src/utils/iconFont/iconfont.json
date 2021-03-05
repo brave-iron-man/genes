@@ -6,6 +6,216 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "20163103",
+      "name": "winter",
+      "font_class": "winter",
+      "unicode": "e84a",
+      "unicode_decimal": 59466
+    },
+    {
+      "icon_id": "20163101",
+      "name": "summer",
+      "font_class": "summer",
+      "unicode": "e849",
+      "unicode_decimal": 59465
+    },
+    {
+      "icon_id": "20163098",
+      "name": "spectral",
+      "font_class": "spectral",
+      "unicode": "e848",
+      "unicode_decimal": 59464
+    },
+    {
+      "icon_id": "20163097",
+      "name": "PiYG",
+      "font_class": "PiYG",
+      "unicode": "e847",
+      "unicode_decimal": 59463
+    },
+    {
+      "icon_id": "20163090",
+      "name": "coolwarm",
+      "font_class": "coolwarm",
+      "unicode": "e846",
+      "unicode_decimal": 59462
+    },
+    {
+      "icon_id": "20163087",
+      "name": "bwr",
+      "font_class": "bwr1",
+      "unicode": "e845",
+      "unicode_decimal": 59461
+    },
+    {
+      "icon_id": "20163084",
+      "name": "BrBG",
+      "font_class": "BrBG",
+      "unicode": "e844",
+      "unicode_decimal": 59460
+    },
+    {
+      "icon_id": "20163081",
+      "name": "spring",
+      "font_class": "spring",
+      "unicode": "e843",
+      "unicode_decimal": 59459
+    },
+    {
+      "icon_id": "20163079",
+      "name": "plasma",
+      "font_class": "plasma",
+      "unicode": "e842",
+      "unicode_decimal": 59458
+    },
+    {
+      "icon_id": "20163075",
+      "name": "OrRd",
+      "font_class": "OrRd",
+      "unicode": "e841",
+      "unicode_decimal": 59457
+    },
+    {
+      "icon_id": "20163074",
+      "name": "hot",
+      "font_class": "hot1",
+      "unicode": "e840",
+      "unicode_decimal": 59456
+    },
+    {
+      "icon_id": "20163072",
+      "name": "gray",
+      "font_class": "gray",
+      "unicode": "e83f",
+      "unicode_decimal": 59455
+    },
+    {
+      "icon_id": "20163057",
+      "name": "cool",
+      "font_class": "cool",
+      "unicode": "e83e",
+      "unicode_decimal": 59454
+    },
+    {
+      "icon_id": "20163053",
+      "name": "autumn",
+      "font_class": "autumn",
+      "unicode": "e83d",
+      "unicode_decimal": 59453
+    },
+    {
+      "icon_id": "20161772",
+      "name": "turbo",
+      "font_class": "turbo1",
+      "unicode": "e83c",
+      "unicode_decimal": 59452
+    },
+    {
+      "icon_id": "20161768",
+      "name": "terrain",
+      "font_class": "terrain",
+      "unicode": "e83b",
+      "unicode_decimal": 59451
+    },
+    {
+      "icon_id": "20161764",
+      "name": "rainbow",
+      "font_class": "rainbow1",
+      "unicode": "e83a",
+      "unicode_decimal": 59450
+    },
+    {
+      "icon_id": "20161760",
+      "name": "jet",
+      "font_class": "jet",
+      "unicode": "e839",
+      "unicode_decimal": 59449
+    },
+    {
+      "icon_id": "20161754",
+      "name": "gnuplot",
+      "font_class": "gnuplot",
+      "unicode": "e838",
+      "unicode_decimal": 59448
+    },
+    {
+      "icon_id": "20161748",
+      "name": "hsv",
+      "font_class": "hsv",
+      "unicode": "e837",
+      "unicode_decimal": 59447
+    },
+    {
+      "icon_id": "20161740",
+      "name": "gist_ncar",
+      "font_class": "gist_ncar",
+      "unicode": "e836",
+      "unicode_decimal": 59446
+    },
+    {
+      "icon_id": "20161738",
+      "name": "CMRmap",
+      "font_class": "CMRmap",
+      "unicode": "e835",
+      "unicode_decimal": 59445
+    },
+    {
+      "icon_id": "20161734",
+      "name": "brg",
+      "font_class": "brg",
+      "unicode": "e834",
+      "unicode_decimal": 59444
+    },
+    {
+      "icon_id": "20161573",
+      "name": "tab20",
+      "font_class": "tab20",
+      "unicode": "e833",
+      "unicode_decimal": 59443
+    },
+    {
+      "icon_id": "20161562",
+      "name": "tab10",
+      "font_class": "tab10",
+      "unicode": "e832",
+      "unicode_decimal": 59442
+    },
+    {
+      "icon_id": "20161558",
+      "name": "set2",
+      "font_class": "set2",
+      "unicode": "e831",
+      "unicode_decimal": 59441
+    },
+    {
+      "icon_id": "20161538",
+      "name": "Set1",
+      "font_class": "Set1",
+      "unicode": "e82f",
+      "unicode_decimal": 59439
+    },
+    {
+      "icon_id": "20161495",
+      "name": "Paired",
+      "font_class": "Paired",
+      "unicode": "e82e",
+      "unicode_decimal": 59438
+    },
+    {
+      "icon_id": "20161396",
+      "name": "Accent",
+      "font_class": "Accent",
+      "unicode": "e830",
+      "unicode_decimal": 59440
+    },
+    {
+      "icon_id": "20105317",
+      "name": "empty_data",
+      "font_class": "empty_data",
+      "unicode": "e82d",
+      "unicode_decimal": 59437
+    },
+    {
       "icon_id": "20081314",
       "name": "poly",
       "font_class": "poly",

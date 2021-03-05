@@ -21,10 +21,7 @@ import {
 import SortContainerChecked from "../common/analysisCommon/SortContainerChecked";
 import arrayMove from "array-move";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import {
-  coloArr,
-  heatMapcoloArr
-} from "../common/analysisCommon/FormComponent";
+import { dispersedColor, gradualColor } from "../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
@@ -52,7 +49,18 @@ import {
 import $ from "jquery";
 import Zmage from "react-zmage";
 import "../../style/flowerplot";
-const { Option } = Select;
+const { Option, OptGroup } = Select;
+const numberKey = [
+  "height",
+  "ratio",
+  "space",
+  "s",
+  "levels",
+  "bw_method",
+  "bins",
+  "bins",
+  "ci"
+];
 const fontsize_list = [
   "10",
   "11",
@@ -70,10 +78,13 @@ const font_list_image = [
   { name: "Arial", value: "Arial" },
   { name: "Times New Roman", value: "Times New Roman" },
   { name: "Helvetica", value: "Helvetica" },
-  { name: "宋体", value: "SimSun" },
-  { name: "黑体", value: "SimHei" }
+  { name: "黑体", value: "黑体" },
+  { name: "宋体", value: "宋体" }
 ];
 
+const barArr = ["fill", "stack", "dodge"];
+const elementArr = ["bars", "step", "poly"];
+const typeArr = ["scatter", "hist", "hex", "kde", "reg"];
 const styleArr = ["darkgrid", "whitegrid", "dark", "white", "ticks"];
 const paletteArr = ["deep", "muted", "bright", "pastel", "dark", "colorblind"];
 
@@ -109,63 +120,47 @@ class DensityMap extends Component {
       yaxisBorderState: false,
       legendState: false,
 
-      color_main_scatter: "seventh_color",
-      color_border_scatter: "seventh_color",
-
-      color_main_kde: "seventh_color",
-      color_border_kde: "seventh_color",
-
-      color_main_hist: "third_color",
-      color_border_hist: "seventh_color",
-
-      color_main_reg: "seventh_color",
-      color_border_reg: "seventh_color",
-
-      color_main_hex: "third_color",
-      color_border_hex: "seventh_color",
-
       chartParam: {
         kind: "kde",
         palette: "bright",
         style: "ticks",
-        height: "8",
-        space: "0.3",
-        ratio: "6",
+        height: 8,
+        space: 0.3,
+        ratio: 6,
         hue_order: []
       },
       themeMainParam: {
         alpha: 0.5,
+        s: 5,
         scatterMain: {
           palette: "Accent",
           color: "#000000",
-          s: "10",
+          s: 10,
           marker: "*"
         },
         kdeMain: {
           fill: true,
-          levels: "5",
+          levels: 5,
           palette: "Accent",
           color: "#000000",
-          bw_method: "5",
-          bw_adjust: "5"
+          bw_method: 5,
+          bw_adjust: 5
         },
         histMain: {
-          bins: "5",
+          bins: 5,
           log_scale: true,
           palette: "Accent",
           color: "#000000"
         },
         regMain: {
-          s: "5",
           marker: "*",
           color: "#000000",
-          ci: "5",
-          logx: true,
-          fill: true
+          ci: 5,
+          logx: true
         },
         hexMain: {
-          gridsize: "4,6",
-          bins: "5",
+          gridsize: [4, 6],
+          bins: 5,
           xscale: "linear",
           yscale: "linear",
           cmap: "Accent",
@@ -189,14 +184,14 @@ class DensityMap extends Component {
           palette: "Accent",
           color: "#000000",
           kde: true,
-          bins: "5",
+          bins: 5,
           multiple: "stack",
           element: "bars",
           fill: true
         },
         regBorder: {
           kde: true,
-          bins: "5",
+          bins: 5,
           multiple: "stack",
           element: "bars",
           color: "#000000",
@@ -204,53 +199,52 @@ class DensityMap extends Component {
         },
         hexBorder: {
           kde: true,
-          bins: "5",
+          bins: 5,
           multiple: "stack",
           element: "bars",
           color: "#000000",
           fill: true
         }
       },
-      parameterParam: {},
       xaxisMainParam: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_fontsize: "12",
+        x_title_fontsize: 12,
         x_title_fontcolor: "#000000",
         x_label_font: "Arial",
-        x_label_fontsize: "12",
+        x_label_fontsize: 12,
         x_label_fontcolor: "#000000",
-        x_label_fontrotation: "0"
+        x_label_fontrotation: 0
       },
       yaxisMainParam: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_fontsize: "12",
+        y_title_fontsize: 12,
         y_title_fontcolor: "#000000",
         y_label_font: "Arial",
-        y_label_fontsize: "12",
+        y_label_fontsize: 12,
         y_label_fontcolor: "#000000",
-        y_label_fontrotation: "0"
+        y_label_fontrotation: 0
       },
       xaxisBorderParam: {
         x_label_font: "Arial",
-        x_label_fontsize: "12",
+        x_label_fontsize: 12,
         x_label_fontcolor: "#000000",
-        x_label_fontrotation: "0"
+        x_label_fontrotation: 0
       },
       yaxisBorderParam: {
         y_label_font: "Arial",
-        y_label_fontsize: "12",
+        y_label_fontsize: 12,
         y_label_fontcolor: "#000000",
-        y_label_fontrotation: "0"
+        y_label_fontrotation: 0
       },
       legendParam: {
         title: "",
-        pos: "0",
+        pos: 0,
         title_font: "Arial",
-        title_fontsize: "13",
+        title_fontsize: 13,
         label_font: "Arial",
-        label_fontsize: "12"
+        label_fontsize: 12
       },
       iconSelectedArr: [
         {
@@ -416,7 +410,8 @@ class DensityMap extends Component {
       plainOptions: [],
       indeterminate: false,
       checkAll: true,
-      index: []
+      index: [],
+      groupCheckAll: false
     };
     this.timeOut = null;
   }
@@ -427,24 +422,116 @@ class DensityMap extends Component {
       tab: storageFn("tab") ? Number(storageFn("tab")) : 0
     });
     if (storageFn("DensityMap")) {
-      // const plot = JSON.parse(storageFn("DensityMap"));
-      // const selected = this.state.selected;
-      // const typeArr = ["scatter", "hist", "hex", "kde", "reg"];
-      // typeArr.forEach((item, index) => {
-      //   if (item == plot.chartParam.kind) {
-      //     selected[index] = true;
-      //   } else {
-      //     selected[index] = false;
-      //   }
-      // });
-      // this.setState({
-      //   chartParam: plot.chartParam,
-      //   ...plot.submit,
-      //   ...plot.other,
-      //   updateState: 2,
-      //   selected: selected,
-      //   project_id: plot.project_id
-      // });
+      const plot = JSON.parse(storageFn("DensityMap"));
+      const {
+        selected,
+        selectedHistBarBorder,
+        selectedHistElementBorder,
+        selectedHexBarBorder,
+        selectedHexElementBorder,
+        selectedRegBarBorder,
+        selectedRegElementBorder
+      } = this.state;
+
+      typeArr.forEach((item, index) => {
+        if (item == plot.chartParam.kind) {
+          selected[index] = true;
+        } else {
+          selected[index] = false;
+        }
+      });
+
+      barArr.forEach((item, index) => {
+        if (item == plot.borderParam.histBorder.multiple) {
+          selectedHistBarBorder[index] = true;
+        } else {
+          selectedHistBarBorder[index] = false;
+        }
+      });
+
+      elementArr.forEach((item, index) => {
+        if (item == plot.borderParam.histBorder.element) {
+          selectedHistElementBorder[index] = true;
+        } else {
+          selectedHistElementBorder[index] = false;
+        }
+      });
+
+      barArr.forEach((item, index) => {
+        if (item == plot.borderParam.hexBorder.multiple) {
+          selectedHexBarBorder[index] = true;
+        } else {
+          selectedHexBarBorder[index] = false;
+        }
+      });
+
+      elementArr.forEach((item, index) => {
+        if (item == plot.borderParam.hexBorder.element) {
+          selectedHexElementBorder[index] = true;
+        } else {
+          selectedHexElementBorder[index] = false;
+        }
+      });
+
+      barArr.forEach((item, index) => {
+        if (item == plot.borderParam.regBorder.multiple) {
+          selectedRegBarBorder[index] = true;
+        } else {
+          selectedRegBarBorder[index] = false;
+        }
+      });
+
+      elementArr.forEach((item, index) => {
+        if (item == plot.borderParam.regBorder.element) {
+          selectedRegElementBorder[index] = true;
+        } else {
+          selectedRegElementBorder[index] = false;
+        }
+      });
+
+      let checkedList = [];
+      plot.plainOptions.forEach(item => {
+        let obj = {};
+        obj["name"] = item.name;
+        if (plot.chartParam.hue_order.indexOf(item.name) < 0) {
+          obj["checked"] = false;
+        } else {
+          obj["checked"] = true;
+        }
+        checkedList.push(obj);
+      });
+
+      this.setState(
+        {
+          chartParam: plot.chartParam,
+          group: plot.group,
+          groupCheckAll:
+            plot.group == "none" ? true : plot.group == "false" ? true : false,
+          xaxisBorderParam: plot.xaxisBorderParam,
+          yaxisBorderParam: plot.yaxisBorderParam,
+          themeMainParam: plot.themeMainParam,
+          borderParam: plot.borderParam,
+          legendParam: plot.legendParam,
+          xaxisMainParam: plot.xaxisMainParam,
+          yaxisMainParam: plot.yaxisMainParam,
+          plainOptions: plot.plainOptions,
+          checkedList: checkedList,
+          ...plot.submit,
+          ...plot.other,
+          updateState: 2,
+          selected: selected,
+          selectedHistBarBorder: selectedHistBarBorder,
+          selectedHistElementBorder: selectedHistElementBorder,
+          selectedHexBarBorder: selectedHexBarBorder,
+          selectedHexElementBorder: selectedHexElementBorder,
+          selectedRegBarBorder: selectedRegBarBorder,
+          selectedRegElementBorder: selectedRegElementBorder,
+          project_id: plot.project_id
+        },
+        () => {
+          this.colorSelectWrap();
+        }
+      );
     } else {
       if (this.props.location.state) {
         let project_id = this.props.location.state.project_id;
@@ -469,68 +556,266 @@ class DensityMap extends Component {
           themeMainParam.hexMain.cmap = "Accent";
         }
         this.setState({
-          themeMainParam: themeMainParam
+          themeMainParam: themeMainParam,
+          groupCheckAll:
+            value == "none" ? true : value == "false" ? true : false
         });
       }
     );
   };
 
   previewData = project_id => {
-    // storageFn("tab", 1);
-    // this.chartOpen = true;
-    // let { chartParam, themeParam } = this.state;
-    // let param = {
-    //   chartParam: chartParam,
-    //   themeParam: themeParam,
-    // };
-    // handleFetchPostJson("/plottool/cor_preview/", {
-    //   project_id: project_id
-    // }).then(res => {
-    //   if (res.data.code === 2000) {
-    //     let resource = res.data;
-    //     let plot_file_path = resource.input_data.data_path;
-    //     let table = dataReorganization(resource.input_data.show_data);
-    //     let project_path = resource.result_data.png.preview;
-    //     const download_obj = { png: "", pdf: "", table: "" };
-    //     download_obj["pdf"] = resource.result_data.pdf.down_url;
-    //     download_obj["png"] = resource.result_data.png.down_url;
-    //     download_obj["table"] = resource.result_data.zip.down_url;
-    //     for (let key in resource.param_data) {
-    //       let value = resource.param_data[key];
-    //       if (chartParam.hasOwnProperty(key)) {
-    //         param["chartParam"][key] = value;
-    //       }
-    //     }
-    //     const selected = this.state.selected;
-    //     const typeArr = ["scatter", "hist", "hex", "kde", "reg"]
-    //     typeArr.forEach((item, index) => {
-    //       if (item == resource.param_data.kind) {
-    //         selected[index] = true;
-    //       } else {
-    //         selected[index] = false;
-    //       }
-    //     });
-    //     this.setState(
-    //       {
-    //         ...param,
-    //         isFontweight: true,
-    //         plot_file_path: plot_file_path,
-    //         data: table.data,
-    //         columns: table.columns,
-    //         project_path: project_path + "?random=" + new Date().toUTCString(),
-    //         selected: selected,
-    //         download_obj: download_obj,
-    //         submitState: 2,
-    //         updateState: 2,
-    //         tab: 1,
-    //         project_id: this.props.location.state.project_id
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   }
-    // });
+    storageFn("tab", 1);
+    this.chartOpen = true;
+    let {
+      themeMainParam,
+      borderParam,
+      xaxisBorderParam,
+      yaxisBorderParam,
+      xaxisMainParam,
+      yaxisMainParam,
+      selectedHistBarBorder,
+      selectedHistElementBorder,
+      selectedHexBarBorder,
+      selectedHexElementBorder,
+      selectedRegBarBorder,
+      selectedRegElementBorder,
+      selected
+    } = this.state;
+    handleFetchPostJson("/plottool/dens_preview/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data;
+        let plot_file_path = resource.data_file.path;
+        let table = dataReorganization(resource.data_file.show_data);
+        let project_path = resource.plot_data.png;
+        let param_data = resource.param_data;
+        const download_obj = { png: "", pdf: "" };
+        download_obj["pdf"] = resource.plot_data.pdf;
+        download_obj["png"] = resource.plot_data.png;
+        for (let key in param_data.main_plot_param) {
+          let value = param_data.main_plot_param[key];
+          if (key.split("_")[0] == "x") {
+            xaxisMainParam[key] = value;
+          } else {
+            yaxisMainParam[key] = value;
+          }
+        }
+        for (let key in param_data.marginal_plot_param) {
+          let value = param_data.marginal_plot_param[key];
+          if (key.split("_")[0] == "x") {
+            xaxisBorderParam[key] = value;
+          } else {
+            yaxisBorderParam[key] = value;
+          }
+        }
+
+        let kindName = resource.param_data.overall_param.kind;
+
+        if (kindName == "scatter") {
+          for (let key in param_data.scatter_param.joint_kws) {
+            if (key !== "alpha") {
+              let value = param_data.scatter_param.joint_kws[key];
+              themeMainParam.scatterMain[key] = value;
+            }
+          }
+          for (let key in param_data.scatter_param.marginal_kws) {
+            if (key !== "alpha") {
+              let value = param_data.scatter_param.marginal_kws[key];
+              borderParam.scatterBorder[key] = value;
+            }
+          }
+          borderParam["marginal_ticks"] =
+            param_data.scatter_param.marginal_ticks;
+          themeMainParam["alpha"] = param_data.scatter_param.joint_kws.alpha;
+          borderParam["alpha"] = param_data.scatter_param.marginal_kws.alpha;
+        } else if (kindName == "kde") {
+          for (let key in param_data.kde_param.joint_kws) {
+            if (key !== "alpha") {
+              let value = param_data.kde_param.joint_kws[key];
+              themeMainParam.kdeMain[key] = value;
+            }
+          }
+          for (let key in param_data.kde_param.marginal_kws) {
+            if (key !== "alpha") {
+              let value = param_data.kde_param.marginal_kws[key];
+              borderParam.kdeBorder[key] = value;
+            }
+          }
+          borderParam["marginal_ticks"] = param_data.kde_param.marginal_ticks;
+          themeMainParam["alpha"] = param_data.kde_param.joint_kws.alpha;
+          borderParam["alpha"] = param_data.kde_param.marginal_kws.alpha;
+        } else if (kindName == "reg") {
+          for (let key in param_data.reg_param.joint_kws) {
+            if (key !== "alpha") {
+              let value = param_data.reg_param.joint_kws[key];
+              themeMainParam.regMain[key] = value;
+            }
+          }
+          for (let key in param_data.reg_param.marginal_kws) {
+            if (key !== "alpha") {
+              let value = param_data.reg_param.marginal_kws[key];
+              borderParam.regBorder[key] = value;
+            }
+          }
+          borderParam["marginal_ticks"] = param_data.reg_param.marginal_ticks;
+          themeMainParam["alpha"] = param_data.reg_param.alpha;
+          themeMainParam["s"] = param_data.reg_param.s;
+          borderParam["alpha"] = param_data.reg_param.marginal_kws.alpha;
+        } else if (kindName == "hist") {
+          for (let key in param_data.hist_param.joint_kws) {
+            if (key !== "alpha") {
+              let value = param_data.hist_param.joint_kws[key];
+              themeMainParam.histMain[key] = value;
+            }
+          }
+          for (let key in param_data.hist_param.marginal_kws) {
+            if (key !== "alpha") {
+              let value = param_data.hist_param.marginal_kws[key];
+              borderParam.histBorder[key] = value;
+            }
+          }
+          borderParam["marginal_ticks"] = param_data.hist_param.marginal_ticks;
+          themeMainParam["alpha"] = param_data.hist_param.joint_kws.alpha;
+          borderParam["alpha"] = param_data.hist_param.marginal_kws.alpha;
+        } else if (kindName == "hex") {
+          for (let key in param_data.hex_param.joint_kws) {
+            if (key !== "alpha") {
+              let value = param_data.hex_param.joint_kws[key];
+              themeMainParam.hexMain[key] = value;
+            }
+          }
+          for (let key in param_data.hex_param.marginal_kws) {
+            if (key !== "alpha") {
+              let value = param_data.hex_param.marginal_kws[key];
+              borderParam.hexBorder[key] = value;
+            }
+          }
+          borderParam["marginal_ticks"] = param_data.hex_param.marginal_ticks;
+          themeMainParam["alpha"] = param_data.hex_param.joint_kws.alpha;
+          borderParam["alpha"] = param_data.hex_param.marginal_kws.alpha;
+        }
+
+        typeArr.forEach((item, index) => {
+          if (item == resource.param_data.overall_param.kind) {
+            selected[index] = true;
+          } else {
+            selected[index] = false;
+          }
+        });
+
+        if (kindName == "hist") {
+          barArr.forEach((item, index) => {
+            if (item == param_data.hist_param.marginal_kws.multiple) {
+              selectedHistBarBorder[index] = true;
+            } else {
+              selectedHistBarBorder[index] = false;
+            }
+          });
+
+          elementArr.forEach((item, index) => {
+            if (item == param_data.hist_param.marginal_kws.element) {
+              selectedHistElementBorder[index] = true;
+            } else {
+              selectedHistElementBorder[index] = false;
+            }
+          });
+        } else if (kindName == "hex") {
+          barArr.forEach((item, index) => {
+            if (item == param_data.hex_param.marginal_kws.multiple) {
+              selectedHexBarBorder[index] = true;
+            } else {
+              selectedHexBarBorder[index] = false;
+            }
+          });
+
+          elementArr.forEach((item, index) => {
+            if (item == param_data.hex_param.marginal_kws.element) {
+              selectedHexElementBorder[index] = true;
+            } else {
+              selectedHexElementBorder[index] = false;
+            }
+          });
+        } else if (kindName == "reg") {
+          barArr.forEach((item, index) => {
+            if (item == param_data.reg_param.marginal_kws.multiple) {
+              selectedRegBarBorder[index] = true;
+            } else {
+              selectedRegBarBorder[index] = false;
+            }
+          });
+
+          elementArr.forEach((item, index) => {
+            if (item == param_data.reg_param.marginal_kws.element) {
+              selectedRegElementBorder[index] = true;
+            } else {
+              selectedRegElementBorder[index] = false;
+            }
+          });
+        }
+
+        let groupList = [];
+        let group = "none";
+        if (resource.data_file.show_data[0][0] == "species") {
+          group = "true";
+        } else {
+          group = "false";
+        }
+        resource.data_file.show_data.forEach(item => {
+          groupList.push(item[0]);
+        });
+        groupList.shift();
+        let newGroupList = [...new Set(groupList)];
+        let plainOptions = [],
+          checkedList = [];
+        newGroupList.forEach(item => {
+          let obj1 = {};
+          obj1["name"] = item;
+          obj1["checked"] = true;
+          let obj = {};
+          obj["name"] = item;
+          plainOptions.push(obj1);
+          if (param_data.overall_param.hue_order.indexOf(item) >= 0) {
+            obj["checked"] = true;
+          } else {
+            obj["checked"] = false;
+          }
+          checkedList.push(obj);
+        });
+        this.setState(
+          {
+            chartParam: param_data.overall_param,
+            legendParam: param_data.legend_param,
+            xaxisBorderParam: xaxisBorderParam,
+            yaxisBorderParam: yaxisBorderParam,
+            xaxisMainParam: xaxisMainParam,
+            yaxisMainParam: yaxisMainParam,
+            themeMainParam: themeMainParam,
+            borderParam: borderParam,
+            isFontweight: true,
+            plot_file_path: plot_file_path,
+            data: table.data,
+            group: resource.param_data.group == true ? "true" : "false",
+            columns: table.columns,
+            project_path: project_path + "?random=" + new Date().toUTCString(),
+            selected: selected,
+            download_obj: download_obj,
+            submitState: 2,
+            updateState: 2,
+            tab: 1,
+            project_id: this.props.location.state.project_id,
+            checkedList: checkedList,
+            plainOptions: plainOptions,
+            groupCheckAll:
+              group == "none" ? true : group == "false" ? true : false
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      }
+    });
   };
   componentDidUpdate() {
     if (this.state.cloudFile && this.props.args.path) {
@@ -585,6 +870,8 @@ class DensityMap extends Component {
         download_obj["png"] = res.data.plot_data.png;
         if (data.show_data[0][0] == "species") {
           group = "true";
+        } else {
+          group = "false";
         }
         data.show_data.forEach(item => {
           groupList.push(item[0]);
@@ -592,14 +879,18 @@ class DensityMap extends Component {
         groupList.shift();
         let newGroupList = [...new Set(groupList)];
         let plainOptions = [],
-          checkedList = [];
+          checkedList = [],
+          hue_order = [],
+          chartParam = this.state.chartParam;
         newGroupList.forEach(item => {
           let obj = {};
           obj["name"] = item;
           obj["checked"] = true;
           plainOptions.push(obj);
           checkedList.push(obj);
+          hue_order.push(item);
         });
+        chartParam["hue_order"] = hue_order;
         this.setState({
           plot_file_path: data.data_path,
           downloadUrl: data.data_path,
@@ -613,7 +904,10 @@ class DensityMap extends Component {
             res.data.plot_data.png + "?random=" + new Date().toUTCString(),
           download_obj: download_obj,
           checkedList: checkedList,
-          plainOptions: plainOptions
+          plainOptions: plainOptions,
+          chartParam: chartParam,
+          groupCheckAll:
+            group == "none" ? true : group == "false" ? true : false
         });
       } else {
         this.setState({
@@ -719,7 +1013,7 @@ class DensityMap extends Component {
   };
 
   checkElementChange = (e, name) => {
-    const { checkedList, plainOptions } = this.state;
+    const { checkedList, plainOptions, chartParam } = this.state;
     const checked = e.target.checked;
     let checkedNum = 0,
       checkedArr = [];
@@ -733,16 +1027,24 @@ class DensityMap extends Component {
         checkedArr.push(item.name);
       }
     });
+    let hue_order = [];
+    checkedList.forEach(item => {
+      if (item.checked) {
+        hue_order.push(item.name);
+      }
+    });
+    chartParam.hue_order = hue_order;
     checkedNum = checkedArr.length;
     this.setState({
       checkedList: checkedList,
       indeterminate: checkedNum < plainOptions.length,
-      checkAll: checkedNum === plainOptions.length
+      checkAll: checkedNum === plainOptions.length,
+      chartParam: chartParam
     });
   };
 
   onCheckAllChange = e => {
-    const { checkedList } = this.state;
+    const { checkedList, chartParam } = this.state;
     checkedList.forEach(item => {
       if (e.target.checked) {
         item.checked = true;
@@ -750,18 +1052,41 @@ class DensityMap extends Component {
         item.checked = false;
       }
     });
+    let hue_order = [];
+    checkedList.forEach(item => {
+      if (item.checked) {
+        hue_order.push(item.name);
+      }
+    });
+    chartParam.hue_order = hue_order;
     this.setState({
       checkedList: checkedList,
       checkAll: e.target.checked,
-      indeterminate: false
+      indeterminate: false,
+      chartParam: chartParam
     });
   };
 
   onSortEnd = ({ oldIndex, newIndex }) => {
-    this.setState({
-      checkedList: arrayMove(this.state.checkedList, oldIndex, newIndex),
-      index: arrayMove(this.state.checkedList, oldIndex, newIndex)
-    });
+    this.setState(
+      {
+        checkedList: arrayMove(this.state.checkedList, oldIndex, newIndex),
+        index: arrayMove(this.state.checkedList, oldIndex, newIndex)
+      },
+      () => {
+        let { checkedList, chartParam } = this.state;
+        let hue_order = [];
+        checkedList.forEach(item => {
+          if (item.checked) {
+            hue_order.push(item.name);
+          }
+        });
+        chartParam.hue_order = hue_order;
+        this.setState({
+          hue_order: hue_order
+        });
+      }
+    );
   };
 
   formValueChange = (value, name, param, contentsParam) => {
@@ -776,7 +1101,12 @@ class DensityMap extends Component {
       borderParam
     } = this.state;
     if (param == "chartParam") {
-      chartParam[name] = value;
+      chartParam[name] =
+        numberKey.indexOf(name) >= 0
+          ? value == ""
+            ? ""
+            : Number(value)
+          : value;
     } else if (param == "xaxisMainParam") {
       xaxisMainParam[name] = value;
     } else if (param == "yaxisMainParam") {
@@ -788,19 +1118,29 @@ class DensityMap extends Component {
     } else if (param == "legendParam") {
       legendParam[name] = value;
     } else if (param == "themeMainParam") {
-      if (name == "gridsize_first") {
-        themeMainParam[contentsParam]["gridsize"] = `${value},${
-          themeMainParam[contentsParam]["gridsize"].split(",")[1]
-        }`;
-      } else if (name == "gridsize_second") {
-        themeMainParam[contentsParam]["gridsize"] = `${
-          themeMainParam[contentsParam]["gridsize"].split(",")[0]
-        },${value}`;
+      if (contentsParam == "regMain" && name == "s") {
+        themeMainParam["s"] = value;
       } else {
-        themeMainParam[contentsParam][name] = value;
+        if (name == "gridsize_first") {
+          themeMainParam[contentsParam]["gridsize"][0] = value;
+        } else if (name == "gridsize_second") {
+          themeMainParam[contentsParam]["gridsize"][1] = value;
+        } else {
+          themeMainParam[contentsParam][name] =
+            numberKey.indexOf(name) >= 0
+              ? value == ""
+                ? ""
+                : Number(value)
+              : value;
+        }
       }
     } else {
-      borderParam[contentsParam][name] = value;
+      borderParam[contentsParam][name] =
+        numberKey.indexOf(name) >= 0
+          ? value == ""
+            ? ""
+            : Number(value)
+          : value;
     }
     this.setState({
       chartParam: chartParam,
@@ -825,7 +1165,6 @@ class DensityMap extends Component {
       themeMainParam: themeMainParam,
       borderParam: borderParam
     });
-    // this.updateFn();
   };
 
   plotStyleFn = (name, e, param, contentsParam) => {
@@ -845,7 +1184,6 @@ class DensityMap extends Component {
       borderParam: borderParam,
       themeMainParam: themeMainParam
     });
-    // this.updateFn();
   };
 
   radioChange = (e, name, param, contentsParam) => {
@@ -855,14 +1193,9 @@ class DensityMap extends Component {
         themeMainParam[contentsParam][name] = e.target.value;
       }
     }
-    this.setState(
-      {
-        themeMainParam: themeMainParam
-      },
-      () => {
-        // this.updateFn();
-      }
-    );
+    this.setState({
+      themeMainParam: themeMainParam
+    });
   };
 
   selectClick = (index, types) => {
@@ -895,7 +1228,6 @@ class DensityMap extends Component {
         } else if (group == "true") {
           themeMainParam.hexMain.cmap = "Accent";
         }
-        console.log(themeMainParam);
         this.setState({
           themeMainParam: themeMainParam
         });
@@ -1143,7 +1475,7 @@ class DensityMap extends Component {
         } else if (val == ".borderParam-regBorder-color") {
           borderParam.regBorder.color = "#" + hex;
         } else if (val == ".borderParam-hexBorder-color") {
-          borderParam.hexBorder.palette = "#" + hex;
+          borderParam.hexBorder.color = "#" + hex;
         } else if (val == ".themeMain-scatterMain-color") {
           themeMainParam.scatterMain.color = "#" + hex;
         } else if (val == ".borderParam-scatterBorder-color") {
@@ -1176,7 +1508,6 @@ class DensityMap extends Component {
     const params = {};
     const {
       chartParam,
-      parameterParam,
       borderParam,
       themeMainParam,
       xaxisMainParam,
@@ -1187,38 +1518,65 @@ class DensityMap extends Component {
       plot_file_path,
       group
     } = this.state;
-    let overall_param = {};
-    // "hue_order": ["Gentoo", "Chinstrap", "Adelie"],
-
-    // # 图表样式
-    // "style": "whitegrid",
-
-    // # 颜色模式
-    // "palette": "bright",
-
-    // # 图表类型
-    // "kind": "scatter",
-
-    // # 图形高度
-    // "height": 10,
-
-    // # 主图边图比
-    // "ratio": 6,
-
-    // # 间距边图比
-    // "space": 0.5
-    let plot_param = Object.assign(
-      {}
-      // chartParam,
-      // parameterParam,
-      // borderParam,
-      // themeMainParam,
-      // xaxisMainParam,
-      // yaxisMainParam,
-      // xaxisBorderParam,
-      // yaxisBorderParam,
-      // legendParam
+    let main_plot_param = Object.assign({}, xaxisMainParam, yaxisMainParam);
+    let marginal_plot_param = Object.assign(
+      {},
+      xaxisBorderParam,
+      yaxisBorderParam
     );
+    let plot_param = Object.assign(
+      {},
+      { overall_param: chartParam },
+      { main_plot_param: main_plot_param },
+      { marginal_plot_param: marginal_plot_param },
+      { legend_param: legendParam }
+    );
+    let kind = chartParam.kind;
+    let alpha_theme = themeMainParam.alpha,
+      alpha_border = borderParam.alpha,
+      marginal_ticks = borderParam.marginal_ticks;
+    if (kind == "scatter") {
+      plot_param["scatter_param"] = {
+        joint_kws: themeMainParam.scatterMain,
+        marginal_kws: borderParam.scatterBorder
+      };
+      plot_param.scatter_param.joint_kws.alpha = alpha_theme;
+      plot_param.scatter_param.marginal_kws.alpha = alpha_border;
+      plot_param.scatter_param.marginal_ticks = marginal_ticks;
+    } else if (kind == "kde") {
+      plot_param["kde_param"] = {
+        joint_kws: themeMainParam.kdeMain,
+        marginal_kws: borderParam.kdeBorder
+      };
+      plot_param.kde_param.joint_kws.alpha = alpha_theme;
+      plot_param.kde_param.marginal_kws.alpha = alpha_border;
+      plot_param.kde_param.marginal_ticks = marginal_ticks;
+    } else if (kind == "hist") {
+      plot_param["hist_param"] = {
+        joint_kws: themeMainParam.histMain,
+        marginal_kws: borderParam.histBorder
+      };
+      plot_param.hist_param.joint_kws.alpha = alpha_theme;
+      plot_param.hist_param.marginal_kws.alpha = alpha_border;
+      plot_param.hist_param.marginal_ticks = marginal_ticks;
+    } else if (kind == "hex") {
+      plot_param["hex_param"] = {
+        joint_kws: themeMainParam.hexMain,
+        marginal_kws: borderParam.hexBorder
+      };
+      plot_param.hex_param.joint_kws.alpha = alpha_theme;
+      plot_param.hex_param.marginal_kws.alpha = alpha_border;
+      plot_param.hex_param.marginal_ticks = marginal_ticks;
+    } else {
+      plot_param["reg_param"] = {
+        joint_kws: themeMainParam.regMain,
+        marginal_kws: borderParam.regBorder
+      };
+      plot_param.reg_param.s = themeMainParam.s;
+      plot_param.reg_param.alpha = alpha_theme;
+      plot_param.reg_param.marginal_kws.alpha = alpha_border;
+      plot_param.reg_param.marginal_ticks = marginal_ticks;
+    }
 
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
@@ -1245,7 +1603,6 @@ class DensityMap extends Component {
       project_path,
       chartParam,
       themeMainParam,
-      parameterParam,
       borderParam,
       xaxisMainParam,
       yaxisMainParam,
@@ -1254,7 +1611,10 @@ class DensityMap extends Component {
       legendParam,
       plot_file_path,
       project_id,
-      download_obj
+      download_obj,
+      group,
+      checkedList,
+      plainOptions
     } = this.state;
 
     var plotparams = {
@@ -1264,13 +1624,15 @@ class DensityMap extends Component {
       chartParam: chartParam,
       themeMainParam: themeMainParam,
       borderParam: borderParam,
-      parameterParam: parameterParam,
       xaxisMainParam: xaxisMainParam,
       yaxisMainParam: yaxisMainParam,
       xaxisBorderParam: xaxisBorderParam,
       yaxisBorderParam: yaxisBorderParam,
       legendParam: legendParam,
       project_id: project_id,
+      group: group,
+      checkedList: checkedList,
+      plainOptions: plainOptions,
       other: {
         data: data,
         columns: columns,
@@ -1310,112 +1672,86 @@ class DensityMap extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    // handleFetchPostJson("/plottool/cor/", this.paramsFn())
-    //   .then(res => {
-    //     if (res.data.code !== 2000) {
-    //       this.setState({
-    //         submitState: 0,
-    //         updateState: 0,
-    //         submitTxt: "提交绘图"
-    //       });
-    //       message.warning(res.data.message);
-    //     } else {
-    //       message.success("绘图成功");
-    //       const download_obj = { png: "", pdf: "", table: "" };
-    //       download_obj["pdf"] = res.data.result_data.pdf.down_url;
-    //       download_obj["png"] = res.data.result_data.png.down_url;
-    //       download_obj["table"] = res.data.result_data.zip.down_url;
-    //       storageFn("tab", 1);
-    //       this.setState(
-    //         {
-    //           project_path:
-    //             res.data.result_data.png.preview +
-    //             "?random=" +
-    //             new Date().toUTCString(),
-    //           tab: 1,
-    //           submitState: 2,
-    //           updateState: 2,
-    //           submitTxt: "提交绘图",
-    //           download_obj: download_obj,
-    //           project_id: res.data.project_id
-    //         },
-    //         () => {
-    //           this.saveArg();
-    //         }
-    //       );
-    //     }
-    //   })
-    //   .catch(() => {
-    //     this.setState({
-    //       submitState: 0,
-    //       updateState: 0,
-    //       submitTxt: "提交绘图"
-    //     });
-    //   });
+    handleFetchPostJson("/plottool/com_dens/", params)
+      .then(res => {
+        if (res.data.code !== 2000) {
+          this.setState({
+            submitState: 0,
+            updateState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.warning(res.data.message);
+        } else {
+          message.success("绘图成功");
+          const download_obj = { png: "", pdf: "" };
+          download_obj["pdf"] = res.data.plot_data.pdf;
+          download_obj["png"] = res.data.plot_data.png;
+          storageFn("tab", 1);
+          this.setState(
+            {
+              project_path:
+                res.data.plot_data.png + "?random=" + new Date().toUTCString(),
+              tab: 1,
+              submitState: 2,
+              updateState: 2,
+              submitTxt: "提交绘图",
+              download_obj: download_obj,
+              project_id: res.data.project_id
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+        }
+      })
+      .catch(() => {
+        this.setState({
+          submitState: 0,
+          updateState: 0,
+          submitTxt: "提交绘图"
+        });
+      });
   };
 
   updateImg = () => {
-    // const {
-    //   project_id,
-    //   chartParam,
-    //   themeMainParam,
-    //   parameterParam,
-    //   borderParam,
-    //   xaxisMainParam,
-    //   yaxisMainParam,
-    //   xaxisBorderParam,
-    //   yaxisBorderParam,
-    //   legendParam
-    // } = this.state;
-    // if (!this.state.updateState) {
-    //   return false;
-    // }
-    // this.setState({
-    //   updateState: 1,
-    //   updateTxt: "更新中..."
-    // });
-    // const plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   themeMainParam,
-    //   parameterParam,
-    //   borderParam,
-    //   xaxisMainParam,
-    //   yaxisMainParam,
-    //   xaxisBorderParam,
-    //   yaxisBorderParam,
-    //   legendParam
-    // );
-    // const params = {};
-    // params["project_id"] = project_id;
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/cor/", params).then(res => {
-    //   this.setState({
-    //     updateState: 2,
-    //     updateTxt: "更新绘图"
-    //   });
-    //   if (res.data.code === 2000) {
-    //     message.success("更新成功");
-    //     const download_obj = { png: "", pdf: "", table: "" };
-    //     download_obj["pdf"] = res.data.result_data.pdf.down_url;
-    //     download_obj["png"] = res.data.result_data.png.down_url;
-    //     download_obj["table"] = res.data.result_data.zip.down_url;
-    //     this.setState(
-    //       {
-    //         project_path:
-    //           res.data.result_data.png.preview +
-    //           "?random=" +
-    //           new Date().toUTCString(),
-    //         download_obj: download_obj
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error("更新失败");
-    //   }
-    // });
+    const { project_id } = this.state;
+    if (!this.state.updateState) {
+      return false;
+    }
+    let params = this.paramsFn();
+    params["project_id"] = project_id;
+    if (params.plot_param.group == "none") {
+      message.warning("请选择分组信息！");
+      return false;
+    }
+    this.setState({
+      updateState: 1,
+      updateTxt: "更新中..."
+    });
+    handleFetchPut("/plottool/com_dens/", params).then(res => {
+      this.setState({
+        updateState: 2,
+        updateTxt: "更新绘图"
+      });
+      if (res.data.code === 2000) {
+        message.success("更新成功");
+        const download_obj = { png: "", pdf: "" };
+        download_obj["pdf"] = res.data.plot_data.pdf;
+        download_obj["png"] = res.data.plot_data.png;
+        this.setState(
+          {
+            project_path:
+              res.data.plot_data.png + "?random=" + new Date().toUTCString(),
+            download_obj: download_obj
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error("更新失败");
+      }
+    });
   };
 
   downloadButton = value => {
@@ -1469,7 +1805,6 @@ class DensityMap extends Component {
       select,
       chartParam,
       borderParam,
-      parameterParam,
       themeMainParam,
       xaxisMainParam,
       yaxisMainParam,
@@ -1620,6 +1955,7 @@ class DensityMap extends Component {
                           "chartParam"
                         )
                       }
+                      type="number"
                       placeholder=""
                       className="chart-color-select new-right-element"
                     />
@@ -1638,6 +1974,7 @@ class DensityMap extends Component {
                           "chartParam"
                         )
                       }
+                      type="number"
                       placeholder=""
                       className="chart-color-select new-right-element"
                     />
@@ -1656,6 +1993,7 @@ class DensityMap extends Component {
                           "chartParam"
                         )
                       }
+                      type="number"
                       placeholder=""
                       className="chart-color-select new-right-element"
                     />
@@ -1676,21 +2014,48 @@ class DensityMap extends Component {
                       indeterminate={this.state.indeterminate}
                       onChange={value => this.onCheckAllChange(value)}
                       checked={this.state.checkAll}
+                      disabled={this.state.groupCheckAll}
                     >
                       全部分组
                     </Checkbox>
                   </div>
-                  <div
-                    className="chart-style-item2-container"
-                    style={{ marginLeft: "95px", marginBottom: "20px" }}
-                  >
-                    <SortContainerChecked
-                      arr={this.state.checkedList}
-                      axis="y"
-                      onSortEnd={this.onSortEnd}
-                      checkElementChange={this.checkElementChange}
-                    />
-                  </div>
+                  {group == "true" ? (
+                    <div
+                      className="chart-style-item2-container"
+                      style={{ marginLeft: "95px", marginBottom: "20px" }}
+                    >
+                      <SortContainerChecked
+                        arr={this.state.checkedList}
+                        axis="y"
+                        onSortEnd={this.onSortEnd}
+                        checkElementChange={this.checkElementChange}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className="chart-style-item2-container"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center"
+                      }}
+                    >
+                      <IconFontSymbol
+                        icon="icon-empty_data"
+                        style={{ fontSize: "18px" }}
+                      />
+                      <span
+                        style={{
+                          marginLeft: "5px",
+                          fontSize: "12px",
+                          fontWeight: 500,
+                          color: "rgba(0, 0, 0, 0.4)"
+                        }}
+                      >
+                        暂无分组信息
+                      </span>
+                    </div>
+                  )}
                 </ItemListContainer>
 
                 <ThemeMainSet
@@ -1720,26 +2085,52 @@ class DensityMap extends Component {
                               )
                             }
                           >
-                            {["Accent", "brg"].map((item, index) => {
-                              return (
-                                <Option key={index} value={item}>
-                                  {/* <span
-                                    style={{
-                                      position: "absolute",
-                                      top: "-35px"
-                                    }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "100px" }}
-                                    />
-                                  </span>
-                                  <span style={{ marginRight: "110px" }}></span> */}
-                                  {/* {item.name} */}
-                                  {item}
-                                </Option>
-                              );
-                            })}
+                            <OptGroup label="离散型">
+                              {dispersedColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
+                            <OptGroup label="渐变型">
+                              {gradualColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
                           </Select>
                         </div>
                       )}
@@ -1792,6 +2183,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -1854,26 +2246,52 @@ class DensityMap extends Component {
                               )
                             }
                           >
-                            {["Accent", "brg"].map((item, index) => {
-                              return (
-                                <Option key={index} value={item}>
-                                  {/* <span
-                                    style={{
-                                      position: "absolute",
-                                      top: "-35px"
-                                    }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "100px" }}
-                                    />
-                                  </span>
-                                  <span style={{ marginRight: "110px" }}></span> */}
-                                  {/* {item.name} */}
-                                  {item}
-                                </Option>
-                              );
-                            })}
+                            <OptGroup label="离散型">
+                              {dispersedColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
+                            <OptGroup label="渐变型">
+                              {gradualColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
                           </Select>
                         </div>
                       )}
@@ -1928,6 +2346,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -1984,26 +2403,52 @@ class DensityMap extends Component {
                               )
                             }
                           >
-                            {["Accent", "brg"].map((item, index) => {
-                              return (
-                                <Option key={index} value={item}>
-                                  {/* <span
-                                    style={{
-                                      position: "absolute",
-                                      top: "-35px"
-                                    }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "100px" }}
-                                    />
-                                  </span>
-                                  <span style={{ marginRight: "110px" }}></span> */}
-                                  {/* {item.name} */}
-                                  {item}
-                                </Option>
-                              );
-                            })}
+                            <OptGroup label="离散型">
+                              {dispersedColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
+                            <OptGroup label="渐变型">
+                              {gradualColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
                           </Select>
                         </div>
                       )}
@@ -2087,6 +2532,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -2161,7 +2607,7 @@ class DensityMap extends Component {
                           value={
                             themeMainParam[`${chartParam.kind}Main`][
                               "gridsize"
-                            ].split(",")[0]
+                            ][0]
                           }
                           onChange={e =>
                             this.formValueChange(
@@ -2171,6 +2617,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -2186,7 +2633,7 @@ class DensityMap extends Component {
                           value={
                             themeMainParam[`${chartParam.kind}Main`][
                               "gridsize"
-                            ].split(",")[1]
+                            ][1]
                           }
                           onChange={e =>
                             this.formValueChange(
@@ -2196,6 +2643,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -2225,26 +2673,52 @@ class DensityMap extends Component {
                               )
                             }
                           >
-                            {["Accent", "brg"].map((item, index) => {
-                              return (
-                                <Option key={index} value={item}>
-                                  {/* <span
-                                    style={{
-                                      position: "absolute",
-                                      top: "-35px"
-                                    }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "100px" }}
-                                    />
-                                  </span>
-                                  <span style={{ marginRight: "110px" }}></span> */}
-                                  {/* {item.name} */}
-                                  {item}
-                                </Option>
-                              );
-                            })}
+                            <OptGroup label="离散型">
+                              {dispersedColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
+                            <OptGroup label="渐变型">
+                              {gradualColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
                           </Select>
                         </div>
                       )}
@@ -2325,6 +2799,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -2351,6 +2826,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -2377,6 +2853,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -2423,7 +2900,7 @@ class DensityMap extends Component {
                           点的大小
                         </div>
                         <Input
-                          value={themeMainParam[`${chartParam.kind}Main`]["s"]}
+                          value={themeMainParam["s"]}
                           onChange={e =>
                             this.formValueChange(
                               e.target.value,
@@ -2432,6 +2909,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -2454,6 +2932,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Main`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -2594,25 +3073,52 @@ class DensityMap extends Component {
                               )
                             }
                           >
-                            {["Accent", "brg"].map((item, index) => {
-                              return (
-                                <Option key={index} value={item}>
-                                  {/* <span
-                                    style={{
-                                      position: "absolute",
-                                      top: "-35px"
-                                    }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "100px" }}
-                                    />
-                                  </span> */}
-                                  {/* <span style={{ marginRight: "110px" }}></span> */}
-                                  {item}
-                                </Option>
-                              );
-                            })}
+                            <OptGroup label="离散型">
+                              {dispersedColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
+                            <OptGroup label="渐变型">
+                              {gradualColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
                           </Select>
                         </div>
                       )}
@@ -2697,25 +3203,52 @@ class DensityMap extends Component {
                               )
                             }
                           >
-                            {["Accent", "brg"].map((item, index) => {
-                              return (
-                                <Option key={index} value={item}>
-                                  {/* <span
-                                    style={{
-                                      position: "absolute",
-                                      top: "-35px"
-                                    }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "100px" }}
-                                    />
-                                  </span> */}
-                                  {/* <span style={{ marginRight: "110px" }}></span> */}
-                                  {item}
-                                </Option>
-                              );
-                            })}
+                            <OptGroup label="离散型">
+                              {dispersedColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
+                            <OptGroup label="渐变型">
+                              {gradualColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
                           </Select>
                         </div>
                       )}
@@ -3012,25 +3545,52 @@ class DensityMap extends Component {
                               )
                             }
                           >
-                            {["Accent", "brg"].map((item, index) => {
-                              return (
-                                <Option key={index} value={item}>
-                                  {/* <span
-                                    style={{
-                                      position: "absolute",
-                                      top: "-35px"
-                                    }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "100px" }}
-                                    />
-                                  </span> */}
-                                  {/* <span style={{ marginRight: "110px" }}></span> */}
-                                  {item}
-                                </Option>
-                              );
-                            })}
+                            <OptGroup label="离散型">
+                              {dispersedColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
+                            <OptGroup label="渐变型">
+                              {gradualColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <span
+                                      style={{
+                                        position: "absolute",
+                                        top: "-35px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "100px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "110px" }}
+                                    ></span>
+                                    {item.name}
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
                           </Select>
                         </div>
                       )}
@@ -3195,6 +3755,7 @@ class DensityMap extends Component {
                               `${chartParam.kind}Border`
                             )
                           }
+                          type="number"
                           placeholder=""
                           className="chart-color-select new-right-element"
                         />
@@ -3358,7 +3919,7 @@ class DensityMap extends Component {
                       value={xaxisMainParam.x_title_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "x_title_fontsize",
                           "xaxisMainParam"
                         )
@@ -3425,7 +3986,7 @@ class DensityMap extends Component {
                       value={xaxisMainParam.x_label_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "x_label_fontsize",
                           "xaxisMainParam",
                           "tag"
@@ -3479,7 +4040,7 @@ class DensityMap extends Component {
                       className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "x_label_fontrotation",
                           "xaxisMainParam"
                         )
@@ -3542,7 +4103,7 @@ class DensityMap extends Component {
                       value={yaxisMainParam.y_title_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "y_title_fontsize",
                           "yaxisMainParam"
                         )
@@ -3609,7 +4170,7 @@ class DensityMap extends Component {
                       value={yaxisMainParam.y_label_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "y_label_fontsize",
                           "yaxisMainParam",
                           "tag"
@@ -3663,7 +4224,7 @@ class DensityMap extends Component {
                       className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "y_label_fontrotation",
                           "yaxisMainParam"
                         )
@@ -3713,7 +4274,7 @@ class DensityMap extends Component {
                       value={xaxisBorderParam.x_label_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "x_label_fontsize",
                           "xaxisBorderParam",
                           "tag"
@@ -3767,7 +4328,7 @@ class DensityMap extends Component {
                       className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "x_label_fontrotation",
                           "xaxisBorderParam"
                         )
@@ -3817,7 +4378,7 @@ class DensityMap extends Component {
                       value={yaxisBorderParam.y_label_fontsize}
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "y_label_fontsize",
                           "yaxisBorderParam",
                           "tag"
@@ -3871,7 +4432,7 @@ class DensityMap extends Component {
                       className="chart-color-select new-right-element"
                       onChange={value =>
                         this.formValueChange(
-                          value,
+                          Number(value),
                           "y_label_fontrotation",
                           "yaxisBorderParam"
                         )
@@ -3915,13 +4476,13 @@ class DensityMap extends Component {
                           }
                         >
                           {[
-                            { name: "best", value: "0" },
-                            { name: "upper right", value: "1" },
-                            { name: "upper left", value: "2" },
-                            { name: "lower left", value: "3" },
-                            { name: "lower right", value: "4" },
-                            { name: "center right", value: "7" },
-                            { name: "upper center", value: "9" }
+                            { name: "best", value: 0 },
+                            { name: "upper right", value: 1 },
+                            { name: "upper left", value: 2 },
+                            { name: "lower left", value: 3 },
+                            { name: "lower right", value: 4 },
+                            { name: "center right", value: 7 },
+                            { name: "upper center", value: 9 }
                           ].map((item, index) => {
                             return (
                               <Option key={index} value={item.value}>
@@ -3973,7 +4534,7 @@ class DensityMap extends Component {
                           value={legendParam.title_fontsize}
                           onChange={value =>
                             this.formValueChange(
-                              value,
+                              Number(value),
                               "title_fontsize",
                               "legendParam"
                             )
@@ -4014,7 +4575,7 @@ class DensityMap extends Component {
                           value={legendParam.label_fontsize}
                           onChange={value =>
                             this.formValueChange(
-                              value,
+                              Number(value),
                               "label_fontsize",
                               "legendParam",
                               "tag"
