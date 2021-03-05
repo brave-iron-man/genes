@@ -140,7 +140,7 @@ const legendPositionArr = [
   {
     name: "upper center",
     value: 9
-  },
+  }
 ];
 
 export default class ErrorBarplot extends Component {
@@ -523,6 +523,12 @@ export default class ErrorBarplot extends Component {
     }
 
     this.setState(obj, () => {
+      if (
+        name === "barSwitch" ||
+        name === "gridSwitch" ||
+        name === "errorSwitch"
+      )
+        return;
       this.debounceFn(this.updateFn);
     });
   };
@@ -1060,7 +1066,9 @@ export default class ErrorBarplot extends Component {
                     labelName="条形间距"
                     selectValue={settings_bar_pad}
                     selectArr={barSpaceArr}
-                    selectChange={value => this.selectChange(value, "settings_bar_pad")}
+                    selectChange={value =>
+                      this.selectChange(value, "settings_bar_pad")
+                    }
                     labelNameStyle={{
                       display: "block",
                       width: 86,
