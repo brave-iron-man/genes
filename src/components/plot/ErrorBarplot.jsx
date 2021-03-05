@@ -1407,6 +1407,8 @@ export default class ErrorBarplot extends Component {
                     }}
                   />
                   <ThemeSetRotateComponent
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
                     colorBg={x_tick_params_labelcolor}
                     sizeValue={x_tick_params_labelsize}
                     familyValue={x_tick_params_labelfont}
@@ -1465,6 +1467,8 @@ export default class ErrorBarplot extends Component {
                           : "y_label_params_font";
                       this.selectChange(value, font, "yAxisSet");
                     }}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
                     labelNameStyle={{
                       marginLeft: -5
                     }}
@@ -1494,6 +1498,8 @@ export default class ErrorBarplot extends Component {
                           : "y_tick_params_labelfont";
                       this.selectChange(value, font, "yAxisSet");
                     }}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
                     labelNameStyle={{
                       marginLeft: -5
                     }}
@@ -1536,6 +1542,8 @@ export default class ErrorBarplot extends Component {
                           : "legend_parmas_title_font";
                       this.selectChange(value, font, "legendSet");
                     }}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
                     colorWrapStyle={{
                       display: "none"
                     }}
@@ -1567,6 +1575,8 @@ export default class ErrorBarplot extends Component {
                           : "legend_parmas_label_font";
                       this.selectChange(value, font, "legendSet");
                     }}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
                     labelNameStyle={{
                       marginLeft: -5
                     }}
