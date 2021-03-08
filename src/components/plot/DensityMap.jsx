@@ -15,7 +15,7 @@ import {
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentDensity from "../common/plotCommon/UploadfileComponentDensity";
+import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -91,11 +91,82 @@ const font_list_image = [
   { name: "黑体", value: "黑体" },
   { name: "宋体", value: "宋体" }
 ];
-
 const barArr = ["fill", "stack", "dodge"];
 const elementArr = ["bars", "step", "poly"];
-const typeArr = ["scatter", "hist", "hex", "kde", "reg"];
-const styleArr = ["darkgrid", "whitegrid", "dark", "white", "ticks"];
+const typeArr = ["kde", "scatter", "hist", "hex", "reg"];
+const styleArr = ["ticks", "white", "dark", "whitegrid", "darkgrid"];
+
+const iconArr = [
+  {
+    icon: "icon-g_kde",
+    iconActive: "icon-kde",
+    name: "核密度图"
+  },
+  {
+    icon: "icon-g_scatter",
+    iconActive: "icon-scatter",
+    name: "散点密度图",
+    disabled: false
+  },
+  {
+    icon: "icon-g_hist",
+    iconActive: "icon-hist",
+    name: "直方密度图",
+    disabled: false
+  },
+  {
+    icon: "icon-g_hex",
+    iconActive: "icon-hex",
+    name: "六边形密度图",
+    disabled: false
+  },
+  {
+    icon: "icon-g_reg",
+    iconActive: "icon-reg",
+    name: "回归密度图",
+    disabled: false
+  }
+];
+
+const barIconArr = [
+  {
+    icon: "icon-g_fill",
+    iconActive: "icon-fill",
+    name: "百分比",
+    disabled: false
+  },
+  {
+    icon: "icon-g_stack",
+    iconActive: "icon-stack",
+    name: "堆叠"
+  },
+  {
+    icon: "icon-g_dodge",
+    iconActive: "icon-dodge",
+    name: "平铺",
+    disabled: false
+  }
+];
+
+const elementIconArr = [
+  {
+    icon: "icon-g_bars",
+    iconActive: "icon-bars",
+    name: "条形"
+  },
+  {
+    icon: "icon-g_step",
+    iconActive: "icon-step",
+    name: "阶梯型",
+    disabled: false
+  },
+  {
+    icon: "icon-g_poly",
+    iconActive: "icon-poly",
+    name: "多边形",
+    disabled: false
+  }
+];
 
 class DensityMap extends Component {
   constructor(...props) {
@@ -141,37 +212,37 @@ class DensityMap extends Component {
         alpha: 1,
         s: 5,
         scatterMain: {
-          palette: "Accent",
+          palette: "Set1",
           color: "#000000",
-          s: 5,
+          s: 1,
           marker: "*"
         },
         kdeMain: {
           fill: true,
-          levels: 5,
-          palette: "Accent",
+          levels: 8,
+          palette: "Set1",
           color: "#000000",
-          bw_method: 5,
-          bw_adjust: 5
+          bw_method: 6,
+          bw_adjust: 0.1
         },
         histMain: {
-          bins: 5,
-          log_scale: true,
-          palette: "Accent",
+          bins: 10,
+          log_scale: false,
+          palette: "Set1",
           color: "#000000"
         },
         regMain: {
           marker: "*",
           color: "#000000",
-          ci: 5,
+          ci: 70,
           logx: true
         },
         hexMain: {
-          gridsize: [4, 6],
+          gridsize: [5, 6],
           bins: 5,
           xscale: "linear",
           yscale: "linear",
-          cmap: "Accent",
+          cmap: "Set1",
           color: "#000000"
         }
       },
@@ -179,17 +250,17 @@ class DensityMap extends Component {
         alpha: 1,
         marginal_ticks: true,
         scatterBorder: {
-          palette: "Accent",
+          palette: "Set1",
           color: "#000000",
           fill: true
         },
         kdeBorder: {
-          palette: "Accent",
+          palette: "Set1",
           color: "#000000",
           fill: true
         },
         histBorder: {
-          palette: "Accent",
+          palette: "Set1",
           color: "#000000",
           kde: true,
           bins: 5,
@@ -206,9 +277,8 @@ class DensityMap extends Component {
           fill: true
         },
         hexBorder: {
-          kde: true,
+          kde: false,
           bins: 5,
-          multiple: "stack",
           element: "bars",
           color: "#000000",
           fill: true
@@ -217,32 +287,32 @@ class DensityMap extends Component {
       xaxisMainParam: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_fontsize: 12,
+        x_title_fontsize: 16,
         x_title_fontcolor: "#000000",
         x_label_font: "Arial",
-        x_label_fontsize: 12,
+        x_label_fontsize: 16,
         x_label_fontcolor: "#000000",
         x_label_fontrotation: 0
       },
       yaxisMainParam: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_fontsize: 12,
+        y_title_fontsize: 16,
         y_title_fontcolor: "#000000",
         y_label_font: "Arial",
-        y_label_fontsize: 12,
+        y_label_fontsize: 16,
         y_label_fontcolor: "#000000",
         y_label_fontrotation: 0
       },
       xaxisBorderParam: {
         x_label_font: "Arial",
-        x_label_fontsize: 12,
+        x_label_fontsize: 16,
         x_label_fontcolor: "#000000",
         x_label_fontrotation: 0
       },
       yaxisBorderParam: {
         y_label_font: "Arial",
-        y_label_fontsize: 12,
+        y_label_fontsize: 16,
         y_label_fontcolor: "#000000",
         y_label_fontrotation: 0
       },
@@ -250,170 +320,20 @@ class DensityMap extends Component {
         title: "",
         pos: 0,
         title_font: "Arial",
-        title_fontsize: 13,
+        title_fontsize: 16,
         label_font: "Arial",
-        label_fontsize: 12
+        label_fontsize: 16
       },
-      iconSelectedArr: [
-        {
-          icon: "icon-g_scatter",
-          iconActive: "icon-scatter",
-          name: "散点密度图",
-          disabled: false
-        },
-        {
-          icon: "icon-g_hist",
-          iconActive: "icon-hist",
-          name: "直方密度图",
-          disabled: false
-        },
-        {
-          icon: "icon-g_hex",
-          iconActive: "icon-hex",
-          name: "六边形密度图",
-          disabled: false
-        },
-        {
-          icon: "icon-g_kde",
-          iconActive: "icon-kde",
-          name: "核密度图"
-        },
-        {
-          icon: "icon-g_reg",
-          iconActive: "icon-reg",
-          name: "回归密度图",
-          disabled: false
-        }
-      ],
-      selected: [false, false, false, true, false],
+      iconSelectedArr: iconArr,
+      selected: [true, false, false, false, false],
 
-      iconSelectedRegBarBorderArr: [
-        {
-          icon: "icon-g_fill",
-          iconActive: "icon-fill",
-          name: "fill",
-          disabled: false
-        },
-        {
-          icon: "icon-g_stack",
-          iconActive: "icon-stack",
-          name: "stack"
-        },
-        {
-          icon: "icon-g_dodge",
-          iconActive: "icon-dodge",
-          name: "dodge",
-          disabled: false
-        }
-      ],
       selectedRegBarBorder: [false, true, false],
-
-      iconSelectedRegElementBorderArr: [
-        {
-          icon: "icon-g_bars",
-          iconActive: "icon-bars",
-          name: "bars"
-        },
-        {
-          icon: "icon-g_step",
-          iconActive: "icon-step",
-          name: "step",
-          disabled: false
-        },
-        {
-          icon: "icon-g_poly",
-          iconActive: "icon-poly",
-          name: "poly",
-          disabled: false
-        }
-      ],
       selectedRegElementBorder: [true, false, false],
-
-      iconSelectedHexBarBorderArr: [
-        {
-          icon: "icon-g_fill",
-          iconActive: "icon-fill",
-          name: "fill",
-          disabled: false
-        },
-        {
-          icon: "icon-g_stack",
-          iconActive: "icon-stack",
-          name: "stack"
-        },
-        {
-          icon: "icon-g_dodge",
-          iconActive: "icon-dodge",
-          name: "dodge",
-          disabled: false
-        }
-      ],
-      selectedHexBarBorder: [false, true, false],
-
-      iconSelectedHexElementBorderArr: [
-        {
-          icon: "icon-g_bars",
-          iconActive: "icon-bars",
-          name: "bars"
-        },
-        {
-          icon: "icon-g_step",
-          iconActive: "icon-step",
-          name: "step",
-          disabled: false
-        },
-        {
-          icon: "icon-g_poly",
-          iconActive: "icon-poly",
-          name: "poly",
-          disabled: false
-        }
-      ],
       selectedHexElementBorder: [true, false, false],
-
-      iconSelectedHistBarBorderArr: [
-        {
-          icon: "icon-g_fill",
-          iconActive: "icon-fill",
-          name: "fill",
-          disabled: false
-        },
-        {
-          icon: "icon-g_stack",
-          iconActive: "icon-stack",
-          name: "stack"
-        },
-        {
-          icon: "icon-g_dodge",
-          iconActive: "icon-dodge",
-          name: "dodge",
-          disabled: false
-        }
-      ],
       selectedHistBarBorder: [false, true, false],
-
-      iconSelectedHistElementBorderArr: [
-        {
-          icon: "icon-g_bars",
-          iconActive: "icon-bars",
-          name: "bars"
-        },
-        {
-          icon: "icon-g_step",
-          iconActive: "icon-step",
-          name: "step",
-          disabled: false
-        },
-        {
-          icon: "icon-g_poly",
-          iconActive: "icon-poly",
-          name: "poly",
-          disabled: false
-        }
-      ],
       selectedHistElementBorder: [true, false, false],
-      group: "none",
 
+      group: "none",
       checkedList: [],
       plainOptions: [],
       indeterminate: false,
@@ -424,6 +344,7 @@ class DensityMap extends Component {
       isSpin: false
     };
     this.timeOut = null;
+    this.chartOpen = false;
   }
 
   componentDidMount() {
@@ -433,11 +354,12 @@ class DensityMap extends Component {
     });
     if (storageFn("DensityMap")) {
       const plot = JSON.parse(storageFn("DensityMap"));
+      this.chartOpen = plot.noState.chartOpen;
+
       const {
         selected,
         selectedHistBarBorder,
         selectedHistElementBorder,
-        selectedHexBarBorder,
         selectedHexElementBorder,
         selectedRegBarBorder,
         selectedRegElementBorder
@@ -464,14 +386,6 @@ class DensityMap extends Component {
           selectedHistElementBorder[index] = true;
         } else {
           selectedHistElementBorder[index] = false;
-        }
-      });
-
-      barArr.forEach((item, index) => {
-        if (item == plot.borderParam.hexBorder.multiple) {
-          selectedHexBarBorder[index] = true;
-        } else {
-          selectedHexBarBorder[index] = false;
         }
       });
 
@@ -532,7 +446,6 @@ class DensityMap extends Component {
           selected: selected,
           selectedHistBarBorder: selectedHistBarBorder,
           selectedHistElementBorder: selectedHistElementBorder,
-          selectedHexBarBorder: selectedHexBarBorder,
           selectedHexElementBorder: selectedHexElementBorder,
           selectedRegBarBorder: selectedRegBarBorder,
           selectedRegElementBorder: selectedRegElementBorder,
@@ -552,30 +465,9 @@ class DensityMap extends Component {
     }
   }
 
-  selectGroup = value => {
-    this.setState(
-      {
-        group: value
-      },
-      () => {
-        this.colorSelectWrap();
-        let themeMainParam = this.state.themeMainParam;
-        if (value == "false") {
-          themeMainParam.hexMain.cmap = "#000000";
-        } else if (value == "true") {
-          themeMainParam.hexMain.cmap = "Accent";
-        }
-        this.setState({
-          themeMainParam: themeMainParam,
-          groupCheckAll:
-            value == "none" ? true : value == "false" ? true : false
-        });
-      }
-    );
-  };
-
   previewData = project_id => {
     storageFn("tab", 1);
+    this.chartOpen = true;
     this.setState({
       isSpin: true
     });
@@ -589,7 +481,6 @@ class DensityMap extends Component {
       yaxisMainParam,
       selectedHistBarBorder,
       selectedHistElementBorder,
-      selectedHexBarBorder,
       selectedHexElementBorder,
       selectedRegBarBorder,
       selectedRegElementBorder,
@@ -738,14 +629,6 @@ class DensityMap extends Component {
             }
           });
         } else if (kindName == "hex") {
-          barArr.forEach((item, index) => {
-            if (item == param_data.hex_param.marginal_kws.multiple) {
-              selectedHexBarBorder[index] = true;
-            } else {
-              selectedHexBarBorder[index] = false;
-            }
-          });
-
           elementArr.forEach((item, index) => {
             if (item == param_data.hex_param.marginal_kws.element) {
               selectedHexElementBorder[index] = true;
@@ -775,11 +658,13 @@ class DensityMap extends Component {
         let group = "none";
         let plainOptions = [],
           checkedList = [];
-        if (resource.data_file.show_data[0][0] == "species") {
+
+        if (resource.data_file.show_data[0].length == 3) {
           group = "true";
         } else {
-          group = "false";
+          group == "false";
         }
+
         if (group == "true") {
           resource.data_file.show_data.forEach(item => {
             groupList.push(item[0]);
@@ -897,7 +782,7 @@ class DensityMap extends Component {
         const download_obj = { png: "", pdf: "" };
         download_obj["pdf"] = res.data.plot_data.pdf;
         download_obj["png"] = res.data.plot_data.png;
-        if (data.show_data[0][0] == "species") {
+        if (data.show_data[0].length == 3) {
           group = "true";
         } else {
           group = "false";
@@ -983,7 +868,7 @@ class DensityMap extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token")) return false;
+    if (!storageFn("token") || !this.chartOpen) return false;
     const {
       graphState,
       themeMainState,
@@ -1151,12 +1036,19 @@ class DensityMap extends Component {
       legendParam[name] = value;
     } else if (param == "themeMainParam") {
       if (contentsParam == "regMain" && name == "s") {
-        themeMainParam["s"] = value;
+        themeMainParam["s"] =
+          numberKey.indexOf(name) >= 0
+            ? value == ""
+              ? ""
+              : Number(value)
+            : value;
       } else {
         if (name == "gridsize_first") {
-          themeMainParam[contentsParam]["gridsize"][0] = value;
+          themeMainParam[contentsParam]["gridsize"][0] =
+            value == "" ? "" : Number(value);
         } else if (name == "gridsize_second") {
-          themeMainParam[contentsParam]["gridsize"][1] = value;
+          themeMainParam[contentsParam]["gridsize"][1] =
+            value == "" ? "" : Number(value);
         } else {
           themeMainParam[contentsParam][name] =
             numberKey.indexOf(name) >= 0
@@ -1241,7 +1133,6 @@ class DensityMap extends Component {
       selectedHistElementBorder,
       selectedRegBarBorder,
       selectedRegElementBorder,
-      selectedHexBarBorder,
       group
     } = this.state;
     if (types === undefined) {
@@ -1249,21 +1140,21 @@ class DensityMap extends Component {
         selected[i] = false;
       }
       selected[index] = true;
-      if (index == 0) {
+      if (index == 1) {
         chartParam["kind"] = "scatter";
-      } else if (index == 1) {
-        chartParam["kind"] = "hist";
       } else if (index == 2) {
+        chartParam["kind"] = "hist";
+      } else if (index == 3) {
         chartParam["kind"] = "hex";
         if (group == "false") {
           themeMainParam.hexMain.cmap = "#000000";
         } else if (group == "true") {
-          themeMainParam.hexMain.cmap = "Accent";
+          themeMainParam.hexMain.cmap = "Set1";
         }
         this.setState({
           themeMainParam: themeMainParam
         });
-      } else if (index == 3) {
+      } else if (index == 0) {
         chartParam["kind"] = "kde";
       } else if (index == 4) {
         chartParam["kind"] = "reg";
@@ -1307,22 +1198,6 @@ class DensityMap extends Component {
       }
       this.setState({
         selectedHistElementBorder,
-        borderParam: borderParam
-      });
-    } else if (types == "hexBar") {
-      for (let i = 0; i < selectedHexBarBorder.length; i++) {
-        selectedHexBarBorder[i] = false;
-      }
-      selectedHexBarBorder[index] = true;
-      if (index == 0) {
-        borderParam["hexBorder"]["multiple"] = "fill";
-      } else if (index == 1) {
-        borderParam["hexBorder"]["multiple"] = "stack";
-      } else if (index == 2) {
-        borderParam["hexBorder"]["multiple"] = "dodge";
-      }
-      this.setState({
-        selectedHexBarBorder,
         borderParam: borderParam
       });
     } else if (types == "hexElement") {
@@ -1614,6 +1489,133 @@ class DensityMap extends Component {
     params["plot_param"] = plot_param;
     params["plot_param"]["group"] =
       group == "none" ? "none" : group == "true" ? true : false;
+    let overall_param = params.plot_param.overall_param;
+    if (
+      overall_param.height < 4 ||
+      overall_param.height > 12 ||
+      overall_param.height === ""
+    ) {
+      return { message: "图形高度必须≥4且≤12且不能为空!" };
+    }
+    if (
+      overall_param.space < 0 ||
+      overall_param.space > 0.6 ||
+      overall_param.space === ""
+    ) {
+      return { message: "间距边图比必须≥0且≤0.6且不能为空!" };
+    }
+    if (
+      overall_param.ratio < 2 ||
+      overall_param.ratio > 10 ||
+      overall_param.ratio === ""
+    ) {
+      return { message: "主图边图比必须≥2且≤10且不能为空!" };
+    }
+
+    if (group === "true" && overall_param.hue_order.length === 0) {
+      return { message: "分组选择不能为空!" };
+    }
+
+    if (overall_param.kind == "scatter") {
+      let joint_kws = plot_param.scatter_param.joint_kws;
+      if (joint_kws.s > 5 || joint_kws.s <= 0 || joint_kws.s === "") {
+        return { message: "散点密度图 主图散点大小必须>0且≤5且不能为空!" };
+      }
+    } else if (overall_param.kind == "kde") {
+      let joint_kws = plot_param.kde_param.joint_kws;
+      if (
+        joint_kws.levels > 20 ||
+        joint_kws.levels < 5 ||
+        joint_kws.levels === ""
+      ) {
+        return { message: "核密度图 轮廊数量必须≥5且≤20且不能为空!" };
+      }
+      if (
+        joint_kws.bw_method > 100 ||
+        joint_kws.bw_method < 3 ||
+        joint_kws.bw_method === ""
+      ) {
+        return { message: "核密度图 带宽大小必须≥3且≤100且不能为空!" };
+      }
+      if (
+        joint_kws.bw_adjust > 1 ||
+        joint_kws.bw_adjust < 0.1 ||
+        joint_kws.bw_adjust === ""
+      ) {
+        return { message: "核密度图 带宽矫正必须≥0.1且≤1且不能为空!" };
+      }
+    } else if (overall_param.kind == "hist") {
+      let joint_kws = plot_param.hist_param.joint_kws;
+      let marginal_kws = plot_param.hist_param.marginal_kws;
+      if (joint_kws.bins > 20 || joint_kws.bins < 5 || joint_kws.bins === "") {
+        return {
+          message: "直方密度图 主图分箱数目必须≥5且≤20且不能为空!"
+        };
+      }
+      if (
+        marginal_kws.bins > 20 ||
+        marginal_kws.bins < 5 ||
+        marginal_kws.bins === ""
+      ) {
+        return {
+          message: "直方密度图 边图分箱数目必须≥5且≤20且不能为空!"
+        };
+      }
+    } else if (overall_param.kind == "reg") {
+      let s = plot_param.reg_param.s;
+      let joint_kws = plot_param.reg_param.joint_kws;
+      let marginal_kws = plot_param.reg_param.marginal_kws;
+      if (s > 5 || s < 1 || s === "") {
+        return {
+          message: "回归密度图 主图散点大小必须≥1且≤5且不能为空!"
+        };
+      }
+      if (joint_kws.ci > 100 || joint_kws.ci < 70 || joint_kws.ci === "") {
+        return {
+          message: "回归密度图 主图置信区间必须≥70且≤100且不能为空!"
+        };
+      }
+      if (
+        marginal_kws.bins > 20 ||
+        marginal_kws.bins < 5 ||
+        marginal_kws.bins === ""
+      ) {
+        return {
+          message: "回归密度图 边图分箱数目必须≥5且≤20且不能为空!"
+        };
+      }
+    } else if (overall_param.kind == "hex") {
+      let joint_kws = plot_param.hex_param.joint_kws;
+      let marginal_kws = plot_param.hex_param.marginal_kws;
+      let gridsize = joint_kws.gridsize;
+      if (joint_kws.bins < 5 || joint_kws.bins > 20 || joint_kws === "") {
+        return {
+          message: "六边形图 主图分箱数目必须≥5且≤20且不能为空!"
+        };
+      }
+      if (
+        gridsize[0] > 20 ||
+        gridsize[0] < 5 ||
+        gridsize[1] > 20 ||
+        gridsize[1] < 5 ||
+        gridsize[0] === "" ||
+        gridsize[1] === ""
+      ) {
+        return {
+          message: "六边形图 主图X轴、Y轴六边形数目必须≥5且≤20且不能为空!"
+        };
+      }
+      if (
+        marginal_kws.bins > 20 ||
+        marginal_kws.bins < 5 ||
+        marginal_kws.bins === ""
+      ) {
+        return {
+          message: "六边形图 边图分箱数目必须≥5且≤20且不能为空!"
+        };
+      }
+    }
+
     return params;
   };
 
@@ -1681,6 +1683,9 @@ class DensityMap extends Component {
         submitState: submitState,
         project_path: project_path,
         download_obj: download_obj
+      },
+      noState: {
+        chartOpen: this.chartOpen
       }
     };
     storageFn("DensityMap", JSON.stringify(plotparams));
@@ -1692,8 +1697,9 @@ class DensityMap extends Component {
       return false;
     }
     let params = this.paramsFn();
-    if (params.plot_param.group == "none") {
-      message.warning("请选择分组信息！");
+
+    if (params.message) {
+      message.warning(params.message);
       return false;
     }
 
@@ -1729,6 +1735,7 @@ class DensityMap extends Component {
           download_obj["pdf"] = res.data.plot_data.pdf;
           download_obj["png"] = res.data.plot_data.png;
           storageFn("tab", 1);
+          this.chartOpen = true;
           this.setState(
             {
               project_path:
@@ -1761,11 +1768,12 @@ class DensityMap extends Component {
       return false;
     }
     let params = this.paramsFn();
-    params["project_id"] = project_id;
-    if (params.plot_param.group == "none") {
-      message.warning("请选择分组信息！");
+    if (params.message) {
+      message.warning(params.message);
       return false;
     }
+    params["project_id"] = project_id;
+
     this.setState({
       updateState: 1,
       updateTxt: "更新中...",
@@ -1782,6 +1790,7 @@ class DensityMap extends Component {
         const download_obj = { png: "", pdf: "" };
         download_obj["pdf"] = res.data.plot_data.pdf;
         download_obj["png"] = res.data.plot_data.png;
+        this.chartOpen = true;
         this.setState(
           {
             project_path:
@@ -1815,7 +1824,7 @@ class DensityMap extends Component {
         checkedList = [],
         hue_order = [],
         chartParam = this.state.chartParam;
-      if (obj.show_data[0][0] == "species") {
+      if (obj.show_data[0].length == 3) {
         group = "true";
       } else {
         group = "false";
@@ -1851,7 +1860,6 @@ class DensityMap extends Component {
           isFontweight: true,
           error: "文件上传成功",
           columnLength: dataSource.columns.length,
-
           group: group,
           checkedList: checkedList,
           plainOptions: plainOptions,
@@ -1945,11 +1953,9 @@ class DensityMap extends Component {
           </div>
 
           <div className="plot-content-item2">
-            {/* 图表头部切换 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
-            {/* 文件上传 */}
-            <UploadfileComponentDensity
+            <UploadfileComponentOther
               tab={tab}
               downloadUrl={this.state.downloadUrl}
               plot_file_path={plot_file_path}
@@ -1967,8 +1973,6 @@ class DensityMap extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               isCorrelation={true}
-              selectGroup={this.selectGroup}
-              groupValue={group}
             />
 
             <AdjustmentContainer tab={this.state.tab}>
@@ -1977,6 +1981,7 @@ class DensityMap extends Component {
                   graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
                   isDensity={true}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.graphState}>
                   <div className="chart-type" style={{ paddingBottom: "0" }}>
@@ -2144,6 +2149,7 @@ class DensityMap extends Component {
                 <ThemeMainSet
                   themeMainState={this.state.themeMainState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.themeMainState}>
                   {chartParam.kind == "scatter" && (
@@ -2254,7 +2260,7 @@ class DensityMap extends Component {
                         style={{ borderBottom: "none" }}
                       >
                         <div className="chart-style-item1 new-chart-title">
-                          点的大小
+                          散点大小
                         </div>
                         <Input
                           value={themeMainParam[`${chartParam.kind}Main`]["s"]}
@@ -3164,6 +3170,7 @@ class DensityMap extends Component {
                 <BorderSet
                   borderState={this.state.borderState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.borderState}>
                   {chartParam.kind == "scatter" && (
@@ -3415,9 +3422,7 @@ class DensityMap extends Component {
                                 this.selectClick(index, "histBar")
                               }
                               selected={this.state.selectedHistBarBorder}
-                              iconSelectedArr={
-                                this.state.iconSelectedHistBarBorderArr
-                              }
+                              iconSelectedArr={barIconArr}
                               isCorrelation={true}
                             />
                           </div>
@@ -3441,9 +3446,7 @@ class DensityMap extends Component {
                                 this.selectClick(index, "histElement")
                               }
                               selected={this.state.selectedHistElementBorder}
-                              iconSelectedArr={
-                                this.state.iconSelectedHistElementBorderArr
-                              }
+                              iconSelectedArr={elementIconArr}
                               isCorrelation={true}
                             />
                           </div>
@@ -3613,32 +3616,6 @@ class DensityMap extends Component {
                         style={{ paddingBottom: "0" }}
                       >
                         <div className="chart-type-item1 new-chart-title">
-                          柱形样式
-                        </div>
-                        <div className="chart-type-item2">
-                          <div
-                            className="chart-top form-element"
-                            style={{ marginLeft: "-20px" }}
-                          >
-                            <SelectedIcon
-                              selectClick={index =>
-                                this.selectClick(index, "hexBar")
-                              }
-                              selected={this.state.selectedHexBarBorder}
-                              iconSelectedArr={
-                                this.state.iconSelectedHexBarBorderArr
-                              }
-                              isCorrelation={true}
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div
-                        className="chart-type"
-                        style={{ paddingBottom: "0" }}
-                      >
-                        <div className="chart-type-item1 new-chart-title">
                           图形类型
                         </div>
                         <div className="chart-type-item2">
@@ -3651,9 +3628,7 @@ class DensityMap extends Component {
                                 this.selectClick(index, "hexElement")
                               }
                               selected={this.state.selectedHexElementBorder}
-                              iconSelectedArr={
-                                this.state.iconSelectedHexElementBorderArr
-                              }
+                              iconSelectedArr={elementIconArr}
                               isCorrelation={true}
                             />
                           </div>
@@ -3943,9 +3918,7 @@ class DensityMap extends Component {
                                 this.selectClick(index, "regBar")
                               }
                               selected={this.state.selectedRegBarBorder}
-                              iconSelectedArr={
-                                this.state.iconSelectedRegBarBorderArr
-                              }
+                              iconSelectedArr={barIconArr}
                               isCorrelation={true}
                             />
                           </div>
@@ -3969,9 +3942,7 @@ class DensityMap extends Component {
                                 this.selectClick(index, "regElement")
                               }
                               selected={this.state.selectedRegElementBorder}
-                              iconSelectedArr={
-                                this.state.iconSelectedRegElementBorderArr
-                              }
+                              iconSelectedArr={elementIconArr}
                               isCorrelation={true}
                             />
                           </div>
@@ -4043,6 +4014,7 @@ class DensityMap extends Component {
                 <XaxisMainSet
                   xaxisMainState={this.state.xaxisMainState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.xaxisMainState}>
                   <div className="third-title">标题样式</div>
@@ -4061,7 +4033,20 @@ class DensityMap extends Component {
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
+                    <div className="family-item1 new-chart-title">
+                      字体
+                      <Tooltip
+                        placement="top"
+                        title="标题含有中文,请选用中文字体"
+                      >
+                        <span style={{ marginLeft: "5px" }}>
+                          <IconFontSymbol
+                            icon="icon-rule"
+                            style={{ fontSize: "16px", cursor: "pointer" }}
+                          />
+                        </span>
+                      </Tooltip>
+                    </div>
                     <Select
                       value={xaxisMainParam.x_title_font}
                       onChange={value =>
@@ -4127,7 +4112,20 @@ class DensityMap extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
+                    <div className="family-item1 new-chart-title">
+                      字体
+                      <Tooltip
+                        placement="top"
+                        title="标题含有中文,请选用中文字体"
+                      >
+                        <span style={{ marginLeft: "5px" }}>
+                          <IconFontSymbol
+                            icon="icon-rule"
+                            style={{ fontSize: "16px", cursor: "pointer" }}
+                          />
+                        </span>
+                      </Tooltip>
+                    </div>
                     <Select
                       value={xaxisMainParam.x_label_font}
                       onChange={value =>
@@ -4225,6 +4223,7 @@ class DensityMap extends Component {
                 <YaxisMainSet
                   yaxisMainState={this.state.yaxisMainState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.yaxisMainState}>
                   <div className="third-title">标题样式</div>
@@ -4243,7 +4242,20 @@ class DensityMap extends Component {
                     />
                   </div>
                   <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
+                    <div className="family-item1 new-chart-title">
+                      字体
+                      <Tooltip
+                        placement="top"
+                        title="标题含有中文,请选用中文字体"
+                      >
+                        <span style={{ marginLeft: "5px" }}>
+                          <IconFontSymbol
+                            icon="icon-rule"
+                            style={{ fontSize: "16px", cursor: "pointer" }}
+                          />
+                        </span>
+                      </Tooltip>
+                    </div>
                     <Select
                       value={yaxisMainParam.y_title_font}
                       onChange={value =>
@@ -4309,7 +4321,20 @@ class DensityMap extends Component {
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
+                    <div className="family-item1 new-chart-title">
+                      字体
+                      <Tooltip
+                        placement="top"
+                        title="标题含有中文,请选用中文字体"
+                      >
+                        <span style={{ marginLeft: "5px" }}>
+                          <IconFontSymbol
+                            icon="icon-rule"
+                            style={{ fontSize: "16px", cursor: "pointer" }}
+                          />
+                        </span>
+                      </Tooltip>
+                    </div>
                     <Select
                       value={yaxisMainParam.y_label_font}
                       onChange={value =>
@@ -4407,11 +4432,25 @@ class DensityMap extends Component {
                 <XaxisBorderSet
                   xaxisBorderState={this.state.xaxisBorderState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.xaxisBorderState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
+                    <div className="family-item1 new-chart-title">
+                      字体
+                      <Tooltip
+                        placement="top"
+                        title="标题含有中文,请选用中文字体"
+                      >
+                        <span style={{ marginLeft: "5px" }}>
+                          <IconFontSymbol
+                            icon="icon-rule"
+                            style={{ fontSize: "16px", cursor: "pointer" }}
+                          />
+                        </span>
+                      </Tooltip>
+                    </div>
                     <Select
                       value={xaxisBorderParam.x_label_font}
                       onChange={value =>
@@ -4509,11 +4548,25 @@ class DensityMap extends Component {
                 <YaxisBorderSet
                   yaxisBorderState={this.state.yaxisBorderState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.yaxisBorderState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
+                    <div className="family-item1 new-chart-title">
+                      字体
+                      <Tooltip
+                        placement="top"
+                        title="标题含有中文,请选用中文字体"
+                      >
+                        <span style={{ marginLeft: "5px" }}>
+                          <IconFontSymbol
+                            icon="icon-rule"
+                            style={{ fontSize: "16px", cursor: "pointer" }}
+                          />
+                        </span>
+                      </Tooltip>
+                    </div>
                     <Select
                       value={yaxisBorderParam.y_label_font}
                       onChange={value =>
@@ -4616,6 +4669,7 @@ class DensityMap extends Component {
                     <LegendSet
                       legendState={this.state.legendState}
                       diagramFn={this.diagramFn}
+                      chartOpen={this.chartOpen}
                     />
 
                     <ItemListContainer tips={this.state.legendState}>
@@ -4661,7 +4715,20 @@ class DensityMap extends Component {
                         />
                       </div>
                       <div className="family">
-                        <div className="family-item1 new-chart-title">字体</div>
+                        <div className="family-item1 new-chart-title">
+                          字体
+                          <Tooltip
+                            placement="top"
+                            title="标题含有中文,请选用中文字体"
+                          >
+                            <span style={{ marginLeft: "5px" }}>
+                              <IconFontSymbol
+                                icon="icon-rule"
+                                style={{ fontSize: "16px", cursor: "pointer" }}
+                              />
+                            </span>
+                          </Tooltip>
+                        </div>
                         <Select
                           value={legendParam.title_font}
                           onChange={value =>
@@ -4701,7 +4768,20 @@ class DensityMap extends Component {
 
                       <div className="third-title">标签样式</div>
                       <div className="family">
-                        <div className="family-item1 new-chart-title">字体</div>
+                        <div className="family-item1 new-chart-title">
+                          字体
+                          <Tooltip
+                            placement="top"
+                            title="标题含有中文,请选用中文字体"
+                          >
+                            <span style={{ marginLeft: "5px" }}>
+                              <IconFontSymbol
+                                icon="icon-rule"
+                                style={{ fontSize: "16px", cursor: "pointer" }}
+                              />
+                            </span>
+                          </Tooltip>
+                        </div>
                         <Select
                           value={legendParam.label_font}
                           onChange={value =>
