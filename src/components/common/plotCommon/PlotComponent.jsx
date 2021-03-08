@@ -24,8 +24,15 @@ import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import { storageFn, fontSizeArr, fontFamilyArr } from "../../../utils/utils";
 import { coloArr } from "../../common/analysisCommon/FormComponent";
 import { colorRgb } from "../../../utils/tableMethods";
+import {
+  gradientColor_first,
+  discreteColors_first,
+  discreteColors_second
+} from "./../../../utils/colorSet";
 import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
+
+const { Option, OptGroup } = Select;
 
 // 热图离散色
 const heatMapColors = {
@@ -111,7 +118,7 @@ const discreteColorsArr = [
   },
   {
     name: "Report1",
-    value: "Report",
+    value: "report",
     icon: "icon-report"
   },
   {
@@ -2862,10 +2869,112 @@ class TableModal extends Component {
   }
 }
 
+// 离散色 + 渐变色
+class DiscreteGradientComponent extends Component {
+  render() {
+    const {
+      discreteGradientStyle,
+      labelNameStyle,
+      selectStyle,
+      discreteArr,
+      gradientArr,
+      selectValue,
+      defaultBool,
+      selectChange,
+      labelName,
+      ...other
+    } = this.props;
+    const valueObj = defaultBool
+      ? {
+          defaultValue: selectValue
+        }
+      : {
+          value: selectValue
+        };
+    return (
+      <div
+        className="discrete-gradient-style"
+        style={{ ...discreteGradientStyle }}
+      >
+        <div className="dg-style-label" style={{ ...labelNameStyle }}>
+          {labelName}
+        </div>
+        <div className="dg-style-select-wrap">
+          <Select
+            {...other}
+            {...valueObj}
+            onChange={selectChange}
+            className="dg-style-select"
+            style={{
+              ...selectStyle
+            }}
+          >
+            <OptGroup key="discrete" label="离散型">
+              {(
+                discreteArr || [
+                  ...discreteColors_second,
+                  ...discreteColors_first
+                ]
+              ).map((item, index) => (
+                <Option
+                  key={typeof item === "object" ? item.name : item}
+                  value={
+                    typeof item === "object" ? item.value || item.name : item
+                  }
+                >
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      height: 20,
+                      marginTop: 5
+                    }}
+                  >
+                    <IconFontSymbol
+                      icon={item.icon}
+                      style={{ fontSize: "100px" }}
+                    />
+                    <span style={{ marginLeft: 10 }}>{item.name}</span>
+                  </span>
+                </Option>
+              ))}
+            </OptGroup>
+            <OptGroup key="gradient" label="渐变型">
+              {(gradientArr || gradientColor_first).map((item, index) => (
+                <Option
+                  key={typeof item === "object" ? item.name : item}
+                  value={
+                    typeof item === "object" ? item.value || item.name : item
+                  }
+                >
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      height: 20,
+                      marginTop: 5
+                    }}
+                  >
+                    <IconFontSymbol
+                      icon={item.icon}
+                      style={{ fontSize: "100px" }}
+                    />
+                    <span style={{ marginLeft: 10 }}>{item.name}</span>
+                  </span>
+                </Option>
+              ))}
+            </OptGroup>
+          </Select>
+        </div>
+      </div>
+    );
+  }
+}
 export {
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,
   ChartColorsOtherComponent,
+  DiscreteGradientComponent,
   discreteColorsCollection,
   gradientColorsCollection,
   MoreFileUploadComponent,

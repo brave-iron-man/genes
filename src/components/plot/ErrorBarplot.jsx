@@ -37,7 +37,8 @@ import {
   DownloadMenuComponent,
   ThemeSetRotateComponent,
   PureFileUploadComponent,
-  TableSubmitComponent
+  TableSubmitComponent,
+  DiscreteGradientComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   CheckedGroup,
@@ -57,6 +58,10 @@ import {
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
+import {
+  discreteColors_first,
+  discreteColors_second
+} from "../../utils/colorSet";
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
@@ -69,6 +74,12 @@ const re = /^(0|[1-9]+[0-9]*)$/;
 const capsizeRe = /^(0\.?|0\.0[0-9]*|0\.1?)$/;
 const percentRe = /^(0\.?|0\.0[0-9]*|0\.1?|[1-9][0-9]?(\.?|\.[0-9]*)|100)$/;
 
+const imgStyle = {
+  position: "relative",
+  top: "50%",
+  transform: "translateY(-50%)",
+  width: "100%"
+};
 const downloadArr = [
   {
     type: "png",
@@ -148,6 +159,8 @@ export default class ErrorBarplot extends Component {
   state = {
     tab: 0,
     error: "",
+    imgEle: 0,
+    imgEleParent: 0,
     loading: false,
     project_id: "",
     submitState: 0,
@@ -164,7 +177,7 @@ export default class ErrorBarplot extends Component {
     plotImg: "",
 
     settings_style: "color",
-    chartColor: "seventh_color",
+    chartColor: "NPG",
 
     draw_params_alpha: 0.75,
     settings_bar_pad: 0.2,
@@ -218,6 +231,8 @@ export default class ErrorBarplot extends Component {
   };
 
   componentDidMount() {
+    this.imgEleParent = document.querySelector(".pc-img-box-diagram");
+    this.imgEle = document.querySelector(".pci-box-diagram-zmage");
     const { state } = this.props.location;
     if (state && state.project_id) {
       this.sampleFn("preview");
@@ -233,6 +248,7 @@ export default class ErrorBarplot extends Component {
     } else {
       this.sampleFn("default");
     }
+    $(window).bind("resize", this.resizeFn);
   }
 
   componentDidUpdate() {
@@ -253,7 +269,15 @@ export default class ErrorBarplot extends Component {
   componentWillUnmount() {
     clearTimeout(timer);
     sessionStorage.removeItem("errorBar");
+    $(window).unbind("resize", this.resizeFn);
   }
+  resizeFn = () => {
+    this.setState({
+      update: true,
+      imgHeight: this.imgEle.clientHeight,
+      imgParentHeight: this.imgEleParent.clientHeight
+    });
+  };
 
   // 获取分组信息
   groupList = path => {
@@ -308,6 +332,8 @@ export default class ErrorBarplot extends Component {
           }
           obj.submitState = 0;
           obj.sample_path = data.data_file.path;
+          obj.imgParentHeight = this.imgEleParent.clientHeight;
+          obj.imgHeight = this.imgEle.clientHeight;
           this.setState(obj);
         } else {
           message.error(data.message);
@@ -703,16 +729,12 @@ export default class ErrorBarplot extends Component {
       sample_path,
       uploadState,
       isFontweight,
+      imgHeight,
+      imgParentHeight,
       plot_file_path,
 
       chartColor,
       errorInput,
-      // barSwitch,
-      // gridSwitch,
-      // errorSwitch,
-      // checkedAll,
-      // indeterminate,
-      // plainOptions,
 
       settings_style,
       draw_params_lw,
@@ -743,8 +765,7 @@ export default class ErrorBarplot extends Component {
       draw_params_capsize: Number(draw_params_capsize),
       draw_params_ci:
         draw_params_ci === "percent" ? Number(errorInput) : draw_params_ci,
-      settings_style:
-        settings_style === "color" ? colorNameObj[chartColor] : settings_style
+      settings_style: settings_style === "color" ? chartColor : settings_style
     };
   };
 
@@ -866,6 +887,8 @@ export default class ErrorBarplot extends Component {
       submitState,
       isFontweight,
       plot_file_path,
+      imgHeight,
+      imgParentHeight,
 
       plotImg,
       columns,
@@ -924,7 +947,7 @@ export default class ErrorBarplot extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="误差条形图"
+              title="误差柱状图"
               helpTitle="查看帮助"
             />
             {/* 表格数据 */}
@@ -958,12 +981,14 @@ export default class ErrorBarplot extends Component {
                 >
                   <Zmage
                     src={plotImg}
-                    style={{
-                      position: "relative",
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      width: "100%"
-                    }}
+                    style={
+                      imgParentHeight <= imgHeight
+                        ? {
+                            width: "100%"
+                          }
+                        : imgStyle
+                    }
+                    className="pci-box-diagram-zmage"
                   />
                 </Spin>
               </div>
@@ -1045,28 +1070,25 @@ export default class ErrorBarplot extends Component {
                       marginTop: 15
                     }}
                   />
-                  <ChartColorsComponent
+                  <DiscreteGradientComponent
                     labelName="图表颜色"
-                    disabled={settings_style === "color" ? false : true}
                     selectValue={chartColor}
+                    discreteArr={[
+                      ...discreteColors_second.filter(
+                        (item, index) =>
+                          item.name !== "Paired" || item.name !== "Accent"
+                      ),
+                      ...discreteColors_first
+                    ]}
+                    disabled={settings_style === "color" ? false : true}
                     selectChange={value =>
                       this.selectChange(value, "chartColor", "chartSet")
                     }
-                    selectStyle={{
-                      width: 230,
-                      marginLeft: 106
-                    }}
-                    labelNameStyle={{
-                      display: "none"
-                      // width: 86,
-                      // marginRight: 20
-                    }}
-                    chartColorsBox={{
-                      marginTop: 25,
-                      paddingLeft: 25,
-                      marginBottom: 25
+                    discreteGradientStyle={{
+                      marginTop: 25
                     }}
                   />
+
                   <NodeSizeInput
                     step={0.001}
                     labelName="透明度"
