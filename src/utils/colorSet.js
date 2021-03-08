@@ -17,7 +17,7 @@ const gradientColor_first = [
   { name: "turbo", icon: "icon-turbo1", value: "turbo" },
   { name: "terrain", icon: "icon-terrain", value: "terrain" },
   { name: "rainbow", icon: "icon-rainbow1", value: "rainbow" },
-  { name: "jet", icon: "icon-jet", value: "jet_r" },
+  { name: "jet_r", icon: "icon-jet", value: "jet_r" },
   { name: "gnuplot", icon: "icon-gnuplot", value: "gnuplot" },
   { name: "hsv", icon: "icon-hsv", value: "hsv" },
   { name: "gist_ncar", icon: "icon-gist_ncar", value: "gist_ncar" },
