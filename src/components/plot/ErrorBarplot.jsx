@@ -980,7 +980,8 @@ export default class ErrorBarplot extends Component {
                   position: "absolute",
                   top: 20,
                   right: 9,
-                  zIndex: 1
+                  zIndex: 1,
+                  display: plotImg.indexOf(".gif") === -1 ? "block" : "none"
                 }}
                 downloadArr={downloadArr}
                 downloadButton={this.downloadButton}
