@@ -1267,6 +1267,10 @@ class DensityMap extends Component {
       ".themeMain-hexMain-border-color",
       ".themeMain-hexMain-border-color-colpick"
     );
+    this.colorSelect(
+      ".themeMain-hexMain-color",
+      ".themeMain-hexMain-color-colpick"
+    );
   };
 
   fixColor = val => {
@@ -1310,6 +1314,8 @@ class DensityMap extends Component {
       return colorPrefix(borderParam.kdeBorder.color);
     } else if (val == ".themeMain-hexMain-border-color") {
       return colorPrefix(themeMainParam.hexMain.color);
+    } else if (val == ".themeMain-hexMain-color") {
+      return colorPrefix(themeMainParam.hexMain.cmap);
     }
   };
 
@@ -1361,6 +1367,8 @@ class DensityMap extends Component {
           borderParam.kdeBorder.color = color;
         } else if (val == ".themeMain-hexMain-border-color") {
           themeMainParam.hexMain.color = color;
+        } else if (val == ".themeMain-hexMain-color") {
+          themeMainParam.hexMain.cmap = color;
         }
         this.setState({
           xaxisMainParam: xaxisMainParam,
