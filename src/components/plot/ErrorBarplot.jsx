@@ -185,7 +185,7 @@ export default class ErrorBarplot extends Component {
     barSwitch: true,
     draw_params_ls: "solid",
     draw_params_edgecolor: "#666666",
-    draw_params_lw: 0,
+    draw_params_lw: 1,
 
     gridSwitch: true,
     grid_params_ls: "longdashdot",
