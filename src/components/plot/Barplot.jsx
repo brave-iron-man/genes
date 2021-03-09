@@ -24,9 +24,14 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import {
-  SelectIconColumnStyle,
-  valueArr
+  valueArr,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
+
+import {
+  SingleCheckbox,
+  SelectComponent
+} from "../common/plotCommon/PlotComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import {
   handleFetchPostJson,
@@ -109,6 +114,7 @@ const chartType = [
   }
 ];
 let timer = null; //定时器
+const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 export default class Barplot extends Component {
   constructor(props) {
     super(props);
@@ -144,6 +150,8 @@ export default class Barplot extends Component {
       submitTxt: "提交绘图",
       plot_color: "first_color", //图表颜色
       plot_style: "0", //图表样式
+      add_grid: true,
+      point_padding: 0.1,
       legend_pos: "bottom", //图注位置;默认right;
       maintitle: "", //主标题
       maintitle_font: "Arial", //主标题字体
@@ -450,7 +458,9 @@ export default class Barplot extends Component {
       singleSeries,
       chartType,
       plot_style,
-      plotStyle
+      plotStyle,
+      add_grid,
+      point_padding
     } = this.state;
     Highcharts.error = function(code) {
       this.chartPlot = "failed";
@@ -544,8 +554,9 @@ export default class Barplot extends Component {
         tickWidth: 1,
         tickColor: "#999",
         lineWidth: 1,
+        gridLineWidth: add_grid ? 1 : 0,
         lineColor: "#999",
-        gridLineWidth: 1,
+        // gridLineWidth: 1,
         endOnTick: true,
         tickPixelInterval: 50,
         minorTickInterval: "auto",
@@ -568,7 +579,8 @@ export default class Barplot extends Component {
         tickColor: "#999",
         lineWidth: 1,
         lineColor: "#999",
-        gridLineWidth: 1,
+        // gridLineWidth: 1,
+        gridLineWidth: add_grid ? 1 : 0,
         endOnTick: true,
         tickPixelInterval: 50
       },
@@ -577,7 +589,11 @@ export default class Barplot extends Component {
           borderWidth: 0
         },
         series: {
-          stacking: this.state.stacking
+          stacking: this.state.stacking,
+          // borderWidth: 0,
+          // pointWidth: 20,
+          pointPadding: point_padding
+          // groupPadding: 0
         }
       },
       series: plot_style <= 8 ? series : singleSeries,
@@ -949,6 +965,32 @@ export default class Barplot extends Component {
     );
   };
 
+  checkboxChartChange = e => {
+    this.setState({
+      add_grid: e.target.checked
+    });
+    this.chartInstance.update({
+      xAxis: {
+        gridLineWidth: e.target.checked ? 1 : 0
+      },
+      yAxis: {
+        gridLineWidth: e.target.checked ? 1 : 0
+      }
+    });
+  };
+
+  pointPaddingFn = value => {
+    this.setState({
+      point_padding: value
+    });
+    this.chartInstance.update({
+      plotOptions: {
+        series: {
+          pointPadding: value
+        }
+      }
+    });
+  };
   //图注位置
   radioPosition = e => {
     if (e.target.value === "top") {
@@ -1277,6 +1319,8 @@ export default class Barplot extends Component {
       project_state: this.chartPlot,
       plot_color: this.state.plot_color,
       plot_style: this.state.plot_style,
+      add_grid: this.state.add_grid,
+      point_padding: this.state.point_padding,
       legend_pos: this.state.legend_pos,
       maintitle: this.state.maintitle,
       maintitle_font: this.state.maintitle_font,
@@ -1494,6 +1538,7 @@ export default class Barplot extends Component {
           .catch(err => {});
       }
     };
+    const { add_grid, point_padding } = this.state;
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
@@ -1695,6 +1740,29 @@ export default class Barplot extends Component {
                       </div> */}
                     </div>
                   </div>
+                  <SingleCheckbox
+                    labelName="图表样式"
+                    checkedName="添加网络线"
+                    checked={add_grid}
+                    checkedChange={this.checkboxChartChange}
+                    singleBoxStyle={{
+                      paddingLeft: 0,
+                      marginTop: 25
+                    }}
+                  />
+                  <SelectComponent
+                    labelName="条形间距"
+                    value={point_padding}
+                    selectArr={barPaddingArr}
+                    selectChange={this.pointPaddingFn}
+                    selectBox={{
+                      paddingLeft: 0,
+                      marginTop: 25
+                    }}
+                    labelNameStyle={{
+                      marginRight: 49
+                    }}
+                  />
                   {/* 图注位置 */}
                   <div className="legend">
                     <div className="legend-item1">图注位置</div>

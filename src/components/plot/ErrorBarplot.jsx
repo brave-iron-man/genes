@@ -159,8 +159,8 @@ export default class ErrorBarplot extends Component {
   state = {
     tab: 0,
     error: "",
-    imgEle: 0,
-    imgEleParent: 0,
+    imgHeight: 0,
+    imgParentHeight: 0,
     loading: false,
     project_id: "",
     submitState: 0,
@@ -185,18 +185,18 @@ export default class ErrorBarplot extends Component {
     barSwitch: true,
     draw_params_ls: "solid",
     draw_params_edgecolor: "#666666",
-    draw_params_lw: 2,
+    draw_params_lw: 0,
 
     gridSwitch: true,
     grid_params_ls: "longdashdot",
     grid_params_color: "#000000",
-    grid_params_lw: 1,
+    grid_params_lw: 0,
 
     errorSwitch: true,
     draw_params_ci: "percent",
     errorInput: 95,
     draw_params_errcolor: "#000000",
-    draw_params_errwidth: 3,
+    draw_params_errwidth: 2,
     draw_params_capsize: 0.03,
 
     checkedAll: false,
@@ -226,8 +226,7 @@ export default class ErrorBarplot extends Component {
     legend_parmas_title_font: "Arial",
     legend_parmas_label_size: 12,
     legend_parmas_label_font: "Arial",
-    legend_parmas_pos: 0,
-    count: "a"
+    legend_parmas_pos: 0
   };
 
   componentDidMount() {
