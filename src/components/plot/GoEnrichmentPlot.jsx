@@ -586,7 +586,7 @@ class GoEnrichmentPlot extends Component {
     let params;
     params = this.paramsFn();
     if (params.plot_param.topN == "") {
-      message.warning("请填写通路数目");
+      message.warning("条目数目");
       return false;
     }
     this.setState({
