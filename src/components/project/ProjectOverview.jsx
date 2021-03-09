@@ -212,7 +212,7 @@ const Process = props => {
                       >
                         <div className="pplb-progress-fund">
                           <IconFontSymbol
-                            icon={result.fund.icon}
+                            icon={result && result.fund && result.fund.icon}
                             style={{
                               position: "relative",
                               zIndex: 1,
@@ -225,14 +225,18 @@ const Process = props => {
                           />
                           {/* <div className={`${result.fund.icon}`}></div> */}
                           <div
-                            className={`pplbp-fund-txt ${result.fund.class}`}
+                            className={`pplbp-fund-txt ${result &&
+                              result.fund &&
+                              result.fund.class}`}
                           >
-                            {result.fund.txt}
+                            {result && result.fund && result.fund.txt}
                           </div>
                         </div>
                         <div className="pplb-progress-analyze">
                           <IconFontSymbol
-                            icon={result.analysis.icon}
+                            icon={
+                              result && result.analysis && result.analysis.icon
+                            }
                             style={{
                               position: "relative",
                               zIndex: 1,
@@ -245,14 +249,18 @@ const Process = props => {
                           />
                           {/* <div className={`${result.analysis.icon}`}></div> */}
                           <div
-                            className={`pplbp-analyze-txt ${result.analysis.class}`}
+                            className={`pplbp-analyze-txt ${result &&
+                              result.analysis &&
+                              result.analysis.class}`}
                           >
-                            {result.analysis.txt}
+                            {result && result.analysis && result.analysis.txt}
                           </div>
                         </div>
                         <div className="pplb-progress-finish">
                           <IconFontSymbol
-                            icon={result.success.icon}
+                            icon={
+                              result && result.success && result.success.icon
+                            }
                             style={{
                               position: "relative",
                               zIndex: 1,
@@ -265,9 +273,11 @@ const Process = props => {
                           />
                           {/* <div className={`${result.success.icon}`}></div> */}
                           <div
-                            className={`pplbp-finish-txt ${result.success.class}`}
+                            className={`pplbp-finish-txt ${result &&
+                              result.success &&
+                              result.success.class}`}
                           >
-                            {result.success.txt}
+                            {result && result.success && result.success.txt}
                           </div>
                         </div>
                       </div>

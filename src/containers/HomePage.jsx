@@ -57,7 +57,7 @@ const singleCube = [
   },
   {
     id: "3",
-    route: "/chart/IntePCA",
+    route: "/chart/ComDensityPlot",
     style: {},
     img: require("./../image/3.gif"),
     transform: "rotateY(-90deg) translateZ(-300px)"
@@ -72,9 +72,10 @@ const singleCube = [
   },
   {
     id: "5",
-    route: "/chart/ActiveChordPlot",
+    route: "/chart/ErrorBarplot",
     style: {},
-    img: require("./../image/5.jpg"),
+    img: require("./../image/5.gif"),
+    // img: require("./../image/5.jpg"),
     transform: "rotateX(90deg) translateZ(-170px)"
     // transform: "rotateX(90deg) translateZ(-190px)"
   },
@@ -118,7 +119,8 @@ const moreCube = [
   },
   {
     alt: "5",
-    img: require("./../image/5.jpg"),
+    img: require("./../image/5.gif"),
+    // img: require("./../image/5.jpg"),
     transform:
       "translateX(-145px) translateY(50px) translateZ(-340px) scale(0.5)"
   },
