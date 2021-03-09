@@ -193,6 +193,24 @@ class HeatMapComponent extends Component {
         main_title_size: "14",
         main_title_color: "#000000"
       },
+      xAxisSet: {
+        x_title: "",
+        x_title_color: "#000000",
+        x_title_font: "Arial",
+        x_title_size: "12",
+        x_text_color: "#000000",
+        x_text_size: "12",
+        x_text_font: "Arial"
+      },
+      yAxisSet: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: "12",
+        y_title_color: "#000000",
+        y_text_size: "12",
+        y_text_font: "Arial",
+        y_text_color: "#000000"
+      },
       legendSet: {
         legend_title: "",
         legend_title_font: "Arial",
@@ -224,8 +242,8 @@ class HeatMapComponent extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 40,
-        left: 10,
+        top: 70,
+        left: 50,
         bottom: 50,
         right: 0
       },
@@ -468,27 +486,37 @@ class HeatMapComponent extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, legendSet } = this.state;
+    const { themeSet, legendSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.selectAll(".main-title-text").text(value);
+    } else if (obj_name === "xAxisSet") {
+      xAxisSet[name] = value;
+      d3.select(".xaxis-title-container")
+        .selectAll("text")
+        .text(xAxisSet.x_title);
+    } else if (obj_name === "yAxisSet") {
+      yAxisSet[name] = value;
+      d3.select(".yaxis-title-container")
+        .selectAll("text")
+        .text(yAxisSet.y_title);
     } else if (obj_name === "legendSet") {
       legendSet[name] = value;
       d3.select(".legend-title").text(value);
-      this.setState({
-        legendSet: legendSet
-      });
     } else {
       legendSet[name] = value;
       d3.select(".legend-group-detail").text(value);
-      this.setState({
-        legendSet: legendSet
-      });
     }
+    this.setState({
+      xAxisSet: xAxisSet,
+      yAxisSet: yAxisSet,
+      themeSet: themeSet,
+      legendSet: legendSet
+    });
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, legendSet } = this.state;
+    const { themeSet, legendSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
@@ -496,6 +524,46 @@ class HeatMapComponent extends Component {
       } else {
         themeSet["main_title_size"] = value;
         d3.selectAll(".main-title-text").attr("font-size", value);
+      }
+    } else if (obj_name == "xAxisSet") {
+      if (style === "title") {
+        let xTitleText = d3.select(".xaxis-title-container").selectAll("text");
+        if (type === "font") {
+          xAxisSet["x_title_font"] = value;
+          xTitleText.attr("font-family", value);
+        } else {
+          xAxisSet["x_title_size"] = value;
+          xTitleText.attr("font-size", value);
+        }
+      } else {
+        let xLabel = d3.select(".xLabels-container").selectAll("text");
+        if (type === "font") {
+          xAxisSet["x_text_font"] = value;
+          xLabel.attr("font-family", value);
+        } else {
+          xAxisSet["x_text_size"] = value;
+          xLabel.attr("font-size", value);
+        }
+      }
+    } else if (obj_name == "yAxisSet") {
+      if (style === "title") {
+        let yTitleText = d3.select(".yaxis-title-container").selectAll("text");
+        if (type === "font") {
+          yAxisSet["y_title_font"] = value;
+          yTitleText.attr("font-family", value);
+        } else {
+          yAxisSet["y_title_size"] = value;
+          yTitleText.attr("font-size", value);
+        }
+      } else {
+        let yLabel = d3.select(".yLabels-container").selectAll("text");
+        if (type === "font") {
+          yAxisSet["y_text_font"] = value;
+          yLabel.attr("font-family", value);
+        } else {
+          yAxisSet["y_text_size"] = value;
+          yLabel.attr("font-size", value);
+        }
       }
     } else if (obj_name === "legendSet") {
       if (style === "title") {
@@ -553,7 +621,7 @@ class HeatMapComponent extends Component {
 
   bindColpickMethods = (type, obj_name, name, tip) => {
     const obj = this.state;
-    const { themeSet, legendSet } = this.state;
+    const { themeSet, legendSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -562,6 +630,28 @@ class HeatMapComponent extends Component {
         if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
           d3.selectAll(".main-title-text").attr("fill", `#${hex}`);
+        } else if (obj_name === "xAxisSet") {
+          xAxisSet[name] = `#${hex}`;
+          let xTitleText = d3
+            .select(".xaxis-title-container")
+            .selectAll("text");
+          let xLabel = d3.select(".xLabels-container").selectAll("text");
+          if (name === "x_title_color") {
+            xTitleText.attr("fill", `#${hex}`);
+          } else {
+            xLabel.attr("fill", `#${hex}`);
+          }
+        } else if (obj_name === "yAxisSet") {
+          yAxisSet[name] = `#${hex}`;
+          let yTitleText = d3
+            .select(".yaxis-title-container")
+            .selectAll("text");
+          let yLabel = d3.select(".yLabels-container").selectAll("text");
+          if (name === "y_title_color") {
+            yTitleText.attr("fill", `#${hex}`);
+          } else {
+            yLabel.attr("fill", `#${hex}`);
+          }
         } else {
           legendSet[name] = `#${hex}`;
           if (tip === "F") {
@@ -581,6 +671,8 @@ class HeatMapComponent extends Component {
         }
         this.setState({
           themeSet: themeSet,
+          xAxisSet: xAxisSet,
+          yAxisSet: yAxisSet,
           legendSet: legendSet
         });
         $(el).colpickHide();
@@ -595,6 +687,35 @@ class HeatMapComponent extends Component {
           "#color-button",
           "themeSet",
           "main_title_color"
+        );
+      });
+    }
+
+    if (key.includes("xAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-xAxis-title",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-xAxis-text",
+          "xAxisSet",
+          "x_text_color"
+        );
+      });
+    }
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-yAxis-title",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-yAxis-text",
+          "yAxisSet",
+          "y_text_color"
         );
       });
     }
@@ -644,6 +765,8 @@ class HeatMapComponent extends Component {
       gridSize,
       chartSet,
       themeSet,
+      xAxisSet,
+      yAxisSet,
       heatMapData,
       colJSON,
       rowJSON,
@@ -771,10 +894,10 @@ class HeatMapComponent extends Component {
         })`;
       })
       .attr("text-anchor", "start")
-      .attr("fill", "#000000")
       .attr("font-style", chartSet.latin_italics ? "italic" : "normal")
-      .attr("font-family", "Arial")
-      .attr("font-size", "12px");
+      .attr("fill", yAxisSet.y_text_color)
+      .attr("font-family", yAxisSet.y_text_font)
+      .attr("font-size", yAxisSet.y_text_size + "px");
 
     let newXlinesArr = [];
     this.state.renameArr.forEach((item, index) => {
@@ -803,10 +926,9 @@ class HeatMapComponent extends Component {
         })rotate(-90)`;
       })
       .attr("text-anchor", "end")
-      .attr("fill", "#000000")
-      .attr("font-family", "Arial")
-      .attr("font-size", "12px");
-
+      .attr("fill", xAxisSet.x_text_color)
+      .attr("font-family", xAxisSet.x_text_font)
+      .attr("font-size", xAxisSet.x_text_size + "px");
     //数据的三个重要的值
     const data_tip = [
       d3.min(heatMapData, d => {
@@ -999,6 +1121,57 @@ class HeatMapComponent extends Component {
       .attr("fill", legendSet.legend_text_color)
       .attr("font-size", legendSet.legend_text_size)
       .attr("font-family", legendSet.legend_text_font);
+
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .append("text")
+      .attr("class", "main-title-text")
+      .attr(
+        "transform",
+        `translate(${
+          (width - margin.left - margin.right) / 2 + toRight + margin.left
+        } 25)`
+      )
+      .attr("text-anchor", "middle")
+      .text(themeSet.main_title)
+      .attr("font-size", themeSet.main_title_size + "px")
+      .attr("font-family", themeSet.main_title_font)
+      .attr("fill", themeSet.main_title_color);
+
+    svg
+      .append("g")
+      .attr("class", "xaxis-title-container")
+      .append("text")
+      .attr("class", "xaxis-title")
+      .attr(
+        "transform",
+        `translate(${
+          (width - margin.left - margin.right) / 2 + margin.left + toRight
+        } ${height + toBottom})`
+      )
+      .attr("text-anchor", "middle")
+      .text(xAxisSet.x_title)
+      .attr("font-size", xAxisSet.x_title_size + "px")
+      .attr("font-family", xAxisSet.x_title_font)
+      .attr("fill", xAxisSet.x_title_color);
+
+    svg
+      .append("g")
+      .attr("class", "yaxis-title-container")
+      .append("text")
+      .attr("class", "yaxis-title")
+      .attr(
+        "transform",
+        `translate(${10} ${
+          (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
+        }) rotate(-90)`
+      )
+      .attr("text-anchor", "middle")
+      .text(yAxisSet.y_title)
+      .attr("font-size", yAxisSet.y_title_size + "px")
+      .attr("font-family", yAxisSet.y_title_font)
+      .attr("fill", yAxisSet.y_title_color);
 
     const newGroup = [];
     let nums = 0;
@@ -2060,6 +2233,8 @@ class HeatMapComponent extends Component {
       clustering_method_options,
       chartSet,
       themeSet,
+      xAxisSet,
+      yAxisSet,
       newPlan,
       recordValue,
       columns,
@@ -2403,6 +2578,97 @@ class HeatMapComponent extends Component {
                         />
                       </div>
                     </Panel>
+
+                    <Panel
+                      header="X轴设置"
+                      key="xAxisSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={xAxisSet.x_title_color}
+                          color_button={"color-button-xAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          }
+                          isValue={true}
+                          inputValue={xAxisSet.x_title}
+                          fontsizeValue={xAxisSet.x_title_size}
+                          fontValue={xAxisSet.x_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={xAxisSet.x_text_color}
+                          color_button={"color-button-xAxis-text"}
+                          type="tag"
+                          isRotate={false}
+                          fontsizeValue={xAxisSet.x_text_size}
+                          fontValue={xAxisSet.x_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "xAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="Y轴设置"
+                      key="yAxisSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={yAxisSet.y_title_color}
+                          color_button={"color-button-yAxis-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          }
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
+                          fontsizeValue={yAxisSet.y_title_size}
+                          fontValue={yAxisSet.y_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={yAxisSet.y_text_color}
+                          color_button={"color-button-yAxis-text"}
+                          type="tag"
+                          fontsizeValue={yAxisSet.y_text_size}
+                          fontValue={yAxisSet.y_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
+                    </Panel>
+
                     <Panel
                       header="图例设置"
                       key="legendSet"

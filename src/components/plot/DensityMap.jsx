@@ -10,7 +10,8 @@ import {
   Slider,
   Checkbox,
   Tooltip,
-  Spin
+  Spin,
+  Modal
 } from "antd";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -60,7 +61,6 @@ const numberKey = [
   "levels",
   "bw_method",
   "bins",
-  "bins",
   "ci",
   "bw_adjust"
 ];
@@ -91,7 +91,7 @@ const font_list_image = [
   { name: "黑体", value: "黑体" },
   { name: "宋体", value: "宋体" }
 ];
-const barArr = ["fill", "stack", "dodge"];
+const barArr = ["stack", "fill", "dodge"];
 const elementArr = ["bars", "step", "poly"];
 const typeArr = ["kde", "scatter", "hist", "hex", "reg"];
 const styleArr = ["ticks", "white", "dark", "whitegrid", "darkgrid"];
@@ -130,15 +130,15 @@ const iconArr = [
 
 const barIconArr = [
   {
+    icon: "icon-g_stack",
+    iconActive: "icon-stack",
+    name: "堆叠"
+  },
+  {
     icon: "icon-g_fill",
     iconActive: "icon-fill",
     name: "百分比",
     disabled: false
-  },
-  {
-    icon: "icon-g_stack",
-    iconActive: "icon-stack",
-    name: "堆叠"
   },
   {
     icon: "icon-g_dodge",
@@ -189,6 +189,8 @@ class DensityMap extends Component {
       downloadUrl: "",
       fileState: 0,
       select: false,
+      isDownload: true,
+      tableVisible: false,
 
       graphState: false,
       parameterState: false,
@@ -209,13 +211,13 @@ class DensityMap extends Component {
         hue_order: []
       },
       themeMainParam: {
-        alpha: 1,
-        s: 5,
+        s: 1,
         scatterMain: {
           palette: "Set1",
           color: "#000000",
           s: 1,
-          marker: "*"
+          marker: "o",
+          alpha: 1
         },
         kdeMain: {
           fill: true,
@@ -223,65 +225,72 @@ class DensityMap extends Component {
           palette: "Set1",
           color: "#000000",
           bw_method: 6,
-          bw_adjust: 0.1
+          bw_adjust: 0.1,
+          alpha: 0.5
         },
         histMain: {
           bins: 10,
           log_scale: false,
           palette: "Set1",
-          color: "#000000"
+          color: "#000000",
+          alpha: 1
         },
         regMain: {
-          marker: "*",
+          marker: "o",
           color: "#000000",
-          ci: 70,
-          logx: true
+          ci: 90,
+          logx: false,
+          alpha: 0.5
         },
         hexMain: {
-          gridsize: [5, 6],
-          bins: 5,
+          gridsize: [10, 10],
+          bins: 10,
           xscale: "linear",
           yscale: "linear",
-          cmap: "Set1",
-          color: "#000000"
+          cmap: "autumn",
+          color: "#e6e6e6",
+          alpha: 0.5
         }
       },
       borderParam: {
-        alpha: 1,
         marginal_ticks: true,
         scatterBorder: {
           palette: "Set1",
           color: "#000000",
-          fill: true
+          fill: true,
+          alpha: 0.5
         },
         kdeBorder: {
           palette: "Set1",
           color: "#000000",
-          fill: true
+          fill: true,
+          alpha: 0.5
         },
         histBorder: {
           palette: "Set1",
           color: "#000000",
-          kde: true,
-          bins: 5,
+          kde: false,
+          bins: 10,
           multiple: "stack",
           element: "bars",
-          fill: true
+          fill: true,
+          alpha: 0.5
         },
         regBorder: {
-          kde: true,
-          bins: 5,
-          multiple: "stack",
+          kde: false,
+          bins: 10,
           element: "bars",
           color: "#000000",
-          fill: true
+          fill: true,
+          alpha: 0.5
         },
         hexBorder: {
           kde: false,
-          bins: 5,
+          bins: 10,
           element: "bars",
-          color: "#000000",
-          fill: true
+          color: "#666666",
+          fill: true,
+          alpha: 0.5
         }
       },
       xaxisMainParam: {
@@ -327,10 +336,9 @@ class DensityMap extends Component {
       iconSelectedArr: iconArr,
       selected: [true, false, false, false, false],
 
-      selectedRegBarBorder: [false, true, false],
       selectedRegElementBorder: [true, false, false],
       selectedHexElementBorder: [true, false, false],
-      selectedHistBarBorder: [false, true, false],
+      selectedHistBarBorder: [true, false, false],
       selectedHistElementBorder: [true, false, false],
 
       group: "none",
@@ -355,16 +363,13 @@ class DensityMap extends Component {
     if (storageFn("DensityMap")) {
       const plot = JSON.parse(storageFn("DensityMap"));
       this.chartOpen = plot.noState.chartOpen;
-
       const {
         selected,
         selectedHistBarBorder,
         selectedHistElementBorder,
         selectedHexElementBorder,
-        selectedRegBarBorder,
         selectedRegElementBorder
       } = this.state;
-
       typeArr.forEach((item, index) => {
         if (item == plot.chartParam.kind) {
           selected[index] = true;
@@ -372,7 +377,6 @@ class DensityMap extends Component {
           selected[index] = false;
         }
       });
-
       barArr.forEach((item, index) => {
         if (item == plot.borderParam.histBorder.multiple) {
           selectedHistBarBorder[index] = true;
@@ -380,7 +384,6 @@ class DensityMap extends Component {
           selectedHistBarBorder[index] = false;
         }
       });
-
       elementArr.forEach((item, index) => {
         if (item == plot.borderParam.histBorder.element) {
           selectedHistElementBorder[index] = true;
@@ -388,7 +391,6 @@ class DensityMap extends Component {
           selectedHistElementBorder[index] = false;
         }
       });
-
       elementArr.forEach((item, index) => {
         if (item == plot.borderParam.hexBorder.element) {
           selectedHexElementBorder[index] = true;
@@ -396,15 +398,6 @@ class DensityMap extends Component {
           selectedHexElementBorder[index] = false;
         }
       });
-
-      barArr.forEach((item, index) => {
-        if (item == plot.borderParam.regBorder.multiple) {
-          selectedRegBarBorder[index] = true;
-        } else {
-          selectedRegBarBorder[index] = false;
-        }
-      });
-
       elementArr.forEach((item, index) => {
         if (item == plot.borderParam.regBorder.element) {
           selectedRegElementBorder[index] = true;
@@ -447,9 +440,9 @@ class DensityMap extends Component {
           selectedHistBarBorder: selectedHistBarBorder,
           selectedHistElementBorder: selectedHistElementBorder,
           selectedHexElementBorder: selectedHexElementBorder,
-          selectedRegBarBorder: selectedRegBarBorder,
           selectedRegElementBorder: selectedRegElementBorder,
-          project_id: plot.project_id
+          project_id: plot.project_id,
+          isDownload: true
         },
         () => {
           this.colorSelectWrap();
@@ -482,7 +475,6 @@ class DensityMap extends Component {
       selectedHistBarBorder,
       selectedHistElementBorder,
       selectedHexElementBorder,
-      selectedRegBarBorder,
       selectedRegElementBorder,
       selected
     } = this.state;
@@ -519,7 +511,6 @@ class DensityMap extends Component {
         }
 
         let kindName = resource.param_data.overall_param.kind;
-
         if (kindName == "scatter") {
           for (let key in param_data.scatter_param.joint_kws) {
             if (key !== "alpha") {
@@ -620,7 +611,6 @@ class DensityMap extends Component {
               selectedHistBarBorder[index] = false;
             }
           });
-
           elementArr.forEach((item, index) => {
             if (item == param_data.hist_param.marginal_kws.element) {
               selectedHistElementBorder[index] = true;
@@ -637,14 +627,6 @@ class DensityMap extends Component {
             }
           });
         } else if (kindName == "reg") {
-          barArr.forEach((item, index) => {
-            if (item == param_data.reg_param.marginal_kws.multiple) {
-              selectedRegBarBorder[index] = true;
-            } else {
-              selectedRegBarBorder[index] = false;
-            }
-          });
-
           elementArr.forEach((item, index) => {
             if (item == param_data.reg_param.marginal_kws.element) {
               selectedRegElementBorder[index] = true;
@@ -658,13 +640,11 @@ class DensityMap extends Component {
         let group = "none";
         let plainOptions = [],
           checkedList = [];
-
         if (resource.data_file.show_data[0].length == 3) {
           group = "true";
         } else {
           group == "false";
         }
-
         if (group == "true") {
           resource.data_file.show_data.forEach(item => {
             groupList.push(item[0]);
@@ -712,7 +692,8 @@ class DensityMap extends Component {
             checkedList: checkedList,
             plainOptions: plainOptions,
             groupCheckAll:
-              group == "none" ? true : group == "false" ? true : false
+              group == "none" ? true : group == "false" ? true : false,
+            isDownload: true
           },
           () => {
             this.saveArg();
@@ -794,7 +775,6 @@ class DensityMap extends Component {
           });
           groupList.shift();
           let newGroupList = [...new Set(groupList)];
-
           newGroupList.forEach(item => {
             let obj = {};
             obj["name"] = item;
@@ -817,14 +797,14 @@ class DensityMap extends Component {
           error: "",
           submitState: 0,
           group: group,
-          project_path:
-            res.data.plot_data.png + "?random=" + new Date().toUTCString(),
+          project_path: res.data.plot_data,
           download_obj: download_obj,
           checkedList: checkedList,
           plainOptions: plainOptions,
           chartParam: chartParam,
           groupCheckAll:
-            group == "none" ? true : group == "false" ? true : false
+            group == "none" ? true : group == "false" ? true : false,
+          isDownload: false
         });
       } else {
         this.setState({
@@ -1078,12 +1058,12 @@ class DensityMap extends Component {
     });
   };
 
-  transparencyChange = (value, name, param) => {
+  transparencyChange = (value, name, param, contentsParam) => {
     const { themeMainParam, borderParam } = this.state;
     if (param == "themeMainParam") {
-      themeMainParam[name] = value;
+      themeMainParam[contentsParam][name] = value;
     } else {
-      borderParam[name] = value;
+      borderParam[contentsParam][name] = value;
     }
     this.setState({
       themeMainParam: themeMainParam,
@@ -1131,7 +1111,6 @@ class DensityMap extends Component {
       selectedHistBarBorder,
       selectedHexElementBorder,
       selectedHistElementBorder,
-      selectedRegBarBorder,
       selectedRegElementBorder,
       group
     } = this.state;
@@ -1147,9 +1126,9 @@ class DensityMap extends Component {
       } else if (index == 3) {
         chartParam["kind"] = "hex";
         if (group == "false") {
-          themeMainParam.hexMain.cmap = "#000000";
+          themeMainParam.hexMain.cmap = "#e6e6e6";
         } else if (group == "true") {
-          themeMainParam.hexMain.cmap = "Set1";
+          themeMainParam.hexMain.cmap = "autumn";
         }
         this.setState({
           themeMainParam: themeMainParam
@@ -1173,9 +1152,9 @@ class DensityMap extends Component {
         selectedHistBarBorder[i] = false;
       }
       selectedHistBarBorder[index] = true;
-      if (index == 0) {
+      if (index == 1) {
         borderParam["histBorder"]["multiple"] = "fill";
-      } else if (index == 1) {
+      } else if (index == 0) {
         borderParam["histBorder"]["multiple"] = "stack";
       } else if (index == 2) {
         borderParam["histBorder"]["multiple"] = "dodge";
@@ -1214,22 +1193,6 @@ class DensityMap extends Component {
       }
       this.setState({
         selectedHexElementBorder,
-        borderParam: borderParam
-      });
-    } else if (types == "regBar") {
-      for (let i = 0; i < selectedRegBarBorder.length; i++) {
-        selectedRegBarBorder[i] = false;
-      }
-      selectedRegBarBorder[index] = true;
-      if (index == 0) {
-        borderParam["regBorder"]["multiple"] = "fill";
-      } else if (index == 1) {
-        borderParam["regBorder"]["multiple"] = "stack";
-      } else if (index == 2) {
-        borderParam["regBorder"]["multiple"] = "dodge";
-      }
-      this.setState({
-        selectedRegBarBorder,
         borderParam: borderParam
       });
     } else {
@@ -1332,7 +1295,7 @@ class DensityMap extends Component {
     } else if (val == ".borderParam-regBorder-color") {
       return colorPrefix(borderParam.regBorder.color);
     } else if (val == ".borderParam-hexBorder-color") {
-      return colorPrefix(borderParam.hexBorder.palette);
+      return colorPrefix(borderParam.hexBorder.color);
     } else if (val == ".themeMain-scatterMain-color") {
       return colorPrefix(themeMainParam.scatterMain.color);
     } else if (val == ".borderParam-scatterBorder-color") {
@@ -1365,38 +1328,39 @@ class DensityMap extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
+        let color = "#" + hex;
         if (val == ".xaxisMain-color") {
-          xaxisMainParam.x_title_fontcolor = "#" + hex;
+          xaxisMainParam.x_title_fontcolor = color;
         } else if (val == ".xaxisMain-text-color") {
-          xaxisMainParam.x_label_fontcolor = "#" + hex;
+          xaxisMainParam.x_label_fontcolor = color;
         } else if (val == ".yaxisMain-color") {
-          yaxisMainParam.y_title_fontcolor = "#" + hex;
+          yaxisMainParam.y_title_fontcolor = color;
         } else if (val == ".yaxisMain-text-color") {
-          yaxisMainParam.y_label_fontcolor = "#" + hex;
+          yaxisMainParam.y_label_fontcolor = color;
         } else if (val == ".xaxisBorder-text-color") {
-          xaxisBorderParam.x_label_fontcolor = "#" + hex;
+          xaxisBorderParam.x_label_fontcolor = color;
         } else if (val == ".yaxisBorder-text-color") {
-          yaxisBorderParam.y_label_fontcolor = "#" + hex;
+          yaxisBorderParam.y_label_fontcolor = color;
         } else if (val == ".themeMain-regMain-color") {
-          themeMainParam.regMain.color = "#" + hex;
+          themeMainParam.regMain.color = color;
         } else if (val == ".borderParam-regBorder-color") {
-          borderParam.regBorder.color = "#" + hex;
+          borderParam.regBorder.color = color;
         } else if (val == ".borderParam-hexBorder-color") {
-          borderParam.hexBorder.color = "#" + hex;
+          borderParam.hexBorder.color = color;
         } else if (val == ".themeMain-scatterMain-color") {
-          themeMainParam.scatterMain.color = "#" + hex;
+          themeMainParam.scatterMain.color = color;
         } else if (val == ".borderParam-scatterBorder-color") {
-          borderParam.scatterBorder.color = "#" + hex;
+          borderParam.scatterBorder.color = color;
         } else if (val == ".themeMain-histMain-color") {
-          themeMainParam.histMain.color = "#" + hex;
+          themeMainParam.histMain.color = color;
         } else if (val == ".borderParam-histBorder-color") {
-          borderParam.histBorder.color = "#" + hex;
+          borderParam.histBorder.color = color;
         } else if (val == ".themeMain-kdeMain-color") {
-          themeMainParam.kdeMain.color = "#" + hex;
+          themeMainParam.kdeMain.color = color;
         } else if (val == ".borderParam-kdeBorder-color") {
-          borderParam.kdeBorder.color = "#" + hex;
+          borderParam.kdeBorder.color = color;
         } else if (val == ".themeMain-hexMain-border-color") {
-          themeMainParam.hexMain.color = "#" + hex;
+          themeMainParam.hexMain.color = color;
         }
         this.setState({
           xaxisMainParam: xaxisMainParam,
@@ -1439,49 +1403,48 @@ class DensityMap extends Component {
       { legend_param: legendParam }
     );
     let kind = chartParam.kind;
-    let alpha_theme = themeMainParam.alpha,
-      alpha_border = borderParam.alpha,
-      marginal_ticks = borderParam.marginal_ticks;
+    let marginal_ticks = borderParam.marginal_ticks;
     if (kind == "scatter") {
       plot_param["scatter_param"] = {
         joint_kws: themeMainParam.scatterMain,
         marginal_kws: borderParam.scatterBorder
       };
-      plot_param.scatter_param.joint_kws.alpha = alpha_theme;
-      plot_param.scatter_param.marginal_kws.alpha = alpha_border;
       plot_param.scatter_param.marginal_ticks = marginal_ticks;
     } else if (kind == "kde") {
       plot_param["kde_param"] = {
         joint_kws: themeMainParam.kdeMain,
         marginal_kws: borderParam.kdeBorder
       };
-      plot_param.kde_param.joint_kws.alpha = alpha_theme;
-      plot_param.kde_param.marginal_kws.alpha = alpha_border;
       plot_param.kde_param.marginal_ticks = marginal_ticks;
     } else if (kind == "hist") {
       plot_param["hist_param"] = {
         joint_kws: themeMainParam.histMain,
         marginal_kws: borderParam.histBorder
       };
-      plot_param.hist_param.joint_kws.alpha = alpha_theme;
-      plot_param.hist_param.marginal_kws.alpha = alpha_border;
       plot_param.hist_param.marginal_ticks = marginal_ticks;
     } else if (kind == "hex") {
       plot_param["hex_param"] = {
         joint_kws: themeMainParam.hexMain,
         marginal_kws: borderParam.hexBorder
       };
-      plot_param.hex_param.joint_kws.alpha = alpha_theme;
-      plot_param.hex_param.marginal_kws.alpha = alpha_border;
       plot_param.hex_param.marginal_ticks = marginal_ticks;
     } else {
+      let joint_kws = {},
+        marginal_kws = {};
+      for (let key in themeMainParam.regMain) {
+        if (key !== "alpha") {
+          joint_kws[key] = themeMainParam.regMain[key];
+        }
+      }
+      for (let key in borderParam.regBorder) {
+        marginal_kws[key] = borderParam.regBorder[key];
+      }
       plot_param["reg_param"] = {
-        joint_kws: themeMainParam.regMain,
-        marginal_kws: borderParam.regBorder
+        joint_kws: joint_kws,
+        marginal_kws: marginal_kws
       };
       plot_param.reg_param.s = themeMainParam.s;
-      plot_param.reg_param.alpha = alpha_theme;
-      plot_param.reg_param.marginal_kws.alpha = alpha_border;
+      plot_param.reg_param.alpha = themeMainParam.regMain.alpha;
       plot_param.reg_param.marginal_ticks = marginal_ticks;
     }
 
@@ -1697,16 +1660,13 @@ class DensityMap extends Component {
       return false;
     }
     let params = this.paramsFn();
-
     if (params.message) {
       message.warning(params.message);
       return false;
     }
-
     if (this.state.submitState !== 0) {
       return false;
     }
-
     if (this.state.columnLength > 3) {
       message.warning("上传的文件不能大于三列！");
       return false;
@@ -1745,7 +1705,8 @@ class DensityMap extends Component {
               updateState: 2,
               submitTxt: "提交绘图",
               download_obj: download_obj,
-              project_id: res.data.project_id
+              project_id: res.data.project_id,
+              isDownload: true
             },
             () => {
               this.saveArg();
@@ -1773,7 +1734,6 @@ class DensityMap extends Component {
       return false;
     }
     params["project_id"] = project_id;
-
     this.setState({
       updateState: 1,
       updateTxt: "更新中...",
@@ -1795,7 +1755,8 @@ class DensityMap extends Component {
           {
             project_path:
               res.data.plot_data.png + "?random=" + new Date().toUTCString(),
-            download_obj: download_obj
+            download_obj: download_obj,
+            isDownload: true
           },
           () => {
             this.saveArg();
@@ -1835,7 +1796,6 @@ class DensityMap extends Component {
         });
         groupList.shift();
         let newGroupList = [...new Set(groupList)];
-
         newGroupList.forEach(item => {
           let obj = {};
           obj["name"] = item;
@@ -1881,6 +1841,12 @@ class DensityMap extends Component {
         error: obj.error
       });
     }
+  };
+
+  selectChange = value => {
+    this.setState({
+      tableVisible: value
+    });
   };
 
   render() {
@@ -1938,23 +1904,24 @@ class DensityMap extends Component {
                 )}
               </div>
 
-              <div className="menu-down-container menu-down-container-other">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
-              </div>
+              {this.state.isDownload && (
+                <div className="menu-down-container menu-down-container-other">
+                  <Dropdown overlay={downMenu} placement="bottomCenter">
+                    <Icon
+                      type="menu"
+                      style={{
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                    />
+                  </Dropdown>
+                </div>
+              )}
             </div>
           </div>
 
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
-
             <UploadfileComponentOther
               tab={tab}
               downloadUrl={this.state.downloadUrl}
@@ -1973,7 +1940,22 @@ class DensityMap extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               isCorrelation={true}
+              isDensityMap={true}
+              onCancel={() => this.selectChange(true)}
             />
+
+            <Modal
+              title="示例数据"
+              visible={this.state.tableVisible}
+              centered={true}
+              footer={null}
+              onCancel={() => this.selectChange(false)}
+            >
+              <img
+                style={{ height: "100%" }}
+                src={require("./../../image/show_zuhe.svg")}
+              />
+            </Modal>
 
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
@@ -3139,12 +3121,13 @@ class DensityMap extends Component {
                         min={0}
                         max={1}
                         step={0.1}
-                        value={themeMainParam.alpha}
+                        value={themeMainParam[`${chartParam.kind}Main`].alpha}
                         onChange={value =>
                           this.transparencyChange(
                             value,
                             "alpha",
-                            "themeMainParam"
+                            "themeMainParam",
+                            `${chartParam.kind}Main`
                           )
                         }
                         style={{
@@ -3534,7 +3517,10 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "hex" && (
                     <div>
-                      <div className="color-template-box">
+                      <div
+                        className="color-template-box"
+                        style={{ marginTop: "20px" }}
+                      >
                         <div className="color-template">
                           <div className="color-template-item1 new-chart-title">
                             颜色
@@ -3906,30 +3892,6 @@ class DensityMap extends Component {
                         style={{ paddingBottom: "0" }}
                       >
                         <div className="chart-type-item1 new-chart-title">
-                          柱形样式
-                        </div>
-                        <div className="chart-type-item2">
-                          <div
-                            className="chart-top form-element"
-                            style={{ marginLeft: "-20px" }}
-                          >
-                            <SelectedIcon
-                              selectClick={index =>
-                                this.selectClick(index, "regBar")
-                              }
-                              selected={this.state.selectedRegBarBorder}
-                              iconSelectedArr={barIconArr}
-                              isCorrelation={true}
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div
-                        className="chart-type"
-                        style={{ paddingBottom: "0" }}
-                      >
-                        <div className="chart-type-item1 new-chart-title">
                           图形类型
                         </div>
                         <div className="chart-type-item2">
@@ -3987,9 +3949,14 @@ class DensityMap extends Component {
                         min={0}
                         max={1}
                         step={0.1}
-                        value={borderParam.alpha}
+                        value={borderParam[`${chartParam.kind}Border`].alpha}
                         onChange={value =>
-                          this.transparencyChange(value, "alpha", "borderParam")
+                          this.transparencyChange(
+                            value,
+                            "alpha",
+                            "borderParam",
+                            `${chartParam.kind}Border`
+                          )
                         }
                         style={{
                           width: 144,

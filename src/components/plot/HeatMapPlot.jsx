@@ -1474,7 +1474,7 @@ class HeatMapPlot extends Component {
         "transform",
         `translate(${
           (width - margin.left - margin.right) / 2 + margin.left + toRight
-        } ${height + toBottom - 40})`
+        } ${height + toBottom})`
       )
       .attr("text-anchor", "middle")
       .text(xaxisParam.x_title)

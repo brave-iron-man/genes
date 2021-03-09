@@ -3,6 +3,8 @@ import { Input, Table, Upload, message, Tooltip, Icon } from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
+import { IconFontSymbol } from "../IconFontComponent";
+import "../../../style/plotComponent";
 
 class UploadfileComponentOther extends Component {
   showUpload = () => {
@@ -208,12 +210,7 @@ class UploadfileComponentOther extends Component {
         >
           {this.props.error}
         </div>
-        {/* 粘贴数据 */}
-        {/* <div className="subtitle">粘贴数据</div>
-              <div className="textarea-box">
-                  <TextArea value={this.state.textarea} disabled={true} className="textarea" />
-              </div> */}
-        {/* 查看数据 */}
+
         <div className="subtitle">
           查看数据
           {this.props.isVolcan ? (
@@ -233,6 +230,20 @@ class UploadfileComponentOther extends Component {
             </Tooltip>
           ) : null}
         </div>
+        {this.props.isDensityMap && (
+          <div
+            className="file-upload-component-style"
+            style={{ marginTop: "-10px" }}
+          >
+            <div
+              onClick={this.props.onCancel}
+              className="fu-component-style-modal"
+            >
+              <IconFontSymbol icon="icon-form1" />
+              <span className="fuc-style-modal-txt">查看示例数据</span>
+            </div>
+          </div>
+        )}
         <div className="table">
           <Table
             className={`${
