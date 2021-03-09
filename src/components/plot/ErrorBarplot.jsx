@@ -78,7 +78,7 @@ const imgStyle = {
   position: "relative",
   top: "50%",
   transform: "translateY(-50%)",
-  width: "100%"
+  width: "90%"
 };
 const downloadArr = [
   {
@@ -184,7 +184,7 @@ export default class ErrorBarplot extends Component {
 
     barSwitch: true,
     draw_params_ls: "solid",
-    draw_params_edgecolor: "#000000",
+    draw_params_edgecolor: "#666666",
     draw_params_lw: 2,
 
     gridSwitch: true,
@@ -515,12 +515,20 @@ export default class ErrorBarplot extends Component {
 
   // 分组信息
   selectGroupChange = (value, name) => {
+    if (this.state.loading) {
+      message.warning("正在加载中，请稍后再试！");
+      return;
+    }
     this.setState({
       [name]: JSON.parse(value)
     });
   };
   // 选择类
   selectChange = (value, name, type) => {
+    if (this.state.loading) {
+      message.warning("正在加载中，请稍后再试！");
+      return;
+    }
     let obj = {};
     let { chartType } = this.state;
     if (name === "chartType") {
@@ -564,6 +572,10 @@ export default class ErrorBarplot extends Component {
   };
 
   onCheckAllChange = e => {
+    if (this.state.loading) {
+      message.warning("正在加载中，请稍后再试！");
+      return;
+    }
     const { draw_params_hue_order } = this.state;
     draw_params_hue_order.forEach(item => {
       if (e.target.checked) {
@@ -585,6 +597,10 @@ export default class ErrorBarplot extends Component {
   };
 
   onSortEnd = ({ oldIndex, newIndex }) => {
+    if (this.state.loading) {
+      message.warning("正在加载中，请稍后再试！");
+      return;
+    }
     let { draw_params_hue_order } = this.state;
     this.setState(
       {
@@ -601,6 +617,10 @@ export default class ErrorBarplot extends Component {
   };
 
   checkElementChange = (e, name) => {
+    if (this.state.loading) {
+      message.warning("正在加载中，请稍后再试！");
+      return;
+    }
     const { draw_params_hue_order, plainOptions } = this.state;
     const checked = e.target.checked;
     let checkedNum = 0,
@@ -686,6 +706,10 @@ export default class ErrorBarplot extends Component {
       livePreview: true,
       color: obj[name],
       onSubmit: (hsb, hex, rgb, el) => {
+        if (this.state.loading) {
+          message.warning("正在加载中，请稍后再试！");
+          return;
+        }
         this.setState(
           {
             [name]: "#" + hex
@@ -967,11 +991,12 @@ export default class ErrorBarplot extends Component {
                 className="pc-img-box-diagram"
                 style={{
                   position: "absolute",
-                  top: 40,
+                  top: 52,
                   width: "100%",
                   // minHeight: 480,
                   height: "calc(100% - 60px)",
-                  overflow: "auto"
+                  overflow: "auto",
+                  textAlign: "center"
                 }}
               >
                 <Spin
@@ -984,7 +1009,7 @@ export default class ErrorBarplot extends Component {
                     style={
                       imgParentHeight <= imgHeight
                         ? {
-                            width: "100%"
+                            width: "90%"
                           }
                         : imgStyle
                     }
@@ -1608,6 +1633,28 @@ export default class ErrorBarplot extends Component {
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
+                  <SelectOwnComponent
+                    labelName="方向"
+                    selectValue={legend_parmas_pos}
+                    selectArr={legendPositionArr}
+                    selectChange={value =>
+                      this.selectChange(value, "legend_parmas_pos")
+                    }
+                    selectBoxStyle={{
+                      marginBottom: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      fontSize: 14,
+                      width: 86,
+                      marginLeft: 25,
+                      marginRight: 20
+                    }}
+                    selectStyle={{
+                      width: 230,
+                      marginLeft: 0
+                    }}
+                  />
                   <ThemeSetComponent
                     colorHide={true}
                     inputValue={legend_parmas_title}
@@ -1675,29 +1722,6 @@ export default class ErrorBarplot extends Component {
                     }}
                     themeBox={{
                       marginTop: 20
-                    }}
-                  />
-
-                  <SelectOwnComponent
-                    labelName="方向"
-                    selectValue={legend_parmas_pos}
-                    selectArr={legendPositionArr}
-                    selectChange={value =>
-                      this.selectChange(value, "legend_parmas_pos")
-                    }
-                    selectBoxStyle={{
-                      marginTop: 25
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      fontSize: 14,
-                      width: 86,
-                      marginLeft: 25,
-                      marginRight: 20
-                    }}
-                    selectStyle={{
-                      width: 230,
-                      marginLeft: 0
                     }}
                   />
                 </Panel>
