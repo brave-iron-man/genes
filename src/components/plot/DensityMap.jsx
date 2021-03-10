@@ -720,9 +720,46 @@ class DensityMap extends Component {
   getCloudData = path => {
     getShowTableResponse(path).then(res => {
       let obj = getShowTable(res);
+      let group = "none";
+      let groupList = [];
+      let plainOptions = [],
+        checkedList = [],
+        hue_order = [],
+        chartParam = this.state.chartParam;
+      if (obj.columns.length == 3) {
+        group = "true";
+      } else {
+        group = "false";
+      }
+      if (group == "true") {
+        res.data.show_data.forEach(item => {
+          groupList.push(item[0]);
+        });
+        groupList.shift();
+        let newGroupList = [...new Set(groupList)];
+        newGroupList.forEach(item => {
+          let obj = {},
+            obj1 = {};
+          obj["name"] = item;
+          obj["checked"] = true;
+          obj1["name"] = item;
+          obj1["checked"] = true;
+          plainOptions.push(obj1);
+          checkedList.push(obj);
+          hue_order.push(item);
+        });
+        chartParam["hue_order"] = hue_order;
+      }
+
       this.setState(
         {
-          ...obj
+          ...obj,
+          group: group,
+          checkedList: checkedList,
+          plainOptions: plainOptions,
+          chartParam: chartParam,
+          groupCheckAll:
+            group == "none" ? true : group == "false" ? true : false
         },
         () => {
           this.timeOut = setTimeout(() => {
@@ -1104,15 +1141,13 @@ class DensityMap extends Component {
 
   selectClick = (index, types) => {
     let {
-      themeMainParam,
       selected,
       chartParam,
       borderParam,
       selectedHistBarBorder,
       selectedHexElementBorder,
       selectedHistElementBorder,
-      selectedRegElementBorder,
-      group
+      selectedRegElementBorder
     } = this.state;
     if (types === undefined) {
       for (let i = 0; i < selected.length; i++) {
@@ -1125,14 +1160,6 @@ class DensityMap extends Component {
         chartParam["kind"] = "hist";
       } else if (index == 3) {
         chartParam["kind"] = "hex";
-        if (group == "false") {
-          themeMainParam.hexMain.cmap = "#e6e6e6";
-        } else if (group == "true") {
-          themeMainParam.hexMain.cmap = "autumn";
-        }
-        this.setState({
-          themeMainParam: themeMainParam
-        });
       } else if (index == 0) {
         chartParam["kind"] = "kde";
       } else if (index == 4) {
@@ -1267,10 +1294,6 @@ class DensityMap extends Component {
       ".themeMain-hexMain-border-color",
       ".themeMain-hexMain-border-color-colpick"
     );
-    this.colorSelect(
-      ".themeMain-hexMain-color",
-      ".themeMain-hexMain-color-colpick"
-    );
   };
 
   fixColor = val => {
@@ -1314,8 +1337,6 @@ class DensityMap extends Component {
       return colorPrefix(borderParam.kdeBorder.color);
     } else if (val == ".themeMain-hexMain-border-color") {
       return colorPrefix(themeMainParam.hexMain.color);
-    } else if (val == ".themeMain-hexMain-color") {
-      return colorPrefix(themeMainParam.hexMain.cmap);
     }
   };
 
@@ -1367,8 +1388,6 @@ class DensityMap extends Component {
           borderParam.kdeBorder.color = color;
         } else if (val == ".themeMain-hexMain-border-color") {
           themeMainParam.hexMain.color = color;
-        } else if (val == ".themeMain-hexMain-color") {
-          themeMainParam.hexMain.cmap = color;
         }
         this.setState({
           xaxisMainParam: xaxisMainParam,
@@ -1659,6 +1678,7 @@ class DensityMap extends Component {
         chartOpen: this.chartOpen
       }
     };
+    this.colorSelectWrap();
     storageFn("DensityMap", JSON.stringify(plotparams));
   };
 
@@ -1805,10 +1825,13 @@ class DensityMap extends Component {
         groupList.shift();
         let newGroupList = [...new Set(groupList)];
         newGroupList.forEach(item => {
-          let obj = {};
+          let obj = {},
+            obj1 = {};
           obj["name"] = item;
           obj["checked"] = true;
-          plainOptions.push(obj);
+          obj1["name"] = item;
+          obj1["checked"] = true;
+          plainOptions.push(obj1);
           checkedList.push(obj);
           hue_order.push(item);
         });
@@ -2478,106 +2501,69 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "hex" && (
                     <div>
-                      {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
-                          <div className="chart-color-item1 new-chart-title">
-                            主图颜色
-                          </div>
-                          <Select
-                            value={themeMainParam.hexMain.cmap}
-                            className="chart-color-select new-right-element"
-                            onChange={value =>
-                              this.formValueChange(
-                                value,
-                                "cmap",
-                                "themeMainParam",
-                                "hexMain"
-                              )
-                            }
-                          >
-                            <OptGroup label="离散型">
-                              {dispersedColor.map((item, index) => {
-                                return (
-                                  <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
-                                  </Option>
-                                );
-                              })}
-                            </OptGroup>
-                            <OptGroup label="渐变型">
-                              {gradualColor.map((item, index) => {
-                                return (
-                                  <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
-                                  </Option>
-                                );
-                              })}
-                            </OptGroup>
-                          </Select>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <div className="chart-color-item1 new-chart-title">
+                          主图颜色
                         </div>
-                      )}
-
-                      {group == "false" && (
-                        <div
-                          className="color-template-box"
-                          style={{ marginTop: "20px" }}
+                        <Select
+                          value={themeMainParam.hexMain.cmap}
+                          className="chart-color-select new-right-element"
+                          onChange={value =>
+                            this.formValueChange(
+                              value,
+                              "cmap",
+                              "themeMainParam",
+                              "hexMain"
+                            )
+                          }
                         >
-                          <div className="color-template">
-                            <div className="color-template-item1 new-chart-title">
-                              主图颜色
-                            </div>
-                            <div className="color-template-item2 new-right-element-color">
-                              <div
-                                style={{
-                                  background: themeMainParam.hexMain.cmap
-                                }}
-                                className="color-template-bg"
-                              ></div>
-                              <div className="color-template-val">
-                                {colorRgb(themeMainParam.hexMain.cmap)}
-                              </div>
-                              <div className="themeMain-hexMain-color color-template-icon">
-                                <img
-                                  src={require("../../image/color_template.png")}
-                                  alt=""
-                                />
-                              </div>
-                            </div>
-                          </div>
-                          <div className="colpick-move themeMain-hexMain-color-colpick"></div>
-                        </div>
-                      )}
+                          <OptGroup label="离散型">
+                            {dispersedColor.map((item, index) => {
+                              return (
+                                <Option key={index} value={item.name}>
+                                  <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "-35px"
+                                    }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "100px" }}
+                                    />
+                                  </span>
+                                  <span style={{ marginRight: "110px" }}></span>
+                                  {item.name}
+                                </Option>
+                              );
+                            })}
+                          </OptGroup>
+                          <OptGroup label="渐变型">
+                            {gradualColor.map((item, index) => {
+                              return (
+                                <Option key={index} value={item.name}>
+                                  <span
+                                    style={{
+                                      position: "absolute",
+                                      top: "-35px"
+                                    }}
+                                  >
+                                    <IconFontSymbol
+                                      icon={item.icon}
+                                      style={{ fontSize: "100px" }}
+                                    />
+                                  </span>
+                                  <span style={{ marginRight: "110px" }}></span>
+                                  {item.name}
+                                </Option>
+                              );
+                            })}
+                          </OptGroup>
+                        </Select>
+                      </div>
 
                       <div
                         className="color-template-box"

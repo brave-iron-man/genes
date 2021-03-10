@@ -113,7 +113,7 @@ class GoEnrichmentPlot extends Component {
         main_title_color2: "#000000"
       },
       xaxisParam: {
-        x_title: "",
+        x_title: "GO term",
         x_title_font: "Arial",
         x_title_size: "12",
         x_title_color: "#000000",
@@ -121,7 +121,7 @@ class GoEnrichmentPlot extends Component {
         x_text_size: "12",
         x_text_color: "#000000",
         x_text_rotate: "0",
-        x_title2: "",
+        x_title2: "Go term",
         x_title_font2: "Arial",
         x_title_size2: "12",
         x_title_color2: "#000000",
@@ -130,14 +130,14 @@ class GoEnrichmentPlot extends Component {
         x_text_color2: "#000000"
       },
       yaxisParam: {
-        y_title: "",
+        y_title: "-log10(P value)",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
         y_text_font: "Arial",
         y_text_size: "12",
         y_text_color: "#000000",
-        y_title2: "",
+        y_title2: "Rich factor",
         y_title_font2: "Arial",
         y_title_size2: "12",
         y_title_color2: "#000000",
