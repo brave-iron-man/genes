@@ -214,7 +214,7 @@ class DensityMap extends Component {
         s: 1,
         scatterMain: {
           palette: "Set1",
-          color: "#000000",
+          color: "#374db8",
           s: 1,
           marker: "o",
           alpha: 1
@@ -223,7 +223,7 @@ class DensityMap extends Component {
           fill: true,
           levels: 8,
           palette: "Set1",
-          color: "#000000",
+          color: "#051659",
           bw_method: 6,
           bw_adjust: 0.1,
           alpha: 0.5
@@ -232,12 +232,12 @@ class DensityMap extends Component {
           bins: 10,
           log_scale: false,
           palette: "Set1",
-          color: "#000000",
+          color: "#c1cbff",
           alpha: 1
         },
         regMain: {
           marker: "o",
-          color: "#000000",
+          color: "#374db8",
           ci: 90,
           logx: false,
           alpha: 0.5
@@ -247,7 +247,7 @@ class DensityMap extends Component {
           bins: 10,
           xscale: "linear",
           yscale: "linear",
-          cmap: "autumn",
+          cmap: "gray",
           color: "#e6e6e6",
           alpha: 0.5
         }
@@ -256,19 +256,19 @@ class DensityMap extends Component {
         marginal_ticks: true,
         scatterBorder: {
           palette: "Set1",
-          color: "#000000",
+          color: "#3552e6",
           fill: true,
           alpha: 0.5
         },
         kdeBorder: {
           palette: "Set1",
-          color: "#000000",
+          color: "#2761f5",
           fill: true,
           alpha: 0.5
         },
         histBorder: {
           palette: "Set1",
-          color: "#000000",
+          color: "#0b30e6",
           kde: false,
           bins: 10,
           multiple: "stack",
@@ -280,7 +280,7 @@ class DensityMap extends Component {
           kde: false,
           bins: 10,
           element: "bars",
-          color: "#000000",
+          color: "#3552e6",
           fill: true,
           alpha: 0.5
         },
@@ -288,7 +288,7 @@ class DensityMap extends Component {
           kde: false,
           bins: 10,
           element: "bars",
-          color: "#666666",
+          color: "#656565",
           fill: true,
           alpha: 0.5
         }
