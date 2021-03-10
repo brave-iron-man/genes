@@ -725,11 +725,17 @@ class DensityMap extends Component {
       let plainOptions = [],
         checkedList = [],
         hue_order = [],
-        chartParam = this.state.chartParam;
+        chartParam = this.state.chartParam,
+        xaxisMainParam = this.state.xaxisMainParam,
+        yaxisMainParam = this.state.yaxisMainParam;
       if (obj.columns.length == 3) {
         group = "true";
+        xaxisMainParam["x_title"] = res.data.show_data[0][1];
+        yaxisMainParam["y_title"] = res.data.show_data[0][2];
       } else {
         group = "false";
+        xaxisMainParam["x_title"] = res.data.show_data[0][0];
+        yaxisMainParam["y_title"] = res.data.show_data[0][1];
       }
       if (group == "true") {
         res.data.show_data.forEach(item => {
@@ -758,6 +764,8 @@ class DensityMap extends Component {
           checkedList: checkedList,
           plainOptions: plainOptions,
           chartParam: chartParam,
+          xaxisMainParam: xaxisMainParam,
+          yaxisMainParam: yaxisMainParam,
           groupCheckAll:
             group == "none" ? true : group == "false" ? true : false
         },
@@ -794,7 +802,9 @@ class DensityMap extends Component {
         let plainOptions = [],
           checkedList = [],
           hue_order = [],
-          chartParam = this.state.chartParam;
+          chartParam = this.state.chartParam,
+          xaxisMainParam = this.state.xaxisMainParam,
+          yaxisMainParam = this.state.yaxisMainParam;
         const data = res.data.file_data;
         const dataSource = dataReorganization(data.show_data);
         const download_obj = { png: "", pdf: "" };
@@ -802,8 +812,12 @@ class DensityMap extends Component {
         download_obj["png"] = res.data.plot_data.png;
         if (data.show_data[0].length == 3) {
           group = "true";
+          xaxisMainParam["x_title"] = data.show_data[0][1];
+          yaxisMainParam["y_title"] = data.show_data[0][2];
         } else {
           group = "false";
+          xaxisMainParam["x_title"] = data.show_data[0][0];
+          yaxisMainParam["y_title"] = data.show_data[0][1];
         }
 
         if (group == "true") {
@@ -839,6 +853,8 @@ class DensityMap extends Component {
           checkedList: checkedList,
           plainOptions: plainOptions,
           chartParam: chartParam,
+          xaxisMainParam: xaxisMainParam,
+          yaxisMainParam: yaxisMainParam,
           groupCheckAll:
             group == "none" ? true : group == "false" ? true : false,
           isDownload: false
@@ -1812,11 +1828,17 @@ class DensityMap extends Component {
       let plainOptions = [],
         checkedList = [],
         hue_order = [],
-        chartParam = this.state.chartParam;
+        chartParam = this.state.chartParam,
+        xaxisMainParam = this.state.xaxisMainParam,
+        yaxisMainParam = this.state.yaxisMainParam;
       if (obj.show_data[0].length == 3) {
         group = "true";
+        xaxisMainParam["x_title"] = obj.show_data[0][1];
+        yaxisMainParam["y_title"] = obj.show_data[0][2];
       } else {
         group = "false";
+        xaxisMainParam["x_title"] = obj.show_data[0][0];
+        yaxisMainParam["y_title"] = obj.show_data[0][1];
       }
       if (group == "true") {
         obj.show_data.forEach(item => {
@@ -1855,6 +1877,8 @@ class DensityMap extends Component {
           checkedList: checkedList,
           plainOptions: plainOptions,
           chartParam: chartParam,
+          xaxisMainParam: xaxisMainParam,
+          yaxisMainParam: yaxisMainParam,
           groupCheckAll:
             group == "none" ? true : group == "false" ? true : false
         },
