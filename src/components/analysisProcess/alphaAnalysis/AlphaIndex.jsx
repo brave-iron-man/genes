@@ -199,7 +199,8 @@ class AlphaIndex extends Component {
       updateing: false,
       drawing: false,
       isFold: false,
-      delGroup: ""
+      delGroup: "",
+      flatArr: flatArr
     };
   }
 
@@ -219,7 +220,15 @@ class AlphaIndex extends Component {
       project_id: this.state.project_id
     }).then(res => {
       if (res && res.data.code === 2000) {
-        const { optionsWithDisabled, checkGroup } = this.state;
+        const { optionsWithDisabled, checkGroup, flatArr } = this.state;
+        if (res.data.tag) {
+          let obj = {};
+          obj["name"] = "Faith_pd事后检验表";
+          obj["type"] = "Faith_pd_poc-test_Pvalue";
+          flatArr.push(obj);
+        } else {
+          flatArr = flatArr;
+        }
         optionsWithDisabled[1]["disabled"] = !res.data.tag;
         optionsWithDisabled.forEach(item => {
           if (!item.disabled) {
@@ -868,7 +877,8 @@ class AlphaIndex extends Component {
       updateing,
       drawing,
       table_title,
-      delGroup
+      delGroup,
+      flatArr
     } = this.state;
 
     const menu = (
