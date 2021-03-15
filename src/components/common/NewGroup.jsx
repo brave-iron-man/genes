@@ -269,7 +269,11 @@ export default class NewGroup extends PureComponent {
     sampleOrigin: [],
     recordArr: ["origin", ...this.props.plan],
     recordValue: "origin",
-    createBool: false
+    createBool: false,
+
+    searchValue: "",
+    searchArr: [],
+    searchBool: false
   };
 
   componentDidMount() {
@@ -352,6 +356,9 @@ export default class NewGroup extends PureComponent {
   recordChange = value => {
     // console.log(value);
     this.setState({
+      searchArr: [],
+      searchValue: "",
+      searchBool: false,
       recordValue: value
     });
     if (value === "origin") {
@@ -741,6 +748,22 @@ export default class NewGroup extends PureComponent {
       .catch(err => {});
   };
 
+  // 样品搜索
+  sampleSearch = e => {
+    let searchArr = [];
+    var value = e.target.value;
+    let { sampleArr } = this.state;
+    let arr = JSON.parse(JSON.stringify(sampleArr));
+    searchArr = arr.filter((item, index) => {
+      if (item.indexOf(value) !== -1) return item;
+    });
+    this.setState({
+      searchArr,
+      searchValue: value,
+      searchBool: searchArr.length ? false : true
+    });
+  };
+
   render() {
     let {
       groupArr,
@@ -754,7 +777,10 @@ export default class NewGroup extends PureComponent {
       groupNameErr,
       recordValue,
       recordArr,
-      defaultInput
+      defaultInput,
+      searchValue,
+      searchArr,
+      searchBool
     } = this.state;
     return (
       <Modal
@@ -959,7 +985,16 @@ export default class NewGroup extends PureComponent {
           </div>
           <div className="ng-pool-right">
             <div className="ngp-right-title">
-              <span className="ngpr-title-txt">样品池</span>
+              <div className="ngpr-title-search">
+                <span className="ngprt-search-txt">样品池</span>
+                <Input
+                  value={searchValue}
+                  prefix={<Icon type="search" style={{ color: "#999" }} />}
+                  className="ngprt-search-input"
+                  placeholder="样品名称"
+                  onChange={this.sampleSearch}
+                />
+              </div>
               <div>
                 <span onClick={this.sampleAllSelect}>
                   <IconFont
@@ -975,18 +1010,33 @@ export default class NewGroup extends PureComponent {
               </div>
             </div>
             <div className="ngp-right-content">
-              <ul className="ngpr-content-ul">
-                {!!sampleArr.length &&
-                  sampleArr.map((val, index) => (
-                    <li
-                      key={val}
-                      className="ngprc-ul-li"
-                      onClick={() => this.sampleSelect(index)}
-                    >
-                      <span className="ngprcu-li-txt">{val}</span>
-                    </li>
-                  ))}
+              <ul className={`ngpr-content-ul ${searchBool ? " hide" : ""}`}>
+                {(
+                  (!!searchArr.length && searchArr) ||
+                  (!!sampleArr.length && sampleArr) ||
+                  []
+                ).map((val, index) => (
+                  <li
+                    key={val}
+                    className="ngprc-ul-li"
+                    onClick={() => this.sampleSelect(index)}
+                  >
+                    <span className="ngprcu-li-txt">{val}</span>
+                  </li>
+                ))}
               </ul>
+              <div
+                style={{
+                  display: searchBool ? "block" : "none",
+                  position: "absolute",
+                  left: "50%",
+                  top: "50%",
+                  transform: "translate(-50%, -50%)",
+                  color: "#999"
+                }}
+              >
+                暂无数据
+              </div>
             </div>
           </div>
         </div>

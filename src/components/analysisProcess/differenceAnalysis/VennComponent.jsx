@@ -304,13 +304,11 @@ class FlowerComponent extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -1331,7 +1329,6 @@ class FlowerComponent extends Component {
   };
   // 分析记录
   recordSelect = value => {
-    // console.log(value);
     let params = {
       project_id: this.project_id
     };
@@ -1354,30 +1351,6 @@ class FlowerComponent extends Component {
       } else {
         $("#venn-container-format-svg").click();
       }
-      //  else {
-      //   const html = document.querySelector("#venn-container");
-      //   html.removeAttribute("xmlns");
-      //   const legend = new XMLSerializer().serializeToString(html);
-      //   const svg = document.querySelector("#venn-container svg");
-      //   const xml = new XMLSerializer().serializeToString(svg);
-      //   handleFetchPostJson("transformer/svg", {
-      //     source: xml,
-      //     legend: legend,
-      //     prefix: "venn",
-      //     type: type,
-      //     size: [width, height]
-      //   })
-      //     .then(res => {
-      //       if (res.data.errMsg === "ok") {
-      //         window.location.href = res.data.file_url;
-      //       } else {
-      //         message.error("下载失败！");
-      //       }
-      //     })
-      //     .catch(() => {
-      //       message.error("下载失败！");
-      //     });
-      // }
     } else {
       // ASV/OTU花瓣图
       const svg = document.querySelector("#svg");
