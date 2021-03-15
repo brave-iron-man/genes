@@ -164,11 +164,20 @@ export default class Barplot extends Component {
       x_axis_rotate: "0", //X轴文字旋转角度
       x_axis_color: "#666666", //X轴字体颜色
       x_axis_colorrgb: "RGB(102, 102, 102)", //X轴字体颜色rgb
+      x_label_font: "Arial",
+      x_label_fontsize: "14",
+      x_label_color: "#666666",
+      x_label_colorrgb: "RGB(102, 102, 102)",
+
       y_axis_title: "", //
       y_axis_font: "Arial", //Y轴字体
       y_axis_fontsize: "14", //Y轴字体大小
       y_axis_color: "#666666", //Y轴字体颜色
       y_axis_colorrgb: "RGB(102, 102, 102)", //Y轴字体颜色rgb
+      y_label_font: "Arial",
+      y_label_fontsize: "14",
+      y_label_color: "#666666",
+      y_label_colorrgb: "RGB(102, 102, 102)",
       plotColor: ["暂无颜色"], //图表颜色列表
       // maintitleFont: ["serif", "sans", "mono"], //主标题字体列表
       maintitleFont: [
@@ -447,8 +456,10 @@ export default class Barplot extends Component {
     this.colorSelect(".theme-color", ".theme-color-colpick");
     // X轴颜色
     this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
+    this.colorSelect(".xaxis-label-color", ".xaxis-label-color-colpick");
     // Y轴颜色
     this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
+    this.colorSelect(".yaxis-label-color", ".yaxis-label-color-colpick");
   };
 
   // 绘图方法
@@ -460,7 +471,13 @@ export default class Barplot extends Component {
       plot_style,
       plotStyle,
       add_grid,
-      point_padding
+      point_padding,
+      x_label_font,
+      x_label_color,
+      x_label_fontsize,
+      y_label_font,
+      y_label_color,
+      y_label_fontsize
     } = this.state;
     Highcharts.error = function(code) {
       this.chartPlot = "failed";
@@ -549,7 +566,12 @@ export default class Barplot extends Component {
           }
         },
         labels: {
-          rotation: Number(this.state.x_axis_rotate)
+          rotation: Number(this.state.x_axis_rotate),
+          style: {
+            color: x_label_color,
+            fontFamily: x_label_font,
+            fontSize: x_label_fontsize + "px"
+          }
         },
         tickWidth: 1,
         tickColor: "#999",
@@ -571,6 +593,13 @@ export default class Barplot extends Component {
             color: this.state.y_axis_color,
             fontSize: this.state.y_axis_fontsize + "px",
             fontFamily: this.state.y_axis_font
+          }
+        },
+        labels: {
+          style: {
+            color: y_label_color,
+            fontFamily: y_label_font,
+            fontSize: y_label_fontsize + "px"
           }
         },
         minorTickInterval: "auto",
@@ -654,6 +683,46 @@ export default class Barplot extends Component {
               this.chartInstance.xAxis[0].setTitle({
                 style: {
                   color: this.state.x_axis_color
+                }
+              });
+              this.updateFn();
+            }
+          );
+        } else if (val === ".xaxis-label-color") {
+          this.setState(
+            {
+              x_label_color: "#" + hex,
+              x_label_colorrgb:
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            },
+            () => {
+              this.chartInstance.update({
+                xAxis: {
+                  labels: {
+                    style: {
+                      color: this.state.x_label_color
+                    }
+                  }
+                }
+              });
+              this.updateFn();
+            }
+          );
+        } else if (val === ".yaxis-label-color") {
+          this.setState(
+            {
+              y_label_color: "#" + hex,
+              y_label_colorrgb:
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            },
+            () => {
+              this.chartInstance.update({
+                yAxis: {
+                  labels: {
+                    style: {
+                      color: this.state.y_label_color
+                    }
+                  }
                 }
               });
               this.updateFn();
@@ -1182,6 +1251,48 @@ export default class Barplot extends Component {
     );
   };
 
+  //X轴label字体family
+  xLabelFontFn = value => {
+    this.setState(
+      {
+        x_label_font: value
+      },
+      () => {
+        this.chartInstance.update({
+          xAxis: {
+            labels: {
+              style: {
+                fontFamily: value
+              }
+            }
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  //X轴label字体大小
+  xLabelFontSizeFn = value => {
+    this.setState(
+      {
+        x_label_fontsize: value
+      },
+      () => {
+        this.chartInstance.update({
+          xAxis: {
+            labels: {
+              style: {
+                fontSize: value + "px"
+              }
+            }
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
   //Y轴标题
   yaxisFn = e => {
     if (e.target.value.length <= 12) {
@@ -1231,6 +1342,48 @@ export default class Barplot extends Component {
         this.chartInstance.yAxis[0].setTitle({
           style: {
             fontSize: this.state.y_axis_fontsize + "px"
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  // Y轴字体family
+  yLabelFontFn = value => {
+    this.setState(
+      {
+        y_label_font: value
+      },
+      () => {
+        this.chartInstance.update({
+          yAxis: {
+            labels: {
+              style: {
+                fontFamily: value
+              }
+            }
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  // Y轴label字体大小
+  yLabelFontSizeFn = value => {
+    this.setState(
+      {
+        y_label_fontsize: value
+      },
+      () => {
+        this.chartInstance.update({
+          yAxis: {
+            labels: {
+              style: {
+                fontSize: value + "px"
+              }
+            }
           }
         });
         this.updateFn();
@@ -1369,6 +1522,8 @@ export default class Barplot extends Component {
         otherCategories: this.state.otherCategories,
         x_axis_colorrgb: this.state.x_axis_colorrgb,
         y_axis_colorrgb: this.state.y_axis_colorrgb,
+        x_label_colorrgb: this.state.x_label_colorrgb,
+        y_label_colorrgb: this.state.y_label_colorrgb,
         maintitle_colorrgb: this.state.maintitle_colorrgb
       },
       noState: {
@@ -1538,7 +1693,19 @@ export default class Barplot extends Component {
           .catch(err => {});
       }
     };
-    const { add_grid, point_padding } = this.state;
+    const {
+      add_grid,
+      point_padding,
+      x_label_font,
+      x_label_color,
+      x_label_fontsize,
+      x_label_colorrgb,
+
+      y_label_font,
+      y_label_color,
+      y_label_fontsize,
+      y_label_colorrgb
+    } = this.state;
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
@@ -1899,7 +2066,7 @@ export default class Barplot extends Component {
                   </div>
                   {/* 文字旋转角度 */}
                   <div className="angle">
-                    <div className="angle-item1">文字旋转角度</div>
+                    <div className="angle-item1">旋转角度</div>
                     <Select
                       value={this.state.x_axis_rotate}
                       onChange={this.xaxisRotateFn}
@@ -1931,6 +2098,55 @@ export default class Barplot extends Component {
                       </div>
                     </div>
                     <div className="colpick-move xaxis-color-colpick"></div>
+                  </div>
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    {/* 字体 */}
+                    <div className="family-item1">字体</div>
+                    <Select
+                      value={x_label_font}
+                      onChange={this.xLabelFontFn}
+                      className="family-item2"
+                    >
+                      {this.state.maintitleFont.map(val => (
+                        <Option key={val.value}>{val.name}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="size">
+                    {/* 字号 */}
+                    <div className="size-item1">字号</div>
+                    <Select
+                      value={x_label_fontsize}
+                      onChange={this.xLabelFontSizeFn}
+                      className="size-item2"
+                    >
+                      {fontSizeArr.map(val => (
+                        <Option key={val}>{val}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 颜色 */}
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1">颜色</div>
+                      <div className="color-template-item2">
+                        <div
+                          style={{ background: x_label_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {x_label_colorrgb}
+                        </div>
+                        <div className="xaxis-label-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move xaxis-label-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
@@ -1999,6 +2215,55 @@ export default class Barplot extends Component {
                       </div>
                     </div>
                     <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
+                  </div>
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    {/* 字体 */}
+                    <div className="family-item1">字体</div>
+                    <Select
+                      value={y_label_font}
+                      onChange={this.yLabelFontFn}
+                      className="family-item2"
+                    >
+                      {this.state.maintitleFont.map(val => (
+                        <Option key={val.value}>{val.name}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="size">
+                    {/* 字号 */}
+                    <div className="size-item1">字号</div>
+                    <Select
+                      value={y_label_fontsize}
+                      onChange={this.yLabelFontSizeFn}
+                      className="size-item2"
+                    >
+                      {fontSizeArr.map(val => (
+                        <Option key={val}>{val}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 颜色 */}
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1">颜色</div>
+                      <div className="color-template-item2">
+                        <div
+                          style={{ background: y_label_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {y_label_colorrgb}
+                        </div>
+                        <div className="yaxis-label-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move yaxis-label-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

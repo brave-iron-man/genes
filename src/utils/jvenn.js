@@ -74,7 +74,6 @@ const jvenndownloadIcon =
         for (var val in this.list) {
           value += this.list[val] + "\n";
         }
-        alert(value);
       },
       title: options.title ? options.title : "",
       titleFamily: options.titleFamily ? options.titleFamily : "Arial",
