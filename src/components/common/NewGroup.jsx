@@ -273,7 +273,8 @@ export default class NewGroup extends PureComponent {
 
     searchValue: "",
     searchArr: [],
-    searchBool: false
+    searchBool: false,
+    searchAll: false
   };
 
   componentDidMount() {
@@ -358,6 +359,7 @@ export default class NewGroup extends PureComponent {
     this.setState({
       searchArr: [],
       searchValue: "",
+      searchAll: false,
       searchBool: false,
       recordValue: value
     });
@@ -601,6 +603,10 @@ export default class NewGroup extends PureComponent {
       checkAll: false,
       indeterminate: false,
       sampleArr: sample,
+      searchBool: false,
+      searchAll: false,
+      searchValue: "",
+      searchArr: [],
       groupDetailArr: group.length ? [...group[0].arr] : []
     });
   };
@@ -626,35 +632,80 @@ export default class NewGroup extends PureComponent {
   };
   // 样品池选中
   sampleSelect = index => {
-    if (!this.state.groupArr.length) return;
+    let obj = {};
+    let { searchArr, searchValue } = this.state;
+    if (!this.state.groupArr.length || (searchValue && !searchArr.length))
+      return;
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    let sample = [...this.state.sampleArr];
+    // let sample = [...this.state.sampleArr];
+    let sample = [];
+    if (searchValue) {
+      sample = [...searchArr];
+    } else {
+      sample = [...this.state.sampleArr];
+    }
     let groupDetail = [...this.state.groupDetailArr];
     let findIndex = group.findIndex((item, i) => item.select === true);
     if (findIndex === -1) return;
     group[findIndex].arr.push(sample[index]);
     groupDetail.push(sample[index]);
+    let value = sample[index];
     sample.splice(index, 1);
+    if (searchValue) {
+      let arr = [];
+      arr = this.state.sampleArr.filter((item, index) => item !== value);
+      obj = {
+        sampleArr: arr,
+        searchArr: sample
+      };
+    } else {
+      obj.sampleArr = sample;
+    }
     this.setState({
+      ...obj,
       groupArr: group,
-      sampleArr: sample,
+      // sampleArr: sample,
       groupDetailArr: groupDetail
     });
   };
   // 样品池全选
   sampleAllSelect = () => {
+    let obj = {};
+    let { searchArr, searchValue } = this.state;
+    if (searchValue && !searchArr.length) return;
     if (!this.state.groupArr.length || !this.state.sampleArr.length) return;
+    let sample = [];
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    let sample = [...this.state.sampleArr];
+    // let sample = [...this.state.sampleArr];
+    if (searchValue) {
+      sample = [...searchArr];
+    } else {
+      sample = [...this.state.sampleArr];
+    }
     let groupDetail = [...this.state.groupDetailArr];
     let findIndex = group.findIndex((item, i) => item.select === true);
     if (findIndex === -1) return;
     groupDetail = [...groupDetail, ...sample];
     group[findIndex].arr = [...groupDetail];
     sample.splice(0);
+
+    if (searchValue) {
+      let sampleArr = [];
+      sampleArr = this.state.sampleArr.filter(
+        item => searchArr.indexOf(item) === -1
+      );
+      obj = {
+        sampleArr,
+        searchArr: [],
+        searchAll: true
+      };
+    } else {
+      obj.sampleArr = [];
+    }
     this.setState({
+      ...obj,
       groupArr: group,
-      sampleArr: sample,
+      // sampleArr: sample,
       groupDetailArr: groupDetail
     });
   };
@@ -754,13 +805,17 @@ export default class NewGroup extends PureComponent {
     var value = e.target.value;
     let { sampleArr } = this.state;
     let arr = JSON.parse(JSON.stringify(sampleArr));
-    searchArr = arr.filter((item, index) => {
-      if (item.indexOf(value) !== -1) return item;
-    });
+    if (value) {
+      searchArr = arr.filter((item, index) => {
+        if (item.indexOf(value) !== -1) return item;
+      });
+    }
+
     this.setState({
       searchArr,
+      searchAll: false,
       searchValue: value,
-      searchBool: searchArr.length ? false : true
+      searchBool: !value || (value && searchArr.length) ? false : true
     });
   };
 
@@ -780,7 +835,8 @@ export default class NewGroup extends PureComponent {
       defaultInput,
       searchValue,
       searchArr,
-      searchBool
+      searchBool,
+      searchAll
     } = this.state;
     return (
       <Modal
@@ -1010,20 +1066,35 @@ export default class NewGroup extends PureComponent {
               </div>
             </div>
             <div className="ngp-right-content">
-              <ul className={`ngpr-content-ul ${searchBool ? " hide" : ""}`}>
-                {(
-                  (!!searchArr.length && searchArr) ||
-                  (!!sampleArr.length && sampleArr) ||
-                  []
-                ).map((val, index) => (
-                  <li
-                    key={val}
-                    className="ngprc-ul-li"
-                    onClick={() => this.sampleSelect(index)}
-                  >
-                    <span className="ngprcu-li-txt">{val}</span>
-                  </li>
-                ))}
+              <ul
+                className={`ngpr-content-ul ${searchArr.length ? "" : " hide"}`}
+              >
+                {!!searchArr.length &&
+                  searchArr.map((val, index) => (
+                    <li
+                      key={val}
+                      className="ngprc-ul-li"
+                      onClick={() => this.sampleSelect(index)}
+                    >
+                      <span className="ngprcu-li-txt">{val}</span>
+                    </li>
+                  ))}
+              </ul>
+              <ul
+                className={`ngpr-content-ul ${
+                  searchArr.length || searchBool || searchAll ? " hide" : ""
+                }`}
+              >
+                {!!sampleArr.length &&
+                  sampleArr.map((val, index) => (
+                    <li
+                      key={val}
+                      className="ngprc-ul-li"
+                      onClick={() => this.sampleSelect(index)}
+                    >
+                      <span className="ngprcu-li-txt">{val}</span>
+                    </li>
+                  ))}
               </ul>
               <div
                 style={{
