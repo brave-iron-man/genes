@@ -221,13 +221,15 @@ class AlphaIndex extends Component {
     }).then(res => {
       if (res && res.data.code === 2000) {
         const { optionsWithDisabled, checkGroup, flatArr } = this.state;
+        let flatArr1 = [];
         if (res.data.tag) {
           let obj = {};
           obj["name"] = "Faith_pd事后检验表";
           obj["type"] = "Faith_pd_poc-test_Pvalue";
           flatArr.push(obj);
+          flatArr1 = flatArr;
         } else {
-          flatArr = flatArr;
+          flatArr1 = flatArr;
         }
         optionsWithDisabled[1]["disabled"] = !res.data.tag;
         optionsWithDisabled.forEach(item => {
@@ -239,7 +241,8 @@ class AlphaIndex extends Component {
           {
             optionsWithDisabled: optionsWithDisabled,
             checkGroup: checkGroup,
-            index: checkGroup
+            index: checkGroup,
+            flatArr: flatArr1
           },
           () => {
             this.sequence({
