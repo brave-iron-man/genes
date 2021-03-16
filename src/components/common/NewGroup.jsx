@@ -613,6 +613,7 @@ export default class NewGroup extends PureComponent {
 
   // 分主池删除
   groupDetailDel = index => {
+    let { searchArr, searchValue, searchBool } = this.state;
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
     let sample = [...this.state.sampleArr];
     let groupDetail = [...this.state.groupDetailArr];
@@ -627,6 +628,10 @@ export default class NewGroup extends PureComponent {
     this.setState({
       groupArr: group,
       sampleArr: sample,
+      searchValue: "",
+      searchArr: [],
+      searchBool: false,
+      searchAll: false,
       groupDetailArr: groupDetail
     });
   };
