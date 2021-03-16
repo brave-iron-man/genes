@@ -55,10 +55,10 @@ const { Panel } = Collapse;
 const numberRe = /^([1]|(0(\.[0-9]{0,3})?))$/;
 const fontFamilyArr = [
   { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "TimesNewRoman" },
+  { name: "Times New Roman", value: "Times New Roman" },
   { name: "Calibri", value: "Calibri" },
   { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "MicrosoftYahei" },
+  { name: "微软雅黑", value: "Microsoft Yahei" },
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
