@@ -5819,7 +5819,6 @@ const jvenndownloadIcon =
         placeStat(type[1]);
       }
 
-      console.log(opts);
       // if the exporting modul is requested
       if (opts.exporting === true) {
         addExportModule($t, extraheight, type[0]);

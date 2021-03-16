@@ -72,10 +72,10 @@ const plotStyleLayout = [
 
 const classFont = [
   { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Times New Roman", value: "TimesNewRoman" },
   { name: "Calibri", value: "Calibri" },
   { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
+  { name: "微软雅黑", value: "MicrosoftYahei" },
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
