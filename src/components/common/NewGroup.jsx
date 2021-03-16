@@ -656,7 +656,8 @@ export default class NewGroup extends PureComponent {
       arr = this.state.sampleArr.filter((item, index) => item !== value);
       obj = {
         sampleArr: arr,
-        searchArr: sample
+        searchArr: sample,
+        searchAll: true
       };
     } else {
       obj.sampleArr = sample;

@@ -4911,14 +4911,15 @@ const jvenndownloadIcon =
         x = parseInt(x.replace("px", "")) + 5;
         y = parseInt(y.replace("px", "")) + 14;
       }
+
       return (
         '<text fill="' +
         color +
         '" fill-opacity="' +
         opacity +
-        '" stroke="none" font-family="' +
+        '" stroke="none" font-family=' +
         ffamily +
-        '" font-size="' +
+        ' font-size="' +
         fsize +
         '"pt font-style="normal" font-weight="' +
         fweight +
@@ -5016,7 +5017,7 @@ const jvenndownloadIcon =
         var img = document.createElement("img"),
           $expDiv = $("<div></div>");
         $expDiv.append(__context.getSerializedSvg(true));
-
+        // console.log($expDiv.html());
         $("[id^=" + cpref + "-resultC]").each(function() {
           if ($(this).css("display") !== "none") {
             if (
@@ -5028,6 +5029,7 @@ const jvenndownloadIcon =
             } else {
               value = $(this).html();
             }
+
             $expDiv
               .children("svg")
               .children("g")
@@ -5062,8 +5064,9 @@ const jvenndownloadIcon =
                 $(this).css("font-weight"),
                 true
               )
-            )
+            );
         });
+
         img.setAttribute(
           "src",
           "data:image/svg+xml;base64," + window.btoa($expDiv.html())
