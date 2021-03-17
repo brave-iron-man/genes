@@ -66,7 +66,8 @@ const singleCube = [
     id: "4",
     route: "/chart/InteStripBarplot",
     style: {},
-    img: require("./../image/4.jpg"),
+    img: require("./../image/4.svg"),
+    // img: require("./../image/4.jpg"),
     transform: "rotateY(180deg) translateZ(-400px)"
     // transform: "rotateY(180deg) translateZ(-400px)"
   },
@@ -114,7 +115,8 @@ const moreCube = [
   },
   {
     alt: "4",
-    img: require("./../image/4.jpg"),
+    img: require("./../image/4.svg"),
+    // img: require("./../image/4.jpg"),
     transform: "translateY(50px) translateZ(-340px) scale(0.5)"
   },
   {

@@ -197,6 +197,7 @@ class ChartOverviewContainer extends Component {
             args: {
               dataVisible: dataVisible,
               data: plotData,
+              sidebarData: data,
               thumbsUp: this.thumbsUpFn,
               dashboard: this.dashboardFn,
               cloudFile: this.cloudFn,
