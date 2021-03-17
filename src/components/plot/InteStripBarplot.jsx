@@ -109,7 +109,7 @@ class InteStripBarplot extends Component {
     this.timeOut = null;
   }
 
-  componentDidMount() { 
+  componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     const resize_node = document.getElementById("plot-content-img-box");
     const { clientWidth, clientHeight } = resize_node;
@@ -1452,7 +1452,7 @@ class InteStripBarplot extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="交互带状柱状图"
+              title="交互彩带柱状图"
               helpTitle="查看帮助"
             />
             <div
