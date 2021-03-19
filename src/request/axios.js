@@ -9,8 +9,8 @@ const REQUEST_HEADERS = {};
 let baseURL = "";
 
 if (process.env.NODE_ENV === "development") {
-  baseURL = "https://www.genescloud.cn:8888/api/v1/";
-  //baseURL = "http://47.103.176.40:9999/api/v1/";
+  // baseURL = "https://www.genescloud.cn:8888/api/v1/";
+  baseURL = "http://47.103.176.40:9999/api/v1/";
 } else if (process.env.NODE_ENV === "production") {
   baseURL = "https://www.genescloud.cn/api/v1/";
 }
@@ -63,7 +63,7 @@ instance.interceptors.response.use(
       response.config.url.indexOf("user/mcode_login/") !== -1
     ) {
       storageFn("token", response.data.token);
-      setTimeout(function () {
+      setTimeout(function() {
         history.push("/home");
       }, 500);
     }
