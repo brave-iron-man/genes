@@ -2048,6 +2048,7 @@ class InteStripBarplot extends Component {
                 <LegendSet
                   legendState={this.state.legendState}
                   diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.legendState}>
                   <div className="third-title">文本样式</div>
