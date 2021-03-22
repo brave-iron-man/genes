@@ -29,7 +29,8 @@ import {
   ChartSet,
   ThemeSet,
   XaxisSet,
-  YaxisSet
+  YaxisSet,
+  LegendSet
 } from "../common/plotCommon/SetComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
@@ -62,6 +63,7 @@ class InteStripBarplot extends Component {
       themeState: false,
       xaxisState: false,
       yaxisState: false,
+      legendState: false,
       chartParam: {
         style: "1",
         type: "1",
@@ -91,6 +93,15 @@ class InteStripBarplot extends Component {
         y_text_font: "Arial",
         y_text_size: "12",
         y_text_color: "#000000"
+      },
+      legendParam: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: "12",
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: "12",
+        legend_text_color: "#000000"
       },
       width: 0,
       height: 0,
@@ -299,7 +310,13 @@ class InteStripBarplot extends Component {
 
   diagramFn = name => {
     if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, themeState, xaxisState, yaxisState } = this.state;
+    const {
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      legendState
+    } = this.state;
     switch (name) {
       case "graph":
         this.setState({
@@ -321,11 +338,22 @@ class InteStripBarplot extends Component {
           yaxisState: !yaxisState
         });
         break;
+      case "legend":
+        this.setState({
+          legendState: !legendState
+        });
+        break;
     }
   };
 
   formValueChange = (value, name, param, types) => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
       if (name == "color_name") {
@@ -349,10 +377,16 @@ class InteStripBarplot extends Component {
       if (types === "tag") {
         this.updateMethodTag(param);
       }
-    } else {
+    } else if (param == "yaxisParam") {
       yaxisParam[name] = value;
       this.updateMethod(param);
       if (types === "tag") {
+        this.updateMethodTag(param);
+      }
+    } else {
+      legendParam[name] = value;
+      this.updateMethod(param);
+      if (types == "tag") {
         this.updateMethodTag(param);
       }
     }
@@ -360,30 +394,36 @@ class InteStripBarplot extends Component {
       chartParam: chartParam,
       themeParam: themeParam,
       xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam
+      yaxisParam: yaxisParam,
+      legendParam: legendParam
     });
     this.updateFn(false);
   };
 
   updateMethodTag = type => {
-    const { xaxisParam, yaxisParam } = this.state;
+    const { xaxisParam, yaxisParam, legendParam } = this.state;
     if (type === "xaxisParam") {
       d3.selectAll(".xaxis-container")
         .selectAll("text")
         .attr("fill", xaxisParam.x_text_color)
         .attr("font-size", xaxisParam.x_text_size)
         .attr("font-family", xaxisParam.x_text_font);
-    } else {
+    } else if (type === "yaxisParam") {
       d3.selectAll(".yaxis-container")
         .selectAll("text")
         .attr("fill", yaxisParam.y_text_color)
         .attr("font-size", yaxisParam.y_text_size)
         .attr("font-family", yaxisParam.y_text_font);
+    } else {
+      d3.selectAll(".legend-text-details")
+        .attr("fill", legendParam.legend_text_color)
+        .attr("font-size", legendParam.legend_text_size)
+        .attr("font-family", legendParam.legend_text_font);
     }
   };
 
   updateMethod = type => {
-    const { themeParam, xaxisParam, yaxisParam } = this.state;
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (type === "themeParam") {
       d3.selectAll(".main-title-container")
         .selectAll("text")
@@ -398,13 +438,19 @@ class InteStripBarplot extends Component {
         .attr("fill", xaxisParam.x_title_color)
         .attr("font-size", xaxisParam.x_title_size)
         .attr("font-family", xaxisParam.x_title_font);
-    } else {
+    } else if (type === "yaxisParam") {
       d3.selectAll(".y-title-container")
         .selectAll("text")
         .text(yaxisParam.y_title)
         .attr("fill", yaxisParam.y_title_color)
         .attr("font-size", yaxisParam.y_title_size)
         .attr("font-family", yaxisParam.y_title_font);
+    } else {
+      d3.selectAll(".legend-title")
+        .text(legendParam.legend_title)
+        .attr("fill", legendParam.legend_title_color)
+        .attr("font-size", legendParam.legend_title_size)
+        .attr("font-family", legendParam.legend_title_font);
     }
   };
 
@@ -438,10 +484,12 @@ class InteStripBarplot extends Component {
     this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
     this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
     this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
+    this.colorSelect(".legend-color", ".legend-color-colpick");
+    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
   };
 
   fixColor = val => {
-    const { themeParam, xaxisParam, yaxisParam } = this.state;
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (val === ".theme-color") {
       return colorPrefix(themeParam.maintitle_color);
     } else if (val === ".xaxis-color") {
@@ -450,8 +498,12 @@ class InteStripBarplot extends Component {
       return colorPrefix(yaxisParam.y_title_color);
     } else if (val === ".xaxis-text-color") {
       return colorPrefix(xaxisParam.x_text_color);
-    } else {
+    } else if (val === ".yaxis-text-color") {
       return colorPrefix(yaxisParam.y_text_color);
+    } else if (val === ".legend-color") {
+      return colorPrefix(legendParam.legend_title_color);
+    } else {
+      return colorPrefix(legendParam.legend_text_color);
     }
   };
 
@@ -462,7 +514,7 @@ class InteStripBarplot extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
-        const { themeParam, xaxisParam, yaxisParam } = this.state;
+        const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
         if (val === ".theme-color") {
           themeParam.maintitle_color = "#" + hex;
           this.updateMethod("themeParam");
@@ -475,14 +527,21 @@ class InteStripBarplot extends Component {
         } else if (val === ".xaxis-text-color") {
           xaxisParam.x_text_color = "#" + hex;
           this.updateMethodTag("xaxisParam");
-        } else {
+        } else if (val === ".yaxis-text-color") {
           yaxisParam.y_text_color = "#" + hex;
           this.updateMethodTag("yaxisParam");
+        } else if (val === ".legend-color") {
+          legendParam.legend_title_color = "#" + hex;
+          this.updateMethod("legendParam");
+        } else {
+          legendParam.legend_text_color = "#" + hex;
+          this.updateMethodTag("legendParam");
         }
         this.setState({
           xaxisParam: xaxisParam,
           yaxisParam: yaxisParam,
-          themeParam: themeParam
+          themeParam: themeParam,
+          legendParam: legendParam
         });
         this.updateFn(false);
         $(el).colpickHide();
@@ -553,6 +612,7 @@ class InteStripBarplot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
+      legendParam,
       plot_file_path
     } = this.state;
     const params = Object.assign(
@@ -560,7 +620,8 @@ class InteStripBarplot extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      legendParam
     );
     params["plot_filepath"] = plot_file_path;
     params["project_state"] = "successed";
@@ -568,14 +629,21 @@ class InteStripBarplot extends Component {
   };
 
   saveArg = () => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     const stateValue = this.state;
     const plotparams = {
       submit: {
         chartParam: chartParam,
         themeParam: themeParam,
         xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam
+        yaxisParam: yaxisParam,
+        legendParam: legendParam
       },
       other: {
         dataSource: stateValue.dataSource,
@@ -589,6 +657,7 @@ class InteStripBarplot extends Component {
         themeState: stateValue.themeState,
         xaxisState: stateValue.xaxisState,
         yaxisState: stateValue.yaxisState,
+        legendState: stateValue.legendState,
         submitState: stateValue.submitState,
         project_id: stateValue.project_id,
         plot_file_path: stateValue.plot_file_path,
@@ -670,7 +739,8 @@ class InteStripBarplot extends Component {
             chartParam: this.state.chartParam,
             themeParam: this.state.themeParam,
             xaxisParam: this.state.xaxisParam,
-            yaxisParam: this.state.yaxisParam
+            yaxisParam: this.state.yaxisParam,
+            legendParam: this.state.legendParam
           };
           type &&
             this.props.location.state &&
@@ -689,6 +759,9 @@ class InteStripBarplot extends Component {
               }
               if (item.en_name.split("_")[0] == "y") {
                 param["yaxisParam"][item.en_name] = item.value;
+              }
+              if (item.en_name.split("_")[0] == "legend") {
+                param["legendParam"][item.en_name] = item.value;
               }
             });
           this.setState(
@@ -765,9 +838,7 @@ class InteStripBarplot extends Component {
       }
     });
 
-    d3.select(".bar-container")
-      .select("svg")
-      .remove();
+    d3.select(".bar-container").select("svg").remove();
 
     const svg = d3
       .select(".bar-container")
@@ -793,8 +864,9 @@ class InteStripBarplot extends Component {
       .append("text")
       .attr(
         "transform",
-        `translate(${(width - margin.left) / 2 + margin.left} ${margin.top /
-          2})`
+        `translate(${(width - margin.left) / 2 + margin.left} ${
+          margin.top / 2
+        })`
       )
       .attr("text-anchor", "middle")
       .text(this.state.themeParam.maintitle)
@@ -808,11 +880,9 @@ class InteStripBarplot extends Component {
       .append("text")
       .attr(
         "transform",
-        `translate(${margin.left / 2 - 10}, ${(height -
-          margin.top -
-          margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2 - 10}, ${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(this.state.yaxisParam.y_title)
@@ -840,13 +910,9 @@ class InteStripBarplot extends Component {
       .attr("transform", `translate(0, ${y(0)}  )`)
       .call(d3.axisBottom(x).tickSize(3));
 
-    d3.select(".xaxis-container")
-      .select("path")
-      .attr("stroke", "#999999");
+    d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
 
-    d3.select(".xaxis-container")
-      .selectAll("line")
-      .attr("stroke-width", "0");
+    d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
       xLines_path: xLines_path
@@ -915,7 +981,7 @@ class InteStripBarplot extends Component {
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
-        .on("mousemove", function() {
+        .on("mousemove", function () {
           const id = d3.select(this).attr("id");
           let left_num = id.split("@@")[0],
             top_num = id.split("@@")[1];
@@ -1003,18 +1069,22 @@ class InteStripBarplot extends Component {
       samples,
       eventsArr,
       groupDetail,
-      legend_max_length
+      legend_max_length,
+      legendParam
     } = this.state;
 
     let legend = d3.select(".legend-container");
-    d3.select(".legend-container")
-      .selectAll("g")
-      .remove();
+    d3.select(".legend-container").selectAll("g").remove();
 
-    d3.select(".legend-container").attr(
-      "transform",
-      `translate(${width + 10},50)`
-    );
+    d3.select(".legend-container")
+      .attr("transform", `translate(${width + 10},50)`)
+      .append("text")
+      .text(legendParam.legend_title)
+      .attr("class", "legend-title")
+      .attr("transform", "translate(0,-10)")
+      .attr("color", legendParam.legend_title_color)
+      .attr("font-size", legendParam.legend_title_size)
+      .attr("font-family", legendParam.legend_title_font);
 
     for (let i = 0; i < eventsArr.length; i++) {
       let legend_items = legend
@@ -1031,9 +1101,11 @@ class InteStripBarplot extends Component {
 
       let text_details = legend_items
         .append("text")
+        .attr("class", "legend-text-details")
         .text(eventsArr[i])
-        .attr("fill", "#000000")
-        .attr("font-size", "11px");
+        .attr("fill", legendParam.legend_text_color)
+        .attr("font-size", legendParam.legend_text_size)
+        .attr("font-family", legendParam.legend_text_font);
 
       if (groupDetail.group == 1) {
         rect_details
@@ -1100,7 +1172,7 @@ class InteStripBarplot extends Component {
 
       this.timeOut = setTimeout(() => {
         legend_items
-          .on("mouseover", function() {
+          .on("mouseover", function () {
             const arr = [...samples];
             const arr_backup = [...samples];
             const id = d3.select(this).attr("id");
@@ -1118,7 +1190,7 @@ class InteStripBarplot extends Component {
                 .attr("fill-opacity", 0);
             }
           })
-          .on("mouseout", function() {
+          .on("mouseout", function () {
             const arr = [...samples];
             for (let item of arr) {
               d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
@@ -1301,7 +1373,8 @@ class InteStripBarplot extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      legendParam
     } = this.state;
 
     const downMenu = (
@@ -1969,6 +2042,156 @@ class InteStripBarplot extends Component {
                       </div>
                     </div>
                     <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+
+                <LegendSet
+                  legendState={this.state.legendState}
+                  diagramFn={this.diagramFn}
+                />
+                <ItemListContainer tips={this.state.legendState}>
+                  <div className="third-title">文本样式</div>
+                  <div className="caption">
+                    <div className="caption-item1 new-chart-title">标题</div>
+                    <Input
+                      value={legendParam.legend_title}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "legend_title",
+                          "legendParam"
+                        )
+                      }
+                      className="caption-item2 new-right-element"
+                    />
+                  </div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={legendParam.legend_title_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "legend_title_font",
+                          "legendParam"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {fontsize_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={legendParam.legend_title_size}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "legend_title_size",
+                          "legendParam"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: legendParam.legend_title_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(legendParam.legend_title_color)}
+                        </div>
+                        <div className="legend-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move colpick-move-resize  legend-color-colpick"></div>
+                  </div>
+
+                  <div className="third-title">标签样式</div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={legendParam.legend_text_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "legend_text_font",
+                          "legendParam",
+                          "tag"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {fontsize_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={legendParam.legend_text_size}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "legend_text_size",
+                          "legendParam",
+                          "tag"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: legendParam.legend_text_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(legendParam.legend_text_color)}
+                        </div>
+                        <div className="legend-text-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>
