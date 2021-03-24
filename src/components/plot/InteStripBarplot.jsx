@@ -2079,7 +2079,7 @@ class InteStripBarplot extends Component {
                       }
                       className="family-item2 new-family-item2"
                     >
-                      {fontsize_list.map(item => (
+                      {font_list.map(item => (
                         <Option key={item.value} value={item.value}>
                           {item.name}
                         </Option>
