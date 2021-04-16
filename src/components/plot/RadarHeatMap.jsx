@@ -1247,7 +1247,7 @@ class RadarHeatMap extends Component {
                     <Radio.Group
                       onChange={e => this.radioChange(e, "legend_position")}
                       value={legendParam.legend_position}
-                      disabled={chartParam.plot_type == "radar"}
+                      // disabled={chartParam.plot_type == "radar"}
                     >
                       <Radio value="bottom">水平</Radio>
                       <Radio value="right">垂直</Radio>

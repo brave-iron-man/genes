@@ -52,7 +52,7 @@ class ModalComponent extends Component {
                 若用户使用GenesCloud云服务的行为不符合本协议相关规定，GenesCloud在经由通知、举报等途径发现时有权做出独立判断，且有权在无需事先通知用户的情况下立即终止向用户提供部分或全部服务。
               </div>
               <div className="list">
-                用户若通过GenesCloud云服务散布和传播反动、色情或其他违反国家法律、法规的信息，GenesCloud云服务的系统记录将可能作为用户违反法律法规的证据；因用户进行上述内容在GenesCloud云服务的上载、传播而导致任何第三方提出索赔要求或衍生的任何损害或损失，由用户自行承担全部责任。{" "}
+                用户若通过GenesCloud云服务散布和传播反动、色情或其他违反国家法律、法规的信息，GenesCloud云服务的系统记录将可能作为用户违反法律法规的证据；因用户进行上述内容在GenesCloud云服务的上载、传播而导致任何第三方提出索赔要求或衍生的任何损害或损失，由用户自行承担全部责任。
               </div>
             </div>
           </div>
@@ -94,7 +94,7 @@ class ModalComponent extends Component {
               <div className="title1">2. 软件所有权</div>
               <div className="list">
                 GenesCloud云服务为提供分析服务而使用的任何软件（包括但不限于软件中所含的任何图像、照片、动画、录像、录音、音乐、文字和附加程序、随附的帮助材料）的一切权利均属于该软件的著作权人，未经该软件的著作权人许可，用户不得对该软件进行反向工程（reverse
-                engineer）、反向编译（decompile）或反汇编（disassemble），或以其他方式发现其原始编码，以及实施任何涉嫌侵害著作权的行为。{" "}
+                engineer）、反向编译（decompile）或反汇编（disassemble），或以其他方式发现其原始编码，以及实施任何涉嫌侵害著作权的行为。
               </div>
             </div>
             <div className="contents">
@@ -110,7 +110,7 @@ class ModalComponent extends Component {
             <div className="contents">
               <div className="title1">1. 提交数据</div>
               <div className="list">
-                用户可以在任何时候根据本服务条款提交数据给GenesCloud，但必须保证上述数据符合适用的法律法规，并遵守适用的法律法规。成功提交的数据需要进行处理，您授予GenesCloud非独家的汇总和提交数据权利。{" "}
+                用户可以在任何时候根据本服务条款提交数据给GenesCloud，但必须保证上述数据符合适用的法律法规，并遵守适用的法律法规。成功提交的数据需要进行处理，您授予GenesCloud非独家的汇总和提交数据权利。
               </div>
             </div>
             <div className="contents">
@@ -155,7 +155,7 @@ class ModalComponent extends Component {
             <div className="contents">
               <div className="title1">
                 4.
-                未经允许，进入计算机信息网络或者使用计算机信息网络资源的、对计算机信息网络功能进行删除、修改或者增加、存储、处理或者传输的数据和应用程序进行删除、修改或者增加的、故意破坏程序、危害计算机信息网络安全的行为；{" "}
+                未经允许，进入计算机信息网络或者使用计算机信息网络资源的、对计算机信息网络功能进行删除、修改或者增加、存储、处理或者传输的数据和应用程序进行删除、修改或者增加的、故意破坏程序、危害计算机信息网络安全的行为；
               </div>
             </div>
             <div className="contents">
@@ -251,7 +251,7 @@ class ModalComponent extends Component {
             <div className="contents">
               <div className="title1">
                 1.
-                在GenesCloud开放测试期间可能会存在程序错误，如因此类情况造成用户数据丢失，GenesCloud服务无需为此承担任何责任。在开放测试期间，用户应自行将上传的数据进行妥善备份；{" "}
+                在GenesCloud开放测试期间可能会存在程序错误，如因此类情况造成用户数据丢失，GenesCloud服务无需为此承担任何责任。在开放测试期间，用户应自行将上传的数据进行妥善备份；
               </div>
             </div>
             <div className="contents">
@@ -332,19 +332,19 @@ class ModalComponent extends Component {
             <div className="contents">
               <div className="title1">
                 2.
-                本协议一经公布即生效，GenesCloud有权随时对协议内容进行修改，修改后的结果公布于GenesCloud服务网站上。如果不同意GenesCloud服务对本协议相关条款所做的修改，用户有权停止使用网络服务。如果用户继续使用网络服务，则视为用户接受GenesCloud对本协议相关条款所做的修改。{" "}
+                本协议一经公布即生效，GenesCloud有权随时对协议内容进行修改，修改后的结果公布于GenesCloud服务网站上。如果不同意GenesCloud服务对本协议相关条款所做的修改，用户有权停止使用网络服务。如果用户继续使用网络服务，则视为用户接受GenesCloud对本协议相关条款所做的修改。
               </div>
             </div>
             <div className="contents">
               <div className="title1">
                 3.
-                GenesCloud服务对于用户所有的通知均可通过网页公告、电子邮件、手机短信或常规的信件传送等方式进行；该等通知于发送之日视为已送达收件人。{" "}
+                GenesCloud服务对于用户所有的通知均可通过网页公告、电子邮件、手机短信或常规的信件传送等方式进行；该等通知于发送之日视为已送达收件人。
               </div>
             </div>
             <div className="contents">
               <div className="title1">
                 4.
-                本协议的订立、执行和解释及争议的解决均应适用中国法律并受中国法院管辖。如双方就本协议内容或其执行发生任何争议，双方应尽量友好协商解决；协商不成时，任何一方均可向GenesCloud所在地的人民法院提起诉讼。{" "}
+                本协议的订立、执行和解释及争议的解决均应适用中国法律并受中国法院管辖。如双方就本协议内容或其执行发生任何争议，双方应尽量友好协商解决；协商不成时，任何一方均可向GenesCloud所在地的人民法院提起诉讼。
               </div>
             </div>
             <div className="contents">

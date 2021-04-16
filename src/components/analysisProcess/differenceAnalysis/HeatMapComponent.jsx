@@ -337,6 +337,7 @@ class HeatMapComponent extends Component {
 
   resizeChange = gride => {
     const resize_node = document.getElementById("left-process-content");
+    const height_other = document.getElementById("project-overview-other");
     if (resize_node) {
       const { margin, yLines, xLines, uniqueArr, max_length } = this.state;
       const { clientWidth, clientHeight } = resize_node;
@@ -375,9 +376,19 @@ class HeatMapComponent extends Component {
               width: Number.parseInt(
                 clientWidth * gride * xLines.length + margin.left + margin.right
               ),
-              height: Number.parseInt(
-                clientWidth * gride * yLines.length + margin.top + margin.bottom
-              ),
+              height:
+                height_other.offsetHeight >
+                Number.parseInt(
+                  clientWidth * gride * yLines.length +
+                    margin.top +
+                    margin.bottom
+                )
+                  ? height_other.offsetHeight - margin.bottom
+                  : Number.parseInt(
+                      clientWidth * gride * yLines.length +
+                        margin.top +
+                        margin.bottom
+                    ),
               gridSize: Number.parseInt(clientWidth * gride),
               groupDetail: groupDetail,
               legend_max_length: legend_max_length
@@ -2296,7 +2307,10 @@ class HeatMapComponent extends Component {
                     }}
                   />
                 </div>
-                <div className="project-overview-other chart-container">
+                <div
+                  className="project-overview-other chart-container"
+                  id="project-overview-other"
+                >
                   <div className="charts"></div>
                   <div className="tips-content">
                     <div>
