@@ -805,7 +805,10 @@ export default class Chordplot extends Component {
                   ? res.data.storage.replace(/M/, "") / 1024
                   : Number(res.data.storage.replace(/G/, ""));
               let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+              if (
+                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
+                storageAll
+              ) {
                 const formData = new FormData();
                 formData.append("localfile", file);
                 handleFetchPostJson(api.chordplotLocal, formData)

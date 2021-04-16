@@ -41,7 +41,10 @@ export default class uploadFile extends Component {
                   ? res.data.storage.replace(/M/, "") / 1024
                   : Number(res.data.storage.replace(/G/, ""));
               let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+              if (
+                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
+                storageAll
+              ) {
                 this.uploadApi(file.originFileObj, index);
               } else {
                 message.error("存储空间已达上限！");

@@ -23,10 +23,10 @@ export const verifyRe = /^\d{6}$/;
 export const isSixVerify = /^\d{0,6}$/;
 
 //判断\S 6~32
-export const userLenRe = /^[\w\u4e00-\u9fa5]{6,32}$/i;
+export const userLenRe = /^[_\w\u4e00-\u9fa5]{6,32}$/i;
 
 //判断\S(多个)
-export const userRe = /^[\w\u4e00-\u9fa5]+$/i;
+export const userRe = /^[_\w\u4e00-\u9fa5]+$/i;
 // export const userRe = /^\S+$/g;
 
 //中文
