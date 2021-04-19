@@ -14,6 +14,16 @@ import "../../style/courseDetails";
 const { Panel } = Collapse;
 
 const { TabPane } = Tabs;
+
+const sortFn = (a, b) => {
+  if (a > b) {
+    return 1;
+  } else if (a < b) {
+    return -1;
+  } else {
+    return 0;
+  }
+};
 class CourseDetails extends Component {
   state = {
     subject_name: "",
@@ -69,7 +79,7 @@ class CourseDetails extends Component {
                   id: item.id,
                   video_id: item.video_id,
                   video_time: item.video_time,
-                  videName: item.video_name,
+                  videoName: item.video_name,
                   subArr: []
                 });
                 ++subCurIndex;
@@ -78,7 +88,7 @@ class CourseDetails extends Component {
                   for (let j = 0; j < detailArr[i].arr.length; j++) {
                     if (
                       detailArr[i].arr[j].subArr.length &&
-                      detailArr[i].arr[j].videName === item.second_class
+                      detailArr[i].arr[j].videoName === item.second_class
                     ) {
                       repeat = true;
                       detailArr[i].arr[j].subArr.push({
@@ -95,7 +105,7 @@ class CourseDetails extends Component {
                 if (!subTitle) {
                   subTitle = item.second_class;
                   detailArr[curIndex].arr.push({
-                    videName: subTitle,
+                    videoName: subTitle,
                     subArr: []
                   });
                 }
@@ -109,7 +119,7 @@ class CourseDetails extends Component {
                 } else {
                   subTitle = item.second_class;
                   detailArr[curIndex].arr.push({
-                    videName: subTitle,
+                    videoName: subTitle,
                     subArr: []
                   });
                   ++subCurIndex;
@@ -135,7 +145,7 @@ class CourseDetails extends Component {
                       id: item.id,
                       video_id: item.video_id,
                       video_time: item.video_time,
-                      videName: item.video_name,
+                      videoName: item.video_name,
                       subArr: []
                     }
                   ]
@@ -146,7 +156,7 @@ class CourseDetails extends Component {
                   title,
                   arr: [
                     {
-                      videName: subTitle,
+                      videoName: subTitle,
                       subArr: [
                         {
                           id: item.id,
@@ -161,33 +171,16 @@ class CourseDetails extends Component {
               }
             }
           });
-          detailArr.forEach((item, index) => {
-            item.arr.forEach((val, i) => {
-              detailArr[index].arr[i].subArr.sort((a, b) => {
-                if (a.subVideoName > b.subVideoName) {
-                  return 1;
-                } else if (a.subVideoName < b.subVideoName) {
-                  return -1;
-                } else {
-                  return 0;
-                }
-              });
-            });
-          });
-          console.log(detailArr);
           detailArr.sort((a, b) => {
-            return parseFloat(a.title) - parseFloat(b.title);
+            return sortFn(a.title, b.title);
           });
-          detailArr.forEach((item, index) => {
-            detailArr[index].arr.sort((a, b) => {
-              return parseFloat(a.videoName) - parseFloat(b.videoName);
-            });
-          });
-
           detailArr.forEach((item, i) => {
+            detailArr[i].arr.sort((a, b) => {
+              return sortFn(a.videoName, b.videoName);
+            });
             detailArr[i].arr.forEach((subItem, j) => {
               detailArr[i].arr[j].subArr.sort((a, b) => {
-                return a.id - b.id;
+                return sortFn(a.id, b.id);
               });
             });
           });
@@ -344,7 +337,7 @@ class CourseDetails extends Component {
                                     <Panel
                                       header={
                                         <span className="cdwclwul-collapse-title">
-                                          {firstItem.videName}
+                                          {firstItem.videoName}
                                         </span>
                                       }
                                       key="11"
@@ -403,7 +396,7 @@ class CourseDetails extends Component {
                                       className="cdwclwul-title-item1"
                                     />
                                     <span className="cdwclwul-title-item2">
-                                      {firstItem.videName}
+                                      {firstItem.videoName}
                                     </span>
                                     {/* <span className="cdwclwul-title-item3">
                                       如何快速绘制图表？
