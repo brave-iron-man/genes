@@ -1,4 +1,14 @@
 import React from "react";
+import { message } from "antd";
+import { storageFn } from "../../../utils/utils";
+import { history } from "../../../App";
+
+if (!storageFn("token")) {
+  message.error("请先登录!");
+  history.push({
+    pathname: "/login"
+  });
+}
 
 const MethodExample = () => {
   return (
