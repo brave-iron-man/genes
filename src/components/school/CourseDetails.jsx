@@ -180,7 +180,7 @@ class CourseDetails extends Component {
             });
             detailArr[i].arr.forEach((subItem, j) => {
               detailArr[i].arr[j].subArr.sort((a, b) => {
-                return sortFn(a.id, b.id);
+                return sortFn(a.subVideoName, b.subVideoName);
               });
             });
           });

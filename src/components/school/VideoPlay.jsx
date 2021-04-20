@@ -316,7 +316,7 @@ export default class videoPlay extends Component {
             });
             item.arr.forEach((val, i) => {
               detailArr[index].arr[i].subArr.sort((a, b) => {
-                return sortFn(a.id, b.id);
+                return sortFn(a.subVideoName, b.subVideoName);
               });
             });
           });
