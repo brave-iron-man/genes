@@ -1570,8 +1570,8 @@ class GoEnrichment extends Component {
       legend: legend_xml ? legend_xml : "",
       prefix:
         this.state.selectValue === "first-image"
-          ? this.state.compare_name + "-柱状图"
-          : this.state.compare_name + "-因子图",
+          ? this.state.compare_group + "-柱状图"
+          : this.state.compare_group + "-因子图",
       type: type,
       size: [width, height]
     })

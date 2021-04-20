@@ -1576,8 +1576,8 @@ class KeggEnrichment extends Component {
       source: xml,
       prefix:
         this.state.selectValue === "first-image"
-          ? this.state.compare_name + "-柱状图"
-          : this.state.compare_name + "-因子图",
+          ? this.state.compare_group + "-柱状图"
+          : this.state.compare_group + "-因子图",
       legend: legend_xml ? legend_xml : "",
       type: type,
       size: [width, height]
