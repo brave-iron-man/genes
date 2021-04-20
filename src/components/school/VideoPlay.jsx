@@ -41,6 +41,16 @@ const collectCountFn = num => {
   }
 };
 
+const sortFn = (a, b) => {
+  if (a > b) {
+    return 1;
+  } else if (a < b) {
+    return -1;
+  } else {
+    return 0;
+  }
+};
+
 export default class videoPlay extends Component {
   state = {
     show: true, // 推荐右侧显示隐藏
@@ -214,15 +224,9 @@ export default class videoPlay extends Component {
             if (title === item.first_class) {
               if (item.second_class === "null") {
                 detailArr[curIndex].arr.push({
-                  id: item.id,
-                  video_id: item.video_id,
-                  video_time: item.video_time,
-                  videName: item.video_name,
-                  video_name: item.video_name,
-                  play_url: item.play_url,
-                  video_intro: item.video_intro,
-                  special_class: item.special_class,
-                  subArr: []
+                  ...item,
+                  subArr: [],
+                  videoName: item.video_name
                 });
                 ++subCurIndex;
               } else {
@@ -230,18 +234,12 @@ export default class videoPlay extends Component {
                   for (let j = 0; j < detailArr[i].arr.length; j++) {
                     if (
                       detailArr[i].arr[j].subArr.length &&
-                      detailArr[i].arr[j].videName === item.second_class
+                      detailArr[i].arr[j].videoName === item.second_class
                     ) {
                       repeat = true;
                       detailArr[i].arr[j].subArr.push({
-                        id: item.id,
-                        video_id: item.video_id,
-                        video_time: item.video_time,
-                        subVideoName: item.video_name,
-                        video_name: item.video_name,
-                        play_url: item.play_url,
-                        special_class: item.special_class,
-                        video_intro: item.video_intro
+                        ...item,
+                        subVideoName: item.video_name
                       });
                       break;
                     }
@@ -251,37 +249,25 @@ export default class videoPlay extends Component {
                 if (!subTitle) {
                   subTitle = item.second_class;
                   detailArr[curIndex].arr.push({
-                    videName: subTitle,
+                    videoName: subTitle,
                     subArr: []
                   });
                 }
                 if (subTitle === item.second_class) {
                   detailArr[curIndex].arr[subCurIndex].subArr.push({
-                    id: item.id,
-                    video_id: item.video_id,
-                    video_time: item.video_time,
-                    subVideoName: item.video_name,
-                    video_name: item.video_name,
-                    play_url: item.play_url,
-                    special_class: item.special_class,
-                    video_intro: item.video_intro
+                    ...item,
+                    subVideoName: item.video_name
                   });
                 } else {
                   subTitle = item.second_class;
                   detailArr[curIndex].arr.push({
-                    videName: subTitle,
+                    videoName: subTitle,
                     subArr: []
                   });
                   ++subCurIndex;
                   detailArr[curIndex].arr[subCurIndex].subArr.push({
-                    id: item.id,
-                    video_id: item.video_id,
-                    video_time: item.video_time,
-                    subVideoName: item.video_name,
-                    video_name: item.video_name,
-                    play_url: item.play_url,
-                    special_class: item.special_class,
-                    video_intro: item.video_intro
+                    ...item,
+                    subVideoName: item.video_name
                   });
                 }
               }
@@ -296,15 +282,9 @@ export default class videoPlay extends Component {
                   title,
                   arr: [
                     {
-                      id: item.id,
-                      video_id: item.video_id,
-                      video_time: item.video_time,
-                      videName: item.video_name,
-                      video_name: item.video_name,
-                      play_url: item.play_url,
-                      special_class: item.special_class,
-                      video_intro: item.video_intro,
-                      subArr: []
+                      ...item,
+                      subArr: [],
+                      videoName: item.video_name
                     }
                   ]
                 };
@@ -314,17 +294,11 @@ export default class videoPlay extends Component {
                   title,
                   arr: [
                     {
-                      videName: subTitle,
+                      videoName: subTitle,
                       subArr: [
                         {
-                          id: item.id,
-                          video_id: item.video_id,
-                          video_time: item.video_time,
-                          subVideoName: item.video_name,
-                          video_name: item.video_name,
-                          play_url: item.play_url,
-                          special_class: item.special_class,
-                          video_intro: item.video_intro
+                          ...item,
+                          subVideoName: item.video_name
                         }
                       ]
                     }
@@ -333,16 +307,16 @@ export default class videoPlay extends Component {
               }
             }
           });
+          detailArr.sort((a, b) => {
+            return sortFn(a.title, b.title);
+          });
           detailArr.forEach((item, index) => {
+            item.arr.sort((a, b) => {
+              return sortFn(a.videoName, b.videoName);
+            });
             item.arr.forEach((val, i) => {
               detailArr[index].arr[i].subArr.sort((a, b) => {
-                if (a.subVideoName > b.subVideoName) {
-                  return 1;
-                } else if (a.subVideoName < b.subVideoName) {
-                  return -1;
-                } else {
-                  return 0;
-                }
+                return sortFn(a.subVideoName, b.subVideoName);
               });
             });
           });
@@ -565,7 +539,7 @@ export default class videoPlay extends Component {
                                 <Panel
                                   header={
                                     <span className="vparcul-submain-title">
-                                      {firstItem.videName}
+                                      {firstItem.videoName}
                                     </span>
                                   }
                                 >
@@ -634,7 +608,7 @@ export default class videoPlay extends Component {
                                   className="vparcul-title-item1"
                                 />
                                 <span className="vparcul-title-item2">
-                                  {firstItem.videName}
+                                  {firstItem.videoName}
                                 </span>
                                 {/* <span className="vparcul-title-item3">
                                     如何快速绘制图表？
