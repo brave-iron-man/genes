@@ -182,7 +182,6 @@ class CloudClassroom extends Component {
     const { hash } = this.props.location;
     this.showList();
     this.videoListFn();
-    this.subjectsFn();
 
     this.setState({
       activeKey: hash === "#key" ? "0" : "1"
@@ -243,6 +242,7 @@ class CloudClassroom extends Component {
             courseBool: false
           });
         }
+        this.subjectsFn();
       })
       .catch(err => {
         this.setState({
