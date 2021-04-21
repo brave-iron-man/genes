@@ -204,9 +204,12 @@ export default class VideoScreen extends Component {
 
   // 筛选条件事件
   screenFn = (type, index) => {
-    let { secondScreenArr, page, searchValue } = this.state;
+    let { secondScreenArr, searchValue } = this.state;
     this.state[type][index].checked = true;
-    this.setState(changeChecked(this.state[type], type, index));
+    this.setState({
+      page: 1,
+      ...changeChecked(this.state[type], type, index)
+    });
     this.videoListFn(
       screenParamsFn(
         searchValue,
@@ -214,7 +217,7 @@ export default class VideoScreen extends Component {
         this.state.courseArr,
         this.state.chargeArr,
         secondScreenArr,
-        page
+        1
       )
     );
   };
@@ -226,7 +229,6 @@ export default class VideoScreen extends Component {
       productArr,
       courseArr,
       chargeArr,
-      page,
       searchValue
     } = this.state;
     secondScreenArr.forEach((item, i) => {
@@ -234,6 +236,7 @@ export default class VideoScreen extends Component {
     });
     secondScreenArr[index].checked = true;
     this.setState({
+      page: 1,
       secondScreenArr
     });
     this.videoListFn(
@@ -243,7 +246,7 @@ export default class VideoScreen extends Component {
         courseArr,
         chargeArr,
         secondScreenArr,
-        page
+        1
       )
     );
   };
