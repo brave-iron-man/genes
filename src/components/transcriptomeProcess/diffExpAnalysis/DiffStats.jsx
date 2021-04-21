@@ -117,7 +117,7 @@ class DiffStats extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "Number of gene",
         y_title_font: "Arial",
         y_title_size: "12",
         y_title_color: "#000000",
@@ -484,6 +484,9 @@ class DiffStats extends Component {
           text: legendSet.legend_title
         }
       }
+    });
+    this.setState({
+      yAxisSet: yAxisSet
     });
   };
 
@@ -1458,6 +1461,8 @@ class DiffStats extends Component {
                           inputChartChange={value =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
+                          isValue={true}
+                          inputValue={yAxisSet.y_title}
                           fontsizeValue={yAxisSet.y_title_size}
                           fontValue={yAxisSet.y_title_font}
                           selecteOtherChange={(value, type) => {

@@ -193,18 +193,39 @@ class Volcano extends Component {
           res.data.record_list.forEach(item => {
             recordArr.push(item.record);
           });
-        this.setState({
-          recordArr: recordArr,
-          base_record: recordArr[0],
-          record_list: res.data.record_list,
-          FC: res.data.record_list[0] ? res.data.record_list[0].FC : "",
-          sigLevel: res.data.record_list[0]
-            ? res.data.record_list[0].sigLevel
-            : "",
-          sigMethod: res.data.record_list[0]
-            ? res.data.record_list[0].sigMethod
-            : ""
-        });
+
+        this.setState(
+          {
+            recordArr: recordArr,
+            base_record: recordArr[0],
+            record_list: res.data.record_list,
+            FC: res.data.record_list[0] ? res.data.record_list[0].FC : "",
+            sigLevel: res.data.record_list[0]
+              ? res.data.record_list[0].sigLevel
+              : "",
+            sigMethod: res.data.record_list[0]
+              ? res.data.record_list[0].sigMethod
+              : ""
+          },
+          () => {
+            const { yAxisSet, selectValue, sigMethod, xAxisSet } = this.state;
+            if (selectValue == "first-image") {
+              if (sigMethod == "pvalue") {
+                yAxisSet["y_title"] = "-log10(pvalue)";
+              } else {
+                yAxisSet["y_title"] = "-log10(padjust)";
+              }
+              xAxisSet["x_title"] = "log2(FoldChange)";
+            } else {
+              yAxisSet["y_title"] = "M";
+              xAxisSet["x_title"] = "A";
+            }
+            this.setState({
+              yAxisSet: yAxisSet,
+              xAxisSet: xAxisSet
+            });
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -232,7 +253,14 @@ class Volcano extends Component {
   };
 
   selectChange = (name, value) => {
-    let { record_list, FC, sigLevel, sigMethod } = this.state;
+    let {
+      record_list,
+      FC,
+      sigLevel,
+      sigMethod,
+      yAxisSet,
+      xAxisSet
+    } = this.state;
     record_list.forEach(item => {
       if (value === item.record) {
         FC = item.FC;
@@ -240,18 +268,46 @@ class Volcano extends Component {
         sigMethod = item.sigMethod;
       }
     });
+    if (selectValue == "first-image") {
+      if (sigMethod == "pvalue") {
+        yAxisSet["y_title"] = "-log10(pvalue)";
+      } else {
+        yAxisSet["y_title"] = "-log10(padjust)";
+      }
+      xAxisSet["x_title"] = "log2(FoldChange)";
+    } else {
+      yAxisSet["y_title"] = "M";
+      xAxisSet["x_title"] = "A";
+    }
+
     this.setState({
       FC: FC,
       sigLevel: sigLevel,
       sigMethod: sigMethod,
-      [name]: value
+      [name]: value,
+      yAxisSet: yAxisSet,
+      xAxisSet: xAxisSet
     });
   };
 
   chartTypeChange = (e, value) => {
+    const { selectValue, xAxisSet, yAxisSet, sigMethod } = this.state;
+    if (value == "first-image") {
+      if (sigMethod == "pvalue") {
+        yAxisSet["y_title"] = "-log10(pvalue)";
+      } else {
+        yAxisSet["y_title"] = "-log10(padjust)";
+      }
+      xAxisSet["x_title"] = "log2(FoldChange)";
+    } else {
+      yAxisSet["y_title"] = "M";
+      xAxisSet["x_title"] = "A";
+    }
     this.setState(
       {
-        selectValue: value
+        selectValue: value,
+        xAxisSet: xAxisSet,
+        yAxisSet: yAxisSet
       },
       () => {
         this.resizeChange();

@@ -1,6 +1,16 @@
 import React, { Component } from "react";
+import { message } from "antd";
 import "../../style/referencePage";
+import { storageFn } from "../../utils/utils";
+import { history } from "../../App";
 import { referenceList } from "./printPreviewData";
+
+if (!storageFn("token")) {
+  message.error("请先登录!");
+  history.push({
+    pathname: "/login"
+  });
+}
 class ReferencePage extends Component {
   render() {
     return (
