@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import PubSub from "pubsub-js";
 import { history } from "../../../App";
-import { Tabs, Icon, Collapse, message, Checkbox } from "antd";
+import { Tabs, Icon, Collapse, message, Checkbox, Slider, Input } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -185,7 +185,9 @@ class HeatMapComponent extends Component {
         clustering: "cols_rows",
         latin_italics: true,
         species_tree: true,
-        sample_tree: true
+        sample_tree: true,
+        height_coe: 0.02,
+        width_coe: 0.02
       },
       themeSet: {
         main_title: "",
@@ -248,6 +250,8 @@ class HeatMapComponent extends Component {
         right: 0
       },
       gridSize: 0,
+      gridSizeHeight: 0,
+      gridSizeWidth: 0,
       backup_xLines: [],
       backup_yLines: [],
       analysisVisible: false,
@@ -327,17 +331,14 @@ class HeatMapComponent extends Component {
       });
     });
     window.addEventListener("resize", () => {
-      if (this.state.isFold) {
-        this.resizeChange(0.02);
-      } else {
-        this.resizeChange(0.02);
-      }
+      this.resizeChange();
     });
   }
 
-  resizeChange = gride => {
+  resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     const height_other = document.getElementById("project-overview-other");
+    const chartSet = this.state.chartSet;
     if (resize_node) {
       const { margin, yLines, xLines, uniqueArr, max_length } = this.state;
       const { clientWidth, clientHeight } = resize_node;
@@ -374,22 +375,28 @@ class HeatMapComponent extends Component {
           this.setState(
             {
               width: Number.parseInt(
-                clientWidth * gride * xLines.length + margin.left + margin.right
+                clientWidth * chartSet.width_coe * xLines.length +
+                  margin.left +
+                  margin.right
               ),
               height:
                 height_other.offsetHeight >
                 Number.parseInt(
-                  clientWidth * gride * yLines.length +
+                  clientWidth * chartSet.height_coe * yLines.length +
                     margin.top +
                     margin.bottom
                 )
                   ? height_other.offsetHeight - margin.bottom
                   : Number.parseInt(
-                      clientWidth * gride * yLines.length +
+                      clientWidth * chartSet.height_coe * yLines.length +
                         margin.top +
                         margin.bottom
                     ),
-              gridSize: Number.parseInt(clientWidth * gride),
+              gridSize: Number.parseInt(clientWidth * 0.02),
+              gridSizeHeight: Number.parseInt(
+                clientWidth * chartSet.height_coe
+              ),
+              gridSizeWidth: Number.parseInt(clientWidth * chartSet.width_coe),
               groupDetail: groupDetail,
               legend_max_length: legend_max_length
             },
@@ -492,6 +499,19 @@ class HeatMapComponent extends Component {
       },
       () => {
         this.createHeatMap();
+      }
+    );
+  };
+
+  transparencyChange = (value, name) => {
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.resizeChange();
       }
     );
   };
@@ -774,6 +794,8 @@ class HeatMapComponent extends Component {
       height,
       margin,
       gridSize,
+      gridSizeWidth,
+      gridSizeHeight,
       chartSet,
       themeSet,
       xAxisSet,
@@ -900,8 +922,11 @@ class HeatMapComponent extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSize + 5 + toRight},${
-          i * gridSize + gridSize / 2 + toBottom + 5
+        // return `translate(${xLines.length * gridSize + 5 + toRight},${
+        //   i * gridSize + gridSize / 2 + toBottom + 5
+        // })`;
+        return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
+          i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
         })`;
       })
       .attr("text-anchor", "start")
@@ -932,9 +957,12 @@ class HeatMapComponent extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
-          yLines.length * gridSize + 6 + toBottom
-        })rotate(-90)`;
+        // return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
+        //   yLines.length * gridSize + 6 + toBottom
+        // })rotate(-90)`;
+        return `translate(${
+          i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
+        },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", xAxisSet.x_text_color)
@@ -976,22 +1004,32 @@ class HeatMapComponent extends Component {
       .append("rect")
       .attr("class", d => {
         return `xLines${Number.parseInt(
-          xLines.indexOf(d.hour) * gridSize + toRight
+          // xLines.indexOf(d.hour) * gridSize + toRight
+          xLines.indexOf(d.hour) * gridSizeWidth + toRight
         )} yLines${Number.parseInt(
-          yLines.indexOf(d.day) * gridSize + toBottom
+          // yLines.indexOf(d.day) * gridSize + toBottom
+          yLines.indexOf(d.day) * gridSizeHeight + toBottom
         )}`;
       })
       .attr("x", d => {
-        return Number.parseInt(xLines.indexOf(d.hour) * gridSize + toRight);
+        // return Number.parseInt(xLines.indexOf(d.hour) * gridSize + toRight);
+        return Number.parseInt(
+          xLines.indexOf(d.hour) * gridSizeWidth + toRight
+        );
       })
       .attr("y", d => {
-        return Number.parseInt(yLines.indexOf(d.day) * gridSize + toBottom);
+        // return Number.parseInt(yLines.indexOf(d.day) * gridSize + toBottom);
+        return Number.parseInt(
+          yLines.indexOf(d.day) * gridSizeHeight + toBottom
+        );
       })
       .attr("id", d => {
         return d.value;
       })
-      .attr("width", gridSize)
-      .attr("height", gridSize)
+      // .attr("width", gridSize)
+      // .attr("height", gridSize)
+      .attr("width", gridSizeWidth)
+      .attr("height", gridSizeHeight)
       .style("cursor", "pointer")
       .on("mouseover", function (e) {
         d3.selectAll(
@@ -1004,15 +1042,28 @@ class HeatMapComponent extends Component {
           .style("display", "block")
           .style(
             "left",
-            (xLines.indexOf(e.hour) + 1) * gridSize +
+            //   (xLines.indexOf(e.hour) + 1) * gridSize +
+            //     toRight +
+            //     margin.left +
+            //     offsetX +
+            //     "px"
+            // )
+            (xLines.indexOf(e.hour) + 1) * gridSizeWidth +
               toRight +
               margin.left +
               offsetX +
               "px"
           )
+          // .style(
+          //   "top",
+          //   (yLines.indexOf(e.day) + 1) * gridSize +
+          //     toBottom +
+          //     margin.top +
+          //     "px"
+          // );
           .style(
             "top",
-            (yLines.indexOf(e.day) + 1) * gridSize +
+            (yLines.indexOf(e.day) + 1) * gridSizeHeight +
               toBottom +
               margin.top +
               "px"
@@ -1056,8 +1107,13 @@ class HeatMapComponent extends Component {
       .attr(
         "transform",
         `translate(${
+          // margin.left +
+          // gridSize * xLines.length +
+          // toRight +
+          // this.state.max_length * 8
+
           margin.left +
-          gridSize * xLines.length +
+          gridSizeWidth * xLines.length +
           toRight +
           this.state.max_length * 8
         },${margin.top + toBottom})`
@@ -1211,11 +1267,13 @@ class HeatMapComponent extends Component {
       .enter()
       .append("rect")
       .attr("x", d => {
-        return d.x * gridSize + toRight;
+        // return d.x * gridSize + toRight;
+        return d.x * gridSizeWidth + toRight;
       })
       .attr("y", toBottom - this.state.groupHeight)
       .attr("width", d => {
-        return d.w * gridSize;
+        // return d.w * gridSize;
+        return d.w * gridSizeWidth;
       })
       .attr("height", this.state.groupHeight - 3)
       .style("fill", d => {
@@ -1228,8 +1286,13 @@ class HeatMapComponent extends Component {
       .attr(
         "transform",
         `translate(${
+          // margin.left +
+          // gridSize * xLines.length +
+          // toRight +
+          // 50 +
+          // this.state.max_length * 8
           margin.left +
-          gridSize * xLines.length +
+          gridSizeWidth * xLines.length +
           toRight +
           50 +
           this.state.max_length * 8
@@ -1335,7 +1398,8 @@ class HeatMapComponent extends Component {
     for (let i = 0; i < yLines.length; i++) {
       yLines_num.push({
         name: yLines[i],
-        num: gridSize / 2 + i * gridSize
+        // num: gridSize / 2 + i * gridSize
+        num: gridSizeHeight / 2 + i * gridSizeHeight
       });
     }
 
@@ -1464,7 +1528,8 @@ class HeatMapComponent extends Component {
     for (let i = 0; i < xLines.length; i++) {
       xLines_num.push({
         name: xLines[i],
-        num: gridSize / 2 + i * gridSize
+        // num: gridSize / 2 + i * gridSize
+        num: gridSizeWidth / 2 + i * gridSizeWidth
       });
     }
 
@@ -2004,11 +2069,7 @@ class HeatMapComponent extends Component {
             },
             () => {
               this.timer = setTimeout(() => {
-                if (this.state.isFold) {
-                  this.resizeChange(0.02);
-                } else {
-                  this.resizeChange(0.02);
-                }
+                this.resizeChange();
               }, 500);
             }
           );
@@ -2129,11 +2190,7 @@ class HeatMapComponent extends Component {
       isFold: value
     });
     if (!this.state.message_tip) {
-      if (value) {
-        this.resizeChange(0.02);
-      } else {
-        this.resizeChange(0.02);
-      }
+      this.resizeChange();
     }
   };
 
@@ -2165,12 +2222,20 @@ class HeatMapComponent extends Component {
         })
         .attr("transform", (d, i) => {
           return `translate(${
-            i * this.state.gridSize +
+            // i * this.state.gridSize +
+            // 5 +
+            // this.state.gridSize / 2 +
+            // this.state.toRight
+            i * this.state.gridSizeWidth +
             5 +
-            this.state.gridSize / 2 +
+            this.state.gridSizeWidth / 2 +
             this.state.toRight
           },${
-            this.state.yLines.length * this.state.gridSize +
+            // this.state.yLines.length * this.state.gridSize +
+            // 6 +
+            // this.state.toBottom
+
+            this.state.yLines.length * this.state.gridSizeHeight +
             6 +
             this.state.toBottom
           })rotate(-90)`;
@@ -2564,6 +2629,115 @@ class HeatMapComponent extends Component {
                             labelName="拉丁文斜体"
                             radioChartChange={this.radioChartChange}
                           />
+
+                          <div
+                            className="form-details"
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            <span className="form-label">单元格宽度</span>
+                            <div className="form-element">
+                              <Slider
+                                min={0.01}
+                                max={0.1}
+                                step={0.01}
+                                value={chartSet.width_coe}
+                                onChange={value =>
+                                  this.transparencyChange(value, "width_coe")
+                                }
+                                style={{
+                                  width: 220,
+                                  margin: 0
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <div
+                            className="form-details"
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              padding: 0,
+                              position: "relative",
+                              top: "-10px"
+                            }}
+                          >
+                            <span className="form-label"></span>
+                            <div
+                              className="form-element"
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                fontWeight: 300
+                              }}
+                            >
+                              <span>0.01</span>
+                              <Input
+                                style={{
+                                  width: "52px",
+                                  marginLeft: "62px",
+                                  marginRight: "62px"
+                                }}
+                                disabled={true}
+                                value={chartSet.width_coe}
+                              />
+                              <span>0.1</span>
+                            </div>
+                          </div>
+
+                          <div
+                            className="form-details"
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            <span className="form-label">单元格高度</span>
+                            <div className="form-element">
+                              <Slider
+                                min={0.01}
+                                max={0.1}
+                                step={0.01}
+                                value={chartSet.height_coe}
+                                onChange={value =>
+                                  this.transparencyChange(value, "height_coe")
+                                }
+                                style={{
+                                  width: 220,
+                                  margin: 0
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          <div
+                            className="form-details"
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              padding: 0,
+                              position: "relative",
+                              top: "-10px"
+                            }}
+                          >
+                            <span className="form-label"></span>
+                            <div
+                              className="form-element"
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                fontWeight: 300
+                              }}
+                            >
+                              <span>0.01</span>
+                              <Input
+                                style={{
+                                  width: "52px",
+                                  marginLeft: "62px",
+                                  marginRight: "62px"
+                                }}
+                                disabled={true}
+                                value={chartSet.height_coe}
+                              />
+                              <span>0.1</span>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </Panel>
