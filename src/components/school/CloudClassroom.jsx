@@ -35,7 +35,7 @@ const tabArr = [
   },
   {
     title: "云图书",
-    txt: "特色图书，无限畅阅",
+    txt: "特色图书，自由畅阅",
     icon: "icon-g_book1",
     activeIcon: "icon-book",
     class: "clb-render-three"
@@ -72,7 +72,7 @@ const DocList = props => {
             );
           }}
         >
-          查看更多>
+          查看更多&gt;
         </span>
       </div>
       {props.arr.length ? (

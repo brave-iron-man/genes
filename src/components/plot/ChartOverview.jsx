@@ -258,7 +258,6 @@ class ChartOverview extends Component {
       hotRecenValue
     } = this.state;
     const { data, thumbsUp, showPopup, dataVisible } = this.props.args;
-    console.log(this.props);
     let new_count = 0,
       new_arr = [];
     !!data.length &&

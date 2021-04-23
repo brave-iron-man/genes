@@ -96,8 +96,8 @@ class HeatMapPlot extends Component {
         show_name: "cols_rows",
         clustering: "cols_rows",
         latin_italics: true,
-        width_coe: 0.03,
-        height_coe: 0.03
+        width_coe: 3,
+        height_coe: 3
       },
       themeParam: {
         main_title: "",
@@ -148,10 +148,8 @@ class HeatMapPlot extends Component {
         bottom: 100,
         right: 0
       },
-      gridSize: 0,
       gridSizeWidth: 0,
       gridSizeHeight: 0,
-
       backup_xLines: [],
       backup_yLines: [],
       groupHeight: 20,
@@ -323,18 +321,21 @@ class HeatMapPlot extends Component {
         this.setState(
           {
             width: Number.parseInt(
-              clientWidth * chartParam.width_coe * xLines.length +
+              clientWidth * (chartParam.width_coe / 100) * xLines.length +
                 margin.left +
                 margin.right
             ),
             height: Number.parseInt(
-              clientWidth * chartParam.height_coe * yLines.length +
+              clientWidth * (chartParam.height_coe / 100) * yLines.length +
                 margin.top +
                 margin.bottom
             ),
-            gridSize: Number.parseInt(clientWidth * 0.03),
-            gridSizeWidth: Number.parseInt(clientWidth * chartParam.width_coe),
-            gridSizeHeight: Number.parseInt(clientWidth * chartParam.height_coe)
+            gridSizeWidth: Number.parseInt(
+              clientWidth * (chartParam.width_coe / 100)
+            ),
+            gridSizeHeight: Number.parseInt(
+              clientWidth * (chartParam.height_coe / 100)
+            )
           },
           () => {
             this.drawChart();
@@ -1004,7 +1005,6 @@ class HeatMapPlot extends Component {
       width,
       height,
       margin,
-      gridSize,
       gridSizeWidth,
       gridSizeHeight,
       chartParam,
@@ -1110,9 +1110,6 @@ class HeatMapPlot extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        // return `translate(${xLines.length * gridSize + 5 + toRight},${
-        //   i * gridSize + gridSize / 2 + toBottom + 5
-        // })`;
         return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
           i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
         })`;
@@ -1152,9 +1149,6 @@ class HeatMapPlot extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        // return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
-        //   yLines.length * gridSize + 6 + toBottom
-        // })rotate(-90)`;
         return `translate(${
           i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
         },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
@@ -1207,21 +1201,17 @@ class HeatMapPlot extends Component {
       .append("rect")
       .attr("class", d => {
         return `xLines${Number.parseInt(
-          // xLines.indexOf(d.hour) * gridSize + toRight
           xLines.indexOf(d.hour) * gridSizeWidth + toRight
         )} yLines${Number.parseInt(
-          // yLines.indexOf(d.day) * gridSize + toBottom
           yLines.indexOf(d.day) * gridSizeHeight + toBottom
         )} rect-details-item`;
       })
       .attr("x", d => {
-        // return Number.parseInt(xLines.indexOf(d.hour) * gridSize + toRight);
         return Number.parseInt(
           xLines.indexOf(d.hour) * gridSizeWidth + toRight
         );
       })
       .attr("y", d => {
-        // return Number.parseInt(yLines.indexOf(d.day) * gridSize + toBottom);
         return Number.parseInt(
           yLines.indexOf(d.day) * gridSizeHeight + toBottom
         );
@@ -1229,8 +1219,6 @@ class HeatMapPlot extends Component {
       .attr("id", d => {
         return d.value;
       })
-      // .attr("width", gridSize)
-      // .attr("height", gridSize)
       .attr("width", gridSizeWidth)
       .attr("height", gridSizeHeight)
       .style("cursor", "pointer")
@@ -1245,25 +1233,12 @@ class HeatMapPlot extends Component {
           .style("display", "block")
           .style(
             "left",
-            //   (xLines.indexOf(e.hour) + 1) * gridSize +
-            //     toRight +
-            //     margin.left +
-            //     offsetX +
-            //     "px"
-            // )
             (xLines.indexOf(e.hour) + 1) * gridSizeWidth +
               toRight +
               margin.left +
               offsetX +
               "px"
           )
-          // .style(
-          //   "top",
-          //   (yLines.indexOf(e.day) + 1) * gridSize +
-          //     toBottom +
-          //     margin.top +
-          //     "px"
-          // );
           .style(
             "top",
             (yLines.indexOf(e.day) + 1) * gridSizeHeight +
@@ -1311,16 +1286,6 @@ class HeatMapPlot extends Component {
     const legend_container = svg
       .append("g")
       .attr("class", "legend-container")
-      // .attr(
-      //   "transform",
-      //   `translate(${
-      //     margin.left +
-      //     gridSize * xLines.length +
-      //     toRight +
-      //     this.state.max_length * 10
-      //   },${margin.top + toBottom})`
-      // );
-
       .attr(
         "transform",
         `translate(${
@@ -1431,12 +1396,10 @@ class HeatMapPlot extends Component {
       .enter()
       .append("rect")
       .attr("x", d => {
-        // return d.x * gridSize + toRight;
         return d.x * gridSizeWidth + toRight;
       })
       .attr("y", toBottom - this.state.groupHeight)
       .attr("width", d => {
-        // return d.w * gridSize;
         return d.w * gridSizeWidth;
       })
       .attr(
@@ -1455,11 +1418,6 @@ class HeatMapPlot extends Component {
       .attr(
         "transform",
         `translate(${
-          // margin.left +
-          // gridSize * xLines.length +
-          // toRight +
-          // 50 +
-          // this.state.max_length * 10
           margin.left +
           gridSizeWidth * xLines.length +
           toRight +
@@ -1581,7 +1539,6 @@ class HeatMapPlot extends Component {
     for (let i = 0; i < yLines.length; i++) {
       yLines_num.push({
         name: yLines[i],
-        // num: gridSize / 2 + i * gridSize
         num: gridSizeHeight / 2 + i * gridSizeHeight
       });
     }
@@ -1711,7 +1668,6 @@ class HeatMapPlot extends Component {
     for (let i = 0; i < xLines.length; i++) {
       xLines_num.push({
         name: xLines[i],
-        // num: gridSize / 2 + i * gridSize
         num: gridSizeWidth / 2 + i * gridSizeWidth
       });
     }
@@ -2415,9 +2371,9 @@ class HeatMapPlot extends Component {
                       style={{ display: "flex", alignItems: "center" }}
                     >
                       <Slider
-                        min={0.01}
-                        max={0.1}
-                        step={0.01}
+                        min={1}
+                        max={10}
+                        step={0.5}
                         value={chartParam.width_coe}
                         onChange={value =>
                           this.transparencyChange(value, "width_coe")
@@ -2442,17 +2398,18 @@ class HeatMapPlot extends Component {
                       className="chart-style-item2 new-right-element"
                       style={{ display: "flex", alignItems: "center" }}
                     >
-                      <span>0.01</span>
+                      <span>1</span>
                       <Input
                         style={{
                           width: "52px",
-                          marginLeft: "62px",
-                          marginRight: "62px"
+                          marginLeft: "75px",
+                          marginRight: "75px",
+                          textAlign: "center"
                         }}
                         disabled={true}
                         value={chartParam.width_coe}
                       />
-                      <span>0.1</span>
+                      <span>10</span>
                     </div>
                   </div>
 
@@ -2468,9 +2425,9 @@ class HeatMapPlot extends Component {
                       style={{ display: "flex", alignItems: "center" }}
                     >
                       <Slider
-                        min={0.01}
-                        max={0.1}
-                        step={0.01}
+                        min={1}
+                        max={10}
+                        step={0.5}
                         value={chartParam.height_coe}
                         onChange={value =>
                           this.transparencyChange(value, "height_coe")
@@ -2495,17 +2452,18 @@ class HeatMapPlot extends Component {
                       className="chart-style-item2 new-right-element"
                       style={{ display: "flex", alignItems: "center" }}
                     >
-                      <span>0.01</span>
+                      <span>1</span>
                       <Input
                         style={{
                           width: "52px",
-                          marginLeft: "62px",
-                          marginRight: "62px"
+                          marginLeft: "75px",
+                          marginRight: "75px",
+                          textAlign: "center"
                         }}
                         disabled={true}
                         value={chartParam.height_coe}
                       />
-                      <span>0.1</span>
+                      <span>10</span>
                     </div>
                   </div>
                 </ItemListContainer>
