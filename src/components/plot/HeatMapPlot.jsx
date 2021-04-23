@@ -2972,7 +2972,7 @@ class HeatMapPlot extends Component {
                   chartOpen={this.chartOpen}
                 />
                 <ItemListContainer tips={this.state.legendState}>
-                  <div className="third-title">丰度图例</div>
+                  <div className="third-title">标题样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
                     <Input
@@ -3050,7 +3050,7 @@ class HeatMapPlot extends Component {
                     <div className="colpick-move colpick-move-resize  legend-color-colpick"></div>
                   </div>
 
-                  <div className="third-title">丰度图例标签</div>
+                  <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
                     <Select
