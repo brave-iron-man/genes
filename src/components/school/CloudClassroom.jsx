@@ -343,7 +343,7 @@ class CloudClassroom extends Component {
               <div className="clt-content-left">
                 <div className="cltc-left-title">基因云学院</div>
                 <div className="cltc-left-txt">
-                  多样化的在线知识，让学识技能快速精进
+                  多样化的在线知识，让学识技能更加精进
                 </div>
               </div>
               {/* <img
