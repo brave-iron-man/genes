@@ -665,9 +665,9 @@ class Correlation extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSizeWidth + 5 + gridSize / 2 + toRight},${
-          yLines.length * gridSizeHeight + 6 + toBottom
-        })rotate(-90)`;
+        return `translate(${
+          i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
+        },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", xAxisSet.x_text_color)
