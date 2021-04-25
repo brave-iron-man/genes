@@ -1,7 +1,17 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
 import PubSub from "pubsub-js";
-import { Tabs, Icon, Collapse, message, Menu, Dropdown, Tooltip } from "antd";
+import {
+  Tabs,
+  Icon,
+  Collapse,
+  message,
+  Menu,
+  Dropdown,
+  Tooltip,
+  Slider,
+  Input
+} from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -137,7 +147,9 @@ class RandomForest extends Component {
         color_name: "first_color",
         add_grid: true,
         bar_color: "#c4c4cc",
-        latin_italics: true
+        latin_italics: true,
+        height_coe: 2,
+        width_coe: 2
       },
       themeSet: {
         main_title: "",
@@ -162,7 +174,7 @@ class RandomForest extends Component {
         top: 40,
         left: 150,
         bottom: 100,
-        right: 80
+        right: 220
       },
       rect_W: 0,
       gridSize_H: 0,
@@ -239,34 +251,36 @@ class RandomForest extends Component {
       }
     );
     window.addEventListener("resize", () => {
-      if (this.state.isFold) {
-        this.resizeChange(0.015);
-      } else {
-        this.resizeChange(0.02);
-      }
+      this.resizeChange();
     });
   }
 
-  resizeChange = gride => {
+  resizeChange = () => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const { margin, yLines, xLines } = this.state;
+      const { margin, yLines, xLines, chartSet } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         if (!this.state.message_tip) {
           this.setState(
             {
               width: Number.parseInt(
-                clientWidth * gride * xLines.length +
+                clientWidth * (chartSet.width_coe / 100) * xLines.length +
                   margin.left +
                   margin.right +
                   Number.parseInt(clientWidth * 0.15)
               ),
               height: Number.parseInt(
-                clientWidth * gride * yLines.length + margin.top + margin.bottom
+                clientWidth * (chartSet.height_coe / 100) * yLines.length +
+                  margin.top +
+                  margin.bottom
               ),
-              gridSize_W: Number.parseInt(clientWidth * gride),
-              gridSize_H: Number.parseInt(clientWidth * gride),
+              gridSize_W: Number.parseInt(
+                clientWidth * (chartSet.width_coe / 100)
+              ),
+              gridSize_H: Number.parseInt(
+                clientWidth * (chartSet.height_coe / 100)
+              ),
               rect_W: Number.parseInt(clientWidth * 0.15)
             },
             () => {
@@ -367,6 +381,19 @@ class RandomForest extends Component {
         d3.selectAll(".main-title-text").attr("font-size", value);
       }
     }
+  };
+
+  transparencyChange = (value, name) => {
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   radioChartChange = value => {
@@ -992,11 +1019,7 @@ class RandomForest extends Component {
             },
             () => {
               this.timer = setTimeout(() => {
-                if (this.state.isFold) {
-                  this.resizeChange(0.015);
-                } else {
-                  this.resizeChange(0.02);
-                }
+                this.resizeChange();
               }, 500);
             }
           );
@@ -1098,11 +1121,7 @@ class RandomForest extends Component {
       isFold: value
     });
     if (!this.state.message_tip) {
-      if (value) {
-        this.resizeChange(0.015);
-      } else {
-        this.resizeChange(0.02);
-      }
+      this.resizeChange();
     }
   };
 
@@ -1528,6 +1547,117 @@ class RandomForest extends Component {
                             labelName="拉丁文斜体"
                             radioChartChange={this.radioChartChange}
                           />
+
+                          <div
+                            className="form-details"
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            <span className="form-label">单元格宽度</span>
+                            <div className="form-element">
+                              <Slider
+                                min={1}
+                                max={10}
+                                step={0.5}
+                                value={chartSet.width_coe}
+                                onChange={value =>
+                                  this.transparencyChange(value, "width_coe")
+                                }
+                                style={{
+                                  width: 220,
+                                  margin: 0
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <div
+                            className="form-details"
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              padding: 0,
+                              position: "relative",
+                              top: "-10px"
+                            }}
+                          >
+                            <span className="form-label"></span>
+                            <div
+                              className="form-element"
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                fontWeight: 300
+                              }}
+                            >
+                              <span>1</span>
+                              <Input
+                                style={{
+                                  width: "52px",
+                                  marginLeft: "75px",
+                                  marginRight: "75px",
+                                  textAlign: "center"
+                                }}
+                                disabled={true}
+                                value={chartSet.width_coe}
+                              />
+                              <span>10</span>
+                            </div>
+                          </div>
+
+                          <div
+                            className="form-details"
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            <span className="form-label">单元格高度</span>
+                            <div className="form-element">
+                              <Slider
+                                min={1}
+                                max={10}
+                                step={0.5}
+                                value={chartSet.height_coe}
+                                onChange={value =>
+                                  this.transparencyChange(value, "height_coe")
+                                }
+                                style={{
+                                  width: 220,
+                                  margin: 0
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          <div
+                            className="form-details"
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              padding: 0,
+                              position: "relative",
+                              top: "-10px"
+                            }}
+                          >
+                            <span className="form-label"></span>
+                            <div
+                              className="form-element"
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                fontWeight: 300
+                              }}
+                            >
+                              <span>1</span>
+                              <Input
+                                style={{
+                                  width: "52px",
+                                  marginLeft: "75px",
+                                  marginRight: "75px",
+                                  textAlign: "center"
+                                }}
+                                disabled={true}
+                                value={chartSet.height_coe}
+                              />
+                              <span>10</span>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </Panel>

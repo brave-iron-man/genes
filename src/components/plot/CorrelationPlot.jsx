@@ -8,7 +8,8 @@ import {
   Dropdown,
   Icon,
   message,
-  Radio
+  Radio,
+  Slider
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -92,7 +93,10 @@ class CorrelationPlot extends Component {
         show_name: "cols_rows",
         clustering: "cols_rows",
         latin_italics: true,
-        text_color: "#000000"
+        text_color: "#000000",
+        width_coe: 6,
+        height_coe: 6,
+        text_font_size: 10
       },
       parameterParam: {
         cor_method: "pearson",
@@ -149,7 +153,8 @@ class CorrelationPlot extends Component {
         bottom: 100,
         right: 0
       },
-      gridSize: 0,
+      gridSizeHeight: 0,
+      gridSizeWidth: 0,
       backup_xLines: [],
       backup_yLines: [],
       groupHeight: 20,
@@ -321,7 +326,8 @@ class CorrelationPlot extends Component {
         xLines,
         max_length,
         group_max_length,
-        max_x_length
+        max_x_length,
+        chartParam
       } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -330,12 +336,21 @@ class CorrelationPlot extends Component {
         this.setState(
           {
             width: Number.parseInt(
-              clientWidth * 0.06 * xLines.length + margin.left + margin.right
+              clientWidth * (chartParam.width_coe / 100) * xLines.length +
+                margin.left +
+                margin.right
             ),
             height: Number.parseInt(
-              clientWidth * 0.06 * yLines.length + margin.top + margin.bottom
+              clientWidth * (chartParam.height_coe / 100) * yLines.length +
+                margin.top +
+                margin.bottom
             ),
-            gridSize: Number.parseInt(clientWidth * 0.06)
+            gridSizeHeight: Number.parseInt(
+              clientWidth * (chartParam.height_coe / 100)
+            ),
+            gridSizeWidth: Number.parseInt(
+              clientWidth * (chartParam.width_coe / 100)
+            )
           },
           () => {
             this.drawChart();
@@ -872,6 +887,8 @@ class CorrelationPlot extends Component {
         d3.select(".xLabels-container")
           .selectAll("text")
           .attr("opacity", value == "cols_rows" || value == "cols" ? "1" : "0");
+      } else if (name == "text_font_size") {
+        d3.selectAll(".chartSet-text").attr("font-size", value + "px");
       } else {
         this.drawChart();
       }
@@ -1018,6 +1035,16 @@ class CorrelationPlot extends Component {
     }
   };
 
+  transparencyChange = (value, name) => {
+    const { chartParam } = this.state;
+    chartParam[name] = value;
+    this.setState({
+      chartParam: chartParam
+    });
+    this.resizeChange();
+    this.updateFn();
+  };
+
   colorSelectWrap = () => {
     this.colorSelect(".chartparam-color", ".chartparamcolor-colpick");
     this.colorSelect(".theme-color", ".theme-color-colpick");
@@ -1131,7 +1158,8 @@ class CorrelationPlot extends Component {
       width,
       height,
       margin,
-      gridSize,
+      gridSizeWidth,
+      gridSizeHeight,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1235,8 +1263,8 @@ class CorrelationPlot extends Component {
         return d;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSize + 5 + toRight},${
-          i * gridSize + gridSize / 2 + toBottom + 5
+        return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
+          i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
         })`;
       })
       .attr("text-anchor", "start")
@@ -1274,9 +1302,9 @@ class CorrelationPlot extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
-          yLines.length * gridSize + 6 + toBottom
-        })rotate(-90)`;
+        return `translate(${
+          i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
+        },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", xaxisParam.x_text_color)
@@ -1324,11 +1352,11 @@ class CorrelationPlot extends Component {
         .attr("class", "rect-details")
         .attr(
           "hour_length",
-          `${xLines.indexOf(heatMapData[i].hour) * gridSize + toRight}`
+          `${xLines.indexOf(heatMapData[i].hour) * gridSizeWidth + toRight}`
         )
         .attr(
           "day_length",
-          `${yLines.indexOf(heatMapData[i].day) * gridSize + toBottom}`
+          `${yLines.indexOf(heatMapData[i].day) * gridSizeHeight + toBottom}`
         )
         .attr("hour", `${heatMapData[i].hour}`)
         .attr("day", `${heatMapData[i].day}`)
@@ -1348,7 +1376,7 @@ class CorrelationPlot extends Component {
             .style("display", "block")
             .style(
               "left",
-              (xLines.indexOf(hour) + 1) * gridSize +
+              (xLines.indexOf(hour) + 1) * gridSizeWidth +
                 toRight +
                 margin.left +
                 offsetX +
@@ -1356,7 +1384,7 @@ class CorrelationPlot extends Component {
             )
             .style(
               "top",
-              (yLines.indexOf(day) + 1) * gridSize +
+              (yLines.indexOf(day) + 1) * gridSizeHeight +
                 toBottom +
                 margin.top +
                 "px"
@@ -1392,26 +1420,26 @@ class CorrelationPlot extends Component {
         .attr(
           "class",
           `xLines${Number.parseInt(
-            xLines.indexOf(heatMapData[i].hour) * gridSize + toRight
+            xLines.indexOf(heatMapData[i].hour) * gridSizeWidth + toRight
           )} yLines${Number.parseInt(
-            yLines.indexOf(heatMapData[i].day) * gridSize + toBottom
+            yLines.indexOf(heatMapData[i].day) * gridSizeHeight + toBottom
           )} rect-details-item`
         )
         .attr(
           "x",
           Number.parseInt(
-            xLines.indexOf(heatMapData[i].hour) * gridSize + toRight
+            xLines.indexOf(heatMapData[i].hour) * gridSizeWidth + toRight
           )
         )
         .attr(
           "y",
           Number.parseInt(
-            yLines.indexOf(heatMapData[i].day) * gridSize + toBottom
+            yLines.indexOf(heatMapData[i].day) * gridSizeHeight + toBottom
           )
         )
         .attr("id", heatMapData[i].value)
-        .attr("width", gridSize)
-        .attr("height", gridSize)
+        .attr("width", gridSizeWidth)
+        .attr("height", gridSizeHeight)
         .style("cursor", "pointer")
         .style("fill", colorScale(heatMapData[i].value))
         .style("stroke", "#fefefe")
@@ -1427,17 +1455,17 @@ class CorrelationPlot extends Component {
         .attr(
           "x",
           Number.parseInt(
-            xLines.indexOf(heatMapData[i].hour) * gridSize +
+            xLines.indexOf(heatMapData[i].hour) * gridSizeWidth +
               toRight +
-              gridSize / 2
+              gridSizeWidth / 2
           )
         )
         .attr(
           "y",
           Number.parseInt(
-            yLines.indexOf(heatMapData[i].day) * gridSize +
+            yLines.indexOf(heatMapData[i].day) * gridSizeHeight +
               toBottom +
-              gridSize / 2 +
+              gridSizeHeight / 2 +
               5
           )
         )
@@ -1446,7 +1474,7 @@ class CorrelationPlot extends Component {
         .attr("cursor", "pointer")
         .attr("fill", chartParam.text_color)
         .attr("font-family", "Arial")
-        .attr("font-size", "10px")
+        .attr("font-size", chartParam.text_font_size + "px")
         .attr("visibility", chartParam.number == "1" ? "visible" : "hidden");
     }
 
@@ -1457,7 +1485,7 @@ class CorrelationPlot extends Component {
         "transform",
         `translate(${
           margin.left +
-          gridSize * xLines.length +
+          gridSizeWidth * xLines.length +
           toRight +
           this.state.max_length * 18
         },${margin.top + toBottom})`
@@ -1563,11 +1591,11 @@ class CorrelationPlot extends Component {
       .enter()
       .append("rect")
       .attr("x", d => {
-        return d.x * gridSize + toRight;
+        return d.x * gridSizeWidth + toRight;
       })
       .attr("y", toBottom - this.state.groupHeight)
       .attr("width", d => {
-        return d.w * gridSize;
+        return d.w * gridSizeWidth;
       })
       .attr(
         "height",
@@ -1586,7 +1614,7 @@ class CorrelationPlot extends Component {
         "transform",
         `translate(${
           margin.left +
-          gridSize * xLines.length +
+          gridSizeWidth * xLines.length +
           toRight +
           55 +
           this.state.max_length * 15
@@ -1706,7 +1734,7 @@ class CorrelationPlot extends Component {
     for (let i = 0; i < yLines.length; i++) {
       yLines_num.push({
         name: yLines[i],
-        num: gridSize / 2 + i * gridSize
+        num: gridSizeHeight / 2 + i * gridSizeHeight
       });
     }
 
@@ -1835,7 +1863,7 @@ class CorrelationPlot extends Component {
     for (let i = 0; i < xLines.length; i++) {
       xLines_num.push({
         name: xLines[i],
-        num: gridSize / 2 + i * gridSize
+        num: gridSizeWidth / 2 + i * gridSizeWidth
       });
     }
 
@@ -2484,6 +2512,29 @@ class CorrelationPlot extends Component {
                     <div className="colpick-move chartparamcolor-colpick"></div>
                   </div>
 
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1 new-chart-title">
+                      数值字体大小
+                    </div>
+                    <Select
+                      value={chartParam.text_font_size}
+                      className="chart-color-select new-right-element"
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "text_font_size",
+                          "chartParam"
+                        )
+                      }
+                    >
+                      {fontsize_list.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       显示聚类
@@ -2553,6 +2604,114 @@ class CorrelationPlot extends Component {
                         <Radio value={true}>倾斜</Radio>
                         <Radio value={false}>正常</Radio>
                       </Radio.Group>
+                    </div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                  >
+                    <div className="chart-style-item1 new-chart-title">
+                      单元格宽度
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <Slider
+                        min={1}
+                        max={10}
+                        step={0.5}
+                        value={chartParam.width_coe}
+                        onChange={value =>
+                          this.transparencyChange(value, "width_coe")
+                        }
+                        style={{
+                          width: 220,
+                          marginLeft: 0,
+                          marginRight: 0,
+                          position: "relative",
+                          top: 0
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-style-item1 new-chart-title"></div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <span>1</span>
+                      <Input
+                        style={{
+                          width: "52px",
+                          marginLeft: "75px",
+                          marginRight: "75px",
+                          textAlign: "center"
+                        }}
+                        disabled={true}
+                        value={chartParam.width_coe}
+                      />
+                      <span>10</span>
+                    </div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                  >
+                    <div className="chart-style-item1 new-chart-title">
+                      单元格高度
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <Slider
+                        min={1}
+                        max={10}
+                        step={0.5}
+                        value={chartParam.height_coe}
+                        onChange={value =>
+                          this.transparencyChange(value, "height_coe")
+                        }
+                        style={{
+                          width: 220,
+                          marginLeft: 0,
+                          marginRight: 0,
+                          position: "relative",
+                          top: 0
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    className="chart-style"
+                    style={{ borderBottom: "none", paddingTop: 0 }}
+                  >
+                    <div className="chart-style-item1 new-chart-title"></div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <span>1</span>
+                      <Input
+                        style={{
+                          width: "52px",
+                          marginLeft: "75px",
+                          marginRight: "75px",
+                          textAlign: "center"
+                        }}
+                        disabled={true}
+                        value={chartParam.height_coe}
+                      />
+                      <span>10</span>
                     </div>
                   </div>
                 </ItemListContainer>

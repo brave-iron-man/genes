@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message, Slider, Input } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -10,7 +10,8 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   debounce,
-  dataReorganization
+  dataReorganization,
+  fontsize_list
 } from "../../../utils/tableMethods";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -77,7 +78,10 @@ class Correlation extends Component {
         latin_italics: false,
         show_name: "cols_rows",
         text_color: "#000000",
-        number: true
+        number: true,
+        width_coe: 6,
+        height_coe: 6,
+        text_font_size: 10
       },
       themeSet: {
         main_title: "",
@@ -121,11 +125,12 @@ class Correlation extends Component {
         bottom: 0,
         right: 0
       },
-      gridSize: 0,
+      gridSizeWidth: 0,
+      gridSizeHeight: 0,
       backup_xLines: [],
       backup_yLines: [],
       groupHeight: 20,
-      treeDepth_num: 10, //树状图的每层深度
+      treeDepth_num: 10,
       heatMapData: [],
       colJSON: [],
       rowJSON: [],
@@ -178,37 +183,46 @@ class Correlation extends Component {
     this.setState({
       isFold: value
     });
-    if (value) {
-      this.resizeChange(0.045);
-    } else {
-      this.resizeChange(0.06);
-    }
+    this.resizeChange();
   };
 
-  resizeChange = gride => {
+  resizeChange = () => {
     const resize_node = document.getElementById("left-process-content-heatmap");
     if (resize_node) {
-      const { margin, yLines, xLines } = this.state;
+      const { margin, yLines, xLines, chartSet } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.right =
           this.state.max_length * 10 + this.state.group_max_length * 16 + 100;
         this.state.margin.bottom = this.state.max_x_length * 10 + 50;
         this.state.width = Number.parseInt(
-          clientWidth * gride * xLines.length + margin.left + margin.right
+          clientWidth * (chartSet.width_coe / 100) * xLines.length +
+            margin.left +
+            margin.right
         );
         this.state.height = Number.parseInt(
-          clientWidth * gride * yLines.length + margin.top + margin.bottom
+          clientWidth * (chartSet.height_coe / 100) * yLines.length +
+            margin.top +
+            margin.bottom
         );
-        this.state.gridSize = Number.parseInt(clientWidth * gride);
+        this.state.gridSizeWidth = Number.parseInt(
+          clientWidth * (chartSet.width_coe / 100)
+        );
+        this.state.gridSizeHeight = Number.parseInt(
+          clientWidth * (chartSet.height_coe / 100)
+        );
         this.drawChart();
       }
     }
   };
 
   selectChartChange = (value, obj_name, name) => {
+    if (name == "text_font_size") {
+      d3.selectAll(".chartSet-text").attr("font-size", value + "px");
+    } else {
+      this.drawChart();
+    }
     this.state[obj_name][name] = value;
-    this.drawChart();
   };
 
   onChangeCheck = (value, name) => {
@@ -255,6 +269,19 @@ class Correlation extends Component {
         }
       );
     }
+  };
+
+  transparencyChange = (value, name) => {
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -486,7 +513,8 @@ class Correlation extends Component {
       width,
       height,
       margin,
-      gridSize,
+      gridSizeHeight,
+      gridSizeWidth,
       chartSet,
       themeSet,
       xAxisSet,
@@ -598,8 +626,8 @@ class Correlation extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSize + 5 + toRight},${
-          i * gridSize + gridSize / 2 + toBottom + 5
+        return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
+          i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
         })`;
       })
       .attr("text-anchor", "start")
@@ -637,8 +665,8 @@ class Correlation extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
-          yLines.length * gridSize + 6 + toBottom
+        return `translate(${i * gridSizeWidth + 5 + gridSize / 2 + toRight},${
+          yLines.length * gridSizeHeight + 6 + toBottom
         })rotate(-90)`;
       })
       .attr("text-anchor", "end")
@@ -657,9 +685,6 @@ class Correlation extends Component {
       d3.min(heatMapData, d => {
         return d.value;
       }),
-      // // this.state.scale == "row" || this.state.scale == "column"
-      // //   ?
-      // 0,
       d3.median(heatMapData, d => {
         return d.value;
       }),
@@ -690,11 +715,11 @@ class Correlation extends Component {
         .attr("class", "rect-details")
         .attr(
           "hour_length",
-          `${xLines.indexOf(heatMapData[i].hour) * gridSize + toRight}`
+          `${xLines.indexOf(heatMapData[i].hour) * gridSizeWidth + toRight}`
         )
         .attr(
           "day_length",
-          `${yLines.indexOf(heatMapData[i].day) * gridSize + toBottom}`
+          `${yLines.indexOf(heatMapData[i].day) * gridSizeHeight + toBottom}`
         )
         .attr("hour", `${heatMapData[i].hour}`)
         .attr("day", `${heatMapData[i].day}`)
@@ -714,7 +739,7 @@ class Correlation extends Component {
             .style("display", "block")
             .style(
               "left",
-              (xLines.indexOf(hour) + 1) * gridSize +
+              (xLines.indexOf(hour) + 1) * gridSizeWidth +
                 toRight +
                 margin.left +
                 offsetX +
@@ -722,7 +747,7 @@ class Correlation extends Component {
             )
             .style(
               "top",
-              (yLines.indexOf(day) + 1) * gridSize +
+              (yLines.indexOf(day) + 1) * gridSizeHeight +
                 toBottom +
                 margin.top +
                 "px"
@@ -760,26 +785,26 @@ class Correlation extends Component {
         .attr(
           "class",
           `xLines${Number.parseInt(
-            xLines.indexOf(heatMapData[i].hour) * gridSize + toRight
+            xLines.indexOf(heatMapData[i].hour) * gridSizeWidth + toRight
           )} yLines${Number.parseInt(
-            yLines.indexOf(heatMapData[i].day) * gridSize + toBottom
+            yLines.indexOf(heatMapData[i].day) * gridSizeHeight + toBottom
           )}`
         )
         .attr(
           "x",
           Number.parseInt(
-            xLines.indexOf(heatMapData[i].hour) * gridSize + toRight
+            xLines.indexOf(heatMapData[i].hour) * gridSizeWidth + toRight
           )
         )
         .attr(
           "y",
           Number.parseInt(
-            yLines.indexOf(heatMapData[i].day) * gridSize + toBottom
+            yLines.indexOf(heatMapData[i].day) * gridSizeHeight + toBottom
           )
         )
         .attr("id", heatMapData[i].value)
-        .attr("width", gridSize)
-        .attr("height", gridSize)
+        .attr("width", gridSizeWidth)
+        .attr("height", gridSizeHeight)
         .style("cursor", "pointer")
         .style("fill", colorScale(heatMapData[i].value))
         .style("stroke", "#fefefe")
@@ -795,17 +820,17 @@ class Correlation extends Component {
         .attr(
           "x",
           Number.parseInt(
-            xLines.indexOf(heatMapData[i].hour) * gridSize +
+            xLines.indexOf(heatMapData[i].hour) * gridSizeWidth +
               toRight +
-              gridSize / 2
+              gridSizeWidth / 2
           )
         )
         .attr(
           "y",
           Number.parseInt(
-            yLines.indexOf(heatMapData[i].day) * gridSize +
+            yLines.indexOf(heatMapData[i].day) * gridSizeHeight +
               toBottom +
-              gridSize / 2 +
+              gridSizeHeight / 2 +
               5
           )
         )
@@ -814,97 +839,9 @@ class Correlation extends Component {
         .attr("cursor", "pointer")
         .attr("fill", chartSet.text_color)
         .attr("font-family", "Arial")
-        .attr("font-size", "10px")
+        .attr("font-size", chartSet.text_font_size + "px")
         .attr("visibility", chartSet.number ? "visible" : "hidden");
     }
-
-    // svg
-    //   .append("g")
-    //   .attr("class", "rect-container")
-    //   .attr("transform", `translate(${margin.left},${margin.top})`)
-    //   .selectAll(".rect")
-    //   .data(heatMapData)
-    //   .enter()
-    //   .append("rect")
-    //   .attr("class", d => {
-    //     return `xLines${Number.parseInt(
-    //       xLines.indexOf(d.hour) * gridSize + toRight
-    //     )} yLines${Number.parseInt(
-    //       yLines.indexOf(d.day) * gridSize + toBottom
-    //     )} rect-details-item`;
-    //   })
-    //   .attr("x", d => {
-    //     return Number.parseInt(xLines.indexOf(d.hour) * gridSize + toRight);
-    //   })
-    //   .attr("y", d => {
-    //     return Number.parseInt(yLines.indexOf(d.day) * gridSize + toBottom);
-    //   })
-    //   .attr("id", d => {
-    //     return d.value;
-    //   })
-    //   .attr("width", gridSize)
-    //   .attr("height", gridSize)
-    //   .style("cursor", "pointer")
-    //   .on("mouseover", function (e) {
-    //     d3.selectAll(
-    //       `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
-    //     ).style("opacity", "0.4");
-    //     d3.selectAll(
-    //       `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
-    //     ).style("opacity", "0.4");
-    //     d3.select(".tips-content")
-    //       .style("display", "block")
-    //       .style(
-    //         "left",
-    //         (xLines.indexOf(e.hour) + 1) * gridSize +
-    //           toRight +
-    //           margin.left +
-    //           offsetX +
-    //           "px"
-    //       )
-    //       .style(
-    //         "top",
-    //         (yLines.indexOf(e.day) + 1) * gridSize +
-    //           toBottom +
-    //           margin.top +
-    //           "px"
-    //       );
-    //     d3.select(".data-tips").text(e.day);
-    //     d3.select(".hour-tips").text(
-    //       that.state.renameArr[xLines.indexOf(e.hour)]
-    //     );
-    //     d3.select(".value-tips").text(e.value);
-    //     d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
-    //     d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
-    //   })
-    //   .on("mouseout", function (e) {
-    //     d3.select(".tips-content").style("display", "none");
-    //     d3.selectAll(
-    //       `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
-    //     ).style("opacity", "1");
-    //     d3.selectAll(
-    //       `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
-    //     ).style("opacity", "1");
-
-    //     !that.state.xSelectedArr.includes(e.hour) &&
-    //       d3
-    //         .selectAll(`.x-${stripscript(e.hour)}`)
-    //         .attr("fill", xAxisSet.x_text_color);
-
-    //     !that.state.ySelectedArr.includes(e.day) &&
-    //       d3
-    //         .selectAll(`.y-${stripscript(e.day)}`)
-    //         .attr("fill", yAxisSet.y_text_color);
-    //   })
-    //   .style("fill", d => {
-    //     return colorScale(d.value);
-    //   })
-    //   .style("stroke", "#fefefe")
-    //   .style("stroke-width", chartSet.type === "1" ? "0.7px" : "0px")
-    //   .style("opacity", 0.2)
-    //   .transition()
-    //   .duration(1500)
-    //   .style("opacity", 1);
 
     const legend_container = svg
       .append("g")
@@ -913,7 +850,7 @@ class Correlation extends Component {
         "transform",
         `translate(${
           margin.left +
-          gridSize * xLines.length +
+          gridSizeWidth * xLines.length +
           toRight +
           this.state.max_length * 10 +
           20
@@ -1017,11 +954,11 @@ class Correlation extends Component {
       .enter()
       .append("rect")
       .attr("x", d => {
-        return d.x * gridSize + toRight;
+        return d.x * gridSizeWidth + toRight;
       })
       .attr("y", toBottom - this.state.groupHeight)
       .attr("width", d => {
-        return d.w * gridSize;
+        return d.w * gridSizeWidth;
       })
       .attr(
         "height",
@@ -1038,7 +975,7 @@ class Correlation extends Component {
         "transform",
         `translate(${
           margin.left +
-          gridSize * xLines.length +
+          gridSizeWidth * xLines.length +
           toRight +
           50 +
           this.state.max_length * 10 +
@@ -1156,7 +1093,7 @@ class Correlation extends Component {
     for (let i = 0; i < yLines.length; i++) {
       yLines_num.push({
         name: yLines[i],
-        num: gridSize / 2 + i * gridSize
+        num: gridSizeHeight / 2 + i * gridSizeHeight
       });
     }
 
@@ -1285,7 +1222,7 @@ class Correlation extends Component {
     for (let i = 0; i < xLines.length; i++) {
       xLines_num.push({
         name: xLines[i],
-        num: gridSize / 2 + i * gridSize
+        num: gridSizeWidth / 2 + i * gridSizeWidth
       });
     }
 
@@ -1890,11 +1827,7 @@ class Correlation extends Component {
             groupHeight: dataJson.group.length == 0 ? -2 : 20
           },
           () => {
-            if (this.state.isFold) {
-              this.resizeChange(0.045);
-            } else {
-              this.resizeChange(0.06);
-            }
+            this.resizeChange();
           }
         );
 
@@ -1986,12 +1919,12 @@ class Correlation extends Component {
           })
           .attr("transform", (d, i) => {
             return `translate(${
-              i * this.state.gridSize +
+              i * this.state.gridSizeWidth +
               5 +
-              this.state.gridSize / 2 +
+              this.state.gridSizeWidth / 2 +
               this.state.toRight
             },${
-              this.state.yLines.length * this.state.gridSize +
+              this.state.yLines.length * this.state.gridSizeHeight +
               6 +
               this.state.toBottom
             })rotate(-90)`;
@@ -2031,12 +1964,12 @@ class Correlation extends Component {
           })
           .attr("transform", (d, i) => {
             return `translate(${
-              this.state.xLines.length * this.state.gridSize +
+              this.state.xLines.length * this.state.gridSizeWidth +
               5 +
               this.state.toRight
             },${
-              i * this.state.gridSize +
-              this.state.gridSize / 2 +
+              i * this.state.gridSizeHeight +
+              this.state.gridSizeHeight / 2 +
               this.state.toBottom +
               5
             })`;
@@ -2334,6 +2267,20 @@ class Correlation extends Component {
                             color_button={"color-button-chartSet"}
                             label_name="数值颜色"
                           />
+
+                          <SelectComponent
+                            labelName="聚类方式"
+                            selectOptionsArr={fontsize_list}
+                            value={chartSet.text_font_size}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "text_font_size"
+                              )
+                            }
+                          />
+
                           <div className="form-details">
                             <span className="form-label">图表样式</span>
                             <div className="form-element">
@@ -2406,6 +2353,117 @@ class Correlation extends Component {
                               )
                             }
                           />
+
+                          <div
+                            className="form-details"
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            <span className="form-label">单元格宽度</span>
+                            <div className="form-element">
+                              <Slider
+                                min={1}
+                                max={10}
+                                step={0.5}
+                                value={chartSet.width_coe}
+                                onChange={value =>
+                                  this.transparencyChange(value, "width_coe")
+                                }
+                                style={{
+                                  width: 220,
+                                  margin: 0
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <div
+                            className="form-details"
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              padding: 0,
+                              position: "relative",
+                              top: "-10px"
+                            }}
+                          >
+                            <span className="form-label"></span>
+                            <div
+                              className="form-element"
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                fontWeight: 300
+                              }}
+                            >
+                              <span>1</span>
+                              <Input
+                                style={{
+                                  width: "52px",
+                                  marginLeft: "75px",
+                                  marginRight: "75px",
+                                  textAlign: "center"
+                                }}
+                                disabled={true}
+                                value={chartSet.width_coe}
+                              />
+                              <span>10</span>
+                            </div>
+                          </div>
+
+                          <div
+                            className="form-details"
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            <span className="form-label">单元格高度</span>
+                            <div className="form-element">
+                              <Slider
+                                min={1}
+                                max={10}
+                                step={0.5}
+                                value={chartSet.height_coe}
+                                onChange={value =>
+                                  this.transparencyChange(value, "height_coe")
+                                }
+                                style={{
+                                  width: 220,
+                                  margin: 0
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          <div
+                            className="form-details"
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              padding: 0,
+                              position: "relative",
+                              top: "-10px"
+                            }}
+                          >
+                            <span className="form-label"></span>
+                            <div
+                              className="form-element"
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                fontWeight: 300
+                              }}
+                            >
+                              <span>1</span>
+                              <Input
+                                style={{
+                                  width: "52px",
+                                  marginLeft: "75px",
+                                  marginRight: "75px",
+                                  textAlign: "center"
+                                }}
+                                disabled={true}
+                                value={chartSet.height_coe}
+                              />
+                              <span>10</span>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </Panel>
