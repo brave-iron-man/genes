@@ -113,6 +113,16 @@ const videoType = {
     stateName: "hotBool"
   }
 };
+const bannerList = [
+  {
+    class: "cc-top-img-first",
+    videoId: "6c9ddcaa7a5347b99aca50170518e421"
+  },
+  {
+    class: "cc-top-img-second",
+    videoId: "f3386aafde2d461983877223163ad547"
+  }
+];
 class CloudClassroom extends Component {
   constructor(props) {
     super(props);
@@ -358,6 +368,9 @@ class CloudClassroom extends Component {
     }
     history.push(route);
   };
+  goBanner(id) {
+    window.open(`/cloudClassroom/video/single/${id}`, "_blank");
+  }
 
   render() {
     let {
@@ -376,8 +389,15 @@ class CloudClassroom extends Component {
         <div className="cloud-classroom">
           <div className="cloud-classroom-top">
             <Carousel autoplay>
-              <div className="cc-top-img cc-top-img-first"></div>
-              <div className="cc-top-img cc-top-img-second"></div>
+              {/* <div className="cc-top-img cc-top-img-first"></div>
+              <div className="cc-top-img cc-top-img-second"></div> */}
+              {bannerList.map(item => (
+                <div
+                  key={item.videoId}
+                  className={`cc-top-img ${item.class}`}
+                  onClick={() => this.goBanner(item.videoId)}
+                ></div>
+              ))}
             </Carousel>
           </div>
           <div className="cloud-classroom-bottom--wrap">
