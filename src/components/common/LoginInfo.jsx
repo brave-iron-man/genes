@@ -159,7 +159,12 @@ class LoginInfo extends Component {
     return (
       <div className="h-login-info-box">
         <div className="h-login-info">
-          <Icon type="caret-up" className="h-login-icon" />
+          <Icon
+            type="caret-up"
+            className={`h-login-icon ${
+              this.props.caretUp ? " h-login-icon--margin" : ""
+            }`}
+          />
           <div className="h-login-content">
             <div className="clear h-name">
               <span className="fl h-name-item1">

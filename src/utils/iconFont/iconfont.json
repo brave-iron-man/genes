@@ -6,6 +6,41 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "21338745",
+      "name": "remen",
+      "font_class": "remen1",
+      "unicode": "e857",
+      "unicode_decimal": 59479
+    },
+    {
+      "icon_id": "21338746",
+      "name": "jinqi",
+      "font_class": "jinqi",
+      "unicode": "e858",
+      "unicode_decimal": 59480
+    },
+    {
+      "icon_id": "21337678",
+      "name": "热门",
+      "font_class": "remen",
+      "unicode": "e854",
+      "unicode_decimal": 59476
+    },
+    {
+      "icon_id": "21337679",
+      "name": "haoke",
+      "font_class": "haoke",
+      "unicode": "e855",
+      "unicode_decimal": 59477
+    },
+    {
+      "icon_id": "21337680",
+      "name": "精选",
+      "font_class": "jingxuan",
+      "unicode": "e856",
+      "unicode_decimal": 59478
+    },
+    {
       "icon_id": "20213623",
       "name": "rule",
       "font_class": "rule",

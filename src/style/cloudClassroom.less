@@ -1,25 +1,21 @@
 .cloud-classroom-container {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
+  // position: fixed;
+  // width: 100%;
+  // height: 100%;
+  height: 100vh;
+  // overflow-y: auto;
+  // overflow-x: hidden;
+  .cloud-classroom {
+    height: 100%;
+  }
   .class-home {
     width: 1200px;
   }
-  .cloud-classroom {
-    height: calc(100% - 60px);
+  .slick-dots-bottom {
+    bottom: 120px;
   }
   .cloud-classroom-top {
-    height: 53%;
-    min-height: 400px;
-    max-height: 540px;
-    margin-top: 60px;
-    background: linear-gradient(
-      89deg,
-      rgba(41, 187, 239, 1) 0%,
-      rgba(29, 86, 242, 1) 100%
-    );
+    height: 536px;
     .cl-top-content {
       position: relative;
       display: flex;
@@ -31,7 +27,6 @@
     }
     .clt-content-left {
       position: absolute;
-      // margin-top: -33px;
       left: 50%;
       transform: translateX(-50%);
       margin-top: -40px;
@@ -53,6 +48,37 @@
       height: 76%;
       margin-top: -26px;
     }
+    .cc-top-img {
+      display: block !important ;
+      widows: 100%;
+      height: 536px;
+    }
+
+    .cc-top-img-first {
+      background: url(./../image/zhiboke.png) no-repeat center;
+      background-size: cover;
+    }
+
+    .cc-top-img-second {
+      background: url(./../image/weishengwu.png) no-repeat center;
+      background-size: cover;
+    }
+  }
+  .cloud-classroom-bottom--wrap {
+    position: relative;
+    margin-top: -84px;
+    height: calc(~"100% - 452PX");
+  }
+  .cloud-classroom-bottom--bg {
+    position: absolute;
+    width: 100%;
+    height: 84px;
+    background: rgba(255, 255, 255, 0.8);
+  }
+  .cloud-classroom-bottom--height {
+    .ant-tabs-content {
+      height: 100%;
+    }
   }
   .cloud-classroom-bottom {
     display: inline-table;
@@ -60,35 +86,27 @@
     left: 50%;
     transform: translate(-50%);
     width: 1200px;
-    height: calc(~"47% + 28px");
     margin: 0 auto;
-    margin-top: -45px;
-    background: #fff;
+    height: 100%;
     .cl-bottom-tab {
       height: 100%;
     }
-    .cl-bottom-tab-book {
-      .ant-tabs-content {
-        height: 100%;
-      }
-    }
-    // .ant-tabs-content {
-    //   height: 100%;
-    // }
     .cl-bottom-render {
       display: flex;
       align-items: center;
       height: 84px;
-      margin-bottom: 7px;
-      background: #fff;
-      box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1);
+      // margin-bottom: 7px;
     }
     .clb-render-one,
     .clb-render-two,
     .clb-render-three {
       display: flex;
-      margin-left: 40px;
-      width: calc(~"(100% - 120px) / 3");
+      justify-content: center;
+      height: 84px;
+      width: calc(~"100% / 3");
+    }
+    .clb-render-active {
+      background: #fff;
     }
     .clbt-doc-icon-wrap {
       display: flex;
@@ -135,7 +153,6 @@
     .clbtd-sort-li2 {
       padding: 0 10px;
       border-left: 1px solid rgba(0, 0, 0, 0.6);
-      // border-right: 1px solid rgba(0, 0, 0, 0.6);
     }
     .clbtd-sort-li3 {
       padding-left: 10px;

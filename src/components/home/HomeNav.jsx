@@ -93,10 +93,14 @@ class HomeNav extends React.Component {
   };
 
   render() {
-    const { isColor } = this.props;
+    const { isColor, isWhite } = this.props;
     const { messageCount } = store.getState().messageCount;
     return (
-      <div className={`home-nav${isColor ? " home-nav-color" : ""}`}>
+      <div
+        className={`home-nav${isColor ? " home-nav-color" : ""}${
+          isWhite ? " home-nav-white" : ""
+        }`}
+      >
         <div className={`h-nav ${this.props.class ? this.props.class : ""}`}>
           {/* logo */}
           <Link to="/" style={{ marginLeft: "0" }}>
@@ -104,14 +108,6 @@ class HomeNav extends React.Component {
               icon="icon-logo_white"
               style={{ color: isColor ? "#1D6AF2" : "#fff", fontSize: 31 }}
             />
-            {/* <img
-              src={require("../../logo_2.svg")}
-              style={{ height: 32 }}
-              src={require("../../image/logo.png")}
-              alt=""
-              onClick={this.reloadFn}
-              className="h-logo"
-            /> */}
           </Link>
           {!this.props.isClassroom ? (
             <div
@@ -247,15 +243,15 @@ class HomeNav extends React.Component {
                 type="caret-down"
                 className={`h-icon transition${isColor ? " h-icon-color" : ""}`}
               />
-            </div>
-            {/* 个人信息下拉 */}
-            <div className="h-login-info-wrap" style={{ left: "-50px" }}>
-              <LoginInfo setAvatar={this.setAvatar} />
+              {/* 个人信息下拉 */}
+              <div className="h-login-info-wrap" style={{ left: "-50px" }}>
+                <LoginInfo setAvatar={this.setAvatar} />
+              </div>
             </div>
           </div>
         </div>
         {/* border-bottom */}
-        <div className={`h-border${isColor ? " hide" : ""}`}></div>
+        <div className={`h-border${isColor || isWhite ? " hide" : ""}`}></div>
       </div>
     );
   }
