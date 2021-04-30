@@ -360,7 +360,7 @@ class HomePage extends Component {
                     className="hc-one-left-item1"
                     // className="hco-left-img2 hc-one-left-item1"
                   />
-                  <div className="hc-one-left-item2">分析利器 全国首发</div>
+                  <div className="hc-one-left-item2">分析利器 重磅上线</div>
                   <div
                     className="hc-one-left-item3"
                     onClick={() => this.goChart("analysis")}
@@ -392,7 +392,7 @@ class HomePage extends Component {
                     // style={{ width: "55%" }}
                   />
                   <div className="hc-one-left-item2">
-                    多样化的在线知识，让学识技能快速精进
+                    多样化的在线知识，让学识技能更加精进
                   </div>
                   <div
                     className="hc-one-left-item3"
@@ -516,7 +516,7 @@ class HomePage extends Component {
                 <img src={require("../image/map.png")} alt="" />
                 <div>
                   <div className="title">云图汇</div>
-                  <div className="txt">全方位的图片服务，让科研成果</div>
+                  <div className="txt">多样化的绘图服务，让科研成果</div>
                   <div className="txt">惊艳世界</div>
                 </div>
               </div>
@@ -531,7 +531,7 @@ class HomePage extends Component {
                 <img src={require("../image/analysis.png")} alt="" />
                 <div>
                   <div className="title">云分析</div>
-                  <div className="txt">更智能的数据分析，让数据信息</div>
+                  <div className="txt">更简单的数据分析，让数据信息</div>
                   <div className="txt">精彩呈现</div>
                 </div>
               </div>
@@ -562,7 +562,7 @@ class HomePage extends Component {
                 <div>
                   <div className="title">云学院</div>
                   <div className="txt">多样化的在线知识，让学识技能</div>
-                  <div className="txt">快速精进</div>
+                  <div className="txt">更加精进</div>
                 </div>
               </div>
               <div className="h-hover-one"></div>
