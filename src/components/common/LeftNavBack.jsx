@@ -49,6 +49,13 @@ const icon = {
       fontSize: 16,
       marginRight: 8
     }
+  },
+  source: {
+    icon: "icon-documentation",
+    style: {
+      fontSize: 16,
+      marginRight: 8
+    }
   }
 };
 export default class LeftNav extends Component {

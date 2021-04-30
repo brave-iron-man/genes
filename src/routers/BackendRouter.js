@@ -77,6 +77,12 @@ const AsyncCloudDetails = asyncBackendComponent(() =>
 const AsyncNewProject = asyncBackendComponent(() =>
   import("../components/personalCenter/items/NewProject")
 );
+const AsyncSourceMaterial = asyncBackendComponent(() =>
+  import("../components/personalCenter/source/SourceMaterial")
+);
+const AsyncEditMaterial = asyncBackendComponent(() =>
+  import("../components/personalCenter/source/EditMaterial")
+);
 
 class BackendRouter extends React.Component {
   render() {
@@ -202,6 +208,16 @@ class BackendRouter extends React.Component {
           path="/backend/center/clouddetail"
           exact
           component={AsyncCloudDetails}
+        />
+        <Route
+          path="/backend/source/sourceMaterial"
+          exact
+          component={AsyncSourceMaterial}
+        />
+        <Route
+          path="/backend/source/editMaterial"
+          exact
+          component={AsyncEditMaterial}
         />
       </Switch>
     );
