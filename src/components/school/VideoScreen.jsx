@@ -122,7 +122,7 @@ export default class VideoScreen extends Component {
     secondScreenArr: [
       {
         icon: "icon-time",
-        title: "最近更新",
+        title: "近期好课",
         class: "ssc-style-li-txt",
         activeClass: "sscs-li-txt-active",
         // class: "ss-li-txt",

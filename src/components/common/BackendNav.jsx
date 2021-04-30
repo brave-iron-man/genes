@@ -209,13 +209,14 @@ class BackendNav extends Component {
                 />
               )}
               <Icon type="caret-down" className="bn-icon transition" />
-            </div>
-            <div className="bn-login-info-wrap" style={{ left: "-50px" }}>
-              <LoginInfo
-                userInfo={this.props.userInfo}
-                setAvatar={this.setAvatar}
-                setUser={this.props.setUser}
-              />
+              <div className="bn-login-info-wrap" style={{ left: "-150px" }}>
+                <LoginInfo
+                  caretUp={true}
+                  userInfo={this.props.userInfo}
+                  setAvatar={this.setAvatar}
+                  setUser={this.props.setUser}
+                />
+              </div>
             </div>
           </div>
         </div>
