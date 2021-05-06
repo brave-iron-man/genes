@@ -507,7 +507,7 @@ class CloudClassroom extends Component {
                   <SubjectVideo arr={subjectArr} clicksFn={this.clicksFn} />
                   <TitleIconMore
                     title="热门视频"
-                    icon="icon-haoke"
+                    icon="icon-remen"
                     iconBool={true}
                     iconType="symbol"
                     titleBoxBool={!!hotArr.length}

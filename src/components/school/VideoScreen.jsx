@@ -121,7 +121,7 @@ export default class VideoScreen extends Component {
     ],
     secondScreenArr: [
       {
-        icon: "icon-time",
+        icon: "icon-jinqi",
         title: "近期好课",
         class: "ssc-style-li-txt",
         activeClass: "sscs-li-txt-active",
@@ -131,7 +131,7 @@ export default class VideoScreen extends Component {
         type: "launch_time"
       },
       {
-        icon: "icon-hot",
+        icon: "icon-remen1",
         title: "最热视频",
         class: "ssc-style-li-txt",
         activeClass: "sscs-li-txt-active",

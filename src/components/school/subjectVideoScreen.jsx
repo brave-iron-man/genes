@@ -88,7 +88,7 @@ export default class VideoScreen extends Component {
     ],
     secondScreenArr: [
       {
-        icon: "icon-hot",
+        icon: "icon-remen1",
         title: "最热专题",
         class: "ssc-style-li-txt",
         activeClass: "sscs-li-txt-active",
@@ -96,7 +96,7 @@ export default class VideoScreen extends Component {
         type: "click"
       },
       {
-        icon: "icon-time",
+        icon: "icon-jinqi",
         title: "最近更新",
         class: "ssc-style-li-txt",
         activeClass: "sscs-li-txt-active",
