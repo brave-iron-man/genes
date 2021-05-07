@@ -525,12 +525,14 @@ class GoEnrichment extends Component {
     let max = d3.max(number, d => {
       return d;
     });
-    let number_tip = [
-      (max * (1 / 3)).toFixed(max >= 3 ? 0 : 1),
-      (max * (2 / 3)).toFixed(max >= 3 ? 0 : 1),
-      max.toFixed(max >= 3 ? 0 : 1)
-    ];
-
+    let number_tip =
+      max >= 3
+        ? [
+            (max * (1 / 3)).toFixed(0),
+            (max * (2 / 3)).toFixed(0),
+            max.toFixed(0)
+          ]
+        : [0, 1, 2];
     d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")

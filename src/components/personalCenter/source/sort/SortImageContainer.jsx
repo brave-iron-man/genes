@@ -8,7 +8,7 @@ class SortImageContainer extends Component {
         {this.props.arr.map((item, index) => (
           <SortImageElement
             key={item.id}
-            item={item.url}
+            item={item.banner_link}
             index={index}
             image_id={item.id}
             onSortEnd={this.onSortEnd}

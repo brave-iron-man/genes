@@ -3,6 +3,7 @@ import { Select, Modal } from "antd";
 import SortImageContainer from "./sort/SortImageContainer";
 import arrayMove from "array-move";
 import { history } from "../../../App";
+import { handleFetchGet } from "../../../request/request";
 import "../../../style/sourceMaterial";
 const { Option } = Select;
 const { confirm } = Modal;
@@ -11,24 +12,29 @@ class SourceMaterial extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      imageArr: [
-        {
-          url: "https://genescloud.cn/web/images/banner/mobile/1.png",
-          id: "fdsgsdczxfsdgfsaf"
-        },
-        {
-          url: "https://genescloud.cn/web/images/banner/mobile/2.png",
-          id: "sdfasqweasdas"
-        },
-        {
-          url: "https://genescloud.cn/web/images/banner/mobile/3.png",
-          id: "adasdasdasdasdascx"
-        }
-      ]
+      type: "mobile",
+      imageArr: []
     };
   }
 
-  handleChange = () => {};
+  componentDidMount() {
+    this.getImageList(this.state.type);
+  }
+
+  getImageList = type => {
+    handleFetchGet(`banner/banners/?type=${type}`).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          imageArr: res.data.banner_list
+        });
+      }
+    });
+  };
+
+  handleChange = value => {
+    this.state.type = value;
+    this.getImageList(value);
+  };
 
   onSortEnd = ({ oldIndex, newIndex }) => {
     const { imageArr } = this.state;
@@ -86,11 +92,15 @@ class SourceMaterial extends React.Component {
           <div className="left-label">选择类别</div>
           <div className="select-element">
             <Select
-              defaultValue="1"
+              defaultValue={this.state.type}
               style={{ width: 240 }}
               onChange={this.handleChange}
             >
-              <Option value="1">基因云小程序banner</Option>
+              <Option value="index">PC首页单图</Option>
+              <Option value="mobile">小程序首页轮播</Option>
+              <Option value="plot">云图汇轮播</Option>
+              <Option value="college">云学院轮播</Option>
+              <Option value="analysis">云分析轮播</Option>
             </Select>
           </div>
         </div>

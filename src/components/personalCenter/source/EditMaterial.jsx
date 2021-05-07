@@ -11,9 +11,14 @@ class EditMaterial extends React.Component {
     super(props);
     this.state = {
       pageType: "",
-      link_visible: false,
+      name: "",
+      title: "",
+      is_show: true,
+      link_type: "plot",
+      link: "",
+      banner_link: "",
       link_url_visible: false,
-      image_visible: false,
+      // image_visible: false,
       dataSource: [
         {
           key: "1",
@@ -46,24 +51,6 @@ class EditMaterial extends React.Component {
     });
   }
 
-  addType = () => {
-    this.setState({
-      link_visible: true
-    });
-  };
-
-  handleOk = () => {
-    this.setState({
-      link_visible: false
-    });
-  };
-
-  handleCancel = () => {
-    this.setState({
-      link_visible: false
-    });
-  };
-
   selectUrl = () => {
     this.setState({
       link_url_visible: true
@@ -83,21 +70,49 @@ class EditMaterial extends React.Component {
   };
 
   uploadImage = () => {
+    // this.setState({
+    //   image_visible: true
+    // });
+  };
+
+  // handleOkImage = () => {
+  //   this.setState({
+  //     image_visible: false
+  //   });
+  // };
+
+  // handleCancelImage = () => {
+  //   this.setState({
+  //     image_visible: false
+  //   });
+  // };
+
+  inputName = e => {
     this.setState({
-      image_visible: true
+      name: e.target.value
     });
   };
 
-  handleOkImage = () => {
+  textAreaTitle = e => {
     this.setState({
-      image_visible: false
+      title: e.target.value
     });
   };
 
-  handleCancelImage = () => {
+  showChange = e => {
     this.setState({
-      image_visible: false
+      is_show: e.target.value
     });
+  };
+
+  handleChange = value => {
+    this.setState({
+      link_type: value
+    });
+  };
+
+  addImage = () => {
+    console.log(this.state);
   };
 
   onChange = value => {
@@ -145,18 +160,6 @@ class EditMaterial extends React.Component {
     return (
       <div className="source-container">
         <Modal
-          title={<div style={{ textAlign: "center" }}>添加链接名称</div>}
-          visible={this.state.link_visible}
-          onOk={this.handleOk}
-          okText="确定"
-          cancelText="取消"
-          onCancel={this.handleCancel}
-        >
-          <p style={{ marginBottom: "10px" }}>类型名称</p>
-          <Input placeholder="请输入" />
-        </Modal>
-
-        <Modal
           title={<div style={{ textAlign: "center" }}>选择链接</div>}
           visible={this.state.link_url_visible}
           onOk={this.handleOkUrl}
@@ -173,7 +176,7 @@ class EditMaterial extends React.Component {
           />
         </Modal>
 
-        <Modal
+        {/* <Modal
           title={<div style={{ textAlign: "center" }}>上传封面</div>}
           visible={this.state.image_visible}
           onOk={this.handleOkImage}
@@ -198,7 +201,7 @@ class EditMaterial extends React.Component {
               当前图片尺寸 597*323，不允许上传，最低尺寸为686*216。
             </div>
           </div>
-        </Modal>
+        </Modal> */}
 
         <div className="top-title">
           <span>素材中心</span>
@@ -214,21 +217,28 @@ class EditMaterial extends React.Component {
           <div className="form-details align-items-container">
             <div className="left-label">图片名称</div>
             <div className="right-elements input-element">
-              <Input placeholder="请输入图片的名称" />
+              <Input placeholder="请输入图片的名称" onChange={this.inputName} />
             </div>
           </div>
           <div className="form-details">
             <div className="left-label">图片描述</div>
             <div className="right-elements input-element">
-              <TextArea rows={4} placeholder="请描述图片的具体内容" />
+              <TextArea
+                rows={4}
+                placeholder="请描述图片的具体内容"
+                onChange={this.textAreaTitle}
+              />
             </div>
           </div>
           <div className="form-details align-items-container">
             <div className="left-label">图片显示</div>
             <div className="right-elements input-element">
-              <Radio.Group>
-                <Radio value={1}>显示</Radio>
-                <Radio value={2}>隐藏</Radio>
+              <Radio.Group
+                value={this.state.is_show}
+                onChange={this.showChange}
+              >
+                <Radio value={true}>显示</Radio>
+                <Radio value={false}>隐藏</Radio>
               </Radio.Group>
             </div>
           </div>
@@ -236,15 +246,15 @@ class EditMaterial extends React.Component {
             <div className="left-label">链接类型</div>
             <div className="right-elements">
               <Select
-                defaultValue="1"
+                defaultValue={this.state.link_type}
                 style={{ width: 242 }}
                 onChange={this.handleChange}
               >
-                <Option value="1">基因云小程序banner</Option>
+                <Option value="plot">云图汇</Option>
+                <Option value="analysis">云分析</Option>
+                <Option value="video">单个视频</Option>
+                <Option value="subject">专题视频</Option>
               </Select>
-              <div className="right-button" onClick={this.addType}>
-                +添加
-              </div>
             </div>
           </div>
 
@@ -280,7 +290,9 @@ class EditMaterial extends React.Component {
           </div>
 
           <div className="edit-page-button">
-            <div className="button">新增图片</div>
+            <div className="button" onClick={this.addImage}>
+              新增图片
+            </div>
           </div>
         </div>
       </div>
