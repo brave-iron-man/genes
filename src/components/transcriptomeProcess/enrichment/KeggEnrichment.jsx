@@ -538,9 +538,9 @@ class KeggEnrichment extends Component {
       return d;
     });
     let number_tip = [
-      (max * (1 / 3)).toFixed(1),
-      (max * (2 / 3)).toFixed(1),
-      max.toFixed(1)
+      (max * (1 / 3)).toFixed(max >= 3 ? 0 : 1),
+      (max * (2 / 3)).toFixed(max >= 3 ? 0 : 1),
+      max.toFixed(max >= 3 ? 0 : 1)
     ];
 
     d3.selectAll(".charts").select("svg").remove();
