@@ -88,20 +88,20 @@ export default class VideoScreen extends Component {
     ],
     secondScreenArr: [
       {
-        icon: "icon-hot",
-        title: "最热专题",
-        class: "ssc-style-li-txt",
-        activeClass: "sscs-li-txt-active",
-        checked: true,
-        type: "click"
-      },
-      {
-        icon: "icon-time",
+        icon: "icon-jinqi",
         title: "最近更新",
         class: "ssc-style-li-txt",
         activeClass: "sscs-li-txt-active",
-        checked: false,
+        checked: true,
         type: "create_time"
+      },
+      {
+        icon: "icon-remen1",
+        title: "最热专题",
+        class: "ssc-style-li-txt",
+        activeClass: "sscs-li-txt-active",
+        checked: false,
+        type: "click"
       }
     ],
     videoList: [],
@@ -116,7 +116,7 @@ export default class VideoScreen extends Component {
     this.subjectsFn({
       page: 1,
       // click: "asc",
-      order_fileds: "click",
+      order_fileds: "create_time",
       order_regulation: "desc"
     });
   }
