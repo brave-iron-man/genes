@@ -1,9 +1,13 @@
 import React from "react";
-import { Select, Modal } from "antd";
+import { Select, Modal, message } from "antd";
 import SortImageContainer from "./sort/SortImageContainer";
 import arrayMove from "array-move";
 import { history } from "../../../App";
-import { handleFetchGet } from "../../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPostJson,
+  handleFetchDelete
+} from "../../../request/request";
 import "../../../style/sourceMaterial";
 const { Option } = Select;
 const { confirm } = Modal;
@@ -12,13 +16,24 @@ class SourceMaterial extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      type: "mobile",
+      type: "index",
       imageArr: []
     };
   }
 
   componentDidMount() {
-    this.getImageList(this.state.type);
+    if (this.props.location.state) {
+      this.setState(
+        {
+          type: this.props.location.state.type
+        },
+        () => {
+          this.getImageList(this.state.type);
+        }
+      );
+    } else {
+      this.getImageList(this.state.type);
+    }
   }
 
   getImageList = type => {
@@ -32,7 +47,9 @@ class SourceMaterial extends React.Component {
   };
 
   handleChange = value => {
-    this.state.type = value;
+    this.setState({
+      type: value
+    });
     this.getImageList(value);
   };
 
@@ -48,7 +65,8 @@ class SourceMaterial extends React.Component {
     history.push({
       pathname: "/backend/source/editMaterial",
       state: {
-        pageType: "add"
+        pageType: "add",
+        type: this.state.type
       }
     });
   };
@@ -57,12 +75,15 @@ class SourceMaterial extends React.Component {
     history.push({
       pathname: "/backend/source/editMaterial",
       state: {
-        pageType: "edit"
+        pageType: "edit",
+        type: this.state.type,
+        imageId: value
       }
     });
   };
 
   deleteClick = value => {
+    let that = this;
     confirm({
       title: "确定要删除图片吗?",
       content: "删除后将不可恢复，需要手动再次上传",
@@ -70,10 +91,28 @@ class SourceMaterial extends React.Component {
       cancelText: "取消",
       okType: "danger",
       onOk() {
-        console.log("OK");
+        handleFetchDelete(`banner/banner/?id=${value}`).then(res => {
+          if (res.data.code === 2000) {
+            message.success("删除成功");
+            that.getImageList(that.state.type);
+          } else {
+            message.error("删除失败");
+          }
+        });
       },
-      onCancel() {
-        console.log("Cancel");
+      onCancel() {}
+    });
+  };
+
+  submitClick = () => {
+    const imageArr = this.state.imageArr;
+    const orders = [];
+    imageArr.forEach(item => {
+      orders.push(item.id);
+    });
+    handleFetchPostJson("banner/order/", { order: orders }).then(res => {
+      if (res.data.code === 2000) {
+        message.success("提交成功");
       }
     });
   };
@@ -92,7 +131,7 @@ class SourceMaterial extends React.Component {
           <div className="left-label">选择类别</div>
           <div className="select-element">
             <Select
-              defaultValue={this.state.type}
+              value={this.state.type}
               style={{ width: 240 }}
               onChange={this.handleChange}
             >
@@ -125,7 +164,9 @@ class SourceMaterial extends React.Component {
         </div>
 
         <div className="button-container">
-          <div className="button">确定</div>
+          <div className="button" onClick={this.submitClick}>
+            确定
+          </div>
         </div>
       </div>
     );
