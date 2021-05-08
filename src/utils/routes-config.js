@@ -132,22 +132,22 @@ const center = {
   ]
 };
 
-// const sourceMaterial = {
-//   path: "/source",
-//   name: "素材中心",
-//   key: "source",
-//   childRoutes: [
-//     {
-//       path: "/sourceMaterial",
-//       name: "上传图片",
-//       key: "sourceMaterial",
-//       selected: false
-//     }
-//   ]
-// };
+const sourceMaterial = {
+  path: "/source",
+  name: "素材中心",
+  key: "source",
+  childRoutes: [
+    {
+      path: "/sourceMaterial",
+      name: "上传图片",
+      key: "sourceMaterial",
+      selected: false
+    }
+  ]
+};
 
 // 这是管理员的backendRoutes
-const backendRoutesAdmin = [...backendRoutes, center]; //, sourceMaterial];
+const backendRoutesAdmin = [...backendRoutes, center, sourceMaterial];
 const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
 // backendRoutesManage[2].childRoutes.push({
 //   path: "/projectManage",

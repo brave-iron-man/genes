@@ -163,7 +163,7 @@ class SourceMaterial extends React.Component {
           </div>
         </div>
 
-        <div className="button-container">
+        <div className="button-container-other">
           <div className="button" onClick={this.submitClick}>
             确定
           </div>
