@@ -293,6 +293,15 @@ class EditMaterial extends React.Component {
     });
   };
 
+  cancelClick = () => {
+    history.replace({
+      pathname: "/backend/source/sourceMaterial",
+      state: {
+        type: this.state.type
+      }
+    });
+  };
+
   render() {
     const columns = [
       {
@@ -466,12 +475,22 @@ class EditMaterial extends React.Component {
 
           <div className="edit-page-button">
             {this.state.pageType == "add" ? (
-              <div className="button" onClick={this.addImage}>
-                新增
+              <div style={{ display: "flex" }}>
+                <div className="button" onClick={this.addImage}>
+                  保存
+                </div>
+                <div className="button" onClick={this.cancelClick}>
+                  取消
+                </div>
               </div>
             ) : (
-              <div className="button" onClick={this.editImage}>
-                编辑
+              <div style={{ display: "flex" }}>
+                <div className="button" onClick={this.editImage}>
+                  保存
+                </div>
+                <div className="button" onClick={this.cancelClick}>
+                  取消
+                </div>
               </div>
             )}
           </div>
