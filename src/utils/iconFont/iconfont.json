@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "21565595",
+      "name": "sucai",
+      "font_class": "sucai",
+      "unicode": "e859",
+      "unicode_decimal": 59481
+    },
+    {
       "icon_id": "21338745",
       "name": "remen",
       "font_class": "remen1",

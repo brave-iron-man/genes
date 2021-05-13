@@ -7,7 +7,8 @@ import BackendRouter from "../routers/BackendRouter";
 import {
   backendRoutes,
   backendRoutesAdmin,
-  backendRoutesManage
+  backendRoutesManage,
+  backendRoutesAdminSource
 } from "../utils/routes-config.js";
 import { backendContext } from "./methodsContext";
 import api from "../fetch/fetch";
@@ -123,19 +124,29 @@ class BackendContainer extends Component {
           />
         </div>
         {/* 左侧导航栏 */}
+
         <div className="left-nav-box">
-          <LeftNavBack
-            props={this.props}
-            backendRoutes={
-              sessionStorage.getItem("admin") === "true" ||
-              sessionStorage.getItem("role") === "support"
-                ? backendRoutesAdmin
-                : sessionStorage.getItem("role") !== "general_user"
-                ? backendRoutesManage
-                : backendRoutes
-            }
-            navType="backend"
-          />
+          {sessionStorage.getItem("admin") == "true" &&
+          sessionStorage.getItem("role") == "general_user" ? (
+            <LeftNavBack
+              props={this.props}
+              backendRoutes={backendRoutesAdminSource}
+              navType="backend"
+            />
+          ) : (
+            <LeftNavBack
+              props={this.props}
+              backendRoutes={
+                sessionStorage.getItem("admin") === "true" ||
+                sessionStorage.getItem("role") === "support"
+                  ? backendRoutesAdmin
+                  : sessionStorage.getItem("role") !== "general_user"
+                  ? backendRoutesManage
+                  : backendRoutes
+              }
+              navType="backend"
+            />
+          )}
         </div>
         {/* 中间内容 */}
         <div className="backend-center">
