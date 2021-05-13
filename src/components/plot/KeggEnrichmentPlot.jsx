@@ -1309,11 +1309,14 @@ class KeggEnrichmentPlot extends Component {
     let max = d3.max(number, d => {
       return d;
     });
-    let number_tip = [
-      (max * (1 / 3)).toFixed(1),
-      (max * (2 / 3)).toFixed(1),
-      max.toFixed(1)
-    ];
+    let number_tip =
+      max >= 3
+        ? [
+            (max * (1 / 3)).toFixed(0),
+            (max * (2 / 3)).toFixed(0),
+            max.toFixed(0)
+          ]
+        : [0, 1, 2];
 
     d3.selectAll(".charts2").select("svg").remove();
     const svg = d3

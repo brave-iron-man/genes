@@ -1,8 +1,13 @@
 import React from "react";
-import { Select, Modal } from "antd";
+import { Select, Modal, message } from "antd";
 import SortImageContainer from "./sort/SortImageContainer";
 import arrayMove from "array-move";
 import { history } from "../../../App";
+import {
+  handleFetchGet,
+  handleFetchPostJson,
+  handleFetchDelete
+} from "../../../request/request";
 import "../../../style/sourceMaterial";
 const { Option } = Select;
 const { confirm } = Modal;
@@ -11,24 +16,42 @@ class SourceMaterial extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      imageArr: [
-        {
-          url: "https://genescloud.cn/web/images/banner/mobile/1.png",
-          id: "fdsgsdczxfsdgfsaf"
-        },
-        {
-          url: "https://genescloud.cn/web/images/banner/mobile/2.png",
-          id: "sdfasqweasdas"
-        },
-        {
-          url: "https://genescloud.cn/web/images/banner/mobile/3.png",
-          id: "adasdasdasdasdascx"
-        }
-      ]
+      type: "index",
+      imageArr: []
     };
   }
 
-  handleChange = () => {};
+  componentDidMount() {
+    if (this.props.location.state) {
+      this.setState(
+        {
+          type: this.props.location.state.type
+        },
+        () => {
+          this.getImageList(this.state.type);
+        }
+      );
+    } else {
+      this.getImageList(this.state.type);
+    }
+  }
+
+  getImageList = type => {
+    handleFetchGet(`banner/banners/?type=${type}`).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          imageArr: res.data.banner_list
+        });
+      }
+    });
+  };
+
+  handleChange = value => {
+    this.setState({
+      type: value
+    });
+    this.getImageList(value);
+  };
 
   onSortEnd = ({ oldIndex, newIndex }) => {
     const { imageArr } = this.state;
@@ -42,7 +65,8 @@ class SourceMaterial extends React.Component {
     history.push({
       pathname: "/backend/source/editMaterial",
       state: {
-        pageType: "add"
+        pageType: "add",
+        type: this.state.type
       }
     });
   };
@@ -51,12 +75,15 @@ class SourceMaterial extends React.Component {
     history.push({
       pathname: "/backend/source/editMaterial",
       state: {
-        pageType: "edit"
+        pageType: "edit",
+        type: this.state.type,
+        imageId: value
       }
     });
   };
 
   deleteClick = value => {
+    let that = this;
     confirm({
       title: "确定要删除图片吗?",
       content: "删除后将不可恢复，需要手动再次上传",
@@ -64,10 +91,28 @@ class SourceMaterial extends React.Component {
       cancelText: "取消",
       okType: "danger",
       onOk() {
-        console.log("OK");
+        handleFetchDelete(`banner/banner/?id=${value}`).then(res => {
+          if (res.data.code === 2000) {
+            message.success("删除成功");
+            that.getImageList(that.state.type);
+          } else {
+            message.error("删除失败");
+          }
+        });
       },
-      onCancel() {
-        console.log("Cancel");
+      onCancel() {}
+    });
+  };
+
+  submitClick = () => {
+    const imageArr = this.state.imageArr;
+    const orders = [];
+    imageArr.forEach(item => {
+      orders.push(item.id);
+    });
+    handleFetchPostJson("banner/order/", { order: orders }).then(res => {
+      if (res.data.code === 2000) {
+        message.success("提交成功");
       }
     });
   };
@@ -86,11 +131,15 @@ class SourceMaterial extends React.Component {
           <div className="left-label">选择类别</div>
           <div className="select-element">
             <Select
-              defaultValue="1"
+              value={this.state.type}
               style={{ width: 240 }}
               onChange={this.handleChange}
             >
-              <Option value="1">基因云小程序banner</Option>
+              <Option value="index">PC首页单图</Option>
+              <Option value="mobile">小程序首页轮播</Option>
+              <Option value="plot">云图汇轮播</Option>
+              <Option value="college">云学院轮播</Option>
+              <Option value="analysis">云分析轮播</Option>
             </Select>
           </div>
         </div>
@@ -114,8 +163,10 @@ class SourceMaterial extends React.Component {
           </div>
         </div>
 
-        <div className="button-container">
-          <div className="button">确定</div>
+        <div className="button-container-other">
+          <div className="button" onClick={this.submitClick}>
+            确定
+          </div>
         </div>
       </div>
     );

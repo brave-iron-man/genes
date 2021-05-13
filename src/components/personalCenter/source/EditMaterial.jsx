@@ -1,6 +1,13 @@
 import React from "react";
-import { Select, Input, Radio, Modal, Table } from "antd";
+import { Select, Input, Radio, Modal, Table, Upload, message } from "antd";
 import { IconFontSymbol } from "../../common/IconFontComponent";
+import {
+  handleFetchGet,
+  handleFetchPostJson,
+  handleFetchPatch
+} from "../../../request/request";
+import { history } from "../../../App";
+import Zmage from "react-zmage";
 import "../../../style/sourceMaterial";
 
 const { Option } = Select;
@@ -11,56 +18,96 @@ class EditMaterial extends React.Component {
     super(props);
     this.state = {
       pageType: "",
-      link_visible: false,
+      type: "",
+      imageId: "",
+      name: "",
+      title: "",
+      is_show: true,
+      link_type: this.props.location.state.type === "mobile" ? "video" : "plot",
+      link_type_backend:
+        this.props.location.state.type === "mobile" ? "video" : "plot",
+      link: "",
+      link_backend: "",
+      link_intro: "",
+      banner_link: "",
       link_url_visible: false,
-      image_visible: false,
-      dataSource: [
-        {
-          key: "1",
-          video_name: "2021微生物组直播课-云分析1",
-          select: true,
-          video_url:
-            "https://www.genescloud.cn/cloudClassroom/video/single/6c9ddcaa7a5347b99aca501705 18e421"
-        },
-        {
-          key: "2",
-          video_name: "2021微生物组直播课-云分析2",
-          select: false,
-          video_url:
-            "https://www.genescloud.cn/cloudClassroom/video/single/6c9ddcaa7a5347b99aca501705 18e421"
-        },
-        {
-          key: "3",
-          video_name: "2021微生物组直播课-云分析3",
-          select: false,
-          video_url:
-            "https://www.genescloud.cn/cloudClassroom/video/single/6c9ddcaa7a5347b99aca501705 18e421"
-        }
-      ]
+      dataSource: []
     };
   }
 
   componentDidMount() {
+    const state = this.props.location.state;
     this.setState({
-      pageType: this.props.location.state.pageType
+      pageType: state.pageType,
+      type: state.type
     });
+    if (state.imageId) {
+      this.state.imageId = state.imageId;
+      handleFetchGet(`banner/banner_info/?id=${state.imageId}`).then(res => {
+        if (res.data.code === 2000) {
+          const banner_info = res.data.banner_info;
+          this.setState({
+            name: banner_info.name,
+            title: banner_info.title,
+            is_show: banner_info.is_show,
+            link_type: banner_info.link_type,
+            link_type_backend: banner_info.link_type,
+            link: banner_info.link,
+            link_backend: banner_info.link,
+            banner_link: banner_info.banner_link
+          });
+          this.getLinkUrl(
+            banner_info.link_type,
+            state.pageType,
+            banner_info.link
+          );
+        }
+      });
+    } else {
+      this.getLinkUrl(this.state.link_type, state.pageType, this.state.link);
+    }
   }
 
-  addType = () => {
-    this.setState({
-      link_visible: true
-    });
-  };
-
-  handleOk = () => {
-    this.setState({
-      link_visible: false
-    });
-  };
-
-  handleCancel = () => {
-    this.setState({
-      link_visible: false
+  getLinkUrl = (link_type, pageType, link) => {
+    handleFetchPostJson("banner/link/", {
+      link_type: link_type
+    }).then(res => {
+      if (res.data.code === 2000) {
+        const link_list = res.data.link_list;
+        if (pageType == "add") {
+          link_list.forEach((item, index) => {
+            item.key = index;
+            if (index == 0) {
+              item.select = true;
+            } else {
+              item.select = false;
+            }
+          });
+          this.setState({
+            link: link_list[0].name,
+            link_intro: link_list[0].intro
+          });
+        } else {
+          let link_intro = "";
+          link_list.forEach((item, index) => {
+            item.key = index;
+            if (link == item.name) {
+              item.select = true;
+            } else {
+              item.select = false;
+            }
+            if (item.name == link) {
+              link_intro = item.intro;
+            }
+          });
+          this.setState({
+            link_intro: link_intro
+          });
+        }
+        this.setState({
+          dataSource: link_list
+        });
+      }
     });
   };
 
@@ -82,50 +129,190 @@ class EditMaterial extends React.Component {
     });
   };
 
-  uploadImage = () => {
+  inputName = e => {
     this.setState({
-      image_visible: true
+      name: e.target.value
     });
   };
 
-  handleOkImage = () => {
+  textAreaTitle = e => {
     this.setState({
-      image_visible: false
+      title: e.target.value
     });
   };
 
-  handleCancelImage = () => {
+  showChange = e => {
     this.setState({
-      image_visible: false
+      is_show: e.target.value
+    });
+  };
+
+  handleChange = value => {
+    this.setState({
+      link_type: value
+    });
+    this.getLinkUrl(value, this.state.pageType, this.state.link_backend);
+  };
+
+  addImage = () => {
+    const {
+      type,
+      title,
+      name,
+      is_show,
+      link_type,
+      link,
+      banner_link
+    } = this.state;
+    const param = {
+      type: type,
+      title: title,
+      name: name,
+      is_show: is_show,
+      link_type: link_type,
+      link: link,
+      banner_link: banner_link
+    };
+    if (name == "") {
+      message.warning("请输入图片名称");
+      return false;
+    }
+    if (title == "") {
+      message.warning("请输入图片描述");
+      return false;
+    }
+    if (link == "") {
+      message.warning("请选择跳转链接");
+      return false;
+    }
+    if (banner_link == "") {
+      message.warning("请上传图片");
+      return false;
+    }
+    handleFetchPostJson("banner/banner/", param).then(res => {
+      if (res.data.code === 2000) {
+        history.replace({
+          pathname: "/backend/source/sourceMaterial",
+          state: {
+            type: this.state.type
+          }
+        });
+      } else {
+        message.error("提交失败");
+      }
+    });
+  };
+
+  editImage = () => {
+    const {
+      type,
+      title,
+      name,
+      is_show,
+      link_type,
+      link,
+      banner_link,
+      imageId
+    } = this.state;
+    const param = {
+      type: type,
+      title: title,
+      name: name,
+      is_show: is_show,
+      link_type: link_type,
+      link: link,
+      banner_link: banner_link,
+      id: imageId
+    };
+
+    if (name == "") {
+      message.warning("请输入图片名称");
+      return false;
+    }
+    if (title == "") {
+      message.warning("请输入图片描述");
+      return false;
+    }
+    if (this.state.link_intro == "") {
+      message.warning("请选择跳转链接");
+      return false;
+    }
+    if (banner_link == "") {
+      message.warning("请上传图片");
+      return false;
+    }
+    handleFetchPatch("banner/banner/", param).then(res => {
+      if (res.data.code === 2000) {
+        history.replace({
+          pathname: "/backend/source/sourceMaterial",
+          state: {
+            type: this.state.type
+          }
+        });
+      } else {
+        message.error("编辑失败");
+      }
     });
   };
 
   onChange = value => {
     const { dataSource } = this.state;
+    let link_intro = "",
+      link = "";
     dataSource.forEach(item => {
-      if (value == item.video_name) {
+      if (value == item.name) {
         item.select = true;
+        link = item.name;
+        link_intro = item.intro;
       } else {
         item.select = false;
       }
     });
     this.setState({
-      dataSource: dataSource
+      dataSource: dataSource,
+      link_intro: link_intro,
+      link: link
+    });
+  };
+
+  uploadImage = formData => {
+    handleFetchPostJson("banner/img", formData).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          banner_link: res.data.banner
+        });
+      } else {
+        message.error("上传失败");
+      }
+    });
+  };
+
+  deleteImage = () => {
+    this.setState({
+      banner_link: ""
+    });
+  };
+
+  cancelClick = () => {
+    history.replace({
+      pathname: "/backend/source/sourceMaterial",
+      state: {
+        type: this.state.type
+      }
     });
   };
 
   render() {
     const columns = [
       {
-        title: "视频名称",
-        dataIndex: "video_name",
-        key: "video_name",
-        width: "40%",
+        title: "名称",
+        dataIndex: "intro",
+        key: "intro",
         render: (text, record) => {
           return (
             <div>
               <Radio
-                onChange={() => this.onChange(record.video_name)}
+                onChange={() => this.onChange(record.name)}
                 checked={record.select}
               >
                 {text}
@@ -133,29 +320,22 @@ class EditMaterial extends React.Component {
             </div>
           );
         }
-      },
-      {
-        title: "链接",
-        dataIndex: "video_url",
-        key: "video_url",
-        ellipsis: true,
-        width: "60%"
       }
     ];
+
+    const props = {
+      name: "avatar",
+      showUploadList: false,
+      accept: "image/jpeg, image/png, image/jpg",
+      customRequest: config => {
+        const formData = new FormData();
+        formData.append("banner_img", config.file);
+        formData.append("banner_type", this.state.type);
+        this.uploadImage(formData);
+      }
+    };
     return (
       <div className="source-container">
-        <Modal
-          title={<div style={{ textAlign: "center" }}>添加链接名称</div>}
-          visible={this.state.link_visible}
-          onOk={this.handleOk}
-          okText="确定"
-          cancelText="取消"
-          onCancel={this.handleCancel}
-        >
-          <p style={{ marginBottom: "10px" }}>类型名称</p>
-          <Input placeholder="请输入" />
-        </Modal>
-
         <Modal
           title={<div style={{ textAlign: "center" }}>选择链接</div>}
           visible={this.state.link_url_visible}
@@ -163,43 +343,16 @@ class EditMaterial extends React.Component {
           okText="确定"
           cancelText="取消"
           onCancel={this.handleCancelUrl}
-          width={900}
         >
-          <Table
-            dataSource={this.state.dataSource}
-            columns={columns}
-            bordered
-            pagination={false}
-          />
-        </Modal>
-
-        <Modal
-          title={<div style={{ textAlign: "center" }}>上传封面</div>}
-          visible={this.state.image_visible}
-          onOk={this.handleOkImage}
-          okText="确定"
-          cancelText="取消"
-          onCancel={this.handleCancelImage}
-          width={800}
-        >
-          <div className="image-preview-container">
-            <div className="top-content">
-              <div className="left-image"></div>
-              <div className="middle-border"></div>
-              <div className="right-image">
-                <div className="right-image-title">封面预览</div>
-                <div className="right-image-bottom"></div>
-              </div>
-            </div>
-            <div className="button-container">
-              <div className="button">上传封面</div>
-            </div>
-            <div className="bottom-text">
-              当前图片尺寸 597*323，不允许上传，最低尺寸为686*216。
-            </div>
+          <div style={{ height: "300px", overflow: "auto" }}>
+            <Table
+              dataSource={this.state.dataSource}
+              columns={columns}
+              bordered
+              pagination={false}
+            />
           </div>
         </Modal>
-
         <div className="top-title">
           <span>素材中心</span>
           <span>/</span>
@@ -214,21 +367,33 @@ class EditMaterial extends React.Component {
           <div className="form-details align-items-container">
             <div className="left-label">图片名称</div>
             <div className="right-elements input-element">
-              <Input placeholder="请输入图片的名称" />
+              <Input
+                placeholder="请输入图片的名称"
+                onChange={this.inputName}
+                value={this.state.name}
+              />
             </div>
           </div>
           <div className="form-details">
             <div className="left-label">图片描述</div>
             <div className="right-elements input-element">
-              <TextArea rows={4} placeholder="请描述图片的具体内容" />
+              <TextArea
+                rows={4}
+                placeholder="请描述图片的具体内容"
+                onChange={this.textAreaTitle}
+                value={this.state.title}
+              />
             </div>
           </div>
           <div className="form-details align-items-container">
             <div className="left-label">图片显示</div>
             <div className="right-elements input-element">
-              <Radio.Group>
-                <Radio value={1}>显示</Radio>
-                <Radio value={2}>隐藏</Radio>
+              <Radio.Group
+                value={this.state.is_show}
+                onChange={this.showChange}
+              >
+                <Radio value={true}>显示</Radio>
+                <Radio value={false}>隐藏</Radio>
               </Radio.Group>
             </div>
           </div>
@@ -236,15 +401,19 @@ class EditMaterial extends React.Component {
             <div className="left-label">链接类型</div>
             <div className="right-elements">
               <Select
-                defaultValue="1"
+                value={this.state.link_type}
                 style={{ width: 242 }}
                 onChange={this.handleChange}
               >
-                <Option value="1">基因云小程序banner</Option>
+                {this.state.type !== "mobile" && (
+                  <Option value="plot">云图汇</Option>
+                )}
+                {this.state.type !== "mobile" && (
+                  <Option value="analysis">云分析</Option>
+                )}
+                <Option value="video">单个视频</Option>
+                <Option value="subject">专题视频</Option>
               </Select>
-              <div className="right-button" onClick={this.addType}>
-                +添加
-              </div>
             </div>
           </div>
 
@@ -254,7 +423,11 @@ class EditMaterial extends React.Component {
               className="right-elements input-element"
               style={{ width: "450px" }}
             >
-              <Input placeholder="访问链接或者视频ID" />
+              <Input
+                placeholder="访问链接或者视频ID"
+                disabled
+                value={this.state.link_intro}
+              />
               <div className="right-button" onClick={this.selectUrl}>
                 选择
               </div>
@@ -264,23 +437,62 @@ class EditMaterial extends React.Component {
           <div className="form-details">
             <div className="left-label">图片上传</div>
             <div className="right-elements">
-              (格式jpeg、png，文件大小≤3MB，建议尺寸≥1372*432，最低尺寸≥686*216)
+              (格式jpeg、png，文件大小≤3MB，尺寸
+              {this.state.type == "college"
+                ? "1920*536"
+                : this.state.type == "mobile"
+                ? "686*216"
+                : this.state.type == "plot"
+                ? "1656*350"
+                : "无"}
+              )
             </div>
           </div>
           <div className="form-details" style={{ paddingTop: "5px" }}>
             <div className="right-elements">
-              <div className="add-button" onClick={this.uploadImage}>
-                <IconFontSymbol
-                  style={{ height: "12px", width: "12px", marginRight: "5px" }}
-                  icon="icon-image1"
-                />
-                选择图片
-              </div>
+              {this.state.banner_link == "" ? (
+                <Upload className="add-button" {...props}>
+                  <IconFontSymbol
+                    style={{
+                      height: "12px",
+                      width: "12px",
+                      marginRight: "5px"
+                    }}
+                    icon="icon-image1"
+                  />
+                  选择图片
+                </Upload>
+              ) : (
+                <div className="image-container-other">
+                  <Zmage src={this.state.banner_link} />
+                  <div className="edit-icon" onClick={this.deleteImage}>
+                    删除
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
           <div className="edit-page-button">
-            <div className="button">新增图片</div>
+            {this.state.pageType == "add" ? (
+              <div style={{ display: "flex" }}>
+                <div className="button" onClick={this.addImage}>
+                  保存
+                </div>
+                <div className="button" onClick={this.cancelClick}>
+                  取消
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: "flex" }}>
+                <div className="button" onClick={this.editImage}>
+                  保存
+                </div>
+                <div className="button" onClick={this.cancelClick}>
+                  取消
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

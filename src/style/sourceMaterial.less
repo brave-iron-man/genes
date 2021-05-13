@@ -20,6 +20,7 @@
     .left-label {
       font-size: 14px;
       margin-right: 20px;
+      width: 60px;
     }
   }
 
@@ -30,6 +31,7 @@
     .left-label {
       font-size: 14px;
       margin-right: 20px;
+      width: 60px;
     }
     img {
       width: 242px !important;
@@ -51,8 +53,8 @@
     }
   }
 
-  .button-container {
-    margin-left: 90px;
+  .button-container-other {
+    margin-left: 100px;
     .button {
       width: 121px;
       height: 40px;
@@ -82,7 +84,14 @@
         color: #fff;
         text-align: center;
         margin-top: 20px;
-        margin-left: 100px;
+        margin-left: 94px;
+      }
+      .button:nth-child(2) {
+        margin-left: 10px;
+        background: #eeeeee;
+        font-family: PingFang-SC-Medium, PingFang-SC;
+        font-weight: 500;
+        color: rgba(0, 0, 0, 0.4);
       }
     }
 
@@ -99,6 +108,22 @@
       }
       .right-elements {
         display: flex;
+        .image-container-other {
+          padding-left: 75px;
+          margin-top: 5px;
+          position: relative;
+          img {
+            width: 180px;
+            height: 90px;
+          }
+          .edit-icon {
+            position: absolute;
+            top: 35px;
+            right: -30px;
+            cursor: pointer;
+            color: #1989fa;
+          }
+        }
         .right-button {
           width: 72px;
           height: 34px;
@@ -112,15 +137,21 @@
           font-size: 14px;
         }
         .add-button {
-          width: 180px;
-          height: 90px;
-          border-radius: 2px;
-          border: 1px dashed #1989fa;
-          text-align: center;
-          line-height: 90px;
-          margin-left: 75px;
-          cursor: pointer;
-          color: #53a9ff;
+          .ant-upload-select {
+            span {
+              margin-top: 5px;
+              display: inline-block;
+              text-align: center;
+              line-height: 90px;
+              margin-left: 75px;
+              width: 180px;
+              height: 90px;
+              border-radius: 2px;
+              border: 1px dashed #1989fa;
+              cursor: pointer;
+              color: #53a9ff;
+            }
+          }
         }
       }
     }

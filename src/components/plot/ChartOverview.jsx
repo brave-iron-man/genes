@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Icon, Tooltip } from "antd";
+import { Input, Icon, Tooltip, Carousel } from "antd";
 import { connect } from "react-redux";
 import {
   ScreenComponent,
@@ -9,6 +9,7 @@ import { SelectOwnComponent } from "../common/analysisCommon/FormComponent";
 import { IconFont } from "../common/IconFontComponent";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
+import { handleFetchGet } from "../../request/request";
 import "../../style/chartOverview";
 
 const productArr = [
@@ -50,6 +51,7 @@ const interactArr = [
 ];
 class ChartOverview extends Component {
   state = {
+    bannerList: [],
     show: false,
     update: false,
     searchValue: "",
@@ -120,7 +122,19 @@ class ChartOverview extends Component {
     const { dashboard } = this.props.args;
     dashboard(`func=&mode=&product=&order=count`);
     dashboard(`func=&mode=&product=&order=ctime`, "time");
+    this.getImageList();
   }
+
+  getImageList = () => {
+    handleFetchGet("banner/carmap/?type=plot").then(res => {
+      console.log(res.data);
+      if (res.data.code === 2000) {
+        this.setState({
+          bannerList: res.data.banner_list
+        });
+      }
+    });
+  };
 
   // 去图表
   goChart = val => {
@@ -247,6 +261,12 @@ class ChartOverview extends Component {
     }
   };
 
+  toDetailChart = value => {
+    history.push({
+      pathname: "/chart/" + value
+    });
+  };
+
   render() {
     const {
       searchValue,
@@ -255,7 +275,8 @@ class ChartOverview extends Component {
       productValue,
       interactValue,
       funClassValue,
-      hotRecenValue
+      hotRecenValue,
+      bannerList
     } = this.state;
     const { data, thumbsUp, showPopup, dataVisible } = this.props.args;
     let new_count = 0,
@@ -269,6 +290,21 @@ class ChartOverview extends Component {
     new_count = new_arr.length;
     return (
       <div className="chart-overview">
+        <div className="top-carousel">
+          <Carousel autoplay>
+            {bannerList.map(item => {
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => this.toDetailChart(item.link)}
+                >
+                  <img src={item.banner_link} />
+                </div>
+              );
+            })}
+          </Carousel>
+        </div>
+
         {/* title */}
         <div className="title title-margin">
           <span className="title-left">全部图表展示</span>

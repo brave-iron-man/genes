@@ -259,7 +259,8 @@ class Volcano extends Component {
       sigLevel,
       sigMethod,
       yAxisSet,
-      xAxisSet
+      xAxisSet,
+      selectValue
     } = this.state;
     record_list.forEach(item => {
       if (value === item.record) {
