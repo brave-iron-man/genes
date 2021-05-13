@@ -147,7 +147,8 @@ const sourceMaterial = {
 };
 
 // 这是管理员的backendRoutes
-const backendRoutesAdmin = [...backendRoutes, center, sourceMaterial];
+const backendRoutesAdmin = [...backendRoutes, center];
+const backendRoutesAdminSource = [...backendRoutes, center, sourceMaterial];
 const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
 // backendRoutesManage[2].childRoutes.push({
 //   path: "/projectManage",
@@ -1055,6 +1056,7 @@ const videoRoutes = [
 ];
 
 export {
+  backendRoutesAdminSource,
   backendRoutesAdmin,
   backendRoutes,
   AnalysisRoutes,

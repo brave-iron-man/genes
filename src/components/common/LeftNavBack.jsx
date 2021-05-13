@@ -51,7 +51,7 @@ const icon = {
     }
   },
   source: {
-    icon: "icon-documentation",
+    icon: "icon-sucai",
     style: {
       fontSize: 16,
       marginRight: 8

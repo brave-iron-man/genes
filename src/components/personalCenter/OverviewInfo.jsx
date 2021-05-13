@@ -231,7 +231,7 @@ const Process = props => {
     <Fragment>
       <div className="plot-project-more">
         <div className="batch-title">{props.txt}</div>
-        <div onClick={props.more}>查看更多></div>
+        <div onClick={props.more}>查看更多&gt;</div>
       </div>
       <ul className="plot-project clear">
         {props.arr.length &&
