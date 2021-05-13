@@ -64,7 +64,7 @@ instance.interceptors.response.use(
       response.config.url.indexOf("user/mcode_login/") !== -1
     ) {
       storageFn("token", response.data.token);
-      setTimeout(function () {
+      setTimeout(function() {
         history.push("/home");
       }, 500);
     }

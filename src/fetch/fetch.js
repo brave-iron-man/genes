@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2021-02-03 11:59:21
+ * @Last Modified time: 2021-05-12 13:17:29
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -12,6 +12,7 @@ export default {
   login: "user/login/", //手机号、邮箱、用户名登录
   getLoginCode: "user/get_login_code/", //短信验证码登录
   mcodeLogin: "user/mcode_login/", //短信登录
+  wx_login: "miniprog/wx_login", // 扫码登录
   getRetrieveCode: "user/get_retrieve_code/", //找回密码的短信验证码
   retrieveLogin: "user/retrieve_login/", //更新密码并登陆
   userindex: "user/userindex/", //渲染首页右上角用户信息
