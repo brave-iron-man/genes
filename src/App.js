@@ -3,6 +3,7 @@ import { Router, Route, Switch, Redirect } from "react-router-dom";
 import { message } from "antd";
 import { createBrowserHistory } from "history";
 import HomePage from "./containers/HomePage";
+import WxLogin from "./containers/WxLogin";
 import LoginContainer from "./containers/LoginContainer";
 import RegisterContainer from "./containers/RegisterContainer";
 import SportContainer from "./containers/NotFoundPage";
@@ -68,6 +69,7 @@ class App extends Component {
         <Router history={history}>
           <Switch>
             <Route path="/home" component={HomePage} />
+            <Route path="/dummy/web/wxlogin" component={WxLogin} />
             <Route path="/cloudClassroom" component={CloudClassromContainer} />
             <Route path="/printPreview" component={PrintPreview} />
             <Route path="/transPrintPreview" component={TransPrintPreview} />

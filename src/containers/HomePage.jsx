@@ -9,7 +9,7 @@ import HomeNav from "../components/home/HomeNav";
 import { handleFetchGet } from "../request/request";
 import { homeScreen } from "../utils/utils";
 import $ from "jquery";
-import api from "./../fetch/fetch";
+// import api from "./../fetch/fetch";
 // import "./../utils/wxLogin.js";
 import "../style/home";
 const new_project = require("../image/new-project.png");
@@ -143,22 +143,15 @@ class HomePage extends Component {
     };
   }
   componentDidMount() {
-    // var obj = new WxLogin({
+    // new WxLogin({
     //   self_redirect: true,
     //   id: "wx-login-container",
-    //   appid: "wxbdc5610cc59c1631",
+    //   appid: "wxb109998a4da703ff",
     //   scope: "snsapi_login",
-    //   redirect_uri: "https%3A%2F%2Fpassport.yhd.com%2Fwechat%2Fcallback.do",
-    //   state: "3d6be0a4035d839573b04816624a415e",
+    //   redirect_uri:
+    //     "http%3A%2F%2Fwww.genescloud.cn%3A8888%2Fdummy%2Fweb%2Fwxlogin",
     //   style: "black"
     // });
-    // setInterval(() => {
-    //   handleFetchGet(api.wx_login)
-    //     .then(res => {
-    //       console.log(res);
-    //     })
-    //     .catch(err => {});
-    // }, 1000);
     // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
     // handleFetchGet("trans/trans_tag/").then(res => {
