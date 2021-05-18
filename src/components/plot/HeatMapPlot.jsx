@@ -54,6 +54,7 @@ import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
+const CheckboxGroup = Checkbox.Group;
 
 class HeatMapPlot extends Component {
   constructor(...props) {
@@ -169,7 +170,13 @@ class HeatMapPlot extends Component {
       max_x_length: 0,
       group_max_length: 0,
       renameArr: [],
-      is_group: false
+      is_group: false,
+
+      checkedList: [],
+      indeterminate: false,
+      checkAll: true,
+
+      plainOptions: []
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -291,6 +298,10 @@ class HeatMapPlot extends Component {
             columns2: data2.columns,
             tab: 1,
             yLines: data.yLabel,
+            plainOptions: data.yLabel,
+            checkedList: data.yLabel,
+            indeterminate: param_data.indeterminate,
+            checkAll: param_data.checkAll,
             xLines: data.xLabel,
             heatMapData: data.heatMapData,
             colJSON: data.colJSON,
@@ -458,6 +469,8 @@ class HeatMapPlot extends Component {
           {
             yLines: data.yLabel,
             xLines: data.xLabel,
+            plainOptions: data.yLabel,
+            checkedList: data.yLabel,
             heatMapData: data.heatMapData,
             colJSON: data.colJSON,
             rowJSON: data.rowJSON,
@@ -615,6 +628,8 @@ class HeatMapPlot extends Component {
           {
             yLines: data.yLabel,
             xLines: data.xLabel,
+            plainOptions: data.yLabel,
+            checkedList: data.yLabel,
             heatMapData: data.heatMapData,
             colJSON: data.colJSON,
             rowJSON: data.rowJSON,
@@ -668,7 +683,11 @@ class HeatMapPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      {
+        indeterminate: this.state.indeterminate,
+        checkAll: this.state.checkAll
+      }
     );
     params["plot_param"] = plot_param;
     handleFetchPostJson("plot/update_iheatmap/", params).then(res => {
@@ -697,6 +716,10 @@ class HeatMapPlot extends Component {
         columns2: state.columns2,
         yLines: state.yLines,
         xLines: state.xLines,
+        plainOptions: state.plainOptions,
+        checkedList: state.checkedList,
+        indeterminate: state.indeterminate,
+        checkAll: state.checkAll,
         heatMapData: state.heatMapData,
         colJSON: state.colJSON,
         rowJSON: state.rowJSON,
@@ -798,6 +821,37 @@ class HeatMapPlot extends Component {
     });
     this.resizeChange();
     this.updateFn();
+  };
+
+  onCheckAllChange = e => {
+    const { plainOptions } = this.state;
+    this.setState(
+      {
+        checkedList: e.target.checked ? plainOptions : [],
+        indeterminate: false,
+        checkAll: e.target.checked
+      },
+      () => {
+        this.resizeChange();
+        this.updateFn();
+      }
+    );
+  };
+
+  onChange = checkedList => {
+    const { plainOptions } = this.state;
+    this.setState(
+      {
+        checkedList,
+        indeterminate:
+          !!checkedList.length && checkedList.length < plainOptions.length,
+        checkAll: checkedList.length === plainOptions.length
+      },
+      () => {
+        this.resizeChange();
+        this.updateFn();
+      }
+    );
   };
 
   formValueChange = (value, name, param, types) => {
@@ -1216,6 +1270,9 @@ class HeatMapPlot extends Component {
       .append("text")
       .attr("class", d => {
         return `y-${stripscript(d)}`;
+      })
+      .attr("display", d => {
+        return `${this.state.checkedList.indexOf(d) >= 0 ? "block" : "none"}`;
       })
       .text(d => {
         return d;
@@ -2218,7 +2275,6 @@ class HeatMapPlot extends Component {
       yaxisParam,
       legendParam
     } = this.state;
-
     const downMenu = (
       <Menu>
         <Menu.Item key="png">
@@ -2441,6 +2497,34 @@ class HeatMapPlot extends Component {
                       <Option value="none">无</Option>
                     </Select>
                   </div>
+                  {chartParam.show_name == "cols_rows" ||
+                  chartParam.show_name == "rows" ? (
+                    <div>
+                      <div
+                        className="chart-color"
+                        style={{ borderBottom: "none", marginTop: "10px" }}
+                      >
+                        <div className="chart-style-item1 new-chart-title"></div>
+                        <Checkbox
+                          indeterminate={this.state.indeterminate}
+                          onChange={value => this.onCheckAllChange(value)}
+                          checked={this.state.checkAll}
+                        >
+                          全部行名
+                        </Checkbox>
+                      </div>
+                      <div
+                        className="chart-style-item2-container"
+                        style={{ marginLeft: "93px", width: "227px" }}
+                      >
+                        <CheckboxGroup
+                          options={this.state.plainOptions}
+                          value={this.state.checkedList}
+                          onChange={value => this.onChange(value)}
+                        />
+                      </div>
+                    </div>
+                  ) : null}
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
