@@ -290,20 +290,22 @@ class ChartOverview extends Component {
     new_count = new_arr.length;
     return (
       <div className="chart-overview">
-        <div className="top-carousel">
-          <Carousel autoplay>
-            {bannerList.map(item => {
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => this.toDetailChart(item.link)}
-                >
-                  <img src={item.banner_link} />
-                </div>
-              );
-            })}
-          </Carousel>
-        </div>
+        {bannerList.length > 0 ? (
+          <div className="top-carousel">
+            <Carousel autoplay>
+              {bannerList.map(item => {
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => this.toDetailChart(item.link)}
+                  >
+                    <img src={item.banner_link} />
+                  </div>
+                );
+              })}
+            </Carousel>
+          </div>
+        ) : null}
 
         {/* title */}
         <div className="title title-margin">
