@@ -371,30 +371,34 @@ class Login extends Component {
       () => {
         if (this.state.qrcode) {
           this.qrcodeCreate();
-          localStorage.removeItem("wxLogin");
-          timer = setInterval(() => {
-            if (localStorage.getItem("token")) {
-              clearInterval(timer);
-              history.push("/");
-            } else if (localStorage.getItem("wxLogin") === "1") {
-              clearInterval(timer);
-              this.setState({
-                visible: true
-              });
-            } else if (localStorage.getItem("wxLogin") === "2") {
-              clearInterval(timer);
-              this.setState({
-                qrcodeErr: true
-              });
-              message.error("登录失败，请重新扫码！");
-            }
-            localStorage.removeItem("wxLogin");
-          }, 10);
+          this.intervalLogic();
         } else {
           clearInterval(timer);
         }
       }
     );
+  };
+
+  intervalLogic = () => {
+    localStorage.removeItem("wxLogin");
+    timer = setInterval(() => {
+      if (localStorage.getItem("token")) {
+        clearInterval(timer);
+        history.push("/");
+      } else if (localStorage.getItem("wxLogin") === "1") {
+        clearInterval(timer);
+        this.setState({
+          visible: true
+        });
+      } else if (localStorage.getItem("wxLogin") === "2") {
+        clearInterval(timer);
+        this.setState({
+          qrcodeErr: true
+        });
+        message.error("登录失败，请重新扫码！");
+      }
+      localStorage.removeItem("wxLogin");
+    }, 10);
   };
 
   closeModal = type => {
@@ -403,11 +407,11 @@ class Login extends Component {
       this.setState({
         qrcode: false
       });
-      this.qrcodeCreate();
     } else if (type === "register") {
       history.push("/register");
     } else if (type === "cancel") {
       this.qrcodeCreate();
+      this.intervalLogic();
     }
     this.setState({
       visible: false
@@ -419,6 +423,7 @@ class Login extends Component {
       qrcodeErr: false
     });
     this.qrcodeCreate();
+    this.intervalLogic();
   };
   render() {
     const { qrcode, visible, qrcodeErr } = this.state;
