@@ -1,155 +1,167 @@
 .security-set-box {
-    .security-set {
-        padding-top: 30px;
-        padding-left: 30px;
+  .security-set {
+    padding-top: 30px;
+    padding-left: 30px;
+    height: 100%;
+    background: #fff;
+  }
+  .title {
+    margin-bottom: 20px;
+    font-size: 16px;
+    font-family: PingFang SC;
+    line-height: 22px;
+    color: rgba(41, 36, 35, 1);
+  }
+  .title-item1 {
+    color: rgba(102, 102, 102, 1);
+  }
+  .title-item2,
+  .title-item3 {
+    font-weight: 800;
+    color: rgba(41, 36, 35, 1);
+  }
+  .title-item2 {
+    margin: 0 5px;
+  }
+  .safe {
+    display: flex;
+    padding-bottom: 30px;
+    margin-right: 68px;
+    border-bottom: 1px dashed rgba(204, 204, 204, 1);
+    .sage-item1 {
+      font-size: 14px;
+      font-family: PingFang SC;
+      font-weight: 400;
+      line-height: 20px;
+      color: rgba(102, 102, 102, 1);
+    }
+    .safe-item2 {
+      position: relative;
+      width: 200px;
+      height: 19px;
+      margin-left: 21px;
+      margin-right: 17px;
+      background: rgba(245, 245, 245, 1);
+      border: 1px solid rgba(204, 204, 204, 1);
+      div {
+        position: absolute;
         height: 100%;
-        background: #fff;
+      }
+      .low {
+        width: 30%;
+        background: rgba(255, 80, 80, 1);
+      }
+      .medium-low {
+        width: 50%;
+        background: rgba(246, 175, 63, 1);
+      }
+      .medium-high {
+        width: 75%;
+        background: rgba(246, 175, 63, 1);
+      }
+      .high {
+        width: 100%;
+        background: rgba(24, 209, 129, 1);
+      }
     }
-    .title {
-        margin-bottom: 20px;
-        font-size: 16px;
-        font-family: PingFang SC;
-        line-height: 22px;
-        color: rgba(41, 36, 35, 1);
+    .safe-item3 {
+      font-size: 14px;
+      font-family: PingFang SC;
+      line-height: 20px;
+      color: rgba(102, 102, 102, 1);
+      span {
+        color: rgba(246, 175, 63, 1);
+      }
     }
-    .title-item1 {
-        color: rgba(102, 102, 102, 1);
+  }
+  .safe-content {
+    margin-right: 68px;
+    li {
+      display: flex;
+      height: 90px;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(204, 204, 204, 1);
     }
-    .title-item2, .title-item3 {
-        font-weight: 800;
-        color: rgba(41, 36, 35, 1);
+    li:last-child {
+      border-bottom: none;
     }
-    .title-item2 {
-        margin: 0 5px;
+    .left,
+    .right,
+    .left-item1,
+    .btn {
+      display: flex;
+      align-items: center;
     }
-    .safe {
-        display: flex;
-        padding-bottom: 30px;
-        margin-right: 68px;
-        border-bottom: 1px dashed rgba(204, 204, 204, 1);
-        .sage-item1 {
-            font-size: 14px;
-            font-family: PingFang SC;
-            font-weight: 400;
-            line-height: 20px;
-            color: rgba(102, 102, 102, 1);
-        }
-        .safe-item2 {
-            position: relative;
-            width: 200px;
-            height: 19px;
-            margin-left: 21px;
-            margin-right: 17px;
-            background: rgba(245,245,245,1);
-            border: 1px solid rgba(204, 204, 204, 1);
-            div {
-                position: absolute;
-                height: 100%;
-            }
-            .low {
-                width: 30%;
-                background: rgba(255, 80, 80, 1);
-            }
-            .medium {
-                width: 70%;
-                background: rgba(246, 175, 63, 1)
-            }
-            .high {
-                width: 100%;
-                background: rgba(24, 209, 129, 1);
-            }
-        }
-        .safe-item3 {
-            font-size: 14px;
-            font-family: PingFang SC;
-            line-height: 20px;
-            color: rgba(102, 102, 102, 1);
-            span {
-                color:rgba(246,175,63,1);
-            }
-        }
+    .btn {
+      cursor: pointer;
     }
-    .safe-content {
-        margin-right: 68px;
-        li {
-            display: flex;
-            height: 90px;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px dashed rgba(204, 204, 204, 1);
-        }
-        li:last-child {
-            border-bottom: none;
-        }
-        .left, .right, .left-item1, .btn {
-            display: flex;
-            align-items: center;
-        }
-        .btn {
-            cursor: pointer;
-        }
-        .btn-item1 {
-            margin-left: 19px;
-            margin-right: 5px;
-        }
-        .btn-item2 {
-            color: rgba(83, 169, 255, 1);
-            font-size: 16px;
-            line-height: 22px;
-        }
-        .right-item3 {
-            display: none;
-        }
-        .left {
-            padding-left: 30px;
-        }
-        .left-item2 {
-            span {
-                color: rgba(246, 175, 63, 1);
-            }
-        }
-        .account-txt, .tel-txt, .email-txt {
-            font-size: 14px;
-            font-family: PingFang SC;
-            font-weight: bold;
-            line-height: 20px;
-            color: rgba(102, 102, 102, 1);
-        }
-        .account-txt {
-            margin-left: 10px;
-            margin-right: 73px;
-        }
-        .tel-txt {
-            margin-left: 15px;
-            margin-right: 65px;
-        }
-        .email-txt {
-            margin-left: 11px;
-            margin-right: 65px;
-        }
-        .unset {
-            margin-top: 2px;
-            width: 15px;
-            height: 15px;
-            background: url(../image/unbound.png) no-repeat center;
-        }
-        .set {
-            width: 17px;
-            height: 16px;
-            background: url(../image/seted.png) no-repeat center;
-        }
-        .unset-txt {
-            font-size: 16px;
-            font-family: PingFang SC;
-            line-height: 22px;
-            margin-left: 10px;
-            padding-right: 18px;
-            color: rgba(255, 80, 80, 1);
-            border-right: 1px solid rgba(204, 204, 204, 1);    
-        }
+    .btn-item1 {
+      margin-left: 19px;
+      margin-right: 5px;
+    }
+    .btn-item2 {
+      color: rgba(83, 169, 255, 1);
+      font-size: 16px;
+      line-height: 22px;
+    }
+    .left {
+      padding-left: 30px;
+    }
+    .left-item2 {
+      span {
+        color: rgba(246, 175, 63, 1);
+      }
+    }
+    .account-txt,
+    .tel-txt,
+    .email-txt {
+      font-size: 14px;
+      font-family: PingFang SC;
+      font-weight: bold;
+      line-height: 20px;
+      color: rgba(102, 102, 102, 1);
+    }
+    .account-txt {
+      margin-left: 10px;
+      margin-right: 65px;
+    }
+    .tel-txt {
+      margin-left: 11px;
+      margin-right: 65px;
+    }
+    .email-txt {
+      margin-left: 11px;
+      margin-right: 65px;
+    }
+    .unset {
+      margin-top: 2px;
+      width: 15px;
+      height: 15px;
+      background: url(../image/unbound.png) no-repeat center;
+    }
+    .set {
+      width: 17px;
+      height: 16px;
+      background: url(../image/seted.png) no-repeat center;
+    }
+    .unset-txt {
+      font-size: 16px;
+      font-family: PingFang SC;
+      line-height: 22px;
+      margin-left: 10px;
+      padding-right: 18px;
+      color: rgba(255, 80, 80, 1);
+      border-right: 1px solid rgba(204, 204, 204, 1);
+    }
 
-        .set-color {
-            color: rgba(24, 209, 129, 1);
-        }
+    .right-icon {
+      font-size: 16px;
+      color: rgba(255, 80, 80, 1);
     }
+
+    .set-color {
+      color: rgba(24, 209, 129, 1);
+    }
+  }
 }

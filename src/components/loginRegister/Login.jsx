@@ -1,7 +1,10 @@
 import React, { Component } from "react";
 import { history } from "../../App";
-import { Input, Checkbox } from "antd";
+import { Input, Checkbox, message } from "antd";
 import api from "../../fetch/fetch";
+import "./../../utils/wxLogin.js";
+import QrcodeModal from "./../common/QrcodeModal";
+import { IconFontSymbol } from "./../common/IconFontComponent";
 import {
   GETSERIALIZE,
   handleFetchPostJson,
@@ -16,6 +19,7 @@ import {
 } from "../../utils/utils";
 import "../../style/login";
 
+let timer = null;
 class Login extends Component {
   constructor(props) {
     super(props);
@@ -35,7 +39,10 @@ class Login extends Component {
       telV: 0,
       checked: false,
       lTimer: null,
-      lStart: false
+      lStart: false,
+      qrcode: false,
+      qrcodeErr: false,
+      visible: false
     };
   }
 
@@ -52,6 +59,7 @@ class Login extends Component {
       });
     }
     storageDel("token");
+    this.qrcodeCreate();
     // let that = this;
     // document.body.addEventListener("keyup", function(e) {
     //   if (e.keyCode == "13") {
@@ -62,6 +70,8 @@ class Login extends Component {
 
   componentWillUnmount() {
     clearInterval(this.state.lTimer);
+    clearInterval(timer);
+    localStorage.removeItem("wxLogin");
   }
 
   // 登录切换
@@ -337,10 +347,128 @@ class Login extends Component {
       .then(res => {})
       .catch(err => {});
   };
+
+  qrcodeCreate = () => {
+    document.querySelector("#lwe-area-qrcode iframe") &&
+      document.querySelector("#lwe-area-qrcode iframe").remove();
+    new WxLogin({
+      self_redirect: true,
+      id: "lwe-area-qrcode",
+      appid: "wxb109998a4da703ff",
+      scope: "snsapi_login",
+      redirect_uri:
+        process.env.NODE_ENV === "development"
+          ? "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2FwxLogin"
+          : "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2FwxLogin",
+      style: "black",
+      href: "https://www.genescloud.cn/doc/css/wxLogin.css"
+    });
+  };
+  qrcodeTab = () => {
+    let { qrcode } = this.state;
+    this.setState(
+      {
+        qrcode: !qrcode
+      },
+      () => {
+        if (this.state.qrcode) {
+          this.qrcodeCreate();
+          localStorage.removeItem("wxLogin");
+          timer = setInterval(() => {
+            if (localStorage.getItem("token")) {
+              clearInterval(timer);
+              history.push("/");
+            } else if (localStorage.getItem("wxLogin") === "1") {
+              clearInterval(timer);
+              this.setState({
+                visible: true
+              });
+            } else if (localStorage.getItem("wxLogin") === "2") {
+              clearInterval(timer);
+              this.setState({
+                qrcodeErr: true
+              });
+              message.error("登录失败，请重新扫码！");
+            }
+            localStorage.removeItem("wxLogin");
+          }, 10);
+        } else {
+          clearInterval(timer);
+        }
+      }
+    );
+  };
+
+  closeModal = type => {
+    localStorage.removeItem("wxLogin");
+    if (type === "login") {
+      this.setState({
+        qrcode: false
+      });
+      this.qrcodeCreate();
+    } else if (type === "register") {
+      history.push("/register");
+    } else if (type === "cancel") {
+      this.qrcodeCreate();
+    }
+    this.setState({
+      visible: false
+    });
+  };
+
+  qrcodeReload = () => {
+    this.setState({
+      qrcodeErr: false
+    });
+    this.qrcodeCreate();
+  };
   render() {
+    const { qrcode, visible, qrcodeErr } = this.state;
     return (
       <div className="login">
-        <div className="login-wrap">
+        <QrcodeModal visible={visible} closeModal={this.closeModal} />
+        <div className="login-wx-switch" onClick={this.qrcodeTab}>
+          <IconFontSymbol
+            icon={qrcode ? "icon-diannao" : "icon-code1"}
+            style={{
+              position: "absolute",
+              top: 0,
+              right: 0,
+              fontSize: 52
+            }}
+          />
+        </div>
+        <div className={`login-wx-entry ${qrcode ? "" : " hide"}`}>
+          <div className="lw-entry-title">请使用微信扫描二维码登录</div>
+          <div className="lw-entry-area">
+            <div
+              id="lwe-area-qrcode"
+              className={`${qrcodeErr ? " hide" : ""}`}
+            ></div>
+            <div
+              className={`lwe-area-error ${qrcodeErr ? "" : " hide"}`}
+              onClick={this.qrcodeReload}
+            >
+              <img
+                src={require("./../../image/qrcode.png")}
+                className="lwea-error-img"
+              />
+              <div className="lwea-error-mask">
+                <span className="lweae-mask-fail">登录失败</span>
+                <div className="lweae-mask-btn">刷新一下</div>
+              </div>
+            </div>
+          </div>
+          <div className="lw-entry-recommend">
+            <div className="lwe-recommend-left"></div>
+            <div className="lwe-recommend-center">
+              <span className="lwer-center-snow">*</span>
+              使用Google Chrome浏览器，体验更佳
+            </div>
+            <div className="lwe-recommend-right"></div>
+          </div>
+        </div>
+        <div className={`login-wrap ${qrcode ? " hide" : ""}`}>
           <div className="title title-margin">
             <div
               onClick={() => this.loginTab(0)}
@@ -349,8 +477,8 @@ class Login extends Component {
               密码登录
             </div>
             <div
-              onClick={() => this.loginTab(1)}
               className={`title-item2${this.state.lState ? " active" : ""}`}
+              onClick={() => this.loginTab(1)}
             >
               短信登录
             </div>

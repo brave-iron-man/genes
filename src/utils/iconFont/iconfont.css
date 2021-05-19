@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1620872078516') format('woff2'),
-       url('iconfont.woff?t=1620872078516') format('woff'),
-       url('iconfont.ttf?t=1620872078516') format('truetype');
+  src: url('iconfont.woff2?t=1621321156100') format('woff2'),
+       url('iconfont.woff?t=1621321156100') format('woff'),
+       url('iconfont.ttf?t=1621321156100') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,50 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-diannao:before {
+  content: "\e863";
+}
+
+.icon-code1:before {
+  content: "\e864";
+}
+
+.icon-youxiang:before {
+  content: "\e860";
+}
+
+.icon-mima:before {
+  content: "\e861";
+}
+
+.icon-shoujibangding:before {
+  content: "\e862";
+}
+
+.icon-set:before {
+  content: "\e85f";
+}
+
+.icon-jiebang:before {
+  content: "\e85d";
+}
+
+.icon-bang:before {
+  content: "\e85e";
+}
+
+.icon-not_set:before {
+  content: "\e85b";
+}
+
+.icon-modify:before {
+  content: "\e85c";
+}
+
+.icon-wechat_white:before {
+  content: "\e85a";
 }
 
 .icon-sucai:before {

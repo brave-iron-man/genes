@@ -1,13 +1,42 @@
 import React, { Component } from "react";
+import { message } from "antd";
+import { GetQueryValue } from "./../utils/utils";
+import api from "./../fetch/fetch";
+import { handleFetchPostJson, handleFetchGet } from "./../request/request";
 
 export default class WxLogin extends Component {
   componentDidMount() {
-    localStorage.setItem("code", "151212121");
+    handleFetchPostJson(api.wx_login, {
+      code: GetQueryValue("code")
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          if (data.token) {
+            localStorage.setItem("wxLogin", 0);
+            localStorage.setItem("token", data.token);
+          } else {
+            localStorage.setItem("wxLogin", 1);
+          }
+        } else {
+          localStorage.setItem("wxLogin", 2);
+        }
+      })
+      .catch(err => {});
   }
   render() {
     return (
-      <div>
-        d<br />a<br />s<br />d<br />f<br />a<br />s
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 202,
+          height: 202,
+          fontSize: 16,
+          border: "1px solid #E2E2E2"
+        }}
+      >
+        已扫码
       </div>
     );
   }

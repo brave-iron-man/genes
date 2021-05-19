@@ -6,11 +6,8 @@ import {
   IconFontSymbol
 } from "../components/common/IconFontComponent";
 import HomeNav from "../components/home/HomeNav";
-import { handleFetchGet } from "../request/request";
 import { homeScreen } from "../utils/utils";
 import $ from "jquery";
-// import api from "./../fetch/fetch";
-// import "./../utils/wxLogin.js";
 import "../style/home";
 const new_project = require("../image/new-project.png");
 const consultArr = [
@@ -135,6 +132,7 @@ const moreCube = [
       "translateX(145px) translateY(50px) translateZ(-340px) scale(0.5)"
   }
 ];
+
 class HomePage extends Component {
   constructor(props) {
     super(props);
@@ -143,15 +141,6 @@ class HomePage extends Component {
     };
   }
   componentDidMount() {
-    // new WxLogin({
-    //   self_redirect: true,
-    //   id: "wx-login-container",
-    //   appid: "wxb109998a4da703ff",
-    //   scope: "snsapi_login",
-    //   redirect_uri:
-    //     "http%3A%2F%2Fwww.genescloud.cn%3A8888%2Fdummy%2Fweb%2Fwxlogin",
-    //   style: "black"
-    // });
     // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
     // handleFetchGet("trans/trans_tag/").then(res => {
@@ -237,14 +226,6 @@ class HomePage extends Component {
             </div>
           </div>
         </Modal>
-        {/* <div
-          id="wx-login-container"
-          style={{
-            width: 350,
-            height: 350,
-            background: "red"
-          }}
-        ></div> */}
         <div className="h-carousel-box">
           <Carousel
             autoplay

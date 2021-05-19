@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2021-05-12 13:17:29
+ * @Last Modified time: 2021-05-18 17:29:21
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -13,6 +13,9 @@ export default {
   getLoginCode: "user/get_login_code/", //短信验证码登录
   mcodeLogin: "user/mcode_login/", //短信登录
   wx_login: "miniprog/wx_login", // 扫码登录
+  bind_wx: "/miniprog/bind_wx", // 平台账号绑定微信
+  unbind_wx: "/miniprog/unbind_wx", // 解除绑定微信
+  unbind_mess: "/miniprog/unbind_mess", // 发送解除绑定微信的短信验证码
   getRetrieveCode: "user/get_retrieve_code/", //找回密码的短信验证码
   retrieveLogin: "user/retrieve_login/", //更新密码并登陆
   userindex: "user/userindex/", //渲染首页右上角用户信息

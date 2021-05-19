@@ -4,6 +4,7 @@ import { message } from "antd";
 import { createBrowserHistory } from "history";
 import HomePage from "./containers/HomePage";
 import WxLogin from "./containers/WxLogin";
+import WxBind from "./containers/WxBind";
 import LoginContainer from "./containers/LoginContainer";
 import RegisterContainer from "./containers/RegisterContainer";
 import SportContainer from "./containers/NotFoundPage";
@@ -70,6 +71,7 @@ class App extends Component {
           <Switch>
             <Route path="/home" component={HomePage} />
             <Route path="/dummy/web/wxlogin" component={WxLogin} />
+            <Route path="/dummy/web/wxbind" component={WxBind} />
             <Route path="/cloudClassroom" component={CloudClassromContainer} />
             <Route path="/printPreview" component={PrintPreview} />
             <Route path="/transPrintPreview" component={TransPrintPreview} />

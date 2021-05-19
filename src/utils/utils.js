@@ -1169,3 +1169,14 @@ export const colorNameObj = {
   sixth_color: "DEF",
   seventh_color: "NPG"
 };
+
+// 获取url参数
+export const GetQueryValue = queryName => {
+  var reg = new RegExp("(^|&)" + queryName + "=([^&]*)(&|$)", "i");
+  var r = window.location.search.substr(1).match(reg);
+  if (r != null) {
+    return decodeURI(r[2]);
+  } else {
+    return null;
+  }
+};

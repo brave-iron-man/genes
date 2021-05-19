@@ -1,0 +1,14 @@
+.wrp_code .qrcode {
+  width: 200px !important;
+  height: 200px !important;
+  margin-top: 0 !important;
+}
+.impowerBox {
+  width: inherit !important;
+}
+.impowerBox .info {
+  display: none !important;
+}
+.impowerBox .title {
+  display: none !important;
+}

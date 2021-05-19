@@ -6,6 +6,83 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "21649937",
+      "name": "diannao",
+      "font_class": "diannao",
+      "unicode": "e863",
+      "unicode_decimal": 59491
+    },
+    {
+      "icon_id": "21649938",
+      "name": "code",
+      "font_class": "code1",
+      "unicode": "e864",
+      "unicode_decimal": 59492
+    },
+    {
+      "icon_id": "21647168",
+      "name": "youxiang",
+      "font_class": "youxiang",
+      "unicode": "e860",
+      "unicode_decimal": 59488
+    },
+    {
+      "icon_id": "21647170",
+      "name": "mima",
+      "font_class": "mima",
+      "unicode": "e861",
+      "unicode_decimal": 59489
+    },
+    {
+      "icon_id": "21647171",
+      "name": "shoujibangding",
+      "font_class": "shoujibangding",
+      "unicode": "e862",
+      "unicode_decimal": 59490
+    },
+    {
+      "icon_id": "21643783",
+      "name": "set",
+      "font_class": "set",
+      "unicode": "e85f",
+      "unicode_decimal": 59487
+    },
+    {
+      "icon_id": "21643545",
+      "name": "jiebang",
+      "font_class": "jiebang",
+      "unicode": "e85d",
+      "unicode_decimal": 59485
+    },
+    {
+      "icon_id": "21643546",
+      "name": "bang",
+      "font_class": "bang",
+      "unicode": "e85e",
+      "unicode_decimal": 59486
+    },
+    {
+      "icon_id": "21640476",
+      "name": "not _set",
+      "font_class": "not_set",
+      "unicode": "e85b",
+      "unicode_decimal": 59483
+    },
+    {
+      "icon_id": "21640477",
+      "name": "modify",
+      "font_class": "modify",
+      "unicode": "e85c",
+      "unicode_decimal": 59484
+    },
+    {
+      "icon_id": "20514249",
+      "name": "wechat_white",
+      "font_class": "wechat_white",
+      "unicode": "e85a",
+      "unicode_decimal": 59482
+    },
+    {
       "icon_id": "21565595",
       "name": "sucai",
       "font_class": "sucai",
