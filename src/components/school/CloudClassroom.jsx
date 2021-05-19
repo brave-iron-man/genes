@@ -113,16 +113,6 @@ const videoType = {
     stateName: "hotBool"
   }
 };
-const bannerList = [
-  {
-    class: "cc-top-img-first",
-    videoId: "6c9ddcaa7a5347b99aca50170518e421"
-  },
-  {
-    class: "cc-top-img-second",
-    videoId: "f3386aafde2d461983877223163ad547"
-  }
-];
 class CloudClassroom extends Component {
   constructor(props) {
     super(props);
@@ -204,15 +194,6 @@ class CloudClassroom extends Component {
     }
   ];
   componentDidMount() {
-    handleFetchGet(
-      "https://genescloud.oss-cn-shanghai.aliyuncs.com/web/images/banner/college/gene_admin_20210519143941.jpg"
-    )
-      .then(res => {
-        this.setState({
-          img: res.data
-        });
-      })
-      .catch(err => {});
     this.carmap();
     let isWhite = true;
     $(window).scroll(() => {

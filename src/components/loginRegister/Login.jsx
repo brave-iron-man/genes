@@ -10,6 +10,7 @@ import {
   handleFetchPostJson,
   handleFetchGet
 } from "../../request/request";
+import redirectUrl from "./../../request/axios";
 import {
   eRe,
   isElevenNum,
@@ -349,11 +350,6 @@ class Login extends Component {
   };
 
   qrcodeCreate = () => {
-    let redirect_uri =
-      process.env.NODE_ENV === "development"
-        ? "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2FwxLogin"
-        : "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2FwxLogin";
-    console.log(redirect_uri);
     document.querySelector("#lwe-area-qrcode iframe") &&
       document.querySelector("#lwe-area-qrcode iframe").remove();
     new WxLogin({
@@ -361,7 +357,7 @@ class Login extends Component {
       id: "lwe-area-qrcode",
       appid: "wxb109998a4da703ff",
       scope: "snsapi_login",
-      redirect_uri: redirect_uri,
+      redirect_uri: redirectUrl.loginRedirect,
       style: "black",
       href: "https://www.genescloud.cn/doc/css/wxLogin.css"
     });

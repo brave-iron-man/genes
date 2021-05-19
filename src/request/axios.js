@@ -7,13 +7,20 @@ const querystring = require("querystring");
 const REQUEST_TIMEOUT = 15000;
 const REQUEST_HEADERS = {};
 let baseURL = "";
-
+let loginRedirect = "";
+let bindRedirect = "";
 if (process.env.NODE_ENV === "development") {
   // baseURL = "https://www.genescloud.cn:8888/api/v1/";
   baseURL = "https://www.genescloud.cn:9090/api/v1/";
   // baseURL = "http://47.103.176.40:9999/api/v1/";
+  loginRedirect =
+    "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2FwxLogin";
+  bindRedirect =
+    "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2Fwxbind";
 } else if (process.env.NODE_ENV === "production") {
   baseURL = "https://www.genescloud.cn/api/v1/";
+  loginRedirect = "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2FwxLogin";
+  bindRedirect = "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2Fwxbind";
 }
 
 const instance = axios.create({
@@ -117,5 +124,7 @@ export default {
   },
   delete(...options) {
     return instance.delete(...options);
-  }
+  },
+  loginRedirect,
+  bindRedirect
 };
