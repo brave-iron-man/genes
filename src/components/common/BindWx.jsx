@@ -7,15 +7,16 @@ let timer = null;
 let reloadTimer = null;
 export default class BindWx extends Component {
   componentDidMount() {
+    let redirect_uri =
+      process.env.NODE_ENV === "development"
+        ? "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2Fwxbind"
+        : "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2Fwxbind";
     new WxLogin({
       self_redirect: true,
       id: "bwcc-area-qrcode",
       appid: "wxb109998a4da703ff",
       scope: "snsapi_login",
-      redirect_uri:
-        process.env.NODE_ENV === "development"
-          ? "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2Fwxbind"
-          : "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2Fwxbind",
+      redirect_uri: redirect_uri,
       style: "black",
       href: "https://www.genescloud.cn/doc/css/wxBind.css"
     });

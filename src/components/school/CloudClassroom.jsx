@@ -128,6 +128,7 @@ class CloudClassroom extends Component {
     super(props);
     this.state = {
       activeKey: "1",
+      img: "",
       docArr: [
         {
           icon: "icon-drawing",
@@ -145,6 +146,7 @@ class CloudClassroom extends Component {
           arr: []
         }
       ],
+      banner_list: [],
       recentArr: [],
       subjectArr: [],
       hotArr: [],
@@ -202,6 +204,16 @@ class CloudClassroom extends Component {
     }
   ];
   componentDidMount() {
+    handleFetchGet(
+      "https://genescloud.oss-cn-shanghai.aliyuncs.com/web/images/banner/college/gene_admin_20210519143941.jpg"
+    )
+      .then(res => {
+        this.setState({
+          img: res.data
+        });
+      })
+      .catch(err => {});
+    this.carmap();
     let isWhite = true;
     $(window).scroll(() => {
       var scroH = $(document).scrollTop();
@@ -229,6 +241,19 @@ class CloudClassroom extends Component {
       activeKey: hash === "#key" ? "0" : "1"
     });
   }
+
+  // 获取帮乐乐
+  carmap = () => {
+    handleFetchGet(api.carmap + "?type=college")
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            banner_list: data.banner_list
+          });
+        }
+      })
+      .catch(err => {});
+  };
 
   // 云文档
   showList = () => {
@@ -368,8 +393,12 @@ class CloudClassroom extends Component {
     }
     history.push(route);
   };
-  goBanner(id) {
-    window.open(`/cloudClassroom/video/single/${id}`, "_blank");
+  goBanner(item) {
+    if (item.link_type === "video") {
+      window.open(`/cloudClassroom/video/single/${item.link}`, "_blank");
+    } else {
+      window.open(`/cloudClassroom/courseDetails/${item.title}}`, "_blank");
+    }
   }
 
   render() {
@@ -381,7 +410,8 @@ class CloudClassroom extends Component {
       subjectBool,
       hotBool,
       activeKey,
-      isWhite
+      isWhite,
+      banner_list
     } = this.state;
     return (
       <div className="cloud-classroom-container">
@@ -391,12 +421,21 @@ class CloudClassroom extends Component {
             <Carousel autoplay>
               {/* <div className="cc-top-img cc-top-img-first"></div>
               <div className="cc-top-img cc-top-img-second"></div> */}
-              {bannerList.map(item => (
+              {banner_list.map(item => (
                 <div
-                  key={item.videoId}
-                  className={`cc-top-img ${item.class}`}
-                  onClick={() => this.goBanner(item.videoId)}
-                ></div>
+                  key={item.id}
+                  className="cc-top-img"
+                  onClick={() => this.goBanner(item)}
+                >
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "536px",
+                      backgroundImage: `url(${item.banner_link})`,
+                      backgroundSize: "cover"
+                    }}
+                  ></div>
+                </div>
               ))}
             </Carousel>
           </div>

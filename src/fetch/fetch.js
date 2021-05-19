@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-07-30 10:44:20
  * @Last Modified by: wangyao
- * @Last Modified time: 2021-05-18 17:29:21
+ * @Last Modified time: 2021-05-19 14:35:17
  */
 export default {
   telunique: "user/telunique/", //判断手机号是否唯一
@@ -180,5 +180,6 @@ export default {
   thumbs_up: "plottool/dashboard/thumbs_up/", // 点赞接口
   tool_link: "doc/tool_link/", // 根据绘图工具名称获取帮助文档链接
   doc: "doc/", // 创建文档时生成doc_id
-  alter_proname: "imdiv/alter_proname/" // 云分析项目名称修改
+  alter_proname: "imdiv/alter_proname/", // 云分析项目名称修改
+  carmap: "/banner/carmap/" // 获取banner
 };
