@@ -40,7 +40,7 @@ function handleFetchPut(url, dataParams) {
           }
         }
       })
-      .catch(error => {
+      .catch(error => { 
         reject(error);
       });
   });

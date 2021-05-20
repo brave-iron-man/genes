@@ -412,7 +412,7 @@ class CloudClassroom extends Component {
                     style={{
                       width: "100%",
                       height: "536px",
-                      backgroundImage: `url(${item.banner_link})`,
+                      background: `url(${item.banner_link}) no-repeat center`,
                       backgroundSize: "cover"
                     }}
                   ></div>

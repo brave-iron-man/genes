@@ -11,8 +11,8 @@ let loginRedirect = "";
 let bindRedirect = "";
 if (process.env.NODE_ENV === "development") {
   // baseURL = "https://www.genescloud.cn:8888/api/v1/";
-  baseURL = "https://www.genescloud.cn:9090/api/v1/";
-  // baseURL = "http://47.103.176.40:9999/api/v1/";
+  // baseURL = "https://www.genescloud.cn:9090/api/v1/";
+  baseURL = "http://47.103.176.40:9999/api/v1/";
   loginRedirect =
     "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2FwxLogin";
   bindRedirect =
