@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "21782321",
+      "name": "fankui",
+      "font_class": "fankui1",
+      "unicode": "e86b",
+      "unicode_decimal": 59499
+    },
+    {
       "icon_id": "21774046",
       "name": "erweimakuang",
       "font_class": "erweimakuang",

@@ -99,6 +99,9 @@ export default class LeftFloatBoc extends Component {
               </span>
             </div>
           </div>
+          <div className="lf-box-component-feedbackhover">
+            <IconFontSymbol icon="icon-fankui1" style={{ fontSize: 90 }} />
+          </div>
         </div>
       </div>
     );

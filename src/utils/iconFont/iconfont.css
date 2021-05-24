@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1621824918926') format('woff2'),
-       url('iconfont.woff?t=1621824918926') format('woff'),
-       url('iconfont.ttf?t=1621824918926') format('truetype');
+  src: url('iconfont.woff2?t=1621839864373') format('woff2'),
+       url('iconfont.woff?t=1621839864373') format('woff'),
+       url('iconfont.ttf?t=1621839864373') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,10 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-fankui1:before {
+  content: "\e86b";
 }
 
 .icon-erweimakuang:before {

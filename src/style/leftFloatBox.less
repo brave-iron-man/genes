@@ -2,6 +2,12 @@
   position: fixed;
   right: 0;
 
+  .lf-box-component-feedbackhover {
+    display: none;
+    position: absolute;
+    top: 76px;
+    right: 51px;
+  }
   .lf-box-component-qrcodehover {
     display: none;
     position: absolute;
@@ -113,6 +119,9 @@
     display: block;
   }
   .lf-box-component-tel:hover ~ .lf-box-component-telhover {
+    display: block;
+  }
+  .lf-box-component-feedback:hover ~ .lf-box-component-feedbackhover {
     display: block;
   }
 
