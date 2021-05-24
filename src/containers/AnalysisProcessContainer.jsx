@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 // import { Modal, Tree } from "antd";
 import $ from "jquery";
+import LeftFloatBox from "./../components/common/LeftFloatBox";
 import BackendNav from "../components/common/BackendNav";
 import LeftNavBack from "../components/common/LeftNavBack";
 import AnalysisProcessRouter from "../routers/AnalysisProcessRouter";
@@ -334,6 +335,7 @@ class AnalysisProcessContainer extends Component {
           </div>
           <AnalysisProcessRouter />
         </div>
+        <LeftFloatBox boxStyle={{right: 20, bottom: 50}} qrcodeStyle={{display: "none"}} telphoneStyle={{display: "none"}} backTopStyle={{display: "none"}}/>
       </div>
     );
   }

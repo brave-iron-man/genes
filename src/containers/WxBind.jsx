@@ -13,6 +13,7 @@ export default class WxBind extends Component {
           localStorage.setItem("wxBind", 0);
         } else {
           localStorage.setItem("wxBind", 1);
+          localStorage.setItem("wxError", data.message);
         }
       })
       .catch(err => {});

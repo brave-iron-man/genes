@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import BackendNav from "../components/common/BackendNav";
 import LeftNavBack from "../components/common/LeftNavBack";
+import LeftFloatBox from "./../components/common/LeftFloatBox";
 import TranscriptomeProcessRouter from "../routers/TranscriptomeProcessRouter";
 import { TranscriptomeProcessRoutes } from "../utils/routes-config.js";
 import "../style/colpick.less";
@@ -59,6 +60,7 @@ class TranscriptomeProcessContainer extends Component {
         >
           <TranscriptomeProcessRouter />
         </div>
+        <LeftFloatBox boxStyle={{right: 20, bottom: 50}} qrcodeStyle={{display: "none"}} telphoneStyle={{display: "none"}} backTopStyle={{display: "none"}}/>
       </div>
     );
   }

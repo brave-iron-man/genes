@@ -72,6 +72,7 @@ class Login extends Component {
   componentWillUnmount() {
     clearInterval(this.state.lTimer);
     clearInterval(timer);
+    localStorage.removeItem("wxError");
     localStorage.removeItem("wxLogin");
   }
 
@@ -380,6 +381,7 @@ class Login extends Component {
   };
 
   intervalLogic = () => {
+    localStorage.removeItem("wxError");
     localStorage.removeItem("wxLogin");
     timer = setInterval(() => {
       if (localStorage.getItem("token")) {
@@ -395,13 +397,15 @@ class Login extends Component {
         this.setState({
           qrcodeErr: true
         });
-        message.error("登录失败，请重新扫码！");
+        message.error(localStorage.getItem("wxError"));
       }
+      localStorage.removeItem("wxError");
       localStorage.removeItem("wxLogin");
     }, 10);
   };
 
   closeModal = type => {
+    localStorage.removeItem("wxError");
     localStorage.removeItem("wxLogin");
     if (type === "login") {
       this.setState({

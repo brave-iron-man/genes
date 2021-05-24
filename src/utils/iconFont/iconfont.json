@@ -6,6 +6,48 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "21774046",
+      "name": "erweimakuang",
+      "font_class": "erweimakuang",
+      "unicode": "e86a",
+      "unicode_decimal": 59498
+    },
+    {
+      "icon_id": "21757369",
+      "name": "dianhuakuang",
+      "font_class": "dianhuakuang",
+      "unicode": "e869",
+      "unicode_decimal": 59497
+    },
+    {
+      "icon_id": "21745784",
+      "name": "fankui",
+      "font_class": "fankui",
+      "unicode": "e865",
+      "unicode_decimal": 59493
+    },
+    {
+      "icon_id": "21728819",
+      "name": "fanhui",
+      "font_class": "fanhui",
+      "unicode": "e868",
+      "unicode_decimal": 59496
+    },
+    {
+      "icon_id": "21728767",
+      "name": "saoma",
+      "font_class": "saoma",
+      "unicode": "e866",
+      "unicode_decimal": 59494
+    },
+    {
+      "icon_id": "21728768",
+      "name": "lianxi",
+      "font_class": "lianxi",
+      "unicode": "e867",
+      "unicode_decimal": 59495
+    },
+    {
       "icon_id": "21649937",
       "name": "diannao",
       "font_class": "diannao",

@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import $ from "jquery";
 import BackendNav from "../components/common/BackendNav";
 import LeftNavChart from "../components/common/LeftNavChart";
 import CloudFile from "../components/common/CloudFile";
@@ -11,6 +12,7 @@ import { showPlotTool } from "../redux/actions/ShowPlotTool";
 import { bindActionCreators } from "redux";
 import store from "../redux/config/Store";
 import { storageFn } from "../utils/utils";
+import LeftFloatBox from "./../components/common/LeftFloatBox";
 import {
   GETSERIALIZE,
   handleFetchGet,
@@ -22,7 +24,6 @@ import api from "../fetch/fetch";
 import "../utils/jquery.PrintArea.js";
 import "../style/backendContainer";
 import "../style/plotCommon";
-import { message } from "antd";
 
 class ChartOverviewContainer extends Component {
   constructor(props) {
@@ -42,7 +43,9 @@ class ChartOverviewContainer extends Component {
         txt: "",
         position: "top",
         close: true
-      }
+      },
+      backTop: false,
+      floatState: false
     };
   }
 
@@ -52,7 +55,36 @@ class ChartOverviewContainer extends Component {
       this.dashboardFn(`func=&mode=&product=&order=count`);
       this.dashboardFn(`func=&mode=&product=&order=ctime`, "time");
     }
+    let backTop = false;
+
+    this.props.history.listen(route => {
+      this.floatReload(route.pathname);
+    });
+    this.floatReload(location.pathname);
+    $(window).scroll(() => {
+      var scroH = $(document).scrollTop();
+      if (scroH >= 650 && location.pathname === "/chart/") {
+        backTop = true;
+      } else {
+        backTop = false;
+      }
+      this.setState({
+        backTop
+      });
+    });
   }
+
+  floatReload = pathname => {
+    let floatState = false;
+    if (pathname === "/chart/") {
+      floatState = false;
+    } else {
+      floatState = true;
+    }
+    this.setState({
+      floatState
+    });
+  };
 
   // 绘图工具总览 + 筛选 + 搜索
   dashboardFn = (params, type) => {
@@ -172,19 +204,35 @@ class ChartOverviewContainer extends Component {
       data,
       notify,
       zoomIn,
+      backTop,
       plotImg,
       fileType,
       plotData,
       cloudState,
       dataVisible,
       visibleState,
-      notification
+      notification,
+      floatState
     } = this.state;
     return (
       <div
         style={{ background: "rgba(245, 245, 245, 1)" }}
         className="chart-overview-wrap"
       >
+        <LeftFloatBox
+          backTop={backTop}
+          qrcodeStyle={{ display: floatState ? "none" : "flex" }}
+          telphoneStyle={{ display: floatState ? "none" : "flex" }}
+          backTopStyle={{ display: floatState ? "none" : "flex" }}
+          feedbackStyle={{
+            background: floatState ? "#F5F5F5" : "#fff",
+            color: floatState ? "#53A9FF" : "#999"
+          }}
+          boxStyle={{
+            zIndex: 11,
+            bottom: floatState ? 120 : 150
+          }}
+        />
         {/* 导航栏 */}
         <BackendNav props={this.props} type="chart" isShow={true} />
         {/* 侧边栏 */}

@@ -5,6 +5,7 @@ import { history } from "../../App";
 import api from "../../fetch/fetch";
 import apiCloud from "../../fetch/cloudClass";
 import HomeNav from "../../components/home/HomeNav";
+import LeftFloatBox from "./../common/LeftFloatBox";
 import {
   IconFontSymbol,
   IconFont
@@ -144,7 +145,8 @@ class CloudClassroom extends Component {
       subjectBool: true,
       hotBool: true,
       sortTab: 0,
-      isWhite: true
+      isWhite: true,
+      backTop: false
     };
   }
 
@@ -195,6 +197,7 @@ class CloudClassroom extends Component {
   ];
   componentDidMount() {
     this.carmap();
+    let backTop = false;
     let isWhite = true;
     $(window).scroll(() => {
       var scroH = $(document).scrollTop();
@@ -203,8 +206,14 @@ class CloudClassroom extends Component {
       } else {
         isWhite = true;
       }
+      if (scroH >= 650) {
+        backTop = true;
+      } else {
+        backTop = false;
+      }
       this.setState({
-        isWhite
+        isWhite,
+        backTop
       });
     });
     const { hash } = this.props.location;
@@ -392,7 +401,8 @@ class CloudClassroom extends Component {
       hotBool,
       activeKey,
       isWhite,
-      banner_list
+      banner_list,
+      backTop
     } = this.state;
     return (
       <div className="cloud-classroom-container">
@@ -569,6 +579,7 @@ class CloudClassroom extends Component {
             </div>
           </div>
         </div>
+        <LeftFloatBox backTop={backTop} boxStyle={{ right: 10, bottom: 250 }} />
       </div>
     );
   }

@@ -1,0 +1,148 @@
+.left-float-box-component {
+  position: fixed;
+  right: 0;
+
+  .lf-box-component-qrcodehover {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 48px;
+    padding-right: 10px;
+    &:hover {
+      display: block;
+    }
+  }
+  .lf-box-component-opactiy {
+    opacity: 0;
+  }
+  .lfb-component-qrcodehover-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 153px;
+    height: 139px;
+    border-radius: 4px;
+    background: #fff;
+    border: 1px solid #e1e1e1;
+  }
+
+  .lfbc-qrcodehover-wrap-txt {
+    font-size: 12px;
+    font-family: PingFang;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .lfbc-qrcodehover-wrap-border {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin-top: 5px;
+  }
+  .lfbc-qrcodehover-wrap-img {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+  }
+
+  .lf-box-component-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lf-box-component-telhover {
+    display: none;
+    position: absolute;
+    top: 49px;
+    right: 48px;
+    padding-right: 10px;
+    &:hover {
+      display: block;
+    }
+  }
+
+  .lfb-component-telhover-wrap {
+    width: 190px;
+    height: 122px;
+    border-radius: 4px;
+    background: #ffffff;
+    border: 1px solid #e1e1e1;
+  }
+  .lfbc-telhover-wrap-tel,
+  .lfb-telhover-wrap-email {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    font-family: PingFang;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .lfbc-telhover-wrap-tel,
+  .lfb-telhover-wrap-subtel,
+  .lfb-telhover-wrap-email,
+  .lfb-telhover-wrap-subemail {
+    margin-left: 10px;
+  }
+  .lfbc-telhover-wrap-tel,
+  .lfb-telhover-wrap-email {
+    margin-top: 9px;
+    margin-bottom: 9px;
+  }
+  .lfb-telhover-wrap-subtel,
+  .lfb-telhover-wrap-subemail {
+    font-size: 12px;
+    font-family: PingFang;
+    font-weight: 600;
+    color: #53a9ff;
+  }
+
+  .lfb-component-qrcodehover-row,
+  .lfb-component-telhover-row {
+    position: absolute;
+    font-size: 18px;
+    color: #fff;
+    right: -2px;
+    top: 16px;
+  }
+
+  .lf-box-component-qrcode:hover ~ .lf-box-component-qrcodehover {
+    display: block;
+  }
+  .lf-box-component-tel:hover ~ .lf-box-component-telhover {
+    display: block;
+  }
+
+  .lf-box-component-qrcode,
+  .lf-box-component-tel,
+  .lf-box-component-feedback,
+  .lf-box-component-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    color: #999;
+    cursor: pointer;
+    border: 1px solid #e1e1e1;
+    background: #fff;
+    &:hover {
+      background: #f0f0f0;
+    }
+  }
+  .lf-box-component-qrcode {
+    border-radius: 4px 4px 0 0;
+  }
+
+  .lf-box-component-feedback {
+    border-radius: 0 0 4px 4px;
+  }
+
+  .lf-box-component-top {
+    margin-top: 20px;
+    border-radius: 4px;
+  }
+}

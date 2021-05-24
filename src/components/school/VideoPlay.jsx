@@ -6,6 +6,7 @@ import { history } from "../../App";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import { IconFont } from "../common/IconFontComponent";
 import HomeNav from "../../components/home/HomeNav";
+import LeftFloatBox from "./../common/LeftFloatBox";
 import api from "../../fetch/cloudClass";
 import "../../style/videoPlay";
 const { Panel } = Collapse;
@@ -51,7 +52,7 @@ const sortFn = (a, b) => {
   }
 };
 
-export default class videoPlay extends Component {
+export default class VideoPlay extends Component {
   state = {
     show: true, // 推荐右侧显示隐藏
     instance: null, // 视频插件实例
@@ -673,6 +674,13 @@ export default class videoPlay extends Component {
           </div>
         </div>
         <p className="video-play-introduce">内容简介：{introduce}</p>
+
+        <LeftFloatBox  
+        boxStyle={{ bottom: 120, right: 27 }} 
+        qrcodeStyle={{background: "#303030", borderColor: "#6A6A6A", color: "#fff"}} 
+        telphoneStyle={{background: "#303030", borderColor: "#6A6A6A", color: "#fff"}} 
+        feedbackStyle={{background: "#303030", borderColor: "#6A6A6A", color: "#fff"}}
+        />
       </div>
     );
   }

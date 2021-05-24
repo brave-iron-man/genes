@@ -21,7 +21,7 @@ export default class BindWx extends Component {
     timer = setInterval(() => {
       if (localStorage.getItem("wxBind")) {
         if (localStorage.getItem("wxBind") === "1") {
-          message.error("绑定失败，请重新扫码！");
+          message.error(localStorage.getItem("wxError"));
           this.props.closeModal("close");
         } else {
           message.success("绑定成功！");
@@ -31,6 +31,7 @@ export default class BindWx extends Component {
           }, 500);
         }
         clearInterval(timer);
+        localStorage.removeItem("wxError");
         localStorage.removeItem("wxBind");
       }
     }, 10);
@@ -38,6 +39,8 @@ export default class BindWx extends Component {
   componentWillUnmount() {
     clearInterval(timer);
     clearTimeout(reloadTimer);
+    localStorage.removeItem("wxError");
+    localStorage.removeItem("wxBind");
   }
   render() {
     return (

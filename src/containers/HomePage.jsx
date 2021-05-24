@@ -619,11 +619,11 @@ class HomePage extends Component {
                       </div>
                     ) : (
                       <img
-                        src={require("../image/qrcode.png")}
+                        src={require("../image/tencent.jpg")}
                         alt="二维码"
                         style={{
-                          width: 70,
-                          height: 70,
+                          width: 80,
+                          height: 80,
                           marginTop: 10,
                           marginLeft: 17
                           // marginBottom: 10

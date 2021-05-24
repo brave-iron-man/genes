@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { message, Spin } from "antd";
 import HomeNav from "../../components/home/HomeNav";
+import LeftFloatBox from "./../common/LeftFloatBox";
 import {
   SingleVideo,
   ScreenComponent,
@@ -370,6 +371,7 @@ export default class VideoScreen extends Component {
             </div>
           </div>
         </div>
+        <LeftFloatBox boxStyle={{ bottom: 150, right: 18 }} />
       </div>
     );
   }

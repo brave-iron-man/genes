@@ -19,6 +19,7 @@ export default class WxLogin extends Component {
           }
         } else {
           localStorage.setItem("wxLogin", 2);
+          localStorage.setItem("wxError", data.message);
         }
       })
       .catch(err => {});
