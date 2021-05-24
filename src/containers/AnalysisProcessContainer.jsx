@@ -335,7 +335,12 @@ class AnalysisProcessContainer extends Component {
           </div>
           <AnalysisProcessRouter />
         </div>
-        <LeftFloatBox boxStyle={{right: 20, bottom: 50}} qrcodeStyle={{display: "none"}} telphoneStyle={{display: "none"}} backTopStyle={{display: "none"}}/>
+        <LeftFloatBox
+          boxStyle={{ right: 20, bottom: 50 }}
+          qrcodeStyle={{ opacity: 0 }}
+          telphoneStyle={{ opacity: 0 }}
+          backTopStyle={{ display: "none" }}
+        />
       </div>
     );
   }
