@@ -16,7 +16,8 @@ import {
   debounce,
   removeColPickMethod,
   fontsize_list,
-  font_list
+  font_list,
+  stripscript1
 } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
@@ -969,7 +970,7 @@ class InteStripBarplot extends Component {
           return color[i];
         })
         .attr("class", (d, i) => {
-          return `rect_${samples[i].replace(/[\s*|.]/g, "")}`;
+          return `rect_${stripscript1(samples[i])}`;
         })
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
@@ -1178,13 +1179,13 @@ class InteStripBarplot extends Component {
             const id = d3.select(this).attr("id");
             arr.splice(arr.indexOf(id), 1);
             for (let item of arr) {
-              d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
+              d3.selectAll(`.rect_${stripscript1(item)}`)
                 .transition()
                 .duration(1000)
                 .style("opacity", 0);
             }
             for (let item of arr_backup) {
-              d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
+              d3.selectAll(`.path_${stripscript1(item)}`)
                 .transition()
                 .duration(1000)
                 .attr("fill-opacity", 0);
@@ -1193,11 +1194,11 @@ class InteStripBarplot extends Component {
           .on("mouseout", function () {
             const arr = [...samples];
             for (let item of arr) {
-              d3.selectAll(`.rect_${item.replace(/[\s*|.]/g, "")}`)
+              d3.selectAll(`.rect_${stripscript1(item)}`)
                 .transition()
                 .duration(1000)
                 .style("opacity", 1);
-              d3.selectAll(`.path_${item.replace(/[\s*|.]/g, "")}`)
+              d3.selectAll(`.path_${stripscript1(item)}`)
                 .transition()
                 .duration(1000)
                 .attr("fill-opacity", 0.2);
@@ -1292,10 +1293,7 @@ class InteStripBarplot extends Component {
             trendLine_g_other
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr(
-                "class",
-                `path_${params.eventsArr[i].replace(/[\s*|.]/g, "")}`
-              )
+              .attr("class", `path_${stripscript1(params.eventsArr[i])}`)
               .attr("fill-opacity", 0.2);
           } else {
             trendLine_g_other
@@ -1303,10 +1301,7 @@ class InteStripBarplot extends Component {
               .duration(1000)
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr(
-                "class",
-                `path_${params.eventsArr[i].replace(/[\s*|.]/g, "")}`
-              )
+              .attr("class", `path_${stripscript1(params.eventsArr[i])}`)
               .attr("fill-opacity", 0.2);
           }
         });

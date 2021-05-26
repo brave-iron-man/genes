@@ -410,6 +410,17 @@ const stripscript = s => {
   return rs;
 };
 
+const stripscript1 = s => {
+  var pattern = new RegExp(
+    "[`~!@#$^&*()=|{}':;',\\[\\].<>/?~！@#￥……&*（）——|{}【】‘；：”“'。，、？% *]"
+  );
+  var rs = "";
+  for (var i = 0; i < s.length; i++) {
+    rs = rs + s.substr(i, 1).replace(pattern, "товарищ");
+  }
+  return rs;
+};
+
 const getGroupMethod = (num1, num2, marginRight, addRight) => {
   let Num = parseFloat(num1 / num2);
   let result = "";
@@ -558,5 +569,6 @@ export {
   font_list,
   font_list_image,
   dispersedColor,
-  gradualColor
+  gradualColor,
+  stripscript1
 };

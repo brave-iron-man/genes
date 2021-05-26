@@ -16,7 +16,7 @@ import {
   searchMethod,
   debounce,
   removeColPickMethod,
-  stripscript,
+  stripscript1,
   dataConversion,
   getGroupMethod
 } from "../../../utils/tableMethods";
@@ -852,7 +852,7 @@ class ClassificationAnalysis extends Component {
           return color[index];
         })
         .attr("class", (d, i) => {
-          return `rect_${stripscript(samples[i])}`;
+          return `rect_${stripscript1(samples[i])}`;
         })
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
@@ -1075,13 +1075,13 @@ class ClassificationAnalysis extends Component {
               arr.splice(arr.indexOf(id), 1);
               d3.select(this).select("text").attr("font-weight", "bold");
               for (let item of arr) {
-                d3.selectAll(`.rect_${stripscript(item)}`)
+                d3.selectAll(`.rect_${stripscript1(item)}`)
                   .transition()
                   .duration(1000)
                   .style("opacity", 0.2);
               }
               for (let item of arr_backup) {
-                d3.selectAll(`.path_${stripscript(item)}`)
+                d3.selectAll(`.path_${stripscript1(item)}`)
                   .transition()
                   .duration(1000)
                   .attr("fill-opacity", 0);
@@ -1091,11 +1091,11 @@ class ClassificationAnalysis extends Component {
               const arr = [...samples];
               d3.select(this).select("text").attr("font-weight", "normal");
               for (let item of arr) {
-                d3.selectAll(`.rect_${stripscript(item)}`)
+                d3.selectAll(`.rect_${stripscript1(item)}`)
                   .transition()
                   .duration(1000)
                   .style("opacity", 1);
-                d3.selectAll(`.path_${stripscript(item)}`)
+                d3.selectAll(`.path_${stripscript1(item)}`)
                   .transition()
                   .duration(1000)
                   .attr("fill-opacity", 0.3);
@@ -1200,7 +1200,7 @@ class ClassificationAnalysis extends Component {
             trendLine_g_other
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr("class", `path_${stripscript(params.eventsArrReverse[i])}`)
+              .attr("class", `path_${stripscript1(params.eventsArrReverse[i])}`)
               .attr("fill-opacity", 0.3);
           } else {
             trendLine_g_other
@@ -1209,7 +1209,7 @@ class ClassificationAnalysis extends Component {
               .delay(300)
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr("class", `path_${stripscript(params.eventsArrReverse[i])}`)
+              .attr("class", `path_${stripscript1(params.eventsArrReverse[i])}`)
               .attr("fill-opacity", 0.3);
           }
         });
