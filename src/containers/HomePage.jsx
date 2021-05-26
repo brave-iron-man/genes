@@ -132,7 +132,6 @@ const moreCube = [
       "translateX(145px) translateY(50px) translateZ(-340px) scale(0.5)"
   }
 ];
-
 class HomePage extends Component {
   constructor(props) {
     super(props);
