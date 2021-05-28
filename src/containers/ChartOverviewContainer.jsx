@@ -228,6 +228,9 @@ class ChartOverviewContainer extends Component {
             background: floatState ? "#F5F5F5" : "#fff",
             color: floatState ? "#53A9FF" : "#999"
           }}
+          fdTooltipStyle={{
+            top: floatState ? -20 : 76
+          }}
           boxStyle={{
             zIndex: 11,
             bottom: floatState ? 120 : 150
