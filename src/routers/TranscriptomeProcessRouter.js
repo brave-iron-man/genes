@@ -175,6 +175,9 @@ const AsyncCommonProblem = asyncProcessComponent(() =>
 const AsyncTransReferencePage = asyncProcessComponent(() =>
   import("../components/transcriptomeProcess/TransReferencePage")
 );
+const AsyncIntelligentAnalysis = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/IntelligentAnalysis")
+);
 
 class TranscriptomeProcessRouter extends React.Component {
   render() {
@@ -450,6 +453,11 @@ class TranscriptomeProcessRouter extends React.Component {
           path="/transcriptomeProcess/transReferencePage"
           exact
           component={AsyncTransReferencePage}
+        />
+        <Route
+          path="/transcriptomeProcess/intelligentAnalysis"
+          exact
+          component={AsyncIntelligentAnalysis}
         />
       </Switch>
     );
