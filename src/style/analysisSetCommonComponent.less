@@ -63,13 +63,36 @@
     display: inline-block;
     width: 100px;
   }
+
+  .cg-component-style-title--intelligent {
+    position: relative;
+    top: -2px;
+  }
   .cg-component-style-ul {
     display: flex;
     flex-wrap: wrap;
     width: 268px;
+    .cgc-style-ul-li:nth-child(3n) {
+      margin-right: 0;
+    }
+  }
+  .cg-component-style-ul--intelligent {
+    display: flex;
+    flex-wrap: wrap;
+    width: 352px;
+
+    .cgc-style-ul-li:nth-child(4n) {
+      margin-right: 0;
+    }
   }
   .cgc-style-ul-scroll {
     max-height: 168px;
+    overflow: auto;
+    overflow-x: hidden;
+  }
+
+  .cgc-style-ul-scroll--intelligent {
+    max-height: 210px;
     overflow: auto;
     overflow-x: hidden;
   }
@@ -88,9 +111,7 @@
     cursor: pointer;
     border: 1px solid #e1e1e1;
   }
-  .cgc-style-ul-li:nth-child(3n) {
-    margin-right: 0;
-  }
+
   .cgc-style-ul-li--active {
     color: #1d6af2;
     border-color: #1d6af2;

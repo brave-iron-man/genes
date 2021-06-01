@@ -16,6 +16,7 @@ import {
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import $ from "jquery";
+import "./../../../style/formComponent.less";
 
 const fontSize = { fontSize: "45px" };
 const { Option } = Select;
@@ -2587,6 +2588,91 @@ class AlternativeScheme extends Component {
     );
   }
 }
+class IntelligenteAlternativeScheme extends Component {
+  render() {
+    const {
+      disabled,
+      labelName,
+      selectValue,
+      NewGroup,
+      defaultBool,
+      selectArr,
+      displayArr,
+      alternativeChange,
+      alternativeLi,
+      alternativeUl,
+      alternativeWrap,
+      alternativeSelect,
+      alternativeContainer,
+      labelNameStyle
+    } = this.props;
+    const value = defaultBool
+      ? { defaultValue: selectValue }
+      : { value: selectValue };
+    return (
+      <div
+        style={{ display: "flex", ...alternativeContainer }}
+        className="intelligent-alternative-scheme"
+      >
+        <span
+          style={{
+            ...labelNameStyle
+          }}
+          className="ia-scheme-label"
+        >
+          {labelName}
+        </span>
+        <div
+          style={{ marginLeft: 40, ...alternativeWrap }}
+          className="ia-scheme-box"
+        >
+          <div style={{}} className="ias-box-header">
+            <Select
+              {...value}
+              disabled={disabled}
+              style={{ width: 242, marginRight: 10, ...alternativeSelect }}
+              onChange={alternativeChange}
+              className="iasb-header-select"
+            >
+              {selectArr.map((item, index) => (
+                <Select.Option
+                  value={typeof item === "object" ? item.value : item}
+                  key={typeof item === "object" ? item.value : item}
+                >
+                  {typeof item === "object" ? item.name : item}
+                </Select.Option>
+              ))}
+            </Select>
+            <Tooltip title="新建分组方案">
+              <div onClick={NewGroup} style={{}} className="iasbh-select-group">
+                <IconFont icon="icon-add_group" />
+              </div>
+            </Tooltip>
+          </div>
+          <ul
+            className="ias-box-content"
+            style={{
+              display: displayArr.length ? "block" : "none",
+              color: disabled ? "rgba(0, 0, 0, 0.25)" : "inherit",
+              background: disabled ? "#f5f5f5" : "#fff",
+              ...alternativeUl
+            }}
+          >
+            {displayArr.map((item, index) => (
+              <li
+                className="iasb-content-li"
+                style={{ height: 32, lineHeight: "32px", ...alternativeLi }}
+                key={typeof item === "object" ? item.value : item}
+              >
+                {typeof item === "object" ? item.value : item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  }
+}
 
 class SlideSwitch extends Component {
   render() {
@@ -3075,5 +3161,6 @@ export {
   ChartSwitch,
   UpdownLinkage,
   DelGroupModal,
-  CheckedAlternativeScheme
+  CheckedAlternativeScheme,
+  IntelligenteAlternativeScheme
 };
