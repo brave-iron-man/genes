@@ -100,6 +100,15 @@ class SparseCurve extends Component {
         y_title_color: "#000000",
         y_text_color: "#000000"
       },
+      legendSet: {
+        legend_title: "",
+        legend_title_color: "#000000",
+        legend_title_font: "Arial",
+        legend_title_size: "12",
+        legend_text_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: "12"
+      },
       width: 0,
       height: 0,
       margin: {
@@ -265,21 +274,24 @@ class SparseCurve extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.select(".main-title-text").text(value);
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
       d3.select(".xAxis-title-text").text(value);
-    } else {
+    } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
       d3.select(".yAxis-title-text").text(value);
+    } else {
+      legendSet[name] = value;
+      d3.select(".legend-title").text(value);
     }
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
@@ -309,7 +321,7 @@ class SparseCurve extends Component {
           xAxis_text.attr("font-size", value);
         }
       }
-    } else {
+    } else if (obj_name === "yAxisSet") {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
@@ -329,12 +341,30 @@ class SparseCurve extends Component {
           yAxis_text.attr("font-size", value);
         }
       }
+    } else {
+      if (style === "title") {
+        if (type === "font") {
+          legendSet["legend_title_font"] = value;
+          d3.select(".legend-title").attr("font-family", value);
+        } else {
+          legendSet["legend_title_size"] = value;
+          d3.select(".legend-title").attr("font-size", value);
+        }
+      } else {
+        if (type === "font") {
+          legendSet["legend_text_font"] = value;
+          d3.selectAll(".legend-text-details").attr("font-family", value);
+        } else {
+          legendSet["legend_text_size"] = value;
+          d3.selectAll(".legend-text-details").attr("font-size", value);
+        }
+      }
     }
   };
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -350,18 +380,26 @@ class SparseCurve extends Component {
           } else {
             d3.selectAll(".xAxis-text").attr("fill", `#${hex}`);
           }
-        } else {
+        } else if (obj_name === "yAxisSet") {
           yAxisSet[name] = `#${hex}`;
           if (name === "y_title_color") {
             d3.select(".yAxis-title-text").attr("fill", `#${hex}`);
           } else {
             d3.selectAll(".yAxis-text").attr("fill", `#${hex}`);
           }
+        } else {
+          legendSet[name] = `#${hex}`;
+          if (name === "legend_title_color") {
+            d3.select(".legend-title").attr("fill", `#${hex}`);
+          } else {
+            d3.selectAll(".legend-text-details").attr("fill", `#${hex}`);
+          }
         }
         this.setState({
           themeSet: themeSet,
           xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet
+          yAxisSet: yAxisSet,
+          legendSet: legendSet
         });
         $(el).colpickHide();
       }
@@ -403,6 +441,20 @@ class SparseCurve extends Component {
           "#color-button-yAxis-text",
           "yAxisSet",
           "y_text_color"
+        );
+      });
+    }
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-legend-title",
+          "legendSet",
+          "legend_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "legend_text_color"
         );
       });
     }
@@ -471,6 +523,7 @@ class SparseCurve extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
+      legendSet,
       groupDetail,
       legend_max_length
     } = this.state;
@@ -657,10 +710,22 @@ class SparseCurve extends Component {
     }
 
     //下面是图例
+    svg
+      .append("g")
+      .attr("class", "legend-title-container")
+      .attr("transform", `translate(${width + 15},${margin.top + 10})`)
+      .append("text")
+      .text(legendSet.legend_title)
+      .attr("class", "legend-title")
+      .attr("text-anchor", "start")
+      .attr("font-size", legendSet.legend_title_size)
+      .attr("font-family", legendSet.legend_title_font)
+      .attr("fill", legendSet.legend_title_color);
+
     let legend_container = svg
       .append("g")
       .attr("class", "legend-container")
-      .attr("transform", `translate(${width + 15},${margin.top})`);
+      .attr("transform", `translate(${width + 15},${margin.top + 20})`);
 
     for (let i = 0; i < chartData.length; i++) {
       let rect_details = legend_container
@@ -713,10 +778,11 @@ class SparseCurve extends Component {
       let text_details = legend_container
         .append("text")
         .text(chartData[i].line)
+        .attr("class", "legend-text-details")
         .attr("text-anchor", "start")
-        .attr("fill", "#000000")
-        .attr("font-family", "Arial")
-        .attr("font-size", "12px");
+        .attr("fill", legendSet.legend_text_color)
+        .attr("font-family", legendSet.legend_text_font)
+        .attr("font-size", legendSet.legend_text_size);
 
       if (groupDetail.group == 1) {
         rect_details
@@ -1267,6 +1333,7 @@ class SparseCurve extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
+      legendSet,
       index,
       type,
       newPlan,
@@ -1278,11 +1345,7 @@ class SparseCurve extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="Alpha多样性分析"
-          secondTitle="稀疏曲线"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="Alpha多样性分析" secondTitle="稀疏曲线" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
             <StorageReport
@@ -1576,6 +1639,54 @@ class SparseCurve extends Component {
                               value,
                               type,
                               "yAxisSet",
+                              "tag"
+                            );
+                          }}
+                        />
+                      </div>
+                    </Panel>
+
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={legendSet.legend_title_color}
+                          color_button={"color-button-legend-title"}
+                          inputChartChange={value =>
+                            this.inputChartChange(
+                              value,
+                              "legendSet",
+                              "legend_title"
+                            )
+                          }
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
+                              "title"
+                            );
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.legend_text_color}
+                          color_button={"color-button-legend-text"}
+                          type="tag"
+                          rotateValue={legendSet.legend_text_rotate}
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
+                          selecteOtherChange={(value, type) => {
+                            this.selecteOtherChange(
+                              value,
+                              type,
+                              "legendSet",
                               "tag"
                             );
                           }}

@@ -1204,7 +1204,7 @@ class KeggEnrichmentPlotOther extends Component {
       const yScale = d3
         .scaleLinear()
         .range([bar_margin.left, bar_margin.left + rectWidth])
-        .domain([0, maxlogPvalue + 5]);
+        .domain([0, maxlogPvalue + 1]);
 
       const yAxis = d3.axisBottom(yScale);
       const xAxis = d3.axisLeft(xScale);
@@ -1353,7 +1353,7 @@ class KeggEnrichmentPlotOther extends Component {
       const yScale = d3
         .scaleLinear()
         .range([bar_margin.top + rectHeight, bar_margin.top])
-        .domain([0, maxlogPvalue + 5]);
+        .domain([0, maxlogPvalue + 1]);
 
       const yAxis = d3.axisLeft(yScale);
       const xAxis = d3.axisBottom(xScale);
@@ -2083,7 +2083,7 @@ class KeggEnrichmentPlotOther extends Component {
                 <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
                   <TabPane tab="柱状图" key="first-image">
                     <div
-                      className="chart-container charts"
+                      className="chart-container-bar charts"
                       key="chart1"
                       style={
                         this.state.chartParam.type === "h"
