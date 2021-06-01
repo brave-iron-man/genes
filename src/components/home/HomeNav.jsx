@@ -198,7 +198,7 @@ class HomeNav extends React.Component {
                 cursor: "pointer"
               }}
               href="/project/overview"
-              // target="_blank"
+              target="_blank"
               className={`${isColor ? " h-login-project" : ""}`}
               // onClick={() => history.push("/project/overview")}
             >
