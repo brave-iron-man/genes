@@ -288,11 +288,12 @@ export default class AnalysisSetComponent extends PureComponent {
       groupVisible,
       recordCount
     } = this.state;
-    const { delHide } = this.props;
+    const { delHide, intelligent } = this.props;
     return (
       <div className="analysis-set-component">
         {/* 分组方案 */}
         <GroupScheme
+          intelligent={intelligent}
           planValue={planValue}
           planSelect={this.planSelect}
           planArr={planArr}
@@ -303,6 +304,7 @@ export default class AnalysisSetComponent extends PureComponent {
         />
         {/* 对应分组 */}
         <CorrespondGroup
+          intelligent={intelligent}
           groupArr={groupArr}
           groupFn={this.groupFn}
           groupSubset={this.groupSubset}

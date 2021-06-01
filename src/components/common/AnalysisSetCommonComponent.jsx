@@ -84,18 +84,35 @@ const GroupScheme = props => {
 
 // 对应分组
 const CorrespondGroup = props => {
-  const { groupArr, groupFn, groupSubset } = props;
+  const { groupArr, groupFn, groupSubset, intelligent } = props;
   return (
     <div
       className={`correspong-group-component-style${
         groupArr.length ? "" : " hide"
       }`}
+      style={{ alignItems: intelligent ? "baseline" : "center" }}
     >
-      <span className="cg-component-style-title">对应分组</span>
+      <span
+        className={`cg-component-style-title ${
+          intelligent ? " cg-component-style-title--intelligent" : ""
+        }`}
+      >
+        对应分组
+      </span>
       <div>
         <ul
-          className={`cg-component-style-ul${
-            groupArr.length >= 12 ? " cgc-style-ul-scroll" : " "
+          className={`${
+            intelligent
+              ? " cg-component-style-ul--intelligent"
+              : " cg-component-style-ul"
+          }${
+            intelligent
+              ? groupArr.length >= 20
+                ? " cgc-style-ul-scroll--intelligent"
+                : " "
+              : groupArr.length >= 12
+              ? " cgc-style-ul-scroll"
+              : " "
           }`}
         >
           {!!groupArr.length &&
