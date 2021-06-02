@@ -114,8 +114,14 @@ const AsyncEnrichmentIntroduce = asyncProcessComponent(() =>
 const AsyncGoEnrichment = asyncProcessComponent(() =>
   import("../components/transcriptomeProcess/enrichment/GoEnrichment")
 );
+const AsyncGoEnrichmentOther = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/enrichment/GoEnrichmentOther")
+);
 const AsyncKeggEnrichment = asyncProcessComponent(() =>
   import("../components/transcriptomeProcess/enrichment/KeggEnrichment")
+);
+const AsyncKeggEnrichmentOther = asyncProcessComponent(() =>
+  import("../components/transcriptomeProcess/enrichment/KeggEnrichmentOther")
 );
 const AsyncStructureIntroduce = asyncProcessComponent(() =>
   import("../components/transcriptomeProcess/structure/StructureIntroduce")
@@ -353,10 +359,22 @@ class TranscriptomeProcessRouter extends React.Component {
           exact
           component={AsyncGoEnrichment}
         />
+
+        <Route
+          path="/transcriptomeProcess/enrichment/goEnrichmentOther"
+          exact
+          component={AsyncGoEnrichmentOther}
+        />
+
         <Route
           path="/transcriptomeProcess/enrichment/keggEnrichment"
           exact
           component={AsyncKeggEnrichment}
+        />
+        <Route
+          path="/transcriptomeProcess/enrichment/keggEnrichmentOther"
+          exact
+          component={AsyncKeggEnrichmentOther}
         />
         <Route
           path="/transcriptomeProcess/structure/structureIntroduce"
