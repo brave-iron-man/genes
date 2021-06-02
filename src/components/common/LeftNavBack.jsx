@@ -127,7 +127,7 @@ export default class LeftNav extends Component {
           onClick={this.menuFn}
           onOpenChange={this.openChange}
         >
-          {backendRoutes.map(val =>
+          {this.props.backendRoutes.map(val =>
             !val.childRoutes ? (
               <Menu.Item key={val.key}>
                 <div style={{ marginLeft: -4 }}>

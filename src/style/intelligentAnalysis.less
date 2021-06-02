@@ -1,5 +1,9 @@
 .intelligent-analysis-page {
   min-width: 1156px;
+  .ia-page-content {
+    height: calc(~"100% - 48px");
+  }
+
   .ant-tabs-bar {
     display: inline-block;
     width: inherit !important;
@@ -12,25 +16,29 @@
   .ant-tree li {
     padding: 2px 0;
   }
-  .iapct-submit-ul {
+  .iapct-submit-ul,
+  .iapctv-box-ul {
     display: flex;
   }
 
-  .iapcts-ul-li1 {
+  .iapcts-ul-li1,
+  .iapctvb-ul-li1 {
     width: 277px;
     height: 576px;
     padding-left: 24px;
     background: #fff;
   }
 
-  .iapcts-ul-li2 {
+  .iapcts-ul-li2,
+  .iapctvb-ul-li2 {
     width: 494px;
     height: 576px;
     margin: 0 12px;
     padding-left: 24px;
     background: #fff;
   }
-  .iapcts-ul-li3 {
+  .iapcts-ul-li3,
+  .iapctvb-ul-li3 {
     width: 400px;
     height: 576px;
     padding-left: 24px;
@@ -39,11 +47,99 @@
 
   .iapctsu-li1-title,
   .iapctsu-li2-title,
-  .iapctsu-li3-title {
+  .iapctsu-li3-title,
+  .iapctvbu-li1-title,
+  .iapctvbu-li2-title,
+  .iapctvbu-li3-title {
     margin: 15px 0;
     font-size: 14px;
     font-family: PingFang;
     font-weight: bold;
     color: #606266;
+  }
+  .iapct-submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 1195px;
+    height: 83px;
+    padding-right: 40px;
+    margin-top: 12px;
+    background: #fff;
+  }
+
+  .iapcts-btn-txt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 40px;
+    border-radius: 2px;
+    font-size: 16px;
+    font-family: PingFang;
+    color: #ffffff;
+    cursor: pointer;
+    background: #53a9ff;
+  }
+
+  .iapctv-box-param,
+  .iapctv-box-record {
+    margin-top: 24px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-family: PingFang;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  .iapctv-box-footer {
+    width: 1195px;
+    padding: 20px 56px 120px 20px;
+    background: #fff;
+  }
+
+  .iapctv-box-progress {
+    display: flex;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .iapctvb-progress,
+  .iapctvb-progress-finish {
+    font-size: 14px;
+    font-family: PingFang;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .iapctvb-progress-value {
+    width: 300px;
+    margin: 0 10px;
+  }
+
+  .iapctvbp-finish-percent {
+    color: #53a9ff;
+  }
+
+  .iapct-view-nodata {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 230px;
+    height: calc(~"100vh - 44px - 48px - 128px");
+  }
+  .iapctv-nodata-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .iapctvn-inner-img {
+    width: 245px;
+  }
+
+  .iapctvn-inner-txt {
+    margin-top: 12px;
+    font-size: 14px;
+    font-family: PingFang;
+    color: rgba(0, 0, 0, 0.6);
   }
 }

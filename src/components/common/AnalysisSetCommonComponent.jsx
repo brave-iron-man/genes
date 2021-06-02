@@ -12,11 +12,19 @@ const GroupScheme = props => {
     delHide,
     statisticsGroup,
     showNewGroup,
-    link
+    link,
+    intelligent
   } = props;
   return (
     <div className="group-scheme-component-style">
-      <span className="gs-component-style-title">分组方案</span>
+      <span
+        className="gs-component-style-title"
+        style={{
+          color: intelligent ? "rgba(0, 0, 0, 0.6)" : "rgba(0, 0, 0, 0.4)"
+        }}
+      >
+        分组方案
+      </span>
       <div className="gs-component-scheme-content">
         <Select
           value={planValue}

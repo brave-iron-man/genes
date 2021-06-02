@@ -2594,7 +2594,7 @@ class IntelligenteAlternativeScheme extends Component {
       disabled,
       labelName,
       selectValue,
-      NewGroup,
+      showNewGroup,
       defaultBool,
       selectArr,
       displayArr,
@@ -2629,6 +2629,7 @@ class IntelligenteAlternativeScheme extends Component {
           <div style={{}} className="ias-box-header">
             <Select
               {...value}
+              showSearch
               disabled={disabled}
               style={{ width: 242, marginRight: 10, ...alternativeSelect }}
               onChange={alternativeChange}
@@ -2636,15 +2637,25 @@ class IntelligenteAlternativeScheme extends Component {
             >
               {selectArr.map((item, index) => (
                 <Select.Option
-                  value={typeof item === "object" ? item.value : item}
-                  key={typeof item === "object" ? item.value : item}
+                  value={
+                    typeof item === "object"
+                      ? item.value || item.compare_name
+                      : item
+                  }
+                  key={
+                    typeof item === "object"
+                      ? item.value || item.compare_name
+                      : item
+                  }
                 >
-                  {typeof item === "object" ? item.name : item}
+                  {typeof item === "object"
+                    ? item.name || item.compare_name
+                    : item}
                 </Select.Option>
               ))}
             </Select>
             <Tooltip title="新建分组方案">
-              <div onClick={NewGroup} style={{}} className="iasbh-select-group">
+              <div onClick={showNewGroup} className="iasbh-select-group">
                 <IconFont icon="icon-add_group" />
               </div>
             </Tooltip>
@@ -2652,7 +2663,6 @@ class IntelligenteAlternativeScheme extends Component {
           <ul
             className="ias-box-content"
             style={{
-              display: displayArr.length ? "block" : "none",
               color: disabled ? "rgba(0, 0, 0, 0.25)" : "inherit",
               background: disabled ? "#f5f5f5" : "#fff",
               ...alternativeUl
@@ -3121,6 +3131,43 @@ const DelGroupModal = props => {
   );
 };
 
+class SelectDelIconComponent extends Component {
+  render() {
+    let { labelName, selectArr, isDelete, value, defaultBool } = this.props;
+    let valueObj = defaultBool ? { defaultValue: value } : { value: value };
+    return (
+      <div className="select-delicon-component">
+        <span className="sd-component-label">{labelName}</span>
+        <div className="sd-component-area">
+          <Select className="sdc-area-select" {...valueObj}>
+            {selectArr.map(item => (
+              <Option
+                className="sdca-select-option"
+                key={typeof item === "object" ? item.value : item}
+                value={typeof item === "object" ? item.value : item}
+              >
+                <span
+                  className="sdcas-option-span"
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <span className="sdcaso-span-txt">
+                    {typeof item === "object" ? item.value : item}
+                  </span>
+                  <span
+                    className={`sdcaso-span-icon ${isDelete ? "" : " hide"}`}
+                  >
+                    <Icon type="delete" className="sdcaso-icon-del" />
+                  </span>
+                </span>
+              </Option>
+            ))}
+          </Select>
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -3162,5 +3209,6 @@ export {
   UpdownLinkage,
   DelGroupModal,
   CheckedAlternativeScheme,
-  IntelligenteAlternativeScheme
+  IntelligenteAlternativeScheme,
+  SelectDelIconComponent
 };
