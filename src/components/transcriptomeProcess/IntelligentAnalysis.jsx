@@ -787,7 +787,10 @@ export default class IntelligentAnalysis extends Component {
                     dropdownMatchSelectWidth={false}
                   />
                 </div>
-                <div className="iapctv-box-param">
+                <div
+                  className="iapctv-box-param"
+                  onClick={this.paramsCollapseFn}
+                >
                   <IconFontSymbol
                     icon="icon-canshu"
                     style={{
@@ -801,7 +804,6 @@ export default class IntelligentAnalysis extends Component {
                     className={`iapctvb-param-icon ${
                       paramsCollapse ? " iapctvb-param-icon--rotate" : ""
                     }`}
-                    onClick={this.paramsCollapseFn}
                   />
                 </div>
                 <ul

@@ -9,6 +9,7 @@
   .ant-tabs-bar {
     display: inline-block;
     width: inherit !important;
+    border-color: #ccc;
   }
 
   .ant-tree-switcher {
@@ -105,12 +106,17 @@
 
   .iapctv-box-param,
   .iapctv-box-record {
-    margin-top: 24px;
-    margin-bottom: 12px;
+    display: inline-block;
+    margin-top: 18px;
+    margin-bottom: 9px;
     font-size: 14px;
     font-family: PingFang;
     font-weight: 600;
     color: rgba(0, 0, 0, 0.85);
+  }
+
+  .iapctv-box-param {
+    cursor: pointer;
   }
 
   .iapctv-box-footer {
@@ -175,7 +181,6 @@
     margin-left: 10px;
     color: #999;
     font-size: 14px;
-    cursor: pointer;
     transform: rotate(-180deg);
     transition: all 0.5s;
   }
