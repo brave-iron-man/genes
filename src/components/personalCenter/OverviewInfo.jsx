@@ -412,7 +412,7 @@ export default class OverviewInfo extends Component {
         if (res.data.code === 2000) {
           if (
             obj.name === "analysisProcess" &&
-            sessionStorage.getItem("role") !== "support"
+            localStorage.getItem("role") !== "support"
           ) {
             this.setState({
               [obj.name]: res.data.data_list.filter(

@@ -2655,7 +2655,10 @@ class IntelligenteAlternativeScheme extends Component {
               ))}
             </Select>
             <Tooltip title="新建分组方案">
-              <div onClick={showNewGroup} className="iasbh-select-group">
+              <div
+                onClick={showNewGroup}
+                className={`iasbh-select-group ${disabled ? " hide" : ""}`}
+              >
                 <IconFont icon="icon-add_group" />
               </div>
             </Tooltip>
@@ -3133,13 +3136,26 @@ const DelGroupModal = props => {
 
 class SelectDelIconComponent extends Component {
   render() {
-    let { labelName, selectArr, isDelete, value, defaultBool } = this.props;
+    let {
+      labelName,
+      selectArr,
+      isDelete,
+      value,
+      defaultBool,
+      selectChange,
+      dropdownMatchSelectWidth
+    } = this.props;
     let valueObj = defaultBool ? { defaultValue: value } : { value: value };
     return (
       <div className="select-delicon-component">
         <span className="sd-component-label">{labelName}</span>
         <div className="sd-component-area">
-          <Select className="sdc-area-select" {...valueObj}>
+          <Select
+            {...valueObj}
+            className="sdc-area-select"
+            onChange={selectChange}
+            dropdownMatchSelectWidth={dropdownMatchSelectWidth}
+          >
             {selectArr.map(item => (
               <Option
                 className="sdca-select-option"
@@ -3156,7 +3172,11 @@ class SelectDelIconComponent extends Component {
                   <span
                     className={`sdcaso-span-icon ${isDelete ? "" : " hide"}`}
                   >
-                    <Icon type="delete" className="sdcaso-icon-del" />
+                    <Icon
+                      type="delete"
+                      className="sdcaso-icon-del"
+                      style={{ marginLeft: 10 }}
+                    />
                   </span>
                 </span>
               </Option>

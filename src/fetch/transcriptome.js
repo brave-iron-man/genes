@@ -28,5 +28,9 @@ export default {
   genome: "trans/genome/", // 基因组圈图
   genome_record: "trans/genome_record/", // 基因组圈图分析数据获取
   exon_dex: "trans/exon_dex/", // 外显子差异分析
-  project_info: "trans/project_info/" // 项目信息总览
+  project_info: "trans/project_info/", // 项目信息总览
+  submit: "trans/auto/submit/", // 提交一键式分析
+  records: "trans/auto/records/", // 一键式分析记录下拉列表
+  record_info: "trans/auto/record_info/", // 一键式分析记录参数信息获取
+  analysis_list: "trans/auto/analysis_list/" // 一键式分析记录子分析记录列表
 };

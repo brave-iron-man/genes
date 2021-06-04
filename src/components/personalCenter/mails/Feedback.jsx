@@ -117,7 +117,7 @@ const fileIcon = {
 };
 export default class Feedback extends Component {
   state = {
-    admin: JSON.parse(sessionStorage.getItem("admin")),
+    admin: JSON.parse(localStorage.getItem("admin")),
     recipients: "", // 收件人
     recipientsRadio: "all",
     recipientsErr: "", //

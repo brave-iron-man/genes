@@ -4,6 +4,7 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts, { chart } from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import Highcharts3D from "highcharts/highcharts-3d";
+import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import { diffExpTf_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
@@ -319,13 +320,29 @@ class InDel extends Component {
   }
 
   componentDidMount() {
+    let { state } = this.props.location;
     this.statsRlist();
-    this.PPIGroup(
-      {
-        project_id: this.project_id
-      },
-      "origin"
-    );
+    if (state) {
+      this.PPIGroup(
+        {
+          record: state.record,
+          project_id: this.project_id
+        },
+        "record"
+      );
+      this.setState({
+        activeKey: "2",
+        recordValue: state.record
+      });
+      history.push(location.pathname);
+    } else {
+      this.PPIGroup(
+        {
+          project_id: this.project_id
+        },
+        "origin"
+      );
+    }
   }
 
   componentWillUnmount() {

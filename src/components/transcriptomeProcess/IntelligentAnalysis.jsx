@@ -1,9 +1,12 @@
 import React, { Component } from "react";
 import { Tabs, message, Table, Icon, Tree, Checkbox, Progress } from "antd";
 import store from "../../redux/config/Store";
+import { history } from "./../../App";
+import api from "./../../fetch/transcriptome";
 import { IconFont } from "./../common/IconFontComponent";
 import NewComparisonScheme from "./../transcriptomeProcess/diffExpAnalysis/NewComparisonScheme";
 import AnalysisSetComponent from "./../common/AnalysisSetComponent";
+import { CorrespondGroup } from "./../common/AnalysisSetCommonComponent";
 import { handleFetchPostJson, handleFetchGet } from "./../../request/request";
 import {
   SelectOwnComponent,
@@ -16,6 +19,8 @@ import "./../../style/intelligentAnalysis";
 const { TabPane } = Tabs;
 const { TreeNode } = Tree;
 
+const lRe = /^((0(\.[0-9]{0,3})?)?|1)$/;
+const fcRe = /^(([1-9][0-9]?)?|100)$/;
 const treeData = [
   {
     title: "表达量分析",
@@ -23,15 +28,15 @@ const treeData = [
     children: [
       {
         title: "表达量分析",
-        key: "0-0-0"
+        key: "expression"
       },
       {
         title: "相关性分析",
-        key: "0-0-1"
+        key: "correlation"
       },
       {
         title: "PCA分析",
-        key: "0-0-2"
+        key: "PCA"
       }
     ]
   },
@@ -40,75 +45,136 @@ const treeData = [
     key: "0-1",
     children: [
       {
-        title: "差异分析",
-        key: "0-1-0",
-        disabled: true
-      },
-      {
         title: "差异表达分析",
-        key: "0-1-1",
+        key: "diffExp",
         disabled: true
       },
-      { title: "差异表达结果统计", key: "0-1-2" },
-      { title: "火山图", key: "0-1-3" },
-      { title: "聚类分析", key: "0-1-4" },
-      { title: "差异基因韦恩图", key: "0-1-5" },
-      { title: "基因组圈图", key: "0-1-6" },
-      { title: "蛋白网络互作分析", key: "0-1-7" },
-      { title: "差异表达转录因子分布", key: "0-1-8" }
+      { title: "差异表达结果统计", key: "diffStats", disabled: true },
+      { title: "火山图", key: "volcano" },
+      { title: "聚类分析", key: "static_heatmap" },
+      { title: "趋势分析", key: "trend" },
+      { title: "差异基因韦恩图", key: "venn" },
+      { title: "基因组圈图", key: "genomeCircos" },
+      { title: "蛋白网络互作分析", key: "PPI" },
+      { title: "差异表达转录因子分布", key: "diffExpTf" }
     ]
   },
   {
     title: "富集分析",
     key: "0-2",
     children: [
-      { title: "GO富集分析", key: "0-2-0" },
-      { title: "KEGG富集分析", key: "0-2-1" }
+      { title: "GO富集分析", key: "goEnrichment" },
+      { title: "KEGG富集分析", key: "keggEnrichment" }
     ]
   }
 ];
 
-const lRe = /^((0(\.[0-9]{0,3})?)?|1)$/;
-const fcRe = /^(([1-9][0-9]?)?|100)$/;
+const chapterObj = {
+  expression: {
+    title: "表达量分析",
+    route: "/transcriptomeProcess/expressionAnalysis/expression"
+  },
+  correlation: {
+    title: "相关性分析",
+    route: "/transcriptomeProcess/expressionAnalysis/correlation"
+  },
+  PCA: {
+    title: "PCA分析",
+    route: "/transcriptomeProcess/expressionAnalysis/PCA"
+  },
+  diffExp: {
+    title: "差异表达分析",
+    route: "/transcriptomeProcess/diffExpAnalysis/diffExp"
+  },
+  diffStats: {
+    title: "差异表达结果统计",
+    route: "/transcriptomeProcess/diffExpAnalysis/diffStats"
+  },
+  volcano: {
+    title: "火山图",
+    route: "/transcriptomeProcess/diffExpAnalysis/volcano"
+  },
+  static_heatmap: {
+    title: "聚类分析",
+    route: "/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis"
+  },
+  trend: {
+    title: "趋势分析",
+    route: "/transcriptomeProcess/diffExpAnalysis/trend"
+  },
+  venn: {
+    title: "差异基因韦恩图",
+    route: "/transcriptomeProcess/diffExpAnalysis/groupDiffVeen"
+  },
+  genomeCircos: {
+    title: "基因组圈图",
+    route: "/transcriptomeProcess/diffExpAnalysis/genomeCircos"
+  },
+  PPI: {
+    title: "蛋白网络互作分析",
+    route: "/transcriptomeProcess/diffExpAnalysis/PPI"
+  },
+  goEnrichment: {
+    title: "GO富集分析",
+    route: "/transcriptomeProcess/enrichment/goEnrichment"
+  },
+  keggEnrichment: {
+    title: "KEGG富集分析",
+    route: "/transcriptomeProcess/enrichment/keggEnrichment"
+  },
+  diffExpTf: {
+    title: "差异表达转录因子分布",
+    route: "/transcriptomeProcess/tf/diffExpTf"
+  }
+};
 
 const tableColumns = [
   {
     title: "章节名称",
-    dataIndex: "chapter_name",
-    key: "chapter_name"
+    dataIndex: "chapter",
+    key: "chapter"
   },
   {
     title: "记录编号",
-    dataIndex: "record_num",
-    key: "record_num"
+    dataIndex: "record",
+    key: "record"
   },
   {
-    title: "创建时间",
-    dataIndex: "create_time",
-    key: "create_time"
-  }
-];
-const dataSource = [
+    title: "开始时间",
+    dataIndex: "start_time",
+    key: "start_time"
+  },
   {
-    chapter_name: 1,
-    record_num: 2,
-    create_time: 3
+    title: "结束时间",
+    dataIndex: "end_time",
+    key: "end_time"
+  },
+  {
+    title: "记录是否删除",
+    dataIndex: "project_state",
+    key: "project_state"
   }
 ];
+
 export default class IntelligentAnalysis extends Component {
   state = {
+    activeKey: "1",
     treat: "",
+    jmap: {},
+    smap: [],
+    paramsCollapse: true,
+    chapters: ["diffExp", "diffStats"],
     newPlan: true,
     resultArr: [],
     path_list: [],
     visible: false,
     isUpdateModal: false,
-    compareDetailValue: "",
+    compare_name: "",
     compareDetailSelect: [],
-    compareDetailList: [],
+    compare_detail: [],
     compareDetailAll: [],
-    recordValue: "origin",
-    checkedKeys: ["0-1-0", "0-1-1"],
+    recordValue: "",
+    checkedKeys: ["diffExp", "diffStats"],
     expandedKeys: ["0-0", "0-1", "0-2"],
     project_id:
       store.getState().transcriptome.transcriptome_data &&
@@ -117,14 +183,37 @@ export default class IntelligentAnalysis extends Component {
     method: "DESeq",
     FC: "2",
     sigMethod: "pvalue",
-    sigLevel: "0.05"
+    sigLevel: "0.05",
+
+    recordsArr: [],
+    treat_params: [],
+    jmap_params: {},
+    chapters_params: [],
+    method_params: "",
+    compare_detail_params: [],
+    FC_params: "",
+    sigMethod_params: "",
+    sigLevel_params: "",
+    dataSource: []
   };
 
-  componentDidMount() {}
+  componentDidMount() {
+    this.records();
+  }
+
+  tabsChange = key => {
+    this.setState({
+      activeKey: key
+    });
+  };
 
   onCheck = checkedKeys => {
     console.log("onCheck", checkedKeys);
-    this.setState({ checkedKeys });
+    let { expandedKeys } = this.state;
+    let chapters = checkedKeys.filter(
+      item => expandedKeys.indexOf(item) === -1
+    );
+    this.setState({ chapters, checkedKeys });
   };
 
   renderTreeNodes = data =>
@@ -148,9 +237,20 @@ export default class IntelligentAnalysis extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     console.log(params);
+    let smap = [];
     let { arr, ...other } = params;
     let { compareDetailAll } = this.state;
+    arr.forEach(item => {
+      if (item.status) {
+        item.list.forEach(val => {
+          if (val.status) {
+            smap.push(val.value);
+          }
+        });
+      }
+    });
     this.setState({
+      smap,
       resultArr: arr
     });
     // if (compareDetailAll.length) {
@@ -190,15 +290,15 @@ export default class IntelligentAnalysis extends Component {
         item => item.compare_name === subTreat
       );
       obj = {
-        compareDetailValue: subTreat,
-        compareDetailList: compareObj.compare_detail
+        compare_name: subTreat,
+        compare_detail: compareObj.compare_detail
       };
     } else {
       obj = {
-        compareDetailValue: curCompare.compare_list[0]
+        compare_name: curCompare.compare_list[0]
           ? curCompare.compare_list[0].compare_name
           : "请创建比较方案",
-        compareDetailList: curCompare.compare_list[0]
+        compare_detail: curCompare.compare_list[0]
           ? curCompare.compare_list[0].compare_detail
           : []
       };
@@ -229,8 +329,8 @@ export default class IntelligentAnalysis extends Component {
       item => item.compare_name === value
     );
     this.setState({
-      compareDetailValue: value,
-      compareDetailList: compareDetailSelect.length
+      compare_name: value,
+      compare_detail: compareDetailSelect.length
         ? curCompare.compare_detail
         : []
     });
@@ -270,6 +370,10 @@ export default class IntelligentAnalysis extends Component {
     this.setState({
       [name]: value
     });
+    if (name === "recordValue") {
+      this.record_info(value);
+      this.analysis_list(value);
+    }
   };
 
   inputFilter = (re, value, name) => {
@@ -288,6 +392,212 @@ export default class IntelligentAnalysis extends Component {
     }
   };
 
+  paramsCollapseFn = () => {
+    this.setState(state => ({
+      paramsCollapse: !state.paramsCollapse
+    }));
+  };
+
+  // 提交分析
+  submit = () => {
+    let {
+      project_id,
+      treat,
+      smap,
+      method,
+      FC,
+      sigMethod,
+      sigLevel,
+      compare_name,
+      compare_detail,
+      chapters,
+      resultArr,
+      submit
+    } = this.state;
+    if (submit) return;
+    if (!compare_detail.length) {
+      message.warning("请创建比较方案！");
+      return;
+    }
+    let compareArr = [];
+    let groupArr = [];
+    let compareBool = false;
+    let sampleBool = false;
+    compare_detail.forEach(item => {
+      item.split("_vs_").forEach(val => {
+        compareArr.push(val);
+      });
+    });
+    compareArr = Array.from(new Set(compareArr));
+    let arr = resultArr.filter(item => item.status === true);
+    arr.forEach(item => {
+      groupArr.push(item.group);
+      let subGroupArr = item.list.filter(val => val.status === true);
+      if (subGroupArr.length < 2) {
+        sampleBool = true;
+      }
+    });
+    compareArr.forEach(item => {
+      if (groupArr.indexOf(item) === -1) {
+        compareBool = true;
+      }
+    });
+    if (compareBool) {
+      message.warning(
+        "比较方案中有对应分组中未选中的分组，请重新选择对应分组，或者创建新的比较方案！"
+      );
+      return;
+    } else if (method === "DESeq2") {
+      if (groupArr.length >= 2 && sampleBool) {
+        message.warning("样品分组需大于等于2，各组样本需大于等于2！");
+        return;
+      }
+    } else if (!sigLevel) {
+      message.warning("显著性水平不能为空！");
+      return;
+    } else if (!FC) {
+      message.warning("差异倍数不能为空！");
+      return;
+    }
+    this.setState({
+      submit: true
+    });
+    let chaptersSort = JSON.parse(JSON.stringify(chapters));
+    handleFetchPostJson(api.submit, {
+      project_id,
+      treat,
+      smap,
+      method,
+      FC,
+      sigMethod,
+      sigLevel: sigLevel === "0." ? "0" : sigLevel,
+      compare_name,
+      compare_detail,
+      chapters: chaptersSort.sort(),
+      jmap: {
+        arr: resultArr,
+        treat,
+        method,
+        FC,
+        sigMethod,
+        sigLevel: sigLevel === "0." ? "0" : sigLevel
+      }
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          message.success(
+            <span
+              style={{
+                display: "inline-block",
+                textAlign: "left",
+                verticalAlign: "top"
+              }}
+            >
+              提交成功 <br />
+              <span style={{ marginLeft: -25 }}>
+                分析记录号为：{data.record}
+              </span>
+            </span>
+          );
+          this.setState({
+            activeKey: "2"
+          });
+          this.records();
+        } else {
+          message.error(data.message);
+        }
+        this.setState({
+          submit: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          submit: false
+        });
+      });
+  };
+
+  // 记录列表
+  records = () => {
+    handleFetchGet(api.records + "?project_id=" + this.state.project_id)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            recordsArr: data.record_list,
+            recordValue: data.record_list.length
+              ? data.record_list[data.record_list.length - 1]
+              : ""
+          });
+          if (data.record_list.length) {
+            this.record_info(data.record_list[data.record_list.length - 1]);
+            this.analysis_list(data.record_list[data.record_list.length - 1]);
+          }
+        }
+      })
+      .catch(err => {});
+  };
+
+  record_info = record => {
+    handleFetchGet(api.record_info + "?record=" + record)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            jmap_params: data.record_info.map_detail,
+            treat_params: data.record_info.map,
+            method_params: data.record_info.method,
+            FC_params: data.record_info.FC,
+            sigMethod_params: data.record_info.sigMethod,
+            sigLevel_params: data.record_info.compare_name,
+            compare_detail_params: data.record_info.compare_detail || [],
+            compare_name_params: data.record_info.compare_name,
+            chapters_params: data.record_info.chapters
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  analysis_list = record => {
+    handleFetchGet(api.analysis_list + "?record=" + record)
+      .then(({ data }) => {
+        let dataSource = [];
+        if (data.code === 2000 && data.analysis_list.length) {
+          data.analysis_list.forEach(item => {
+            dataSource.push({
+              ...item,
+              key: item.record,
+              chapter: chapterObj[item.chapter].title,
+              record: (
+                <a
+                  onClick={() => this.tableRoute(item)}
+                  className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
+                >
+                  {item.record}
+                </a>
+              ),
+              start_time: item.start_time,
+              end_time: item.end_time,
+              project_state: item.is_delete ? "已删除" : "未删除"
+            });
+          });
+        }
+        this.setState({
+          dataSource
+        });
+      })
+      .catch(err => {});
+  };
+
+  tableRoute = obj => {
+    if (obj.is_delete) return;
+    history.push({
+      pathname: chapterObj[obj.chapter].route,
+      state: {
+        record: obj.record
+      }
+    });
+  };
+
   render() {
     const {
       expandedKeys,
@@ -295,9 +605,9 @@ export default class IntelligentAnalysis extends Component {
       newPlan,
       recordValue,
       project_id,
-      compareDetailValue,
+      compare_name,
       compareDetailSelect,
-      compareDetailList,
+      compare_detail,
       path_list,
       isUpdateModal,
       treat,
@@ -306,17 +616,34 @@ export default class IntelligentAnalysis extends Component {
       method,
       FC,
       sigMethod,
-      sigLevel
+      sigLevel,
+      recordsArr,
+      jmap_params,
+      treat_params,
+      chapters_params,
+      method_params,
+      FC_params,
+      sigMethod_params,
+      sigLevel_params,
+      compare_detail_params,
+      compare_name_params,
+      dataSource,
+      activeKey,
+      paramsCollapse
     } = this.state;
     return (
       <div className="intelligent-analysis-page">
         <TranscriptomeHeaderComponent firstTitle="一键分析" />
         <div className="ia-page-content">
-          <Tabs defaultActiveKey="1" className="iap-content-tab">
+          <Tabs
+            activeKey={activeKey}
+            onChange={this.tabsChange}
+            className="iap-content-tab"
+          >
             <TabPane
               tab={
                 <span>
-                  <Icon type="apple" />
+                  <IconFont icon="icon-g_tijiao" style={{ marginRight: 5 }} />
                   提交分析
                 </span>
               }
@@ -347,7 +674,7 @@ export default class IntelligentAnalysis extends Component {
                       createPlan: this.createPlan,
                       // long_chapter: long_chapter,
                       project_id: project_id,
-                      recordValue: recordValue,
+                      recordValue: "origin",
                       saveAnalysisSet: this.saveAnalysisSet,
                       diff_exp: true
                     }}
@@ -355,9 +682,9 @@ export default class IntelligentAnalysis extends Component {
                   <IntelligenteAlternativeScheme
                     labelName="比较方案"
                     showNewGroup={this.showNewGroup}
-                    selectValue={compareDetailValue}
+                    selectValue={compare_name}
                     selectArr={compareDetailSelect}
-                    displayArr={compareDetailList}
+                    displayArr={compare_detail}
                     alternativeChange={this.alternativeChange}
                   />
                   <NewComparisonScheme
@@ -412,104 +739,136 @@ export default class IntelligentAnalysis extends Component {
                 </li>
               </ul>
               <div className="iapct-submit-btn">
-                <div className="iapcts-btn-txt">提交分析</div>
+                <div className="iapcts-btn-txt" onClick={this.submit}>
+                  提交分析
+                </div>
               </div>
             </TabPane>
             <TabPane
               tab={
                 <span>
-                  <Icon type="android" />
+                  <IconFont icon="icon-g_fenxi" style={{ marginRight: 5 }} />
                   分析记录
                 </span>
               }
               key="2"
               className="iapc-tab-view"
             >
-              <div className="iapct-view-box">
+              <div
+                className={`iapct-view-box ${recordsArr.length ? "" : " hide"}`}
+              >
                 <SelectDelIconComponent
-                  isDelete={true}
-                  selectArr={[1, 2, 3]}
+                  isDelete={false}
+                  value={recordValue}
+                  selectArr={recordsArr}
                   labelName="一键分析记录号"
+                  selectChange={value =>
+                    this.selectChange(value, "recordValue")
+                  }
+                  dropdownMatchSelectWidth={false}
                 />
                 <div className="iapctv-box-param">
-                  <IconFont icon="icon-set" style={{ marginRight: 7 }} />
+                  <IconFont
+                    icon="icon-canshu"
+                    style={{
+                      marginRight: 7,
+                      fontSize: 15,
+                      color: "rgba(0, 0, 0, 0.4)"
+                    }}
+                  />
                   参数内容
+                  <Icon
+                    type="down"
+                    className={`iapctvb-param-icon ${
+                      paramsCollapse ? " iapctvb-param-icon--rotate" : ""
+                    }`}
+                    onClick={this.paramsCollapseFn}
+                  />
                 </div>
-                <ul className="iapctv-box-ul">
+                <ul
+                  className={`iapctv-box-ul ${
+                    paramsCollapse ? " iapctv-box-ul--rotate" : ""
+                  }`}
+                >
                   <li className="iapctvb-ul-li1">
                     <div className="iapctvbu-li1-title">分析内容</div>
                     <div className="iapctvbu-li1-checkbox">
-                      <Checkbox checked={true} disabled>
-                        表达量分析
-                      </Checkbox>
+                      {chapters_params.map(item => (
+                        <div key={item}>
+                          <Checkbox checked={true} disabled>
+                            {chapterObj[item].title}
+                          </Checkbox>
+                        </div>
+                      ))}
                     </div>
                   </li>
                   <li className="iapctvb-ul-li2">
                     <div className="iapctvbu-li2-title">样品分组</div>
-                    <AnalysisSetComponent
-                      {...{
-                        app_type: "trans",
-                        newPlan: newPlan,
-                        // chapter: chapter,
-                        delHide: true,
-                        intelligent: true,
-                        createPlan: this.createPlan,
-                        // long_chapter: long_chapter,
-                        project_id: project_id,
-                        recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet,
-                        diff_exp: true
-                      }}
+                    <SelectOwnComponent
+                      labelName="分组方案"
+                      selectValue={treat_params}
+                      selectArr={[]}
+                      disabled={true}
+                      selectStyle={{ width: 242, marginLeft: 40 }}
+                      selectBoxStyle={{ marginTop: 21, marginBottom: 24 }}
+                    />
+                    <CorrespondGroup
+                      intelligent={true}
+                      groupArr={jmap_params.arr || []}
                     />
                     <IntelligenteAlternativeScheme
+                      disabled={true}
                       labelName="比较方案"
-                      showNewGroup={this.showNewGroup}
-                      selectValue={compareDetailValue}
-                      selectArr={compareDetailSelect}
-                      displayArr={compareDetailList}
-                      alternativeChange={this.alternativeChange}
+                      selectValue={compare_name_params}
+                      selectArr={[]}
+                      displayArr={compare_detail_params}
                     />
                   </li>
                   <li className="iapctvb-ul-li3">
                     <div className="iapctvbu-li3-title">分析参数</div>
                     <SelectOwnComponent
+                      disabled={true}
                       labelName="分析方法"
-                      selectValue={method}
+                      selectValue={method_params}
                       selectArr={["DESeq", "DESeq2", "edgeR"]}
                       selectStyle={{ width: 242, marginLeft: 54 }}
                       selectBoxStyle={{ marginTop: 21 }}
-                      selectChange={value => this.selectChange(value, "method")}
                     />
                     <SelectOwnComponent
+                      disabled={true}
                       labelName="显著性检验"
-                      selectValue={sigMethod}
+                      selectValue={sigMethod_params}
                       selectArr={["pvalue", "padjust"]}
                       selectBoxStyle={{ marginTop: 20, marginBottom: 20 }}
                       selectStyle={{ width: 242, marginLeft: 40 }}
-                      selectChange={value =>
-                        this.selectChange(value, "sigMethod")
-                      }
                     />
                     <InputAddonComponent
+                      disabled={true}
                       labelName="显著性水平"
-                      inputValue={sigLevel}
+                      inputValue={sigLevel_params}
                       placeholder="[0, 1] 最多三位小数"
                       inputAddonStyle={{ marginTop: 20 }}
                       inputStyle={{ width: 242, marginLeft: 40 }}
-                      onChange={e => this.inputChange(e, "sigLevel")}
                     />
                     <InputAddonComponent
+                      disabled={true}
                       labelName="差异倍数"
-                      inputValue={FC}
+                      inputValue={FC_params}
                       placeholder="范围上下限制1-100"
                       inputAddonStyle={{ marginTop: 20 }}
                       inputStyle={{ width: 242, marginLeft: 54 }}
-                      onChange={e => this.inputChange(e, "FC")}
                     />
                   </li>
                 </ul>
                 <div className="iapctv-box-record">
-                  <IconFont icon="icon-set" style={{ marginRight: 7 }} />
+                  <IconFont
+                    icon="icon-neirong"
+                    style={{
+                      marginRight: 7,
+                      fontSize: 15,
+                      color: "rgba(0, 0, 0, 0.4)"
+                    }}
+                  />
                   结果记录
                 </div>
                 <div className="iapctv-box-footer">
@@ -518,11 +877,16 @@ export default class IntelligentAnalysis extends Component {
                     <Progress
                       strokeLinecap="square"
                       showInfo={false}
-                      percent={75}
+                      percent={
+                        (dataSource.length / chapters_params.length) * 100
+                      }
                       className="iapctvb-progress-value"
                     />
                     <span className="iapctvb-progress-finish">
-                      已完成<span className="iapctvbp-finish-percent">3/4</span>
+                      已完成
+                      <span className="iapctvbp-finish-percent">
+                        {dataSource.length}/{chapters_params.length}
+                      </span>
                     </span>
                   </div>
                   <Table
@@ -534,7 +898,11 @@ export default class IntelligentAnalysis extends Component {
                   />
                 </div>
               </div>
-              {/* <div className="iapct-view-nodata">
+              <div
+                className={`iapct-view-nodata ${
+                  recordsArr.length ? " hide" : ""
+                }`}
+              >
                 <div className="iapctv-nodata-inner">
                   <img
                     src={require("./../../image/no_data.png")}
@@ -542,7 +910,7 @@ export default class IntelligentAnalysis extends Component {
                   />
                   <span className="iapctvn-inner-txt">暂无分析记录</span>
                 </div>
-              </div> */}
+              </div>
             </TabPane>
           </Tabs>
         </div>

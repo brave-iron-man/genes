@@ -42,9 +42,7 @@ const AttachComponent = props => {
 
 const MailDetail = props => {
   const { state } = props.location;
-  const [admin, setAdmin] = useState(
-    JSON.parse(sessionStorage.getItem("admin"))
-  );
+  const [admin, setAdmin] = useState(JSON.parse(localStorage.getItem("admin")));
   // 用户反馈详情
   const [feed, setFeed] = useState({});
   const feedContent = () => {
@@ -61,7 +59,7 @@ const MailDetail = props => {
         if (res.data.code === 2000) {
           setFeed(res.data.res);
           if (
-            sessionStorage.getItem("admin") !== "true" &&
+            localStorage.getItem("admin") !== "true" &&
             state &&
             state.from === "mail" &&
             (!state.readStatus || state.readStatus === "未读")

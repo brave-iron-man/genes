@@ -137,7 +137,9 @@ const CorrespondGroup = props => {
                           className={`cgcs-popover-ul-li${
                             child.status ? " cgcs-popover-ul-li--active" : ""
                           }`}
-                          onClick={() => groupSubset(child.status, i, j)}
+                          onClick={() =>
+                            groupSubset && groupSubset(child.status, i, j)
+                          }
                           key={child.value}
                         >
                           {child.value}
@@ -151,7 +153,7 @@ const CorrespondGroup = props => {
                   className={`cgc-style-ul-li${
                     item.status ? " cgc-style-ul-li--active" : ""
                   }`}
-                  onClick={() => groupFn(item.status, i)}
+                  onClick={() => groupFn && groupFn(item.status, i)}
                 >
                   <div className="cgcs-ul-li-txt">{item.group}</div>
                   <div

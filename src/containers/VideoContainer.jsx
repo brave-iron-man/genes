@@ -15,8 +15,8 @@ class VideoContainer extends Component {
     if (
       (this.props.location.pathname === "/video/upload" ||
         this.props.location.pathname === "/video/manage") &&
-      sessionStorage.getItem("role") !== "support" &&
-      sessionStorage.getItem("admin") !== "true"
+      localStorage.getItem("role") !== "support" &&
+      localStorage.getItem("admin") !== "true"
     ) {
       history.push("/cloudClassroom");
     }
@@ -46,8 +46,8 @@ class VideoContainer extends Component {
             <LeftNavVideo
               props={this.props}
               backendRoutes={
-                sessionStorage.getItem("role") === "support" ||
-                sessionStorage.getItem("admin") === "true"
+                localStorage.getItem("role") === "support" ||
+                localStorage.getItem("admin") === "true"
                   ? videoRoutes
                   : videoRoutes.slice(0, 2)
               }

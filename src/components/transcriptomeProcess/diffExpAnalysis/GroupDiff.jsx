@@ -13,6 +13,7 @@ import {
   Tooltip,
   Input
 } from "antd";
+import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -319,14 +320,31 @@ class GroupDiff extends Component {
   }
 
   componentDidMount() {
+    let { state } = this.props.location;
     this.container = document.getElementById("flower-venn-difference");
     $(window).bind("resize", this.resizeFn);
-    this.vennRecord(
-      {
-        project_id: this.project_id
-      },
-      "origin"
-    );
+    if (state) {
+      this.vennRecord(
+        {
+          project_id: this.project_id,
+          record: state.record
+        },
+        "origin"
+      );
+      this.setState({
+        activeKey: "2",
+        recordValue: state.record
+      });
+      history.push(location.pathname);
+    } else {
+      this.vennRecord(
+        {
+          project_id: this.project_id
+        },
+        "origin"
+      );
+    }
+    
     this.statsRlist();
   }
   componentWillUnmount() {

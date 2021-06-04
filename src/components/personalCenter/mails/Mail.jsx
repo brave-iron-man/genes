@@ -46,7 +46,7 @@ const adminColumns = [
 ];
 export default class Mail extends Component {
   state = {
-    admin: JSON.parse(sessionStorage.getItem("admin")),
+    admin: JSON.parse(localStorage.getItem("admin")),
     data: [],
     page: 1, // 当前页
     count: 0,

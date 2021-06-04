@@ -126,7 +126,7 @@ class BackendContainer extends Component {
         {/* 左侧导航栏 */}
 
         <div className="left-nav-box">
-          {sessionStorage.getItem("admin") == "true" ? (
+          {localStorage.getItem("admin") == "true" ? (
             <LeftNavBack
               props={this.props}
               backendRoutes={backendRoutesAdminSource}
@@ -136,9 +136,9 @@ class BackendContainer extends Component {
             <LeftNavBack
               props={this.props}
               backendRoutes={
-                sessionStorage.getItem("role") === "support"
+                localStorage.getItem("role") === "support"
                   ? backendRoutesAdmin
-                  : sessionStorage.getItem("role") !== "general_user"
+                  : localStorage.getItem("role") !== "general_user"
                   ? backendRoutesManage
                   : backendRoutes
               }

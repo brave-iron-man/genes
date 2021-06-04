@@ -49,8 +49,9 @@ class LoginInfo extends Component {
   userInfo = val => {
     GETSERIALIZE(api.userindex).then(res => {
       if (res.data.code === 2000) {
-        sessionStorage.setItem("admin", res.data.is_admin);
-        sessionStorage.setItem("role", res.data.role);
+        localStorage.setItem("userName", res.data.username);
+        localStorage.setItem("admin", res.data.is_admin);
+        localStorage.setItem("role", res.data.role);
         this.setState({
           sign: val,
           day: res.data.user_sign_count,
@@ -253,8 +254,8 @@ class LoginInfo extends Component {
             <div className="h-info h-common">
               <Link
                 to={`${
-                  sessionStorage.getItem("role") === "support" ||
-                  sessionStorage.getItem("admin") === "true"
+                  localStorage.getItem("role") === "support" ||
+                  localStorage.getItem("admin") === "true"
                     ? "/video/manage"
                     : "/video/history"
                 }`}

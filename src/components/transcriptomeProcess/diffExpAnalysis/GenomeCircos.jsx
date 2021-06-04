@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import Zmage from "react-zmage";
 import { Tabs, Icon, Collapse, message } from "antd";
+import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import { customPanelStyle } from "../../../utils/utils";
 import { genomeCircos_data } from "../../../utils/collapseData";
@@ -70,13 +71,29 @@ class GenomeCircos extends Component {
   }
 
   componentDidMount() {
+    let { state } = this.props.location;
     this.statsRlist();
-    this.genomeRecord(
-      {
-        project_id: this.project_id
-      },
-      "origin"
-    );
+    if (state) {
+      this.genomeRecord(
+        {
+          project_id: this.project_id,
+          record: state.record
+        },
+        "record"
+      );
+      this.setState({
+        activeKey: "2",
+        recordValue: state.record
+      });
+      history.push(location.pathname);
+    } else {
+      this.genomeRecord(
+        {
+          project_id: this.project_id
+        },
+        "origin"
+      );
+    }
   }
 
   // 获取5.2分析记录数据

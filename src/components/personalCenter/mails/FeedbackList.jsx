@@ -56,7 +56,7 @@ const ButtonComponent = props => {
 
 export default class Mail extends Component {
   state = {
-    admin: JSON.parse(sessionStorage.getItem("admin")), // 管理员
+    admin: JSON.parse(localStorage.getItem("admin")), // 管理员
     loading: false,
     data: [],
     adminChecks: [],

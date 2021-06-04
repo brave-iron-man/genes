@@ -11,6 +11,7 @@ import {
 } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
+import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import { customPanelStyle, widthSum } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
@@ -405,13 +406,27 @@ class PCA extends Component {
   }
 
   componentDidMount() {
+    let { state } = this.props.location;
     this.container = document.getElementById("pcoa-container");
-    this.pcaPlot(
-      {
+    if (state) {
+      this.pcaPlot({
+        record: state.record,
         project_id: this.project_id
-      },
-      "origin"
-    );
+      }, "exist");
+      this.setState({
+        activeKey: "2",
+        recordValue: state.record
+      });
+      history.push(location.pathname); 
+    } else {
+      this.pcaPlot(
+        {
+          project_id: this.project_id
+        },
+        "origin"
+      );
+    }
+    
     $(window).bind("resize", this.resizeFn);
   }
 

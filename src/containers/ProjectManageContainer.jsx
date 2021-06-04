@@ -33,9 +33,9 @@ export default class ProjectManageContainer extends Component {
           <LeftNavBack
             props={this.props}
             backendRoutes={
-              sessionStorage.getItem("role") === "support"
+              localStorage.getItem("role") === "support"
                 ? projectManageTecRoutes
-                : sessionStorage.getItem("role") === "operator"
+                : localStorage.getItem("role") === "operator"
                 ? projectManageOperateRoutes
                 : projectManageRoutes
             }

@@ -508,8 +508,8 @@ export default class AnalyseProject extends Component {
     //   searchStart: false
     // });
     // if (
-    //   sessionStorage.getItem("role") !== "support" &&
-    //   sessionStorage.getItem("role") !== "operator"
+    //   localStorage.getItem("role") !== "support" &&
+    //   localStorage.getItem("role") !== "operator"
     // ) {
     this.plotprojectFn({
       type: "internal",

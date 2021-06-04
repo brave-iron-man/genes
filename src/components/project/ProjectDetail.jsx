@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-09-03 21:53:56
  * @Last Modified by: wangyao
- * @Last Modified time: 2021-02-25 11:56:24
+ * @Last Modified time: 2021-06-03 09:07:01
  */
 
 import React, { Component, Fragment } from "react";
@@ -140,7 +140,7 @@ const goObj = {
   technique: () => {
     history.push(
       `/project/projectManage/${
-        sessionStorage.getItem("role") === "support" ? "technique" : "operate"
+        localStorage.getItem("role") === "support" ? "technique" : "operate"
       }`
     );
   },
@@ -153,7 +153,7 @@ const goObj = {
   tec_transcriptome: () => {
     history.push(
       `/project/projectManage/${
-        sessionStorage.getItem("role") === "support" ? "technique" : "operate"
+        localStorage.getItem("role") === "support" ? "technique" : "operate"
       }`
     );
   }

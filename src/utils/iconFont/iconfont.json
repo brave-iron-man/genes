@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "21985822",
+      "name": "fenxi",
+      "font_class": "fenxi",
+      "unicode": "e86c",
+      "unicode_decimal": 59500
+    },
+    {
+      "icon_id": "21985823",
+      "name": "fast",
+      "font_class": "fast",
+      "unicode": "e86d",
+      "unicode_decimal": 59501
+    },
+    {
+      "icon_id": "21985824",
+      "name": "canshu",
+      "font_class": "canshu",
+      "unicode": "e86e",
+      "unicode_decimal": 59502
+    },
+    {
+      "icon_id": "21985825",
+      "name": "neirong",
+      "font_class": "neirong",
+      "unicode": "e86f",
+      "unicode_decimal": 59503
+    },
+    {
+      "icon_id": "21985826",
+      "name": "tijiao",
+      "font_class": "tijiao",
+      "unicode": "e870",
+      "unicode_decimal": 59504
+    },
+    {
+      "icon_id": "21985827",
+      "name": "g_fenxi",
+      "font_class": "g_fenxi",
+      "unicode": "e871",
+      "unicode_decimal": 59505
+    },
+    {
+      "icon_id": "21985828",
+      "name": "g_tijiao",
+      "font_class": "g_tijiao",
+      "unicode": "e872",
+      "unicode_decimal": 59506
+    },
+    {
+      "icon_id": "21985829",
+      "name": "fenxikong",
+      "font_class": "fenxikong",
+      "unicode": "e873",
+      "unicode_decimal": 59507
+    },
+    {
       "icon_id": "21782321",
       "name": "fankui",
       "font_class": "fankui1",

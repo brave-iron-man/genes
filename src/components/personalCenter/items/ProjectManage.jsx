@@ -24,8 +24,8 @@ const ProjectManage = () => {
       >
         <BreadcrumbOwn breadcrumb={bread} />
       </div>
-      {sessionStorage.getItem("admin") === "false" &&
-      sessionStorage.getItem("role") === "operator" ? (
+      {localStorage.getItem("admin") === "false" &&
+      localStorage.getItem("role") === "operator" ? (
         <Fragment>
           <div className={operate === 1 ? "" : " hide"}>
             <ProjectNodata />
@@ -34,8 +34,8 @@ const ProjectManage = () => {
             <OperateMange operateFn={operateFn} />
           </div>
         </Fragment>
-      ) : sessionStorage.getItem("admin") === "false" &&
-        sessionStorage.getItem("role") === "support" ? (
+      ) : localStorage.getItem("admin") === "false" &&
+        localStorage.getItem("role") === "support" ? (
         <TecManage />
       ) : (
         ""

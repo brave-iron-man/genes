@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import Highcharts from "highcharts";
+import { history } from "./../../../App";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -181,6 +182,7 @@ class DiffStats extends Component {
   }
 
   getDetailList = () => {
+    let { state } = this.props.location;
     handleFetchPostJson("trans/exp_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -201,7 +203,19 @@ class DiffStats extends Component {
           compare_detail: record_list[0] ? record_list[0].compare_detail : [],
           method: record_list[0] ? record_list[0].method : ""
         });
-        this.sequence({ project_id: this.state.project_id });
+        if (state) {
+          this.setState({
+            activeKey: "2",
+            recordValue: state.record
+          });
+          this.sequence({
+            project_id: this.state.project_id,
+            record: state.record
+          });
+          history.push(location.pathname);
+        } else {
+          this.sequence({ project_id: this.state.project_id });
+        }
       } else {
         message.error(res.data.message);
       }

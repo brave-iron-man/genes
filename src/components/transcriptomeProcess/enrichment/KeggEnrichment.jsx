@@ -12,6 +12,7 @@ import {
   Spin
 } from "antd";
 import Highcharts from "highcharts";
+import { history } from "./../../../App";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -223,8 +224,14 @@ class KeggEnrichment extends Component {
   }
 
   componentDidMount() {
+    let { state } = this.props.location;
     this.getDetailList();
-    this.getCompareDetail({ record: null, project_id: this.state.project_id });
+    if (!state) {
+      this.getCompareDetail({
+        record: null,
+        project_id: this.state.project_id
+      });
+    }
   }
 
   foldCallBack = value => {
@@ -235,6 +242,7 @@ class KeggEnrichment extends Component {
   };
 
   getDetailList = () => {
+    let { state } = this.props.location;
     handleFetchPostJson("trans/stats_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -251,6 +259,17 @@ class KeggEnrichment extends Component {
           compare_name: res.data.record_list[0].compare_name,
           compare_detail: res.data.record_list[0].compare_detail
         });
+        if (state) {
+          this.getCompareDetail({
+            record: state.record,
+            project_id: this.state.project_id
+          });
+          this.setState({
+            activeKey: "2",
+            recordValue: state.record
+          });
+          history.push(location.pathname);
+        }
       } else {
         message.error(res.data.message);
       }
@@ -532,7 +551,10 @@ class KeggEnrichment extends Component {
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
     const data_tip = [0, 0.5, 1];
-    const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
+    const colorScale = d3
+      .scaleLinear()
+      .domain(data_tip)
+      .range(colors);
     const point_data = [];
     let max = d3.max(number, d => {
       return d;
@@ -546,7 +568,9 @@ class KeggEnrichment extends Component {
           ]
         : [0, 1, 2];
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -618,9 +642,8 @@ class KeggEnrichment extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${
-          (widthSecond - margin.left - margin.right) / 2 + margin.left
-        },${margin.top / 2})`
+        `translate(${(widthSecond - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSetSecond.main_title)
@@ -635,9 +658,8 @@ class KeggEnrichment extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(widthSecond - margin.right) / 2 +
+          margin.left / 2},${height - margin.bottom / 2 + 20})`
       )
       .append("text")
       .text(xAxisSetSecond.x_title)
@@ -652,9 +674,8 @@ class KeggEnrichment extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(10,${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(10,${(height - margin.top - margin.bottom) / 2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSetSecond.y_title)
@@ -687,7 +708,7 @@ class KeggEnrichment extends Component {
         return d.color;
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         // d3.select(".tips-content1")
         //   .style("display", "block")
         //   .style(
@@ -707,7 +728,7 @@ class KeggEnrichment extends Component {
         // );
         // d3.select(".group-tips1").text(e.name);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         // d3.select(".tips-content1").style("display", "none");
       });
 
@@ -992,7 +1013,7 @@ class KeggEnrichment extends Component {
         series: {
           stacking: chart_type ? null : "normal",
           events: {
-            legendItemClick: function (event) {
+            legendItemClick: function(event) {
               return false;
             }
           }
@@ -1000,7 +1021,7 @@ class KeggEnrichment extends Component {
       },
       tooltip: {
         useHTML: true,
-        formatter: function () {
+        formatter: function() {
           let style = "line-height: 30px;display: block;";
           return `<div style=${style}>${this.x}</div>
           <div style=${style}><span>category: </span>${this.point.options.category}</div>
@@ -1021,11 +1042,9 @@ class KeggEnrichment extends Component {
         labelFormatter() {
           let str = "";
           newArr.forEach(item => {
-            str += `<div style=${legendStyleContainer}><span style=${
-              legendStyleDetail +
+            str += `<div style=${legendStyleContainer}><span style=${legendStyleDetail +
               ";background:" +
-              colorArr[newArr.indexOf(item)]
-            }></span>${item}</div>`;
+              colorArr[newArr.indexOf(item)]}></span>${item}</div>`;
           });
           return str;
         }

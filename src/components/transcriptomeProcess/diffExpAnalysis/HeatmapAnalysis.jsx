@@ -9,6 +9,7 @@ import {
   InputNumber,
   Select
 } from "antd";
+import { history } from "./../../../App";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -162,7 +163,20 @@ class HeatmapAnalysis extends Component {
   }
 
   componentDidMount() {
-    this.sequence({ project_id: this.state.project_id });
+    let { state } = this.props.location;
+    if (state) {
+      this.sequence({
+        project_id: this.state.project_id,
+        record: state.record
+      });
+      this.setState({
+        activeKey: "2",
+        recordValue: state.record
+      });
+      history.push(location.pathname);
+    } else {
+      this.sequence({ project_id: this.state.project_id });
+    }
     this.getDetailList();
   }
 

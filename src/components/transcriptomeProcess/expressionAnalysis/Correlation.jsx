@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import { Tabs, Icon, Collapse, Checkbox, message, Slider, Input } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
+import { history } from "./../../../App";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   removeColPickMethod,
@@ -176,7 +177,20 @@ class Correlation extends Component {
   }
 
   componentDidMount() {
-    this.sequence({ project_id: this.state.project_id });
+    let { state } = this.props.location;
+    if (state) {
+      this.sequence({
+        record: state.record,
+        project_id: this.state.project_id
+      });
+      this.setState({
+        activeKey: "2",
+        recordValue: state.record
+      });
+      history.push(location.pathname);
+    } else {
+      this.sequence({ project_id: this.state.project_id });
+    }
   }
 
   foldCallBack = value => {
@@ -591,7 +605,9 @@ class Correlation extends Component {
     */
     const colors = heatMapColor[chartSet.color_name];
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
 
     const svg = d3
       .select(".charts")
@@ -626,9 +642,11 @@ class Correlation extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
-          i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
-        })`;
+        return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${i *
+          gridSizeHeight +
+          gridSizeHeight / 2 +
+          toBottom +
+          5})`;
       })
       .attr("text-anchor", "start")
       .attr("fill", yAxisSet.y_text_color)
@@ -665,9 +683,12 @@ class Correlation extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${
-          i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
-        },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
+        return `translate(${i * gridSizeWidth +
+          5 +
+          gridSizeWidth / 2 +
+          toRight},${yLines.length * gridSizeHeight +
+          6 +
+          toBottom})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", xAxisSet.x_text_color)
@@ -698,7 +719,10 @@ class Correlation extends Component {
       data_tip_backup.push(item.toFixed(2));
     });
 
-    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
+    const colorScale = d3
+      .scaleLinear()
+      .domain(data_tip_backup)
+      .range(colors);
 
     heatMapData.sort((a, b) => {
       return a.value - b.value;
@@ -724,7 +748,7 @@ class Correlation extends Component {
         .attr("hour", `${heatMapData[i].hour}`)
         .attr("day", `${heatMapData[i].day}`)
         .attr("value", heatMapData[i].value)
-        .on("mouseover", function () {
+        .on("mouseover", function() {
           let self = d3.select(this);
           const hour = self.attr("hour"),
             day = self.attr("day"),
@@ -762,7 +786,7 @@ class Correlation extends Component {
           d3.select(`.x-${stripscript(hour)}`).attr("fill", "red");
           d3.select(`.y-${stripscript(day)}`).attr("fill", "red");
         })
-        .on("mouseout", function () {
+        .on("mouseout", function() {
           let self = d3.select(this);
           const hour_length = Number.parseInt(self.attr("hour_length")),
             day_length = Number.parseInt(self.attr("day_length")),
@@ -848,13 +872,11 @@ class Correlation extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${
-          margin.left +
+        `translate(${margin.left +
           gridSizeWidth * xLines.length +
           toRight +
           this.state.max_length * 10 +
-          20
-        },${margin.top + toBottom})`
+          20},${margin.top + toBottom})`
       );
 
     legend_container
@@ -973,14 +995,12 @@ class Correlation extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${
-          margin.left +
+        `translate(${margin.left +
           gridSizeWidth * xLines.length +
           toRight +
           50 +
           this.state.max_length * 10 +
-          20
-        },${margin.top + toBottom})`
+          20},${margin.top + toBottom})`
       )
       .style("display", chartSet.show_group === "1" ? "block" : "none");
 
@@ -1038,9 +1058,9 @@ class Correlation extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${
-          (width - margin.left - margin.right) / 2 + toRight + margin.left
-        } 25)`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          toRight +
+          margin.left} 25)`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -1055,9 +1075,9 @@ class Correlation extends Component {
       .attr("class", "xaxis-title")
       .attr(
         "transform",
-        `translate(${
-          (width - margin.left - margin.right) / 2 + margin.left + toRight
-        } ${height + toBottom - 40})`
+        `translate(${(width - margin.left - margin.right) / 2 +
+          margin.left +
+          toRight} ${height + toBottom - 40})`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -1072,9 +1092,9 @@ class Correlation extends Component {
       .attr("class", "yaxis-title")
       .attr(
         "transform",
-        `translate(${10} ${
-          (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
-        }) rotate(-90)`
+        `translate(${10} ${(height - margin.top - margin.bottom) / 2 +
+          margin.top +
+          toBottom}) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
@@ -1206,7 +1226,7 @@ class Correlation extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function () {
+      .on("click", function() {
         const self = this;
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
@@ -1336,7 +1356,7 @@ class Correlation extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function () {
+      .on("click", function() {
         const self = this;
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
@@ -1542,13 +1562,11 @@ class Correlation extends Component {
       t = obj.target,
       treeDepth_num = this.state.treeDepth_num;
     if (t.isChildren) {
-      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${
-        s.y + treeDepth_num
-      },${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${s.y +
+        treeDepth_num},${t.x}L${t.y},${t.x}`;
     } else {
-      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${
-        s.y + (t.y - s.y) / 2
-      },${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${s.y +
+        (t.y - s.y) / 2},${t.x}L${t.y},${t.x}`;
     }
   };
 
@@ -1559,13 +1577,11 @@ class Correlation extends Component {
       treeDepth_num = this.state.treeDepth_num;
 
     if (t.isChildren) {
-      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${
-        s.y + treeDepth_num
-      }L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${s.y +
+        treeDepth_num}L${t.x},${t.y}`;
     } else {
-      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${
-        s.y + (t.y - s.y) / 2
-      }L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${s.y +
+        (t.y - s.y) / 2}L${t.x},${t.y}`;
     }
   };
 
@@ -1904,7 +1920,9 @@ class Correlation extends Component {
           newXlinesArr.push(obj);
         });
 
-        d3.selectAll(".xLabels-container").selectAll("text").remove();
+        d3.selectAll(".xLabels-container")
+          .selectAll("text")
+          .remove();
 
         d3.selectAll(".xLabels-container")
           .selectAll(".xLabels")
@@ -1918,16 +1936,13 @@ class Correlation extends Component {
             return d.new;
           })
           .attr("transform", (d, i) => {
-            return `translate(${
-              i * this.state.gridSizeWidth +
+            return `translate(${i * this.state.gridSizeWidth +
               5 +
               this.state.gridSizeWidth / 2 +
-              this.state.toRight
-            },${
-              this.state.yLines.length * this.state.gridSizeHeight +
+              this.state.toRight},${this.state.yLines.length *
+              this.state.gridSizeHeight +
               6 +
-              this.state.toBottom
-            })rotate(-90)`;
+              this.state.toBottom})rotate(-90)`;
           })
           .attr("text-anchor", "end")
           .attr("fill", "#000000")
@@ -1949,7 +1964,9 @@ class Correlation extends Component {
           newYlinesArr.push(obj);
         });
 
-        d3.selectAll(".yLabels-container").selectAll("text").remove();
+        d3.selectAll(".yLabels-container")
+          .selectAll("text")
+          .remove();
 
         d3.selectAll(".yLabels-container")
           .selectAll(".yLabels")
@@ -1963,16 +1980,13 @@ class Correlation extends Component {
             return d.new;
           })
           .attr("transform", (d, i) => {
-            return `translate(${
-              this.state.xLines.length * this.state.gridSizeWidth +
+            return `translate(${this.state.xLines.length *
+              this.state.gridSizeWidth +
               5 +
-              this.state.toRight
-            },${
-              i * this.state.gridSizeHeight +
+              this.state.toRight},${i * this.state.gridSizeHeight +
               this.state.gridSizeHeight / 2 +
               this.state.toBottom +
-              5
-            })`;
+              5})`;
           })
           .attr("text-anchor", "start")
           .attr("fill", this.state.yAxisSet.y_text_color)

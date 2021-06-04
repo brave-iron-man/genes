@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Select, Tooltip, message } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
+import { history } from "./../../../App";
 import { customPanelStyle } from "../../../utils/utils";
 import { diffExp_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -61,7 +62,20 @@ class DiffExp extends Component {
   }
 
   componentDidMount() {
-    this.sequence({ project_id: this.state.project_id });
+    let { state } = this.props.location;
+    if (state) {
+      this.sequence({
+        project_id: this.state.project_id,
+        record: state.record
+      });
+      this.setState({
+        activeKey: "2",
+        recordValue: state.record
+      });
+      history.push(location.pathname);
+    } else {
+      this.sequence({ project_id: this.state.project_id });
+    }
   }
 
   onSelectChange = value => {

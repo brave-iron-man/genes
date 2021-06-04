@@ -1,6 +1,6 @@
 .intelligent-analysis-page {
-  min-width: 1156px;
   .ia-page-content {
+    width: 1156px;
     height: calc(~"100% - 48px");
   }
 
@@ -19,6 +19,17 @@
   .iapct-submit-ul,
   .iapctv-box-ul {
     display: flex;
+  }
+
+  .iapctv-box-ul {
+    position: relative;
+    height: 576px;
+    transition: all 0.5s;
+  }
+
+  .iapctv-box-ul--rotate {
+    height: 0;
+    overflow: hidden;
   }
 
   .iapcts-ul-li1,
@@ -61,10 +72,10 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    width: 1195px;
     height: 83px;
     padding-right: 40px;
     margin-top: 12px;
+    margin-bottom: 20px;
     background: #fff;
   }
 
@@ -95,6 +106,7 @@
   .iapctv-box-footer {
     width: 1195px;
     padding: 20px 56px 120px 20px;
+    margin-bottom: 20px;
     background: #fff;
   }
 
@@ -141,5 +153,23 @@
     font-size: 14px;
     font-family: PingFang;
     color: rgba(0, 0, 0, 0.6);
+  }
+
+  .iapctvb-table-td {
+    color: #ccc;
+    cursor: default;
+  }
+
+  .iapctvb-param-icon {
+    position: relative;
+    margin-left: 10px;
+    color: #999;
+    font-size: 14px;
+    cursor: pointer;
+    transform: rotate(0deg);
+    transition: all 0.5s;
+  }
+  .iapctvb-param-icon--rotate {
+    transform: rotate(-180deg);
   }
 }

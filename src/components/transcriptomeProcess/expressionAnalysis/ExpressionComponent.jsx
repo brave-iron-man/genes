@@ -2,6 +2,7 @@ import $ from "jquery";
 import * as d3 from "d3";
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Button, message } from "antd";
+import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { expression_data } from "../../../utils/collapseData";
@@ -162,10 +163,24 @@ class ExpressionComponent extends Component {
   }
 
   componentDidMount() {
+    let { state } = this.props.location;
     this.container = document.getElementById("transcriptome-expression");
-    this.expreRecord({
-      project_id: this.project_id
-    });
+    if (state) {
+      this.expreRecord({
+        record: state.record,
+        project_id: this.project_id
+      });
+      this.setState({
+        activeKey: "2",
+        recordValue: state.record
+      });
+      history.push(location.pathname);
+    } else {
+      this.expreRecord({
+        project_id: this.project_id
+      });
+    }
+
     $(window).bind("resize", this.resizeFn);
   }
   componentWillUnmount() {

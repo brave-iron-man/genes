@@ -205,7 +205,7 @@ class Login extends Component {
           });
         } else {
           this.statisticsActive();
-          localStorage.setItem("userName", res.data.username);
+          // localStorage.setItem("userName", res.data.username);
           this.spaceFn();
           if (this.state.checked) {
             storageFn("userVal", this.state.userVal);

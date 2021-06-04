@@ -317,7 +317,7 @@ export default class ProjectOverview extends Component {
               : {};
           // if (
           //   obj.name === "analysisProcess" &&
-          //   sessionStorage.getItem("role") !== "support"
+          //   localStorage.getItem("role") !== "support"
           // ) {
           //   this.setState({
           //     ...plotObj,
