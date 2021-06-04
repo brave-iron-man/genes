@@ -202,13 +202,22 @@ export default class IntelligentAnalysis extends Component {
   }
 
   tabsChange = key => {
+    let { dataSource, chapters_params, recordValue } = this.state;
     this.setState({
       activeKey: key
     });
+
+    if (key === "2") {
+      if (
+        chapters_params.length &&
+        dataSource.length !== chapters_params.length
+      ) {
+        this.analysis_list(recordValue);
+      }
+    }
   };
 
   onCheck = checkedKeys => {
-    console.log("onCheck", checkedKeys);
     let { expandedKeys } = this.state;
     let chapters = checkedKeys.filter(
       item => expandedKeys.indexOf(item) === -1
@@ -236,7 +245,6 @@ export default class IntelligentAnalysis extends Component {
 
   saveAnalysisSet = params => {
     if (!params) return;
-    console.log(params);
     let smap = [];
     let { arr, ...other } = params;
     let { compareDetailAll } = this.state;
@@ -502,7 +510,7 @@ export default class IntelligentAnalysis extends Component {
           this.setState({
             activeKey: "2"
           });
-          this.records();
+          this.records("submit");
         } else {
           message.error(data.message);
         }
@@ -518,19 +526,29 @@ export default class IntelligentAnalysis extends Component {
   };
 
   // 记录列表
-  records = () => {
+  records = type => {
     handleFetchGet(api.records + "?project_id=" + this.state.project_id)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
             recordsArr: data.record_list,
             recordValue: data.record_list.length
-              ? data.record_list[data.record_list.length - 1]
+              ? type
+                ? data.record_list[0]
+                : data.record_list[data.record_list.length - 1]
               : ""
           });
           if (data.record_list.length) {
-            this.record_info(data.record_list[data.record_list.length - 1]);
-            this.analysis_list(data.record_list[data.record_list.length - 1]);
+            this.record_info(
+              type
+                ? data.record_list[0]
+                : data.record_list[data.record_list.length - 1]
+            );
+            this.analysis_list(
+              type
+                ? data.record_list[0]
+                : data.record_list[data.record_list.length - 1]
+            );
           }
         }
       })
