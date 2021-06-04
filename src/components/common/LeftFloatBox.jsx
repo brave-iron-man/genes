@@ -51,10 +51,6 @@ export default class LeftFloatBoc extends Component {
             <IconFont icon="icon-fanhui" style={{ fontSize: 30 }} />
           </div>
           <div className="lf-box-component-qrcodehover">
-            {/* <Icon
-              type="caret-right"
-              className="lfb-component-qrcodehover-row"
-            /> */}
             <IconFontSymbol
               icon="icon-dianhuakuang"
               style={{ position: "absolute", right: -1, top: 16, fontSize: 16 }}

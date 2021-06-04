@@ -647,7 +647,8 @@ export default class IntelligentAnalysis extends Component {
       compare_name_params,
       dataSource,
       activeKey,
-      paramsCollapse
+      paramsCollapse,
+      submit
     } = this.state;
     return (
       <div className="intelligent-analysis-page">
@@ -758,7 +759,14 @@ export default class IntelligentAnalysis extends Component {
               </ul>
               <div className="iapct-submit-btn">
                 <div className="iapcts-btn-txt" onClick={this.submit}>
-                  提交分析
+                  {submit ? (
+                    <span>
+                      正在分析
+                      <Icon type="loading" style={{ marginLeft: 5 }} />
+                    </span>
+                  ) : (
+                    "提交分析"
+                  )}
                 </div>
               </div>
             </TabPane>
