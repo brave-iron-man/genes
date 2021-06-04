@@ -3,7 +3,7 @@ import { Tabs, message, Table, Icon, Tree, Checkbox, Progress } from "antd";
 import store from "../../redux/config/Store";
 import { history } from "./../../App";
 import api from "./../../fetch/transcriptome";
-import { IconFont } from "./../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "./../common/IconFontComponent";
 import NewComparisonScheme from "./../transcriptomeProcess/diffExpAnalysis/NewComparisonScheme";
 import AnalysisSetComponent from "./../common/AnalysisSetComponent";
 import { CorrespondGroup } from "./../common/AnalysisSetCommonComponent";
@@ -757,23 +757,24 @@ export default class IntelligentAnalysis extends Component {
               <div
                 className={`iapct-view-box ${recordsArr.length ? "" : " hide"}`}
               >
-                <SelectDelIconComponent
-                  isDelete={false}
-                  value={recordValue}
-                  selectArr={recordsArr}
-                  labelName="一键分析记录号"
-                  selectChange={value =>
-                    this.selectChange(value, "recordValue")
-                  }
-                  dropdownMatchSelectWidth={false}
-                />
+                <div className="iapctv-box-intelligent">
+                  <SelectDelIconComponent
+                    isDelete={false}
+                    value={recordValue}
+                    selectArr={recordsArr}
+                    labelName="一键分析记录号"
+                    selectChange={value =>
+                      this.selectChange(value, "recordValue")
+                    }
+                    dropdownMatchSelectWidth={false}
+                  />
+                </div>
                 <div className="iapctv-box-param">
-                  <IconFont
+                  <IconFontSymbol
                     icon="icon-canshu"
                     style={{
                       marginRight: 7,
-                      fontSize: 15,
-                      color: "rgba(0, 0, 0, 0.4)"
+                      fontSize: 15
                     }}
                   />
                   参数内容
@@ -860,13 +861,17 @@ export default class IntelligentAnalysis extends Component {
                     />
                   </li>
                 </ul>
+                <div
+                  className={`iapctv-box-border ${
+                    paramsCollapse ? "" : " hide"
+                  }`}
+                ></div>
                 <div className="iapctv-box-record">
-                  <IconFont
+                  <IconFontSymbol
                     icon="icon-neirong"
                     style={{
                       marginRight: 7,
-                      fontSize: 15,
-                      color: "rgba(0, 0, 0, 0.4)"
+                      fontSize: 15
                     }}
                   />
                   结果记录

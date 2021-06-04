@@ -1,4 +1,6 @@
 .intelligent-analysis-page {
+  height: 100%;
+  background: #ececec;
   .ia-page-content {
     width: 1156px;
     height: calc(~"100% - 48px");
@@ -14,7 +16,7 @@
   }
 
   .ant-tree li {
-    padding: 2px 0;
+    padding: 0;
   }
   .iapct-submit-ul,
   .iapctv-box-ul {
@@ -32,10 +34,20 @@
     overflow: hidden;
   }
 
+  .iapcts-ul-li1 .iapcts-ul-li2,
+  .iapcts-ul-li3 {
+    height: 480px;
+  }
+
+  .iapctvb-ul-li1,
+  .iapctvb-ul-li2,
+  .iapctvb-ul-li3 {
+    height: 576px;
+  }
+
   .iapcts-ul-li1,
   .iapctvb-ul-li1 {
     width: 277px;
-    height: 576px;
     padding-left: 24px;
     background: #fff;
   }
@@ -43,7 +55,6 @@
   .iapcts-ul-li2,
   .iapctvb-ul-li2 {
     width: 494px;
-    height: 576px;
     margin: 0 12px;
     padding-left: 24px;
     background: #fff;
@@ -51,7 +62,6 @@
   .iapcts-ul-li3,
   .iapctvb-ul-li3 {
     width: 400px;
-    height: 576px;
     padding-left: 24px;
     background: #fff;
   }
@@ -166,10 +176,23 @@
     color: #999;
     font-size: 14px;
     cursor: pointer;
-    transform: rotate(0deg);
+    transform: rotate(-180deg);
     transition: all 0.5s;
   }
   .iapctvb-param-icon--rotate {
-    transform: rotate(-180deg);
+    transform: rotate(0deg);
+  }
+
+  .iapctv-box-intelligent {
+    display: flex;
+    align-items: center;
+    height: 54px;
+    padding-left: 20px;
+    background: #fff;
+  }
+
+  .iapctv-box-border {
+    height: 2px;
+    background: #ffffff;
   }
 }
