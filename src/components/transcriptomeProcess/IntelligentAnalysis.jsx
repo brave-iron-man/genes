@@ -566,7 +566,7 @@ export default class IntelligentAnalysis extends Component {
             method_params: data.record_info.method,
             FC_params: data.record_info.FC,
             sigMethod_params: data.record_info.sigMethod,
-            sigLevel_params: data.record_info.compare_name,
+            sigLevel_params: data.record_info.sigLevel,
             compare_detail_params: data.record_info.compare_detail || [],
             compare_name_params: data.record_info.compare_name,
             chapters_params: data.record_info.chapters
@@ -600,7 +600,7 @@ export default class IntelligentAnalysis extends Component {
                 <span
                   className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
                 >
-                  {item.is_delete ? "已删除" : "未删除"}
+                  {item.is_delete ? "是" : "否"}
                 </span>
               )
             });
@@ -629,8 +629,11 @@ export default class IntelligentAnalysis extends Component {
   };
 
   reloadChange = () => {
-    let { recordValue } = this.state;
-    if (recordValue) {
+    let { dataSource, chapters_params, recordValue } = this.state;
+    if (
+      chapters_params.length &&
+      dataSource.length !== chapters_params.length
+    ) {
       this.setState({
         reload: true
       });
@@ -818,24 +821,26 @@ export default class IntelligentAnalysis extends Component {
                     dropdownMatchSelectWidth={false}
                   />
                 </div>
-                <div
-                  className="iapctv-box-param"
-                  onClick={this.paramsCollapseFn}
-                >
-                  <IconFontSymbol
-                    icon="icon-canshu"
-                    style={{
-                      marginRight: 7,
-                      fontSize: 15
-                    }}
-                  />
-                  参数内容
-                  <Icon
-                    type="down"
-                    className={`iapctvb-param-icon ${
-                      paramsCollapse ? " iapctvb-param-icon--rotate" : ""
-                    }`}
-                  />
+                <div className="iapctv-box-param">
+                  <div
+                    style={{ display: "inline-block", cursor: "pointer" }}
+                    onClick={this.paramsCollapseFn}
+                  >
+                    <IconFontSymbol
+                      icon="icon-canshu"
+                      style={{
+                        marginRight: 7,
+                        fontSize: 15
+                      }}
+                    />
+                    参数内容
+                    <Icon
+                      type="down"
+                      className={`iapctvb-param-icon ${
+                        paramsCollapse ? " iapctvb-param-icon--rotate" : ""
+                      }`}
+                    />
+                  </div>
                 </div>
                 <ul
                   className={`iapctv-box-ul ${
@@ -940,7 +945,12 @@ export default class IntelligentAnalysis extends Component {
                       </span>
                     </span>
                     <div
-                      className="iapctvb-progress-reload"
+                      className={`iapctvb-progress-reload ${
+                        chapters_params.length &&
+                        dataSource.length === chapters_params.length
+                          ? " iapctvb-progress-reload--finish"
+                          : ""
+                      }`}
                       onClick={this.reloadChange}
                     >
                       <Icon

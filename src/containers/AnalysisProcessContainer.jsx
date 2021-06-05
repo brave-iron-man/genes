@@ -337,10 +337,9 @@ class AnalysisProcessContainer extends Component {
         </div>
         <LeftFloatBox
           boxStyle={{ right: 20, bottom: 50 }}
-          qrcodeStyle={{ display: "none" }}
-          telphoneStyle={{ display: "none" }}
-          backTopStyle={{ display: "none" }}
-          fdTooltipStyle={{ top: -21 }}
+          qrcode={true}
+          telphone={true}
+          backTop={true}
         />
       </div>
     );

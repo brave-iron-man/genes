@@ -579,7 +579,10 @@ class CloudClassroom extends Component {
             </div>
           </div>
         </div>
-        <LeftFloatBox backTop={backTop} boxStyle={{ right: 10, bottom: 250 }} />
+        <LeftFloatBox
+          backTopScroll={backTop}
+          boxStyle={{ right: 10, bottom: 250 }}
+        />
       </div>
     );
   }

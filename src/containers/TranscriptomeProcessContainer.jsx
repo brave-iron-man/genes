@@ -61,11 +61,17 @@ class TranscriptomeProcessContainer extends Component {
           <TranscriptomeProcessRouter />
         </div>
         <LeftFloatBox
+          qrcode={true}
+          telphone={true}
+          backTop={true}
           boxStyle={{ right: 20, bottom: 50 }}
-          qrcodeStyle={{ display: "none" }}
-          telphoneStyle={{ display: "none" }}
-          backTopStyle={{ display: "none" }}
-          fdTooltipStyle={{ top: -21 }}
+          feedbackStyle={{
+            width: 40,
+            height: 40
+          }}
+          fdTooltipStyle={{
+            right: 44
+          }}
         />
       </div>
     );
