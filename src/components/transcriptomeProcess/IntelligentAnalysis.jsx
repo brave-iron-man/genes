@@ -158,6 +158,7 @@ const tableColumns = [
 
 export default class IntelligentAnalysis extends Component {
   state = {
+    reload: false,
     activeKey: "1",
     treat: "",
     jmap: {},
@@ -595,15 +596,26 @@ export default class IntelligentAnalysis extends Component {
               ),
               start_time: item.start_time,
               end_time: item.end_time,
-              project_state: item.is_delete ? "已删除" : "未删除"
+              project_state: (
+                <span
+                  className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
+                >
+                  {item.is_delete ? "已删除" : "未删除"}
+                </span>
+              )
             });
           });
         }
         this.setState({
-          dataSource
+          dataSource,
+          reload: false
         });
       })
-      .catch(err => {});
+      .catch(err => {
+        this.setState({
+          reload: false
+        });
+      });
   };
 
   tableRoute = obj => {
@@ -614,6 +626,16 @@ export default class IntelligentAnalysis extends Component {
         record: obj.record
       }
     });
+  };
+
+  reloadChange = () => {
+    let { recordValue } = this.state;
+    if (recordValue) {
+      this.setState({
+        reload: true
+      });
+      this.analysis_list(recordValue);
+    }
   };
 
   render() {
@@ -648,7 +670,8 @@ export default class IntelligentAnalysis extends Component {
       dataSource,
       activeKey,
       paramsCollapse,
-      submit
+      submit,
+      reload
     } = this.state;
     return (
       <div className="intelligent-analysis-page">
@@ -889,11 +912,6 @@ export default class IntelligentAnalysis extends Component {
                     />
                   </li>
                 </ul>
-                <div
-                  className={`iapctv-box-border ${
-                    paramsCollapse ? "" : " hide"
-                  }`}
-                ></div>
                 <div className="iapctv-box-record">
                   <IconFontSymbol
                     icon="icon-neirong"
@@ -921,6 +939,25 @@ export default class IntelligentAnalysis extends Component {
                         {dataSource.length}/{chapters_params.length}
                       </span>
                     </span>
+                    <div
+                      className="iapctvb-progress-reload"
+                      onClick={this.reloadChange}
+                    >
+                      <Icon
+                        type="redo"
+                        className={`iapctvbp-reload-icon ${
+                          reload ? " hide" : ""
+                        }`}
+                      />
+                      <Icon
+                        type="sync"
+                        spin
+                        className={`iapctvbp-reload-icon ${
+                          reload ? "" : " hide"
+                        }`}
+                      />
+                      刷新表格
+                    </div>
                   </div>
                   <Table
                     bordered
@@ -937,9 +974,9 @@ export default class IntelligentAnalysis extends Component {
                 }`}
               >
                 <div className="iapctv-nodata-inner">
-                  <img
-                    src={require("./../../image/no_data.png")}
-                    className="iapctvn-inner-img"
+                  <IconFontSymbol
+                    icon="icon-fenxikong"
+                    style={{ fontSize: 230 }}
                   />
                   <span className="iapctvn-inner-txt">暂无分析记录</span>
                 </div>
