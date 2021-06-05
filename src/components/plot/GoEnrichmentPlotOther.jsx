@@ -9,7 +9,8 @@ import {
   Icon,
   message,
   Radio,
-  Tabs
+  Tabs,
+  Slider
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "./../common/plotCommon/PlotComponent";
@@ -99,7 +100,9 @@ class GoEnrichmentPlotOther extends Component {
         number: false,
         type: "h",
         isPvalue: "Pvalue",
-        chart_type: true
+        chart_type: true,
+        coefficient: 7,
+        coefficient2: 0.75
       },
       themeParam: {
         main_title: "",
@@ -331,7 +334,8 @@ class GoEnrichmentPlotOther extends Component {
       imageType,
       middleRect,
       plot_data,
-      bar_margin
+      bar_margin,
+      chartParam
     } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
 
@@ -344,8 +348,7 @@ class GoEnrichmentPlotOther extends Component {
     const maxlogPvalue = d3.max(plot_data.logPvalue, d => {
       return d;
     });
-
-    const maxWidth = maxLength * 7;
+    const maxWidth = maxLength * chartParam.coefficient;
     const maxCategoryWidth = maxCategoryLength * 7;
     let rectWidth = 350,
       rectHeight = 350;
@@ -371,7 +374,7 @@ class GoEnrichmentPlotOther extends Component {
                 this.setState(
                   {
                     bar_width: bar_margin.left + rectWidth + bar_margin.right,
-                    bar_height: clientHeight * 0.8,
+                    bar_height: clientHeight * chartParam.coefficient2,
                     rectWidth: rectWidth,
                     maxlogPvalue: maxlogPvalue
                   },
@@ -386,7 +389,7 @@ class GoEnrichmentPlotOther extends Component {
                 bar_margin.bottom = maxWidth;
                 this.setState(
                   {
-                    bar_width: clientWidth * 0.9,
+                    bar_width: clientWidth * chartParam.coefficient2,
                     bar_height: bar_margin.top + rectHeight + bar_margin.bottom,
                     rectHeight: rectHeight,
                     maxlogPvalue: maxlogPvalue
@@ -805,6 +808,20 @@ class GoEnrichmentPlotOther extends Component {
     );
   };
 
+  transparencyChange = (value, key) => {
+    const chartParam = this.state.chartParam;
+    chartParam[key] = value;
+    this.setState(
+      {
+        chartParam: chartParam
+      },
+      () => {
+        this.updateFn();
+        this.resizeChange();
+      }
+    );
+  };
+
   selectClick = index => {
     let { selected, selectedValue, chartParam, xaxisParam } = this.state;
     for (let i = 0; i < selected.length; i++) {
@@ -814,6 +831,8 @@ class GoEnrichmentPlotOther extends Component {
     chartParam["type"] = selectedValue[selected.indexOf(true)];
     chartParam["chart_type"] =
       selectedValue[selected.indexOf(true)] == "v" ? true : false;
+    chartParam["coefficient2"] =
+      selectedValue[selected.indexOf(true)] === "h" ? 0.8 : 0.9;
     this.setState(
       {
         selected,
@@ -2007,18 +2026,11 @@ class GoEnrichmentPlotOther extends Component {
                     <div
                       className="chart-container-bar charts"
                       key="chart1"
-                      style={
-                        this.state.chartParam.type === "h"
-                          ? {
-                              width: this.state.container_width,
-                              overflow: "auto"
-                            }
-                          : {
-                              width: this.state.container_width,
-                              height: this.state.heightSecond,
-                              overflow: "auto"
-                            }
-                      }
+                      style={{
+                        width: this.state.container_width,
+                        height: this.state.heightSecond,
+                        overflow: "auto"
+                      }}
                     >
                       <div className="tool-tips-container">
                         <div className="name"></div>
@@ -2160,6 +2172,52 @@ class GoEnrichmentPlotOther extends Component {
                         >
                           <span className="check-val">显示数值</span>
                         </Checkbox>
+                      </div>
+                    </div>
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                    >
+                      <div className="chart-style-item1 new-chart-title">
+                        {chartParam.type == "h" ? "图表宽度" : "图表高度"}
+                      </div>
+                      <div className="chart-style-item2">
+                        <Slider
+                          min={1}
+                          max={20}
+                          step={0.5}
+                          value={chartParam.coefficient}
+                          onChange={value =>
+                            this.transparencyChange(value, "coefficient")
+                          }
+                          style={{
+                            width: 220
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                    >
+                      <div className="chart-style-item1 new-chart-title">
+                        {chartParam.type !== "h" ? "图表宽度" : "图表高度"}
+                      </div>
+                      <div className="chart-style-item2">
+                        <Slider
+                          min={0.1}
+                          max={1.5}
+                          step={0.1}
+                          value={chartParam.coefficient2}
+                          onChange={value =>
+                            this.transparencyChange(value, "coefficient2")
+                          }
+                          style={{
+                            width: 220
+                          }}
+                        />
                       </div>
                     </div>
                   </ItemListContainer>

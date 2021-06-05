@@ -9,7 +9,8 @@ import {
   Dropdown,
   Menu,
   Select,
-  Spin
+  Spin,
+  Slider
 } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -111,7 +112,9 @@ class KeggEnrichmentOther extends Component {
         type: "h",
         add_grid: true,
         number: false,
-        bar_width: "0.4"
+        bar_width: "0.4",
+        coefficient: 7,
+        coefficient2: 0.75
       },
       themeSet: {
         main_title: "KEGG Enrichment",
@@ -452,7 +455,8 @@ class KeggEnrichmentOther extends Component {
       selectValue,
       middleRect,
       plot_data,
-      bar_margin
+      bar_margin,
+      chartSet
     } = this.state;
     const resize_node = document.getElementById("left-process-content-stats");
 
@@ -466,7 +470,7 @@ class KeggEnrichmentOther extends Component {
       return d;
     });
 
-    const maxWidth = maxLength * 7;
+    const maxWidth = maxLength * chartSet.coefficient;
     const maxCategoryWidth = maxCategoryLength * 7;
     let rectWidth = 350,
       rectHeight = 350;
@@ -492,7 +496,7 @@ class KeggEnrichmentOther extends Component {
                 this.setState(
                   {
                     bar_width: bar_margin.left + rectWidth + bar_margin.right,
-                    bar_height: clientHeight * 0.75,
+                    bar_height: clientHeight * chartSet.coefficient2,
                     rectWidth: rectWidth,
                     maxlogPvalue: maxlogPvalue
                   },
@@ -507,7 +511,7 @@ class KeggEnrichmentOther extends Component {
                 bar_margin.bottom = maxWidth;
                 this.setState(
                   {
-                    bar_width: clientWidth * 0.9,
+                    bar_width: clientWidth * chartSet.coefficient2,
                     bar_height: bar_margin.top + rectHeight + bar_margin.bottom,
                     rectHeight: rectHeight,
                     maxlogPvalue: maxlogPvalue
@@ -1333,6 +1337,19 @@ class KeggEnrichmentOther extends Component {
     );
   };
 
+  transparencyChange = (value, key) => {
+    const chartSet = this.state.chartSet;
+    chartSet[key] = value;
+    this.setState(
+      {
+        chartSet: chartSet
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   selectClick = index => {
     let { selected, selectedValue, chartSet } = this.state;
     for (let i = 0; i < selected.length; i++) {
@@ -1340,6 +1357,8 @@ class KeggEnrichmentOther extends Component {
     }
     selected[index] = true;
     chartSet["type"] = selectedValue[selected.indexOf(true)];
+    chartSet["coefficient2"] =
+      selectedValue[selected.indexOf(true)] === "h" ? 0.75 : 0.9;
     this.setState(
       {
         selected,
@@ -2287,6 +2306,64 @@ class KeggEnrichmentOther extends Component {
                                 >
                                   显示数值
                                 </Checkbox>
+                              </div>
+                            </div>
+
+                            <div
+                              className="form-details"
+                              style={{ paddingTop: 5, paddingBottom: 10 }}
+                            >
+                              <span className="form-label">
+                                {chartSet.type == "h" ? "图表宽度" : "图表高度"}
+                              </span>
+                              <div className="form-element">
+                                <Slider
+                                  min={1}
+                                  max={20}
+                                  step={0.5}
+                                  value={chartSet.coefficient}
+                                  onChange={value =>
+                                    this.transparencyChange(
+                                      value,
+                                      "coefficient"
+                                    )
+                                  }
+                                  style={{
+                                    width: 220,
+                                    position: "relative",
+                                    top: 10
+                                  }}
+                                />
+                              </div>
+                            </div>
+
+                            <div
+                              className="form-details"
+                              style={{ paddingTop: 5, paddingBottom: 10 }}
+                            >
+                              <span className="form-label">
+                                {chartSet.type !== "h"
+                                  ? "图表宽度"
+                                  : "图表高度"}
+                              </span>
+                              <div className="form-element">
+                                <Slider
+                                  min={0.1}
+                                  max={1.5}
+                                  step={0.1}
+                                  value={chartSet.coefficient2}
+                                  onChange={value =>
+                                    this.transparencyChange(
+                                      value,
+                                      "coefficient2"
+                                    )
+                                  }
+                                  style={{
+                                    width: 220,
+                                    position: "relative",
+                                    top: 10
+                                  }}
+                                />
                               </div>
                             </div>
                           </div>
