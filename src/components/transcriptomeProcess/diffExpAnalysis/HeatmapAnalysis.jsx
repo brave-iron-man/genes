@@ -164,23 +164,14 @@ class HeatmapAnalysis extends Component {
 
   componentDidMount() {
     let { state } = this.props.location;
-    if (state) {
-      this.sequence({
-        project_id: this.state.project_id,
-        record: state.record
-      });
-      this.setState({
-        activeKey: "2",
-        recordValue: state.record
-      });
-      history.push(location.pathname);
-    } else {
+    if (!state) {
       this.sequence({ project_id: this.state.project_id });
     }
     this.getDetailList();
   }
 
   getDetailList = () => {
+    let { state } = this.props.location;
     handleFetchPostJson("trans/stats_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -205,6 +196,17 @@ class HeatmapAnalysis extends Component {
             ? res.data.record_list[0].treat_detail
             : []
         });
+        if (state) {
+          this.sequence({
+            project_id: this.state.project_id,
+            record: state.record
+          });
+          this.setState({
+            activeKey: "2",
+            recordValue: state.record
+          });
+          history.push(location.pathname);
+        }
       } else {
         message.error(res.data.message);
       }
