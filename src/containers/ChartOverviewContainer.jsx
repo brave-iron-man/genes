@@ -224,9 +224,15 @@ class ChartOverviewContainer extends Component {
           qrcode={floatState}
           telphone={floatState}
           backTop={floatState}
+          subFeedbackStyle={{ fontSize: floatState ? 24 : 30 }}
           feedbackStyle={{
+            width: floatState ? 40 : 48,
+            height: floatState ? 40 : 48,
             background: floatState ? "#F5F5F5" : "#fff",
             color: floatState ? "#53A9FF" : "#999"
+          }}
+          fdTooltipStyle={{
+            right: floatState ? 44 : 51
           }}
           boxStyle={{
             zIndex: 11,

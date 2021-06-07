@@ -69,6 +69,7 @@ class TranscriptomeProcessContainer extends Component {
             width: 40,
             height: 40
           }}
+          subFeedbackStyle={{fontSize: 24}}
           fdTooltipStyle={{
             right: 44
           }}

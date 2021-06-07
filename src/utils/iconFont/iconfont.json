@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "22069221",
+      "name": "new",
+      "font_class": "new1",
+      "unicode": "e874",
+      "unicode_decimal": 59508
+    },
+    {
       "icon_id": "21985822",
       "name": "fenxi",
       "font_class": "fenxi",

@@ -19,6 +19,10 @@ import "./../../style/intelligentAnalysis";
 const { TabPane } = Tabs;
 const { TreeNode } = Tree;
 
+const sorterObj = {
+  ascend: "asc",
+  descend: "desc"
+};
 const lRe = /^((0(\.[0-9]{0,3})?)?|1)$/;
 const fcRe = /^(([1-9][0-9]?)?|100)$/;
 const treeData = [
@@ -51,7 +55,7 @@ const treeData = [
       },
       { title: "差异表达结果统计", key: "diffStats", disabled: true },
       { title: "火山图", key: "volcano" },
-      { title: "聚类分析", key: "static_heatmap" },
+      { title: "聚类分析", key: "TRStaticHeatmap" },
       { title: "趋势分析", key: "trend" },
       { title: "差异基因韦恩图", key: "venn" },
       { title: "基因组圈图", key: "genomeCircos" },
@@ -94,7 +98,7 @@ const chapterObj = {
     title: "火山图",
     route: "/transcriptomeProcess/diffExpAnalysis/volcano"
   },
-  static_heatmap: {
+  TRStaticHeatmap: {
     title: "聚类分析",
     route: "/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis"
   },
@@ -142,17 +146,21 @@ const tableColumns = [
   {
     title: "开始时间",
     dataIndex: "start_time",
-    key: "start_time"
+    key: "start_time",
+    sorter: true
   },
   {
     title: "结束时间",
     dataIndex: "end_time",
-    key: "end_time"
+    key: "end_time",
+    sorter: true
   },
   {
     title: "记录是否删除",
-    dataIndex: "project_state",
-    key: "project_state"
+    dataIndex: "is_delete",
+    key: "is_delete",
+    align: "center",
+    sorter: true
   }
 ];
 
@@ -195,7 +203,9 @@ export default class IntelligentAnalysis extends Component {
     FC_params: "",
     sigMethod_params: "",
     sigLevel_params: "",
-    dataSource: []
+    dataSource: [],
+    fields: "start_time",
+    order: "order "
   };
 
   componentDidMount() {
@@ -577,7 +587,10 @@ export default class IntelligentAnalysis extends Component {
   };
 
   analysis_list = record => {
-    handleFetchGet(api.analysis_list + "?record=" + record)
+    let { fields, order } = this.state;
+    handleFetchGet(
+      api.analysis_list + `?record=${record}&fields=${fields}&order=${order}`
+    )
       .then(({ data }) => {
         let dataSource = [];
         if (data.code === 2000 && data.analysis_list.length) {
@@ -596,7 +609,7 @@ export default class IntelligentAnalysis extends Component {
               ),
               start_time: item.start_time,
               end_time: item.end_time,
-              project_state: (
+              is_delete: (
                 <span
                   className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
                 >
@@ -639,6 +652,19 @@ export default class IntelligentAnalysis extends Component {
       });
       this.analysis_list(recordValue);
     }
+  };
+
+  tableChange = (pagination, filters, sorter) => {
+    let { recordValue } = this.state;
+    this.setState(
+      {
+        fields: sorter.field ? sorter.field : "start_time",
+        order: sorter.field ? sorterObj[sorter.order] : "desc"
+      },
+      () => {
+        this.analysis_list(recordValue);
+      }
+    );
   };
 
   render() {
@@ -853,7 +879,7 @@ export default class IntelligentAnalysis extends Component {
                       {chapters_params.map(item => (
                         <div key={item}>
                           <Checkbox checked={true} disabled>
-                            {chapterObj[item].title}
+                            {chapterObj[item] && chapterObj[item].title}
                           </Checkbox>
                         </div>
                       ))}
@@ -975,6 +1001,7 @@ export default class IntelligentAnalysis extends Component {
                     columns={tableColumns}
                     dataSource={dataSource}
                     className="iapctv-box-table"
+                    onChange={this.tableChange}
                   />
                 </div>
               </div>
