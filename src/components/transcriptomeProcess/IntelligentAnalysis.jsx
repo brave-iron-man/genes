@@ -3,6 +3,7 @@ import { Tabs, message, Table, Icon, Tree, Checkbox, Progress } from "antd";
 import store from "../../redux/config/Store";
 import { history } from "./../../App";
 import api from "./../../fetch/transcriptome";
+import { intelligentChapter } from "./../../utils/utils";
 import { IconFont, IconFontSymbol } from "./../common/IconFontComponent";
 import NewComparisonScheme from "./../transcriptomeProcess/diffExpAnalysis/NewComparisonScheme";
 import AnalysisSetComponent from "./../common/AnalysisSetComponent";
@@ -72,65 +73,6 @@ const treeData = [
     ]
   }
 ];
-
-const chapterObj = {
-  expression: {
-    title: "表达量分析",
-    route: "/transcriptomeProcess/expressionAnalysis/expression"
-  },
-  correlation: {
-    title: "相关性分析",
-    route: "/transcriptomeProcess/expressionAnalysis/correlation"
-  },
-  PCA: {
-    title: "PCA分析",
-    route: "/transcriptomeProcess/expressionAnalysis/PCA"
-  },
-  diffExp: {
-    title: "差异表达分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/diffExp"
-  },
-  diffStats: {
-    title: "差异表达结果统计",
-    route: "/transcriptomeProcess/diffExpAnalysis/diffStats"
-  },
-  volcano: {
-    title: "火山图",
-    route: "/transcriptomeProcess/diffExpAnalysis/volcano"
-  },
-  TRStaticHeatmap: {
-    title: "聚类分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis"
-  },
-  trend: {
-    title: "趋势分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/trend"
-  },
-  venn: {
-    title: "差异基因韦恩图",
-    route: "/transcriptomeProcess/diffExpAnalysis/groupDiffVeen"
-  },
-  genomeCircos: {
-    title: "基因组圈图",
-    route: "/transcriptomeProcess/diffExpAnalysis/genomeCircos"
-  },
-  PPI: {
-    title: "蛋白网络互作分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/PPI"
-  },
-  goEnrichment: {
-    title: "GO富集分析",
-    route: "/transcriptomeProcess/enrichment/goEnrichment"
-  },
-  keggEnrichment: {
-    title: "KEGG富集分析",
-    route: "/transcriptomeProcess/enrichment/keggEnrichment"
-  },
-  diffExpTf: {
-    title: "差异表达转录因子分布",
-    route: "/transcriptomeProcess/tf/diffExpTf"
-  }
-};
 
 const tableColumns = [
   {
@@ -223,7 +165,7 @@ export default class IntelligentAnalysis extends Component {
         chapters_params.length &&
         dataSource.length !== chapters_params.length
       ) {
-        this.analysis_list(recordValue);
+        this.analysisList(recordValue);
       }
     }
   };
@@ -391,7 +333,7 @@ export default class IntelligentAnalysis extends Component {
     });
     if (name === "recordValue") {
       this.record_info(value);
-      this.analysis_list(value);
+      this.analysisList(value);
     }
   };
 
@@ -555,7 +497,7 @@ export default class IntelligentAnalysis extends Component {
                 ? data.record_list[0]
                 : data.record_list[data.record_list.length - 1]
             );
-            this.analysis_list(
+            this.analysisList(
               type
                 ? data.record_list[0]
                 : data.record_list[data.record_list.length - 1]
@@ -586,7 +528,7 @@ export default class IntelligentAnalysis extends Component {
       .catch(err => {});
   };
 
-  analysis_list = record => {
+  analysisList = record => {
     let { fields, order } = this.state;
     handleFetchGet(
       api.analysis_list + `?record=${record}&fields=${fields}&order=${order}`
@@ -596,9 +538,8 @@ export default class IntelligentAnalysis extends Component {
         if (data.code === 2000 && data.analysis_list.length) {
           data.analysis_list.forEach(item => {
             dataSource.push({
-              ...item,
               key: item.record,
-              chapter: chapterObj[item.chapter].title,
+              chapter: intelligentChapter[item.chapter].title,
               record: (
                 <a
                   onClick={() => this.tableRoute(item)}
@@ -634,7 +575,7 @@ export default class IntelligentAnalysis extends Component {
   tableRoute = obj => {
     if (obj.is_delete) return;
     history.push({
-      pathname: chapterObj[obj.chapter].route,
+      pathname: intelligentChapter[obj.chapter].route,
       state: {
         record: obj.record
       }
@@ -650,7 +591,7 @@ export default class IntelligentAnalysis extends Component {
       this.setState({
         reload: true
       });
-      this.analysis_list(recordValue);
+      this.analysisList(recordValue);
     }
   };
 
@@ -662,7 +603,7 @@ export default class IntelligentAnalysis extends Component {
         order: sorter.field ? sorterObj[sorter.order] : "desc"
       },
       () => {
-        this.analysis_list(recordValue);
+        this.analysisList(recordValue);
       }
     );
   };
@@ -879,7 +820,8 @@ export default class IntelligentAnalysis extends Component {
                       {chapters_params.map(item => (
                         <div key={item}>
                           <Checkbox checked={true} disabled>
-                            {chapterObj[item] && chapterObj[item].title}
+                            {intelligentChapter[item] &&
+                              intelligentChapter[item].title}
                           </Checkbox>
                         </div>
                       ))}

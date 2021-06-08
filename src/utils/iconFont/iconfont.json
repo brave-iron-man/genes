@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "22101068",
+      "name": "wufenxi",
+      "font_class": "wufenxi",
+      "unicode": "e878",
+      "unicode_decimal": 59512
+    },
+    {
+      "icon_id": "22089688",
+      "name": "canshu",
+      "font_class": "canshu1",
+      "unicode": "e875",
+      "unicode_decimal": 59509
+    },
+    {
+      "icon_id": "22089689",
+      "name": "j_canshu",
+      "font_class": "j_canshu",
+      "unicode": "e876",
+      "unicode_decimal": 59510
+    },
+    {
+      "icon_id": "22089690",
+      "name": "kuaijie",
+      "font_class": "kuaijie",
+      "unicode": "e877",
+      "unicode_decimal": 59511
+    },
+    {
       "icon_id": "22069221",
       "name": "new",
       "font_class": "new1",

@@ -587,7 +587,8 @@ const TranscriptomeProcessRoutes = [
     path: "/intelligentAnalysis",
     name: "一键分析",
     key: "intelligentAnalysis",
-    icon: "icon-fast"
+    icon: "icon-fast",
+    icon2: "icon-new1"
   },
   {
     path: "/rawDataQC",

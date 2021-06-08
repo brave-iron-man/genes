@@ -1,0 +1,304 @@
+import React, { Component } from "react";
+import { Icon, Table, Select, Modal, Tabs, Checkbox } from "antd";
+import {
+  handleFetchGet,
+  handleFetchPostJson
+} from "./../../../request/request";
+import { history } from "./../../../App";
+import { IconFont, IconFontSymbol } from "./../IconFontComponent";
+import { CorrespondGroup } from "./../AnalysisSetCommonComponent";
+import {
+  SelectOwnComponent,
+  InputAddonComponent,
+  SelectDelIconComponent,
+  IntelligenteAlternativeScheme
+} from "./../analysisCommon/FormComponent";
+import { intelligentChapter } from "./../../../utils/utils";
+import api from "./../../../fetch/transcriptome";
+import "./../../../style/stateComponent.less";
+const { Option } = Select;
+const { TabPane } = Tabs;
+
+const intelligentColumns = [
+  {
+    title: "章节名称",
+    dataIndex: "chapter",
+    key: "chapter"
+  },
+  {
+    title: "记录编号",
+    dataIndex: "record",
+    key: "record"
+  }
+];
+class GlobalIntelligentAnalysis extends Component {
+  state = {
+    visible: false,
+    chapters: [],
+    compare_detail: [],
+    compare_name: "",
+    jmap: {},
+    FC: "",
+    treat: "",
+    method: "",
+    sigLevel: "",
+    sigMethod: "",
+    recordsArr: [],
+    recordValue: "",
+    dataSource: [],
+    fields: "start_time",
+    order: "order "
+  };
+
+  componentDidMount() {
+    this.records();
+  }
+
+  // 记录列表
+  records = () => {
+    let { projectId } = this.props;
+    handleFetchGet(api.records + `?project_id=${projectId}`)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            recordsArr: data.record_list,
+            recordValue: data.record_list.length
+              ? data.record_list[data.record_list.length - 1]
+              : ""
+          });
+          if (data.record_list.length) {
+            this.record_info(data.record_list[data.record_list.length - 1]);
+            this.analysis_list(data.record_list[data.record_list.length - 1]);
+          }
+        }
+      })
+      .catch(err => {});
+  };
+
+  record_info = record => {
+    handleFetchGet(api.record_info + "?record=" + record)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            jmap: data.record_info.map_detail,
+            treat: data.record_info.map,
+            method: data.record_info.method,
+            FC: data.record_info.FC,
+            sigMethod: data.record_info.sigMethod,
+            sigLevel: data.record_info.sigLevel,
+            compare_detail: data.record_info.compare_detail || [],
+            compare_name: data.record_info.compare_name,
+            chapters: data.record_info.chapters
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  analysisList = record => {
+    let { fields, order } = this.state;
+    handleFetchGet(
+      api.analysis_list + `?record=${record}&fields=${fields}&order=${order}`
+    )
+      .then(({ data }) => {
+        let dataSource = [];
+        if (data.code === 2000 && data.analysis_list.length) {
+          data.analysis_list.forEach(item => {
+            dataSource.push({
+              key: item.record,
+              chapter: intelligentChapter[item.chapter].title,
+              record: (
+                <a
+                  onClick={() => this.tableRoute(item)}
+                  className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
+                >
+                  {item.record}
+                </a>
+              )
+            });
+          });
+        }
+        this.setState({
+          dataSource
+        });
+      })
+      .catch(err => {});
+  };
+
+  tableRoute = obj => {
+    history.push({
+      pathname: intelligentChapter[obj.chapter].route,
+      state: {
+        record: obj.record
+      }
+    });
+  };
+
+  selectChange = (value, name) => {
+    this.setState({
+      [name]: value
+    });
+    this.record_info(value);
+    this.analysisList(value);
+  };
+  modalChange = () => {
+    this.setState(state => ({
+      visible: !state.visible
+    }));
+  };
+  render() {
+    let {
+      visible,
+      chapters,
+      compare_detail,
+      compare_name,
+      jmap,
+      FC,
+      treat,
+      method,
+      sigLevel,
+      sigMethod,
+      recordsArr,
+      recordValue,
+      dataSource
+    } = this.state;
+    return (
+      <div className="global-intelligent-analysis-component">
+        <div className="gi-analysis-component-block">
+          <div className="gia-component-block-btn" onClick={this.modalChange}>
+            <IconFontSymbol icon="icon-kuaijie" style={{ fontSize: 22 }} />
+          </div>
+          <div className="gia-component-block-content hide">
+            <div className="giac-block-content-title">一键分析结果快捷访问</div>
+            <ul className="giac-block-content-ul">
+              <li className="giacb-content-ul-li1">分析记录</li>
+              <li className="giacb-content-ul-li2">
+                <Select
+                  value={recordValue}
+                  onChange={value => this.selectChange(value, "recordValue")}
+                  className="giacbc-ul-li2-select"
+                >
+                  {recordsArr.map(item => (
+                    <Option value={item} key={item}>
+                      {item}
+                    </Option>
+                  ))}
+                </Select>
+              </li>
+              <li className="giacb-content-ul-li3" onClick={() => {}}>
+                <IconFont icon="icon-canshu1" />
+              </li>
+            </ul>
+            <Table
+              scroll={{ y: 370 }}
+              pagination={false}
+              columns={intelligentColumns}
+              dataSource={dataSource}
+            />
+          </div>
+        </div>
+        <Modal
+          width={650}
+          visible={visible}
+          footer={null}
+          title="查看参数内容"
+          onCancel={() => {
+            this.setState({
+              visible: false
+            });
+          }}
+          className="gi-analysis-component-modal"
+        >
+          <Tabs defaultActiveKey="1" className="gia-component-modal-tab">
+            <TabPane
+              tab={
+                <span>
+                  <Icon type="apple" />
+                  分析内容
+                </span>
+              }
+              key="1"
+            >
+              {chapters.map(item => (
+                <div key={item}>
+                  <Checkbox checked={true} disabled>
+                    {intelligentChapter[item] && intelligentChapter[item].title}
+                  </Checkbox>
+                </div>
+              ))}
+            </TabPane>
+            <TabPane
+              tab={
+                <span>
+                  <Icon type="android" />
+                  样品分组
+                </span>
+              }
+              key="2"
+            >
+              <SelectOwnComponent
+                labelName="分组方案"
+                selectValue={treat}
+                selectArr={[]}
+                disabled={true}
+                selectStyle={{ width: 242, marginLeft: 40 }}
+                selectBoxStyle={{ marginTop: 21, marginBottom: 24 }}
+              />
+              <CorrespondGroup intelligent={true} groupArr={jmap.arr || []} />
+              <IntelligenteAlternativeScheme
+                disabled={true}
+                labelName="比较方案"
+                selectValue={compare_name}
+                selectArr={[]}
+                displayArr={compare_detail}
+              />
+            </TabPane>
+            <TabPane
+              tab={
+                <span>
+                  <Icon type="android" />
+                  分析参数
+                </span>
+              }
+              key="3"
+            >
+              <SelectOwnComponent
+                disabled={true}
+                labelName="分析方法"
+                selectValue={method}
+                selectArr={["DESeq", "DESeq2", "edgeR"]}
+                selectStyle={{ width: 242, marginLeft: 54 }}
+                selectBoxStyle={{ marginTop: 21 }}
+              />
+              <SelectOwnComponent
+                disabled={true}
+                labelName="显著性检验"
+                selectValue={sigMethod}
+                selectArr={["pvalue", "padjust"]}
+                selectBoxStyle={{ marginTop: 20, marginBottom: 20 }}
+                selectStyle={{ width: 242, marginLeft: 40 }}
+              />
+              <InputAddonComponent
+                disabled={true}
+                labelName="显著性水平"
+                inputValue={sigLevel}
+                placeholder="[0, 1] 最多三位小数"
+                inputAddonStyle={{ marginTop: 20 }}
+                inputStyle={{ width: 242, marginLeft: 40 }}
+              />
+              <InputAddonComponent
+                disabled={true}
+                labelName="差异倍数"
+                inputValue={FC}
+                placeholder="范围上下限制1-100"
+                inputAddonStyle={{ marginTop: 20 }}
+                inputStyle={{ width: 242, marginLeft: 54 }}
+              />
+            </TabPane>
+          </Tabs>
+        </Modal>
+      </div>
+    );
+  }
+}
+export { GlobalIntelligentAnalysis };
