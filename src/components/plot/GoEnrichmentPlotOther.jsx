@@ -10,7 +10,8 @@ import {
   message,
   Radio,
   Tabs,
-  Slider
+  Slider,
+  Modal
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "./../common/plotCommon/PlotComponent";
@@ -64,6 +65,7 @@ class GoEnrichmentPlotOther extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      isModalVisible: false,
       imageType: true,
       project_id: "",
       tab: -1,
@@ -102,7 +104,8 @@ class GoEnrichmentPlotOther extends Component {
         isPvalue: "Pvalue",
         chart_type: true,
         coefficient: 7,
-        coefficient2: 0.75
+        coefficient2: 0.75,
+        bar_padding: 0.2
       },
       themeParam: {
         main_title: "",
@@ -194,7 +197,10 @@ class GoEnrichmentPlotOther extends Component {
         }
       ],
       selected: [false, true],
-      selectedValue: ["v", "h"]
+      selectedValue: ["v", "h"],
+      new_category_color: [],
+      new_column_color: [],
+      pick_color: "#000000"
     };
     this.chartOpen = false;
     this.uploadTimeout = null;
@@ -328,14 +334,15 @@ class GoEnrichmentPlotOther extends Component {
     });
   };
 
-  resizeChange = () => {
-    const {
+  resizeChange = name => {
+    let {
       second_y_max_length,
       imageType,
       middleRect,
       plot_data,
       bar_margin,
-      chartParam
+      chartParam,
+      new_category_color
     } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
 
@@ -348,6 +355,38 @@ class GoEnrichmentPlotOther extends Component {
     const maxlogPvalue = d3.max(plot_data.logPvalue, d => {
       return d;
     });
+
+    let new_category_color1 = [];
+    let new_column_color1 = [];
+    if (new_category_color.length == 0 || name == "color_name") {
+      let new_color_arr = [...valueArr[chartParam.color_name]].splice(
+        0,
+        [...new Set([...plot_data.category])].length
+      );
+      let new_category = [...new Set([...plot_data.category])];
+      new_color_arr.forEach((item, index) => {
+        let obj = {};
+        obj["color"] = item;
+        obj["name"] = new_category[index];
+        if (index == 0) {
+          obj["selected"] = true;
+        } else {
+          obj["selected"] = false;
+        }
+        new_category_color1.push(obj);
+      });
+      valueArr[chartParam.color_name].forEach((item, index) => {
+        let obj = {};
+        obj["color"] = item;
+        obj["selected"] = index == 0 ? true : false;
+        new_column_color1.push(obj);
+      });
+      this.setState({
+        new_category_color: new_category_color1,
+        new_column_color: new_column_color1
+      });
+    }
+
     const maxWidth = maxLength * chartParam.coefficient;
     const maxCategoryWidth = maxCategoryLength * 7;
     let rectWidth = 350,
@@ -775,7 +814,7 @@ class GoEnrichmentPlotOther extends Component {
     if (param == "chartParam") {
       chartParam[name] = value;
       if (imageTypes == "bar") {
-        this.resizeChange();
+        this.resizeChange(name);
       } else {
         this.createFactor();
       }
@@ -970,7 +1009,13 @@ class GoEnrichmentPlotOther extends Component {
   };
 
   fixColor = val => {
-    const { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
+    let {
+      themeParam,
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      pick_color
+    } = this.state;
     if (val == ".theme-color") {
       return colorPrefix(themeParam.main_title_color);
     } else if (val == ".chartparam-color") {
@@ -981,8 +1026,10 @@ class GoEnrichmentPlotOther extends Component {
       return colorPrefix(yaxisParam.y_title_color);
     } else if (val == ".xaxis-text-color") {
       return colorPrefix(xaxisParam.x_text_color);
-    } else {
+    } else if (val == ".yaxis-text-color") {
       return colorPrefix(yaxisParam.y_text_color);
+    } else {
+      return colorPrefix(pick_color);
     }
   };
 
@@ -993,12 +1040,15 @@ class GoEnrichmentPlotOther extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
-        const {
+        let {
           imageType,
           themeParam,
           chartParam,
           xaxisParam,
-          yaxisParam
+          yaxisParam,
+          pick_color,
+          new_category_color,
+          new_column_color
         } = this.state;
         if (val == ".theme-color") {
           themeParam[imageType ? "main_title_color" : "main_title_color2"] =
@@ -1018,16 +1068,33 @@ class GoEnrichmentPlotOther extends Component {
         } else if (val == ".xaxis-text-color") {
           xaxisParam[imageType ? "x_text_color" : "x_text_color2"] = "#" + hex;
           this.updateMethodTag("xaxisParam", imageType ? "bar" : "factor");
-        } else {
+        } else if (val == ".yaxis-text-color") {
           yaxisParam[imageType ? "y_text_color" : "y_text_color2"] = "#" + hex;
           this.updateMethodTag("yaxisParam", imageType ? "bar" : "factor");
+        } else {
+          pick_color = "#" + hex;
+          new_category_color.forEach(item => {
+            if (item.selected) {
+              item.color = pick_color;
+            }
+          });
+          new_column_color.forEach(item => {
+            if (item.color == pick_color) {
+              item.selected = true;
+            } else {
+              item.selected = false;
+            }
+          });
         }
         this.setState(
           {
             chartParam: chartParam,
             themeParam: themeParam,
             xaxisParam: xaxisParam,
-            yaxisParam: yaxisParam
+            yaxisParam: yaxisParam,
+            pick_color: pick_color,
+            new_category_color: new_category_color,
+            new_column_color: new_column_color
           },
           () => {
             this.updateFn();
@@ -1133,8 +1200,10 @@ class GoEnrichmentPlotOther extends Component {
       rectWidth,
       rectHeight,
       maxlogPvalue,
-      plot_data
+      plot_data,
+      new_category_color
     } = this.state;
+
     let data = this.dataMethod(plot_data);
     d3.selectAll(".charts").select("svg").remove();
     const svg = d3
@@ -1148,7 +1217,7 @@ class GoEnrichmentPlotOther extends Component {
       .append("g")
       .attr(
         "transform",
-        `translate(${bar_width - bar_margin.right + 30},${bar_margin.top})`
+        `translate(${bar_width - bar_margin.right + 40},${bar_margin.top})`
       )
       .attr("class", "legend-container");
 
@@ -1164,7 +1233,7 @@ class GoEnrichmentPlotOther extends Component {
       .attr("width", 15)
       .attr("height", 15)
       .attr("fill", (d, index) => {
-        return valueArr[chartParam.color_name][index];
+        return new_category_color[index].color;
       });
 
     legend_container
@@ -1184,16 +1253,21 @@ class GoEnrichmentPlotOther extends Component {
       const xScale = d3
         .scaleBand()
         .domain(data.term)
-        .rangeRound([bar_margin.top, bar_height - bar_margin.bottom]);
+        .rangeRound([bar_margin.top, bar_height - bar_margin.bottom])
+        .padding(Number(chartParam.bar_padding));
+
+      let yMax =
+        d3.ticks(0, maxlogPvalue, 10)[
+          d3.ticks(0, maxlogPvalue, 10).length - 1
+        ] + d3.tickStep(0, maxlogPvalue, 10);
 
       const yScale = d3
         .scaleLinear()
         .range([bar_margin.left, bar_margin.left + rectWidth])
-        .domain([0, maxlogPvalue + 1]);
+        .domain([0, yMax]);
 
       const yAxis = d3.axisBottom(yScale);
       const xAxis = d3.axisLeft(xScale);
-
       svg
         .append("g")
         .attr("transform", `translate(${bar_margin.left},0)`)
@@ -1231,12 +1305,12 @@ class GoEnrichmentPlotOther extends Component {
         .text(d => {
           return d.logPvalue;
         })
-        .attr("text-anchor", "center")
+        .attr("text-anchor", "middle")
         .attr("x", d => {
-          return yScale(d.logPvalue) - yScale(0) + 5;
+          return yScale(d.logPvalue) - yScale(0) + 20;
         })
         .attr("y", d => {
-          return xScale(d.term) + xScale.bandwidth() / 1.5;
+          return xScale(d.term) + xScale.bandwidth() / 2 + 5;
         })
         .attr("display", chartParam.number ? "block" : "none")
         .attr("font-size", 12);
@@ -1251,9 +1325,9 @@ class GoEnrichmentPlotOther extends Component {
         .append("rect")
         .attr("x", 0)
         .attr("y", d => {
-          return xScale(d.term) + xScale.bandwidth() / 4;
+          return xScale(d.term);
         })
-        .attr("height", xScale.bandwidth() / 2)
+        .attr("height", xScale.bandwidth())
         .attr("cursor", "pointer")
         .on("mousemove", function (e) {
           let x_offset = d3.mouse(this)[0];
@@ -1271,9 +1345,8 @@ class GoEnrichmentPlotOther extends Component {
           d3.select(".tool-tips-container").style("display", "none");
         })
         .attr("fill", d => {
-          return valueArr[chartParam.color_name][
-            data.category.indexOf(d.category_tips)
-          ];
+          return new_category_color[data.category.indexOf(d.category_tips)]
+            .color;
         })
         .transition()
         .duration(1000)
@@ -1333,12 +1406,18 @@ class GoEnrichmentPlotOther extends Component {
       const xScale = d3
         .scaleBand()
         .domain(data.term)
-        .rangeRound([bar_margin.left, bar_width - bar_margin.right]);
+        .rangeRound([bar_margin.left, bar_width - bar_margin.right])
+        .padding(Number(chartParam.bar_padding));
+
+      let yMax =
+        d3.ticks(0, maxlogPvalue, 10)[
+          d3.ticks(0, maxlogPvalue, 10).length - 1
+        ] + d3.tickStep(0, maxlogPvalue, 10);
 
       const yScale = d3
         .scaleLinear()
         .range([bar_margin.top + rectHeight, bar_margin.top])
-        .domain([0, maxlogPvalue + 1]);
+        .domain([0, yMax]);
 
       const yAxis = d3.axisLeft(yScale);
       const xAxis = d3.axisBottom(xScale);
@@ -1382,9 +1461,9 @@ class GoEnrichmentPlotOther extends Component {
         .text(d => {
           return d.logPvalue;
         })
-        .attr("text-anchor", "center")
+        .attr("text-anchor", "middle")
         .attr("x", d => {
-          return xScale(d.term) + xScale.bandwidth() / 4 - 5;
+          return xScale(d.term) + xScale.bandwidth() / 2;
         })
         .attr("y", d => {
           return (
@@ -1403,10 +1482,10 @@ class GoEnrichmentPlotOther extends Component {
         .enter()
         .append("rect")
         .attr("x", d => {
-          return xScale(d.term) + xScale.bandwidth() / 4;
+          return xScale(d.term);
         })
 
-        .attr("width", xScale.bandwidth() / 2)
+        .attr("width", xScale.bandwidth())
         .on("mousemove", function (e) {
           let x_offset = d3.mouse(this)[0];
           let y_offset = d3.mouse(this)[1];
@@ -1423,9 +1502,8 @@ class GoEnrichmentPlotOther extends Component {
           d3.select(".tool-tips-container").style("display", "none");
         })
         .attr("fill", d => {
-          return valueArr[chartParam.color_name][
-            data.category.indexOf(d.category_tips)
-          ];
+          return new_category_color[data.category.indexOf(d.category_tips)]
+            .color;
         })
         .attr("y", yScale(0))
         .transition()
@@ -1934,6 +2012,103 @@ class GoEnrichmentPlotOther extends Component {
     });
   };
 
+  modalContent = () => {
+    this.setState(
+      {
+        isModalVisible: true
+      },
+      () => {
+        this.uploadTimeout = setTimeout(() => {
+          this.colorSelect(".modal-color", ".modal-color-colpick");
+        }, 500);
+      }
+    );
+  };
+
+  handleOk = () => {
+    this.setState({
+      isModalVisible: false
+    });
+    this.createBar();
+  };
+
+  handleCancel = () => {
+    const { chartParam, plot_data } = this.state;
+    let new_color_arr = [...valueArr[chartParam.color_name]].splice(
+      0,
+      [...new Set([...plot_data.category])].length
+    );
+    let new_category = [...new Set([...plot_data.category])];
+    let new_category_color = [];
+    new_color_arr.forEach((item, index) => {
+      let obj = {};
+      obj["color"] = item;
+      obj["name"] = new_category[index];
+      if (index == 0) {
+        obj["selected"] = true;
+      } else {
+        obj["selected"] = false;
+      }
+      new_category_color.push(obj);
+    });
+
+    let new_column_color = [];
+    valueArr[chartParam.color_name].forEach((item, index) => {
+      let obj = {};
+      obj["color"] = item;
+      obj["selected"] = index == 0 ? true : false;
+      new_column_color.push(obj);
+    });
+
+    this.setState({
+      new_category_color: new_category_color,
+      new_column_color: new_column_color,
+      isModalVisible: false
+    });
+  };
+
+  selectColor = (name, color) => {
+    let { new_category_color, new_column_color } = this.state;
+    new_category_color.forEach(item => {
+      if (item.name === name) {
+        item.selected = true;
+      } else {
+        item.selected = false;
+      }
+    });
+    new_column_color.forEach(item => {
+      if (item.color == color) {
+        item.selected = true;
+      } else {
+        item.selected = false;
+      }
+    });
+    this.setState({
+      new_category_color: new_category_color,
+      new_column_color: new_column_color
+    });
+  };
+
+  selectDetailColor = color => {
+    let { new_category_color, new_column_color } = this.state;
+    new_column_color.forEach(item => {
+      if (item.color == color) {
+        item.selected = true;
+      } else {
+        item.selected = false;
+      }
+    });
+    new_category_color.forEach(item => {
+      if (item.selected) {
+        item.color = color;
+      }
+    });
+    this.setState({
+      new_category_color: new_category_color,
+      new_column_color: new_column_color
+    });
+  };
+
   render() {
     const {
       imageType,
@@ -1961,7 +2136,9 @@ class GoEnrichmentPlotOther extends Component {
       xaxisParam,
       yaxisParam,
       padjustMethod,
-      topN
+      topN,
+      new_category_color,
+      new_column_color
     } = this.state;
 
     const downMenu = (
@@ -1983,6 +2160,114 @@ class GoEnrichmentPlotOther extends Component {
 
     return (
       <div className="plot bar-plot">
+        <Modal
+          title="颜色编辑"
+          visible={this.state.isModalVisible}
+          onOk={this.handleOk}
+          onCancel={this.handleCancel}
+          okText="确定"
+          cancelText="取消"
+          width="640px"
+        >
+          <div className="modal-enrichment-container">
+            <div className="left-container">
+              <div className="title">数值颜色</div>
+              <div className="color-list">
+                {new_category_color.map(item => {
+                  return (
+                    <div
+                      className="list-detail"
+                      key={item.name}
+                      style={{
+                        cursor: "pointer",
+                        background: item.selected ? "#F5F5F5" : "#ffffff"
+                      }}
+                      onClick={() => this.selectColor(item.name, item.color)}
+                    >
+                      <span
+                        className="first-span"
+                        style={{ background: item.color }}
+                      ></span>
+                      <span
+                        className="second-span"
+                        style={{ color: item.selected ? "#53A9FF" : "#000000" }}
+                      >
+                        {item.name}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="right-container">
+              <div className="title">配色方案</div>
+              <div className="middle-select">
+                <Select
+                  value={chartParam.color_name}
+                  className="chart-color-select new-right-element"
+                  onChange={value =>
+                    this.formValueChange(
+                      value,
+                      "color_name",
+                      "chartParam",
+                      "bar",
+                      "chart"
+                    )
+                  }
+                >
+                  {coloArr.map((item, index) => {
+                    return (
+                      <Option key={index} value={item.value}>
+                        <div className="select-icon-column">
+                          <IconFontSymbol icon={item.icon} />
+                          <span>{item.name}</span>
+                        </div>
+                      </Option>
+                    );
+                  })}
+                </Select>
+              </div>
+
+              <div className="bottom-container">
+                {new_column_color.map((item, index) => {
+                  return (
+                    <div key={index}>
+                      {!item.selected ? (
+                        <div
+                          className="list-details"
+                          style={{ background: item.color }}
+                          onClick={() => this.selectDetailColor(item.color)}
+                        ></div>
+                      ) : (
+                        <div
+                          className="list-details other-details"
+                          style={{ border: `1px solid ${item.color}` }}
+                        >
+                          <div
+                            className="outside-details"
+                            style={{ background: item.color }}
+                            onClick={() => this.selectDetailColor(item.color)}
+                          >
+                            <Icon type="check" />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="pick-color-container">
+                <div
+                  className="color-type"
+                  style={{ background: this.state.pick_color }}
+                ></div>
+                <div className="color-text modal-color">自定义颜色</div>
+              </div>
+              <div className="colpick-move modal-color-colpick"></div>
+            </div>
+          </div>
+        </Modal>
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -2124,20 +2409,24 @@ class GoEnrichmentPlotOther extends Component {
                         {coloArr.map((item, index) => {
                           return (
                             <Option key={index} value={item.value}>
-                              <span
-                                style={{ position: "absolute", top: "-35px" }}
-                              >
-                                <IconFontSymbol
-                                  icon={item.icon}
-                                  style={{ fontSize: "100px" }}
-                                />
-                              </span>
-                              <span style={{ marginRight: "110px" }}></span>
-                              {item.name}
+                              <div className="select-icon-column">
+                                <IconFontSymbol icon={item.icon} />
+                                <span> {item.name}</span>
+                              </div>
                             </Option>
                           );
                         })}
                       </Select>
+
+                      <IconFontSymbol
+                        icon={"icon-add_group"}
+                        style={{
+                          marginLeft: "10px",
+                          fontSize: "20px",
+                          cursor: "pointer"
+                        }}
+                        onClick={this.modalContent}
+                      />
                     </div>
 
                     <div
@@ -2173,6 +2462,37 @@ class GoEnrichmentPlotOther extends Component {
                           <span className="check-val">显示数值</span>
                         </Checkbox>
                       </div>
+                    </div>
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        条形间距
+                      </div>
+                      <Select
+                        value={chartParam.bar_padding}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "bar_padding",
+                            "chartParam",
+                            "bar",
+                            "chart"
+                          )
+                        }
+                      >
+                        <Option value="0.1">0.1</Option>
+                        <Option value="0.2">0.2</Option>
+                        <Option value="0.3">0.3</Option>
+                        <Option value="0.4">0.4</Option>
+                        <Option value="0.5">0.5</Option>
+                        <Option value="0.6">0.6</Option>
+                        <Option value="0.7">0.7</Option>
+                        <Option value="0.8">0.8</Option>
+                      </Select>
                     </div>
 
                     <div
@@ -2246,16 +2566,10 @@ class GoEnrichmentPlotOther extends Component {
                         {heatMapcoloArr.map((item, index) => {
                           return (
                             <Option key={index} value={item.value}>
-                              <span
-                                style={{ position: "absolute", top: "-35px" }}
-                              >
-                                <IconFontSymbol
-                                  icon={item.icon}
-                                  style={{ fontSize: "100px" }}
-                                />
-                              </span>
-                              <span style={{ marginRight: "110px" }}></span>
-                              {item.name}
+                              <div className="select-icon-column">
+                                <IconFontSymbol icon={item.icon} />
+                                <span> {item.name}</span>
+                              </div>
                             </Option>
                           );
                         })}

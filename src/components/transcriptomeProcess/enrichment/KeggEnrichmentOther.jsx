@@ -10,9 +10,10 @@ import {
   Menu,
   Select,
   Spin,
-  Slider
+  Slider,
+  Modal
 } from "antd";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectIconColumnComponent,
@@ -22,7 +23,9 @@ import {
   heatMapColor,
   SelectIconComponent,
   IconFoldComponent,
-  RadioComponent
+  RadioComponent,
+  SelectComponent,
+  coloArr
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import {
@@ -99,6 +102,7 @@ class KeggEnrichmentOther extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isModalVisible: false,
       isSpin: false,
       project_id:
         store.getState().transcriptome.transcriptome_data &&
@@ -114,7 +118,8 @@ class KeggEnrichmentOther extends Component {
         number: false,
         bar_width: "0.4",
         coefficient: 7,
-        coefficient2: 0.75
+        coefficient2: 0.75,
+        bar_padding: 0.2
       },
       themeSet: {
         main_title: "KEGG Enrichment",
@@ -227,7 +232,10 @@ class KeggEnrichmentOther extends Component {
       compare_group: "",
       compare_group_arr: [],
       updateing: false,
-      plot_data: {}
+      plot_data: {},
+      new_category_color: [],
+      new_column_color: [],
+      pick_color: "#000000"
     };
   }
 
@@ -449,14 +457,15 @@ class KeggEnrichmentOther extends Component {
     this.getCompareDetail(params);
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const {
       second_y_max_length,
       selectValue,
       middleRect,
       plot_data,
       bar_margin,
-      chartSet
+      chartSet,
+      new_category_color
     } = this.state;
     const resize_node = document.getElementById("left-process-content-stats");
 
@@ -469,6 +478,39 @@ class KeggEnrichmentOther extends Component {
     const maxlogPvalue = d3.max(plot_data.logPvalue, d => {
       return d;
     });
+
+    let new_category_color1 = [];
+    let new_column_color1 = [];
+
+    if (new_category_color.length == 0 || name == "color_name") {
+      let new_color_arr = [...valueArr[chartSet.color_name]].splice(
+        0,
+        [...new Set([...plot_data.category])].length
+      );
+      let new_category = [...new Set([...plot_data.category])];
+      new_color_arr.forEach((item, index) => {
+        let obj = {};
+        obj["color"] = item;
+        obj["name"] = new_category[index];
+        if (index == 0) {
+          obj["selected"] = true;
+        } else {
+          obj["selected"] = false;
+        }
+        new_category_color1.push(obj);
+      });
+
+      valueArr[chartSet.color_name].forEach((item, index) => {
+        let obj = {};
+        obj["color"] = item;
+        obj["selected"] = index == 0 ? true : false;
+        new_column_color1.push(obj);
+      });
+      this.setState({
+        new_category_color: new_category_color1,
+        new_column_color: new_column_color1
+      });
+    }
 
     const maxWidth = maxLength * chartSet.coefficient;
     const maxCategoryWidth = maxCategoryLength * 7;
@@ -967,7 +1009,8 @@ class KeggEnrichmentOther extends Component {
       bar_margin,
       rectWidth,
       rectHeight,
-      maxlogPvalue
+      maxlogPvalue,
+      new_category_color
     } = this.state;
 
     let data = this.dataMethod(plot_data);
@@ -983,7 +1026,7 @@ class KeggEnrichmentOther extends Component {
       .append("g")
       .attr(
         "transform",
-        `translate(${bar_width - bar_margin.right + 30},${bar_margin.top})`
+        `translate(${bar_width - bar_margin.right + 40},${bar_margin.top})`
       )
       .attr("class", "legend-container");
 
@@ -999,7 +1042,7 @@ class KeggEnrichmentOther extends Component {
       .attr("width", 15)
       .attr("height", 15)
       .attr("fill", (d, index) => {
-        return valueArr[chartSet.color_name][index];
+        return new_category_color[index].color;
       });
 
     legend_container
@@ -1019,12 +1062,18 @@ class KeggEnrichmentOther extends Component {
       const xScale = d3
         .scaleBand()
         .domain(data.Pathway)
-        .rangeRound([bar_margin.top, bar_height - bar_margin.bottom]);
+        .rangeRound([bar_margin.top, bar_height - bar_margin.bottom])
+        .padding(Number(chartSet.bar_padding));
+
+      let yMax =
+        d3.ticks(0, maxlogPvalue, 10)[
+          d3.ticks(0, maxlogPvalue, 10).length - 1
+        ] + d3.tickStep(0, maxlogPvalue, 10);
 
       const yScale = d3
         .scaleLinear()
         .range([bar_margin.left, bar_margin.left + rectWidth])
-        .domain([0, maxlogPvalue + 1]);
+        .domain([0, yMax]);
 
       const yAxis = d3.axisBottom(yScale);
       const xAxis = d3.axisLeft(xScale);
@@ -1066,12 +1115,12 @@ class KeggEnrichmentOther extends Component {
         .text(d => {
           return d.logPvalue;
         })
-        .attr("text-anchor", "center")
+        .attr("text-anchor", "middle")
         .attr("x", d => {
-          return yScale(d.logPvalue) - yScale(0) + 5;
+          return yScale(d.logPvalue) - yScale(0) + 20;
         })
         .attr("y", d => {
-          return xScale(d.Pathway) + xScale.bandwidth() / 1.5;
+          return xScale(d.Pathway) + xScale.bandwidth() / 2 + 5;
         })
         .attr("display", chartSet.number ? "block" : "none")
         .attr("font-size", 12);
@@ -1086,9 +1135,9 @@ class KeggEnrichmentOther extends Component {
         .append("rect")
         .attr("x", 0)
         .attr("y", d => {
-          return xScale(d.Pathway) + xScale.bandwidth() / 4;
+          return xScale(d.Pathway);
         })
-        .attr("height", xScale.bandwidth() / 2)
+        .attr("height", xScale.bandwidth())
         .attr("cursor", "pointer")
         .on("mousemove", function (e) {
           let x_offset = d3.mouse(this)[0];
@@ -1106,9 +1155,8 @@ class KeggEnrichmentOther extends Component {
           d3.select(".tool-tips-container").style("display", "none");
         })
         .attr("fill", d => {
-          return valueArr[chartSet.color_name][
-            data.category.indexOf(d.category_tips)
-          ];
+          return new_category_color[data.category.indexOf(d.category_tips)]
+            .color;
         })
         .transition()
         .duration(1000)
@@ -1168,12 +1216,18 @@ class KeggEnrichmentOther extends Component {
       const xScale = d3
         .scaleBand()
         .domain(data.Pathway)
-        .rangeRound([bar_margin.left, bar_width - bar_margin.right]);
+        .rangeRound([bar_margin.left, bar_width - bar_margin.right])
+        .padding(Number(chartSet.bar_padding));
+
+      let yMax =
+        d3.ticks(0, maxlogPvalue, 10)[
+          d3.ticks(0, maxlogPvalue, 10).length - 1
+        ] + d3.tickStep(0, maxlogPvalue, 10);
 
       const yScale = d3
         .scaleLinear()
         .range([bar_margin.top + rectHeight, bar_margin.top])
-        .domain([0, maxlogPvalue + 1]);
+        .domain([0, yMax]);
 
       const yAxis = d3.axisLeft(yScale);
       const xAxis = d3.axisBottom(xScale);
@@ -1217,9 +1271,9 @@ class KeggEnrichmentOther extends Component {
         .text(d => {
           return d.logPvalue;
         })
-        .attr("text-anchor", "center")
+        .attr("text-anchor", "middle")
         .attr("x", d => {
-          return xScale(d.Pathway) + xScale.bandwidth() / 4 - 5;
+          return xScale(d.Pathway) + xScale.bandwidth() / 2;
         })
         .attr("y", d => {
           return (
@@ -1238,10 +1292,10 @@ class KeggEnrichmentOther extends Component {
         .enter()
         .append("rect")
         .attr("x", d => {
-          return xScale(d.Pathway) + xScale.bandwidth() / 4;
+          return xScale(d.Pathway);
         })
 
-        .attr("width", xScale.bandwidth() / 2)
+        .attr("width", xScale.bandwidth())
         .on("mousemove", function (e) {
           let x_offset = d3.mouse(this)[0];
           let y_offset = d3.mouse(this)[1];
@@ -1258,9 +1312,8 @@ class KeggEnrichmentOther extends Component {
           d3.select(".tool-tips-container").style("display", "none");
         })
         .attr("fill", d => {
-          return valueArr[chartSet.color_name][
-            data.category.indexOf(d.category_tips)
-          ];
+          return new_category_color[data.category.indexOf(d.category_tips)]
+            .color;
         })
         .attr("y", yScale(0))
         .transition()
@@ -1418,7 +1471,7 @@ class KeggEnrichmentOther extends Component {
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
     if (this.state.selectValue === "first-image") {
-      this.resizeChange();
+      this.resizeChange(name);
     } else {
       this.drawEnrichmentSecond();
     }
@@ -1598,7 +1651,7 @@ class KeggEnrichmentOther extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const {
+    let {
       themeSet,
       xAxisSet,
       yAxisSet,
@@ -1606,12 +1659,15 @@ class KeggEnrichmentOther extends Component {
       xAxisSetSecond,
       yAxisSetSecond,
       legendSetSecond,
-      selectValue
+      selectValue,
+      pick_color,
+      new_category_color,
+      new_column_color
     } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
-      color: obj[obj_name][name],
+      color: name == "pick_color" ? pick_color : obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
         if (selectValue === "first-image") {
           if (obj_name === "themeSet") {
@@ -1641,12 +1697,29 @@ class KeggEnrichmentOther extends Component {
                 .selectAll("text")
                 .attr("fill", `#${hex}`);
             }
+          } else {
+            pick_color = "#" + hex;
+            new_category_color.forEach(item => {
+              if (item.selected) {
+                item.color = pick_color;
+              }
+            });
+            new_column_color.forEach(item => {
+              if (item.color == pick_color) {
+                item.selected = true;
+              } else {
+                item.selected = false;
+              }
+            });
           }
 
           this.setState({
             themeSet: themeSet,
             xAxisSet: xAxisSet,
-            yAxisSet: yAxisSet
+            yAxisSet: yAxisSet,
+            pick_color: pick_color,
+            new_category_color: new_category_color,
+            new_column_color: new_column_color
           });
           $(el).colpickHide();
         } else {
@@ -1918,6 +1991,103 @@ class KeggEnrichmentOther extends Component {
     storageRequest(params);
   };
 
+  modalContent = () => {
+    this.setState(
+      {
+        isModalVisible: true
+      },
+      () => {
+        this.uploadTimeout = setTimeout(() => {
+          this.bindColpickMethods(".modal-color", "other", "pick_color");
+        }, 500);
+      }
+    );
+  };
+
+  handleOk = () => {
+    this.setState({
+      isModalVisible: false
+    });
+    this.drawEnrichment();
+  };
+
+  handleCancel = () => {
+    const { chartSet, plot_data } = this.state;
+    let new_color_arr = [...valueArr[chartSet.color_name]].splice(
+      0,
+      [...new Set([...plot_data.category])].length
+    );
+    let new_category = [...new Set([...plot_data.category])];
+    let new_category_color = [];
+    new_color_arr.forEach((item, index) => {
+      let obj = {};
+      obj["color"] = item;
+      obj["name"] = new_category[index];
+      if (index == 0) {
+        obj["selected"] = true;
+      } else {
+        obj["selected"] = false;
+      }
+      new_category_color.push(obj);
+    });
+
+    let new_column_color = [];
+    valueArr[chartSet.color_name].forEach((item, index) => {
+      let obj = {};
+      obj["color"] = item;
+      obj["selected"] = index == 0 ? true : false;
+      new_column_color.push(obj);
+    });
+
+    this.setState({
+      new_category_color: new_category_color,
+      new_column_color: new_column_color,
+      isModalVisible: false
+    });
+  };
+
+  selectColor = (name, color) => {
+    let { new_category_color, new_column_color } = this.state;
+    new_category_color.forEach(item => {
+      if (item.name === name) {
+        item.selected = true;
+      } else {
+        item.selected = false;
+      }
+    });
+    new_column_color.forEach(item => {
+      if (item.color == color) {
+        item.selected = true;
+      } else {
+        item.selected = false;
+      }
+    });
+    this.setState({
+      new_category_color: new_category_color,
+      new_column_color: new_column_color
+    });
+  };
+
+  selectDetailColor = color => {
+    let { new_category_color, new_column_color } = this.state;
+    new_column_color.forEach(item => {
+      if (item.color == color) {
+        item.selected = true;
+      } else {
+        item.selected = false;
+      }
+    });
+    new_category_color.forEach(item => {
+      if (item.selected) {
+        item.color = color;
+      }
+    });
+    this.setState({
+      new_category_color: new_category_color,
+      new_column_color: new_column_color
+    });
+  };
+
   render() {
     const {
       width,
@@ -1949,7 +2119,9 @@ class KeggEnrichmentOther extends Component {
       geneSet_option,
       topN,
       isSpin,
-      updateing
+      updateing,
+      new_category_color,
+      new_column_color
     } = this.state;
 
     const menuChart = (
@@ -1974,6 +2146,108 @@ class KeggEnrichmentOther extends Component {
     );
     return (
       <div className="analysis-container">
+        <Modal
+          title="颜色编辑"
+          visible={this.state.isModalVisible}
+          onOk={this.handleOk}
+          onCancel={this.handleCancel}
+          okText="确定"
+          cancelText="取消"
+          width="640px"
+        >
+          <div className="modal-enrichment-container">
+            <div className="left-container">
+              <div className="title">数值颜色</div>
+              <div className="color-list">
+                {new_category_color.map(item => {
+                  return (
+                    <div
+                      className="list-detail"
+                      key={item.name}
+                      style={{
+                        cursor: "pointer",
+                        background: item.selected ? "#F5F5F5" : "#ffffff"
+                      }}
+                      onClick={() => this.selectColor(item.name, item.color)}
+                    >
+                      <span
+                        className="first-span"
+                        style={{ background: item.color }}
+                      ></span>
+                      <span
+                        className="second-span"
+                        style={{ color: item.selected ? "#53A9FF" : "#000000" }}
+                      >
+                        {item.name}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="right-container">
+              <div className="title">配色方案</div>
+              <div className="middle-select">
+                <Select
+                  value={chartSet.color_name}
+                  className="chart-color-select new-right-element"
+                  onChange={value =>
+                    this.selectChartChange(value, "chartSet", "color_name")
+                  }
+                >
+                  {coloArr.map((item, index) => {
+                    return (
+                      <Option key={index} value={item.value}>
+                        <div className="select-icon-column">
+                          <IconFontSymbol icon={item.icon} />
+                          <span>{item.name}</span>
+                        </div>
+                      </Option>
+                    );
+                  })}
+                </Select>
+              </div>
+
+              <div className="bottom-container">
+                {new_column_color.map((item, index) => {
+                  return (
+                    <div key={index}>
+                      {!item.selected ? (
+                        <div
+                          className="list-details"
+                          style={{ background: item.color }}
+                          onClick={() => this.selectDetailColor(item.color)}
+                        ></div>
+                      ) : (
+                        <div
+                          className="list-details other-details"
+                          style={{ border: `1px solid ${item.color}` }}
+                        >
+                          <div
+                            className="outside-details"
+                            style={{ background: item.color }}
+                            onClick={() => this.selectDetailColor(item.color)}
+                          >
+                            <Icon type="check" />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="pick-color-container">
+                <div
+                  className="color-type"
+                  style={{ background: this.state.pick_color }}
+                ></div>
+                <div className="color-text modal-color">自定义颜色</div>
+              </div>
+              <div className="colpick-move modal-color-colpick"></div>
+            </div>
+          </div>
+        </Modal>
         <TranscriptomeHeaderComponent
           firstTitle="富集分析"
           secondTitle="KEGG富集分析"
@@ -2262,17 +2536,31 @@ class KeggEnrichmentOther extends Component {
                       <div className="chart-adjustment-detail">
                         {selectValue === "first-image" ? (
                           <div className="adjustment-form-container">
-                            <SelectIconColumnComponent
-                              value={chartSet.color_name}
-                              labelName="图表颜色"
-                              selectChartChange={value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "color_name"
-                                )
-                              }
-                            />
+                            <div
+                              style={{ display: "flex", alignItems: "center" }}
+                            >
+                              <SelectIconColumnComponent
+                                value={chartSet.color_name}
+                                labelName="图表颜色"
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "color_name"
+                                  )
+                                }
+                              />
+
+                              <IconFontSymbol
+                                icon={"icon-add_group"}
+                                style={{
+                                  marginLeft: "10px",
+                                  fontSize: "20px",
+                                  cursor: "pointer"
+                                }}
+                                onClick={this.modalContent}
+                              />
+                            </div>
                             <div
                               className="form-details"
                               style={{ paddingTop: 10, paddingBottom: 10 }}
@@ -2308,6 +2596,28 @@ class KeggEnrichmentOther extends Component {
                                 </Checkbox>
                               </div>
                             </div>
+
+                            <SelectComponent
+                              labelName="条形间距"
+                              selectOptionsArr={[
+                                "0.1",
+                                "0.2",
+                                "0.3",
+                                "0.4",
+                                "0.5",
+                                "0.6",
+                                "0.7",
+                                "0.8"
+                              ]}
+                              value={chartSet.bar_padding}
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "bar_padding"
+                                )
+                              }
+                            />
 
                             <div
                               className="form-details"
