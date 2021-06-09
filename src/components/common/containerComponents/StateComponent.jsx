@@ -196,7 +196,7 @@ class GlobalIntelligentAnalysis extends Component {
 
   tableRoute = obj => {
     if (obj.is_delete) {
-      message.warning("该记录号已删除！");
+      message.warning("该记录已删除！");
       return;
     }
     history.push({
