@@ -11,6 +11,7 @@ import {
 } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import { customPanelStyle, widthSum } from "../../../utils/utils";
@@ -409,15 +410,18 @@ class PCA extends Component {
     let { state } = this.props.location;
     this.container = document.getElementById("pcoa-container");
     if (state) {
-      this.pcaPlot({
-        record: state.record,
-        project_id: this.project_id
-      }, "exist");
+      this.pcaPlot(
+        {
+          record: state.record,
+          project_id: this.project_id
+        },
+        "exist"
+      );
       this.setState({
         activeKey: "2",
         recordValue: state.record
       });
-      history.push(location.pathname); 
+      history.push(location.pathname);
     } else {
       this.pcaPlot(
         {
@@ -426,7 +430,7 @@ class PCA extends Component {
         "origin"
       );
     }
-    
+
     $(window).bind("resize", this.resizeFn);
   }
 
@@ -3117,13 +3121,19 @@ class PCA extends Component {
     });
   };
   // 分析记录
-  recordSelect = value => {
+  recordSelect = (value, type) => {
     // console.log(value);
     let params = {
       project_id: this.project_id
     };
     if (value !== "origin") {
       params.record = value;
+    }
+    if (type) {
+      PubSub.publish("intelligentRecord", {
+        type: "intelligentRecordDel",
+        record: this.state.recordValue
+      });
     }
     this.setState({
       activeKey: "2",

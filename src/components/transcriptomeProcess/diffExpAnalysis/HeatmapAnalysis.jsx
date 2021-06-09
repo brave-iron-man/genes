@@ -9,6 +9,7 @@ import {
   InputNumber,
   Select
 } from "antd";
+import PubSub from "pubsub-js";
 import { history } from "./../../../App";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -347,12 +348,18 @@ class HeatmapAnalysis extends Component {
     );
   };
 
-  recordSelect = value => {
+  recordSelect = (value, type) => {
     let params = {
       project_id: this.state.project_id
     };
     if (value !== "origin") {
       params.record = value;
+    }
+    if (type) {
+      PubSub.publish("intelligentRecord", {
+        type: "intelligentRecordDel",
+        record: this.state.recordValue
+      });
     }
     this.setState({
       activeKey: "2",

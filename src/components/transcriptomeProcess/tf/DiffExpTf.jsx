@@ -1,4 +1,5 @@
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts, { chart } from "highcharts";
@@ -1279,12 +1280,18 @@ class InDel extends Component {
   };
 
   // 分析记录
-  recordSelect = value => {
+  recordSelect = (value, type) => {
     let params = {
       project_id: this.project_id
     };
     if (value !== "origin") {
       params.record = value;
+    }
+    if (type) {
+      PubSub.publish("intelligentRecord", {
+        type: "intelligentRecordDel",
+        record: this.state.recordValue
+      });
     }
     this.setState({
       activeKey: "2",

@@ -486,7 +486,9 @@ export default class IntelligentAnalysis extends Component {
             activeKey: "2"
           });
           this.records("intelligent");
-          PubSub.publish("intelligentRecord");
+          PubSub.publish("intelligentRecord", {
+            type: "intelligentSubmit"
+          });
         } else {
           message.error(data.message);
         }

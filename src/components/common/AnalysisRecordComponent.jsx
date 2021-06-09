@@ -168,7 +168,7 @@ export default class AnalysisSetComponent extends Component {
       long_chapter: this.props.long_chapter
     }).then(res => {
       if (res && res.data.code === 2000) {
-        this.props.recordSelect("origin");
+        this.props.recordSelect("origin", "delete");
         message.success(res.data.message);
         // if (this.props.analysisType === "diversity") {
         PubSub.publish("delRecordAnalysis", {

@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, Checkbox, message, Spin, Select } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
@@ -722,12 +723,18 @@ class Trend extends Component {
     });
   };
 
-  recordSelect = value => {
+  recordSelect = (value, type) => {
     let params = {
       project_id: this.state.project_id
     };
     if (value !== "origin") {
       params.record = value;
+    }
+    if (type) {
+      PubSub.publish("intelligentRecord", {
+        type: "intelligentRecordDel",
+        record: this.state.recordValue
+      });
     }
     this.setState({
       activeKey: "2",

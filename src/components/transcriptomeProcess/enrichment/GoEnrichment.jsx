@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import {
   Tabs,
   Icon,
@@ -1635,12 +1636,18 @@ class GoEnrichment extends Component {
     });
   };
 
-  recordSelect = value => {
+  recordSelect = (value, type) => {
     let params = {
       project_id: this.state.project_id
     };
     if (value !== "origin") {
       params.record = value;
+    }
+    if (type) {
+      PubSub.publish("intelligentRecord", {
+        type: "intelligentRecordDel",
+        record: this.state.recordValue
+      });
     }
     this.setState({
       activeKey: "2",

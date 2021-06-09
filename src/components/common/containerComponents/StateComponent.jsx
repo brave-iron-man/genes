@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Icon, Table, Select, Modal, Tabs, Checkbox } from "antd";
+import { Icon, Table, Select, Modal, Tabs, Checkbox, message } from "antd";
 import PubSub from "pubsub-js";
 import {
   handleFetchGet,
@@ -59,11 +59,21 @@ class GlobalIntelligentAnalysis extends Component {
   };
 
   componentDidMount() {
+    let { recordValue, dataSource } = this.state;
     this.records();
     this.intelligentPubSub = PubSub.subscribe(
       "intelligentRecord",
       (type, data) => {
-        this.records(type);
+        if (data.type === "intelligentSubmit") {
+          this.records(data.type);
+        } else if (data.type === "intelligentRecordDel") {
+          let recordIndex = dataSource.findIndex(
+            item => item.key === data.record
+          );
+          if (recordIndex !== -1) {
+            this.analysisList(recordValue);
+          }
+        }
       }
     );
     document.onclick = e => {
@@ -166,7 +176,7 @@ class GlobalIntelligentAnalysis extends Component {
               record: (
                 <a
                   onClick={() => this.tableRoute(item)}
-                  className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
+                  className={`${item.is_delete ? " giacb-content-a" : ""}`}
                 >
                   {item.record}
                 </a>
@@ -185,6 +195,10 @@ class GlobalIntelligentAnalysis extends Component {
   };
 
   tableRoute = obj => {
+    if (obj.is_delete) {
+      message.warning("该记录号已删除！");
+      return;
+    }
     history.push({
       pathname: intelligentChapter[obj.chapter].route,
       state: {

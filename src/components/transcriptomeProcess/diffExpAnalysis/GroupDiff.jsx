@@ -1,5 +1,6 @@
 import * as d3 from "d3";
 import $ from "jquery";
+import PubSub from "pubsub-js";
 import React, { Component } from "react";
 import {
   Tabs,
@@ -344,7 +345,7 @@ class GroupDiff extends Component {
         "origin"
       );
     }
-    
+
     this.statsRlist();
   }
   componentWillUnmount() {
@@ -2665,12 +2666,18 @@ class GroupDiff extends Component {
     });
   };
   // 分析记录
-  recordSelect = value => {
+  recordSelect = (value, type) => {
     let params = {
       project_id: this.project_id
     };
     if (value !== "origin") {
       params.record = value;
+    }
+    if (type) {
+      PubSub.publish("intelligentRecord", {
+        type: "intelligentRecordDel",
+        record: this.state.recordValue
+      });
     }
     this.setState({
       activeKey: "2",

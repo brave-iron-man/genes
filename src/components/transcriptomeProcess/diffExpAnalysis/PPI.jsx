@@ -1,5 +1,6 @@
 import $ from "jquery";
 import * as d3 from "d3";
+import PubSub from "pubsub-js";
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Tooltip, message, Dropdown, Menu } from "antd";
 import { history } from "./../../../App";
@@ -1272,12 +1273,18 @@ class PPI extends Component {
   };
 
   // 分析记录
-  recordSelect = value => {
+  recordSelect = (value, type) => {
     let params = {
       project_id: this.project_id
     };
     if (value !== "origin") {
       params.record = value;
+    }
+    if (type) {
+      PubSub.publish("intelligentRecord", {
+        type: "intelligentRecordDel",
+        record: this.state.recordValue
+      });
     }
     this.setState({
       activeKey: "2",

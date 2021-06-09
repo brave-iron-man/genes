@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import Zmage from "react-zmage";
+import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message } from "antd";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
@@ -241,12 +242,18 @@ class GenomeCircos extends Component {
   };
 
   // 分析记录
-  recordSelect = value => {
+  recordSelect = (value, type) => {
     let params = {
       project_id: this.project_id
     };
     if (value !== "origin") {
       params.record = value;
+    }
+    if (type) {
+      PubSub.publish("intelligentRecord", {
+        type: "intelligentRecordDel",
+        record: this.state.recordValue
+      });
     }
     this.setState({
       activeKey: "2",
