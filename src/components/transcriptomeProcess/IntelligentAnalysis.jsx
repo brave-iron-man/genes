@@ -1,8 +1,10 @@
 import React, { Component } from "react";
 import { Tabs, message, Table, Icon, Tree, Checkbox, Progress } from "antd";
+import PubSub from "pubsub-js";
 import store from "../../redux/config/Store";
 import { history } from "./../../App";
 import api from "./../../fetch/transcriptome";
+import { intelligentChapter } from "./../../utils/utils";
 import { IconFont, IconFontSymbol } from "./../common/IconFontComponent";
 import NewComparisonScheme from "./../transcriptomeProcess/diffExpAnalysis/NewComparisonScheme";
 import AnalysisSetComponent from "./../common/AnalysisSetComponent";
@@ -19,6 +21,10 @@ import "./../../style/intelligentAnalysis";
 const { TabPane } = Tabs;
 const { TreeNode } = Tree;
 
+const sorterObj = {
+  ascend: "asc",
+  descend: "desc"
+};
 const lRe = /^((0(\.[0-9]{0,3})?)?|1)$/;
 const fcRe = /^(([1-9][0-9]?)?|100)$/;
 const treeData = [
@@ -51,7 +57,7 @@ const treeData = [
       },
       { title: "差异表达结果统计", key: "diffStats", disabled: true },
       { title: "火山图", key: "volcano" },
-      { title: "聚类分析", key: "static_heatmap" },
+      { title: "聚类分析", key: "TRStaticHeatmap" },
       { title: "趋势分析", key: "trend" },
       { title: "差异基因韦恩图", key: "venn" },
       { title: "基因组圈图", key: "genomeCircos" },
@@ -69,65 +75,6 @@ const treeData = [
   }
 ];
 
-const chapterObj = {
-  expression: {
-    title: "表达量分析",
-    route: "/transcriptomeProcess/expressionAnalysis/expression"
-  },
-  correlation: {
-    title: "相关性分析",
-    route: "/transcriptomeProcess/expressionAnalysis/correlation"
-  },
-  PCA: {
-    title: "PCA分析",
-    route: "/transcriptomeProcess/expressionAnalysis/PCA"
-  },
-  diffExp: {
-    title: "差异表达分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/diffExp"
-  },
-  diffStats: {
-    title: "差异表达结果统计",
-    route: "/transcriptomeProcess/diffExpAnalysis/diffStats"
-  },
-  volcano: {
-    title: "火山图",
-    route: "/transcriptomeProcess/diffExpAnalysis/volcano"
-  },
-  static_heatmap: {
-    title: "聚类分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis"
-  },
-  trend: {
-    title: "趋势分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/trend"
-  },
-  venn: {
-    title: "差异基因韦恩图",
-    route: "/transcriptomeProcess/diffExpAnalysis/groupDiffVeen"
-  },
-  genomeCircos: {
-    title: "基因组圈图",
-    route: "/transcriptomeProcess/diffExpAnalysis/genomeCircos"
-  },
-  PPI: {
-    title: "蛋白网络互作分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/PPI"
-  },
-  goEnrichment: {
-    title: "GO富集分析",
-    route: "/transcriptomeProcess/enrichment/goEnrichment"
-  },
-  keggEnrichment: {
-    title: "KEGG富集分析",
-    route: "/transcriptomeProcess/enrichment/keggEnrichment"
-  },
-  diffExpTf: {
-    title: "差异表达转录因子分布",
-    route: "/transcriptomeProcess/tf/diffExpTf"
-  }
-};
-
 const tableColumns = [
   {
     title: "章节名称",
@@ -142,20 +89,40 @@ const tableColumns = [
   {
     title: "开始时间",
     dataIndex: "start_time",
-    key: "start_time"
+    key: "start_time",
+    sorter: true
   },
   {
     title: "结束时间",
     dataIndex: "end_time",
-    key: "end_time"
+    key: "end_time",
+    sorter: true
   },
   {
     title: "记录是否删除",
-    dataIndex: "project_state",
-    key: "project_state"
+    dataIndex: "is_delete",
+    key: "is_delete",
+    align: "center",
+    sorter: true
   }
 ];
 
+const chaptersOrigin = [
+  "expression",
+  "correlation",
+  "PCA",
+  "diffExp",
+  "diffStats",
+  "volcano",
+  "TRStaticHeatmap",
+  "trend",
+  "venn",
+  "genomeCircos",
+  "PPI",
+  "goEnrichment",
+  "keggEnrichment",
+  "diffExpTf"
+];
 export default class IntelligentAnalysis extends Component {
   state = {
     reload: false,
@@ -195,7 +162,9 @@ export default class IntelligentAnalysis extends Component {
     FC_params: "",
     sigMethod_params: "",
     sigLevel_params: "",
-    dataSource: []
+    dataSource: [],
+    fields: "start_time",
+    order: "order "
   };
 
   componentDidMount() {
@@ -213,7 +182,7 @@ export default class IntelligentAnalysis extends Component {
         chapters_params.length &&
         dataSource.length !== chapters_params.length
       ) {
-        this.analysis_list(recordValue);
+        this.analysisList(recordValue);
       }
     }
   };
@@ -381,7 +350,7 @@ export default class IntelligentAnalysis extends Component {
     });
     if (name === "recordValue") {
       this.record_info(value);
-      this.analysis_list(value);
+      this.analysisList(value);
     }
   };
 
@@ -428,6 +397,7 @@ export default class IntelligentAnalysis extends Component {
       message.warning("请创建比较方案！");
       return;
     }
+    let chaptersSort = [];
     let compareArr = [];
     let groupArr = [];
     let compareBool = false;
@@ -471,7 +441,11 @@ export default class IntelligentAnalysis extends Component {
     this.setState({
       submit: true
     });
-    let chaptersSort = JSON.parse(JSON.stringify(chapters));
+    chaptersOrigin.forEach(item => {
+      if (chapters.indexOf(item) !== -1) {
+        chaptersSort.push(item);
+      }
+    });
     handleFetchPostJson(api.submit, {
       project_id,
       treat,
@@ -482,7 +456,7 @@ export default class IntelligentAnalysis extends Component {
       sigLevel: sigLevel === "0." ? "0" : sigLevel,
       compare_name,
       compare_detail,
-      chapters: chaptersSort.sort(),
+      chapters: chaptersSort,
       jmap: {
         arr: resultArr,
         treat,
@@ -511,7 +485,8 @@ export default class IntelligentAnalysis extends Component {
           this.setState({
             activeKey: "2"
           });
-          this.records("submit");
+          this.records("intelligent");
+          PubSub.publish("intelligentRecord");
         } else {
           message.error(data.message);
         }
@@ -545,7 +520,7 @@ export default class IntelligentAnalysis extends Component {
                 ? data.record_list[0]
                 : data.record_list[data.record_list.length - 1]
             );
-            this.analysis_list(
+            this.analysisList(
               type
                 ? data.record_list[0]
                 : data.record_list[data.record_list.length - 1]
@@ -566,7 +541,7 @@ export default class IntelligentAnalysis extends Component {
             method_params: data.record_info.method,
             FC_params: data.record_info.FC,
             sigMethod_params: data.record_info.sigMethod,
-            sigLevel_params: data.record_info.compare_name,
+            sigLevel_params: data.record_info.sigLevel,
             compare_detail_params: data.record_info.compare_detail || [],
             compare_name_params: data.record_info.compare_name,
             chapters_params: data.record_info.chapters
@@ -576,16 +551,18 @@ export default class IntelligentAnalysis extends Component {
       .catch(err => {});
   };
 
-  analysis_list = record => {
-    handleFetchGet(api.analysis_list + "?record=" + record)
+  analysisList = record => {
+    let { fields, order } = this.state;
+    handleFetchGet(
+      api.analysis_list + `?record=${record}&fields=${fields}&order=${order}`
+    )
       .then(({ data }) => {
         let dataSource = [];
         if (data.code === 2000 && data.analysis_list.length) {
           data.analysis_list.forEach(item => {
             dataSource.push({
-              ...item,
               key: item.record,
-              chapter: chapterObj[item.chapter].title,
+              chapter: intelligentChapter[item.chapter].title,
               record: (
                 <a
                   onClick={() => this.tableRoute(item)}
@@ -596,11 +573,11 @@ export default class IntelligentAnalysis extends Component {
               ),
               start_time: item.start_time,
               end_time: item.end_time,
-              project_state: (
+              is_delete: (
                 <span
                   className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
                 >
-                  {item.is_delete ? "已删除" : "未删除"}
+                  {item.is_delete ? "是" : "否"}
                 </span>
               )
             });
@@ -621,7 +598,7 @@ export default class IntelligentAnalysis extends Component {
   tableRoute = obj => {
     if (obj.is_delete) return;
     history.push({
-      pathname: chapterObj[obj.chapter].route,
+      pathname: intelligentChapter[obj.chapter].route,
       state: {
         record: obj.record
       }
@@ -629,13 +606,29 @@ export default class IntelligentAnalysis extends Component {
   };
 
   reloadChange = () => {
-    let { recordValue } = this.state;
-    if (recordValue) {
+    let { dataSource, chapters_params, recordValue } = this.state;
+    if (
+      chapters_params.length &&
+      dataSource.length !== chapters_params.length
+    ) {
       this.setState({
         reload: true
       });
-      this.analysis_list(recordValue);
+      this.analysisList(recordValue);
     }
+  };
+
+  tableChange = (pagination, filters, sorter) => {
+    let { recordValue } = this.state;
+    this.setState(
+      {
+        fields: sorter.field ? sorter.field : "start_time",
+        order: sorter.field ? sorterObj[sorter.order] : "desc"
+      },
+      () => {
+        this.analysisList(recordValue);
+      }
+    );
   };
 
   render() {
@@ -818,24 +811,26 @@ export default class IntelligentAnalysis extends Component {
                     dropdownMatchSelectWidth={false}
                   />
                 </div>
-                <div
-                  className="iapctv-box-param"
-                  onClick={this.paramsCollapseFn}
-                >
-                  <IconFontSymbol
-                    icon="icon-canshu"
-                    style={{
-                      marginRight: 7,
-                      fontSize: 15
-                    }}
-                  />
-                  参数内容
-                  <Icon
-                    type="down"
-                    className={`iapctvb-param-icon ${
-                      paramsCollapse ? " iapctvb-param-icon--rotate" : ""
-                    }`}
-                  />
+                <div className="iapctv-box-param">
+                  <div
+                    style={{ display: "inline-block", cursor: "pointer" }}
+                    onClick={this.paramsCollapseFn}
+                  >
+                    <IconFontSymbol
+                      icon="icon-canshu"
+                      style={{
+                        marginRight: 7,
+                        fontSize: 15
+                      }}
+                    />
+                    参数内容
+                    <Icon
+                      type="down"
+                      className={`iapctvb-param-icon ${
+                        paramsCollapse ? " iapctvb-param-icon--rotate" : ""
+                      }`}
+                    />
+                  </div>
                 </div>
                 <ul
                   className={`iapctv-box-ul ${
@@ -848,7 +843,8 @@ export default class IntelligentAnalysis extends Component {
                       {chapters_params.map(item => (
                         <div key={item}>
                           <Checkbox checked={true} disabled>
-                            {chapterObj[item].title}
+                            {intelligentChapter[item] &&
+                              intelligentChapter[item].title}
                           </Checkbox>
                         </div>
                       ))}
@@ -865,7 +861,7 @@ export default class IntelligentAnalysis extends Component {
                       selectBoxStyle={{ marginTop: 21, marginBottom: 24 }}
                     />
                     <CorrespondGroup
-                      intelligent={true}
+                      intelligentDisabled={true}
                       groupArr={jmap_params.arr || []}
                     />
                     <IntelligenteAlternativeScheme
@@ -940,7 +936,12 @@ export default class IntelligentAnalysis extends Component {
                       </span>
                     </span>
                     <div
-                      className="iapctvb-progress-reload"
+                      className={`iapctvb-progress-reload ${
+                        chapters_params.length &&
+                        dataSource.length === chapters_params.length
+                          ? " iapctvb-progress-reload--finish"
+                          : ""
+                      }`}
                       onClick={this.reloadChange}
                     >
                       <Icon
@@ -965,6 +966,7 @@ export default class IntelligentAnalysis extends Component {
                     columns={tableColumns}
                     dataSource={dataSource}
                     className="iapctv-box-table"
+                    onChange={this.tableChange}
                   />
                 </div>
               </div>

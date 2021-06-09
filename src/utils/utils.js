@@ -1180,3 +1180,62 @@ export const GetQueryValue = queryName => {
     return null;
   }
 };
+
+export const intelligentChapter = {
+  expression: {
+    title: "表达量分析",
+    route: "/transcriptomeProcess/expressionAnalysis/expression"
+  },
+  correlation: {
+    title: "相关性分析",
+    route: "/transcriptomeProcess/expressionAnalysis/correlation"
+  },
+  PCA: {
+    title: "PCA分析",
+    route: "/transcriptomeProcess/expressionAnalysis/PCA"
+  },
+  diffExp: {
+    title: "差异表达分析",
+    route: "/transcriptomeProcess/diffExpAnalysis/diffExp"
+  },
+  diffStats: {
+    title: "差异表达结果统计",
+    route: "/transcriptomeProcess/diffExpAnalysis/diffStats"
+  },
+  volcano: {
+    title: "火山图",
+    route: "/transcriptomeProcess/diffExpAnalysis/volcano"
+  },
+  TRStaticHeatmap: {
+    title: "聚类分析",
+    route: "/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis"
+  },
+  trend: {
+    title: "趋势分析",
+    route: "/transcriptomeProcess/diffExpAnalysis/trend"
+  },
+  venn: {
+    title: "差异基因韦恩图",
+    route: "/transcriptomeProcess/diffExpAnalysis/groupDiffVeen"
+  },
+  genomeCircos: {
+    title: "基因组圈图",
+    route: "/transcriptomeProcess/diffExpAnalysis/genomeCircos"
+  },
+  PPI: {
+    title: "蛋白网络互作分析",
+    route: "/transcriptomeProcess/diffExpAnalysis/PPI"
+  },
+  goEnrichment: {
+    title: "GO富集分析",
+    route: "/transcriptomeProcess/enrichment/goEnrichment"
+  },
+  keggEnrichment: {
+    title: "KEGG富集分析",
+    route: "/transcriptomeProcess/enrichment/keggEnrichment"
+  },
+  diffExpTf: {
+    title: "差异表达转录因子分布",
+    route: "/transcriptomeProcess/tf/diffExpTf"
+  }
+};

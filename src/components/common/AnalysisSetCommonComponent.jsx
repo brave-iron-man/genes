@@ -92,17 +92,31 @@ const GroupScheme = props => {
 
 // 对应分组
 const CorrespondGroup = props => {
-  const { groupArr, groupFn, groupSubset, intelligent } = props;
+  const {
+    groupArr,
+    groupFn,
+    groupSubset,
+    intelligent,
+    intelligentDisabled,
+    intelligentEntry
+  } = props;
   return (
     <div
       className={`correspong-group-component-style${
         groupArr.length ? "" : " hide"
       }`}
-      style={{ alignItems: intelligent ? "baseline" : "center" }}
+      style={{
+        alignItems:
+          intelligent || intelligentDisabled || intelligentEntry
+            ? "baseline"
+            : "center"
+      }}
     >
       <span
         className={`cg-component-style-title ${
-          intelligent ? " cg-component-style-title--intelligent" : ""
+          intelligent || intelligentDisabled || intelligentEntry
+            ? " cg-component-style-title--intelligent"
+            : ""
         }`}
       >
         对应分组
@@ -110,14 +124,24 @@ const CorrespondGroup = props => {
       <div>
         <ul
           className={`${
-            intelligent
+            intelligent || intelligentDisabled
               ? " cg-component-style-ul--intelligent"
+              : intelligentEntry
+              ? " cg-component-style-ul--intelligentEntry"
               : " cg-component-style-ul"
           }${
             intelligent
-              ? groupArr.length >= 20
+              ? groupArr.length >= 8
                 ? " cgc-style-ul-scroll--intelligent"
                 : " "
+              : intelligentDisabled
+              ? groupArr.length >= 20
+                ? " cgc-style-ul-scroll--intelligentDisabled"
+                : ""
+              : intelligentEntry
+              ? groupArr.length >= 10
+                ? " cgc-style-ul-scroll--intelligentEntry"
+                : ""
               : groupArr.length >= 12
               ? " cgc-style-ul-scroll"
               : " "

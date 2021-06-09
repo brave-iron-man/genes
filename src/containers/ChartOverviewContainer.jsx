@@ -220,16 +220,19 @@ class ChartOverviewContainer extends Component {
         className="chart-overview-wrap"
       >
         <LeftFloatBox
-          backTop={backTop}
-          qrcodeStyle={{ display: floatState ? "none" : "flex" }}
-          telphoneStyle={{ display: floatState ? "none" : "flex" }}
-          backTopStyle={{ display: floatState ? "none" : "flex" }}
+          backTopScroll={backTop}
+          qrcode={floatState}
+          telphone={floatState}
+          backTop={floatState}
+          subFeedbackStyle={{ fontSize: floatState ? 24 : 30 }}
           feedbackStyle={{
+            width: floatState ? 40 : 48,
+            height: floatState ? 40 : 48,
             background: floatState ? "#F5F5F5" : "#fff",
             color: floatState ? "#53A9FF" : "#999"
           }}
           fdTooltipStyle={{
-            top: floatState ? -20 : 76
+            right: floatState ? 44 : 51
           }}
           boxStyle={{
             zIndex: 11,

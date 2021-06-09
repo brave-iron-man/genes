@@ -4,6 +4,7 @@ import LeftNavBack from "../components/common/LeftNavBack";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
 import TranscriptomeProcessRouter from "../routers/TranscriptomeProcessRouter";
 import { TranscriptomeProcessRoutes } from "../utils/routes-config.js";
+import { GlobalIntelligentAnalysis } from "./../components/common/containerComponents/StateComponent";
 import "../style/colpick.less";
 import "jquery-colpick";
 import "../style/analysisCommon";
@@ -60,12 +61,24 @@ class TranscriptomeProcessContainer extends Component {
         >
           <TranscriptomeProcessRouter />
         </div>
+        <GlobalIntelligentAnalysis
+          project_id={
+            this.props.location.state && this.props.location.state.project_id
+          }
+        />
         <LeftFloatBox
+          qrcode={true}
+          telphone={true}
+          backTop={true}
           boxStyle={{ right: 20, bottom: 50 }}
-          qrcodeStyle={{ display: "none" }}
-          telphoneStyle={{ display: "none" }}
-          backTopStyle={{ display: "none" }}
-          fdTooltipStyle={{ top: -21 }}
+          feedbackStyle={{
+            width: 40,
+            height: 40
+          }}
+          subFeedbackStyle={{ fontSize: 24 }}
+          fdTooltipStyle={{
+            right: 44
+          }}
         />
       </div>
     );
