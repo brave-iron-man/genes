@@ -61,11 +61,7 @@ class TranscriptomeProcessContainer extends Component {
         >
           <TranscriptomeProcessRouter />
         </div>
-        <GlobalIntelligentAnalysis
-          projectId={
-            this.props.location.state && this.props.location.state.project_id
-          }
-        />
+        <GlobalIntelligentAnalysis />
         <LeftFloatBox
           qrcode={true}
           telphone={true}

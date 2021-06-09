@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "22123898",
+      "name": "set_shu",
+      "font_class": "set_shu",
+      "unicode": "e87b",
+      "unicode_decimal": 59515
+    },
+    {
+      "icon_id": "22122522",
+      "name": "fenzu",
+      "font_class": "fenzu",
+      "unicode": "e879",
+      "unicode_decimal": 59513
+    },
+    {
+      "icon_id": "22122523",
+      "name": "neirong",
+      "font_class": "neirong1",
+      "unicode": "e87a",
+      "unicode_decimal": 59514
+    },
+    {
       "icon_id": "22101068",
       "name": "wufenxi",
       "font_class": "wufenxi",

@@ -86,13 +86,29 @@
       margin-right: 0;
     }
   }
+
+  .cg-component-style-ul--intelligentEntry {
+    display: flex;
+    flex-wrap: wrap;
+    width: 450px;
+
+    .cgc-style-ul-li:nth-child(5n) {
+      margin-right: 0;
+    }
+  }
   .cgc-style-ul-scroll {
     max-height: 168px;
     overflow: auto;
     overflow-x: hidden;
   }
 
-  .cgc-style-ul-scroll--intelligent {
+  .cgc-style-ul-scroll--intelligent,
+  .cgc-style-ul-scroll--intelligentEntry {
+    max-height: 84px;
+    overflow: auto;
+    overflow-x: hidden;
+  }
+  .cgc-style-ul-scroll--intelligentDisabled {
     max-height: 120px;
     overflow: auto;
     overflow-x: hidden;

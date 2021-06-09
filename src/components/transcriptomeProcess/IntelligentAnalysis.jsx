@@ -106,6 +106,22 @@ const tableColumns = [
   }
 ];
 
+const chaptersOrigin = [
+  "expression",
+  "correlation",
+  "PCA",
+  "diffExp",
+  "diffStats",
+  "volcano",
+  "TRStaticHeatmap",
+  "trend",
+  "venn",
+  "genomeCircos",
+  "PPI",
+  "goEnrichment",
+  "keggEnrichment",
+  "diffExpTf"
+];
 export default class IntelligentAnalysis extends Component {
   state = {
     reload: false,
@@ -380,6 +396,7 @@ export default class IntelligentAnalysis extends Component {
       message.warning("请创建比较方案！");
       return;
     }
+    let chaptersSort = [];
     let compareArr = [];
     let groupArr = [];
     let compareBool = false;
@@ -423,7 +440,11 @@ export default class IntelligentAnalysis extends Component {
     this.setState({
       submit: true
     });
-    let chaptersSort = JSON.parse(JSON.stringify(chapters));
+    chaptersOrigin.forEach(item => {
+      if (chapters.indexOf(item) !== -1) {
+        chaptersSort.push(item);
+      }
+    });
     handleFetchPostJson(api.submit, {
       project_id,
       treat,
@@ -434,7 +455,7 @@ export default class IntelligentAnalysis extends Component {
       sigLevel: sigLevel === "0." ? "0" : sigLevel,
       compare_name,
       compare_detail,
-      chapters: chaptersSort.sort(),
+      chapters: chaptersSort,
       jmap: {
         arr: resultArr,
         treat,
@@ -838,7 +859,7 @@ export default class IntelligentAnalysis extends Component {
                       selectBoxStyle={{ marginTop: 21, marginBottom: 24 }}
                     />
                     <CorrespondGroup
-                      intelligent={true}
+                      intelligentDisabled={true}
                       groupArr={jmap_params.arr || []}
                     />
                     <IntelligenteAlternativeScheme

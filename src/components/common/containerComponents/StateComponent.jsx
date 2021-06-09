@@ -4,6 +4,7 @@ import {
   handleFetchGet,
   handleFetchPostJson
 } from "./../../../request/request";
+import store from "../../../redux/config/Store";
 import { history } from "./../../../App";
 import { IconFont, IconFontSymbol } from "./../IconFontComponent";
 import { CorrespondGroup } from "./../AnalysisSetCommonComponent";
@@ -33,6 +34,8 @@ const intelligentColumns = [
 ];
 class GlobalIntelligentAnalysis extends Component {
   state = {
+    timerState: false,
+    modalVisible: false,
     visible: false,
     chapters: [],
     compare_detail: [],
@@ -47,7 +50,10 @@ class GlobalIntelligentAnalysis extends Component {
     recordValue: "",
     dataSource: [],
     fields: "start_time",
-    order: "order "
+    order: "order ",
+    project_id:
+      store.getState().transcriptome.transcriptome_data &&
+      store.getState().transcriptome.transcriptome_data.project_id
   };
 
   componentDidMount() {
@@ -56,8 +62,8 @@ class GlobalIntelligentAnalysis extends Component {
 
   // 记录列表
   records = () => {
-    let { projectId } = this.props;
-    handleFetchGet(api.records + `?project_id=${projectId}`)
+    let { project_id } = this.state;
+    handleFetchGet(api.records + `?project_id=${project_id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
@@ -68,7 +74,7 @@ class GlobalIntelligentAnalysis extends Component {
           });
           if (data.record_list.length) {
             this.record_info(data.record_list[data.record_list.length - 1]);
-            this.analysis_list(data.record_list[data.record_list.length - 1]);
+            // this.analysisList(data.record_list[data.record_list.length - 1]);
           }
         }
       })
@@ -79,24 +85,29 @@ class GlobalIntelligentAnalysis extends Component {
     handleFetchGet(api.record_info + "?record=" + record)
       .then(({ data }) => {
         if (data.code === 2000) {
-          this.setState({
-            jmap: data.record_info.map_detail,
-            treat: data.record_info.map,
-            method: data.record_info.method,
-            FC: data.record_info.FC,
-            sigMethod: data.record_info.sigMethod,
-            sigLevel: data.record_info.sigLevel,
-            compare_detail: data.record_info.compare_detail || [],
-            compare_name: data.record_info.compare_name,
-            chapters: data.record_info.chapters
-          });
+          this.setState(
+            {
+              jmap: data.record_info.map_detail,
+              treat: data.record_info.map,
+              method: data.record_info.method,
+              FC: data.record_info.FC,
+              sigMethod: data.record_info.sigMethod,
+              sigLevel: data.record_info.sigLevel,
+              compare_detail: data.record_info.compare_detail || [],
+              compare_name: data.record_info.compare_name,
+              chapters: data.record_info.chapters
+            },
+            () => {
+              this.analysisList(record);
+            }
+          );
         }
       })
       .catch(err => {});
   };
 
   analysisList = record => {
-    let { fields, order } = this.state;
+    let { fields, order, recordValue, chapters } = this.state;
     handleFetchGet(
       api.analysis_list + `?record=${record}&fields=${fields}&order=${order}`
     )
@@ -121,6 +132,9 @@ class GlobalIntelligentAnalysis extends Component {
         this.setState({
           dataSource
         });
+        if (chapters.length && chapters.length !== dataSource.length) {
+          this.analysisList(recordValue);
+        }
       })
       .catch(err => {});
   };
@@ -139,15 +153,18 @@ class GlobalIntelligentAnalysis extends Component {
       [name]: value
     });
     this.record_info(value);
-    this.analysisList(value);
+    // this.analysisList(value);
   };
-  modalChange = () => {
+  modalChange = name => {
+    let { recordsArr } = this.state;
+    if (name === "visible" && !recordsArr.length) return;
     this.setState(state => ({
-      visible: !state.visible
+      [name]: !state[name]
     }));
   };
   render() {
     let {
+      modalVisible,
       visible,
       chapters,
       compare_detail,
@@ -165,10 +182,17 @@ class GlobalIntelligentAnalysis extends Component {
     return (
       <div className="global-intelligent-analysis-component">
         <div className="gi-analysis-component-block">
-          <div className="gia-component-block-btn" onClick={this.modalChange}>
+          <div
+            className="gia-component-block-btn"
+            onClick={() => this.modalChange("modalVisible")}
+          >
             <IconFontSymbol icon="icon-kuaijie" style={{ fontSize: 22 }} />
           </div>
-          <div className="gia-component-block-content hide">
+          <div
+            className={`gia-component-block-content ${
+              modalVisible ? " " : " hide"
+            }`}
+          >
             <div className="giac-block-content-title">一键分析结果快捷访问</div>
             <ul className="giac-block-content-ul">
               <li className="giacb-content-ul-li1">分析记录</li>
@@ -185,8 +209,13 @@ class GlobalIntelligentAnalysis extends Component {
                   ))}
                 </Select>
               </li>
-              <li className="giacb-content-ul-li3" onClick={() => {}}>
-                <IconFont icon="icon-canshu1" />
+              <li
+                className="giacb-content-ul-li3"
+                onClick={() => this.modalChange("visible")}
+              >
+                <IconFontSymbol
+                  icon={recordsArr.length ? "icon-canshu1" : "icon-j_canshu"}
+                />
               </li>
             </ul>
             <Table
@@ -213,7 +242,10 @@ class GlobalIntelligentAnalysis extends Component {
             <TabPane
               tab={
                 <span>
-                  <Icon type="apple" />
+                  <IconFont
+                    icon="icon-neirong1"
+                    style={{ fontSize: 14, marginRight: 5 }}
+                  />
                   分析内容
                 </span>
               }
@@ -230,7 +262,10 @@ class GlobalIntelligentAnalysis extends Component {
             <TabPane
               tab={
                 <span>
-                  <Icon type="android" />
+                  <IconFont
+                    icon="icon-fenzu"
+                    style={{ fontSize: 14, marginRight: 5 }}
+                  />
                   样品分组
                 </span>
               }
@@ -242,9 +277,12 @@ class GlobalIntelligentAnalysis extends Component {
                 selectArr={[]}
                 disabled={true}
                 selectStyle={{ width: 242, marginLeft: 40 }}
-                selectBoxStyle={{ marginTop: 21, marginBottom: 24 }}
+                selectBoxStyle={{ marginBottom: 24 }}
               />
-              <CorrespondGroup intelligent={true} groupArr={jmap.arr || []} />
+              <CorrespondGroup
+                intelligentEntry={true}
+                groupArr={jmap.arr || []}
+              />
               <IntelligenteAlternativeScheme
                 disabled={true}
                 labelName="比较方案"
@@ -256,7 +294,10 @@ class GlobalIntelligentAnalysis extends Component {
             <TabPane
               tab={
                 <span>
-                  <Icon type="android" />
+                  <IconFont
+                    icon="icon-set_shu"
+                    style={{ fontSize: 14, marginRight: 5 }}
+                  />
                   分析参数
                 </span>
               }
@@ -268,7 +309,6 @@ class GlobalIntelligentAnalysis extends Component {
                 selectValue={method}
                 selectArr={["DESeq", "DESeq2", "edgeR"]}
                 selectStyle={{ width: 242, marginLeft: 54 }}
-                selectBoxStyle={{ marginTop: 21 }}
               />
               <SelectOwnComponent
                 disabled={true}
