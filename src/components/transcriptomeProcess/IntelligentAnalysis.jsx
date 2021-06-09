@@ -485,7 +485,7 @@ export default class IntelligentAnalysis extends Component {
           this.setState({
             activeKey: "2"
           });
-          this.records();
+          this.records("intelligent");
           PubSub.publish("intelligentRecord");
         } else {
           message.error(data.message);
