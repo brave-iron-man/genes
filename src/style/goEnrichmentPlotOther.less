@@ -21,3 +21,107 @@
     white-space: nowrap;
   }
 }
+
+.modal-enrichment-container {
+  display: flex;
+  .left-container {
+    width: 200px;
+    height: 400px;
+    .title {
+      font-size: 14px;
+      font-family: PingFang-SC-Medium, PingFang-SC;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+      height: 30px;
+    }
+    .color-list {
+      height: 320px;
+      overflow-x: auto;
+      .list-detail {
+        display: flex;
+        align-items: center;
+        padding: 5px 10px;
+        height: 40px;
+        .first-span {
+          display: inline-block;
+          width: 15px;
+          height: 15px;
+          border-radius: 50%;
+          background: red;
+          margin-right: 10px;
+        }
+        .second-span {
+          line-height: 15px;
+          font-size: 16px;
+          font-family: Helvetica;
+          opacity: 0.6;
+          color: #000000;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+
+  .right-container {
+    margin-left: 40px;
+    .middle-select {
+      margin-top: 10px;
+      display: flex;
+      button {
+        margin-left: 20px;
+      }
+    }
+    .bottom-container {
+      display: flex;
+      flex-wrap: wrap;
+      height: 260px;
+      overflow-y: auto;
+      margin-top: 20px;
+      width: 340px;
+      z-index: 10000;
+      .list-details {
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 22px;
+        margin-bottom: 22px;
+      }
+      .other-details {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        .outside-details {
+          height: 34px;
+          width: 34px;
+          border-radius: 50%;
+          text-align: center;
+          line-height: 34px;
+          font-size: 16px;
+          color: #fff;
+        }
+      }
+    }
+
+    .pick-color-container {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      .color-type {
+        width: 10px;
+        height: 10px;
+        margin-right: 5px;
+      }
+      .color-text {
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.colpick_rgbhex {
+  z-index: 10000;
+}

@@ -2215,21 +2215,10 @@ class DensityMap extends Component {
                               {dispersedColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -2238,21 +2227,10 @@ class DensityMap extends Component {
                               {gradualColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -2339,24 +2317,9 @@ class DensityMap extends Component {
                           {style_icon.map((item, index) => {
                             return (
                               <Option key={index} value={item.value}>
-                                <div
-                                  styl={{
-                                    display: "flex",
-                                    alignItems: "center"
-                                  }}
-                                >
-                                  <span
-                                    style={{ position: "relative", top: "2px" }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "20px" }}
-                                    />
-                                  </span>
-                                  <span style={{ marginRight: "10px" }}></span>
-                                  <span style={{ fontSize: "15px" }}>
-                                    {item.name}
-                                  </span>
+                                <div className="select-icon-column">
+                                  <IconFontSymbol icon={item.icon} />
+                                  <span>{item.name}</span>
                                 </div>
                               </Option>
                             );
@@ -2392,21 +2355,10 @@ class DensityMap extends Component {
                               {dispersedColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -2415,21 +2367,10 @@ class DensityMap extends Component {
                               {gradualColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -2548,19 +2489,10 @@ class DensityMap extends Component {
                             {dispersedColor.map((item, index) => {
                               return (
                                 <Option key={index} value={item.name}>
-                                  <span
-                                    style={{
-                                      position: "absolute",
-                                      top: "-35px"
-                                    }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "100px" }}
-                                    />
-                                  </span>
-                                  <span style={{ marginRight: "110px" }}></span>
-                                  {item.name}
+                                  <div className="select-icon-column">
+                                    <IconFontSymbol icon={item.icon} />
+                                    <span>{item.name}</span>
+                                  </div>
                                 </Option>
                               );
                             })}
@@ -2569,19 +2501,10 @@ class DensityMap extends Component {
                             {gradualColor.map((item, index) => {
                               return (
                                 <Option key={index} value={item.name}>
-                                  <span
-                                    style={{
-                                      position: "absolute",
-                                      top: "-35px"
-                                    }}
-                                  >
-                                    <IconFontSymbol
-                                      icon={item.icon}
-                                      style={{ fontSize: "100px" }}
-                                    />
-                                  </span>
-                                  <span style={{ marginRight: "110px" }}></span>
-                                  {item.name}
+                                  <div className="select-icon-column">
+                                    <IconFontSymbol icon={item.icon} />
+                                    <span>{item.name}</span>
+                                  </div>
                                 </Option>
                               );
                             })}
@@ -2782,21 +2705,10 @@ class DensityMap extends Component {
                               {dispersedColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -2805,21 +2717,10 @@ class DensityMap extends Component {
                               {gradualColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -3200,21 +3101,10 @@ class DensityMap extends Component {
                               {dispersedColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -3223,21 +3113,10 @@ class DensityMap extends Component {
                               {gradualColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -3330,21 +3209,10 @@ class DensityMap extends Component {
                               {dispersedColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -3353,21 +3221,10 @@ class DensityMap extends Component {
                               {gradualColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -3693,21 +3550,10 @@ class DensityMap extends Component {
                               {dispersedColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}
@@ -3716,21 +3562,10 @@ class DensityMap extends Component {
                               {gradualColor.map((item, index) => {
                                 return (
                                   <Option key={index} value={item.name}>
-                                    <span
-                                      style={{
-                                        position: "absolute",
-                                        top: "-35px"
-                                      }}
-                                    >
-                                      <IconFontSymbol
-                                        icon={item.icon}
-                                        style={{ fontSize: "100px" }}
-                                      />
-                                    </span>
-                                    <span
-                                      style={{ marginRight: "110px" }}
-                                    ></span>
-                                    {item.name}
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
                                   </Option>
                                 );
                               })}

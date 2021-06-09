@@ -884,16 +884,10 @@ class RadarArea extends Component {
                       {coloArr.map((item, index) => {
                         return (
                           <Option key={index} value={item.value}>
-                            <span
-                              style={{ position: "absolute", top: "-35px" }}
-                            >
-                              <IconFontSymbol
-                                icon={item.icon}
-                                style={{ fontSize: "100px" }}
-                              />
-                            </span>
-                            <span style={{ marginRight: "110px" }}></span>
-                            {item.name}
+                            <div className="select-icon-column">
+                              <IconFontSymbol icon={item.icon} />
+                              <span>{item.name}</span>
+                            </div>
                           </Option>
                         );
                       })}

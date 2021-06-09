@@ -1466,18 +1466,6 @@ class SpeciesClassification extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          {/* <SelectComponent
-                            selectOptionsArr={plotColor}
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          /> */}
                           <SelectIconColumnComponent
                             value={chartSet.color_name}
                             labelName="图表颜色"
