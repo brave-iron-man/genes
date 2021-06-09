@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, message, Table, Icon, Tree, Checkbox, Progress } from "antd";
+import PubSub from "pubsub-js";
 import store from "../../redux/config/Store";
 import { history } from "./../../App";
 import api from "./../../fetch/transcriptome";
@@ -484,7 +485,8 @@ export default class IntelligentAnalysis extends Component {
           this.setState({
             activeKey: "2"
           });
-          this.records("submit");
+          this.records();
+          PubSub.publish("intelligentRecord");
         } else {
           message.error(data.message);
         }

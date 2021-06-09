@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Icon, Table, Select, Modal, Tabs, Checkbox } from "antd";
+import PubSub from "pubsub-js";
 import {
   handleFetchGet,
   handleFetchPostJson
@@ -24,7 +25,8 @@ const intelligentColumns = [
   {
     title: "章节名称",
     dataIndex: "chapter",
-    key: "chapter"
+    key: "chapter",
+    width: 140
   },
   {
     title: "记录编号",
@@ -58,23 +60,66 @@ class GlobalIntelligentAnalysis extends Component {
 
   componentDidMount() {
     this.records();
+    this.intelligentPubSub = PubSub.subscribe(
+      "intelligentRecord",
+      (type, data) => {
+        this.records(type);
+      }
+    );
+    document.onclick = e => {
+      let modalEl = document.querySelector(".gi-analysis-component-modal");
+      let selectDropEl = document.querySelector(".ant-select-dropdown");
+      let listEl = document.querySelector(
+        ".global-intelligent-analysis-component"
+      );
+      if (
+        !(listEl && listEl.contains(e.target)) &&
+        !(selectDropEl && selectDropEl.contains(e.target)) &&
+        !(modalEl && modalEl.parentNode.contains(e.target))
+      ) {
+        this.setState({
+          modalVisible: false
+        });
+      }
+    };
+  }
+
+  componentWillUnmount() {
+    PubSub.unsubscribe(this.intelligentPubSub);
   }
 
   // 记录列表
-  records = () => {
+  records = type => {
     let { project_id } = this.state;
-    handleFetchGet(api.records + `?project_id=${project_id}`)
+    handleFetchGet(
+      api.records + `?project_id=${this.props.project_id || project_id}`
+    )
       .then(({ data }) => {
         if (data.code === 2000) {
-          this.setState({
-            recordsArr: data.record_list,
-            recordValue: data.record_list.length
-              ? data.record_list[data.record_list.length - 1]
-              : ""
-          });
-          if (data.record_list.length) {
-            this.record_info(data.record_list[data.record_list.length - 1]);
-            // this.analysisList(data.record_list[data.record_list.length - 1]);
+          if (type) {
+            let obj = {};
+            if (data.record_list.length === 1) {
+              obj = {
+                recordValue: data.record_list[0]
+              };
+              this.record_info(data.record_list[0]);
+              this.analysisList(data.record_list[0]);
+            }
+            this.setState({
+              ...obj,
+              recordsArr: data.record_list
+            });
+          } else {
+            this.setState({
+              recordsArr: data.record_list,
+              recordValue: data.record_list.length
+                ? data.record_list[data.record_list.length - 1]
+                : "暂无分析记录"
+            });
+            if (data.record_list.length) {
+              this.record_info(data.record_list[data.record_list.length - 1]);
+              this.analysisList(data.record_list[data.record_list.length - 1]);
+            }
           }
         }
       })
@@ -98,7 +143,7 @@ class GlobalIntelligentAnalysis extends Component {
               chapters: data.record_info.chapters
             },
             () => {
-              this.analysisList(record);
+              // this.analysisList(record);
             }
           );
         }
@@ -132,9 +177,9 @@ class GlobalIntelligentAnalysis extends Component {
         this.setState({
           dataSource
         });
-        if (chapters.length && chapters.length !== dataSource.length) {
-          this.analysisList(recordValue);
-        }
+        // if (chapters.length && chapters.length !== dataSource.length) {
+        //   this.analysisList(recordValue);
+        // }
       })
       .catch(err => {});
   };
@@ -153,14 +198,26 @@ class GlobalIntelligentAnalysis extends Component {
       [name]: value
     });
     this.record_info(value);
-    // this.analysisList(value);
+    this.analysisList(value);
   };
   modalChange = name => {
-    let { recordsArr } = this.state;
+    let { recordsArr, recordValue } = this.state;
     if (name === "visible" && !recordsArr.length) return;
-    this.setState(state => ({
-      [name]: !state[name]
-    }));
+    this.setState(
+      state => ({
+        [name]: !state[name]
+      }),
+      () => {
+        if (
+          name === "modalVisible" &&
+          this.state.modalVisible &&
+          recordValue &&
+          recordValue !== "暂无分析记录"
+        ) {
+          this.analysisList(recordValue);
+        }
+      }
+    );
   };
   render() {
     let {
@@ -219,10 +276,11 @@ class GlobalIntelligentAnalysis extends Component {
               </li>
             </ul>
             <Table
-              scroll={{ y: 370 }}
+              scroll={{ y: 314 }}
               pagination={false}
               columns={intelligentColumns}
               dataSource={dataSource}
+              className="giac-block-content-table"
             />
           </div>
         </div>
@@ -296,7 +354,7 @@ class GlobalIntelligentAnalysis extends Component {
                 <span>
                   <IconFont
                     icon="icon-set_shu"
-                    style={{ fontSize: 14, marginRight: 5 }}
+                    style={{ fontSize: 17, marginRight: 5 }}
                   />
                   分析参数
                 </span>

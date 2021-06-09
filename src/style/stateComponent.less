@@ -1,7 +1,7 @@
 .global-intelligent-analysis-component {
   position: fixed;
   top: 162px;
-  right: 35px;
+  right: 22px;
   z-index: 98;
   .gi-analysis-component-block {
     position: relative;
@@ -15,17 +15,18 @@
     height: 42px;
     cursor: pointer;
     background: #fafafa;
+    box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.15);
   }
 
   .gia-component-block-content {
     position: absolute;
     top: 48px;
     right: 0;
-    width: 560px;
-    height: 556px;
+    width: 480px;
+    height: 500px;
     padding: 20px 10px;
     background: #ffffff;
-    box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.19);
+    box-shadow: 0px 2px 14px 0px rgba(0, 0, 0, 0.2);
   }
 
   .giac-block-content-title {
@@ -35,6 +36,9 @@
     color: rgba(0, 0, 0, 0.85);
   }
 
+  .ant-select-selection-selected-value {
+    padding-right: 20px;
+  }
   .giac-block-content-ul {
     display: flex;
     margin: 20px 0;
@@ -53,7 +57,7 @@
   }
 
   .giacbc-ul-li2-select {
-    width: 331px;
+    width: 321px;
   }
 
   .giacb-content-ul-li3 {
@@ -68,6 +72,21 @@
   }
   .giacb-content-ul-li3--disabled {
     cursor: not-allowed;
+  }
+
+  .giac-block-content-table {
+    td {
+      padding-left: 8px;
+      padding-right: 0;
+      font-size: 13px;
+    }
+    a {
+      display: inline-block;
+      width: 275px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
   }
 }
 
