@@ -215,7 +215,7 @@ class GlobalIntelligentAnalysis extends Component {
     this.analysisList(value);
   };
   modalChange = name => {
-    let { recordsArr, recordValue } = this.state;
+    let { recordsArr, recordValue, dataSource, chapters } = this.state;
     if (name === "visible" && !recordsArr.length) return;
     this.setState(
       state => ({
@@ -226,7 +226,8 @@ class GlobalIntelligentAnalysis extends Component {
           name === "modalVisible" &&
           this.state.modalVisible &&
           recordValue &&
-          recordValue !== "暂无分析记录"
+          recordValue !== "暂无分析记录" &&
+          chapters.length !== dataSource.length
         ) {
           this.analysisList(recordValue);
         }
@@ -290,7 +291,7 @@ class GlobalIntelligentAnalysis extends Component {
               </li>
             </ul>
             <Table
-              scroll={{ y: 314 }}
+              scroll={{ y: 300 }}
               pagination={false}
               columns={intelligentColumns}
               dataSource={dataSource}
