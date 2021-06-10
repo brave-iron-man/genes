@@ -1,5 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, message, Table, Icon, Tree, Checkbox, Progress } from "antd";
+import {
+  Tabs,
+  message,
+  Table,
+  Icon,
+  Tree,
+  Checkbox,
+  Progress,
+  Modal
+} from "antd";
 import PubSub from "pubsub-js";
 import store from "../../redux/config/Store";
 import { history } from "./../../App";
@@ -168,7 +177,9 @@ export default class IntelligentAnalysis extends Component {
     sigLevel_params: "",
     dataSource: [],
     fields: "start_time",
-    order: "order "
+    order: "order ",
+    delRecord: "",
+    delVisible: false
   };
 
   componentDidMount() {
@@ -284,7 +295,7 @@ export default class IntelligentAnalysis extends Component {
           this.setState({
             activeKey: "2"
           });
-          this.records("intelligent");
+          this.records();
           PubSub.publish("intelligentRecord", {
             type: "intelligentSubmit"
           });
@@ -303,17 +314,27 @@ export default class IntelligentAnalysis extends Component {
   };
 
   // 删除一键分析记录
-  recordInfoDel = record => {
-    let { chapters_params, dataSource, recordsArr, recordValue } = this.state;
-    if (chapters_params.length !== dataSource.length) {
-      message.warning("分析进行中，无法删除，请稍后重试！");
-      return;
-    }
-    handleFetchDelete(api.record_info + "?record=" + record)
+  recordInfoDel = type => {
+    let {
+      chapters_params,
+      dataSource,
+      recordsArr,
+      recordValue,
+      delRecord
+    } = this.state;
+    // if (chapters_params.length !== dataSource.length) {
+    //   message.warning("分析进行中，无法删除，请稍后重试！");
+    //   return;
+    // }
+    this.setState({
+      delVisible: false
+    });
+    if (type === "onCancel") return;
+    handleFetchDelete(api.record_info + "?record=" + delRecord)
       .then(({ data }) => {
         if (data.code === 2000) {
           message.success("删除成功！");
-          let arr = recordsArr.filter(item => item !== record);
+          let arr = recordsArr.filter(item => item !== delRecord);
           if (arr.length && arr[0] !== recordValue) {
             this.record_info(arr[0]);
             this.analysisList(arr[0]);
@@ -334,29 +355,17 @@ export default class IntelligentAnalysis extends Component {
   };
 
   // 记录列表
-  records = type => {
+  records = () => {
     handleFetchGet(api.records + "?project_id=" + this.state.project_id)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
             recordsArr: data.record_list,
-            recordValue: data.record_list.length
-              ? type
-                ? data.record_list[0]
-                : data.record_list[data.record_list.length - 1]
-              : ""
+            recordValue: data.record_list.length ? data.record_list[0] : ""
           });
           if (data.record_list.length) {
-            this.record_info(
-              type
-                ? data.record_list[0]
-                : data.record_list[data.record_list.length - 1]
-            );
-            this.analysisList(
-              type
-                ? data.record_list[0]
-                : data.record_list[data.record_list.length - 1]
-            );
+            this.record_info(data.record_list[0]);
+            this.analysisList(data.record_list[0]);
           }
         }
       })
@@ -647,15 +656,15 @@ export default class IntelligentAnalysis extends Component {
 
   reloadChange = () => {
     let { dataSource, chapters_params, recordValue } = this.state;
-    if (
-      chapters_params.length &&
-      dataSource.length !== chapters_params.length
-    ) {
-      this.setState({
-        reload: true
-      });
-      this.analysisList(recordValue);
-    }
+    // if (
+    //   chapters_params.length &&
+    //   dataSource.length !== chapters_params.length
+    // ) {
+    this.setState({
+      reload: true
+    });
+    this.analysisList(recordValue);
+    // }
   };
 
   tableChange = (pagination, filters, sorter) => {
@@ -669,6 +678,13 @@ export default class IntelligentAnalysis extends Component {
         this.analysisList(recordValue);
       }
     );
+  };
+
+  recordInfoModal = record => {
+    this.setState({
+      delRecord: record,
+      delVisible: true
+    });
   };
 
   render() {
@@ -704,7 +720,8 @@ export default class IntelligentAnalysis extends Component {
       activeKey,
       paramsCollapse,
       submit,
-      reload
+      reload,
+      delVisible
     } = this.state;
     return (
       <div className="intelligent-analysis-page">
@@ -845,12 +862,30 @@ export default class IntelligentAnalysis extends Component {
                     value={recordValue}
                     selectArr={recordsArr}
                     labelName="一键分析记录号"
-                    selectDel={this.recordInfoDel}
+                    selectDel={this.recordInfoModal}
                     selectChange={value =>
                       this.selectChange(value, "recordValue")
                     }
                     dropdownMatchSelectWidth={false}
                   />
+                  <Modal
+                    width={650}
+                    cancelText="取消"
+                    okText="确定"
+                    title="删除分析记录"
+                    className="iapctvb-intelligent-modal"
+                    visible={delVisible}
+                    onOk={() => this.recordInfoDel("onOk")}
+                    onCancel={() => this.recordInfoDel("onCancel")}
+                  >
+                    <div className="iapctvbi-modal-title">
+                      <IconFontSymbol
+                        icon="icon-warning"
+                        style={{ fontSize: 21, marginRight: 10 }}
+                      />
+                      您确定要删除这条记录？
+                    </div>
+                  </Modal>
                 </div>
                 <div className="iapctv-box-param">
                   <div
@@ -977,12 +1012,7 @@ export default class IntelligentAnalysis extends Component {
                       </span>
                     </span>
                     <div
-                      className={`iapctvb-progress-reload ${
-                        chapters_params.length &&
-                        dataSource.length === chapters_params.length
-                          ? " iapctvb-progress-reload--finish"
-                          : ""
-                      }`}
+                      className="iapctvb-progress-reload"
                       onClick={this.reloadChange}
                     >
                       <Icon

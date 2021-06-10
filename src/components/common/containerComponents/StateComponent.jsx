@@ -92,15 +92,15 @@ class GlobalIntelligentAnalysis extends Component {
       }
     );
     document.onclick = e => {
-      let modalEl = document.querySelector(".gi-analysis-component-modal");
-      let selectDropEl = document.querySelector(".ant-select-dropdown");
+      let modalEl = document.querySelector(".gi-analysis-component-wrapmodal");
+      let selectDropEl = document.querySelector(".giacbc-ul-li2-dropdown");
       let listEl = document.querySelector(
         ".global-intelligent-analysis-component"
       );
       if (
-        !(listEl && listEl.contains(e.target)) &&
+        !listEl.contains(e.target) &&
         !(selectDropEl && selectDropEl.contains(e.target)) &&
-        !(modalEl && modalEl.parentNode.contains(e.target))
+        !(modalEl && modalEl.contains(e.target))
       ) {
         this.setState({
           modalVisible: false
@@ -110,6 +110,7 @@ class GlobalIntelligentAnalysis extends Component {
   }
 
   componentWillUnmount() {
+    document.onclick = null;
     PubSub.unsubscribe(this.intelligentPubSub);
   }
 
@@ -138,12 +139,12 @@ class GlobalIntelligentAnalysis extends Component {
             this.setState({
               recordsArr: data.record_list,
               recordValue: data.record_list.length
-                ? data.record_list[data.record_list.length - 1]
+                ? data.record_list[0]
                 : "暂无分析记录"
             });
             if (data.record_list.length) {
-              this.record_info(data.record_list[data.record_list.length - 1]);
-              this.analysisList(data.record_list[data.record_list.length - 1]);
+              this.record_info(data.record_list[0]);
+              this.analysisList(data.record_list[0]);
             }
           }
         }
@@ -243,8 +244,7 @@ class GlobalIntelligentAnalysis extends Component {
           name === "modalVisible" &&
           this.state.modalVisible &&
           recordValue &&
-          recordValue !== "暂无分析记录" &&
-          chapters.length !== dataSource.length
+          recordValue !== "暂无分析记录"
         ) {
           this.analysisList(recordValue);
         }
@@ -290,6 +290,7 @@ class GlobalIntelligentAnalysis extends Component {
                   value={recordValue}
                   onChange={value => this.selectChange(value, "recordValue")}
                   className="giacbc-ul-li2-select"
+                  dropdownClassName="giacbc-ul-li2-dropdown"
                 >
                   {recordsArr.map(item => (
                     <Option value={item} key={item}>
@@ -327,6 +328,7 @@ class GlobalIntelligentAnalysis extends Component {
             });
           }}
           className="gi-analysis-component-modal"
+          wrapClassName="gi-analysis-component-wrapmodal"
         >
           <Tabs defaultActiveKey="1" className="gia-component-modal-tab">
             <TabPane
