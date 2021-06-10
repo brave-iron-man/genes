@@ -345,7 +345,7 @@ export default class IntelligentAnalysis extends Component {
           });
           PubSub.publish("intelligentRecord", {
             type: "intelligentTotalDel",
-            record: record
+            record: delRecord
           });
         } else {
           message.error(data.message);
