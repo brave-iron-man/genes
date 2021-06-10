@@ -322,7 +322,7 @@ export default class TecMange extends Component {
       page_size: 10
     });
     this.setState({
-      tableHeight: window.screen.height - 550
+      tableHeight: window.screen.height - 490
     });
   }
   componentWillUnmount() {
@@ -864,7 +864,7 @@ export default class TecMange extends Component {
         <div
           style={{
             margin: "0 30px",
-            padding: "30px 0",
+            padding: "15px 0",
             borderBottom: "1px solid rgba(0, 0, 0, 0.1)"
           }}
         >
@@ -937,7 +937,7 @@ export default class TecMange extends Component {
                   paddingRight: 30,
                   background: "#fff"
                 }}
-                className="manage-table"
+                className="manage-table manage-table-technique"
               />
             </ConfigProvider>
             <div
