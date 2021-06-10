@@ -2248,7 +2248,7 @@ class KeggEnrichmentPlotOther extends Component {
         >
           <div className="modal-enrichment-container">
             <div className="left-container">
-              <div className="title">数值颜色</div>
+              <div className="title">数值类别</div>
               <div className="color-list">
                 {new_category_color.map(item => {
                   return (
@@ -2277,8 +2277,8 @@ class KeggEnrichmentPlotOther extends Component {
               </div>
             </div>
             <div className="right-container">
-              <div className="title">配色方案</div>
               <div className="middle-select">
+                <div className="title">配色方案</div>
                 <Select
                   value={chartParam.color_name}
                   className="chart-color-select new-right-element"
