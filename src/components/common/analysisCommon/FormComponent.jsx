@@ -3127,6 +3127,7 @@ const DelGroupModal = props => {
 class SelectDelIconComponent extends Component {
   render() {
     let {
+      selectDel,
       labelName,
       selectArr,
       isDelete,
@@ -3166,6 +3167,13 @@ class SelectDelIconComponent extends Component {
                       type="delete"
                       className="sdcaso-icon-del"
                       style={{ marginLeft: 10 }}
+                      onClick={e => {
+                        e.stopPropagation();
+                        selectDel &&
+                          selectDel(
+                            typeof item === "object" ? item.value : item
+                          );
+                      }}
                     />
                   </span>
                 </span>

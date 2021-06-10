@@ -18,6 +18,7 @@ import {
 import { intelligentChapter } from "./../../../utils/utils";
 import api from "./../../../fetch/transcriptome";
 import "./../../../style/stateComponent.less";
+import { filter } from "@amcharts/amcharts4/.internal/core/utils/Iterator";
 const { Option } = Select;
 const { TabPane } = Tabs;
 
@@ -59,7 +60,6 @@ class GlobalIntelligentAnalysis extends Component {
   };
 
   componentDidMount() {
-    let { recordValue, dataSource } = this.state;
     this.records();
     this.intelligentPubSub = PubSub.subscribe(
       "intelligentRecord",
@@ -67,12 +67,27 @@ class GlobalIntelligentAnalysis extends Component {
         if (data.type === "intelligentSubmit") {
           this.records(data.type);
         } else if (data.type === "intelligentRecordDel") {
-          let recordIndex = dataSource.findIndex(
+          let recordIndex = this.state.dataSource.findIndex(
             item => item.key === data.record
           );
           if (recordIndex !== -1) {
-            this.analysisList(recordValue);
+            this.analysisList(this.state.recordValue);
           }
+        } else if (data.type === "intelligentTotalDel") {
+          let arr = this.state.recordsArr.filter(item => item !== data.record);
+          if (arr.length && arr[0] !== this.state.recordValue) {
+            this.record_info(arr[0]);
+            this.analysisList(arr[0]);
+          }
+          if (!arr.length) {
+            this.setState({
+              dataSource: []
+            });
+          }
+          this.setState({
+            recordsArr: arr,
+            recordValue: arr.length ? arr[0] : "暂无分析记录"
+          });
         }
       }
     );
@@ -136,6 +151,7 @@ class GlobalIntelligentAnalysis extends Component {
       .catch(err => {});
   };
 
+  // 参数信息
   record_info = record => {
     handleFetchGet(api.record_info + "?record=" + record)
       .then(({ data }) => {
@@ -161,6 +177,7 @@ class GlobalIntelligentAnalysis extends Component {
       .catch(err => {});
   };
 
+  // 任务列表
   analysisList = record => {
     let { fields, order, recordValue, chapters } = this.state;
     handleFetchGet(

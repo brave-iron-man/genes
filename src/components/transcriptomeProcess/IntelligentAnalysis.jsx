@@ -9,7 +9,11 @@ import { IconFont, IconFontSymbol } from "./../common/IconFontComponent";
 import NewComparisonScheme from "./../transcriptomeProcess/diffExpAnalysis/NewComparisonScheme";
 import AnalysisSetComponent from "./../common/AnalysisSetComponent";
 import { CorrespondGroup } from "./../common/AnalysisSetCommonComponent";
-import { handleFetchPostJson, handleFetchGet } from "./../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchDelete
+} from "./../../request/request";
 import {
   SelectOwnComponent,
   InputAddonComponent,
@@ -171,6 +175,260 @@ export default class IntelligentAnalysis extends Component {
     this.records();
   }
 
+  // 提交分析
+  submit = () => {
+    let {
+      project_id,
+      treat,
+      smap,
+      method,
+      FC,
+      sigMethod,
+      sigLevel,
+      compare_name,
+      compare_detail,
+      chapters,
+      resultArr,
+      submit
+    } = this.state;
+    if (submit) return;
+    if (!compare_detail.length) {
+      message.warning("请创建比较方案！");
+      return;
+    }
+    let chaptersSort = [];
+    let compareArr = [];
+    let groupArr = [];
+    let compareBool = false;
+    let sampleBool = false;
+    compare_detail.forEach(item => {
+      item.split("_vs_").forEach(val => {
+        compareArr.push(val);
+      });
+    });
+    compareArr = Array.from(new Set(compareArr));
+    let arr = resultArr.filter(item => item.status === true);
+    arr.forEach(item => {
+      groupArr.push(item.group);
+      let subGroupArr = item.list.filter(val => val.status === true);
+      if (subGroupArr.length < 2) {
+        sampleBool = true;
+      }
+    });
+    compareArr.forEach(item => {
+      if (groupArr.indexOf(item) === -1) {
+        compareBool = true;
+      }
+    });
+    if (compareBool) {
+      message.warning(
+        "比较方案中有对应分组中未选中的分组，请重新选择对应分组，或者创建新的比较方案！"
+      );
+      return;
+    } else if (method === "DESeq2") {
+      if (groupArr.length >= 2 && sampleBool) {
+        message.warning("样品分组需大于等于2，各组样本需大于等于2！");
+        return;
+      }
+    } else if (!sigLevel) {
+      message.warning("显著性水平不能为空！");
+      return;
+    } else if (!FC) {
+      message.warning("差异倍数不能为空！");
+      return;
+    }
+    this.setState({
+      submit: true
+    });
+    chaptersOrigin.forEach(item => {
+      if (chapters.indexOf(item) !== -1) {
+        chaptersSort.push(item);
+      }
+    });
+    handleFetchPostJson(api.submit, {
+      project_id,
+      treat,
+      smap,
+      method,
+      FC,
+      sigMethod,
+      sigLevel: sigLevel === "0." ? "0" : sigLevel,
+      compare_name,
+      compare_detail,
+      chapters: chaptersSort,
+      jmap: {
+        arr: resultArr,
+        treat,
+        method,
+        FC,
+        sigMethod,
+        sigLevel: sigLevel === "0." ? "0" : sigLevel
+      }
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          message.success(
+            <span
+              style={{
+                display: "inline-block",
+                textAlign: "left",
+                verticalAlign: "top"
+              }}
+            >
+              提交成功 <br />
+              <span style={{ marginLeft: -25 }}>
+                分析记录号为：{data.record}
+              </span>
+            </span>
+          );
+          this.setState({
+            activeKey: "2"
+          });
+          this.records("intelligent");
+          PubSub.publish("intelligentRecord", {
+            type: "intelligentSubmit"
+          });
+        } else {
+          message.error(data.message);
+        }
+        this.setState({
+          submit: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          submit: false
+        });
+      });
+  };
+
+  // 删除一键分析记录
+  recordInfoDel = record => {
+    let { chapters_params, dataSource, recordsArr, recordValue } = this.state;
+    if (chapters_params.length !== dataSource.length) {
+      message.warning("分析进行中，无法删除，请稍后重试！");
+      return;
+    }
+    handleFetchDelete(api.record_info + "?record=" + record)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          message.success("删除成功！");
+          let arr = recordsArr.filter(item => item !== record);
+          if (arr.length && arr[0] !== recordValue) {
+            this.record_info(arr[0]);
+            this.analysisList(arr[0]);
+          }
+          this.setState({
+            recordsArr: arr,
+            recordValue: arr.length ? arr[0] : ""
+          });
+          PubSub.publish("intelligentRecord", {
+            type: "intelligentTotalDel",
+            record: record
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 记录列表
+  records = type => {
+    handleFetchGet(api.records + "?project_id=" + this.state.project_id)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            recordsArr: data.record_list,
+            recordValue: data.record_list.length
+              ? type
+                ? data.record_list[0]
+                : data.record_list[data.record_list.length - 1]
+              : ""
+          });
+          if (data.record_list.length) {
+            this.record_info(
+              type
+                ? data.record_list[0]
+                : data.record_list[data.record_list.length - 1]
+            );
+            this.analysisList(
+              type
+                ? data.record_list[0]
+                : data.record_list[data.record_list.length - 1]
+            );
+          }
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 参数内容
+  record_info = record => {
+    handleFetchGet(api.record_info + "?record=" + record)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            jmap_params: data.record_info.map_detail,
+            treat_params: data.record_info.map,
+            method_params: data.record_info.method,
+            FC_params: data.record_info.FC,
+            sigMethod_params: data.record_info.sigMethod,
+            sigLevel_params: data.record_info.sigLevel,
+            compare_detail_params: data.record_info.compare_detail || [],
+            compare_name_params: data.record_info.compare_name,
+            chapters_params: data.record_info.chapters
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 任务列表
+  analysisList = record => {
+    let { fields, order } = this.state;
+    handleFetchGet(
+      api.analysis_list + `?record=${record}&fields=${fields}&order=${order}`
+    )
+      .then(({ data }) => {
+        let dataSource = [];
+        if (data.code === 2000 && data.analysis_list.length) {
+          data.analysis_list.forEach(item => {
+            dataSource.push({
+              key: item.record,
+              chapter: intelligentChapter[item.chapter].title,
+              record: (
+                <a
+                  onClick={() => this.tableRoute(item)}
+                  className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
+                >
+                  {item.record}
+                </a>
+              ),
+              start_time: item.start_time,
+              end_time: item.end_time,
+              is_delete: (
+                <span
+                  className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
+                >
+                  {item.is_delete ? "是" : "否"}
+                </span>
+              )
+            });
+          });
+        }
+        this.setState({
+          dataSource,
+          reload: false
+        });
+      })
+      .catch(err => {
+        this.setState({
+          reload: false
+        });
+      });
+  };
+
   tabsChange = key => {
     let { dataSource, chapters_params, recordValue } = this.state;
     this.setState({
@@ -179,6 +437,7 @@ export default class IntelligentAnalysis extends Component {
 
     if (key === "2") {
       if (
+        recordValue &&
         chapters_params.length &&
         dataSource.length !== chapters_params.length
       ) {
@@ -374,227 +633,6 @@ export default class IntelligentAnalysis extends Component {
     this.setState(state => ({
       paramsCollapse: !state.paramsCollapse
     }));
-  };
-
-  // 提交分析
-  submit = () => {
-    let {
-      project_id,
-      treat,
-      smap,
-      method,
-      FC,
-      sigMethod,
-      sigLevel,
-      compare_name,
-      compare_detail,
-      chapters,
-      resultArr,
-      submit
-    } = this.state;
-    if (submit) return;
-    if (!compare_detail.length) {
-      message.warning("请创建比较方案！");
-      return;
-    }
-    let chaptersSort = [];
-    let compareArr = [];
-    let groupArr = [];
-    let compareBool = false;
-    let sampleBool = false;
-    compare_detail.forEach(item => {
-      item.split("_vs_").forEach(val => {
-        compareArr.push(val);
-      });
-    });
-    compareArr = Array.from(new Set(compareArr));
-    let arr = resultArr.filter(item => item.status === true);
-    arr.forEach(item => {
-      groupArr.push(item.group);
-      let subGroupArr = item.list.filter(val => val.status === true);
-      if (subGroupArr.length < 2) {
-        sampleBool = true;
-      }
-    });
-    compareArr.forEach(item => {
-      if (groupArr.indexOf(item) === -1) {
-        compareBool = true;
-      }
-    });
-    if (compareBool) {
-      message.warning(
-        "比较方案中有对应分组中未选中的分组，请重新选择对应分组，或者创建新的比较方案！"
-      );
-      return;
-    } else if (method === "DESeq2") {
-      if (groupArr.length >= 2 && sampleBool) {
-        message.warning("样品分组需大于等于2，各组样本需大于等于2！");
-        return;
-      }
-    } else if (!sigLevel) {
-      message.warning("显著性水平不能为空！");
-      return;
-    } else if (!FC) {
-      message.warning("差异倍数不能为空！");
-      return;
-    }
-    this.setState({
-      submit: true
-    });
-    chaptersOrigin.forEach(item => {
-      if (chapters.indexOf(item) !== -1) {
-        chaptersSort.push(item);
-      }
-    });
-    handleFetchPostJson(api.submit, {
-      project_id,
-      treat,
-      smap,
-      method,
-      FC,
-      sigMethod,
-      sigLevel: sigLevel === "0." ? "0" : sigLevel,
-      compare_name,
-      compare_detail,
-      chapters: chaptersSort,
-      jmap: {
-        arr: resultArr,
-        treat,
-        method,
-        FC,
-        sigMethod,
-        sigLevel: sigLevel === "0." ? "0" : sigLevel
-      }
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          message.success(
-            <span
-              style={{
-                display: "inline-block",
-                textAlign: "left",
-                verticalAlign: "top"
-              }}
-            >
-              提交成功 <br />
-              <span style={{ marginLeft: -25 }}>
-                分析记录号为：{data.record}
-              </span>
-            </span>
-          );
-          this.setState({
-            activeKey: "2"
-          });
-          this.records("intelligent");
-          PubSub.publish("intelligentRecord", {
-            type: "intelligentSubmit"
-          });
-        } else {
-          message.error(data.message);
-        }
-        this.setState({
-          submit: false
-        });
-      })
-      .catch(err => {
-        this.setState({
-          submit: false
-        });
-      });
-  };
-
-  // 记录列表
-  records = type => {
-    handleFetchGet(api.records + "?project_id=" + this.state.project_id)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            recordsArr: data.record_list,
-            recordValue: data.record_list.length
-              ? type
-                ? data.record_list[0]
-                : data.record_list[data.record_list.length - 1]
-              : ""
-          });
-          if (data.record_list.length) {
-            this.record_info(
-              type
-                ? data.record_list[0]
-                : data.record_list[data.record_list.length - 1]
-            );
-            this.analysisList(
-              type
-                ? data.record_list[0]
-                : data.record_list[data.record_list.length - 1]
-            );
-          }
-        }
-      })
-      .catch(err => {});
-  };
-
-  record_info = record => {
-    handleFetchGet(api.record_info + "?record=" + record)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            jmap_params: data.record_info.map_detail,
-            treat_params: data.record_info.map,
-            method_params: data.record_info.method,
-            FC_params: data.record_info.FC,
-            sigMethod_params: data.record_info.sigMethod,
-            sigLevel_params: data.record_info.sigLevel,
-            compare_detail_params: data.record_info.compare_detail || [],
-            compare_name_params: data.record_info.compare_name,
-            chapters_params: data.record_info.chapters
-          });
-        }
-      })
-      .catch(err => {});
-  };
-
-  analysisList = record => {
-    let { fields, order } = this.state;
-    handleFetchGet(
-      api.analysis_list + `?record=${record}&fields=${fields}&order=${order}`
-    )
-      .then(({ data }) => {
-        let dataSource = [];
-        if (data.code === 2000 && data.analysis_list.length) {
-          data.analysis_list.forEach(item => {
-            dataSource.push({
-              key: item.record,
-              chapter: intelligentChapter[item.chapter].title,
-              record: (
-                <a
-                  onClick={() => this.tableRoute(item)}
-                  className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
-                >
-                  {item.record}
-                </a>
-              ),
-              start_time: item.start_time,
-              end_time: item.end_time,
-              is_delete: (
-                <span
-                  className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
-                >
-                  {item.is_delete ? "是" : "否"}
-                </span>
-              )
-            });
-          });
-        }
-        this.setState({
-          dataSource,
-          reload: false
-        });
-      })
-      .catch(err => {
-        this.setState({
-          reload: false
-        });
-      });
   };
 
   tableRoute = obj => {
@@ -803,10 +841,11 @@ export default class IntelligentAnalysis extends Component {
               >
                 <div className="iapctv-box-intelligent">
                   <SelectDelIconComponent
-                    isDelete={false}
+                    isDelete={true}
                     value={recordValue}
                     selectArr={recordsArr}
                     labelName="一键分析记录号"
+                    selectDel={this.recordInfoDel}
                     selectChange={value =>
                       this.selectChange(value, "recordValue")
                     }
