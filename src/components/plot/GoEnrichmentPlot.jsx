@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import Highcharts from "highcharts";
 import {
   Input,
   Select,
@@ -10,10 +9,12 @@ import {
   Icon,
   message,
   Radio,
-  Tabs
+  Tabs,
+  Slider,
+  Modal
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import { CloudTitleComponent } from "./../common/plotCommon/PlotComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
 import {
   storageFn,
@@ -56,6 +57,7 @@ import {
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 import "../../style/flowerplot";
+import "../../style/goEnrichmentPlot";
 
 const { Option } = Select;
 const { TabPane } = Tabs;
@@ -63,6 +65,7 @@ class GoEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      isModalVisible: false,
       imageType: true,
       project_id: "",
       tab: -1,
@@ -96,11 +99,13 @@ class GoEnrichmentPlot extends Component {
       chartParam: {
         color_name: "first_color",
         color_name2: "first_color",
-        add_grid: false,
         number: false,
         type: "h",
         isPvalue: "Pvalue",
-        chart_type: true
+        chart_type: true,
+        coefficient: 7,
+        coefficient2: 0.75,
+        bar_padding: 0.2
       },
       themeParam: {
         main_title: "",
@@ -120,7 +125,6 @@ class GoEnrichmentPlot extends Component {
         x_text_font: "Arial",
         x_text_size: "12",
         x_text_color: "#000000",
-        x_text_rotate: "0",
         x_title2: "Go term",
         x_title_font2: "Arial",
         x_title_size2: "12",
@@ -158,11 +162,19 @@ class GoEnrichmentPlot extends Component {
       topN: "10",
 
       container_width: 500,
-      width: 0,
       heightSecond: 0,
       widthSecond: 0,
       middleRect: 220,
-      height: 0,
+
+      bar_width: 0,
+      bar_height: 0,
+      bar_margin: {
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0
+      },
+
       margin: {
         top: 40,
         left: 80,
@@ -185,7 +197,10 @@ class GoEnrichmentPlot extends Component {
         }
       ],
       selected: [false, true],
-      selectedValue: ["v", "h"]
+      selectedValue: ["v", "h"],
+      new_category_color: [],
+      new_column_color: [],
+      pick_color: "#000000"
     };
     this.chartOpen = false;
     this.uploadTimeout = null;
@@ -319,17 +334,70 @@ class GoEnrichmentPlot extends Component {
     });
   };
 
-  resizeChange = () => {
-    const { second_y_max_length, imageType, middleRect } = this.state;
+  resizeChange = name => {
+    let {
+      second_y_max_length,
+      imageType,
+      middleRect,
+      plot_data,
+      bar_margin,
+      chartParam,
+      new_category_color
+    } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
+
+    const maxLength = d3.max(plot_data.term, d => {
+      return d.length;
+    });
+    const maxCategoryLength = d3.max(plot_data.category, d => {
+      return d.length;
+    });
+    const maxlogPvalue = d3.max(plot_data.logPvalue, d => {
+      return d;
+    });
+
+    let new_category_color1 = [];
+    let new_column_color1 = [];
+    if (new_category_color.length == 0 || name == "color_name") {
+      let new_color_arr = [...valueArr[chartParam.color_name]].splice(
+        0,
+        [...new Set([...plot_data.category])].length
+      );
+      let new_category = [...new Set([...plot_data.category])];
+      new_color_arr.forEach((item, index) => {
+        let obj = {};
+        obj["color"] = item;
+        obj["name"] = new_category[index];
+        if (index == 0) {
+          obj["selected"] = true;
+        } else {
+          obj["selected"] = false;
+        }
+        new_category_color1.push(obj);
+      });
+      valueArr[chartParam.color_name].forEach((item, index) => {
+        let obj = {};
+        obj["color"] = item;
+        obj["selected"] = index == 0 ? true : false;
+        new_column_color1.push(obj);
+      });
+      this.setState({
+        new_category_color: new_category_color1,
+        new_column_color: new_column_color1
+      });
+    }
+
+    const maxWidth = maxLength * chartParam.coefficient;
+    const maxCategoryWidth = maxCategoryLength * 7;
+    let rectWidth = 350,
+      rectHeight = 350;
+
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         this.state.margin.left = second_y_max_length * 6;
         this.setState(
           {
-            width: clientWidth * 0.95,
-            height: clientHeight * 0.88,
             container_width: clientWidth * 0.95,
             heightSecond: clientHeight * 0.8,
             widthSecond:
@@ -337,7 +405,39 @@ class GoEnrichmentPlot extends Component {
           },
           () => {
             if (imageType) {
-              this.createBar();
+              if (this.state.chartParam.type === "h") {
+                bar_margin.left = maxWidth;
+                bar_margin.right = maxCategoryWidth + 100;
+                bar_margin.top = 50;
+                bar_margin.bottom = 70;
+                this.setState(
+                  {
+                    bar_width: bar_margin.left + rectWidth + bar_margin.right,
+                    bar_height: clientHeight * chartParam.coefficient2,
+                    rectWidth: rectWidth,
+                    maxlogPvalue: maxlogPvalue
+                  },
+                  () => {
+                    this.createBar();
+                  }
+                );
+              } else {
+                bar_margin.left = 70;
+                bar_margin.right = maxCategoryWidth + 100;
+                bar_margin.top = 50;
+                bar_margin.bottom = maxWidth;
+                this.setState(
+                  {
+                    bar_width: clientWidth * chartParam.coefficient2,
+                    bar_height: bar_margin.top + rectHeight + bar_margin.bottom,
+                    rectHeight: rectHeight,
+                    maxlogPvalue: maxlogPvalue
+                  },
+                  () => {
+                    this.createBar();
+                  }
+                );
+              }
             } else {
               this.createFactor();
             }
@@ -714,7 +814,7 @@ class GoEnrichmentPlot extends Component {
     if (param == "chartParam") {
       chartParam[name] = value;
       if (imageTypes == "bar") {
-        this.createBar();
+        this.resizeChange(name);
       } else {
         this.createFactor();
       }
@@ -747,6 +847,20 @@ class GoEnrichmentPlot extends Component {
     );
   };
 
+  transparencyChange = (value, key) => {
+    const chartParam = this.state.chartParam;
+    chartParam[key] = value;
+    this.setState(
+      {
+        chartParam: chartParam
+      },
+      () => {
+        this.updateFn();
+        this.resizeChange();
+      }
+    );
+  };
+
   selectClick = index => {
     let { selected, selectedValue, chartParam, xaxisParam } = this.state;
     for (let i = 0; i < selected.length; i++) {
@@ -756,11 +870,8 @@ class GoEnrichmentPlot extends Component {
     chartParam["type"] = selectedValue[selected.indexOf(true)];
     chartParam["chart_type"] =
       selectedValue[selected.indexOf(true)] == "v" ? true : false;
-    if (chartParam.chart_type) {
-      xaxisParam["x_text_rotate"] = "90";
-    } else {
-      xaxisParam["x_text_rotate"] = "0";
-    }
+    chartParam["coefficient2"] =
+      selectedValue[selected.indexOf(true)] === "h" ? 0.8 : 0.9;
     this.setState(
       {
         selected,
@@ -769,7 +880,7 @@ class GoEnrichmentPlot extends Component {
       },
       () => {
         this.updateFn();
-        this.createBar();
+        this.resizeChange();
       }
     );
   };
@@ -784,18 +895,11 @@ class GoEnrichmentPlot extends Component {
           .attr("font-size", xaxisParam.x_text_size2)
           .attr("font-family", xaxisParam.x_text_font2);
       } else {
-        this.diffStatsCharts.update({
-          xAxis: {
-            labels: {
-              rotation: Number(xaxisParam.x_text_rotate),
-              style: {
-                color: xaxisParam.x_text_color,
-                fontSize: xaxisParam.x_text_size,
-                fontFamily: xaxisParam.x_text_font
-              }
-            }
-          }
-        });
+        d3.select(".bar-xAxis-container")
+          .selectAll("text")
+          .attr("fill", xaxisParam.x_text_color)
+          .attr("font-size", xaxisParam.x_text_size)
+          .attr("font-family", xaxisParam.x_text_font);
       }
     } else {
       if (imageTypes == "factor") {
@@ -805,17 +909,11 @@ class GoEnrichmentPlot extends Component {
           .attr("font-size", yaxisParam.y_text_size2)
           .attr("font-family", yaxisParam.y_text_font2);
       } else {
-        this.diffStatsCharts.update({
-          yAxis: {
-            labels: {
-              style: {
-                color: yaxisParam.y_text_color,
-                fontSize: yaxisParam.y_text_size,
-                fontFamily: yaxisParam.y_text_font
-              }
-            }
-          }
-        });
+        d3.select(".bar-yAxis-container")
+          .selectAll("text")
+          .attr("fill", yaxisParam.y_text_color)
+          .attr("font-size", yaxisParam.y_text_size)
+          .attr("font-family", yaxisParam.y_text_font);
       }
     }
   };
@@ -831,16 +929,12 @@ class GoEnrichmentPlot extends Component {
           .attr("font-size", themeParam.main_title_size2)
           .attr("font-family", themeParam.main_title_font2);
       } else {
-        this.diffStatsCharts.update({
-          title: {
-            text: themeParam.main_title,
-            style: {
-              color: themeParam.main_title_color,
-              fontSize: themeParam.main_title_size,
-              fontFamily: themeParam.main_title_font
-            }
-          }
-        });
+        d3.select(".bar-main-title-container")
+          .selectAll("text")
+          .text(themeParam.main_title)
+          .attr("fill", themeParam.main_title_color)
+          .attr("font-size", themeParam.main_title_size)
+          .attr("font-family", themeParam.main_title_font);
       }
     } else if (param == "xaxisParam") {
       if (imageTypes == "factor") {
@@ -851,18 +945,12 @@ class GoEnrichmentPlot extends Component {
           .attr("font-size", xaxisParam.x_title_size2)
           .attr("font-family", xaxisParam.x_title_font2);
       } else {
-        this.diffStatsCharts.update({
-          xAxis: {
-            title: {
-              text: xaxisParam.x_title,
-              style: {
-                color: xaxisParam.x_title_color,
-                fontSize: xaxisParam.x_title_size,
-                fontFamily: xaxisParam.x_title_font
-              }
-            }
-          }
-        });
+        d3.select(".bar-xAxis-title-container")
+          .selectAll("text")
+          .text(xaxisParam.x_title)
+          .attr("fill", xaxisParam.x_title_color)
+          .attr("font-size", xaxisParam.x_title_size)
+          .attr("font-family", xaxisParam.x_title_font);
       }
     } else {
       if (imageTypes == "factor") {
@@ -873,18 +961,12 @@ class GoEnrichmentPlot extends Component {
           .attr("font-size", yaxisParam.y_title_size2)
           .attr("font-family", yaxisParam.y_title_font2);
       } else {
-        this.diffStatsCharts.update({
-          yAxis: {
-            title: {
-              text: yaxisParam.y_title,
-              style: {
-                color: yaxisParam.y_title_color,
-                fontSize: yaxisParam.y_title_size,
-                fontFamily: yaxisParam.y_title_font
-              }
-            }
-          }
-        });
+        d3.select(".bar-yAxis-title-container")
+          .selectAll("text")
+          .text(yaxisParam.y_title)
+          .attr("fill", yaxisParam.y_title_color)
+          .attr("font-size", yaxisParam.y_title_size)
+          .attr("font-family", yaxisParam.y_title_font);
       }
     }
   };
@@ -898,34 +980,9 @@ class GoEnrichmentPlot extends Component {
       },
       () => {
         this.updateFn();
+        this.resizeChange();
       }
     );
-
-    if (name == "add_grid") {
-      this.diffStatsCharts.update({
-        yAxis: {
-          gridLineWidth: chartParam.add_grid ? 1 : 0
-        },
-        xAxis: {
-          gridLineWidth: chartParam.add_grid ? 1 : 0
-        }
-      });
-    } else {
-      this.diffStatsCharts.update({
-        plotOptions: {
-          column: {
-            dataLabels: {
-              enabled: chartParam.number
-            }
-          },
-          bar: {
-            dataLabels: {
-              enabled: chartParam.number
-            }
-          }
-        }
-      });
-    }
   };
 
   radioChange = (e, name) => {
@@ -952,7 +1009,13 @@ class GoEnrichmentPlot extends Component {
   };
 
   fixColor = val => {
-    const { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
+    let {
+      themeParam,
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      pick_color
+    } = this.state;
     if (val == ".theme-color") {
       return colorPrefix(themeParam.main_title_color);
     } else if (val == ".chartparam-color") {
@@ -963,8 +1026,10 @@ class GoEnrichmentPlot extends Component {
       return colorPrefix(yaxisParam.y_title_color);
     } else if (val == ".xaxis-text-color") {
       return colorPrefix(xaxisParam.x_text_color);
-    } else {
+    } else if (val == ".yaxis-text-color") {
       return colorPrefix(yaxisParam.y_text_color);
+    } else {
+      return colorPrefix(pick_color);
     }
   };
 
@@ -975,12 +1040,15 @@ class GoEnrichmentPlot extends Component {
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
-        const {
+        let {
           imageType,
           themeParam,
           chartParam,
           xaxisParam,
-          yaxisParam
+          yaxisParam,
+          pick_color,
+          new_category_color,
+          new_column_color
         } = this.state;
         if (val == ".theme-color") {
           themeParam[imageType ? "main_title_color" : "main_title_color2"] =
@@ -1000,16 +1068,33 @@ class GoEnrichmentPlot extends Component {
         } else if (val == ".xaxis-text-color") {
           xaxisParam[imageType ? "x_text_color" : "x_text_color2"] = "#" + hex;
           this.updateMethodTag("xaxisParam", imageType ? "bar" : "factor");
-        } else {
+        } else if (val == ".yaxis-text-color") {
           yaxisParam[imageType ? "y_text_color" : "y_text_color2"] = "#" + hex;
           this.updateMethodTag("yaxisParam", imageType ? "bar" : "factor");
+        } else {
+          pick_color = "#" + hex;
+          new_category_color.forEach(item => {
+            if (item.selected) {
+              item.color = pick_color;
+            }
+          });
+          new_column_color.forEach(item => {
+            if (item.color == pick_color) {
+              item.selected = true;
+            } else {
+              item.selected = false;
+            }
+          });
         }
         this.setState(
           {
             chartParam: chartParam,
             themeParam: themeParam,
             xaxisParam: xaxisParam,
-            yaxisParam: yaxisParam
+            yaxisParam: yaxisParam,
+            pick_color: pick_color,
+            new_category_color: new_category_color,
+            new_column_color: new_column_color
           },
           () => {
             this.updateFn();
@@ -1021,14 +1106,23 @@ class GoEnrichmentPlot extends Component {
   };
 
   downloadButton = value => {
-    let svg, width, height, legend;
+    let svg, width, height;
+    const {
+      bar_margin,
+      rectWidth,
+      rectHeight,
+      bar_height,
+      bar_width
+    } = this.state;
     if (this.state.imageType) {
-      svg = document.querySelector(".highcharts-root");
-      svg.removeAttribute("style");
-      svg.removeAttribute("viewBox");
-      width = svg.clientWidth;
-      height = svg.clientHeight;
-      legend = document.querySelectorAll(".highcharts-legend")[1];
+      svg = document.querySelector("#goenrich");
+      if (this.state.chartParam.type === "h") {
+        width = bar_margin.left + rectWidth + bar_margin.right;
+        height = bar_height;
+      } else {
+        width = bar_width;
+        height = bar_margin.top + rectHeight + bar_margin.bottom;
+      }
     } else {
       svg = document.querySelector("#chart-second");
       width = this.state.widthSecond;
@@ -1040,14 +1134,11 @@ class GoEnrichmentPlot extends Component {
       return;
     }
     const xml = new XMLSerializer().serializeToString(svg);
-    let legend_xml;
-    if (legend !== undefined) {
-      legend_xml = new XMLSerializer().serializeToString(legend);
-    }
+
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: this.state.imageType ? "柱状图" : "因子图",
-      legend: legend_xml ? legend_xml : "",
+      legend: "",
       type: value,
       size: [width, height]
     })
@@ -1063,178 +1154,419 @@ class GoEnrichmentPlot extends Component {
       });
   };
 
+  dataMethod = plot_data => {
+    const Pvalue = plot_data.Pvalue,
+      logPvalue = plot_data.logPvalue,
+      term = plot_data.term,
+      category = [...plot_data.category],
+      category1 = [...new Set(category)];
+    let series = [];
+    let obj_other = {};
+    category1.forEach(item => {
+      obj_other[item] = [];
+      category.forEach((data, index) => {
+        if (item === data) {
+          let obj = {};
+          obj["category_tips"] = data;
+          obj["Pvalue"] = Pvalue[index];
+          obj["logPvalue"] = logPvalue[index];
+          obj["term"] = term[index];
+          obj_other[item].push(obj);
+        }
+      });
+    });
+
+    for (let key in obj_other) {
+      obj_other[key].forEach(item => {
+        series.push(item);
+      });
+    }
+    let term_new = [];
+    series.forEach(item => {
+      term_new.push(item.term);
+    });
+    return { series: series, term: term_new, category: category1 };
+  };
+
   createBar = () => {
     const {
+      bar_width,
+      bar_height,
+      bar_margin,
       chartParam,
       themeParam,
       xaxisParam,
       yaxisParam,
-      plot_data
+      rectWidth,
+      rectHeight,
+      maxlogPvalue,
+      plot_data,
+      new_category_color
     } = this.state;
 
-    const term = plot_data.term,
-      Pvalue = plot_data.Pvalue,
-      category = plot_data.category,
-      logPvalue = plot_data.logPvalue;
-    let chart_data = [];
-    term.forEach((item, index) => {
-      let obj = {};
-      obj["term"] = item;
-      obj["category"] = category[index];
-      obj["Pvalue"] = Pvalue[index];
-      obj["logPvalue"] = logPvalue[index];
-      chart_data.push(obj);
-    });
-    const newArr = [...new Set([...category])];
+    let data = this.dataMethod(plot_data);
+    d3.selectAll(".charts").select("svg").remove();
+    const svg = d3
+      .select(".charts")
+      .append("svg")
+      .attr("id", "goenrich")
+      .attr("width", bar_width)
+      .attr("height", bar_height);
 
-    const series = [],
-      colorArr = valueArr[chartParam.color_name],
-      series_data = [],
-      legendStyleDetail = `display:inline-block;width:10px;height:10px;margin-right:5px`,
-      legendStyleContainer = `display:flex;align-items:center;padding-top:5px`;
-    const term1 = [...term];
-    term1.length = 0;
-    newArr.forEach(item => {
-      chart_data.forEach(data => {
-        if (item === data.category) {
-          series_data.push(data);
-        }
+    const legend_container = svg
+      .append("g")
+      .attr(
+        "transform",
+        `translate(${bar_width - bar_margin.right + 40},${bar_margin.top})`
+      )
+      .attr("class", "legend-container");
+
+    legend_container
+      .selectAll(".legend-rect-detail")
+      .data(data.category)
+      .enter()
+      .append("rect")
+      .attr("x", 0)
+      .attr("y", (d, index) => {
+        return 25 * index + 10;
+      })
+      .attr("width", 15)
+      .attr("height", 15)
+      .attr("fill", (d, index) => {
+        return new_category_color[index].color;
       });
-    });
-    series_data.forEach(item => {
-      let obj = {};
-      obj["y"] = item.logPvalue;
-      obj["color"] = colorArr[newArr.indexOf(item.category)];
-      obj["category"] = item.category;
-      obj["term"] = item.term;
-      obj["Pvalue"] = item.Pvalue;
-      series.push(obj);
-      term1.push(item.term);
-    });
 
-    this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
-      chart: {
-        type: "column",
-        inverted: chartParam.type === "v" ? false : true
-      },
-      credits: { enabled: false },
-      exporting: {
-        enabled: false
-      },
-      title: {
-        text: themeParam.main_title,
-        style: {
-          color: themeParam.main_title_color,
-          fontSize: themeParam.main_title_size,
-          fontFamily: themeParam.main_title_font
-        }
-      },
-      xAxis: {
-        categories: term1,
-        title: {
-          text: xaxisParam.x_title,
-          style: {
-            color: xaxisParam.x_title_color,
-            fontSize: xaxisParam.x_title_size,
-            fontFamily: xaxisParam.x_title_font
-          }
-        },
-        labels: {
-          rotation: Number(xaxisParam.x_text_rotate),
-          autoRotationLimit: 60,
-          style: {
-            color: xaxisParam.x_text_color,
-            fontSize: xaxisParam.x_text_size,
-            fontFamily: xaxisParam.x_text_font
-          }
-        },
-        lineWidth: 1,
-        gridLineColor: "#e6e6e6",
-        gridLineWidth: chartParam.add_grid ? 1 : 0,
-        tickWidth: 1,
-        lineColor: "#666",
-        tickColor: "#666"
-      },
-      yAxis: {
-        min: 0,
-        title: {
-          text: yaxisParam.y_title,
-          style: {
-            color: yaxisParam.y_title_color,
-            fontSize: yaxisParam.y_title_size,
-            fontFamily: yaxisParam.y_text_font
-          }
-        },
-        labels: {
-          style: {
-            color: yaxisParam.y_text_color,
-            fontSize: yaxisParam.y_text_size,
-            fontFamily: yaxisParam.y_text_font
-          }
-        },
-        lineWidth: 1,
-        gridLineColor: "#e6e6e6",
-        gridLineWidth: chartParam.add_grid ? 1 : 0,
-        tickWidth: 1,
-        lineColor: "#666",
-        tickColor: "#666"
-      },
-      plotOptions: {
-        column: {
-          dataLabels: {
-            enabled: chartParam.number,
-            style: {
-              fontWeight: 0,
-              fontSize: "12px",
-              color: "#000000"
-            }
-          },
-          pointPadding: 0
-        },
+    legend_container
+      .selectAll(".legend-text-detail")
+      .data(data.category)
+      .enter()
+      .append("text")
+      .text(d => {
+        return d;
+      })
+      .attr("x", 20)
+      .attr("y", (d, index) => {
+        return 25 * index + 22;
+      });
 
-        series: {
-          stacking: chartParam.chart_type ? null : "normal",
-          events: {
-            legendItemClick: function () {
-              return false;
-            }
-          }
-        }
-      },
-      tooltip: {
-        useHTML: true,
-        formatter: function () {
-          let style = "line-height: 30px;display: block;";
-          return `<div style=${style}>${this.x}</div>
-          <div style=${style}><span>category: </span>${this.point.options.category}</div>
-          <div style=${style}><span>Pvalue: </span>${this.point.options.Pvalue}</div>`;
-        }
-      },
-      legend: {
-        layout: "vertical",
-        align: "right",
-        verticalAlign: "top",
-        floating: false,
-        x: -40,
-        y: 50,
-        useHTML: true,
-        symbolWidth: 0.001,
-        symbolHeight: 0.001,
-        symbolRadius: 0.001,
-        labelFormatter() {
-          let str = "";
-          newArr.forEach(item => {
-            str += `<div style=${legendStyleContainer}><span style=${
-              legendStyleDetail +
-              ";background:" +
-              colorArr[newArr.indexOf(item)]
-            }></span>${item}</div>`;
-          });
-          return str;
-        }
-      },
-      series: [{ name: "Pvalue", data: series }]
-    });
+    if (chartParam.type == "h") {
+      const xScale = d3
+        .scaleBand()
+        .domain(data.term)
+        .rangeRound([bar_margin.top, bar_height - bar_margin.bottom])
+        .padding(Number(chartParam.bar_padding));
+
+      let yMax =
+        d3.ticks(0, maxlogPvalue, 10)[
+          d3.ticks(0, maxlogPvalue, 10).length - 1
+        ] + d3.tickStep(0, maxlogPvalue, 10);
+
+      const yScale = d3
+        .scaleLinear()
+        .range([bar_margin.left, bar_margin.left + rectWidth])
+        .domain([0, yMax]);
+
+      const yAxis = d3.axisBottom(yScale);
+      const xAxis = d3.axisLeft(xScale);
+      svg
+        .append("g")
+        .attr("transform", `translate(${bar_margin.left},0)`)
+        .attr("class", "bar-xAxis-container")
+        .call(xAxis)
+        .call(g => {
+          g.selectAll("text")
+            .attr("class", "bar-xAxis-text")
+            .attr("fill", xaxisParam.x_text_color)
+            .attr("font-size", xaxisParam.x_text_size)
+            .attr("font-family", xaxisParam.x_text_font);
+        });
+
+      svg
+        .append("g")
+        .attr("transform", `translate(0,${bar_height - bar_margin.bottom})`)
+        .attr("class", "bar-yAxis-container")
+        .call(yAxis)
+        .call(g => {
+          g.selectAll("text")
+            .attr("class", "bar-yAxis-text")
+            .attr("fill", yaxisParam.y_text_color)
+            .attr("font-size", yaxisParam.y_text_size)
+            .attr("font-family", yaxisParam.y_text_font);
+        });
+
+      svg
+        .append("g")
+        .attr("transform", `translate(${bar_margin.left},${0})`)
+        .attr("class", "bar-text-container")
+        .selectAll(".bar-text-details")
+        .data(data.series)
+        .enter()
+        .append("text")
+        .text(d => {
+          return d.logPvalue;
+        })
+        .attr("text-anchor", "middle")
+        .attr("x", d => {
+          return yScale(d.logPvalue) - yScale(0) + 20;
+        })
+        .attr("y", d => {
+          return xScale(d.term) + xScale.bandwidth() / 2 + 5;
+        })
+        .attr("display", chartParam.number ? "block" : "none")
+        .attr("font-size", 12);
+
+      svg
+        .append("g")
+        .attr("transform", `translate(${bar_margin.left},${0})`)
+        .attr("class", "bar-container")
+        .selectAll(".bar-detail")
+        .data(data.series)
+        .enter()
+        .append("rect")
+        .attr("x", 0)
+        .attr("y", d => {
+          return xScale(d.term);
+        })
+        .attr("height", xScale.bandwidth())
+        .attr("cursor", "pointer")
+        .on("mousemove", function (e) {
+          let x_offset = d3.mouse(this)[0];
+          let y_offset = d3.mouse(this)[1];
+          d3.select(".tool-tips-container")
+            .style("display", "block")
+            .style("left", x_offset + bar_margin.left + 20 + "px")
+            .style("top", y_offset + "px")
+            .style("border-color", d3.select(this).attr("fill"));
+          d3.select(".name").text(e.term);
+          d3.select(".category-name").text(`category: ${e.category_tips}`);
+          d3.select(".value").text(`Pvalue: ${e.Pvalue}`);
+        })
+        .on("mouseout", () => {
+          d3.select(".tool-tips-container").style("display", "none");
+        })
+        .attr("fill", d => {
+          return new_category_color[data.category.indexOf(d.category_tips)]
+            .color;
+        })
+        .transition()
+        .duration(1000)
+        .attr("width", d => {
+          return yScale(d.logPvalue) - yScale(0);
+        });
+
+      svg
+        .append("g")
+        .attr(
+          "transform",
+          `translate(${bar_margin.left + rectWidth / 2},${bar_margin.top / 2})`
+        )
+        .attr("class", "bar-main-title-container")
+        .append("text")
+        .text(themeParam.main_title)
+        .attr("text-anchor", "middle")
+        .attr("font-size", themeParam.main_title_size)
+        .attr("font-family", themeParam.main_title_font)
+        .attr("color", themeParam.main_title_color);
+
+      svg
+        .append("g")
+        .attr("class", "bar-xAxis-title-container")
+        .attr(
+          "transform",
+          `translate(${20},${
+            bar_margin.top +
+            (bar_height - bar_margin.top - bar_margin.bottom) / 2
+          }) rotate(-90)`
+        )
+        .append("text")
+        .text(xaxisParam.x_title)
+        .attr("class", "bar-xAxis-title-text")
+        .attr("text-anchor", "middle")
+        .attr("fill", xaxisParam.x_title_color)
+        .attr("font-size", xaxisParam.x_title_size)
+        .attr("font-family", xaxisParam.x_title_font);
+
+      svg
+        .append("g")
+        .attr("class", "bar-yAxis-title-container")
+        .attr(
+          "transform",
+          `translate(${bar_margin.left + rectWidth / 2},${
+            bar_height - bar_margin.bottom + 40
+          })`
+        )
+        .append("text")
+        .text(yaxisParam.y_title)
+        .attr("class", "bar-yAxis-title-text")
+        .attr("text-anchor", "middle")
+        .attr("fill", yaxisParam.y_title_color)
+        .attr("font-size", yaxisParam.y_title_size)
+        .attr("font-family", yaxisParam.y_title_font);
+    } else {
+      const xScale = d3
+        .scaleBand()
+        .domain(data.term)
+        .rangeRound([bar_margin.left, bar_width - bar_margin.right])
+        .padding(Number(chartParam.bar_padding));
+
+      let yMax =
+        d3.ticks(0, maxlogPvalue, 10)[
+          d3.ticks(0, maxlogPvalue, 10).length - 1
+        ] + d3.tickStep(0, maxlogPvalue, 10);
+
+      const yScale = d3
+        .scaleLinear()
+        .range([bar_margin.top + rectHeight, bar_margin.top])
+        .domain([0, yMax]);
+
+      const yAxis = d3.axisLeft(yScale);
+      const xAxis = d3.axisBottom(xScale);
+
+      svg
+        .append("g")
+        .attr("transform", `translate(${0},${bar_margin.top + rectHeight})`)
+        .attr("class", "bar-xAxis-container")
+        .call(xAxis)
+        .call(g => {
+          g.selectAll("text")
+            .attr("class", "bar-xAxis-text")
+            .attr("transform", `rotate(90 1 13)`)
+            .attr("text-anchor", "start")
+            .attr("fill", xaxisParam.x_text_color)
+            .attr("font-size", xaxisParam.x_text_size)
+            .attr("font-family", xaxisParam.x_text_font);
+        });
+
+      svg
+        .append("g")
+        .attr("transform", `translate(${bar_margin.left},${0})`)
+        .attr("class", "bar-yAxis-container")
+        .call(yAxis)
+        .call(g => {
+          g.selectAll("text")
+            .attr("class", "bar-yAxis-text")
+            .attr("fill", yaxisParam.y_text_color)
+            .attr("font-size", yaxisParam.y_text_size)
+            .attr("font-family", yaxisParam.y_text_font);
+        });
+
+      svg
+        .append("g")
+        .attr("transform", `translate(${0},${0})`)
+        .attr("class", "bar-text-container")
+        .selectAll(".bar-text-details")
+        .data(data.series)
+        .enter()
+        .append("text")
+        .text(d => {
+          return d.logPvalue;
+        })
+        .attr("text-anchor", "middle")
+        .attr("x", d => {
+          return xScale(d.term) + xScale.bandwidth() / 2;
+        })
+        .attr("y", d => {
+          return (
+            bar_margin.top + rectHeight - (-yScale(d.logPvalue) + yScale(0)) - 5
+          );
+        })
+        .attr("display", chartParam.number ? "block" : "none")
+        .attr("font-size", 12);
+
+      svg
+        .append("g")
+        .attr("transform", `translate(${0},${0})`)
+        .attr("class", "bar-container")
+        .selectAll(".bar-detail")
+        .data(data.series)
+        .enter()
+        .append("rect")
+        .attr("x", d => {
+          return xScale(d.term);
+        })
+
+        .attr("width", xScale.bandwidth())
+        .on("mousemove", function (e) {
+          let x_offset = d3.mouse(this)[0];
+          let y_offset = d3.mouse(this)[1];
+          d3.select(".tool-tips-container")
+            .style("display", "block")
+            .style("left", x_offset + 20 + "px")
+            .style("top", y_offset + "px")
+            .style("border-color", d3.select(this).attr("fill"));
+          d3.select(".name").text(e.term);
+          d3.select(".category-name").text(`category: ${e.category_tips}`);
+          d3.select(".value").text(`Pvalue: ${e.Pvalue}`);
+        })
+        .on("mouseout", () => {
+          d3.select(".tool-tips-container").style("display", "none");
+        })
+        .attr("fill", d => {
+          return new_category_color[data.category.indexOf(d.category_tips)]
+            .color;
+        })
+        .attr("y", yScale(0))
+        .transition()
+        .duration(1000)
+        .attr("y", d => {
+          return (
+            bar_margin.top + rectHeight - (-yScale(d.logPvalue) + yScale(0))
+          );
+        })
+        .attr("height", d => {
+          return -yScale(d.logPvalue) + yScale(0);
+        });
+
+      svg
+        .append("g")
+        .attr(
+          "transform",
+          `translate(${
+            (bar_width - bar_margin.left - bar_margin.right) / 2 +
+            bar_margin.left
+          },${bar_margin.top / 2})`
+        )
+        .attr("class", "bar-main-title-container")
+        .append("text")
+        .text(themeParam.main_title)
+        .attr("text-anchor", "middle")
+        .attr("font-size", themeParam.main_title_size)
+        .attr("font-family", themeParam.main_title_font)
+        .attr("color", themeParam.main_title_color);
+
+      svg
+        .append("g")
+        .attr("class", "bar-xAxis-title-container")
+        .attr(
+          "transform",
+          `translate(${
+            (bar_width - bar_margin.left - bar_margin.right) / 2 +
+            bar_margin.left
+          },${bar_margin.top + rectHeight + bar_margin.bottom - 40})`
+        )
+        .append("text")
+        .text(xaxisParam.x_title)
+        .attr("class", "bar-xAxis-title-text")
+        .attr("text-anchor", "middle")
+        .attr("fill", xaxisParam.x_title_color)
+        .attr("font-size", xaxisParam.x_title_size)
+        .attr("font-family", xaxisParam.x_title_font);
+
+      svg
+        .append("g")
+        .attr("class", "bar-yAxis-title-container")
+        .attr(
+          "transform",
+          `translate(20,${bar_margin.top + rectHeight / 2}) rotate(-90)`
+        )
+        .append("text")
+        .text(yaxisParam.y_title)
+        .attr("class", "bar-yAxis-title-text")
+        .attr("text-anchor", "middle")
+        .attr("fill", yaxisParam.y_title_color)
+        .attr("font-size", yaxisParam.y_title_size)
+        .attr("font-family", yaxisParam.y_title_font);
+    }
   };
 
   createFactor = () => {
@@ -1680,6 +2012,103 @@ class GoEnrichmentPlot extends Component {
     });
   };
 
+  modalContent = () => {
+    this.setState(
+      {
+        isModalVisible: true
+      },
+      () => {
+        this.uploadTimeout = setTimeout(() => {
+          this.colorSelect(".modal-color", ".modal-color-colpick");
+        }, 500);
+      }
+    );
+  };
+
+  handleOk = () => {
+    this.setState({
+      isModalVisible: false
+    });
+    this.createBar();
+  };
+
+  handleCancel = () => {
+    const { chartParam, plot_data } = this.state;
+    let new_color_arr = [...valueArr[chartParam.color_name]].splice(
+      0,
+      [...new Set([...plot_data.category])].length
+    );
+    let new_category = [...new Set([...plot_data.category])];
+    let new_category_color = [];
+    new_color_arr.forEach((item, index) => {
+      let obj = {};
+      obj["color"] = item;
+      obj["name"] = new_category[index];
+      if (index == 0) {
+        obj["selected"] = true;
+      } else {
+        obj["selected"] = false;
+      }
+      new_category_color.push(obj);
+    });
+
+    let new_column_color = [];
+    valueArr[chartParam.color_name].forEach((item, index) => {
+      let obj = {};
+      obj["color"] = item;
+      obj["selected"] = index == 0 ? true : false;
+      new_column_color.push(obj);
+    });
+
+    this.setState({
+      new_category_color: new_category_color,
+      new_column_color: new_column_color,
+      isModalVisible: false
+    });
+  };
+
+  selectColor = (name, color) => {
+    let { new_category_color, new_column_color } = this.state;
+    new_category_color.forEach(item => {
+      if (item.name === name) {
+        item.selected = true;
+      } else {
+        item.selected = false;
+      }
+    });
+    new_column_color.forEach(item => {
+      if (item.color == color) {
+        item.selected = true;
+      } else {
+        item.selected = false;
+      }
+    });
+    this.setState({
+      new_category_color: new_category_color,
+      new_column_color: new_column_color
+    });
+  };
+
+  selectDetailColor = color => {
+    let { new_category_color, new_column_color } = this.state;
+    new_column_color.forEach(item => {
+      if (item.color == color) {
+        item.selected = true;
+      } else {
+        item.selected = false;
+      }
+    });
+    new_category_color.forEach(item => {
+      if (item.selected) {
+        item.color = color;
+      }
+    });
+    this.setState({
+      new_category_color: new_category_color,
+      new_column_color: new_column_color
+    });
+  };
+
   render() {
     const {
       imageType,
@@ -1707,7 +2136,9 @@ class GoEnrichmentPlot extends Component {
       xaxisParam,
       yaxisParam,
       padjustMethod,
-      topN
+      topN,
+      new_category_color,
+      new_column_color
     } = this.state;
 
     const downMenu = (
@@ -1729,6 +2160,114 @@ class GoEnrichmentPlot extends Component {
 
     return (
       <div className="plot bar-plot">
+        <Modal
+          title="颜色编辑"
+          visible={this.state.isModalVisible}
+          onOk={this.handleOk}
+          onCancel={this.handleCancel}
+          okText="确定"
+          cancelText="取消"
+          width="640px"
+        >
+          <div className="modal-enrichment-container">
+            <div className="left-container">
+              <div className="title">数值类别</div>
+              <div className="color-list">
+                {new_category_color.map(item => {
+                  return (
+                    <div
+                      className="list-detail"
+                      key={item.name}
+                      style={{
+                        cursor: "pointer",
+                        background: item.selected ? "#F5F5F5" : "#ffffff"
+                      }}
+                      onClick={() => this.selectColor(item.name, item.color)}
+                    >
+                      <span
+                        className="first-span"
+                        style={{ background: item.color }}
+                      ></span>
+                      <span
+                        className="second-span"
+                        style={{ color: item.selected ? "#53A9FF" : "#000000" }}
+                      >
+                        {item.name}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="right-container">
+              <div className="middle-select">
+                <div className="title">配色方案</div>
+                <Select
+                  value={chartParam.color_name}
+                  className="chart-color-select new-right-element"
+                  onChange={value =>
+                    this.formValueChange(
+                      value,
+                      "color_name",
+                      "chartParam",
+                      "bar",
+                      "chart"
+                    )
+                  }
+                >
+                  {coloArr.map((item, index) => {
+                    return (
+                      <Option key={index} value={item.value}>
+                        <div className="select-icon-column">
+                          <IconFontSymbol icon={item.icon} />
+                          <span>{item.name}</span>
+                        </div>
+                      </Option>
+                    );
+                  })}
+                </Select>
+              </div>
+
+              <div className="bottom-container">
+                {new_column_color.map((item, index) => {
+                  return (
+                    <div key={index}>
+                      {!item.selected ? (
+                        <div
+                          className="list-details"
+                          style={{ background: item.color }}
+                          onClick={() => this.selectDetailColor(item.color)}
+                        ></div>
+                      ) : (
+                        <div
+                          className="list-details other-details"
+                          style={{ border: `1px solid ${item.color}` }}
+                        >
+                          <div
+                            className="outside-details"
+                            style={{ background: item.color }}
+                            onClick={() => this.selectDetailColor(item.color)}
+                          >
+                            <Icon type="check" />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="pick-color-container">
+                <div
+                  className="color-type"
+                  style={{ background: this.state.pick_color }}
+                ></div>
+                <div className="color-text modal-color">自定义颜色</div>
+                <div className="colpick-move modal-color-colpick"></div>
+              </div>
+            </div>
+          </div>
+        </Modal>
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -1770,15 +2309,20 @@ class GoEnrichmentPlot extends Component {
                 <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
                   <TabPane tab="柱状图" key="first-image">
                     <div
-                      className="charts1"
-                      id="highcharts-diffStats"
+                      className="chart-container-bar charts"
                       key="chart1"
                       style={{
                         width: this.state.container_width,
-                        height: this.state.height,
+                        height: this.state.heightSecond,
                         overflow: "auto"
                       }}
-                    ></div>
+                    >
+                      <div className="tool-tips-container">
+                        <div className="name"></div>
+                        <div className="category-name"></div>
+                        <div className="value"></div>
+                      </div>
+                    </div>
                   </TabPane>
                   <TabPane tab="因子图" key="second-image">
                     <div
@@ -1865,20 +2409,24 @@ class GoEnrichmentPlot extends Component {
                         {coloArr.map((item, index) => {
                           return (
                             <Option key={index} value={item.value}>
-                              <span
-                                style={{ position: "absolute", top: "-35px" }}
-                              >
-                                <IconFontSymbol
-                                  icon={item.icon}
-                                  style={{ fontSize: "100px" }}
-                                />
-                              </span>
-                              <span style={{ marginRight: "110px" }}></span>
-                              {item.name}
+                              <div className="select-icon-column">
+                                <IconFontSymbol icon={item.icon} />
+                                <span> {item.name}</span>
+                              </div>
                             </Option>
                           );
                         })}
                       </Select>
+
+                      <IconFontSymbol
+                        icon={"icon-add_group"}
+                        style={{
+                          marginLeft: "10px",
+                          fontSize: "20px",
+                          cursor: "pointer"
+                        }}
+                        onClick={this.modalContent}
+                      />
                     </div>
 
                     <div
@@ -1908,18 +2456,88 @@ class GoEnrichmentPlot extends Component {
                       </div>
                       <div className="chart-style-item2">
                         <Checkbox
-                          checked={chartParam.add_grid}
-                          onChange={e => this.plotStyleFn(e, "add_grid")}
-                        >
-                          <span className="check-val">添加网格线</span>
-                        </Checkbox>
-
-                        <Checkbox
                           checked={chartParam.number}
                           onChange={e => this.plotStyleFn(e, "number")}
                         >
                           <span className="check-val">显示数值</span>
                         </Checkbox>
+                      </div>
+                    </div>
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none" }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        条形间距
+                      </div>
+                      <Select
+                        value={chartParam.bar_padding}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "bar_padding",
+                            "chartParam",
+                            "bar",
+                            "chart"
+                          )
+                        }
+                      >
+                        <Option value="0.1">0.1</Option>
+                        <Option value="0.2">0.2</Option>
+                        <Option value="0.3">0.3</Option>
+                        <Option value="0.4">0.4</Option>
+                        <Option value="0.5">0.5</Option>
+                        <Option value="0.6">0.6</Option>
+                        <Option value="0.7">0.7</Option>
+                        <Option value="0.8">0.8</Option>
+                      </Select>
+                    </div>
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                    >
+                      <div className="chart-style-item1 new-chart-title">
+                        {chartParam.type == "h" ? "图表宽度" : "图表高度"}
+                      </div>
+                      <div className="chart-style-item2">
+                        <Slider
+                          min={1}
+                          max={20}
+                          step={0.5}
+                          value={chartParam.coefficient}
+                          onChange={value =>
+                            this.transparencyChange(value, "coefficient")
+                          }
+                          style={{
+                            width: 220
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div
+                      className="chart-style"
+                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                    >
+                      <div className="chart-style-item1 new-chart-title">
+                        {chartParam.type !== "h" ? "图表宽度" : "图表高度"}
+                      </div>
+                      <div className="chart-style-item2">
+                        <Slider
+                          min={0.1}
+                          max={1.5}
+                          step={0.1}
+                          value={chartParam.coefficient2}
+                          onChange={value =>
+                            this.transparencyChange(value, "coefficient2")
+                          }
+                          style={{
+                            width: 220
+                          }}
+                        />
                       </div>
                     </div>
                   </ItemListContainer>
@@ -1948,16 +2566,10 @@ class GoEnrichmentPlot extends Component {
                         {heatMapcoloArr.map((item, index) => {
                           return (
                             <Option key={index} value={item.value}>
-                              <span
-                                style={{ position: "absolute", top: "-35px" }}
-                              >
-                                <IconFontSymbol
-                                  icon={item.icon}
-                                  style={{ fontSize: "100px" }}
-                                />
-                              </span>
-                              <span style={{ marginRight: "110px" }}></span>
-                              {item.name}
+                              <div className="select-icon-column">
+                                <IconFontSymbol icon={item.icon} />
+                                <span> {item.name}</span>
+                              </div>
                             </Option>
                           );
                         })}
@@ -2281,29 +2893,6 @@ class GoEnrichmentPlot extends Component {
                     </div>
                     <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
-                  {imageType ? (
-                    <div className="size">
-                      <div className="size-item1 new-chart-title">角度</div>
-                      <Select
-                        value={xaxisParam["x_text_rotate"]}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "x_text_rotate",
-                            "xaxisParam",
-                            "bar",
-                            "tag"
-                          )
-                        }
-                        className="new-right-element"
-                      >
-                        <Option value="0">0</Option>
-                        <Option value="30">30</Option>
-                        <Option value="60">60</Option>
-                        <Option value="90">90</Option>
-                      </Select>
-                    </div>
-                  ) : null}
                 </ItemListContainer>
 
                 <YaxisSet
