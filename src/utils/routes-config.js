@@ -583,13 +583,13 @@ const TranscriptomeProcessRoutes = [
     icon: "icon-project-overview",
     selected: false
   },
-  {
-    path: "/intelligentAnalysis",
-    name: "一键分析",
-    key: "intelligentAnalysis",
-    icon: "icon-fast",
-    icon2: "icon-new1"
-  },
+  // {
+  //   path: "/intelligentAnalysis",
+  //   name: "一键分析",
+  //   key: "intelligentAnalysis",
+  //   icon: "icon-fast",
+  //   icon2: "icon-new1"
+  // },
   {
     path: "/rawDataQC",
     name: "原始数据处理与质控",
