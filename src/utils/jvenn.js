@@ -5076,7 +5076,7 @@ const jvenndownloadIcon =
         img.onload = function() {
           // export_ctx.drawImage(img, 50, 42);
           export_ctx.fillStyle = "#fff";
-          export_ctx.fillRect(0, 0, 600, 500);
+          export_ctx.fillRect(0, 0, 500, 700);
           export_ctx.drawImage(img, 0, 0);
           var export_img = export_canvas.toDataURL("image/png");
           $("#" + cpref + "-data-export").attr("href", export_img);
