@@ -1157,7 +1157,7 @@ class TaxonomicTree extends Component {
                                 marginLeft: 16
                               },
                               labelNameStyle: {
-                                fontFamily: "PingFang SC"
+                                fontFamily: "PingFang"
                               }
                             }}
                           />
@@ -1206,7 +1206,7 @@ class TaxonomicTree extends Component {
                                 marginRight: 30,
                                 fontWeight: "normal",
                                 color: "rgba(0, 0, 0, 0.6)",
-                                fontFamily: "PingFang SC"
+                                fontFamily: "PingFang"
                               },
                               radioChange: e =>
                                 this.selectChartChange(
@@ -1287,7 +1287,7 @@ class TaxonomicTree extends Component {
                               placeholder: "取值范围5-50",
                               value: unitSet.label_num,
                               labelNameStyle: {
-                                fontFamily: "PingFang SC"
+                                fontFamily: "PingFang"
                               },
                               inputStyle: {
                                 width: 220,
@@ -1319,7 +1319,7 @@ class TaxonomicTree extends Component {
                               placeholder: "取值范围0.1-2.0",
                               value: unitSet.label_size,
                               labelNameStyle: {
-                                fontFamily: "PingFang SC"
+                                fontFamily: "PingFang"
                               },
                               inputStyle: {
                                 width: 220,
@@ -1369,7 +1369,7 @@ class TaxonomicTree extends Component {
                                 ),
                               value: legendSet.legend_title1,
                               labelNameStyle: {
-                                fontFamily: "PingFang SC",
+                                fontFamily: "PingFang",
                                 fontWeight: 500
                               },
                               inputStyle: {
@@ -1391,7 +1391,7 @@ class TaxonomicTree extends Component {
                               ),
                             value: legendSet.legend_title2,
                             labelNameStyle: {
-                              fontFamily: "PingFang SC",
+                              fontFamily: "PingFang",
                               fontWeight: 500
                             },
                             inputStyle: {

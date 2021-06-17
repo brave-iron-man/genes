@@ -1141,7 +1141,7 @@ class Hclust extends Component {
                                 { name: "不显示", value: "0" }
                               ],
                               labelNameStyle: {
-                                fontFamily: "PingFang-SC-Medium, PingFang-SC",
+                                fontFamily: "PingFang",
                                 fontWeight: 500,
                                 color: "rgba(0, 0, 0, 0.6)",
                                 marginRight: 48
@@ -1185,7 +1185,7 @@ class Hclust extends Component {
                                 { name: "否", value: "plain" }
                               ],
                               labelNameStyle: {
-                                fontFamily: "PingFang-SC-Medium, PingFang-SC",
+                                fontFamily: "PingFang",
                                 fontWeight: 500,
                                 color: "rgba(0, 0, 0, 0.6)",
                                 marginRight: 20

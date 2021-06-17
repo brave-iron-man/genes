@@ -5075,6 +5075,8 @@ const jvenndownloadIcon =
         img.setAttribute("width", "500px");
         img.onload = function() {
           // export_ctx.drawImage(img, 50, 42);
+          export_ctx.fillStyle = "#fff";
+          export_ctx.fillRect(0, 0, 600, 500);
           export_ctx.drawImage(img, 0, 0);
           var export_img = export_canvas.toDataURL("image/png");
           $("#" + cpref + "-data-export").attr("href", export_img);
@@ -5454,7 +5456,11 @@ const jvenndownloadIcon =
         extraheight = 280;
         __canvasHeight += extraheight;
       }
-      $t.css({ width: "500px", height: "" + (450 + extraheight) + "px" });
+      $t.css({
+        width: "500px",
+        height: "" + (450 + extraheight) + "px",
+        backgroud: "#fff"
+      });
       $(
         "<style>.number-black{font-weight:bold;color:#000000;text-decoration:none;font-size:12px;}.number-over{font-weight:bold;cursor:pointer;color:#0000FF;text-decoration:underline;}.number-empty{font-weight:normal;font-size:12px;}</style>"
       ).appendTo("body");
@@ -5487,9 +5493,11 @@ const jvenndownloadIcon =
       var div_content =
         '<div id="' +
         cpref +
-        '-frame" style="position: relative; left: 0px; top: 5px; height: 100%">';
+        '-frame" style="position: relative; left: 0px; top: 5px; height: 100%; background: #fff;">';
       div_content +=
-        '<div id="' + cpref + '-canvasEllipse" style="height: 100%;"></div>';
+        '<div id="' +
+        cpref +
+        '-canvasEllipse" style="height: 100%; background: #fff;"></div>';
       div_content +=
         '<div id="' +
         cpref +

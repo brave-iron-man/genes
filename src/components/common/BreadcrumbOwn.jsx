@@ -2,7 +2,7 @@
  * @Author: wangyao
  * @Date: 2019-10-23 11:44:29
  * @Last Modified by: wangyao
- * @Last Modified time: 2020-06-28 11:26:11
+ * @Last Modified time: 2021-06-16 16:42:26
  */
 import React from "react";
 import { Breadcrumb } from "antd";
@@ -11,7 +11,7 @@ const style = {
   base: {
     fontSize: 16,
     color: "#666",
-    fontFamily: "PingFang SC"
+    fontFamily: "PingFang"
   },
   cursor: {
     cursor: "pointer"

@@ -1337,7 +1337,7 @@ class MultiCheckboxComponent extends Component {
             whiteSpace: "nowrap",
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
-            fontFamily: "PingFang-SC-Medium, PingFang-SC",
+            fontFamily: "PingFang",
             ...labelNameStyle
           }}
         >
@@ -1356,7 +1356,7 @@ class MultiCheckboxComponent extends Component {
                 <span
                   style={{
                     fontWeight: 500,
-                    fontFamily: "PingFang-SC-Medium, PingFang-SC",
+                    fontFamily: "PingFang",
                     color: "rgba(0, 0, 0, 0.4)",
                     fontWeight: 500,
                     checkedTxtStyle
@@ -1758,7 +1758,7 @@ class SelectColpickComponent extends Component {
       >
         <span
           style={{
-            fontFamily: "PingFang-SC-Medium, PingFang-SC",
+            fontFamily: "PingFang",
             fontWeight: 500,
             color: "rgba(0, 0, 0, 0.6)",
             ...labelNameStyle
@@ -2167,7 +2167,7 @@ class MultiSelectComponent extends Component {
             whiteSpace: "nowrap",
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
-            fontFamily: "PingFang-SC-Medium, PingFang-SC",
+            fontFamily: "PingFang",
             ...labelNameStyle
           }}
         >

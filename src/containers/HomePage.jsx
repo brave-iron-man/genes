@@ -197,7 +197,7 @@ class HomePage extends Component {
               style={{
                 textAlign: "left",
                 fontSize: "18px",
-                fontFamily: "PingFang-SC-Bold,PingFang-SC",
+                fontFamily: "PingFang",
                 fontWeight: "bold",
                 color: "rgba(0,0,0,0.8)"
               }}
@@ -596,7 +596,7 @@ class HomePage extends Component {
                         style={{
                           fontSize: 14,
                           marginLeft: 5,
-                          fontFamily: "PingFang SC",
+                          fontFamily: "PingFang",
                           color: "rgba(0, 0, 0, 0.60)"
                         }}
                       >

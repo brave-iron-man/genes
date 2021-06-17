@@ -189,7 +189,7 @@ class NewComparisonScheme extends Component {
             style={{
               textAlign: "center",
               fontSize: "18px",
-              fontFamily: "PingFang-SC-Bold,PingFang-SC",
+              fontFamily: "PingFang",
               fontWeight: "bold",
               color: "rgba(0,0,0,0.8)"
             }}

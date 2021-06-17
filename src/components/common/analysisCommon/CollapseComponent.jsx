@@ -6,7 +6,7 @@ const customPanelStyle = {
   border: 0,
   overflow: "hidden",
   fontSize: "14px",
-  fontFamily: "PingFang-SC-Bold,PingFang-SC",
+  fontFamily: "PingFang",
   fontWeight: "bold",
   color: "rgba(0,0,0,0.6)",
   width: "98%"

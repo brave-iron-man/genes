@@ -1,229 +1,243 @@
 .register-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  // height: calc(~"100% - 60px");
+  min-height: 620px;
+  padding-top: 60px;
+  overflow: hidden;
+  .fail-border {
+    border-color: #ff5050 !important;
+  }
+  .form-wrap {
+    position: relative;
+    width: 420px;
+    // width: 390px;
+    height: 526px;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 4px 4px 20px rgba(29, 106, 242, 0.8);
+  }
+  .register {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+
+  .form-box {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 42px;
+  }
+  .title {
+    padding-top: 40px;
+    margin-bottom: 30px;
+    line-height: 42px;
+    font-size: 30px;
+    font-family: "PingFang";
+    font-weight: bold;
+    color: #fff;
+    color: rgba(29, 106, 242, 1);
+    text-align: center;
+  }
+
+  .tel-box,
+  .username-box,
+  .password-box,
+  .email-box {
+    position: relative;
+    width: 100%;
+    height: 40px;
+    margin-bottom: 20px;
+  }
+  .email-box {
+    display: none;
+  }
+  .tel,
+  .username,
+  .password,
+  .email {
+    height: 100%;
+    padding: 0 10px;
+    border-width: 1px;
+    font-size: 14px;
+    border-color: #d7d8da;
+  }
+  .tel,
+  .username,
+  .password,
+  .email,
+  .register-btn {
+    width: 100%;
+    border-radius: 4px;
+  }
+
+  .verify-box {
+    position: relative;
+  }
+  .verify-flex {
+    display: flex;
+    justify-content: space-between;
+    height: 40px;
+    margin-bottom: 20px;
+  }
+  .verify {
+    width: 170px;
+    // width: 140px;
+    height: 100%;
+    font-size: 14px;
+    padding: 0 10px;
+    border-width: 1px;
+    border-color: #d7d8da;
+    border-radius: 4px;
+  }
+  .verify-btn {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100%;
-    // height: calc(~"100% - 60px");
-    min-height: 620px;
-    padding-top: 60px;
-    overflow: hidden;
-    .fail-border {
-        border-color: #FF5050 !important;
-    }
-    .form-wrap {
-        position: relative;
-        width: 420px;
-        // width: 390px;
-        height: 526px;
-        border-radius: 4px;
-        background: #fff;
-        box-shadow: 4px 4px 20px rgba(29, 106, 242, 0.8);
-    }
-    .register {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        
-    } 
-    
-    .form-box {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        padding: 0 42px;
-    }
-    .title {
-        padding-top: 40px;
-        margin-bottom: 30px;
-        line-height: 42px;
-        font-size: 30px;
-        font-family: PingFang SC;
-        font-weight: bold;
-        color: #fff;  
-        color:rgba(29,106,242,1);  
-        text-align: center;
-    }
-    
-    .tel-box, .username-box, .password-box, .email-box {
-        position: relative;
-        width: 100%;
-        height: 40px;
-        margin-bottom: 20px;
-    }
-    .email-box {
-        display: none;
-    }
-    .tel, .username, .password, .email {
-        height: 100%;
-        padding: 0 10px;
-        border-width: 1px;
-        font-size: 14px;
-        border-color: #D7D8DA;
-    }
-    .tel, .username, .password, .email, .register-btn {
-        width: 100%;
-        border-radius: 4px;
-    }
+    width: 125px;
+    font-size: 14px;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #29bbef 0%, #1d56f2 100%);
+    box-shadow: 0px 3px 6px rgba(3, 126, 228, 0.5);
+    // background: linear-gradient(90deg,rgba(0,166,251,1) 0%,rgba(68,129,235,1) 100%);
+  }
 
-    .verify-box {
-        position: relative;
-    }
-    .verify-flex {
-        display: flex;
-        justify-content: space-between;
-        height: 40px;
-        margin-bottom: 20px;
-    }
-    .verify {
-        width: 170px;
-        // width: 140px;
-        height: 100%;
-        font-size: 14px;
-        padding: 0 10px;
-        border-width: 1px;
-        border-color: #D7D8DA;
-        border-radius: 4px;
-    }
-    .verify-btn {  
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 125px;
-        font-size: 14px;
-        color: #fff;
-        cursor: pointer;
-        border-radius: 4px;
-        background: linear-gradient(90deg, #29bbef 0%, #1d56f2 100%);
-        box-shadow: 0px 3px 6px rgba(3, 126, 228, 0.5);
-        // background: linear-gradient(90deg,rgba(0,166,251,1) 0%,rgba(68,129,235,1) 100%);
-    }
-    
-    .tel:focus, .username:focus, .password:focus, .email:focus, .verify:focus {
-        border-color: #53A9FF;
-        box-shadow: none;
-    }
-    .ant-form-item {
-        margin-bottom: 0;
-    }
-    .protocol-box {
-        position: relative;
-        height: 39px;
-        span {
-            color: #1D6AF2;
-        }
-        .r-error {
-            top: -7px !important;
-        }
-        label {
-            width: 100%;
-        }
-    }
-    .protocol {
-        font-size: 12px;
-        font-family: PingFang SC;    
-    }
-    .protocol-item1, .protocol-item2 {
-        color: #fff;
-        cursor: pointer;
-    }
-    .register-btn {
-        position: relative;
-        font-size: 18px;
-        font-family: PingFang SC;  
-        color: #fff; 
-        // background: linear-gradient(90deg,rgba(0,166,251,1) 0%,rgba(68,129,235,1) 100%);
-        // background: linear-gradient(279deg,rgba(0,166,251,1) 0%,rgba(68,129,235,1) 100%);
-        // box-shadow: 0px 2px 5px rgba(3, 126, 228, 0.5);
-        background: linear-gradient(90deg, #29bbef 0%, #1d56f2 100%);
-        box-shadow: 0px 3px 6px rgba(3, 126, 228, 0.5);
-        .register-btn-item {
-            height: 48px;
-            line-height: 48px;
-            text-align: center;
-            cursor: pointer;
-        }
-        .r-error {
-            top: 2px !important;
-        }
-        .r-error-txt {
-            top: 3px !important;
-        }
-        .empty {
-            line-height: 1;
-        }
-        .empty-item1, .empty-item2 { 
-            vertical-align: 2px !important;
-        }
-    }
-    .r-error-empty {
-        right: -242px;
-        width: 200px;
-    }
-    .r-error-nonempty {
-        right: -352px;
-        width: 310px;
+  .tel:focus,
+  .username:focus,
+  .password:focus,
+  .email:focus,
+  .verify:focus {
+    border-color: #53a9ff;
+    box-shadow: none;
+  }
+  .ant-form-item {
+    margin-bottom: 0;
+  }
+  .protocol-box {
+    position: relative;
+    height: 39px;
+    span {
+      color: #1d6af2;
     }
     .r-error {
-        position: absolute;
-        position: absolute;
-        top: 0;
-        .r-error-row {
-            position: absolute;
-            top: 14px;
-            left: 1px;
-            z-index: 9;
-            color: #fff;
-        }
-        .r-error-txt {
-            position: absolute;
-            left: 8px;
-            top: 0px;
-            width: 100%;
-            padding: 11px 11px 0 10px;
-            border-radius: 4px;
-            box-shadow: 2px 3px 10px rgba(29, 106, 242, 0.8);
-            background: #fff;
-            div {
-                padding-bottom: 11px;
-            }
-        }
-        .title-icon {
-            font-size: 14px;
-        }
-        .error-icon {
-           color: #FF5C50;
-        }
-        .success-icon {
-            color: #18D181;
-        }
-        span {
-            font-size: 12px;
-            margin-left: 5px;
-            color: #666;
-        }
-        .dot {
-            position: relative;
-            top: -2px;
-            display: inline-block;
-            width: 4px;
-            height: 4px;
-            background: #D7D8DA;
-            border-radius: 50%;
-        }
+      top: -7px !important;
     }
-    input::-webkit-input-placeholder {
-        font-size: 14px;
-        color: #666; 
+    label {
+      width: 100%;
     }
-    input:-moz-placeholder {
-        font-size: 14px;
-        color: #666;
+  }
+  .protocol {
+    font-size: 12px;
+    font-family: "PingFang";
+  }
+  .protocol-item1,
+  .protocol-item2 {
+    color: #fff;
+    cursor: pointer;
+  }
+  .register-btn {
+    position: relative;
+    font-size: 18px;
+    font-family: "PingFang";
+    color: #fff;
+    // background: linear-gradient(90deg,rgba(0,166,251,1) 0%,rgba(68,129,235,1) 100%);
+    // background: linear-gradient(279deg,rgba(0,166,251,1) 0%,rgba(68,129,235,1) 100%);
+    // box-shadow: 0px 2px 5px rgba(3, 126, 228, 0.5);
+    background: linear-gradient(90deg, #29bbef 0%, #1d56f2 100%);
+    box-shadow: 0px 3px 6px rgba(3, 126, 228, 0.5);
+    .register-btn-item {
+      height: 48px;
+      line-height: 48px;
+      text-align: center;
+      cursor: pointer;
     }
-    input:-ms-input-placeholder {
-        font-size: 14px;
-        color: #666;
+    .r-error {
+      top: 2px !important;
     }
-    
+    .r-error-txt {
+      top: 3px !important;
+    }
+    .empty {
+      line-height: 1;
+    }
+    .empty-item1,
+    .empty-item2 {
+      vertical-align: 2px !important;
+    }
+  }
+  .r-error-empty {
+    right: -242px;
+    width: 200px;
+  }
+  .r-error-nonempty {
+    right: -352px;
+    width: 310px;
+  }
+  .r-error {
+    position: absolute;
+    position: absolute;
+    top: 0;
+    .r-error-row {
+      position: absolute;
+      top: 14px;
+      left: 1px;
+      z-index: 9;
+      color: #fff;
+    }
+    .r-error-txt {
+      position: absolute;
+      left: 8px;
+      top: 0px;
+      width: 100%;
+      padding: 11px 11px 0 10px;
+      border-radius: 4px;
+      box-shadow: 2px 3px 10px rgba(29, 106, 242, 0.8);
+      background: #fff;
+      div {
+        padding-bottom: 11px;
+      }
+    }
+    .title-icon {
+      font-size: 14px;
+    }
+    .error-icon {
+      color: #ff5c50;
+    }
+    .success-icon {
+      color: #18d181;
+    }
+    span {
+      font-size: 12px;
+      margin-left: 5px;
+      color: #666;
+    }
+    .dot {
+      position: relative;
+      top: -2px;
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      background: #d7d8da;
+      border-radius: 50%;
+    }
+  }
+  input::-webkit-input-placeholder {
+    font-size: 14px;
+    color: #666;
+  }
+  input:-moz-placeholder {
+    font-size: 14px;
+    color: #666;
+  }
+  input:-ms-input-placeholder {
+    font-size: 14px;
+    color: #666;
+  }
 }

@@ -3691,7 +3691,7 @@ class GroupDiff extends Component {
                               this.lableChange(e.target.checked, 0),
                             labelNameStyle: {
                               fontSiZe: 14,
-                              fontFamily: "PingFang-SC-Bold, PingFang-SC",
+                              fontFamily: "PingFang",
                               fontWeight: "bold",
                               color: "rgba(0, 0, 0, 0.6)",
                               marginRight: 5
@@ -3746,7 +3746,7 @@ class GroupDiff extends Component {
                               this.lableChange(e.target.checked, 1),
                             labelNameStyle: {
                               fontSiZe: 14,
-                              fontFamily: "PingFang-SC-Bold, PingFang-SC",
+                              fontFamily: "PingFang",
                               fontWeight: "bold",
                               color: "rgba(0, 0, 0, 0.6)",
                               marginRight: 5
@@ -3801,7 +3801,7 @@ class GroupDiff extends Component {
                               this.lableChange(e.target.checked, 2),
                             labelNameStyle: {
                               fontSiZe: 14,
-                              fontFamily: "PingFang-SC-Bold, PingFang-SC",
+                              fontFamily: "PingFang",
                               fontWeight: "bold",
                               color: "rgba(0, 0, 0, 0.6)",
                               marginRight: 5

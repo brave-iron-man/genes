@@ -24,7 +24,7 @@ const style = {
   dateTitle: {
     fontSize: 12,
     color: "rgba(0,0,0,0.40)",
-    fontFamily: "PingFang SC"
+    fontFamily: "PingFang"
   },
   date: {
     width: 220,

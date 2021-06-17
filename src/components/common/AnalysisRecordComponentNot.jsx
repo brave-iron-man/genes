@@ -21,7 +21,7 @@ const style = {
   analysisTitle: {
     fontSize: 15,
     color: "rgba(0,0,0,0.6)",
-    fontFamily: "PingFangSC-Regular, PingFang SC"
+    fontFamily: "PingFang"
   },
   analysisSelect: {
     width: 145,
@@ -62,7 +62,7 @@ const style = {
     fontSize: 14,
     color: "rgba(0,0,0,0.6)",
     fontWeight: "bold",
-    fontFamily: "PingFang-SC-Bold,PingFang-SC"
+    fontFamily: "PingFang"
   },
   error: {
     marginLeft: 103,

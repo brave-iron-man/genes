@@ -1943,7 +1943,7 @@ class PhyloTree extends Component {
                                   placeholder: "取值范围0.1-2",
                                   value: chartSet.tip_label_size,
                                   labelNameStyle: {
-                                    fontFamily: "PingFang SC"
+                                    fontFamily: "PingFang"
                                   },
                                   inputStyle: {
                                     width: 220,
@@ -2425,7 +2425,7 @@ class PhyloTree extends Component {
                               placeholder: "取值范围0.1-2",
                               value: xAxisSet.x_text_size,
                               labelNameStyle: {
-                                fontFamily: "PingFang SC"
+                                fontFamily: "PingFang"
                               },
                               inputStyle: {
                                 width: 220,
