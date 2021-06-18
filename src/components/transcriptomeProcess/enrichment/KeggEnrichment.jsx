@@ -328,7 +328,8 @@ class KeggEnrichment extends Component {
   compareChange = value => {
     this.setState(
       {
-        compare_group: value
+        compare_group: value,
+        new_category_color: []
       },
       () => {
         if (this.state.recordValue === "origin") {
@@ -453,6 +454,7 @@ class KeggEnrichment extends Component {
           },
           () => {
             this.resizeChange();
+            console.log(plot_data);
             this.setState({
               reSet: false
             });

@@ -333,7 +333,8 @@ class GoEnrichment extends Component {
   compareChange = value => {
     this.setState(
       {
-        compare_group: value
+        compare_group: value,
+        new_category_color: []
       },
       () => {
         if (this.state.recordValue === "origin") {
