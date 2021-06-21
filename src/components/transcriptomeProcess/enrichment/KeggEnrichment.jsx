@@ -55,6 +55,7 @@ import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDif
 import "../../../style/goEnrichmentPlot";
 import $ from "jquery";
 
+const { Option } = Select;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 

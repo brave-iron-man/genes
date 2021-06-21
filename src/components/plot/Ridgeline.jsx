@@ -13,6 +13,7 @@ import {
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import {
   colorRgb,
@@ -86,6 +87,7 @@ class Ridgeline extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      modalVisible: false,
       downloadUrl: "",
       project_id: "",
       tab: -1,
@@ -145,9 +147,10 @@ class Ridgeline extends Component {
         bottom: 80,
         left: 0
       },
-      chartData: {}
+      chartData: {},
+      category_color: []
     };
-    this.chartOpen = false;
+    this.chartOpen = true;
     this.timeOut = null;
   }
 
@@ -240,11 +243,39 @@ class Ridgeline extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartData, margin, chartParam, category_color } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        const yLinesArr = [];
+        chartData.series.forEach(item => {
+          yLinesArr.push(item.name);
+        });
+        const maxLength = d3.max(yLinesArr, item => {
+          return item.length;
+        });
+        margin.left = 10 + maxLength * 8;
+
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          yLinesArr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState({
+            category_color: category_color1
+          });
+        }
+
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -308,17 +339,9 @@ class Ridgeline extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      chartData
+      chartData,
+      category_color
     } = this.state;
-
-    const yLinesArr = [];
-    chartData.series.forEach(item => {
-      yLinesArr.push(item.name);
-    });
-    const maxLength = d3.max(yLinesArr, item => {
-      return item.length;
-    });
-    margin.left = 10 + maxLength * 8;
 
     const overlap = 4;
     d3.selectAll(".ridgelinePlot").select("svg").remove();
@@ -453,7 +476,7 @@ class Ridgeline extends Component {
       group
         .append("path")
         .attr("fill", (d, index) => {
-          return valueArr[chartParam.color_name][index];
+          return category_color[index].color; //valueArr[chartParam.color_name][index];
         })
         .attr("d", d => area(d.values))
         .attr("opacity", chartParam.opacity);
@@ -572,7 +595,11 @@ class Ridgeline extends Component {
     const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
-      this.createChart();
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.createChart();
+      }
     } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
@@ -785,15 +812,15 @@ class Ridgeline extends Component {
       yaxisParam
     );
     params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/common_plot/", params).then(res => {
-      if (res.data.code === 2000) {
-        this.chartOpen = true;
-        this.saveArg();
-        this.resizeChange();
-      } else {
-        message.error(res.data.message);
-      }
-    });
+    // handleFetchPut("/plottool/common_plot/", params).then(res => {
+    //   if (res.data.code === 2000) {
+    //     this.chartOpen = true;
+    //     this.saveArg();
+    //     this.resizeChange();
+    //   } else {
+    //     message.error(res.data.message);
+    //   }
+    // });
   });
 
   paramsFn = () => {
@@ -933,6 +960,31 @@ class Ridgeline extends Component {
     }
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -949,7 +1001,9 @@ class Ridgeline extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      modalVisible,
+      category_color
     } = this.state;
 
     const downMenu = (
@@ -971,6 +1025,18 @@ class Ridgeline extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -1076,6 +1142,15 @@ class Ridgeline extends Component {
                           );
                         })}
                       </Select>
+                      <IconFontSymbol
+                        icon={"icon-add_group"}
+                        style={{
+                          marginLeft: "10px",
+                          fontSize: "20px",
+                          cursor: "pointer"
+                        }}
+                        onClick={this.modalContent}
+                      />
                     </div>
                   ) : (
                     <div

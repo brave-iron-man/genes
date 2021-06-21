@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import {
   Input,
   Select,
@@ -110,7 +111,9 @@ class AreaChart extends Component {
           disabled: false
         }
       ],
-      selected: [true, false]
+      selected: [true, false],
+      category_color: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -215,15 +218,75 @@ class AreaChart extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartData, chartParam, category_color } = this.state;
+
+    const backup_data1 = [],
+      backup_data2 = [],
+      backup_data3 = [],
+      nameArr = [];
+    chartData.forEach(item => {
+      let obj = {};
+      obj["name"] = item.name;
+      obj["value"] = item.value;
+      backup_data1.push(obj);
+      backup_data2.push(obj);
+      nameArr.push(item.name);
+    });
+    backup_data2.sort((a, b) => {
+      return a.value - b.value;
+    });
+
+    nameArr.sort();
+    nameArr.forEach(item => {
+      chartData.forEach(data => {
+        if (item == data.name) {
+          let obj = {};
+          obj["name"] = data.name;
+          obj["value"] = data.value;
+          backup_data3.push(obj);
+        }
+      });
+    });
+
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let arr =
+          chartParam.orderBy == "none"
+            ? backup_data1
+            : chartParam.orderBy == "number"
+            ? backup_data2
+            : backup_data3;
+        let category_color1 = [];
+        if (
+          category_color.length == 0 ||
+          name == "color_name" ||
+          name == "orderBy"
+        ) {
+          arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item.name;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState({
+            category_color: category_color1
+          });
+        }
         this.setState(
           {
             width: clientWidth,
-            height: clientHeight * 0.95
+            height: clientHeight * 0.95,
+            backup_data1: backup_data1,
+            backup_data2: backup_data2,
+            backup_data3: backup_data3
           },
           () => {
             this.createChart();
@@ -405,7 +468,8 @@ class AreaChart extends Component {
     this.setState({
       chartParam: chartParam
     });
-    this.createChart();
+
+    this.resizeChange(name);
     this.updateFn();
   };
 
@@ -413,7 +477,11 @@ class AreaChart extends Component {
     const { chartParam, xaxisParam, yaxisParam } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
-      this.createChart();
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.createChart();
+      }
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod("xaxisParam");
@@ -505,35 +573,15 @@ class AreaChart extends Component {
   };
 
   createChart = () => {
-    const { chartData, chartParam, xaxisParam, yaxisParam } = this.state;
-
-    const backup_data1 = [],
-      backup_data2 = [],
-      backup_data3 = [],
-      nameArr = [];
-    chartData.forEach(item => {
-      let obj = {};
-      obj["name"] = item.name;
-      obj["value"] = item.value;
-      backup_data1.push(obj);
-      backup_data2.push(obj);
-      nameArr.push(item.name);
-    });
-    backup_data2.sort((a, b) => {
-      return a.value - b.value;
-    });
-
-    nameArr.sort();
-    nameArr.forEach(item => {
-      chartData.forEach(data => {
-        if (item == data.name) {
-          let obj = {};
-          obj["name"] = data.name;
-          obj["value"] = data.value;
-          backup_data3.push(obj);
-        }
-      });
-    });
+    const {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      backup_data1,
+      backup_data2,
+      backup_data3,
+      category_color
+    } = this.state;
 
     let chart = am4core.create("chartdiv", am4charts.XYChart);
     if (chartParam.orderBy == "none") {
@@ -593,7 +641,7 @@ class AreaChart extends Component {
     chart.cursor.behavior = "panX";
 
     this.series.columns.template.adapter.add("fill", function (fill, target) {
-      return valueArr[chartParam.color_name][target.dataItem.index];
+      return category_color[target.dataItem.index].color;
     });
 
     let tips = document.querySelectorAll("[aria-labelledby$=-title]");
@@ -748,6 +796,31 @@ class AreaChart extends Component {
       });
     }
   };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
   render() {
     const {
       height,
@@ -765,7 +838,9 @@ class AreaChart extends Component {
       isFontweight,
       chartParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      category_color,
+      modalVisible
     } = this.state;
 
     const downMenu = (
@@ -787,6 +862,18 @@ class AreaChart extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -874,6 +961,15 @@ class AreaChart extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div
