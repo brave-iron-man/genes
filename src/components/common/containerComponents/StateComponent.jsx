@@ -47,7 +47,7 @@ const intelligentColumns = [
     title: "章节名称",
     dataIndex: "chapter",
     key: "chapter",
-    width: 140
+    width: 120
   },
   {
     title: "记录编号",

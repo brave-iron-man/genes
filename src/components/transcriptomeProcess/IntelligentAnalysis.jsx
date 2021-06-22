@@ -160,6 +160,7 @@ const chaptersOrigin = [
 ];
 export default class IntelligentAnalysis extends Component {
   state = {
+    analysisState: false,
     reload: false,
     activeKey: "1",
     treat: "",
@@ -205,7 +206,7 @@ export default class IntelligentAnalysis extends Component {
   };
 
   componentDidMount() {
-    this.records();
+    this.records("origin");
   }
 
   // 提交分析
@@ -378,7 +379,7 @@ export default class IntelligentAnalysis extends Component {
   };
 
   // 记录列表
-  records = () => {
+  records = type => {
     handleFetchGet(api.records + "?project_id=" + this.state.project_id)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -386,6 +387,12 @@ export default class IntelligentAnalysis extends Component {
             recordsArr: data.record_list,
             recordValue: data.record_list.length ? data.record_list[0] : ""
           });
+          if (type && data.record_list.length) {
+            PubSub.publish("intelligentRecord", {
+              type: "intelligentTotalValue",
+              record: data.record_list[0]
+            });
+          }
           if (data.record_list.length) {
             this.record_info(data.record_list[0]);
             this.analysisList(data.record_list[0]);
@@ -424,6 +431,7 @@ export default class IntelligentAnalysis extends Component {
         `?record=${record}&fields=${fields}&order=${sorterObj[order]}`
     )
       .then(({ data }) => {
+        let finishArr = [];
         let dataSource = [];
         if (data.code === 2000 && data.analysis_list.length) {
           data.analysis_list.forEach((item, index) => {
@@ -460,11 +468,15 @@ export default class IntelligentAnalysis extends Component {
                 </span>
               )
             });
+            if (item.state === "successful" || item.state === "failed") {
+              finishArr.push(item);
+            }
           });
         }
         this.setState({
           dataSource,
-          reload: false
+          reload: false,
+          analysisState: !!(dataSource.length === finishArr.length)
         });
       })
       .catch(err => {
@@ -690,6 +702,11 @@ export default class IntelligentAnalysis extends Component {
       !(obj.state === "successful" || obj.state === "failed")
     )
       return;
+
+    PubSub.publish("intelligentRecord", {
+      type: "intelligentTotalValue",
+      record: this.state.recordValue
+    });
     history.push({
       pathname: intelligentChapter[obj.chapter].route,
       state: {
@@ -699,16 +716,12 @@ export default class IntelligentAnalysis extends Component {
   };
 
   reloadChange = () => {
-    let { dataSource, chapters_params, recordValue } = this.state;
-    // if (
-    //   chapters_params.length &&
-    //   dataSource.length !== chapters_params.length
-    // ) {
+    let { recordValue, analysisState } = this.state;
+    if (analysisState) return;
     this.setState({
       reload: true
     });
     this.analysisList(recordValue);
-    // }
   };
 
   tableChange = (pagination, filters, sorter) => {
@@ -765,7 +778,8 @@ export default class IntelligentAnalysis extends Component {
       paramsCollapse,
       submit,
       reload,
-      delVisible
+      delVisible,
+      analysisState
     } = this.state;
     return (
       <div className="intelligent-analysis-page">
@@ -1056,7 +1070,9 @@ export default class IntelligentAnalysis extends Component {
                       </span>
                     </span> */}
                     <div
-                      className="iapctvb-progress-reload"
+                      className={`iapctvb-progress-reload ${
+                        analysisState ? " iapctvb-progress-reload--finish" : ""
+                      }`}
                       onClick={this.reloadChange}
                     >
                       <Icon
