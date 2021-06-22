@@ -283,7 +283,6 @@ class KeggEnrichment extends Component {
               ? "2"
               : preState.activeKey
         }));
-        console.log(22);
         this.getDetailList({
           ...requestParams,
           project_id: this.state.project_id
@@ -317,13 +316,10 @@ class KeggEnrichment extends Component {
           compare_name: res.data.record_list[0].compare_name,
           compare_detail: res.data.record_list[0].compare_detail
         });
-        console.log(params);
 
         if (params) {
-          console.log(44);
           this.getCompareDetail(params);
         } else if (state) {
-          console.log(55);
           this.getCompareDetail({
             record: state.record || state.name,
             project_id: this.state.project_id
@@ -532,7 +528,6 @@ class KeggEnrichment extends Component {
       activeKey: "2",
       recordValue: value
     });
-    console.log(params);
     this.getCompareDetail(params);
   };
 

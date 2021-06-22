@@ -35,7 +35,7 @@ const stateObj = {
 };
 
 const stateClass = {
-  successful: "",
+  successful: " successful-unify",
   running: " running-unify",
   failed: " failed-unify",
   waiting: " waiting-unify",
@@ -86,6 +86,9 @@ class GlobalIntelligentAnalysis extends Component {
       "intelligentRecord",
       (type, data) => {
         if (data.type === "intelligentSubmit") {
+          this.setState({
+            recordValue: data.record
+          });
           this.records(data.type);
         } else if (data.type === "intelligentRecordDel") {
           let recordIndex = this.state.dataSource.findIndex(
@@ -108,6 +111,10 @@ class GlobalIntelligentAnalysis extends Component {
           this.setState({
             recordsArr: arr,
             recordValue: arr.length ? arr[0] : "暂无分析记录"
+          });
+        } else if (data.type === "intelligentTotalValue") {
+          this.setState({
+            recordValue: data.record
           });
         }
       }

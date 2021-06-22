@@ -48,7 +48,7 @@ const stateObj = {
 };
 
 const stateClass = {
-  successful: "",
+  successful: "successful-unify",
   running: "running-unify",
   failed: "failed-unify",
   waiting: "waiting-unify",
@@ -319,7 +319,8 @@ export default class IntelligentAnalysis extends Component {
           });
           this.records();
           PubSub.publish("intelligentRecord", {
-            type: "intelligentSubmit"
+            type: "intelligentSubmit",
+            record: data.record
           });
         } else {
           message.error(data.message);
@@ -652,6 +653,10 @@ export default class IntelligentAnalysis extends Component {
       [name]: value
     });
     if (name === "recordValue") {
+      PubSub.publish("intelligentRecord", {
+        type: "intelligentTotalValue",
+        record: value
+      });
       this.record_info(value);
       this.analysisList(value);
     }
