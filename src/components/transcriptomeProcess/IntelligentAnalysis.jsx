@@ -458,8 +458,12 @@ export default class IntelligentAnalysis extends Component {
                   {stateObj[item.state]}
                 </span>
               ),
-              start_time: item.start_time ? item.start_time : "--",
-              end_time: item.end_time ? item.end_time : "--",
+              start_time: item.start_time
+                ? item.start_time.split(".")[0].replace(/T/, " ")
+                : "--",
+              end_time: item.end_time
+                ? item.end_time.split(".")[0].replace(/T/, " ")
+                : "--",
               is_delete: (
                 <span
                   className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
