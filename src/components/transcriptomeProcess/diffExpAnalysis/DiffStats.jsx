@@ -180,9 +180,44 @@ class DiffStats extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     this.getDetailList();
+    this.diffStatsPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      let requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        return;
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      history.push(location.pathname);
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey:
+          data.operateType === "taskRoute" && data.state === "successful"
+            ? "2"
+            : preState.activeKey
+      }));
+      this.getDetailList({
+        ...requestParams,
+        project_id: this.state.project_id
+      });
+    });
   }
 
-  getDetailList = () => {
+  getDetailList = params => {
     let { state } = this.props.location;
     handleFetchPostJson("trans/exp_rlist/", {
       project_id: this.state.project_id
@@ -204,14 +239,16 @@ class DiffStats extends Component {
           compare_detail: record_list[0] ? record_list[0].compare_detail : [],
           method: record_list[0] ? record_list[0].method : ""
         });
-        if (state) {
+        if (params) {
+          this.sequence(params);
+        } else if (state) {
           this.setState({
             activeKey: "2",
-            recordValue: state.record
+            recordValue: state.record || state.name
           });
           this.sequence({
             project_id: this.state.project_id,
-            record: state.record
+            record: state.record || state.name
           });
           history.push(location.pathname);
         } else {
@@ -743,6 +780,7 @@ class DiffStats extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.diffStatsPubSub);
   }
 
   searchChangeDebounce = debounce(value => {
@@ -893,6 +931,9 @@ class DiffStats extends Component {
       base_record: base_record === "origin" ? null : base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "transcriptome"
+        });
         this.setState({
           updateing: false
         });

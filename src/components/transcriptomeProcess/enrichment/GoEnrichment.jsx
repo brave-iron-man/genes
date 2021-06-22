@@ -255,6 +255,45 @@ class GoEnrichment extends Component {
         project_id: this.state.project_id
       });
     }
+    this.goEnrichmenttPubSub = PubSub.subscribe(
+      "delRecordTask",
+      (type, data) => {
+        let requestParams = {};
+        let recordParams = "origin";
+        let { state } = this.props.location;
+        if (data.route !== location.pathname) return;
+        if (
+          data.operateType === "recordDelete" ||
+          data.operateType === "setDelete"
+        ) {
+          if (state) {
+            history.push(location.pathname);
+          }
+          return;
+        } else if (data.operateType === "taskRoute") {
+          requestParams =
+            data.state === "successful"
+              ? {
+                  record: data.name
+                }
+              : {};
+          recordParams = data.state === "successful" ? data.name : "origin";
+        }
+        history.push(location.pathname);
+        this.setState(preState => ({
+          recordValue: recordParams,
+          activeKey:
+            data.operateType === "taskRoute" && data.state === "successful"
+              ? "2"
+              : preState.activeKey
+        }));
+
+        this.getDetailList({
+          ...requestParams,
+          project_id: this.state.project_id
+        });
+      }
+    );
   }
 
   foldCallBack = value => {
@@ -264,7 +303,7 @@ class GoEnrichment extends Component {
     this.resizeChange();
   };
 
-  getDetailList = () => {
+  getDetailList = params => {
     let { state } = this.props.location;
     handleFetchPostJson("trans/stats_rlist/", {
       project_id: this.state.project_id
@@ -282,14 +321,17 @@ class GoEnrichment extends Component {
           compare_name: res.data.record_list[0].compare_name,
           compare_detail: res.data.record_list[0].compare_detail
         });
-        if (state) {
+
+        if (params) {
+          this.getCompareDetail(params);
+        } else if (state) {
           this.getCompareDetail({
-            record: state.record,
+            record: state.record || state.name,
             project_id: this.state.project_id
           });
           this.setState({
             activeKey: "2",
-            recordValue: state.record
+            recordValue: state.record || state.name
           });
           history.push(location.pathname);
         }
@@ -376,6 +418,9 @@ class GoEnrichment extends Component {
       base_record: base_record === "origin" ? null : base_record
     }).then(res => {
       if (res && res.data.code === 2000) {
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "transcriptome"
+        });
         this.setState({
           updateing: false
         });
@@ -633,7 +678,10 @@ class GoEnrichment extends Component {
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
     const data_tip = [0, 0.5, 1];
-    const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
+    const colorScale = d3
+      .scaleLinear()
+      .domain(data_tip)
+      .range(colors);
     const point_data = [];
     let max = d3.max(number, d => {
       return d;
@@ -646,7 +694,9 @@ class GoEnrichment extends Component {
             max.toFixed(0)
           ]
         : [0, 1, 2];
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll(".charts")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -719,9 +769,8 @@ class GoEnrichment extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${
-          (widthSecond - margin.left - margin.right) / 2 + margin.left
-        },${margin.top / 2})`
+        `translate(${(widthSecond - margin.left - margin.right) / 2 +
+          margin.left},${margin.top / 2})`
       )
       .append("text")
       .text(themeSetSecond.main_title)
@@ -736,9 +785,8 @@ class GoEnrichment extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.right) / 2 + margin.left / 2},${
-          height - margin.bottom / 2 + 20
-        })`
+        `translate(${(widthSecond - margin.right) / 2 +
+          margin.left / 2},${height - margin.bottom / 2 + 20})`
       )
       .append("text")
       .text(xAxisSetSecond.x_title)
@@ -753,9 +801,8 @@ class GoEnrichment extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(10,${
-          (height - margin.top - margin.bottom) / 2 + margin.top
-        }) rotate(-90)`
+        `translate(10,${(height - margin.top - margin.bottom) / 2 +
+          margin.top}) rotate(-90)`
       )
       .append("text")
       .text(yAxisSetSecond.y_title)
@@ -788,7 +835,7 @@ class GoEnrichment extends Component {
         return d.color;
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", function(e) {
         // d3.select(".tips-content1")
         //   .style("display", "block")
         //   .style(
@@ -808,7 +855,7 @@ class GoEnrichment extends Component {
         // );
         // d3.select(".group-tips1").text(e.name);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function() {
         // d3.select(".tips-content1").style("display", "none");
       });
 
@@ -1025,7 +1072,9 @@ class GoEnrichment extends Component {
     } = this.state;
 
     let data = this.dataMethod(plot_data);
-    d3.selectAll(".charts-bar").select("svg").remove();
+    d3.selectAll(".charts-bar")
+      .select("svg")
+      .remove();
     const svg = d3
       .select(".charts-bar")
       .append("svg")
@@ -1150,7 +1199,7 @@ class GoEnrichment extends Component {
         })
         .attr("height", xScale.bandwidth())
         .attr("cursor", "pointer")
-        .on("mousemove", function (e) {
+        .on("mousemove", function(e) {
           let x_offset = d3.mouse(this)[0];
           let y_offset = d3.mouse(this)[1];
           d3.select(".tool-tips-container")
@@ -1194,10 +1243,8 @@ class GoEnrichment extends Component {
         .attr("class", "bar-xAxis-title-container")
         .attr(
           "transform",
-          `translate(${20},${
-            bar_margin.top +
-            (bar_height - bar_margin.top - bar_margin.bottom) / 2
-          }) rotate(-90)`
+          `translate(${20},${bar_margin.top +
+            (bar_height - bar_margin.top - bar_margin.bottom) / 2}) rotate(-90)`
         )
         .append("text")
         .text(xAxisSet.x_title)
@@ -1212,9 +1259,9 @@ class GoEnrichment extends Component {
         .attr("class", "bar-yAxis-title-container")
         .attr(
           "transform",
-          `translate(${bar_margin.left + rectWidth / 2},${
-            bar_height - bar_margin.bottom + 40
-          })`
+          `translate(${bar_margin.left + rectWidth / 2},${bar_height -
+            bar_margin.bottom +
+            40})`
         )
         .append("text")
         .text(yAxisSet.y_title)
@@ -1307,7 +1354,7 @@ class GoEnrichment extends Component {
         })
 
         .attr("width", xScale.bandwidth())
-        .on("mousemove", function (e) {
+        .on("mousemove", function(e) {
           let x_offset = d3.mouse(this)[0];
           let y_offset = d3.mouse(this)[1];
           d3.select(".tool-tips-container")
@@ -1342,10 +1389,8 @@ class GoEnrichment extends Component {
         .append("g")
         .attr(
           "transform",
-          `translate(${
-            (bar_width - bar_margin.left - bar_margin.right) / 2 +
-            bar_margin.left
-          },${bar_margin.top / 2})`
+          `translate(${(bar_width - bar_margin.left - bar_margin.right) / 2 +
+            bar_margin.left},${bar_margin.top / 2})`
         )
         .attr("class", "bar-main-title-container")
         .append("text")
@@ -1360,10 +1405,11 @@ class GoEnrichment extends Component {
         .attr("class", "bar-xAxis-title-container")
         .attr(
           "transform",
-          `translate(${
-            (bar_width - bar_margin.left - bar_margin.right) / 2 +
-            bar_margin.left
-          },${bar_margin.top + rectHeight + bar_margin.bottom - 40})`
+          `translate(${(bar_width - bar_margin.left - bar_margin.right) / 2 +
+            bar_margin.left},${bar_margin.top +
+            rectHeight +
+            bar_margin.bottom -
+            40})`
         )
         .append("text")
         .text(xAxisSet.x_title)
@@ -1447,13 +1493,19 @@ class GoEnrichment extends Component {
     if (selectValue === "first-image") {
       if (obj_name === "themeSet") {
         themeSet[name] = value;
-        d3.select(".bar-main-title-container").selectAll("text").text(value);
+        d3.select(".bar-main-title-container")
+          .selectAll("text")
+          .text(value);
       } else if (obj_name === "xAxisSet") {
         xAxisSet[name] = value;
-        d3.select(".bar-xAxis-title-container").selectAll("text").text(value);
+        d3.select(".bar-xAxis-title-container")
+          .selectAll("text")
+          .text(value);
       } else {
         yAxisSet[name] = value;
-        d3.select(".bar-yAxis-title-container").selectAll("text").text(value);
+        d3.select(".bar-yAxis-title-container")
+          .selectAll("text")
+          .text(value);
       }
       this.setState({
         themeSet: themeSet,
@@ -1868,6 +1920,7 @@ class GoEnrichment extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.goEnrichment);
   }
 
   exportFile = type => {

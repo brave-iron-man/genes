@@ -21,6 +21,26 @@ import "./../../../style/stateComponent.less";
 import { filter } from "@amcharts/amcharts4/.internal/core/utils/Iterator";
 const { Option } = Select;
 const { TabPane } = Tabs;
+const sorterObj = {
+  ascend: "asc",
+  descend: "desc"
+};
+
+const stateObj = {
+  successful: "完成",
+  running: "分析中",
+  failed: "失败",
+  waiting: "等待中",
+  null: "等待中"
+};
+
+const stateClass = {
+  successful: "",
+  running: " running-unify",
+  failed: " failed-unify",
+  waiting: " waiting-unify",
+  null: " waiting-unify"
+};
 
 const intelligentColumns = [
   {
@@ -53,11 +73,12 @@ class GlobalIntelligentAnalysis extends Component {
     recordValue: "",
     dataSource: [],
     fields: "start_time",
-    order: "order ",
-    project_id:
-      store.getState().transcriptome.transcriptome_data &&
-      store.getState().transcriptome.transcriptome_data.project_id
+    order: "descend"
   };
+  project_id =
+    this.props.project_id ||
+    (store.getState().transcriptome.transcriptome_data &&
+      store.getState().transcriptome.transcriptome_data.project_id);
 
   componentDidMount() {
     this.records();
@@ -91,35 +112,38 @@ class GlobalIntelligentAnalysis extends Component {
         }
       }
     );
-    document.onclick = e => {
-      let modalEl = document.querySelector(".gi-analysis-component-wrapmodal");
-      let selectDropEl = document.querySelector(".giacbc-ul-li2-dropdown");
-      let listEl = document.querySelector(
-        ".global-intelligent-analysis-component"
-      );
-      if (
-        !listEl.contains(e.target) &&
-        !(selectDropEl && selectDropEl.contains(e.target)) &&
-        !(modalEl && modalEl.contains(e.target))
-      ) {
-        this.setState({
-          modalVisible: false
-        });
-      }
-    };
+    document
+      .querySelector("html")
+      .addEventListener("click", this.intelligentModal);
   }
 
   componentWillUnmount() {
     document.onclick = null;
     PubSub.unsubscribe(this.intelligentPubSub);
+    document
+      .querySelector("html")
+      .removeEventListener("click", this.intelligentModal);
   }
+  intelligentModal = e => {
+    let modalEl = document.querySelector(".gi-analysis-component-wrapmodal");
+    let selectDropEl = document.querySelector(".giacbc-ul-li2-dropdown");
+    let listEl = document.querySelector(
+      ".global-intelligent-analysis-component"
+    );
+    if (
+      !listEl.contains(e.target) &&
+      !(selectDropEl && selectDropEl.contains(e.target)) &&
+      !(modalEl && modalEl.contains(e.target))
+    ) {
+      this.setState({
+        modalVisible: false
+      });
+    }
+  };
 
   // 记录列表
   records = type => {
-    let { project_id } = this.state;
-    handleFetchGet(
-      api.records + `?project_id=${this.props.project_id || project_id}`
-    )
+    handleFetchGet(api.records + `?project_id=${this.project_id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           if (type) {
@@ -182,22 +206,33 @@ class GlobalIntelligentAnalysis extends Component {
   analysisList = record => {
     let { fields, order, recordValue, chapters } = this.state;
     handleFetchGet(
-      api.analysis_list + `?record=${record}&fields=${fields}&order=${order}`
+      api.analysis_list +
+        `?record=${record}&fields=${fields}&order=${sorterObj[order]}`
     )
       .then(({ data }) => {
         let dataSource = [];
         if (data.code === 2000 && data.analysis_list.length) {
-          data.analysis_list.forEach(item => {
+          data.analysis_list.forEach((item, index) => {
             dataSource.push({
-              key: item.record,
+              key: index.toString(),
               chapter: intelligentChapter[item.chapter].title,
               record: (
-                <a
+                <span
                   onClick={() => this.tableRoute(item)}
-                  className={`${item.is_delete ? " giacb-content-a" : ""}`}
+                  className={`${
+                    item.is_delete
+                      ? " giacb-content-td"
+                      : item.rnumber &&
+                        (item.state === "successful" || item.state === "failed")
+                      ? " giacb-content-rnumber"
+                      : stateClass[item.state]
+                  }`}
                 >
-                  {item.record}
-                </a>
+                  {item.rnumber &&
+                  (item.state === "successful" || item.state === "failed")
+                    ? item.rnumber
+                    : stateObj[item.state]}
+                </span>
               )
             });
           });
@@ -216,11 +251,13 @@ class GlobalIntelligentAnalysis extends Component {
     if (obj.is_delete) {
       message.warning("该记录已删除！");
       return;
+    } else if (!(obj.state === "successful" || obj.state === "failed")) {
+      return;
     }
     history.push({
       pathname: intelligentChapter[obj.chapter].route,
       state: {
-        record: obj.record
+        record: obj.rnumber
       }
     });
   };

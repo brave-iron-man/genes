@@ -200,9 +200,10 @@ class TranscriptomeOverview extends Component {
       fourthColumns,
       fourth_data
     } = this.state;
+    const { state } = this.props.location;
     return (
       <div className="analysis-container">
-        <TranscriptomeHeaderComponent firstTitle="项目概况" />
+        <TranscriptomeHeaderComponent firstTitle="项目概况"  project_id={state && state.project_id} />
         <div className="analysis-content tabs-transcriptome">
           <Tabs defaultActiveKey="1">
             <TabPane tab="项目信息" key="1">

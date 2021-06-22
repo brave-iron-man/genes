@@ -67,16 +67,56 @@ class DiffExp extends Component {
     if (state) {
       this.sequence({
         project_id: this.state.project_id,
-        record: state.record
+        record: state.record || state.name
       });
       this.setState({
         activeKey: "2",
-        recordValue: state.record
+        recordValue: state.record || state.name
       });
       history.push(location.pathname);
     } else {
       this.sequence({ project_id: this.state.project_id });
     }
+
+    this.diffExpPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      let requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        return;
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      history.push(location.pathname);
+      this.sequence({
+        ...requestParams,
+        project_id: this.state.project_id
+      });
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey:
+          data.operateType === "taskRoute" && data.state === "successful"
+            ? "2"
+            : preState.activeKey
+      }));
+    });
+  }
+
+  componentWillUnmount() {
+    PubSub.unsubscribe(this.diffExpPubSub);
   }
 
   onSelectChange = value => {
@@ -307,6 +347,9 @@ class DiffExp extends Component {
       compare_detail: this.state.method_detail
     }).then(res => {
       if (res && res.data.code === 2000) {
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "transcriptome"
+        });
         this.setState({
           updateing: false
         });

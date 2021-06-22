@@ -168,12 +168,12 @@ class ExpressionComponent extends Component {
     this.container = document.getElementById("transcriptome-expression");
     if (state) {
       this.expreRecord({
-        record: state.record,
+        record: state.record || state.name,
         project_id: this.project_id
       });
       this.setState({
         activeKey: "2",
-        recordValue: state.record
+        recordValue: state.record || state.name
       });
       history.push(location.pathname);
     } else {
@@ -181,13 +181,48 @@ class ExpressionComponent extends Component {
         project_id: this.project_id
       });
     }
-
     $(window).bind("resize", this.resizeFn);
+    this.expressPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      let requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        return;
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      history.push(location.pathname);
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey:
+          data.operateType === "taskRoute" && data.state === "successful"
+            ? "2"
+            : preState.activeKey
+      }));
+      this.expreRecord({
+        ...requestParams,
+        project_id: this.project_id
+      });
+    });
   }
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
     removeColPickMethod();
+    PubSub.unsubscribe(this.expressPubSub);
   }
 
   resizeFn = () => {
@@ -337,6 +372,9 @@ class ExpressionComponent extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "transcriptome"
+          });
           if (data.is_async) {
             message.success(
               <span

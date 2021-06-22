@@ -181,17 +181,52 @@ class Correlation extends Component {
     let { state } = this.props.location;
     if (state) {
       this.sequence({
-        record: state.record,
+        record: state.record || state.name,
         project_id: this.state.project_id
       });
       this.setState({
         activeKey: "2",
-        recordValue: state.record
+        recordValue: state.record || state.name
       });
       history.push(location.pathname);
     } else {
       this.sequence({ project_id: this.state.project_id });
     }
+    this.correlationPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      let requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
+        }
+        return;
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
+      }
+      history.push(location.pathname);
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey:
+          data.operateType === "taskRoute" && data.state === "successful"
+            ? "2"
+            : preState.activeKey
+      }));
+      this.sequence({
+        ...requestParams,
+        project_id: this.state.project_id
+      });
+    });
   }
 
   foldCallBack = value => {
@@ -518,6 +553,7 @@ class Correlation extends Component {
   };
   componentWillUnmount() {
     removeColPickMethod();
+    PubSub.unsubscribe(this.correlationPubSub);
   }
 
   drawChart = () => {
@@ -1767,6 +1803,9 @@ class Correlation extends Component {
       scale: scale
     }).then(res => {
       if (res && res.data.code === 2000) {
+        PubSub.publish("delRecordAnalysis", {
+          analysisType: "transcriptome"
+        });
         this.setState({
           updateing: false
         });

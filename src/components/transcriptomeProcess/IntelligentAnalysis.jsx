@@ -38,6 +38,23 @@ const sorterObj = {
   ascend: "asc",
   descend: "desc"
 };
+
+const stateObj = {
+  successful: "完成",
+  running: "分析中",
+  failed: "失败",
+  waiting: "等待中",
+  null: "等待中"
+};
+
+const stateClass = {
+  successful: "",
+  running: "running-unify",
+  failed: "failed-unify",
+  waiting: "waiting-unify",
+  null: "waiting-unify"
+};
+
 const lRe = /^((0(\.[0-9]{0,3})?)?|1)$/;
 const fcRe = /^(([1-9][0-9]?)?|100)$/;
 const treeData = [
@@ -100,17 +117,22 @@ const tableColumns = [
     key: "record"
   },
   {
+    title: "状态",
+    dataIndex: "state",
+    key: "state"
+  },
+  {
     title: "开始时间",
     dataIndex: "start_time",
     key: "start_time",
     sorter: true
   },
-  {
-    title: "结束时间",
-    dataIndex: "end_time",
-    key: "end_time",
-    sorter: true
-  },
+  // {
+  //   title: "结束时间",
+  //   dataIndex: "end_time",
+  //   key: "end_time",
+  //   sorter: true
+  // },
   {
     title: "记录是否删除",
     dataIndex: "is_delete",
@@ -177,7 +199,7 @@ export default class IntelligentAnalysis extends Component {
     sigLevel_params: "",
     dataSource: [],
     fields: "start_time",
-    order: "order ",
+    order: "descend",
     delRecord: "",
     delVisible: false
   };
@@ -397,25 +419,38 @@ export default class IntelligentAnalysis extends Component {
   analysisList = record => {
     let { fields, order } = this.state;
     handleFetchGet(
-      api.analysis_list + `?record=${record}&fields=${fields}&order=${order}`
+      api.analysis_list +
+        `?record=${record}&fields=${fields}&order=${sorterObj[order]}`
     )
       .then(({ data }) => {
         let dataSource = [];
         if (data.code === 2000 && data.analysis_list.length) {
-          data.analysis_list.forEach(item => {
+          data.analysis_list.forEach((item, index) => {
             dataSource.push({
-              key: item.record,
+              key: index.toString(),
               chapter: intelligentChapter[item.chapter].title,
               record: (
-                <a
+                <span
                   onClick={() => this.tableRoute(item)}
-                  className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
+                  className={`${
+                    item.is_delete
+                      ? " iapctvb-table-td"
+                      : item.rnumber &&
+                        (item.state === "successful" || item.state === "failed")
+                      ? " iapctvb-table-rnumber"
+                      : ""
+                  }`}
                 >
-                  {item.record}
-                </a>
+                  {item.rnumber || "--"}
+                </span>
               ),
-              start_time: item.start_time,
-              end_time: item.end_time,
+              state: (
+                <span className={`${stateClass[item.state]}`}>
+                  {stateObj[item.state]}
+                </span>
+              ),
+              start_time: item.start_time ? item.start_time : "--",
+              end_time: item.end_time ? item.end_time : "--",
               is_delete: (
                 <span
                   className={`${item.is_delete ? " iapctvb-table-td" : ""}`}
@@ -645,11 +680,15 @@ export default class IntelligentAnalysis extends Component {
   };
 
   tableRoute = obj => {
-    if (obj.is_delete) return;
+    if (
+      obj.is_delete ||
+      !(obj.state === "successful" || obj.state === "failed")
+    )
+      return;
     history.push({
       pathname: intelligentChapter[obj.chapter].route,
       state: {
-        record: obj.record
+        record: obj.rnumber
       }
     });
   };
@@ -996,7 +1035,7 @@ export default class IntelligentAnalysis extends Component {
                 </div>
                 <div className="iapctv-box-footer">
                   <div className="iapctv-box-progress">
-                    <span className="iapctvb-progress">当前进度</span>
+                    {/* <span className="iapctvb-progress">当前进度</span>
                     <Progress
                       strokeLinecap="square"
                       showInfo={false}
@@ -1010,7 +1049,7 @@ export default class IntelligentAnalysis extends Component {
                       <span className="iapctvbp-finish-percent">
                         {dataSource.length}/{chapters_params.length}
                       </span>
-                    </span>
+                    </span> */}
                     <div
                       className="iapctvb-progress-reload"
                       onClick={this.reloadChange}

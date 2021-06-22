@@ -3,7 +3,11 @@ import { Menu, Icon, message } from "antd";
 import PubSub from "pubsub-js";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import { ListeningTaskMenu } from "../common/MenuComponent";
-import { analysisClass, dataTransformMenu } from "../../utils/chapterName";
+import {
+  analysisClass,
+  transcriptomeClass,
+  dataTransformMenu
+} from "../../utils/chapterName";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { storageParam } from "../../redux/actions/storageParams";
@@ -115,9 +119,13 @@ class ListenTaskComponent extends Component {
           this.count = 0;
         }
         if (this.runningArr.length) {
+          let params = this.project_id.startsWith("MD")
+            ? { task_id: this.runningArr[this.count].task_id }
+            : { record: this.runningArr[this.count].record };
+
           this.taskPolling({
-            project_id: this.project_id,
-            task_id: this.runningArr[this.count].task_id
+            ...params,
+            project_id: this.project_id
           });
         }
         ++this.count;
@@ -146,7 +154,11 @@ class ListenTaskComponent extends Component {
     });
     menuList.forEach((item, index) => {
       headerArr[index].count = item.arr.length;
-      menuList[index].arr = dataTransformMenu(analysisClass, item.arr);
+      menuList[index].arr = dataTransformMenu(
+        this.project_id.startsWith("MD") ? analysisClass : transcriptomeClass,
+        item.arr,
+        this.props.type
+      );
     });
 
     if (!this.runningArr.length) {
@@ -182,7 +194,12 @@ class ListenTaskComponent extends Component {
 
   // 轮询接口
   taskPolling = params => {
-    handleFetchPostJson(fetchApi.task_polling, params)
+    handleFetchPostJson(
+      this.project_id.startsWith("MD")
+        ? fetchApi.task_polling
+        : fetchApi.trans_task_state,
+      params
+    )
       .then(({ data }) => {
         if (data.code === 2000) {
           if (data.tag !== "running") {

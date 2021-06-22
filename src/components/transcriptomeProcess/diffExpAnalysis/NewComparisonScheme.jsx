@@ -143,12 +143,13 @@ class NewComparisonScheme extends Component {
     }
 
     let list = [];
-    this.props.resultArr.forEach(item => {
-      let obj = {};
-      obj["name"] = item.group;
-      obj["value"] = item.group;
-      list.push(item.group);
-    });
+    this.props.resultArr &&
+      this.props.resultArr.forEach(item => {
+        let obj = {};
+        obj["name"] = item.group;
+        obj["value"] = item.group;
+        list.push(item.group);
+      });
 
     let params = {
       map_name: this.props.treat,

@@ -440,8 +440,8 @@ class PcoaAnalysis extends Component {
         }
         return;
       } else if (data.operateType === "taskDelete") {
-        if (state && state.state === "successful") {
-          history.push(state.route);
+        if (state && data.state === "successful") {
+          history.push(location.pathname);
         }
       } else if (data.operateType === "taskRoute") {
         requestParams =

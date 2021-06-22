@@ -26,7 +26,6 @@ class ListeningTaskMenu extends Component {
   }
   render() {
     const { arr, status, route, deleteFn } = this.props;
-    console.log(arr);
     return (
       <div className="listening-task-component-style">
         <Menu

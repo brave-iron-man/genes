@@ -5,7 +5,7 @@ import { history } from "./../../App";
 import { IconFontSymbol, IconFont } from "./../common/IconFontComponent";
 import "./../../style/leftFloatBox.less";
 
-export default class LeftFloatBoc extends Component {
+export default class LeftFloatBox extends Component {
   render() {
     const {
       fdTooltipStyle,

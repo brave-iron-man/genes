@@ -290,8 +290,139 @@ export const analysisClass = {
   }
 };
 
+// 转录组章节
+export const transcriptomeClass = {
+  expression: {
+    first_index: 0,
+    second_index: 0,
+    first_name: "表达量分析",
+    second_name: "表达量分析",
+    chapter: "expression",
+    long_chapter: "4_expression/4.1_expression",
+    route: "/transcriptomeProcess/expressionAnalysis/expression"
+  },
+  correlation: {
+    first_index: 0,
+    second_index: 1,
+    first_name: "表达量分析",
+    second_name: "相关性分析",
+    chapter: "correlation",
+    long_chapter: "4_expression/4.5_correlation",
+    route: "/transcriptomeProcess/expressionAnalysis/correlation"
+  },
+  PCA: {
+    // TRPCA
+    first_index: 0,
+    second_index: 2,
+    first_name: "表达量分析",
+    second_name: "PCA分析",
+    chapter: "TRPCA",
+    long_chapter: "4_expression/4.6_PCA",
+    route: "/transcriptomeProcess/expressionAnalysis/PCA"
+  },
+  diffExp: {
+    first_index: 1,
+    second_index: 0,
+    first_name: "表达差异分析",
+    second_name: "差异表达分析",
+    chapter: "diffExp",
+    long_chapter: "5_diffExp/5.1_diffExp",
+    route: "/transcriptomeProcess/diffExpAnalysis/diffExp"
+  },
+  diffStats: {
+    first_index: 1,
+    second_index: 1,
+    first_name: "表达差异分析",
+    second_name: "差异表达结果统计",
+    chapter: "diffStats",
+    long_chapter: "5_diffExp/5.2_diffStats",
+    route: "/transcriptomeProcess/diffExpAnalysis/diffStats"
+  },
+  volcano: {
+    first_index: 1,
+    second_index: 2,
+    first_name: "表达差异分析",
+    second_name: "火山图",
+    chapter: "volcano",
+    long_chapter: "5_diffExp/5.3_volcano",
+    route: "/transcriptomeProcess/diffExpAnalysis/volcano"
+  },
+  TRStaticHeatmap: {
+    first_index: 1,
+    second_index: 3,
+    first_name: "表达差异分析",
+    second_name: "聚类分析",
+    chapter: "TRStaticHeatmap",
+    long_chapter: "5_diffExp/5.4_heatmap",
+    route: "/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis"
+  },
+  trend: {
+    first_index: 1,
+    second_index: 4,
+    first_name: "表达差异分析",
+    second_name: "趋势分析",
+    chapter: "trend",
+    long_chapter: "5_diffExp/5.5_trend",
+    route: "/transcriptomeProcess/diffExpAnalysis/trend"
+  },
+  venn: {
+    first_index: 1,
+    second_index: 5,
+    first_name: "表达差异分析",
+    second_name: "差异基因韦恩图",
+    chapter: "venn",
+    long_chapter: "5_diffExp/5.6_venn",
+    route: "/transcriptomeProcess/diffExpAnalysis/groupDiffVeen"
+  },
+  genomeCircos: {
+    first_index: 1,
+    second_index: 6,
+    first_name: "表达差异分析",
+    second_name: "基因组圈图",
+    chapter: "genomeCircos",
+    long_chapter: "5_diffExp/5.7_genomeCircos",
+    route: "/transcriptomeProcess/diffExpAnalysis/genomeCircos"
+  },
+  PPI: {
+    first_index: 1,
+    second_index: 7,
+    first_name: "表达差异分析",
+    second_name: "蛋白网络互作分析",
+    chapter: "PPI",
+    long_chapter: "5_diffExp/5.8_PPI",
+    route: "/transcriptomeProcess/diffExpAnalysis/PPI"
+  },
+  goEnrichment: {
+    first_index: 2,
+    second_index: 0,
+    first_name: "富集分析",
+    second_name: "Go富集分析",
+    chapter: "goEnrichment",
+    long_chapter: "6_enrichment/6.1_goEnrichment",
+    route: "/transcriptomeProcess/enrichment/goEnrichment"
+  },
+  keggEnrichment: {
+    first_index: 2,
+    second_index: 1,
+    first_name: "富集分析",
+    second_name: "KEGG富集分析",
+    chapter: "keggEnrichment",
+    long_chapter: "6_enrichment/6.2_keggEnrichment",
+    route: "/transcriptomeProcess/enrichment/keggEnrichment"
+  },
+  diffExpTf: {
+    first_index: 3,
+    second_index: 0,
+    first_name: "转录因子分析",
+    second_name: "差异表达转录因子分布",
+    chapter: "diffExpTf",
+    long_chapter: "9_tf/9.2_diffExpTf",
+    route: "/transcriptomeProcess/tf/diffExpTf"
+  }
+};
+
 // 转换数据结构
-export const dataTransformMenu = (chapterObj, data) => {
+export const dataTransformMenu = (chapterObj, data, type) => {
   if (
     !chapterObj ||
     !data ||
@@ -343,7 +474,10 @@ export const dataTransformMenu = (chapterObj, data) => {
     ].children.push({
       name: item.record,
       state: item.state,
-      chapter: item.chapter,
+      chapter:
+        type === "transcriptome" && item.chapter === "PCA"
+          ? "TRPCA"
+          : item.chapter,
       task_id: item.task_id,
       error_reason: item.error_reason,
       long_chapter: chapterObj[item.chapter].long_chapter,

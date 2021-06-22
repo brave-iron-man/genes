@@ -2,6 +2,7 @@ import React from "react";
 import { Button, message, Popover } from "antd";
 import { IconFont } from "../IconFontComponent";
 import store from "../../../redux/config/Store";
+import ListenTaskComponet from "../../common/ListenTaskComponent";
 import "../../../style/headerComponent";
 
 class TranscriptomeHeaderComponent extends React.Component {
@@ -27,11 +28,16 @@ class TranscriptomeHeaderComponent extends React.Component {
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
+          <div style={{ position: "absolute", top: -6, right: 154 }}>
+            <ListenTaskComponet
+              type="transcriptome"
+              project_id={this.props.project_id}
+            />
+          </div>
           <Popover content="结果目录">
             <div
               className="presentation-button-result"
               onClick={() => {
-                console.log(store.getState());
                 if (!store.getState().transcriptome.transcriptome_data) {
                   message.error("项目编号不存在！");
                   return;
