@@ -138,7 +138,7 @@ class GenomeCircos extends Component {
     );
   }
 
-  componentWillMount() {
+  componentWillUnmount() {
     PubSub.unsubscribe(this.genomeCircosPubSub);
   }
 

@@ -1922,7 +1922,7 @@ class GoEnrichment extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    PubSub.unsubscribe(this.goEnrichment);
+    PubSub.unsubscribe(this.goEnrichmenttPubSub);
   }
 
   exportFile = type => {
