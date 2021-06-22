@@ -11,6 +11,7 @@ import {
   message
 } from "antd";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
@@ -117,7 +118,11 @@ class StreamgraphChart extends Component {
         bottom: 80,
         left: 80
       },
-      chartData: []
+      chartData: [],
+      colorCycle: false,
+      category_color: [],
+      colorOrigin: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -220,11 +225,58 @@ class StreamgraphChart extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartData, chartParam, category_color } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          const fields_origin = [];
+          chartData.forEach(item => {
+            if (!fields_origin.includes(item.Name)) {
+              fields_origin.push(item.Name);
+            }
+          });
+          const legend_max_length =
+            d3.max(fields_origin, d => {
+              return d.length;
+            }) *
+              10 +
+            40;
+          const groupDetail = getGroupMethod(
+            fields_origin.length,
+            15,
+            legend_max_length,
+            legend_max_length
+          );
+
+          let color = valueArr[chartParam.color_name];
+          let backup_color = [...valueArr[chartParam.color_name]];
+          groupDetail.arr.forEach((item, index) => {
+            if (index >= 2) {
+              color = color.concat(backup_color);
+            }
+          });
+          fields_origin.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = color[index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState({
+            colorOrigin: color,
+            category_color: category_color1,
+            colorCycle: color.length > 50 ? true : false
+          });
+        }
+
         this.setState(
           {
             width: clientWidth * 0.85,
@@ -289,7 +341,8 @@ class StreamgraphChart extends Component {
       xaxisParam,
       yaxisParam,
       legendParam,
-      chartData
+      chartData,
+      category_color
     } = this.state;
     const that = this;
     const fields = [],
@@ -370,6 +423,7 @@ class StreamgraphChart extends Component {
         }
       }
     });
+
     let color = valueArr[chartParam.color_name];
     let backup_color = [...valueArr[chartParam.color_name]];
     groupDetail.arr.forEach((item, index) => {
@@ -565,7 +619,7 @@ class StreamgraphChart extends Component {
         d3.select(".tips-content").style("display", "none");
       })
       .style("fill", (d, i) => {
-        return color[i];
+        return category_color[i].color; //color[i];
       })
       .attr("opacity", chartParam.opacity_scale);
 
@@ -592,7 +646,7 @@ class StreamgraphChart extends Component {
         .attr("class", "legend-rect-detail")
         .attr("width", 15)
         .attr("height", 15)
-        .attr("fill", color[i])
+        .attr("fill", category_color[i].color) //color[i])
         .attr("key", stripscript(fields_origin[i]))
         .on("mouseover", function () {
           let key = d3.select(this).attr("key");
@@ -821,7 +875,11 @@ class StreamgraphChart extends Component {
     if (param == "chartParam") {
       chartParam[name] = value;
       if (chartParam.color_name) {
-        this.createChart();
+        if (name == "color_name") {
+          this.resizeChange("color_name");
+        } else {
+          this.createChart();
+        }
       }
     } else if (param == "themeParam") {
       themeParam[name] = value;
@@ -1203,6 +1261,31 @@ class StreamgraphChart extends Component {
     }
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -1220,7 +1303,11 @@ class StreamgraphChart extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      category_color,
+      modalVisible,
+      colorCycle,
+      colorOrigin
     } = this.state;
 
     const downMenu = (
@@ -1242,6 +1329,20 @@ class StreamgraphChart extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange,
+            colorCycle: colorCycle,
+            colorOrigin: colorOrigin
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -1340,6 +1441,15 @@ class StreamgraphChart extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>

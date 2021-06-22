@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
 import { Input, Select, Checkbox, Menu, Dropdown, Icon, message } from "antd";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
@@ -115,7 +116,11 @@ class InteStripBarplot extends Component {
       columns_chart: [],
       samples: [],
       dataSource_chart: [],
-      eventsArr: []
+      eventsArr: [],
+      colorCycle: false,
+      category_color: [],
+      colorOrigin: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -143,7 +148,7 @@ class InteStripBarplot extends Component {
           ...plot.other
         },
         () => {
-          this.drawChart();
+          this.resizeChange();
         }
       );
     } else {
@@ -155,12 +160,55 @@ class InteStripBarplot extends Component {
     }
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartParam, category_color, columns } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       const isTransition = true;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          const legend_max_length =
+            d3.max(columns, d => {
+              return d.length;
+            }) *
+              7.5 +
+            15;
+
+          const groupDetail = getGroupMethod(
+            columns.length,
+            21,
+            legend_max_length,
+            legend_max_length
+          );
+
+          let color = valueArr[chartParam.color_name];
+          let backup_color = [...valueArr[chartParam.color_name]];
+          groupDetail.arr.forEach((item, index) => {
+            if (index >= 2) {
+              color = color.concat(backup_color);
+            }
+          });
+
+          this.state.samples.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = color[index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+
+          this.setState({
+            colorOrigin: color,
+            category_color: category_color1,
+            colorCycle: color.length > 50 ? true : false
+          });
+        }
         this.setState(
           {
             width: clientWidth * 0.8,
@@ -264,7 +312,7 @@ class InteStripBarplot extends Component {
               this.setState({
                 isFontweight: false
               });
-              this.drawChart();
+              this.resizeChange();
             }
           }
         );
@@ -358,7 +406,7 @@ class InteStripBarplot extends Component {
     if (param === "chartParam") {
       chartParam[name] = value;
       if (name == "color_name") {
-        this.drawChart(true);
+        this.resizeChange("color_name");
       }
     } else if (param === "themeParam") {
       themeParam[name] = value;
@@ -794,7 +842,7 @@ class InteStripBarplot extends Component {
               if (type) {
                 this.chartOpen = true;
                 this.colorSelectWrap();
-                this.drawChart();
+                this.resizeChange();
                 this.updateFn(true);
               }
             }
@@ -827,7 +875,8 @@ class InteStripBarplot extends Component {
       samples,
       eventsArr,
       groupDetail,
-      chartParam
+      chartParam,
+      category_color
     } = this.state;
     // const eventsArr = eventsArr.reverse();
 
@@ -966,8 +1015,8 @@ class InteStripBarplot extends Component {
           return y(0);
         })
         .attr("fill", (d, i) => {
-          colorArr.push(color[i]);
-          return color[i];
+          colorArr.push(category_color[i].color); //color[i]);
+          return category_color[i].color; //color[i];
         })
         .attr("class", (d, i) => {
           return `rect_${stripscript1(samples[i])}`;
@@ -975,10 +1024,13 @@ class InteStripBarplot extends Component {
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
             .style("visibility", "visible")
-            .style("border-color", color[i])
+            .style("border-color", category_color[i].color) //color[i])
             .select(".tips-title")
             .text(columns_chart[index]);
-          d3.select(".color-circle").style("background", color[i]);
+          d3.select(".color-circle").style(
+            "background",
+            category_color[i].color
+          ); //color[i]);
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
@@ -1061,10 +1113,11 @@ class InteStripBarplot extends Component {
 
     //以下是图例的生成
     svg.append("g").attr("class", "legend-container");
-    this.legendMethods(color);
+    this.legendMethods(category_color); //color);
   };
 
-  legendMethods = color => {
+  legendMethods = category_color => {
+    //color => {
     const {
       width,
       samples,
@@ -1098,7 +1151,7 @@ class InteStripBarplot extends Component {
         .append("rect")
         .attr("width", 11)
         .attr("height", 11)
-        .attr("fill", color[i]);
+        .attr("fill", category_color[i].color); //color[i]);
 
       let text_details = legend_items
         .append("text")
@@ -1352,6 +1405,31 @@ class InteStripBarplot extends Component {
     });
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -1369,7 +1447,11 @@ class InteStripBarplot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      modalVisible,
+      category_color,
+      colorCycle,
+      colorOrigin
     } = this.state;
 
     const downMenu = (
@@ -1519,6 +1601,20 @@ class InteStripBarplot extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange,
+            colorCycle: colorCycle,
+            colorOrigin: colorOrigin
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -1613,6 +1709,15 @@ class InteStripBarplot extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>

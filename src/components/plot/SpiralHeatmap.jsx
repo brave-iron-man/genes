@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
 import { Input, Select, Menu, Dropdown, Icon, Checkbox, message } from "antd";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -101,7 +102,9 @@ class SpiralHeatmap extends Component {
         bottom: 50,
         left: 80
       },
-      chartData: []
+      chartData: [],
+      category_color: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -204,11 +207,27 @@ class SpiralHeatmap extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartParam, category_color } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let category_color1 = [
+            { name: "lower", color: "", selected: true },
+            { name: "middle", color: "", selected: false },
+            { name: "high", color: "", selected: false }
+          ];
+          const backup_data = [...heatMapColor[chartParam.color_name]];
+          category_color1.forEach((item, index) => {
+            item.color = backup_data[index];
+          });
+          this.setState({
+            category_color: category_color1
+          });
+        }
+
         this.setState(
           {
             width: clientWidth * 0.95
@@ -379,7 +398,11 @@ class SpiralHeatmap extends Component {
     if (param == "chartParam") {
       chartParam[name] = value;
       if (chartParam.color_name) {
-        this.createChart();
+        if (name == "color_name") {
+          this.resizeChange("color_name");
+        } else {
+          this.createChart();
+        }
       }
     } else if (param == "themeParam") {
       themeParam[name] = value;
@@ -540,10 +563,15 @@ class SpiralHeatmap extends Component {
       xaxisParam,
       yaxisParam,
       legendParam,
-      chartData
+      chartData,
+      category_color
     } = this.state;
 
-    const colors = heatMapColor[chartParam.color_name];
+    const colors = []; //heatMapColor[chartParam.color_name];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+
     const chartRadius = width / 3;
     const data_tip = [
       d3.min(chartData, d => {
@@ -889,6 +917,31 @@ class SpiralHeatmap extends Component {
     }
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -906,7 +959,9 @@ class SpiralHeatmap extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      category_color,
+      modalVisible
     } = this.state;
 
     const downMenu = (
@@ -928,6 +983,18 @@ class SpiralHeatmap extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: heatMapcoloArr,
+            valueArr: heatMapColor,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -1026,6 +1093,15 @@ class SpiralHeatmap extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>

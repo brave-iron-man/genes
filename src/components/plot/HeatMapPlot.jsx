@@ -12,6 +12,7 @@ import {
   Slider
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import {
@@ -176,7 +177,12 @@ class HeatMapPlot extends Component {
       indeterminate: false,
       checkAll: true,
 
-      plainOptions: []
+      plainOptions: [],
+
+      category_color: [],
+      category_color_group: [],
+      modalVisible: false,
+      modalVisible_group: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -326,7 +332,7 @@ class HeatMapPlot extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const {
@@ -336,10 +342,46 @@ class HeatMapPlot extends Component {
         group_max_length,
         max_x_length,
         max_length,
-        chartParam
+        chartParam,
+        uniqueArr,
+        category_color,
+        category_color_group
       } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let category_color1 = [
+            { name: "lower", color: "", selected: true },
+            { name: "middle", color: "", selected: false },
+            { name: "high", color: "", selected: false }
+          ];
+          const backup_data = [...heatMapColor[chartParam.color_name]];
+          category_color1.forEach((item, index) => {
+            item.color = backup_data[index];
+          });
+          this.setState({
+            category_color: category_color1
+          });
+        }
+
+        if (category_color_group.length == 0 || name == "group_color") {
+          let category_color_group1 = [];
+          uniqueArr.forEach((item, index) => {
+            let obj = {};
+            obj.name = item;
+            obj.color = valueArr[chartParam.group_color][index];
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color_group1.push(obj);
+          });
+          this.setState({
+            category_color_group: category_color_group1
+          });
+        }
+
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 20;
         this.setState(
@@ -872,7 +914,11 @@ class HeatMapPlot extends Component {
           .selectAll("text")
           .attr("opacity", value == "cols_rows" || value == "cols" ? "1" : "0");
       } else {
-        this.drawChart();
+        if (name == "color_name" || name == "group_color") {
+          this.resizeChange(name);
+        } else {
+          this.drawChart();
+        }
       }
     } else if (param == "themeParam") {
       themeParam[name] = value;
@@ -1182,7 +1228,9 @@ class HeatMapPlot extends Component {
       groupArr,
       uniqueArr,
       treeDepth_num,
-      legendParam
+      legendParam,
+      category_color_group,
+      category_color
     } = this.state;
 
     this.state.backup_xLines = [];
@@ -1246,7 +1294,10 @@ class HeatMapPlot extends Component {
     /*
      正式绘图 
     */
-    const colors = heatMapColor[chartParam.color_name];
+    const colors = []; //heatMapColor[chartParam.color_name];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
 
     d3.selectAll(".charts").select("svg").remove();
 
@@ -1577,7 +1628,7 @@ class HeatMapPlot extends Component {
           : 0
       )
       .style("fill", d => {
-        return valueArr[chartParam.group_color][d.group];
+        return category_color_group[d.group].color; //valueArr[chartParam.group_color][d.group];
       });
 
     const group_legend_container = svg
@@ -1610,7 +1661,7 @@ class HeatMapPlot extends Component {
       .attr("height", 20)
       .attr("width", 20)
       .style("fill", (d, i) => {
-        return valueArr[chartParam.group_color][i];
+        return category_color_group[i].color; //valueArr[chartParam.group_color][i];
       });
 
     group_legend_container
@@ -2248,6 +2299,60 @@ class HeatMapPlot extends Component {
     }
   };
 
+  formValueChangeGroup = value => {
+    this.formValueChange(value, "group_color", "chartParam");
+  };
+
+  modalContentGroup = () => {
+    this.setState({
+      modalVisible_group: true
+    });
+  };
+
+  handleCancel_group = category_color => {
+    this.setState({
+      modalVisible_group: false,
+      category_color_group: category_color
+    });
+  };
+
+  handleOk_group = category_color => {
+    this.setState(
+      {
+        modalVisible_group: false,
+        category_color_group: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -2273,7 +2378,11 @@ class HeatMapPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      category_color,
+      category_color_group,
+      modalVisible,
+      modalVisible_group
     } = this.state;
     const downMenu = (
       <Menu>
@@ -2294,6 +2403,31 @@ class HeatMapPlot extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: heatMapcoloArr,
+            valueArr: heatMapColor,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
+
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible_group,
+            handleCancel: this.handleCancel_group,
+            handleOk: this.handleOk_group,
+            category_color: category_color_group,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.group_color,
+            formValueChange: this.formValueChangeGroup
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -2407,6 +2541,15 @@ class HeatMapPlot extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
@@ -2448,6 +2591,15 @@ class HeatMapPlot extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContentGroup}
+                    />
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>

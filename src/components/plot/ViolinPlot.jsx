@@ -12,6 +12,7 @@ import {
   Slider,
   InputNumber
 } from "antd";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileViolin from "../common/plotCommon/UploadfileViolin";
@@ -97,7 +98,9 @@ class ViolinPlot extends Component {
         right: 90,
         bottom: 50,
         left: 70
-      }
+      },
+      category_color: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -187,11 +190,34 @@ class ViolinPlot extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartData, chartParam, category_color } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          let originGroup = [];
+          chartData.forEach(item => {
+            originGroup.push(item.group);
+          });
+          let new_originGroup = [...new Set(originGroup)];
+          new_originGroup.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState({
+            category_color: category_color1
+          });
+        }
         this.setState(
           {
             width: clientWidth,
@@ -371,7 +397,11 @@ class ViolinPlot extends Component {
       message.warning("Y轴的最大值必须大于最小值");
       return false;
     }
-    this.createViolin();
+    if (name == "color_name") {
+      this.resizeChange("color_name");
+    } else {
+      this.createViolin();
+    }
     this.updateFn();
   };
 
@@ -570,8 +600,15 @@ class ViolinPlot extends Component {
       chartParam,
       xaxisParam,
       yaxisParam,
-      chartData
+      chartData,
+      category_color
     } = this.state;
+
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+
     const ds = new DataSet({});
     let isGroup,
       fieldsOrigin = [],
@@ -664,7 +701,7 @@ class ViolinPlot extends Component {
         widthRatio: {
           column: 0.7
         },
-        colors: valueArr[chartParam.color_name]
+        colors: colors //valueArr[chartParam.color_name]
       }
     });
 
@@ -867,6 +904,32 @@ class ViolinPlot extends Component {
       });
     }
   };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -882,7 +945,9 @@ class ViolinPlot extends Component {
       isFontweight,
       chartParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      category_color,
+      modalVisible
     } = this.state;
 
     const downMenu = (
@@ -895,6 +960,18 @@ class ViolinPlot extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -981,6 +1058,15 @@ class ViolinPlot extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>

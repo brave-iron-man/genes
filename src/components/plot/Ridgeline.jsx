@@ -87,7 +87,6 @@ class Ridgeline extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      modalVisible: false,
       downloadUrl: "",
       project_id: "",
       tab: -1,
@@ -148,9 +147,10 @@ class Ridgeline extends Component {
         left: 0
       },
       chartData: {},
+      modalVisible: false,
       category_color: []
     };
-    this.chartOpen = true;
+    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -812,15 +812,15 @@ class Ridgeline extends Component {
       yaxisParam
     );
     params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.chartOpen = true;
-    //     this.saveArg();
-    //     this.resizeChange();
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.chartOpen = true;
+        this.saveArg();
+        this.resizeChange();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   paramsFn = () => {
