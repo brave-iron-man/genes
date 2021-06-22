@@ -26,6 +26,7 @@ class ListeningTaskMenu extends Component {
   }
   render() {
     const { arr, status, route, deleteFn } = this.props;
+    console.log(arr);
     return (
       <div className="listening-task-component-style">
         <Menu
@@ -34,7 +35,7 @@ class ListeningTaskMenu extends Component {
         >
           {arr.map((item, index) => (
             <SubMenu
-              key={item.name}
+              key={item.chapter}
               title={item.name}
               className="ltc-style-menu-first"
             >

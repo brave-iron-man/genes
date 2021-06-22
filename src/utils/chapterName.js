@@ -440,6 +440,7 @@ export const dataTransformMenu = (chapterObj, data, type) => {
     ) {
       arr[chapterObj[item.chapter].first_index] = {
         children: [],
+        chapter: item.chapter,
         name: chapterObj[item.chapter].first_name,
         index: chapterObj[item.chapter].first_index
       };
