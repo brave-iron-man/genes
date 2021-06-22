@@ -13,6 +13,7 @@ import {
   InputNumber
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
@@ -128,7 +129,9 @@ class RadarChart extends Component {
       },
       width: 0,
       height: 0,
-      plot_data: {}
+      plot_data: {},
+      category_color: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -214,11 +217,30 @@ class RadarChart extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { plot_data, chartParam, category_color } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          plot_data.series.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item.name;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState({
+            category_color: category_color1
+          });
+        }
+
         this.setState(
           {
             width: clientWidth * 0.9,
@@ -274,9 +296,19 @@ class RadarChart extends Component {
   }
 
   createRadarChart = () => {
-    const { chartParam, themeParam, xaxisParam, plot_data } = this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      plot_data,
+      category_color
+    } = this.state;
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
     Highcharts.setOptions({
-      colors: valueArr[chartParam.color_name]
+      colors: colors //valueArr[chartParam.color_name]
     });
     this.Highcharts = Highcharts.chart("container", {
       chart: {
@@ -423,7 +455,11 @@ class RadarChart extends Component {
     const { chartParam, themeParam, xaxisParam } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
-      this.createRadarChart();
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.createRadarChart();
+      }
     } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateThemeMethod(themeParam);
@@ -777,6 +813,31 @@ class RadarChart extends Component {
     }
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -792,7 +853,9 @@ class RadarChart extends Component {
       isFontweight,
       chartParam,
       themeParam,
-      xaxisParam
+      xaxisParam,
+      category_color,
+      modalVisible
     } = this.state;
 
     const downMenu = (
@@ -814,6 +877,18 @@ class RadarChart extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -900,6 +975,15 @@ class RadarChart extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>

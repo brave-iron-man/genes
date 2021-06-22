@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { Select, Icon, Modal } from "antd";
-import $ from "jquery";
 import { IconFontSymbol } from "../IconFontComponent";
+import $ from "jquery";
 import "../../../style/goEnrichmentPlot";
 
 const { Option } = Select;
@@ -93,12 +93,22 @@ class ColorModalComponent extends Component {
       category_color1.push(obj);
     });
 
-    this.props.valueArr[this.props.color_name].forEach((item, index) => {
-      let obj = {};
-      obj["color"] = item;
-      obj["selected"] = index == 0 ? true : false;
-      column_color.push(obj);
-    });
+    if (this.props.colorCycle) {
+      this.props.colorOrigin.forEach((item, index) => {
+        let obj = {};
+        obj["color"] = item;
+        obj["selected"] = index == 0 ? true : false;
+        column_color.push(obj);
+      });
+    } else {
+      this.props.valueArr[this.props.color_name].forEach((item, index) => {
+        let obj = {};
+        obj["color"] = item;
+        obj["selected"] = index == 0 ? true : false;
+        column_color.push(obj);
+      });
+    }
+
     this.setState({
       column_color: column_color,
       category_color: category_color1

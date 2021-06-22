@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
 import { Input, Select, Menu, Dropdown, Icon, Slider, message } from "antd";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -132,7 +133,9 @@ class HexagonPlot extends Component {
         legend_text_color: "#000000"
       },
       width: 0,
-      height: 0
+      height: 0,
+      category_color: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -221,11 +224,28 @@ class HexagonPlot extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { category_color, chartParam } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let category_color1 = [
+            { name: "lower", color: "", selected: true },
+            { name: "middle", color: "", selected: false },
+            { name: "high", color: "", selected: false }
+          ];
+          const backup_data = [...heatMapColor[chartParam.color_name]];
+          if (name == "color_name" || category_color.length == 0) {
+            category_color1.forEach((item, index) => {
+              item.color = backup_data[index];
+            });
+            this.setState({
+              category_color: category_color1
+            });
+          }
+        }
         this.setState(
           {
             width: clientWidth,
@@ -392,7 +412,7 @@ class HexagonPlot extends Component {
       legendParam: legendParam
     });
     if (name === "color_name") {
-      this.createHexagon(true);
+      this.resizeChange("color_name");
     } else {
       this.createHexagon();
     }
@@ -487,7 +507,8 @@ class HexagonPlot extends Component {
       xaxisParam,
       yaxisParam,
       chartData,
-      legendParam
+      legendParam,
+      category_color
     } = this.state;
     const ds = new DataSet({
       state: {
@@ -594,7 +615,11 @@ class HexagonPlot extends Component {
       grid: null
     });
 
-    const color = heatMapColor[chartParam.color_name];
+    const color = [];
+    category_color.forEach(item => {
+      color.push(item.color);
+    });
+    //heatMapColor[chartParam.color_name];
     chart
       .polygon()
       .position("x*y")
@@ -746,6 +771,32 @@ class HexagonPlot extends Component {
       });
     }
   };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -762,7 +813,9 @@ class HexagonPlot extends Component {
       chartParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      category_color,
+      modalVisible
     } = this.state;
 
     const downMenu = (
@@ -775,6 +828,18 @@ class HexagonPlot extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: heatMapcoloArr,
+            valueArr: heatMapColor,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -862,6 +927,15 @@ class HexagonPlot extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
