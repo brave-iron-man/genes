@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import {
   Input,
   Select,
@@ -97,7 +98,9 @@ class AxisBreak extends Component {
         y_text_color: "#000000"
       },
       width: 0,
-      height: 0
+      height: 0,
+      category_color: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -182,11 +185,30 @@ class AxisBreak extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartData, category_color, chartParam } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          chartData.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item.name;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState({
+            category_color: category_color1
+          });
+        }
+
         this.setState(
           {
             width: clientWidth,
@@ -338,7 +360,11 @@ class AxisBreak extends Component {
     if (param === "chartParam") {
       if (name == "color_name") {
         chartParam[name] = value;
-        this.createChart();
+        if (name == "color_name") {
+          this.resizeChange("color_name");
+        } else {
+          this.createChart();
+        }
         this.updateFn();
       }
       if (name == "start_number" || name == "end_number") {
@@ -477,7 +503,13 @@ class AxisBreak extends Component {
   };
 
   createChart = () => {
-    const { chartData, chartParam, xaxisParam, yaxisParam } = this.state;
+    const {
+      chartData,
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      category_color
+    } = this.state;
     let orderData = [],
       nameArr = [],
       allValue = [];
@@ -585,7 +617,8 @@ class AxisBreak extends Component {
     series.columns.template.strokeOpacity = 0;
 
     series.columns.template.adapter.add("fill", function (fill, target) {
-      return valueArr[chartParam.color_name][target.dataItem.index];
+      return category_color[target.dataItem.index].color;
+      //valueArr[chartParam.color_name][target.dataItem.index];
     });
 
     let eles = document.querySelectorAll("[aria-labelledby$=-title]");
@@ -740,6 +773,32 @@ class AxisBreak extends Component {
       });
     }
   };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       height,
@@ -757,7 +816,9 @@ class AxisBreak extends Component {
       isFontweight,
       chartParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      modalVisible,
+      category_color
     } = this.state;
 
     const downMenu = (
@@ -779,6 +840,18 @@ class AxisBreak extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -866,6 +939,15 @@ class AxisBreak extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>

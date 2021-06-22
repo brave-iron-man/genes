@@ -55,6 +55,7 @@ import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDif
 import "../../../style/goEnrichmentPlot";
 import $ from "jquery";
 
+const { Option } = Select;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
@@ -369,7 +370,8 @@ class KeggEnrichment extends Component {
   compareChange = value => {
     this.setState(
       {
-        compare_group: value
+        compare_group: value,
+        new_category_color: []
       },
       () => {
         if (this.state.recordValue === "origin") {
@@ -497,6 +499,7 @@ class KeggEnrichment extends Component {
           },
           () => {
             this.resizeChange();
+            console.log(plot_data);
             this.setState({
               reSet: false
             });

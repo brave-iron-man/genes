@@ -10,6 +10,7 @@ import {
   message,
   Radio
 } from "antd";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
@@ -99,7 +100,9 @@ class RadialBarChart extends Component {
       },
       width: 0,
       height: 0,
-      chartData: {}
+      chartData: {},
+      category_color: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -201,11 +204,30 @@ class RadialBarChart extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartData, chartParam, category_color } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          chartData.categories.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState({
+            category_color: category_color1
+          });
+        }
+
         this.setState(
           {
             width: clientWidth * 0.9,
@@ -269,8 +291,14 @@ class RadialBarChart extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      category_color
     } = this.state;
+
+    let new_color = [];
+    category_color.forEach(item => {
+      new_color.push(item.color);
+    });
 
     const chartDataBack = {},
       chartDataBackOther = {};
@@ -371,7 +399,7 @@ class RadialBarChart extends Component {
     const zColorScale = d3
       .scaleOrdinal()
       .domain(newCategories)
-      .range(valueArr[chartParam.color_name]);
+      .range(new_color);
 
     const arc = d3
       .arc()
@@ -732,7 +760,7 @@ class RadialBarChart extends Component {
   updateMethod = type => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (type == "chartParam") {
-      this.createChart();
+      this.resizeChange("color_name");
     }
     if (type == "themeParam") {
       d3.select(".main-title-container")
@@ -1001,6 +1029,31 @@ class RadialBarChart extends Component {
     }
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -1018,7 +1071,9 @@ class RadialBarChart extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      category_color,
+      modalVisible
     } = this.state;
 
     const downMenu = (
@@ -1040,6 +1095,18 @@ class RadialBarChart extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -1141,6 +1208,15 @@ class RadialBarChart extends Component {
                         );
                       })}
                     </Select>
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
