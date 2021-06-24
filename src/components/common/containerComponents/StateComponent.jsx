@@ -129,7 +129,7 @@ class GlobalIntelligentAnalysis extends Component {
           );
           if (
             arr.length &&
-            sessionStorage.getItem("intelligentRefresh") === "true"
+            sessionStorage.getItem("intelligentRefresh") !== "false"
           ) {
             this.analysisList(this.state.recordValue);
           }
@@ -284,18 +284,23 @@ class GlobalIntelligentAnalysis extends Component {
             }
           });
 
-          this.setState({
-            dataSource
-          });
-          if (
-            location.pathname !== "/transcriptomeProcess/intelligentAnalysis" &&
-            waitingArr.length &&
-            !runningArr.length
-          ) {
-            PubSub.publish("delRecordAnalysis", {
-              analysisType: "transcriptome"
-            });
-          }
+          this.setState(
+            {
+              dataSource
+            },
+            () => {
+              if (
+                location.pathname !==
+                  "/transcriptomeProcess/intelligentAnalysis" &&
+                waitingArr.length &&
+                !runningArr.length
+              ) {
+                PubSub.publish("delRecordAnalysis", {
+                  analysisType: "transcriptome"
+                });
+              }
+            }
+          );
         }
         // if (chapters.length && chapters.length !== dataSource.length) {
         //   this.analysisList(recordValue);

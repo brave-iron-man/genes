@@ -206,7 +206,7 @@ export default class IntelligentAnalysis extends Component {
     delRecord: "",
     delVisible: false,
     intelligentRefresh:
-      sessionStorage.getItem("intelligentRefresh") === "true" ? true : false
+      sessionStorage.getItem("intelligentRefresh") === "false" ? false : true
   };
 
   componentDidMount() {
@@ -514,17 +514,20 @@ export default class IntelligentAnalysis extends Component {
             }
           });
 
-          this.setState({
-            dataSource,
-            reload: false,
-            analysisState: !!(dataSource.length === finishArr.length)
-          });
-
-          if (!type || (waitingArr.length && !runningArr.length)) {
-            PubSub.publish("delRecordAnalysis", {
-              analysisType: "transcriptome"
-            });
-          }
+          this.setState(
+            {
+              dataSource,
+              reload: false,
+              analysisState: !!(dataSource.length === finishArr.length)
+            },
+            () => {
+              if (!type || (waitingArr.length && !runningArr.length)) {
+                PubSub.publish("delRecordAnalysis", {
+                  analysisType: "transcriptome"
+                });
+              }
+            }
+          );
         }
       })
       .catch(err => {
