@@ -474,9 +474,10 @@ export default class IntelligentAnalysis extends Component {
                   className={`${
                     item.is_delete
                       ? " iapctvb-table-td"
-                      : item.rnumber &&
-                        (item.state === "successful" || item.state === "failed")
+                      : item.rnumber && item.state === "successful"
                       ? " iapctvb-table-rnumber"
+                      : item.rnumber && item.state === "failed"
+                      ? " iapctvb-table-failed"
                       : ""
                   }`}
                 >

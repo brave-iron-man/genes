@@ -263,9 +263,10 @@ class GlobalIntelligentAnalysis extends Component {
                   className={`${
                     item.is_delete
                       ? " giacb-content-td"
-                      : item.rnumber &&
-                        (item.state === "successful" || item.state === "failed")
+                      : item.rnumber && item.state === "successful"
                       ? " giacb-content-rnumber"
+                      : item.rnumber && item.state === "failed"
+                      ? " giacb-content-failed"
                       : stateClass[item.state]
                   }`}
                 >
