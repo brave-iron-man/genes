@@ -56,7 +56,8 @@ const stateClass = {
 };
 
 const lRe = /^((0(\.[0-9]{0,3})?)?|1)$/;
-const fcRe = /^(([1-9][0-9]?)?|100)$/;
+const fcRe = /^(([1-9][0-9]?)?|([1-9][0-9]?)(\.?|(\.[0-9])?)|100)$/;
+// const fcRe = /^(([1-9][0-9]?)?|100)$/;
 const treeData = [
   {
     title: "表达量分析",
@@ -202,13 +203,40 @@ export default class IntelligentAnalysis extends Component {
     fields: "start_time",
     order: "descend",
     delRecord: "",
-    delVisible: false
+    delVisible: false,
+    intelligentRefresh:
+      sessionStorage.getItem("intelligentRefresh") === "true" ? true : false
   };
 
   componentDidMount() {
     this.records("origin");
-  }
+    this.intelligentPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+      let index = this.state.dataSource.findIndex(
+        item => item.key === data.name
+      );
+      if (index !== -1) {
+        this.analysisList(this.state.recordValue);
+      }
+    });
 
+    this.intelligentAnalysisPubSub = PubSub.subscribe(
+      "analysisTaskState",
+      (type, data) => {
+        if (data.type === "intelligent") {
+          let arr = this.state.dataSource.filter(
+            item => !(item.status === "successful" || item.status === "failed")
+          );
+          if (arr.length && this.state.intelligentRefresh) {
+            this.analysisList(this.state.recordValue, "intelligent");
+          }
+        }
+      }
+    );
+  }
+  componentWillUnmount() {
+    PubSub.unsubscribe(this.intelligentPubSub);
+    PubSub.unsubscribe(this.intelligentAnalysisPubSub);
+  }
   // 提交分析
   submit = () => {
     let {
@@ -424,19 +452,21 @@ export default class IntelligentAnalysis extends Component {
   };
 
   // 任务列表
-  analysisList = record => {
+  analysisList = (record, type) => {
     let { fields, order } = this.state;
     handleFetchGet(
       api.analysis_list +
         `?record=${record}&fields=${fields}&order=${sorterObj[order]}`
     )
       .then(({ data }) => {
+        let waitingArr = [];
+        let runningArr = [];
         let finishArr = [];
         let dataSource = [];
         if (data.code === 2000 && data.analysis_list.length) {
           data.analysis_list.forEach((item, index) => {
             dataSource.push({
-              key: index.toString(),
+              key: item.rnumber || index.toString(),
               chapter: intelligentChapter[item.chapter].title,
               record: (
                 <span
@@ -453,6 +483,7 @@ export default class IntelligentAnalysis extends Component {
                   {item.rnumber || "--"}
                 </span>
               ),
+              status: item.state,
               state: (
                 <span className={`${stateClass[item.state]}`}>
                   {stateObj[item.state]}
@@ -474,14 +505,25 @@ export default class IntelligentAnalysis extends Component {
             });
             if (item.state === "successful" || item.state === "failed") {
               finishArr.push(item);
+            } else if (item.state === "running") {
+              runningArr.push(item);
+            } else {
+              waitingArr.push(item);
             }
           });
+
+          this.setState({
+            dataSource,
+            reload: false,
+            analysisState: !!(dataSource.length === finishArr.length)
+          });
+
+          if (!type || (waitingArr.length && !runningArr.length)) {
+            PubSub.publish("delRecordAnalysis", {
+              analysisType: "transcriptome"
+            });
+          }
         }
-        this.setState({
-          dataSource,
-          reload: false,
-          analysisState: !!(dataSource.length === finishArr.length)
-        });
       })
       .catch(err => {
         this.setState({
@@ -714,7 +756,8 @@ export default class IntelligentAnalysis extends Component {
     history.push({
       pathname: intelligentChapter[obj.chapter].route,
       state: {
-        record: obj.rnumber
+        record: obj.rnumber,
+        state: obj.state
       }
     });
   };
@@ -746,6 +789,29 @@ export default class IntelligentAnalysis extends Component {
       delRecord: record,
       delVisible: true
     });
+  };
+
+  intelligentCheckbox = () => {
+    let { dataSource } = this.state;
+    this.setState(
+      state => ({
+        intelligentRefresh: !state.intelligentRefresh
+      }),
+      () => {
+        sessionStorage.setItem(
+          "intelligentRefresh",
+          this.state.intelligentRefresh
+        );
+        let index = dataSource.findIndex(
+          item => !(item.status === "successful" || item.status === "failed")
+        );
+        if (this.state.intelligentRefresh && index !== -1) {
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: "transcriptome"
+          });
+        }
+      }
+    );
   };
 
   render() {
@@ -783,7 +849,8 @@ export default class IntelligentAnalysis extends Component {
       submit,
       reload,
       delVisible,
-      analysisState
+      analysisState,
+      intelligentRefresh
     } = this.state;
     return (
       <div className="intelligent-analysis-page">
@@ -1093,6 +1160,16 @@ export default class IntelligentAnalysis extends Component {
                         }`}
                       />
                       刷新表格
+                    </div>
+                    <div
+                      className="iapctvb-progress-auto"
+                      onClick={this.intelligentCheckbox}
+                    >
+                      <Checkbox
+                        checked={intelligentRefresh}
+                        className="iapctvbp-auto-checkbox"
+                      />
+                      自动更新列表
                     </div>
                   </div>
                   <Table

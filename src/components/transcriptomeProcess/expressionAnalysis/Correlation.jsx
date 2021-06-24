@@ -179,7 +179,7 @@ class Correlation extends Component {
 
   componentDidMount() {
     let { state } = this.props.location;
-    if (state) {
+    if (state && state.state !== "failed") {
       this.sequence({
         record: state.record || state.name,
         project_id: this.state.project_id

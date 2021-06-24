@@ -324,7 +324,7 @@ class GroupDiff extends Component {
     let { state } = this.props.location;
     this.container = document.getElementById("flower-venn-difference");
     $(window).bind("resize", this.resizeFn);
-    if (state) {
+    if (state && state.state !== "failed") {
       this.vennRecord(
         {
           project_id: this.project_id,

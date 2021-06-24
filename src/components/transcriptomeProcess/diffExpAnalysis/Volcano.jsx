@@ -163,7 +163,7 @@ class Volcano extends Component {
   componentDidMount() {
     let { state } = this.props.location;
     this.getDetailList();
-    if (state) {
+    if (state && state.state !== "failed") {
       this.getCompareDetail({ record: state.record || state.name });
       this.setState({
         activeKey: "2",
@@ -192,7 +192,7 @@ class Volcano extends Component {
             ? {
                 record: data.name
               }
-            : {};
+            : { record: null };
         recordParams = data.state === "successful" ? data.name : "origin";
       }
       history.push(location.pathname);

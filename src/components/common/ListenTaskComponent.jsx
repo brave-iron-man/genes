@@ -185,6 +185,9 @@ class ListenTaskComponent extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           this.dataFn(data.task_list);
+          PubSub.publish("analysisTaskState", {
+            type: "intelligent"
+          });
         } else {
           message.error(data.message);
         }

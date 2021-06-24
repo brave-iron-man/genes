@@ -323,7 +323,7 @@ class InDel extends Component {
   componentDidMount() {
     let { state } = this.props.location;
     this.statsRlist();
-    if (state) {
+    if (state && state.state !== "failed") {
       this.PPIGroup(
         {
           record: state.record || state.name,
@@ -380,7 +380,7 @@ class InDel extends Component {
           ...requestParams,
           project_id: this.project_id
         },
-        "record"
+        data.operateType === "taskRoute" ? "record" : "origin"
       );
     });
   }

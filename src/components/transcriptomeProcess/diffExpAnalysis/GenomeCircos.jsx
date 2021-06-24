@@ -74,7 +74,7 @@ class GenomeCircos extends Component {
   componentDidMount() {
     let { state } = this.props.location;
     this.statsRlist();
-    if (state) {
+    if (state && state.state !== "failed") {
       this.genomeRecord(
         {
           project_id: this.project_id,
@@ -132,7 +132,7 @@ class GenomeCircos extends Component {
             ...requestParams,
             project_id: this.project_id
           },
-          "record"
+          data.state === "successful" ? "record" : "origin"
         );
       }
     );

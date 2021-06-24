@@ -47,7 +47,7 @@ const intelligentColumns = [
     title: "章节名称",
     dataIndex: "chapter",
     key: "chapter",
-    width: 120
+    width: 140
   },
   {
     title: "记录编号",
@@ -119,6 +119,36 @@ class GlobalIntelligentAnalysis extends Component {
         }
       }
     );
+
+    this.intelligentAnalysisPubSub = PubSub.subscribe(
+      "analysisTaskState",
+      (type, data) => {
+        if (data.type === "intelligent") {
+          let arr = this.state.dataSource.filter(
+            item => !(item.status === "successful" || item.status === "failed")
+          );
+          if (
+            arr.length &&
+            sessionStorage.getItem("intelligentRefresh") === "true"
+          ) {
+            this.analysisList(this.state.recordValue);
+          }
+        }
+      }
+    );
+
+    // this.intelligentStatePubSub = PubSub.subscribe(
+    //   "delRecordTask",
+    //   (type, data) => {
+    //     let index = this.state.dataSource.findIndex(
+    //       item => item.key === data.name
+    //     );
+    //     if (index !== -1) {
+    //       this.analysisList(this.state.recordValue);
+    //     }
+    //   }
+    // );
+
     document
       .querySelector("html")
       .addEventListener("click", this.intelligentModal);
@@ -127,6 +157,7 @@ class GlobalIntelligentAnalysis extends Component {
   componentWillUnmount() {
     document.onclick = null;
     PubSub.unsubscribe(this.intelligentPubSub);
+    // PubSub.unsubscribe(this.intelligentStatePubSub);
     document
       .querySelector("html")
       .removeEventListener("click", this.intelligentModal);
@@ -217,11 +248,14 @@ class GlobalIntelligentAnalysis extends Component {
         `?record=${record}&fields=${fields}&order=${sorterObj[order]}`
     )
       .then(({ data }) => {
+        let waitingArr = [];
+        let runningArr = [];
         let dataSource = [];
         if (data.code === 2000 && data.analysis_list.length) {
           data.analysis_list.forEach((item, index) => {
             dataSource.push({
               key: index.toString(),
+              status: item.state,
               chapter: intelligentChapter[item.chapter].title,
               record: (
                 <span
@@ -242,11 +276,26 @@ class GlobalIntelligentAnalysis extends Component {
                 </span>
               )
             });
+            if (item.state === "running") {
+              runningArr.push(item);
+            } else if (item.state === "waiting" || !item.state) {
+              waitingArr.push(item);
+            }
           });
+
+          this.setState({
+            dataSource
+          });
+          if (
+            location.pathname !== "/transcriptomeProcess/intelligentAnalysis" &&
+            waitingArr.length &&
+            !runningArr.length
+          ) {
+            PubSub.publish("delRecordAnalysis", {
+              analysisType: "transcriptome"
+            });
+          }
         }
-        this.setState({
-          dataSource
-        });
         // if (chapters.length && chapters.length !== dataSource.length) {
         //   this.analysisList(recordValue);
         // }
@@ -264,7 +313,8 @@ class GlobalIntelligentAnalysis extends Component {
     history.push({
       pathname: intelligentChapter[obj.chapter].route,
       state: {
-        record: obj.rnumber
+        record: obj.rnumber,
+        state: obj.state
       }
     });
   };

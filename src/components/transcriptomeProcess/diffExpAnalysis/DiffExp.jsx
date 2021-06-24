@@ -63,20 +63,19 @@ class DiffExp extends Component {
   }
 
   componentDidMount() {
+    let sequenceObj = {
+      project_id: this.state.project_id
+    };
     let { state } = this.props.location;
-    if (state) {
-      this.sequence({
-        project_id: this.state.project_id,
-        record: state.record || state.name
-      });
+    if (state && state.state !== "failed") {
+      sequenceObj.record = state.record || state.name;
       this.setState({
         activeKey: "2",
-        recordValue: state.record || state.name
+        recordValue: sequenceObj.record
       });
       history.push(location.pathname);
-    } else {
-      this.sequence({ project_id: this.state.project_id });
     }
+    this.sequence(sequenceObj);
 
     this.diffExpPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
       let requestParams = {};

@@ -365,7 +365,7 @@ class PPI extends Component {
     let { state } = this.props.location;
     this.container = document.querySelector("#container-network");
     this.minWidth = this.container.clientWidth;
-    if (state) {
+    if (state && state.state !== "failed") {
       this.PPIGroup({
         record: state.record || state.name,
         project_id: this.project_id

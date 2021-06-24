@@ -195,7 +195,7 @@ class Trend extends Component {
 
   componentDidMount() {
     let { state } = this.props.location;
-    if (!state) {
+    if (!state || (state && state.state === "failed")) {
       this.sequence({ project_id: this.state.project_id });
     }
     this.getDetailList();
@@ -264,7 +264,7 @@ class Trend extends Component {
         });
         if (params) {
           this.sequence(params);
-        } else if (state) {
+        } else if (state && state.state !== "failed") {
           this.sequence({
             project_id: this.state.project_id,
             record: state.record || state.name

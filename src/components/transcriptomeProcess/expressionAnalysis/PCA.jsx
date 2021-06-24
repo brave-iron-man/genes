@@ -409,7 +409,7 @@ class PCA extends Component {
   componentDidMount() {
     let { state } = this.props.location;
     this.container = document.getElementById("pcoa-container");
-    if (state) {
+    if (state && state.state !== "failed") {
       this.pcaPlot(
         {
           record: state.record || state.name,
@@ -467,7 +467,7 @@ class PCA extends Component {
           ...requestParams,
           project_id: this.project_id
         },
-        "exist"
+        data.state === "successful" ? "exist": "origin"
       );
     });
   }

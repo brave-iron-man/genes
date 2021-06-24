@@ -35,7 +35,7 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
-
+const fcRe = /^(([1-9][0-9]?)?|([1-9][0-9]?)(\.?|(\.[0-9])?)|100)$/;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const long_chapter = "5_diffExp/5.2_diffStats";
@@ -241,7 +241,7 @@ class DiffStats extends Component {
         });
         if (params) {
           this.sequence(params);
-        } else if (state) {
+        } else if (state && state.state !== "failed") {
           this.setState({
             activeKey: "2",
             recordValue: state.record || state.name
@@ -834,6 +834,7 @@ class DiffStats extends Component {
   };
 
   inputAnalysisChange = (value, name) => {
+    if (name === "FC" && !fcRe.test(value)) return;
     this.setState({
       [name]: value
     });

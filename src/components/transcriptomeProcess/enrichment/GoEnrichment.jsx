@@ -250,7 +250,7 @@ class GoEnrichment extends Component {
   componentDidMount() {
     let { state } = this.props.location;
     this.getDetailList();
-    if (!state) {
+    if (!state || (state && state.state === "failed")) {
       this.getCompareDetail({
         record: null,
         project_id: this.state.project_id
@@ -277,7 +277,7 @@ class GoEnrichment extends Component {
               ? {
                   record: data.name
                 }
-              : {};
+              : { record: null };
           recordParams = data.state === "successful" ? data.name : "origin";
         }
         history.push(location.pathname);
@@ -325,7 +325,7 @@ class GoEnrichment extends Component {
 
         if (params) {
           this.getCompareDetail(params);
-        } else if (state) {
+        } else if (state && state.state !== "failed") {
           this.getCompareDetail({
             record: state.record || state.name,
             project_id: this.state.project_id

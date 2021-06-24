@@ -166,7 +166,7 @@ class ExpressionComponent extends Component {
   componentDidMount() {
     let { state } = this.props.location;
     this.container = document.getElementById("transcriptome-expression");
-    if (state) {
+    if (state && state.state !== "failed") {
       this.expreRecord({
         record: state.record || state.name,
         project_id: this.project_id
