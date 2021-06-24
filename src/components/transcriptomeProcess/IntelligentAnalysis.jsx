@@ -7,7 +7,8 @@ import {
   Tree,
   Checkbox,
   Progress,
-  Modal
+  Modal,
+  Switch
 } from "antd";
 import PubSub from "pubsub-js";
 import store from "../../redux/config/Store";
@@ -792,21 +793,18 @@ export default class IntelligentAnalysis extends Component {
     });
   };
 
-  intelligentCheckbox = () => {
+  intelligentCheckbox = checked => {
     let { dataSource } = this.state;
     this.setState(
       state => ({
-        intelligentRefresh: !state.intelligentRefresh
+        intelligentRefresh: checked
       }),
       () => {
-        sessionStorage.setItem(
-          "intelligentRefresh",
-          this.state.intelligentRefresh
-        );
+        sessionStorage.setItem("intelligentRefresh", checked);
         let index = dataSource.findIndex(
           item => !(item.status === "successful" || item.status === "failed")
         );
-        if (this.state.intelligentRefresh && index !== -1) {
+        if (checked && index !== -1) {
           PubSub.publish("delRecordAnalysis", {
             analysisType: "transcriptome"
           });
@@ -1115,14 +1113,32 @@ export default class IntelligentAnalysis extends Component {
                   </li>
                 </ul>
                 <div className="iapctv-box-record">
-                  <IconFontSymbol
-                    icon="icon-neirong"
-                    style={{
-                      marginRight: 7,
-                      fontSize: 15
-                    }}
-                  />
-                  结果记录
+                  <span>
+                    <IconFontSymbol
+                      icon="icon-neirong"
+                      style={{
+                        marginRight: 7,
+                        fontSize: 15
+                      }}
+                    />
+                    结果记录
+                  </span>
+                  <span style={{ marginRight: 18 }}>
+                    <span
+                      style={{
+                        marginRight: 5,
+                        fontSize: 12,
+                        color: "rgba(0, 0, 0, 0.6)"
+                      }}
+                    >
+                      自动更新列表
+                    </span>
+                    <Switch
+                      size="small"
+                      checked={intelligentRefresh}
+                      onChange={this.intelligentCheckbox}
+                    />
+                  </span>
                 </div>
                 <div className="iapctv-box-footer">
                   <div className="iapctv-box-progress">
@@ -1162,7 +1178,7 @@ export default class IntelligentAnalysis extends Component {
                       />
                       刷新表格
                     </div>
-                    <div
+                    {/* <div
                       className="iapctvb-progress-auto"
                       onClick={this.intelligentCheckbox}
                     >
@@ -1171,7 +1187,7 @@ export default class IntelligentAnalysis extends Component {
                         className="iapctvbp-auto-checkbox"
                       />
                       自动更新列表
-                    </div>
+                    </div> */}
                   </div>
                   <Table
                     bordered
