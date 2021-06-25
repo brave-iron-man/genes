@@ -21,6 +21,8 @@ import "./../../../style/stateComponent.less";
 import { filter } from "@amcharts/amcharts4/.internal/core/utils/Iterator";
 const { Option } = Select;
 const { TabPane } = Tabs;
+
+let intelligentSubMainTimer = null;
 const sorterObj = {
   ascend: "asc",
   descend: "desc"
@@ -156,6 +158,7 @@ class GlobalIntelligentAnalysis extends Component {
 
   componentWillUnmount() {
     document.onclick = null;
+    clearTimeout(intelligentSubMainTimer);
     PubSub.unsubscribe(this.intelligentPubSub);
     // PubSub.unsubscribe(this.intelligentStatePubSub);
     document
@@ -295,9 +298,12 @@ class GlobalIntelligentAnalysis extends Component {
                 waitingArr.length &&
                 !runningArr.length
               ) {
-                PubSub.publish("delRecordAnalysis", {
-                  analysisType: "transcriptome"
-                });
+                intelligentSubMainTimer = setTimeout(() => {
+                  clearTimeout(intelligentSubMainTimer);
+                  PubSub.publish("delRecordAnalysis", {
+                    analysisType: "transcriptome"
+                  });
+                }, 3000);
               }
             }
           );

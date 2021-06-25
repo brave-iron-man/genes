@@ -32,9 +32,11 @@ import {
 } from "./../common/analysisCommon/FormComponent";
 import TranscriptomeHeaderComponent from "../common/analysisCommon/TranscriptomeHeaderComponent";
 import "./../../style/intelligentAnalysis";
+import { clear } from "echarts/lib/util/throttle";
 const { TabPane } = Tabs;
 const { TreeNode } = Tree;
 
+let intelligentMainTimer = null;
 const sorterObj = {
   ascend: "asc",
   descend: "desc"
@@ -235,6 +237,7 @@ export default class IntelligentAnalysis extends Component {
     );
   }
   componentWillUnmount() {
+    clearTimeout(intelligentMainTimer);
     PubSub.unsubscribe(this.intelligentPubSub);
     PubSub.unsubscribe(this.intelligentAnalysisPubSub);
   }
@@ -522,9 +525,12 @@ export default class IntelligentAnalysis extends Component {
             },
             () => {
               if (!type || (waitingArr.length && !runningArr.length)) {
-                PubSub.publish("delRecordAnalysis", {
-                  analysisType: "transcriptome"
-                });
+                intelligentMainTimer = setTimeout(() => {
+                  clearTimeout(intelligentMainTimer);
+                  PubSub.publish("delRecordAnalysis", {
+                    analysisType: "transcriptome"
+                  });
+                }, 3000);
               }
             }
           );
