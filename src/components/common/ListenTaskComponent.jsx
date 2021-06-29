@@ -161,11 +161,13 @@ class ListenTaskComponent extends Component {
       );
     });
 
-    if (!this.runningArr.length) {
-      this.count = 0;
-    }
+    // if (!this.runningArr.length) {
+    //   this.count = 0;
+    // }
     if (this.runningArr.length) {
       this.setIntervalTask();
+    } else {
+      this.count = 0;
     }
     this.props.storageParamAction({
       param_data: this.props.param_data,

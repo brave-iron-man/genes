@@ -182,6 +182,7 @@ export default class IntelligentAnalysis extends Component {
     compare_detail: [],
     compareDetailAll: [],
     recordValue: "",
+    submitRecord: "",
     checkedKeys: ["diffExp", "diffStats"],
     expandedKeys: ["0-0", "0-1", "0-2"],
     project_id:
@@ -348,7 +349,8 @@ export default class IntelligentAnalysis extends Component {
             </span>
           );
           this.setState({
-            activeKey: "2"
+            activeKey: "2",
+            submitRecord: data.record
           });
           this.records();
           PubSub.publish("intelligentRecord", {
@@ -412,22 +414,28 @@ export default class IntelligentAnalysis extends Component {
 
   // 记录列表
   records = type => {
+    let { submitRecord } = this.state;
     handleFetchGet(api.records + "?project_id=" + this.state.project_id)
       .then(({ data }) => {
         if (data.code === 2000) {
+          let record = data.record_list.length
+            ? submitRecord
+              ? submitRecord
+              : data.record_list[0]
+            : "";
           this.setState({
             recordsArr: data.record_list,
-            recordValue: data.record_list.length ? data.record_list[0] : ""
+            recordValue: record
           });
           if (type && data.record_list.length) {
             PubSub.publish("intelligentRecord", {
               type: "intelligentTotalValue",
-              record: data.record_list[0]
+              record: record
             });
           }
           if (data.record_list.length) {
-            this.record_info(data.record_list[0]);
-            this.analysisList(data.record_list[0]);
+            this.record_info(record);
+            this.analysisList(record);
           }
         }
       })
@@ -543,23 +551,25 @@ export default class IntelligentAnalysis extends Component {
       });
   };
 
+  // 提交分析、分析记录切换
   tabsChange = key => {
     let { dataSource, chapters_params, recordValue } = this.state;
     this.setState({
       activeKey: key
     });
 
-    if (key === "2") {
-      if (
-        recordValue &&
-        chapters_params.length &&
-        dataSource.length !== chapters_params.length
-      ) {
-        this.analysisList(recordValue);
-      }
-    }
+    // if (key === "2") {
+    //   if (
+    //     recordValue &&
+    //     chapters_params.length &&
+    //     dataSource.length !== chapters_params.length
+    //   ) {
+    //     this.analysisList(recordValue);
+    //   }
+    // }
   };
 
+  // 分析内容选择
   onCheck = checkedKeys => {
     let { expandedKeys } = this.state;
     let chapters = checkedKeys.filter(
@@ -568,6 +578,7 @@ export default class IntelligentAnalysis extends Component {
     this.setState({ chapters, checkedKeys });
   };
 
+  // 分析内容树结构
   renderTreeNodes = data =>
     data.map(item => {
       if (item.children) {
@@ -580,12 +591,14 @@ export default class IntelligentAnalysis extends Component {
       return <TreeNode key={item.key} {...item} />;
     });
 
+  // 新建分组方案
   createPlan = () => {
     this.setState(state => ({
       newPlan: state.newPlan ? false : true
     }));
   };
 
+  // 保存并更新分组方案
   saveAnalysisSet = params => {
     if (!params) return;
     let smap = [];
@@ -611,6 +624,7 @@ export default class IntelligentAnalysis extends Component {
     // }
   };
 
+  // 获取比较方案数据
   getCompareDetail = (treat, subTreat) => {
     handleFetchPostJson("trans/compare_detail/", {
       project_id: this.state.project_id
@@ -631,6 +645,7 @@ export default class IntelligentAnalysis extends Component {
     });
   };
 
+  // 比较方案方法
   switchCompareDetail = (treat, subTreat) => {
     let obj = {};
     const { compareDetailAll } = this.state;
@@ -674,6 +689,7 @@ export default class IntelligentAnalysis extends Component {
     });
   };
 
+  // 选择比较方案
   alternativeChange = value => {
     let { compareDetailSelect } = this.state;
     let curCompare = compareDetailSelect.find(
@@ -687,6 +703,7 @@ export default class IntelligentAnalysis extends Component {
     });
   };
 
+  // 新建比较方案弹框
   showNewGroup = () => {
     this.setState(
       {
@@ -700,12 +717,15 @@ export default class IntelligentAnalysis extends Component {
       }
     );
   };
+
+  // 隐藏比较方案弹框
   cancelNewGroup = () => {
     this.setState({
       visible: false
     });
   };
 
+  // 创建比较方案接口
   createComparison = obj => {
     handleFetchPostJson("trans/new_compare/", obj).then(res => {
       if (res && res.data.code === 2000) {
@@ -717,6 +737,7 @@ export default class IntelligentAnalysis extends Component {
     });
   };
 
+  // 分析方法、显著性检验、一键分析记录号
   selectChange = (value, name) => {
     this.setState({
       [name]: value
@@ -738,6 +759,8 @@ export default class IntelligentAnalysis extends Component {
       });
     }
   };
+
+  // 显著性水平、差异倍数
   inputChange = (e, name) => {
     let value = e.target.value;
     if (name === "FC") {
@@ -747,12 +770,14 @@ export default class IntelligentAnalysis extends Component {
     }
   };
 
+  // 参数内容
   paramsCollapseFn = () => {
     this.setState(state => ({
       paramsCollapse: !state.paramsCollapse
     }));
   };
 
+  // 路由跳转
   tableRoute = obj => {
     if (
       obj.is_delete ||
@@ -773,6 +798,7 @@ export default class IntelligentAnalysis extends Component {
     });
   };
 
+  // 刷新
   reloadChange = () => {
     let { recordValue, analysisState } = this.state;
     if (analysisState) return;
@@ -782,6 +808,7 @@ export default class IntelligentAnalysis extends Component {
     this.analysisList(recordValue);
   };
 
+  // 表格排序
   tableChange = (pagination, filters, sorter) => {
     let { recordValue } = this.state;
     this.setState(
@@ -802,6 +829,7 @@ export default class IntelligentAnalysis extends Component {
     });
   };
 
+  // 自动刷新
   intelligentCheckbox = checked => {
     let { dataSource } = this.state;
     this.setState(
