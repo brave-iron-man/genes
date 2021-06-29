@@ -234,7 +234,7 @@ class Ridgeline extends Component {
           },
           () => {
             this.colorSelect(".chartParam-color", ".chartParam-color-colpick");
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -262,7 +262,10 @@ class Ridgeline extends Component {
         if (category_color.length == 0 || name == "color_name") {
           yLinesArr.forEach((item, index) => {
             let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["color"] =
+              category_color.length == 0
+                ? valueArr[chartParam.color_name][index]
+                : category_color[index].color;
             obj["name"] = item;
             if (index == 0) {
               obj["selected"] = true;
@@ -519,7 +522,7 @@ class Ridgeline extends Component {
               chartData: plot_data
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -816,7 +819,7 @@ class Ridgeline extends Component {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         this.saveArg();
-        this.resizeChange();
+        this.resizeChange("color_name");
       } else {
         message.error(res.data.message);
       }
@@ -872,7 +875,7 @@ class Ridgeline extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {

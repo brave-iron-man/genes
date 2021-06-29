@@ -215,7 +215,7 @@ class HexagonPlot extends Component {
             isFontweight: true
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -239,7 +239,10 @@ class HexagonPlot extends Component {
           const backup_data = [...heatMapColor[chartParam.color_name]];
           if (name == "color_name" || category_color.length == 0) {
             category_color1.forEach((item, index) => {
-              item.color = backup_data[index];
+              item.color =
+                category_color.length == 0
+                  ? backup_data[index]
+                  : category_color[index].color;
             });
             this.setState({
               category_color: category_color1
@@ -322,7 +325,7 @@ class HexagonPlot extends Component {
               chartData: res.data.json.chartData || []
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -658,7 +661,7 @@ class HexagonPlot extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {

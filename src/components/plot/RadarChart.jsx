@@ -208,7 +208,7 @@ class RadarChart extends Component {
             isFontweight: true
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -227,7 +227,10 @@ class RadarChart extends Component {
         if (category_color.length == 0 || name == "color_name") {
           plot_data.series.forEach((item, index) => {
             let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["color"] =
+              category_color.length == 0
+                ? valueArr[chartParam.color_name][index]
+                : category_color[index].color;
             obj["name"] = item.name;
             if (index == 0) {
               obj["selected"] = true;
@@ -644,7 +647,7 @@ class RadarChart extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -703,7 +706,7 @@ class RadarChart extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {

@@ -181,7 +181,7 @@ class ViolinPlot extends Component {
               : "none"
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -205,7 +205,10 @@ class ViolinPlot extends Component {
           let new_originGroup = [...new Set(originGroup)];
           new_originGroup.forEach((item, index) => {
             let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["color"] =
+              category_color.length == 0
+                ? valueArr[chartParam.color_name][index]
+                : category_color[index].color;
             obj["name"] = item;
             if (index == 0) {
               obj["selected"] = true;
@@ -299,7 +302,7 @@ class ViolinPlot extends Component {
                 : "none"
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -504,7 +507,7 @@ class ViolinPlot extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {

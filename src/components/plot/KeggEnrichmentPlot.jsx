@@ -333,7 +333,7 @@ class KeggEnrichmentPlot extends Component {
             isFontweight2: true
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -593,7 +593,7 @@ class KeggEnrichmentPlot extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -726,7 +726,7 @@ class KeggEnrichmentPlot extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -778,7 +778,7 @@ class KeggEnrichmentPlot extends Component {
           () => {
             this.saveArg();
             if (isParameter) {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           }
         );

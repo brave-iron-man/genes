@@ -195,7 +195,7 @@ class RadialBarChart extends Component {
             chartData: chartData
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -214,7 +214,10 @@ class RadialBarChart extends Component {
         if (category_color.length == 0 || name == "color_name") {
           chartData.categories.forEach((item, index) => {
             let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["color"] =
+              category_color.length == 0
+                ? valueArr[chartParam.color_name][index]
+                : category_color[index].color;
             obj["name"] = item;
             if (index == 0) {
               obj["selected"] = true;
@@ -612,7 +615,7 @@ class RadialBarChart extends Component {
               chartData: plot_data
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -871,7 +874,7 @@ class RadialBarChart extends Component {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         this.saveArg();
-        this.resizeChange();
+        this.resizeChange("color_name");
       } else {
         message.error(res.data.message);
       }
@@ -929,7 +932,7 @@ class RadialBarChart extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {

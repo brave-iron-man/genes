@@ -193,7 +193,10 @@ class InteStripBarplot extends Component {
 
           this.state.samples.forEach((item, index) => {
             let obj = {};
-            obj["color"] = color[index];
+            obj["color"] =
+              category_color.length == 0
+                ? color[index]
+                : category_color[index].color;
             obj["name"] = item;
             if (index == 0) {
               obj["selected"] = true;
@@ -312,7 +315,7 @@ class InteStripBarplot extends Component {
               this.setState({
                 isFontweight: false
               });
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           }
         );
@@ -645,7 +648,7 @@ class InteStripBarplot extends Component {
           () => {
             this.saveArg();
             if (isRender) {
-              this.drawChart();
+              this.resizeChange("color_name");
             }
           }
         );
@@ -842,7 +845,7 @@ class InteStripBarplot extends Component {
               if (type) {
                 this.chartOpen = true;
                 this.colorSelectWrap();
-                this.resizeChange();
+                this.resizeChange("color_name");
                 this.updateFn(true);
               }
             }

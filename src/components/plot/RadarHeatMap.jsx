@@ -254,7 +254,7 @@ class RadarHeatMap extends Component {
             selected: selected
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -276,7 +276,10 @@ class RadarHeatMap extends Component {
           ];
           const backup_data = [...heatMapColor[chartParam.color_name]];
           category_color1.forEach((item, index) => {
-            item.color = backup_data[index];
+            item.color =
+              category_color.length == 0
+                ? backup_data[index]
+                : category_color[index].color;
           });
           this.setState({
             category_color: category_color1
@@ -358,7 +361,7 @@ class RadarHeatMap extends Component {
               chartData: res.data.json.plot_data || []
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -794,7 +797,7 @@ class RadarHeatMap extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {

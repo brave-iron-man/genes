@@ -325,7 +325,7 @@ class GoEnrichmentPlot extends Component {
             padjustMethod: param_data.padjustMethod
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -584,7 +584,7 @@ class GoEnrichmentPlot extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {

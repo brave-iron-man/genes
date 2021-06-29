@@ -323,7 +323,7 @@ class HeatMapPlot extends Component {
             groupHeight: dataJson.group.length == 0 ? -2 : 20
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -357,7 +357,10 @@ class HeatMapPlot extends Component {
           ];
           const backup_data = [...heatMapColor[chartParam.color_name]];
           category_color1.forEach((item, index) => {
-            item.color = backup_data[index];
+            item.color =
+              category_color.length == 0
+                ? backup_data[index]
+                : category_color[index].color;
           });
           this.setState({
             category_color: category_color1
@@ -369,7 +372,10 @@ class HeatMapPlot extends Component {
           uniqueArr.forEach((item, index) => {
             let obj = {};
             obj.name = item;
-            obj.color = valueArr[chartParam.group_color][index];
+            obj.color =
+              category_color_group.length == 0
+                ? valueArr[chartParam.group_color][index]
+                : category_color_group[index].color;
             if (index == 0) {
               obj["selected"] = true;
             } else {
@@ -540,7 +546,7 @@ class HeatMapPlot extends Component {
             isFontweight2: isFontweight
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -691,7 +697,7 @@ class HeatMapPlot extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {

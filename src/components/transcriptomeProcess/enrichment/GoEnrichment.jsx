@@ -505,7 +505,7 @@ class GoEnrichment extends Component {
             dataSource: originalResponse.data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
             this.setState({
               reSet: false
             });

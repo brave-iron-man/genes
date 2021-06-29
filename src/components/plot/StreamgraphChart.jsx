@@ -216,7 +216,7 @@ class StreamgraphChart extends Component {
             chartData: chartData
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -261,7 +261,10 @@ class StreamgraphChart extends Component {
           });
           fields_origin.forEach((item, index) => {
             let obj = {};
-            obj["color"] = color[index];
+            obj["color"] =
+              category_color.length == 0
+                ? color[index]
+                : category_color[index].color;
             obj["name"] = item;
             if (index == 0) {
               obj["selected"] = true;
@@ -781,7 +784,7 @@ class StreamgraphChart extends Component {
               chartData: plot_data
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -1107,7 +1110,7 @@ class StreamgraphChart extends Component {
       if (res.data.code === 2000) {
         this.chartOpen = true;
         this.saveArg();
-        this.resizeChange();
+        this.resizeChange("color_name");
       } else {
         message.error(res.data.message);
       }
@@ -1165,7 +1168,7 @@ class StreamgraphChart extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
