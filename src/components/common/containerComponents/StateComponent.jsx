@@ -18,7 +18,6 @@ import {
 import { intelligentChapter } from "./../../../utils/utils";
 import api from "./../../../fetch/transcriptome";
 import "./../../../style/stateComponent.less";
-import { filter } from "@amcharts/amcharts4/.internal/core/utils/Iterator";
 const { Option } = Select;
 const { TabPane } = Tabs;
 
@@ -59,7 +58,6 @@ const intelligentColumns = [
 ];
 class GlobalIntelligentAnalysis extends Component {
   state = {
-    timerState: false,
     modalVisible: false,
     visible: false,
     chapters: [],
@@ -131,6 +129,9 @@ class GlobalIntelligentAnalysis extends Component {
           );
           if (
             arr.length &&
+            (this.state.modalVisible ||
+              location.pathname !==
+                "/transcriptomeProcess/intelligentAnalysis") &&
             sessionStorage.getItem("intelligentRefresh") !== "false"
           ) {
             this.analysisList(this.state.recordValue);
@@ -157,7 +158,6 @@ class GlobalIntelligentAnalysis extends Component {
   }
 
   componentWillUnmount() {
-    document.onclick = null;
     clearTimeout(intelligentSubMainTimer);
     PubSub.unsubscribe(this.intelligentPubSub);
     // PubSub.unsubscribe(this.intelligentStatePubSub);
@@ -165,6 +165,7 @@ class GlobalIntelligentAnalysis extends Component {
       .querySelector("html")
       .removeEventListener("click", this.intelligentModal);
   }
+
   intelligentModal = e => {
     let modalEl = document.querySelector(".gi-analysis-component-wrapmodal");
     let selectDropEl = document.querySelector(".giacbc-ul-li2-dropdown");

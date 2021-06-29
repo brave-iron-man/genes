@@ -860,6 +860,7 @@ class LEfSe extends Component {
       }
       if (!first || !second) {
         message.warn("一级分组与二级分组每个组里面的样品数目都要≥3");
+        return false;
       }
       if (backup1.length !== backup2.length) {
         message.warn("一级分组与二级分组里面的样品种类要完全一致");
