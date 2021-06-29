@@ -195,10 +195,7 @@ class AxisBreak extends Component {
         if (category_color.length == 0 || name == "color_name") {
           chartData.forEach((item, index) => {
             let obj = {};
-            obj["color"] =
-              category_color.length == 0
-                ? valueArr[chartParam.color_name][index]
-                : category_color[index].color;
+            obj["color"] = valueArr[chartParam.color_name][index];
             obj["name"] = item.name;
             if (index == 0) {
               obj["selected"] = true;
@@ -207,9 +204,15 @@ class AxisBreak extends Component {
             }
             category_color1.push(obj);
           });
-          this.setState({
-            category_color: category_color1
-          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
         }
 
         this.setState(
@@ -852,7 +855,8 @@ class AxisBreak extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
           }}
         />
         <div className="plot-content">

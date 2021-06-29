@@ -347,24 +347,24 @@ class CorrelationPlot extends Component {
           ];
           const backup_data = [...heatMapColor[chartParam.color_name]];
           category_color1.forEach((item, index) => {
-            item.color =
-              category_color.length == 0
-                ? backup_data[index]
-                : category_color[index].color;
+            item.color = backup_data[index];
           });
-          this.setState({
-            category_color: category_color1
-          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
         }
         if (category_color_group.length == 0 || name == "group_color") {
           let category_color_group1 = [];
           uniqueArr.forEach((item, index) => {
             let obj = {};
             obj.name = item;
-            obj.color =
-              category_color_group.length == 0
-                ? valueArr[chartParam.group_color][index]
-                : category_color[index].color;
+            obj.color = valueArr[chartParam.group_color][index];
             if (index == 0) {
               obj["selected"] = true;
             } else {
@@ -372,9 +372,15 @@ class CorrelationPlot extends Component {
             }
             category_color_group1.push(obj);
           });
-          this.setState({
-            category_color_group: category_color_group1
-          });
+          this.setState(
+            {
+              category_color_group: category_color_group1,
+              resetColor_group: true
+            },
+            () => {
+              this.state.resetColor_group = false;
+            }
+          );
         }
 
         margin.right = max_length * 12 + group_max_length * 16 + 100;
@@ -2444,7 +2450,8 @@ class CorrelationPlot extends Component {
             coloArr: heatMapcoloArr,
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
           }}
         />
 
@@ -2457,7 +2464,8 @@ class CorrelationPlot extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.group_color,
-            formValueChange: this.formValueChangeGroup
+            formValueChange: this.formValueChangeGroup,
+            reset: this.state.resetColor_group
           }}
         />
 

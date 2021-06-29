@@ -193,10 +193,7 @@ class InteStripBarplot extends Component {
 
           this.state.samples.forEach((item, index) => {
             let obj = {};
-            obj["color"] =
-              category_color.length == 0
-                ? color[index]
-                : category_color[index].color;
+            obj["color"] = color[index];
             obj["name"] = item;
             if (index == 0) {
               obj["selected"] = true;
@@ -206,11 +203,17 @@ class InteStripBarplot extends Component {
             category_color1.push(obj);
           });
 
-          this.setState({
-            colorOrigin: color,
-            category_color: category_color1,
-            colorCycle: color.length > 50 ? true : false
-          });
+          this.setState(
+            {
+              colorOrigin: color,
+              category_color: category_color1,
+              colorCycle: color.length > 50 ? true : false,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
         }
         this.setState(
           {
@@ -1615,7 +1618,8 @@ class InteStripBarplot extends Component {
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
             colorCycle: colorCycle,
-            colorOrigin: colorOrigin
+            colorOrigin: colorOrigin,
+            reset: this.state.resetColor
           }}
         />
         <div className="plot-content">
