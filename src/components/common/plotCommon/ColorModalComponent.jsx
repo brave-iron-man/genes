@@ -179,6 +179,7 @@ class ColorModalComponent extends Component {
         okText="确定"
         cancelText="取消"
         width="640px"
+        className="modal-new-container"
       >
         <div className="modal-enrichment-container">
           <div className="left-container">
@@ -191,13 +192,13 @@ class ColorModalComponent extends Component {
                     key={item.name}
                     style={{
                       cursor: "pointer",
-                      background: item.selected ? "#F5F5F5" : "#ffffff"
+                      background: item.selected ? "#E7E7E7" : "#ffffff"
                     }}
                     onClick={() => this.selectColor(item.name, item.color)}
                   >
                     <span
                       className="first-span"
-                      style={{ background: item.color }}
+                      style={{ background: item.color, fontWeight: "bold" }}
                     ></span>
                     <span
                       className="second-span"
@@ -210,6 +211,9 @@ class ColorModalComponent extends Component {
               })}
             </div>
           </div>
+
+          <div className="middle-container"></div>
+
           <div className="right-container">
             <div className="middle-select">
               <div className="title">配色方案</div>

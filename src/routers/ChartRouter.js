@@ -180,6 +180,9 @@ const AsyncDensityMap = asyncComponent(() =>
 const AsyncErrorBarplot = asyncComponent(() =>
   import("../components/plot/ErrorBarplot")
 );
+const AsyncSignificanceBoxPlot = asyncComponent(() =>
+  import("../components/plot/SignificanceBoxPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -324,6 +327,11 @@ class ChartRouter extends React.Component {
         <Route path="/chart/TimeLinePlot" exact component={AsyncTimeLinePlot} />
         <Route path="/chart/ErrorBarplot" exact component={AsyncErrorBarplot} />
         <Route path="/chart/ComDensityPlot" exact component={AsyncDensityMap} />
+        <Route
+          path="/chart/significanceBoxPlot"
+          exact
+          component={AsyncSignificanceBoxPlot}
+        />
       </Switch>
     );
   }

@@ -680,10 +680,7 @@ class GoEnrichment extends Component {
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
     const data_tip = [0, 0.5, 1];
-    const colorScale = d3
-      .scaleLinear()
-      .domain(data_tip)
-      .range(colors);
+    const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
     let max = d3.max(number, d => {
       return d;
@@ -696,9 +693,7 @@ class GoEnrichment extends Component {
             max.toFixed(0)
           ]
         : [0, 1, 2];
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -771,8 +766,9 @@ class GoEnrichment extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${
+          (widthSecond - margin.left - margin.right) / 2 + margin.left
+        },${margin.top / 2})`
       )
       .append("text")
       .text(themeSetSecond.main_title)
@@ -787,8 +783,9 @@ class GoEnrichment extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(widthSecond - margin.right) / 2 +
-          margin.left / 2},${height - margin.bottom / 2 + 20})`
+        `translate(${(widthSecond - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSetSecond.x_title)
@@ -803,8 +800,9 @@ class GoEnrichment extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(10,${(height - margin.top - margin.bottom) / 2 +
-          margin.top}) rotate(-90)`
+        `translate(10,${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSetSecond.y_title)
@@ -837,7 +835,7 @@ class GoEnrichment extends Component {
         return d.color;
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         // d3.select(".tips-content1")
         //   .style("display", "block")
         //   .style(
@@ -857,7 +855,7 @@ class GoEnrichment extends Component {
         // );
         // d3.select(".group-tips1").text(e.name);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         // d3.select(".tips-content1").style("display", "none");
       });
 
@@ -1074,9 +1072,7 @@ class GoEnrichment extends Component {
     } = this.state;
 
     let data = this.dataMethod(plot_data);
-    d3.selectAll(".charts-bar")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts-bar").select("svg").remove();
     const svg = d3
       .select(".charts-bar")
       .append("svg")
@@ -1201,7 +1197,7 @@ class GoEnrichment extends Component {
         })
         .attr("height", xScale.bandwidth())
         .attr("cursor", "pointer")
-        .on("mousemove", function(e) {
+        .on("mousemove", function (e) {
           let x_offset = d3.mouse(this)[0];
           let y_offset = d3.mouse(this)[1];
           d3.select(".tool-tips-container")
@@ -1245,8 +1241,10 @@ class GoEnrichment extends Component {
         .attr("class", "bar-xAxis-title-container")
         .attr(
           "transform",
-          `translate(${20},${bar_margin.top +
-            (bar_height - bar_margin.top - bar_margin.bottom) / 2}) rotate(-90)`
+          `translate(${20},${
+            bar_margin.top +
+            (bar_height - bar_margin.top - bar_margin.bottom) / 2
+          }) rotate(-90)`
         )
         .append("text")
         .text(xAxisSet.x_title)
@@ -1261,9 +1259,9 @@ class GoEnrichment extends Component {
         .attr("class", "bar-yAxis-title-container")
         .attr(
           "transform",
-          `translate(${bar_margin.left + rectWidth / 2},${bar_height -
-            bar_margin.bottom +
-            40})`
+          `translate(${bar_margin.left + rectWidth / 2},${
+            bar_height - bar_margin.bottom + 40
+          })`
         )
         .append("text")
         .text(yAxisSet.y_title)
@@ -1356,7 +1354,7 @@ class GoEnrichment extends Component {
         })
 
         .attr("width", xScale.bandwidth())
-        .on("mousemove", function(e) {
+        .on("mousemove", function (e) {
           let x_offset = d3.mouse(this)[0];
           let y_offset = d3.mouse(this)[1];
           d3.select(".tool-tips-container")
@@ -1391,8 +1389,10 @@ class GoEnrichment extends Component {
         .append("g")
         .attr(
           "transform",
-          `translate(${(bar_width - bar_margin.left - bar_margin.right) / 2 +
-            bar_margin.left},${bar_margin.top / 2})`
+          `translate(${
+            (bar_width - bar_margin.left - bar_margin.right) / 2 +
+            bar_margin.left
+          },${bar_margin.top / 2})`
         )
         .attr("class", "bar-main-title-container")
         .append("text")
@@ -1407,11 +1407,10 @@ class GoEnrichment extends Component {
         .attr("class", "bar-xAxis-title-container")
         .attr(
           "transform",
-          `translate(${(bar_width - bar_margin.left - bar_margin.right) / 2 +
-            bar_margin.left},${bar_margin.top +
-            rectHeight +
-            bar_margin.bottom -
-            40})`
+          `translate(${
+            (bar_width - bar_margin.left - bar_margin.right) / 2 +
+            bar_margin.left
+          },${bar_margin.top + rectHeight + bar_margin.bottom - 40})`
         )
         .append("text")
         .text(xAxisSet.x_title)
@@ -1495,19 +1494,13 @@ class GoEnrichment extends Component {
     if (selectValue === "first-image") {
       if (obj_name === "themeSet") {
         themeSet[name] = value;
-        d3.select(".bar-main-title-container")
-          .selectAll("text")
-          .text(value);
+        d3.select(".bar-main-title-container").selectAll("text").text(value);
       } else if (obj_name === "xAxisSet") {
         xAxisSet[name] = value;
-        d3.select(".bar-xAxis-title-container")
-          .selectAll("text")
-          .text(value);
+        d3.select(".bar-xAxis-title-container").selectAll("text").text(value);
       } else {
         yAxisSet[name] = value;
-        d3.select(".bar-yAxis-title-container")
-          .selectAll("text")
-          .text(value);
+        d3.select(".bar-yAxis-title-container").selectAll("text").text(value);
       }
       this.setState({
         themeSet: themeSet,
@@ -2242,6 +2235,7 @@ class GoEnrichment extends Component {
           okText="确定"
           cancelText="取消"
           width="640px"
+          className="modal-new-container"
         >
           <div className="modal-enrichment-container">
             <div className="left-container">
@@ -2254,13 +2248,13 @@ class GoEnrichment extends Component {
                       key={item.name}
                       style={{
                         cursor: "pointer",
-                        background: item.selected ? "#F5F5F5" : "#ffffff"
+                        background: item.selected ? "#E7E7E7" : "#ffffff"
                       }}
                       onClick={() => this.selectColor(item.name, item.color)}
                     >
                       <span
                         className="first-span"
-                        style={{ background: item.color }}
+                        style={{ background: item.color, fontWeight: "bold" }}
                       ></span>
                       <span
                         className="second-span"
@@ -2273,6 +2267,7 @@ class GoEnrichment extends Component {
                 })}
               </div>
             </div>
+            <div className="middle-container"></div>
             <div className="right-container">
               <div className="middle-select">
                 <div className="title">配色方案</div>

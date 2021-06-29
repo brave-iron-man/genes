@@ -220,11 +220,18 @@ class DiffExp extends Component {
       ...other,
       resultArr: arr
     });
-    if (
-      (other.set === "none" && other.diff_exp == true) ||
-      other.set === undefined
-    ) {
+    if (other.set === "none" && other.diff_exp == true) {
       this.getMethod(other);
+    } else {
+      if (this.state.recordValue == "origin") {
+        this.sequence({ project_id: this.state.project_id }, true, other);
+      } else {
+        this.sequence(
+          { project_id: this.state.project_id, record: this.state.recordValue },
+          true,
+          other
+        );
+      }
     }
   };
 
@@ -376,7 +383,7 @@ class DiffExp extends Component {
     });
   };
 
-  sequence = params => {
+  sequence = (params, compare_name, other) => {
     this.setState({
       loading: true
     });
@@ -402,6 +409,9 @@ class DiffExp extends Component {
             });
           }
         );
+        if (compare_name) {
+          this.getMethod(other, resource.compare_name);
+        }
       } else {
         message.error(res.data.message);
       }

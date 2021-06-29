@@ -12,6 +12,7 @@ import {
   Slider
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
@@ -146,7 +147,9 @@ class RadarHeatMap extends Component {
           disabled: false
         }
       ],
-      selected: [true, false]
+      selected: [true, false],
+      category_color: [],
+      modalVisible: false
     };
     this.chartOpen = false;
     this.timeOut = null;
@@ -260,11 +263,25 @@ class RadarHeatMap extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartParam, category_color } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let category_color1 = [
+            { name: "high", color: "", selected: true },
+            { name: "lower", color: "", selected: false }
+          ];
+          const backup_data = [...heatMapColor[chartParam.color_name]];
+          category_color1.forEach((item, index) => {
+            item.color = backup_data[index];
+          });
+          this.setState({
+            category_color: category_color1
+          });
+        }
         this.setState(
           {
             width: clientWidth,
@@ -417,7 +434,11 @@ class RadarHeatMap extends Component {
     const { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
-      this.createChart();
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.createChart();
+      }
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod("xaxisParam");
@@ -567,7 +588,8 @@ class RadarHeatMap extends Component {
       xaxisParam,
       yaxisParam,
       legendParam,
-      chartData
+      chartData,
+      category_color
     } = this.state;
 
     var chart;
@@ -694,8 +716,8 @@ class RadarHeatMap extends Component {
     series.heatRules.push({
       target: columnTemplate,
       property: "fill",
-      min: am4core.color(heatMapColor[chartParam.color_name][1]),
-      max: am4core.color(heatMapColor[chartParam.color_name][0])
+      min: am4core.color(category_color[1].color),
+      max: am4core.color(category_color[0].color)
     });
 
     let heatLegend = null;
@@ -912,6 +934,32 @@ class RadarHeatMap extends Component {
       });
     }
   };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       height,
@@ -930,7 +978,9 @@ class RadarHeatMap extends Component {
       chartParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      category_color,
+      modalVisible
     } = this.state;
 
     const downMenu = (
@@ -952,6 +1002,18 @@ class RadarHeatMap extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: heatMapcolorArr,
+            valueArr: heatMapColor,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -1039,6 +1101,16 @@ class RadarHeatMap extends Component {
                         );
                       })}
                     </Select>
+
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.modalContent}
+                    />
                   </div>
 
                   <div
