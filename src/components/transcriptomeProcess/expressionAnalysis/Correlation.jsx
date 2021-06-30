@@ -267,12 +267,24 @@ class Correlation extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    if (name == "text_font_size") {
-      d3.selectAll(".chartSet-text").attr("font-size", value + "px");
-    } else {
-      this.drawChart();
-    }
+    // if (name == "text_font_size") {
+    //   d3.selectAll(".chartSet-text").attr("font-size", value + "px");
+    // } else {
+    //   this.drawChart();
+    // }
     this.state[obj_name][name] = value;
+    this.setState(
+      {
+        chartSet: this.state.chartSet
+      },
+      () => {
+        if (name == "text_font_size") {
+          d3.selectAll(".chartSet-text").attr("font-size", value + "px");
+        } else {
+          this.drawChart();
+        }
+      }
+    );
   };
 
   onChangeCheck = (value, name) => {
