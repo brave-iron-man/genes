@@ -21,7 +21,7 @@ class ColorModalComponent extends Component {
 
   static getDerivedStateFromProps(props, state) {
     let column_color = state.column_color;
-    if (props.color_name !== state.color_name) {
+    if (props.color_name !== state.color_name || props.reset == true) {
       column_color = [];
       props.valueArr[props.color_name].forEach((item, index) => {
         let obj = {};

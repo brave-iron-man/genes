@@ -203,11 +203,17 @@ class InteStripBarplot extends Component {
             category_color1.push(obj);
           });
 
-          this.setState({
-            colorOrigin: color,
-            category_color: category_color1,
-            colorCycle: color.length > 50 ? true : false
-          });
+          this.setState(
+            {
+              colorOrigin: color,
+              category_color: category_color1,
+              colorCycle: color.length > 50 ? true : false,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
         }
         this.setState(
           {
@@ -312,7 +318,7 @@ class InteStripBarplot extends Component {
               this.setState({
                 isFontweight: false
               });
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           }
         );
@@ -645,7 +651,7 @@ class InteStripBarplot extends Component {
           () => {
             this.saveArg();
             if (isRender) {
-              this.drawChart();
+              this.resizeChange("color_name");
             }
           }
         );
@@ -842,7 +848,7 @@ class InteStripBarplot extends Component {
               if (type) {
                 this.chartOpen = true;
                 this.colorSelectWrap();
-                this.resizeChange();
+                this.resizeChange("color_name");
                 this.updateFn(true);
               }
             }
@@ -1612,7 +1618,8 @@ class InteStripBarplot extends Component {
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
             colorCycle: colorCycle,
-            colorOrigin: colorOrigin
+            colorOrigin: colorOrigin,
+            reset: this.state.resetColor
           }}
         />
         <div className="plot-content">

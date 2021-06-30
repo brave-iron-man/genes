@@ -166,7 +166,7 @@ class RadarArea extends Component {
             isFontweight: true
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -194,9 +194,15 @@ class RadarArea extends Component {
             }
             category_color1.push(obj);
           });
-          this.setState({
-            category_color: category_color1
-          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
         }
 
         this.setState(
@@ -275,7 +281,7 @@ class RadarArea extends Component {
               chartData: res.data.json.plot_data || {}
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -639,7 +645,7 @@ class RadarArea extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -867,7 +873,8 @@ class RadarArea extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
           }}
         />
         <div className="plot-content">

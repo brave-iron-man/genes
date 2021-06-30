@@ -313,7 +313,7 @@ class CorrelationPlot extends Component {
             groupHeight: dataJson.group.length == 0 ? -2 : 20
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -349,9 +349,15 @@ class CorrelationPlot extends Component {
           category_color1.forEach((item, index) => {
             item.color = backup_data[index];
           });
-          this.setState({
-            category_color: category_color1
-          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
         }
         if (category_color_group.length == 0 || name == "group_color") {
           let category_color_group1 = [];
@@ -366,9 +372,15 @@ class CorrelationPlot extends Component {
             }
             category_color_group1.push(obj);
           });
-          this.setState({
-            category_color_group: category_color_group1
-          });
+          this.setState(
+            {
+              category_color_group: category_color_group1,
+              resetColor_group: true
+            },
+            () => {
+              this.state.resetColor_group = false;
+            }
+          );
         }
 
         margin.right = max_length * 12 + group_max_length * 16 + 100;
@@ -555,7 +567,7 @@ class CorrelationPlot extends Component {
             isFontweight2: isFontweight
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -706,7 +718,7 @@ class CorrelationPlot extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -798,7 +810,7 @@ class CorrelationPlot extends Component {
           () => {
             this.saveArg();
             if (isParameter) {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           }
         );
@@ -2438,7 +2450,8 @@ class CorrelationPlot extends Component {
             coloArr: heatMapcoloArr,
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
           }}
         />
 
@@ -2451,7 +2464,8 @@ class CorrelationPlot extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.group_color,
-            formValueChange: this.formValueChangeGroup
+            formValueChange: this.formValueChangeGroup,
+            reset: this.state.resetColor_group
           }}
         />
 

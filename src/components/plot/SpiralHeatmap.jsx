@@ -198,7 +198,7 @@ class SpiralHeatmap extends Component {
             chartData: chartData
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -223,9 +223,15 @@ class SpiralHeatmap extends Component {
           category_color1.forEach((item, index) => {
             item.color = backup_data[index];
           });
-          this.setState({
-            category_color: category_color1
-          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
         }
 
         this.setState(
@@ -304,7 +310,7 @@ class SpiralHeatmap extends Component {
               chartData: plot_data
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -818,7 +824,7 @@ class SpiralHeatmap extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -992,7 +998,8 @@ class SpiralHeatmap extends Component {
             coloArr: heatMapcoloArr,
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange
+            formValueChange: this.formValueChange,
+            resetColor: this.state.resetColor
           }}
         />
         <div className="plot-content">
