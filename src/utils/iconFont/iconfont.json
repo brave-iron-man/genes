@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "22501033",
+      "name": "boxplot_significance",
+      "font_class": "boxplot_significance",
+      "unicode": "e87c",
+      "unicode_decimal": 59516
+    },
+    {
+      "icon_id": "22501034",
+      "name": "cloud_rain_map",
+      "font_class": "cloud_rain_map",
+      "unicode": "e87d",
+      "unicode_decimal": 59517
+    },
+    {
       "icon_id": "22123898",
       "name": "set_shu",
       "font_class": "set_shu",

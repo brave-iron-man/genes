@@ -121,7 +121,8 @@ const plotRoute = [
   "TimeLinePlot",
   "ErrorBarplot",
   "ComDensityPlot",
-  "InteLayerAreaPlot"
+  "InteLayerAreaPlot",
+  "SigBoxplot"
 ];
 // 绘图、云分析回退
 const goObj = {

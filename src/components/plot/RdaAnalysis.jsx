@@ -1004,7 +1004,6 @@ class RdaAnalysis extends Component {
       this.props.args.showPopup(1);
       return false;
     }
-    this.paramsFn();
     if (this.state.submitState !== 0) {
       return false;
     }

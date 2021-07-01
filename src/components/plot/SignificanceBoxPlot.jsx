@@ -26,7 +26,11 @@ import {
   fontsize_list
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
 import "../../style/flowerplot";
@@ -160,7 +164,7 @@ class SignificanceBoxPlot extends Component {
       legendParam: legendParam,
       panelParam: panelParam
     };
-    handleFetchPostJson("/plottool/cca_preview/", {
+    handleFetchPostJson("/plottool/sigbox_preview/", {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
@@ -299,7 +303,7 @@ class SignificanceBoxPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/cca_sample/").then(res => {
+    handleFetchGet("/plottool/sigbox_sample/").then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           group_data = res.data.group;
@@ -608,7 +612,6 @@ class SignificanceBoxPlot extends Component {
       this.props.args.showPopup(1);
       return false;
     }
-    this.paramsFn();
     if (this.state.submitState !== 0) {
       return false;
     }
@@ -616,7 +619,7 @@ class SignificanceBoxPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/cca/", this.paramsFn())
+    handleFetchPostJson("/plottool/sigbox/", this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -687,7 +690,7 @@ class SignificanceBoxPlot extends Component {
     const params = {};
     params["project_id"] = project_id;
     params["plot_param"] = plot_param;
-    handleFetchPostJson("/plottool/cca_update/", params).then(res => {
+    handleFetchPut("/plottool/sigbox/", params).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"
@@ -815,6 +818,9 @@ class SignificanceBoxPlot extends Component {
         </Menu.Item>
         <Menu.Item key="pdf">
           <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
+        </Menu.Item>
+        <Menu.Item key="table">
+          <a onClick={() => this.downloadButton("table")}>结果表格</a>
         </Menu.Item>
       </Menu>
     );

@@ -140,7 +140,7 @@ export const colorPrefix = str => {
 };
 
 //localStorage保存和获取
-export const storageFn = function(key, value) {
+export const storageFn = function (key, value) {
   if (key && value) {
     if (typeof key != "string") {
       key = key.toString();
@@ -158,7 +158,7 @@ export const storageFn = function(key, value) {
 };
 
 //localStorage移除
-export const storageDel = function(key) {
+export const storageDel = function (key) {
   if (!key) return;
   if (typeof key != "string") {
     key = key.toString();
@@ -503,7 +503,8 @@ export const fontTransform = {
   TimeLinePlot: "icon-Gradient_line",
   InteLayerAreaPlot: "icon-ridgeline_Plot",
   ComDensityPlot: "icon-combination_1",
-  ErrorBarplot: "icon-error_map_1"
+  ErrorBarplot: "icon-error_map_1",
+  SigBoxplot: "icon-boxplot_significance"
 };
 
 // 匹配h1、h2标签、属性、内容
@@ -840,21 +841,21 @@ export const parseNewickBox = str => {
 };
 
 export const homeScreen = () => {
-  !(function() {
+  !(function () {
     "use strict";
     // ===== pointer library =====
     var screen = {};
-    (function() {
+    (function () {
       (this.elem = document.getElementById("home-screen")), (this.width = 0);
       this.height = 0;
-      this.resize = function() {
+      this.resize = function () {
         this.width = +this.elem.offsetWidth;
         this.height = +this.elem.offsetHeight;
       };
-      this.elem.onselectstart = function() {
+      this.elem.onselectstart = function () {
         return false;
       };
-      this.elem.ondragstart = function() {
+      this.elem.ondragstart = function () {
         return false;
       };
       window.addEventListener("resize", this.resize.bind(this), false);
@@ -865,7 +866,7 @@ export const homeScreen = () => {
         dx: 0,
         dy: 0,
         touchMode: false,
-        center: function(s) {
+        center: function (s) {
           this.dx *= s;
           this.dy *= s;
           endX = endY = 0;
@@ -876,12 +877,12 @@ export const homeScreen = () => {
         startY = 0,
         endX = 0,
         endY = 0;
-      this.addEvent = function(e, fn) {
+      this.addEvent = function (e, fn) {
         for (var i = 0, events = e.split(","); i < events.length; i++) {
           this.elem.addEventListener(events[i], fn.bind(this.pointer), false);
         }
       };
-      this.addEvent("mousemove,touchmove", function(e) {
+      this.addEvent("mousemove,touchmove", function (e) {
         e.preventDefault();
         this.touchMode = e.targetTouches;
         var pointer = this.touchMode ? this.touchMode[0] : e;
@@ -892,7 +893,7 @@ export const homeScreen = () => {
           this.dy = endY - (this.y - startY);
         }
       });
-      this.addEvent("mousedown,touchstart", function(e) {
+      this.addEvent("mousedown,touchstart", function (e) {
         e.preventDefault();
         this.touchMode = e.targetTouches;
         var pointer = this.touchMode ? this.touchMode[0] : e;
@@ -900,7 +901,7 @@ export const homeScreen = () => {
         startY = this.y = pointer.clientY;
         started = true;
         setTimeout(
-          function() {
+          function () {
             if (
               !started &&
               Math.abs(startX - this.x) < 11 &&
@@ -912,7 +913,7 @@ export const homeScreen = () => {
           200
         );
       });
-      this.addEvent("mouseup,touchend,touchcancel", function(e) {
+      this.addEvent("mouseup,touchend,touchcancel", function (e) {
         e.preventDefault();
         endX = this.dx;
         endY = this.dy;
@@ -928,16 +929,16 @@ export const homeScreen = () => {
     // ===== tweens engine =====
     //
     var tweens = {};
-    (function() {
+    (function () {
       var tweens = [];
       var proto = {
-        normalPI: function() {
+        normalPI: function () {
           if (Math.abs(this.target - this.value) > Math.PI) {
             if (this.target < this.value) this.value -= 2 * Math.PI;
             else this.value += 2 * Math.PI;
           }
         },
-        setTarget: function(target, speedMod) {
+        setTarget: function (target, speedMod) {
           this.speedMod = speedMod ? speedMod : 1;
           this.target = target;
           if (this.isAngle) {
@@ -951,7 +952,7 @@ export const homeScreen = () => {
           this.from = this.value;
           this.dist = -(this.target - this.from) * 0.5;
         },
-        ease: function() {
+        ease: function () {
           if (!this.running) return;
           var s = this.speedMod * this.steps * 1.2;
           if (this.prog++ < s) {
@@ -964,7 +965,7 @@ export const homeScreen = () => {
           }
         }
       };
-      this.add = function(steps, initValue, initValueTarget, isAngle) {
+      this.add = function (steps, initValue, initValueTarget, isAngle) {
         var tween = Object.create(proto);
         tween.target = initValueTarget || 0;
         tween.value = initValue || 0;
@@ -975,7 +976,7 @@ export const homeScreen = () => {
         tweens.push(tween);
         return tween;
       };
-      this.iterate = function() {
+      this.iterate = function () {
         for (var i = 0, len = tweens.length; i < len; i++) {
           tweens[i].ease();
         }
@@ -987,7 +988,7 @@ export const homeScreen = () => {
     var cube = document.getElementById("home-screen-cube");
     var faces = document.querySelectorAll(".hs-cube-face");
     // ---- read computed matrix ----
-    var getComputedMatrix = function(elem) {
+    var getComputedMatrix = function (elem) {
       var computedStyle = getComputedStyle(elem, null);
       var val = computedStyle.transform || computedStyle.webkitTransform;
       return val.split(/\s*[(),]\s*/).slice(1, -1);
@@ -999,7 +1000,7 @@ export const homeScreen = () => {
       // face.style[transform] = face.getAttribute("data-transform");
     }
     // ---- target photo ----
-    pointer.tap = function(e) {
+    pointer.tap = function (e) {
       if (e.target.className.indexOf("hsc-face-img") >= 0) {
         camera.setTarget(e.target.parentNode);
       } else if (e.target.className.indexOf("hs-cube-face") >= 0) {
@@ -1016,7 +1017,7 @@ export const homeScreen = () => {
       rx: tweens.add(100, 0, 0, true),
       ry: tweens.add(100, 0, 0, true),
       targeted: null,
-      setTarget: function(elem) {
+      setTarget: function (elem) {
         // read transformation matrix
         var matrix = getComputedMatrix(elem);
         // determine target angles
@@ -1051,7 +1052,7 @@ export const homeScreen = () => {
         this.rx.setTarget(rotateX);
         this.ry.setTarget(rotateY);
       },
-      move: function() {
+      move: function () {
         tweens.iterate();
         if (pointer.touchMode) {
           // interaction on touch mobiles
@@ -1078,7 +1079,7 @@ export const homeScreen = () => {
       }
     };
     // main loop
-    var run = function() {
+    var run = function () {
       requestAnimationFrame(run);
       camera.move();
     };
