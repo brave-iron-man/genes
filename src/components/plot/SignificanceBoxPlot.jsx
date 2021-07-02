@@ -831,7 +831,7 @@ class SignificanceBoxPlot extends Component {
             <CloudTitleComponent
               helpBool={true}
               helpTitle="查看帮助"
-              title="显著性箱线图"
+              title="差异检验箱线图"
             />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
