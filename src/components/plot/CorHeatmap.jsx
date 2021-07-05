@@ -54,18 +54,7 @@ const plot_arr = [
   { name: "shade", value: "shade", icon: "icon-shadow" },
   { name: "square", value: "square", icon: "icon-Square" }
 ];
-const correlation_arr = [
-  "0.2",
-  "0.5",
-  "0.8",
-  "1",
-  "1.2",
-  "1.5",
-  "1.8",
-  "2",
-  "2.5",
-  "3"
-];
+const correlation_arr = [0.2, 0.5, 0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3];
 const color_backup = {
   first_color: "BrBG",
   second_color: "PiYG",
@@ -135,7 +124,7 @@ class CorHeatmap extends Component {
       },
       tagParam: {
         tl_col: "#000000",
-        tl_cex: "1"
+        tl_cex: 0.5
       },
       legendParam: {
         family: "sans",
