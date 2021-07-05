@@ -116,7 +116,7 @@ class CorHeatmap extends Component {
         pch_star: true,
         sig_level: 0.01,
         pch_cex: 0.5,
-        pch_col: "#435247",
+        pch_col: "#000000",
         p_m: 0.05,
         r_m: 0.6,
         rm_sp: true,
