@@ -504,7 +504,8 @@ export const fontTransform = {
   InteLayerAreaPlot: "icon-ridgeline_Plot",
   ComDensityPlot: "icon-combination_1",
   ErrorBarplot: "icon-error_map_1",
-  SigBoxplot: "icon-boxplot_significance"
+  SigBoxplot: "icon-boxplot_significance",
+  CorHeatmap: "icon-corheatmap"
 };
 
 // 匹配h1、h2标签、属性、内容

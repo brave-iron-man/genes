@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "22664600",
+      "name": "star_small",
+      "font_class": "star_small",
+      "unicode": "e87f",
+      "unicode_decimal": 59519
+    },
+    {
+      "icon_id": "22664601",
+      "name": "star_big",
+      "font_class": "star_big",
+      "unicode": "e880",
+      "unicode_decimal": 59520
+    },
+    {
+      "icon_id": "22642793",
+      "name": "corheatmap",
+      "font_class": "corheatmap",
+      "unicode": "e87e",
+      "unicode_decimal": 59518
+    },
+    {
       "icon_id": "22501033",
       "name": "boxplot_significance",
       "font_class": "boxplot_significance",

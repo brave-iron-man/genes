@@ -644,19 +644,20 @@ class UploadfileThree extends Component {
         
         */}
 
-        <div style={{ height: "80px" }}>
-          <div className="upload" style={{ marginTop: "-15px" }}>
-            <div className="upload-item1">
-              <div
-                className="subtitle"
-                style={{
-                  marginRight: "20px",
-                  position: "relative",
-                  top: "8px"
-                }}
-              >
-                分组文件
-                {/* <span
+        {this.props.isNotGroup ? null : (
+          <div style={{ height: "80px" }}>
+            <div className="upload" style={{ marginTop: "-15px" }}>
+              <div className="upload-item1">
+                <div
+                  className="subtitle"
+                  style={{
+                    marginRight: "20px",
+                    position: "relative",
+                    top: "8px"
+                  }}
+                >
+                  分组文件
+                  {/* <span
                   style={{
                     position: "absolute",
                     right: "-8px",
@@ -666,123 +667,124 @@ class UploadfileThree extends Component {
                 >
                   *
                 </span> */}
+                </div>
+                <Input
+                  value={
+                    this.props.plot_file_path3 &&
+                    this.props.plot_file_path3.split("/")[
+                      this.props.plot_file_path3.split("/").length - 1
+                    ]
+                  }
+                  disabled={true}
+                  placeholder="文件上传目录"
+                  className="upload-in"
+                  style={
+                    this.props.isFontweight3
+                      ? { color: "black", width: "180px" }
+                      : { width: "180px" }
+                  }
+                />
+                <div onClick={this.showUpload3} className="upload-btn">
+                  <img src={require("../../../image/upload-icon.png")} alt="" />
+                  <span>文件上传</span>
+                </div>
               </div>
-              <Input
-                value={
-                  this.props.plot_file_path3 &&
-                  this.props.plot_file_path3.split("/")[
-                    this.props.plot_file_path3.split("/").length - 1
-                  ]
-                }
-                disabled={true}
-                placeholder="文件上传目录"
-                className="upload-in"
-                style={
-                  this.props.isFontweight3
-                    ? { color: "black", width: "180px" }
-                    : { width: "180px" }
-                }
-              />
-              <div onClick={this.showUpload3} className="upload-btn">
-                <img src={require("../../../image/upload-icon.png")} alt="" />
-                <span>文件上传</span>
-              </div>
-            </div>
-            {/* 上传方式 */}
-            <div
-              className={`upload-item2${
-                this.props.select3 ? " show" : " hide"
-              }`}
-            >
-              <div className="top">
-                {/* 本地上传 */}
-                <div
-                  onClick={() => this.fileTab3(1)}
-                  className={`local-box${
-                    storageFn("token") ? " local-hover" : " not-allowed"
-                  }`}
-                >
-                  <Upload
-                    disabled={storageFn("token") ? false : true}
-                    {...uploadProps3}
+              {/* 上传方式 */}
+              <div
+                className={`upload-item2${
+                  this.props.select3 ? " show" : " hide"
+                }`}
+              >
+                <div className="top">
+                  {/* 本地上传 */}
+                  <div
+                    onClick={() => this.fileTab3(1)}
+                    className={`local-box${
+                      storageFn("token") ? " local-hover" : " not-allowed"
+                    }`}
+                  >
+                    <Upload
+                      disabled={storageFn("token") ? false : true}
+                      {...uploadProps3}
+                    >
+                      <div
+                        className={`local${
+                          this.props.fileState3 === 1 ? " s-local" : ""
+                        }`}
+                      ></div>
+                      <div
+                        className={`local-txt${
+                          this.props.fileState3 === 1 ? " file-active" : ""
+                        }`}
+                      >
+                        本地文件
+                      </div>
+                    </Upload>
+                  </div>
+                  {/* 云端文件 */}
+                  <div
+                    onClick={() => this.fileTab3(2)}
+                    className={`cloud-box${
+                      storageFn("token") ? " cloud-hover" : " not-allowed"
+                    }`}
                   >
                     <div
-                      className={`local${
-                        this.props.fileState3 === 1 ? " s-local" : ""
+                      className={`cloud${
+                        this.props.fileState3 === 2 ? " s-cloud" : ""
                       }`}
                     ></div>
                     <div
-                      className={`local-txt${
-                        this.props.fileState3 === 1 ? " file-active" : ""
+                      className={`cloud-txt${
+                        this.props.fileState3 === 2 ? " file-active" : ""
                       }`}
                     >
-                      本地文件
+                      云端文件
                     </div>
-                  </Upload>
-                </div>
-                {/* 云端文件 */}
-                <div
-                  onClick={() => this.fileTab3(2)}
-                  className={`cloud-box${
-                    storageFn("token") ? " cloud-hover" : " not-allowed"
-                  }`}
-                >
-                  <div
-                    className={`cloud${
-                      this.props.fileState3 === 2 ? " s-cloud" : ""
-                    }`}
-                  ></div>
-                  <div
-                    className={`cloud-txt${
-                      this.props.fileState3 === 2 ? " file-active" : ""
-                    }`}
-                  >
-                    云端文件
+                  </div>
+                  {/* 示例文件 */}
+                  <div onClick={() => this.fileTab3(3)} className="example-box">
+                    <div
+                      className={`example${
+                        this.props.fileState3 === 3 ? " s-example" : ""
+                      }`}
+                    ></div>
+                    <div
+                      className={`example-txt${
+                        this.props.fileState3 === 3 ? " file-active" : ""
+                      }`}
+                    >
+                      示例文件
+                    </div>
                   </div>
                 </div>
-                {/* 示例文件 */}
-                <div onClick={() => this.fileTab3(3)} className="example-box">
-                  <div
-                    className={`example${
-                      this.props.fileState3 === 3 ? " s-example" : ""
-                    }`}
-                  ></div>
-                  <div
-                    className={`example-txt${
-                      this.props.fileState3 === 3 ? " file-active" : ""
-                    }`}
+                <div className="bottom">
+                  <div className="bottom-item1">支持文件类型：</div>
+                  <div className="bottom-item2">txt、tsv、csv</div>
+                  <a
+                    style={{ marginLeft: 5 }}
+                    onClick={this.download3}
+                    className={this.props.downloadUrl3 ? "" : "hide"}
                   >
-                    示例文件
-                  </div>
+                    (下载示例)
+                  </a>
                 </div>
-              </div>
-              <div className="bottom">
-                <div className="bottom-item1">支持文件类型：</div>
-                <div className="bottom-item2">txt、tsv、csv</div>
-                <a
-                  style={{ marginLeft: 5 }}
-                  onClick={this.download3}
-                  className={this.props.downloadUrl3 ? "" : "hide"}
-                >
-                  (下载示例)
-                </a>
               </div>
             </div>
+            <div
+              className={`file-err${
+                this.props.uploadState3 ? " success-color" : ""
+              }`}
+              style={{
+                position: "relative",
+                top: "-10px",
+                left: "70px",
+                display: "inline-block"
+              }}
+            >
+              {this.props.error3}
+            </div>
           </div>
-          <div
-            className={`file-err${
-              this.props.uploadState3 ? " success-color" : ""
-            }`}
-            style={{
-              position: "relative",
-              top: "-10px",
-              left: "70px",
-              display: "inline-block"
-            }}
-          >
-            {this.props.error3}
-          </div>
-        </div>
+        )}
 
         {/* 
         
@@ -813,14 +815,16 @@ class UploadfileThree extends Component {
             </li>
           )}
 
-          <li
-            onClick={() => this.tabBable("third")}
-            className={`${
-              this.state.tableIndex == "third" ? "table-active" : ""
-            }`}
-          >
-            分组文件
-          </li>
+          {this.props.isNotGroup ? null : (
+            <li
+              onClick={() => this.tabBable("third")}
+              className={`${
+                this.state.tableIndex == "third" ? "table-active" : ""
+              }`}
+            >
+              分组文件
+            </li>
+          )}
         </ul>
         <div
           className={`table${
@@ -879,24 +883,26 @@ class UploadfileThree extends Component {
             this.state.tableIndex == "third" ? " show" : " hide"
           }`}
         >
-          <Table
-            className={`${
-              this.props.columns3.length === 1
-                ? "table-one"
-                : this.props.columns3.length === 2
-                ? "table-two"
-                : this.props.columns3.length === 3
-                ? "table-three"
-                : ""
-            }`}
-            pagination={false}
-            scroll={{ x: 384, y: 197 }}
-            bordered={true}
-            columns={this.props.columns3}
-            dataSource={this.props.data3}
-            align="center"
-            rowKey={(record, index) => `tableKey${index}`}
-          />
+          {this.props.isNotGroup ? null : (
+            <Table
+              className={`${
+                this.props.columns3.length === 1
+                  ? "table-one"
+                  : this.props.columns3.length === 2
+                  ? "table-two"
+                  : this.props.columns3.length === 3
+                  ? "table-three"
+                  : ""
+              }`}
+              pagination={false}
+              scroll={{ x: 384, y: 197 }}
+              bordered={true}
+              columns={this.props.columns3}
+              dataSource={this.props.data3}
+              align="center"
+              rowKey={(record, index) => `tableKey${index}`}
+            />
+          )}
         </div>
         {/* 
 

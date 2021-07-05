@@ -122,7 +122,8 @@ const plotRoute = [
   "ErrorBarplot",
   "ComDensityPlot",
   "InteLayerAreaPlot",
-  "SigBoxplot"
+  "SigBoxplot",
+  "CorHeatmap"
 ];
 // 绘图、云分析回退
 const goObj = {

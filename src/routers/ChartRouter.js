@@ -183,6 +183,9 @@ const AsyncErrorBarplot = asyncComponent(() =>
 const AsyncSignificanceBoxPlot = asyncComponent(() =>
   import("../components/plot/SignificanceBoxPlot")
 );
+const AsyncCorHeatmap = asyncComponent(() =>
+  import("../components/plot/CorHeatmap")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -332,6 +335,7 @@ class ChartRouter extends React.Component {
           exact
           component={AsyncSignificanceBoxPlot}
         />
+        <Route path="/chart/CorHeatmap" exact component={AsyncCorHeatmap} />
       </Switch>
     );
   }
