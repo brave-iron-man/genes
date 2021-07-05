@@ -115,7 +115,7 @@ class CorHeatmap extends Component {
         cor_method: "spearman",
         pch_star: true,
         sig_level: 0.01,
-        pch_cex: 0.8,
+        pch_cex: 0.5,
         pch_col: "#000000",
         p_m: 0.05,
         r_m: 0.6,
@@ -123,12 +123,12 @@ class CorHeatmap extends Component {
         num_taxa: 50
       },
       tagParam: {
-        tl_col: "#000000",
+        tl_col: "#435247",
         tl_cex: 0.5
       },
       legendParam: {
         family: "sans",
-        cl_cex: 0.6,
+        cl_cex: 0.5,
         cl_ratio: 0.2
       }
     };
@@ -1024,7 +1024,7 @@ class CorHeatmap extends Component {
                           />
                           <Slider
                             min={0}
-                            max={10}
+                            max={2}
                             step={0.1}
                             value={parameterParam.pch_cex}
                             onChange={value =>
@@ -1069,7 +1069,7 @@ class CorHeatmap extends Component {
                             disabled={true}
                             value={parameterParam.pch_cex}
                           />
-                          <span>10</span>
+                          <span>2</span>
                         </div>
                       </div>
                     </div>
