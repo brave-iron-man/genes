@@ -313,7 +313,7 @@ class CorrelationPlot extends Component {
             groupHeight: dataJson.group.length == 0 ? -2 : 20
           },
           () => {
-            this.resizeChange("color_name");
+            this.resizeChange();
           }
         );
       } else {
@@ -339,7 +339,11 @@ class CorrelationPlot extends Component {
       } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        if (category_color.length == 0 || name == "color_name") {
+        if (
+          category_color.length == 0 ||
+          name == "color_name" ||
+          this.state.uploadRender == "re"
+        ) {
           let category_color1 = [
             { name: "lower", color: "", selected: true },
             { name: "middle", color: "", selected: false },
@@ -359,7 +363,11 @@ class CorrelationPlot extends Component {
             }
           );
         }
-        if (category_color_group.length == 0 || name == "group_color") {
+        if (
+          category_color_group.length == 0 ||
+          name == "group_color" ||
+          this.state.uploadRender == "re"
+        ) {
           let category_color_group1 = [];
           uniqueArr.forEach((item, index) => {
             let obj = {};
@@ -564,10 +572,12 @@ class CorrelationPlot extends Component {
             downloadUrl: res.data.data.data_path,
             downloadUrl2: res.data.group.group_path,
             isFontweight: isFontweight,
-            isFontweight2: isFontweight
+            isFontweight2: isFontweightm,
+            uploadRender: "re"
           },
           () => {
-            this.resizeChange("color_name");
+            this.resizeChange();
+            this.state.uploadRender = "";
           }
         );
       } else {
@@ -714,11 +724,13 @@ class CorrelationPlot extends Component {
             groupHeight: dataJson.group.length == 0 ? -2 : 20,
             submitState: 1,
             submitTxt: "提交绘图",
-            tab: 1
+            tab: 1,
+            uploadRender: "re"
           },
           () => {
             this.saveArg();
-            this.resizeChange("color_name");
+            this.resizeChange();
+            this.state.uploadRender = "";
           }
         );
       } else {

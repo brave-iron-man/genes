@@ -13,10 +13,11 @@ import {
   Input
 } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
@@ -36,7 +37,8 @@ import {
   ColpickComponent,
   IconFoldComponent,
   RadioComponent,
-  heatMapColor
+  heatMapColor,
+  heatMapcoloArr
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -191,7 +193,9 @@ class RandomForest extends Component {
       tab: "topn",
       table_data: {},
       table_title: "随机森林分析特征重要性表",
-      delGroup: ""
+      delGroup: "",
+      category_color: [],
+      modalVisible: false
     };
     this.timer = null;
   }
@@ -255,13 +259,34 @@ class RandomForest extends Component {
     });
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const { margin, yLines, xLines, chartSet } = this.state;
+      const { margin, yLines, xLines, chartSet, category_color } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         if (!this.state.message_tip) {
+          if (category_color.length == 0 || name == "color_name") {
+            let category_color1 = [
+              { name: "lower", color: "", selected: true },
+              { name: "middle", color: "", selected: false },
+              { name: "high", color: "", selected: false }
+            ];
+            const backup_data = [...heatMapColor[chartSet.color_name]];
+            category_color1.forEach((item, index) => {
+              item.color = backup_data[index];
+            });
+            this.setState(
+              {
+                category_color: category_color1,
+                resetColor: true
+              },
+              () => {
+                this.state.resetColor = false;
+              }
+            );
+          }
+
           this.setState(
             {
               width: Number.parseInt(
@@ -342,7 +367,10 @@ class RandomForest extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     }
-    this.createHeatMap();
+    this.resizeChange("color_name");
+    this.setState({
+      chartSet: chartSet
+    });
   };
 
   checkboxChartChange = value => {
@@ -472,10 +500,14 @@ class RandomForest extends Component {
       xLines,
       yLines,
       importanceData,
-      rectScaleMax
+      rectScaleMax,
+      category_color
     } = this.state;
 
-    const colors = heatMapColor[chartSet.color_name];
+    const colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
 
     d3.selectAll(".charts").select("svg").remove();
 
@@ -1019,7 +1051,7 @@ class RandomForest extends Component {
             },
             () => {
               this.timer = setTimeout(() => {
-                this.resizeChange();
+                this.resizeChange("color_name");
               }, 500);
             }
           );
@@ -1207,6 +1239,35 @@ class RandomForest extends Component {
     this.sequence(params);
   };
 
+  formValueChange = value => {
+    this.selectChartChange(value, "chartSet", "color_name");
+  };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       classificationLevelOptions,
@@ -1228,7 +1289,9 @@ class RandomForest extends Component {
       table_title,
       tab,
       delGroup,
-      runBool
+      runBool,
+      category_color,
+      modalVisible
     } = this.state;
 
     const menu = (
@@ -1255,10 +1318,22 @@ class RandomForest extends Component {
 
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: heatMapcoloArr,
+            valueArr: heatMapColor,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="随机森林分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1514,18 +1589,25 @@ class RandomForest extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
-
+                          <div className="modal-content-new-container">
+                            <SelectIconComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <ColpickComponent
                             bg_color={chartSet.bar_color}
                             color_button={"color-button-chartSet"}

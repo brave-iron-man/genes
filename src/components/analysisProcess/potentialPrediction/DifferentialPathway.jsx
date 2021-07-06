@@ -4,8 +4,9 @@ import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Select } from "antd";
 import "../../../style/InteStripBarplot";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import {
@@ -23,6 +24,7 @@ import {
   InputAddonAnalysisComponent,
   SelectAnalysisComponent,
   valueArr,
+  coloArr,
   IconFoldComponent,
   RadioComponent
 } from "../../common/analysisCommon/FormComponent";
@@ -144,7 +146,16 @@ class DifferentialPathway extends Component {
       submitDisable: false,
       legend_max_length1: 0,
       legend_max_length2: 0,
-      delGroup: ""
+      delGroup: "",
+
+      category_color: [],
+      category_color_group: [],
+      modalVisible: false,
+      modalVisible_group: false,
+      colorCycle: false,
+      colorCycle_group: false,
+      colorOrigin: [],
+      colorOrigin_group: []
     };
   }
 
@@ -203,11 +214,18 @@ class DifferentialPathway extends Component {
     });
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
-      const { chart_columns, margin, groupArr } = this.state;
+      const {
+        chart_columns,
+        margin,
+        groupArr,
+        chartSet,
+        category_color,
+        category_color_group
+      } = this.state;
       let legend_max_length1, legend_max_length2;
       if (!this.state.message_tip) {
         legend_max_length1 =
@@ -226,17 +244,94 @@ class DifferentialPathway extends Component {
 
         const groupDetail1 = getGroupMethod(
           chart_columns.length,
-          20, //每组个数
-          legend_max_length1, //marginRight 向右移动的margin.right
-          legend_max_length1 //addRight 每组加上一个right
+          20,
+          legend_max_length1,
+          legend_max_length1
         );
 
         const groupDetail2 = getGroupMethod(
           groupArr.length,
-          20, //每组个数
-          legend_max_length2, //marginRight 向右移动的margin.right
-          legend_max_length2 //addRight 每组加上一个right
+          20,
+          legend_max_length2,
+          legend_max_length2
         );
+
+        if (
+          category_color.length == 0 ||
+          name == "color_name" ||
+          this.state.uploadRender == "re"
+        ) {
+          let color = valueArr[chartSet.color_name];
+          let backup_color = [...valueArr[chartSet.color_name]];
+          groupDetail1.arr.forEach((item, index) => {
+            if (index >= 2) {
+              color = color.concat(backup_color);
+            }
+          });
+
+          let category_color1 = [];
+          chart_columns.forEach((item, index) => {
+            let obj = {};
+            obj.name = item;
+            obj.color = color[index];
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true,
+              colorOrigin: color,
+              colorCycle: color.length > 50 ? true : false
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
+        if (
+          category_color_group.length == 0 ||
+          name == "group_color_name" ||
+          this.state.uploadRender == "re"
+        ) {
+          let color_group = valueArr[chartSet.group_color_name];
+          let backup_color_group = [...valueArr[chartSet.group_color_name]];
+          groupDetail2.arr.forEach((item, index) => {
+            if (index >= 2) {
+              color_group = color_group.concat(backup_color_group);
+            }
+          });
+
+          let category_color_group1 = [];
+          groupArr.forEach((item, index) => {
+            let obj = {};
+            obj.name = item.group;
+            obj.color = color_group[index];
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color_group1.push(obj);
+          });
+          this.setState(
+            {
+              category_color_group: category_color_group1,
+              resetColor_group: true,
+              colorOrigin_group: color_group,
+              colorCycle_group: color_group.length > 50 ? true : false
+            },
+            () => {
+              this.state.resetColor_group = false;
+            }
+          );
+        }
+
         const columnLength = chart_columns.length;
         groupDetail1.arr.forEach((item, index) => {
           if (index == 0) {
@@ -379,7 +474,12 @@ class DifferentialPathway extends Component {
     const { chartSet, xAxisSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
-      this.createDifferentialPathway();
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.resizeChange("group_color_name");
+      }
+      this.setState({ chartSet: chartSet });
     } else {
       xAxisSet[name] = value;
       if (value === "45") {
@@ -676,23 +776,10 @@ class DifferentialPathway extends Component {
       groupDetail1,
       groupDetail2,
       legend_max_length1,
-      legend_max_length2
+      legend_max_length2,
+      category_color,
+      category_color_group
     } = this.state;
-
-    let colorArr = valueArr[chartSet.color_name];
-    let colorArr1 = valueArr[chartSet.group_color_name];
-    let backup_color = [...valueArr[chartSet.color_name]];
-    let backup_color1 = [...valueArr[chartSet.group_color_name]];
-    groupDetail1.arr.forEach((item, index) => {
-      if (index >= 2) {
-        colorArr = colorArr.concat(backup_color);
-      }
-    });
-    groupDetail2.arr.forEach((item, index) => {
-      if (index >= 2) {
-        colorArr1 = colorArr1.concat(backup_color1);
-      }
-    });
 
     d3.selectAll(".bar-container").select("svg").remove();
     const svg = d3
@@ -882,10 +969,13 @@ class DifferentialPathway extends Component {
       .on("mouseover", d => {
         d3.select(".tool-tips")
           .style("visibility", "visible")
-          .style("border-color", colorArr[d.colorIndex])
+          .style("border-color", category_color[d.colorIndex].color)
           .select(".tips-title")
           .text(d.sample);
-        d3.select(".color-circle").style("background", colorArr[d.colorIndex]);
+        d3.select(".color-circle").style(
+          "background",
+          category_color[d.colorIndex].color
+        );
         d3.select(".tips-name").text(d.column + ":");
         d3.select(".tips-value").text(d.value);
       })
@@ -906,7 +996,7 @@ class DifferentialPathway extends Component {
         return d.height;
       })
       .attr("fill", d => {
-        return colorArr[d.colorIndex];
+        return category_color[d.colorIndex].color;
       });
 
     //计算分组之间竖线的位置
@@ -960,7 +1050,7 @@ class DifferentialPathway extends Component {
       obj["y"] = yScale(0) + 5;
       obj["width"] = xScale.bandwidth();
       obj["height"] = 20;
-      obj["color"] = colorArr1[groupName.indexOf(item.group)];
+      obj["color"] = category_color_group[groupName.indexOf(item.group)].color;
       groupSpot.push(obj);
     });
 
@@ -1003,7 +1093,7 @@ class DifferentialPathway extends Component {
         .append("rect")
         .attr("height", 8)
         .attr("width", 15)
-        .attr("fill", colorArr[i]);
+        .attr("fill", category_color[i].color);
 
       let text_details = legend_container
         .append("text")
@@ -1108,7 +1198,7 @@ class DifferentialPathway extends Component {
         .append("rect")
         .attr("height", 8)
         .attr("width", 15)
-        .attr("fill", colorArr1[i]);
+        .attr("fill", category_color_group[i].color);
 
       let text_details_group = group_legend_container
         .append("text")
@@ -1320,10 +1410,12 @@ class DifferentialPathway extends Component {
               groupArr: groupArr,
               groupName: [...new Set(groupName)],
               groupAndSamples: groupAndSamples,
-              chartData: chartData
+              chartData: chartData,
+              uploadRender: "re"
             },
             () => {
               this.resizeChange();
+              this.state.uploadRender = "";
             }
           );
         }
@@ -1455,6 +1547,64 @@ class DifferentialPathway extends Component {
     this.sequence(params);
   };
 
+  formValueChange = value => {
+    this.selectChartChange(value, "chartSet", "color_name");
+  };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChangeGroup = value => {
+    this.selectChartChange(value, "chartSet", "group_color_name");
+  };
+
+  modalContentGroup = () => {
+    this.setState({
+      modalVisible_group: true
+    });
+  };
+
+  handleCancel_group = category_color => {
+    this.setState({
+      modalVisible_group: false,
+      category_color_group: category_color
+    });
+  };
+
+  handleOk_group = category_color => {
+    this.setState(
+      {
+        modalVisible_group: false,
+        category_color_group: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       chartSet,
@@ -1476,11 +1626,51 @@ class DifferentialPathway extends Component {
       plainOptions,
       updateing,
       submitDisable,
-      delGroup
+      delGroup,
+
+      category_color,
+      category_color_group,
+      modalVisible,
+      modalVisible_group,
+      colorCycle,
+      colorOrigin,
+      colorCycle_group,
+      colorOrigin_group
     } = this.state;
 
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor,
+            colorCycle: colorCycle,
+            colorOrigin: colorOrigin
+          }}
+        />
+
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible_group,
+            handleCancel: this.handleCancel_group,
+            handleOk: this.handleOk_group,
+            category_color: category_color_group,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.group_color_name,
+            formValueChange: this.formValueChangeGroup,
+            reset: this.state.resetColor_group,
+            colorCycle: colorCycle_group,
+            colorOrigin: colorOrigin_group
+          }}
+        />
         <HeaderComponent
           firstTitle="功能潜能预测"
           secondTitle="代谢通路的物种组成"
@@ -1698,28 +1888,44 @@ class DifferentialPathway extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
-                          <SelectIconColumnComponent
-                            value={chartSet.group_color_name}
-                            labelName="分组颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "group_color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.group_color_name}
+                              isValue={true}
+                              labelName="分组颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "group_color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContentGroup}
+                            />
+                          </div>
                           <RadioComponent
                             radioArr={[
                               { value: true, name: "是" },

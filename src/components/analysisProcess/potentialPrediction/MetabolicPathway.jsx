@@ -228,7 +228,7 @@ class MetabolicPathway extends Component {
     });
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
@@ -243,9 +243,35 @@ class MetabolicPathway extends Component {
           scale_arr,
           maxLength,
           maxLength_num,
-          groupTextMaxLength
+          groupTextMaxLength,
+          category_color,
+          chartSet
         } = this.state;
         if (clientWidth != null && clientHeight != null) {
+          let category_color1 = [];
+          if (category_color.length == 0 || name == "color_name") {
+            chartData.forEach((item, index) => {
+              let obj = {};
+              obj["color"] = valueArr[chartSet.color_name][index];
+              obj["name"] = item.group;
+              if (index == 0) {
+                obj["selected"] = true;
+              } else {
+                obj["selected"] = false;
+              }
+              category_color1.push(obj);
+            });
+            this.setState(
+              {
+                category_color: category_color1,
+                resetColor: true
+              },
+              () => {
+                this.state.resetColor = false;
+              }
+            );
+          }
+
           this.setState(
             {
               width:
@@ -337,7 +363,10 @@ class MetabolicPathway extends Component {
     chartSet[name] = value;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
-        this.creatMetabolicPathway();
+        this.resizeChange("color_name");
+        this.setState({
+          chartSet: chartSet
+        });
       } else {
         d3.select(".right-rect-container")
           .selectAll("rect")
@@ -518,7 +547,8 @@ class MetabolicPathway extends Component {
       maxLength,
       maxLength_num,
       scale_max,
-      groupTextMaxLength
+      groupTextMaxLength,
+      category_color
     } = this.state;
 
     const rect_height =
@@ -526,8 +556,6 @@ class MetabolicPathway extends Component {
       newChartData.length * cellHeight +
       chartData.length * cellHeight +
       (chartData.length - 1) * cellHeight;
-
-    const color = valueArr[chartSet.color_name];
 
     d3.selectAll(".charts").select("svg").remove();
 
@@ -868,7 +896,7 @@ class MetabolicPathway extends Component {
         return d.rectHeight;
       })
       .attr("fill", d => {
-        return color[d.colorIndex];
+        return category_color[d.colorIndex].color; //color[d.colorIndex];
       })
       .style("cursor", "pointer")
       .on("mouseover", function (e) {
@@ -1088,7 +1116,7 @@ class MetabolicPathway extends Component {
               chartData: [...res.data.table.plot_data]
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         }
@@ -1193,6 +1221,35 @@ class MetabolicPathway extends Component {
     storageRequest(params);
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
+
   render() {
     const {
       chartSet,
@@ -1210,7 +1267,9 @@ class MetabolicPathway extends Component {
       plainOptions,
       updateing,
       submitDisable,
-      tableTitle
+      tableTitle,
+      modalVisible,
+      category_color
     } = this.state;
 
     const menu = (
@@ -1251,6 +1310,19 @@ class MetabolicPathway extends Component {
     );
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <HeaderComponent firstTitle="功能潜能预测" secondTitle="代谢通路统计" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1455,18 +1527,25 @@ class MetabolicPathway extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
-
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <SelectComponent
                             labelName="面板颜色"
                             selectOptionsArr={[
