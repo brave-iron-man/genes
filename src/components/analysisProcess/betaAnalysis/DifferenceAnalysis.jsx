@@ -4,8 +4,9 @@ import PubSub from "pubsub-js";
 import { history } from "../../../App";
 import { Tabs, Icon, Collapse, message, Select } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
@@ -23,6 +24,7 @@ import {
   CheckboxComponent,
   SelectIconColumnComponent,
   valueArr,
+  coloArr,
   Transparency
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
@@ -132,7 +134,10 @@ class DifferenceAnalysis extends Component {
       updateing: false,
       isFold: false,
       isTree: true,
-      delGroup: ""
+      delGroup: "",
+
+      category_color: [],
+      modalVisible: false
     };
   }
 
@@ -189,7 +194,6 @@ class DifferenceAnalysis extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -219,15 +223,51 @@ class DifferenceAnalysis extends Component {
         ...requestParams,
         project_id: this.state.project_id
       });
-      // }
     });
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
+    const { chartData, category_color, chartSet } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "fill_color") {
+          if (chartData.length > 50) {
+            let numbers = Math.ceil(chartData.length / 50);
+            for (let key in valueArr) {
+              let newArr = [];
+              for (let i = 0; i < numbers; i++) {
+                valueArr[key].forEach(item => {
+                  newArr.push(item);
+                });
+              }
+              valueArr[key] = newArr;
+            }
+          }
+          chartData.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.fill_color][index];
+            obj["name"] = item.group;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -305,7 +345,10 @@ class DifferenceAnalysis extends Component {
   selectChartChange = (value, name) => {
     const { chartSet } = this.state;
     chartSet[name] = value;
-    this.differenceAnalysis();
+    this.resizeChange("fill_color");
+    this.setState({
+      chartSet: chartSet
+    });
   };
 
   transparencyChange = value => {
@@ -493,7 +536,8 @@ class DifferenceAnalysis extends Component {
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet
+      yAxisSet,
+      category_color
     } = this.state;
     d3.selectAll(".charts").select("svg").remove();
     const svg = d3
@@ -676,26 +720,13 @@ class DifferenceAnalysis extends Component {
 
     let box_container = svg.append("g").attr("class", "box-container");
 
-    if (chartData.length > 50) {
-      let numbers = Math.ceil(chartData.length / 50);
-      for (let key in valueArr) {
-        let newArr = [];
-        for (let i = 0; i < numbers; i++) {
-          valueArr[key].forEach(item => {
-            newArr.push(item);
-          });
-        }
-        valueArr[key] = newArr;
-      }
-    }
-
     chartData.forEach((item, index) => {
       this.drawBoxMethods(box_container, item.boxSpot, index, xScale);
     });
   };
 
   drawBoxMethods = (box_container, item, index, xScale) => {
-    let { linesWidth, rectWidth, margin } = this.state;
+    let { linesWidth, rectWidth, margin, category_color } = this.state;
     const lineArr = [];
     linesWidth = xScale.bandwidth() / 2 - 4;
     rectWidth = xScale.bandwidth() / 2 - 4;
@@ -812,7 +843,7 @@ class DifferenceAnalysis extends Component {
       .attr("stroke", this.state.chartSet.line_color)
       .attr("stroke-width", 1)
       .attr("fill", () => {
-        return valueArr[this.state.chartSet.fill_color][index];
+        return category_color[index].color; //valueArr[this.state.chartSet.fill_color][index];
       })
       .attr("fill-opacity", this.state.chartSet.opacity)
       .style("cursor", "pointer");
@@ -1028,7 +1059,7 @@ class DifferenceAnalysis extends Component {
               test: res.data.test
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("fill_color");
             }
           );
         }
@@ -1117,7 +1148,7 @@ class DifferenceAnalysis extends Component {
             selectValue: value
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("fill_color");
           }
         );
       } else {
@@ -1133,7 +1164,7 @@ class DifferenceAnalysis extends Component {
             themeSet: themeSet
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("fill_color");
           }
         );
       }
@@ -1232,6 +1263,35 @@ class DifferenceAnalysis extends Component {
     this.sequence(params);
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = value => {
+    this.selectChartChange(value, "fill_color");
+  };
+
   render() {
     const {
       chartSet,
@@ -1251,15 +1311,29 @@ class DifferenceAnalysis extends Component {
       loading,
       plainOptions,
       updateing,
-      delGroup
+      delGroup,
+      modalVisible,
+      category_color
     } = this.state;
 
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.fill_color,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <HeaderComponent
           firstTitle="Beta多样性分析"
           secondTitle="组间差异分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1456,13 +1530,20 @@ class DifferenceAnalysis extends Component {
                             label_name="图表颜色"
                           />
                           <div style={{ marginTop: -6 }}>
-                            <SelectIconColumnComponent
-                              value={chartSet.fill_color}
-                              labelName="填充颜色"
-                              selectChartChange={value =>
-                                this.selectChartChange(value, "fill_color")
-                              }
-                            />
+                            <div className="modal-content-new-container">
+                              <SelectIconColumnComponent
+                                value={chartSet.fill_color}
+                                labelName="填充颜色"
+                                selectChartChange={value =>
+                                  this.selectChartChange(value, "fill_color")
+                                }
+                              />
+                              <IconFontSymbol
+                                icon={"icon-add_group"}
+                                iconClass="icon-new-svg"
+                                onClick={this.modalContent}
+                              />
+                            </div>
                           </div>
                           <Transparency
                             {...{

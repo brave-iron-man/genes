@@ -54,7 +54,7 @@ const plot_arr = [
   { name: "shade", value: "shade", icon: "icon-shadow" },
   { name: "square", value: "square", icon: "icon-Square" }
 ];
-const correlation_arr = [0.2, 0.5, 0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3];
+const correlation_arr = [0.2, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2];
 const color_backup = {
   first_color: "BrBG",
   second_color: "PiYG",
@@ -124,12 +124,12 @@ class CorHeatmap extends Component {
       },
       tagParam: {
         tl_col: "#000000",
-        tl_cex: 0.5
+        tl_cex: 0.8
       },
       legendParam: {
         family: "sans",
-        cl_cex: 0.5,
-        cl_ratio: 0.2
+        cl_cex: 0.8,
+        cl_ratio: 0.1
       }
     };
     this.timeOut = null;
@@ -815,11 +815,14 @@ class CorHeatmap extends Component {
               title="关联热图"
             />
             <div className="plot-content-img-box">
-              <div className="plot-content-img-download">
-                <Zmage className="zmage-container" src={project_path} />
-              </div>
-
-              <div className="menu-down-container menu-down-container-other">
+              <div
+                style={{
+                  width: "20px",
+                  position: "absolute",
+                  right: "0px",
+                  top: "5px"
+                }}
+              >
                 <Dropdown overlay={downMenu} placement="bottomCenter">
                   <Icon
                     type="menu"
@@ -829,6 +832,15 @@ class CorHeatmap extends Component {
                     }}
                   />
                 </Dropdown>
+              </div>
+              <div
+                style={{ marginTop: "35px", height: "90%", overflow: "auto" }}
+              >
+                <Zmage
+                  className="zmage-container"
+                  style={{ width: "100%" }}
+                  src={project_path}
+                />
               </div>
             </div>
           </div>
@@ -1279,7 +1291,7 @@ class CorHeatmap extends Component {
                         onChange={e =>
                           this.formValueChange(e, "cl_cex", "legendParam")
                         }
-                        placeholder="取值范围[0-1]，默认值0.6"
+                        placeholder="取值范围[0-1.2]，默认值0.6"
                         type="number"
                         className="caption-item2"
                         style={{ width: "230px" }}
@@ -1300,7 +1312,7 @@ class CorHeatmap extends Component {
                         onChange={e =>
                           this.formValueChange(e, "cl_ratio", "legendParam")
                         }
-                        placeholder="取值范围[0-1]，默认值0.2"
+                        placeholder="取值范围[0.1-0.4]，默认值0.2"
                         type="number"
                         className="caption-item2"
                         style={{ width: "230px" }}

@@ -9,10 +9,10 @@ import "../../utils/iconFont/iconfont.js";
  * <IconFont icon="icon-btn-print" style={{ fontSize: "16px", marginRight: "5px" }}/>
  *
  */
-const IconFontSymbol = ({ icon, style, onClick }) => {
+const IconFontSymbol = ({ icon, style, onClick, iconClass }) => {
   return (
     <svg
-      className="iconFont-svg"
+      className={`iconFont-svg ${iconClass}`}
       style={style}
       aria-hidden="true"
       onClick={onClick}

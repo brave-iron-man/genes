@@ -2,11 +2,12 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Tooltip, Dropdown, Menu } from "antd";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
@@ -22,6 +23,7 @@ import {
   SelectIconColumnComponent,
   SelectComponent,
   valueArr,
+  coloArr,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
@@ -144,7 +146,9 @@ class MetabolicPathway extends Component {
       treat_detail: [],
       isFold: false,
       submitDisable: false,
-      tableTitle: "总体二级功能类群统计表"
+      tableTitle: "总体二级功能类群统计表",
+      category_color: [],
+      modalVisible: false
     };
   }
 
@@ -1247,11 +1251,7 @@ class MetabolicPathway extends Component {
     );
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="功能潜能预测"
-          secondTitle="代谢通路统计"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="功能潜能预测" secondTitle="代谢通路统计" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
             <StorageReport

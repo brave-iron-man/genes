@@ -2611,9 +2611,7 @@ class KeggEnrichment extends Component {
                       <div className="chart-adjustment-detail">
                         {selectValue === "first-image" ? (
                           <div className="adjustment-form-container">
-                            <div
-                              style={{ display: "flex", alignItems: "center" }}
-                            >
+                            <div className="modal-content-new-container">
                               <SelectIconColumnComponent
                                 value={chartSet.color_name}
                                 labelName="图表颜色"
@@ -2628,11 +2626,7 @@ class KeggEnrichment extends Component {
 
                               <IconFontSymbol
                                 icon={"icon-add_group"}
-                                style={{
-                                  marginLeft: "10px",
-                                  fontSize: "20px",
-                                  cursor: "pointer"
-                                }}
+                                iconClass="icon-new-svg"
                                 onClick={this.modalContent}
                               />
                             </div>

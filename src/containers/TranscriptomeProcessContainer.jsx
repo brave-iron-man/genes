@@ -10,6 +10,7 @@ import "jquery-colpick";
 import "../style/analysisCommon";
 import "../style/introduceCommon";
 import "../style/projectOverview";
+import "../style/goEnrichmentPlot";
 
 class TranscriptomeProcessContainer extends Component {
   constructor(props) {

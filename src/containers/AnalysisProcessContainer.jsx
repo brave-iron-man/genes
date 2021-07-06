@@ -17,6 +17,7 @@ import "jquery-colpick";
 import "../style/analysisCommon";
 import "../style/introduceCommon";
 import "../style/projectOverview";
+import "../style/goEnrichmentPlot";
 
 // const { TreeNode } = Tree;
 
