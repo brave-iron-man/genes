@@ -124,12 +124,12 @@ class CorHeatmap extends Component {
       },
       tagParam: {
         tl_col: "#000000",
-        tl_cex: 0.8
+        tl_cex: 0.6
       },
       legendParam: {
         family: "sans",
-        cl_cex: 0.8,
-        cl_ratio: 0.1
+        cl_cex: 0.6,
+        cl_ratio: 0.2
       }
     };
     this.timeOut = null;
