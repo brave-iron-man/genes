@@ -572,7 +572,7 @@ class CorrelationPlot extends Component {
             downloadUrl: res.data.data.data_path,
             downloadUrl2: res.data.group.group_path,
             isFontweight: isFontweight,
-            isFontweight2: isFontweightm,
+            isFontweight2: isFontweight,
             uploadRender: "re"
           },
           () => {

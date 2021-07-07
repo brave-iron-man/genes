@@ -6,7 +6,8 @@ import Exporting from "highcharts/modules/exporting";
 import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
 import { diffAS_data } from "../../../utils/collapseData";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import SampleListSelect from "../../common/SampleListSelect";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -18,11 +19,11 @@ import TranscriptomeHeaderComponent from "../../common/analysisCommon/Transcript
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
 import {
-  ColpickComponent,
   MultiCheckboxComponent,
   SelectComponent,
   IconFoldComponent,
   valueArr,
+  coloArr,
   RadioWordwrap,
   SelectIconColumnComponent,
   ChartSwitch
@@ -300,7 +301,9 @@ class InDel extends Component {
       reSet: false,
       loading: false,
       searchValue: "",
-      isFold: false
+      isFold: false,
+      category_color: [],
+      modalVisible: false
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -332,7 +335,7 @@ class InDel extends Component {
               categories: data.res.categories
             },
             () => {
-              this.highchartsFn();
+              this.resizeChange("color_name");
             }
           );
           this.diffASTable({
@@ -401,9 +404,16 @@ class InDel extends Component {
       yAxisSet,
       legendSet,
       categories,
-      plotData
+      plotData,
+      category_color
     } = this.state;
-    Highcharts.error = function(code) {
+
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -431,7 +441,7 @@ class InDel extends Component {
           depth: 70
         }
       },
-      colors: valueArr[chartSet.color_name],
+      colors: colors,
       credits: {
         enabled: false
       },
@@ -513,7 +523,7 @@ class InDel extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -567,7 +577,8 @@ class InDel extends Component {
     this.setState(
       {
         chartSet: {
-          ...JSON.parse(JSON.stringify(chartSet))
+          ...JSON.parse(JSON.stringify(chartSet)),
+          iconSelectedArr: JSON.parse(JSON.stringify(iconSelectedArr))
         },
         themeSet: {
           ...themeSet
@@ -585,7 +596,7 @@ class InDel extends Component {
         plotData: plotDataObj[value]
       },
       () => {
-        this.highchartsFn();
+        this.resizeChange("color_name");
       }
     );
     this.diffASTable({
@@ -854,9 +865,10 @@ class InDel extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
-        params = {
-          colors: valueArr[value]
-        };
+        this.setState({
+          chartSet: chartSet
+        });
+        this.resizeChange("color_name");
       } else {
         params = {
           plotOptions: {
@@ -876,12 +888,10 @@ class InDel extends Component {
         }
       };
     }
-    this.setState({
-      chartSet,
-      xAxisSet
-    });
     if (plotData.length) {
-      this.chartInstance.update(params);
+      if (name !== "color_name") {
+        this.chartInstance.update(params);
+      }
     }
   };
   inputChartChange = (value, obj_name, name) => {
@@ -1108,12 +1118,40 @@ class InDel extends Component {
     }
   };
 
-  resizeChange = () => {
-    const { plotData } = this.state;
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
+    const { plotData, chartSet, category_color } = this.state;
+    let category_arr = [];
+    plotData.forEach(item => {
+      category_arr.push(item.name);
+    });
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 1.0,
@@ -1169,6 +1207,35 @@ class InDel extends Component {
     storageRequest(params);
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
+
   render() {
     const {
       chartSet,
@@ -1185,10 +1252,25 @@ class InDel extends Component {
       selectValue,
       isFold,
       downloadOptions,
-      compareGroup
+      compareGroup,
+      modalVisible,
+      category_color
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="结构分析"
           secondTitle="差异可变剪切分析"
@@ -1330,17 +1412,25 @@ class InDel extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           {/* <div className="form-details">
                             <span
                               className="form-label"

@@ -1,8 +1,9 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import Highcharts from "highcharts";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import { perBaseSeqContent_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
@@ -12,6 +13,7 @@ import {
   IconFoldComponent,
   SelectComponent,
   valueArr,
+  coloArr,
   SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
@@ -145,7 +147,10 @@ class PerBaseSeqContent extends Component {
       line_arr: {},
       series: [],
       categories: [],
-      plot_data: []
+      plot_data: [],
+
+      category_color: [],
+      modalVisible: false
     };
   }
 
@@ -172,7 +177,7 @@ class PerBaseSeqContent extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -189,18 +194,44 @@ class PerBaseSeqContent extends Component {
         series: line_arr[value]
       },
       () => {
-        this.diffStatsCharts.update({
-          series: line_arr[value]
-        });
+        this.resizeChange("color_name");
       }
     );
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content-trend");
+    const { series, chartSet, category_color } = this.state;
+    let category_arr = [];
+    series.forEach(item => {
+      category_arr.push(item.name);
+    });
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -229,14 +260,19 @@ class PerBaseSeqContent extends Component {
       yAxisSet,
       legendSet,
       categories,
-      series
+      series,
+      category_color
     } = this.state;
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"
       },
       credits: { enabled: false },
-      colors: valueArr[chartSet.color_name],
+      colors: colors,
       exporting: {
         enabled: false
       },
@@ -369,13 +405,20 @@ class PerBaseSeqContent extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
+    const { chartSet } = this.state;
     if (obj_name == "chartSet") {
-      this.diffStatsCharts.update({
-        colors: valueArr[value]
-      });
+      // this.diffStatsCharts.update({
+      //   colors: valueArr[value]
+      // });
       if (name == "line_width" || name == "lineShape") {
         this.resizeChange();
+      } else if (name == "color_name") {
+        this.resizeChange("color_name");
       }
+      chartSet[name] = value;
+      this.setState({
+        chartSet: chartSet
+      });
     }
     if (obj_name == "xAxisSet") {
       this.diffStatsCharts.update({
@@ -717,6 +760,35 @@ class PerBaseSeqContent extends Component {
     };
     storageRequest(params);
   };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
   render() {
     const {
       width,
@@ -728,10 +800,25 @@ class PerBaseSeqContent extends Component {
       yAxisSet,
       legendSet,
       selectValue,
-      selectArr
+      selectArr,
+      modalVisible,
+      category_color
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="原始数据处理与质控"
           secondTitle="碱基含量分布"
@@ -834,18 +921,25 @@ class PerBaseSeqContent extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
-
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <div className="form-details">
                             <span className="form-label">图表样式</span>
                             <div className="form-element">

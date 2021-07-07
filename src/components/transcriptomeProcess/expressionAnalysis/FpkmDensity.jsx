@@ -1,7 +1,8 @@
 import React, { Component } from "react";
 import Highcharts from "highcharts";
 import { Tabs, Icon, Collapse, Checkbox, message, Spin, Select } from "antd";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   removeColPickMethod,
@@ -12,7 +13,8 @@ import {
   SelectIconColumnComponent,
   IconFoldComponent,
   valueArr,
-  RadioComponent
+  RadioComponent,
+  coloArr
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { fpkmDensity_data } from "../../../utils/collapseData";
@@ -102,7 +104,10 @@ class FpkmDensity extends Component {
       isSpin: false,
 
       renameArr: [],
-      renameVisible: false
+      renameVisible: false,
+
+      category_color: [],
+      modalVisible: false
     };
   }
 
@@ -156,7 +161,7 @@ class FpkmDensity extends Component {
             renameArr: renameArr
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -165,11 +170,40 @@ class FpkmDensity extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content-density");
+    const { renameArr, chartSet, category_color } = this.state;
+    let category_arr = [];
+    renameArr.forEach(item => {
+      category_arr.push(item);
+    });
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.9,
@@ -193,12 +227,12 @@ class FpkmDensity extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    this.state[obj_name][name] = value;
-    if (obj_name == "chartSet") {
-      this.diffStatsCharts.update({
-        colors: valueArr[value]
-      });
-    }
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
+    this.setState({
+      chartSet: chartSet
+    });
+    this.resizeChange("color_name");
   };
 
   radioChartChange = (value, name) => {
@@ -231,12 +265,23 @@ class FpkmDensity extends Component {
   };
 
   createFpkm = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, chartData } = this.state;
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      chartData,
+      category_color
+    } = this.state;
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: chartSet.is_color ? "area" : "line"
       },
-      colors: valueArr[chartSet.color_name],
+      colors: colors,
       credits: { enabled: false },
       exporting: {
         enabled: false
@@ -641,10 +686,39 @@ class FpkmDensity extends Component {
           backup_chartData: backup_chartData
         },
         () => {
-          this.resizeChange();
+          this.resizeChange("color_name");
         }
       );
     }
+  };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -658,10 +732,25 @@ class FpkmDensity extends Component {
       height,
       samplesArr,
       renameVisible,
-      renameArr
+      renameArr,
+      modalVisible,
+      category_color
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="表达量分析"
           secondTitle="FPKM密度分布"
@@ -766,18 +855,24 @@ class FpkmDensity extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
-
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <div className="form-details">
                             <span className="form-label">图表样式</span>
                             <div className="form-element">
