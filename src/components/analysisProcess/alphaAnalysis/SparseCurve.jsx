@@ -21,7 +21,8 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
-  getGroupMethod
+  getGroupMethod,
+  getRepeatColor
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { sparseCurve_data } from "../../../utils/collapseData";
@@ -205,33 +206,13 @@ class SparseCurve extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
-    const { chartSet, category_color, renameArr, chartData } = this.state;
+    const { chartSet, category_color, renameArr } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          const legend_max_length =
-            d3.max(chartData, d => {
-              return d.line.length;
-            }) *
-              8 +
-            45;
-          const groupDetail = getGroupMethod(
-            chartData.length,
-            20,
-            legend_max_length,
-            legend_max_length
-          );
-
-          let color = valueArr[chartSet.color_name];
-          let backup_color = [...valueArr[chartSet.color_name]];
-          groupDetail.arr.forEach((item, index) => {
-            if (index >= 2) {
-              color = color.concat(backup_color);
-            }
-          });
-
+          let color = getRepeatColor(renameArr, valueArr[chartSet.color_name]);
           renameArr.forEach((item, index) => {
             let obj = {};
             obj["color"] = color[index];
@@ -243,7 +224,6 @@ class SparseCurve extends Component {
             }
             category_color1.push(obj);
           });
-
           this.setState(
             {
               colorOrigin: color,

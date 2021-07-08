@@ -18,7 +18,8 @@ import {
   removeColPickMethod,
   stripscript1,
   dataConversion,
-  getGroupMethod
+  getGroupMethod,
+  getRepeatColor
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -235,34 +236,13 @@ class ClassificationAnalysis extends Component {
   resizeChange = name => {
     const { dataSource_chart } = this.state;
     const resize_node = document.getElementById("left-process-content");
-    const { chartSet, category_color, eventsArr, samples } = this.state;
+    const { chartSet, category_color, samples } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          const legend_max_length =
-            d3.max(eventsArr, d => {
-              return d.length;
-            }) *
-              7.5 +
-            15;
-
-          const groupDetail = getGroupMethod(
-            eventsArr.length,
-            21,
-            legend_max_length,
-            legend_max_length
-          );
-
-          let color = valueArr[chartSet.color_name];
-          let backup_color = [...valueArr[chartSet.color_name]];
-          groupDetail.arr.forEach((item, index) => {
-            if (index >= 2) {
-              color = color.concat(backup_color);
-            }
-          });
-
+          let color = getRepeatColor(samples, valueArr[chartSet.color_name]);
           samples.forEach((item, index) => {
             let obj = {};
             obj["color"] = color[index];

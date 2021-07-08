@@ -22,7 +22,8 @@ import {
 import {
   removeColPickMethod,
   getGroupMethod,
-  stripscript
+  stripscript,
+  getRepeatColor
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { abundanceGradeCurve_data } from "../../../utils/collapseData";
@@ -196,28 +197,7 @@ class AbundanceGradeCurve extends Component {
         if (category_color.length == 0 || name == "color_name") {
           let dataArr =
             chartSet.display_method == "group" ? colorGroupArr : samplesArr;
-
-          const legend_max_length =
-            d3.max(samplesArr, d => {
-              return d.length;
-            }) *
-              8 +
-            45;
-          const groupDetail = getGroupMethod(
-            dataArr,
-            20,
-            legend_max_length,
-            legend_max_length
-          );
-
-          let color = valueArr[chartSet.color_name];
-          let backup_color = [...valueArr[chartSet.color_name]];
-          groupDetail.arr.forEach((item, index) => {
-            if (index >= 2) {
-              color = color.concat(backup_color);
-            }
-          });
-
+          let color = getRepeatColor(dataArr, valueArr[chartSet.color_name]);
           dataArr.forEach((item, index) => {
             let obj = {};
             obj["color"] = color[index];

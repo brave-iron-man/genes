@@ -547,6 +547,25 @@ const dispersedColor = [
   { name: "turbo", icon: "icon-turbo1" }
 ];
 
+const getRepeatColor = (arr, colors) => {
+  let arr_length = arr.length;
+  let color = [];
+  if (Math.floor(arr_length / 50) == 0) {
+    color = colors;
+  } else {
+    color = colors;
+    let backup_color = [...colors];
+    let number =
+      arr_length % 50 > 0
+        ? Math.floor(arr_length / 50) + 1
+        : Math.floor(arr_length / 50);
+    for (let i = 0; i < number - 1; i++) {
+      color = color.concat(backup_color);
+    }
+  }
+  return color;
+};
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -570,5 +589,6 @@ export {
   font_list_image,
   dispersedColor,
   gradualColor,
-  stripscript1
+  stripscript1,
+  getRepeatColor
 };

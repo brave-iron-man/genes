@@ -239,26 +239,23 @@ class StreamgraphChart extends Component {
               fields_origin.push(item.Name);
             }
           });
-          const legend_max_length =
-            d3.max(fields_origin, d => {
-              return d.length;
-            }) *
-              10 +
-            40;
-          const groupDetail = getGroupMethod(
-            fields_origin.length,
-            15,
-            legend_max_length,
-            legend_max_length
-          );
 
-          let color = valueArr[chartParam.color_name];
-          let backup_color = [...valueArr[chartParam.color_name]];
-          groupDetail.arr.forEach((item, index) => {
-            if (index >= 2) {
+          let arr_length = fields_origin.length;
+          let color = [];
+          if (Math.floor(arr_length / 50) == 0) {
+            color = valueArr[chartParam.color_name];
+          } else {
+            color = valueArr[chartParam.color_name];
+            let backup_color = [...valueArr[chartParam.color_name]];
+            let number =
+              arr_length % 50 > 0
+                ? Math.floor(arr_length / 50) + 1
+                : Math.floor(arr_length / 50);
+            for (let i = 0; i < number - 1; i++) {
               color = color.concat(backup_color);
             }
-          });
+          }
+
           fields_origin.forEach((item, index) => {
             let obj = {};
             obj["color"] = color[index];
