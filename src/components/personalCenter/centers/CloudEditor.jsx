@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { Input, message, Select } from "antd";
-import MdEditor from "react-markdown-editor-lite";
 import MarkdownIt from "markdown-it";
+import MdEditor from "react-markdown-editor-lite";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import {
   handleFetchGet,
@@ -75,7 +75,7 @@ export default class CloudEditor extends Component {
           });
         }
       })
-      .catch(err => {});
+      .catch(err => { });
   };
   // 获取markdown文件内容
   getMd = () => {
@@ -85,7 +85,7 @@ export default class CloudEditor extends Component {
           md: res.data.toString()
         });
       })
-      .catch(err => {});
+      .catch(err => { });
   };
 
   titleChange = e => {
@@ -155,7 +155,7 @@ export default class CloudEditor extends Component {
             callback(res.data.info);
           }
         })
-        .catch(err => {});
+        .catch(err => { });
     }
   };
   goBack = () => {
@@ -200,7 +200,7 @@ export default class CloudEditor extends Component {
             message.error(res.data.message);
           }
         })
-        .catch(err => {});
+        .catch(err => { });
     }
   };
   render() {

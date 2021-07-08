@@ -41,7 +41,7 @@ class TranscriptomeProcessContainer extends Component {
 
   render() {
     return (
-      <div className="backend-container analysisProcess-container">
+      <div className="backend-container transcriptome-process-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
           <BackendNav isShow={true} />
@@ -55,11 +55,13 @@ class TranscriptomeProcessContainer extends Component {
           />
         </div>
         {/* 中间内容 */}
-        <div
-          className="backend-center analysis-process-container"
-          style={{ background: "rgba(245, 245, 245, 1" }}
-        >
-          <TranscriptomeProcessRouter />
+        <div className="tp-container-center">
+          <div
+            className="tpc-center-content analysis-process-container"
+            style={{ background: "rgba(245, 245, 245, 1" }}
+          >
+            <TranscriptomeProcessRouter />
+          </div>
         </div>
         <GlobalIntelligentAnalysis
           project_id={
@@ -73,11 +75,11 @@ class TranscriptomeProcessContainer extends Component {
           boxStyle={{ right: 20, bottom: 50 }}
           feedbackStyle={{
             width: 40,
-            height: 40
+            height: 40,
           }}
           subFeedbackStyle={{ fontSize: 24 }}
           fdTooltipStyle={{
-            right: 44
+            right: 44,
           }}
         />
       </div>

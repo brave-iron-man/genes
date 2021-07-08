@@ -3,7 +3,7 @@ import { Icon, Table, Select, Modal, Tabs, Checkbox, message } from "antd";
 import PubSub from "pubsub-js";
 import {
   handleFetchGet,
-  handleFetchPostJson
+  handleFetchPostJson,
 } from "./../../../request/request";
 import store from "../../../redux/config/Store";
 import { history } from "./../../../App";
@@ -13,7 +13,7 @@ import {
   SelectOwnComponent,
   InputAddonComponent,
   SelectDelIconComponent,
-  IntelligenteAlternativeScheme
+  IntelligenteAlternativeScheme,
 } from "./../analysisCommon/FormComponent";
 import { intelligentChapter } from "./../../../utils/utils";
 import api from "./../../../fetch/transcriptome";
@@ -24,7 +24,7 @@ const { TabPane } = Tabs;
 let intelligentSubMainTimer = null;
 const sorterObj = {
   ascend: "asc",
-  descend: "desc"
+  descend: "desc",
 };
 
 const stateObj = {
@@ -32,7 +32,7 @@ const stateObj = {
   running: "分析中",
   failed: "失败",
   waiting: "等待中",
-  null: "等待中"
+  null: "等待中",
 };
 
 const stateClass = {
@@ -40,7 +40,7 @@ const stateClass = {
   running: " running-unify",
   failed: " failed-unify",
   waiting: " waiting-unify",
-  null: " waiting-unify"
+  null: " waiting-unify",
 };
 
 const intelligentColumns = [
@@ -48,13 +48,13 @@ const intelligentColumns = [
     title: "章节名称",
     dataIndex: "chapter",
     key: "chapter",
-    width: 140
+    width: 140,
   },
   {
     title: "记录编号",
     dataIndex: "record",
-    key: "record"
-  }
+    key: "record",
+  },
 ];
 class GlobalIntelligentAnalysis extends Component {
   state = {
@@ -73,7 +73,7 @@ class GlobalIntelligentAnalysis extends Component {
     recordValue: "",
     dataSource: [],
     fields: "start_time",
-    order: "descend"
+    order: "descend",
   };
   project_id =
     this.props.project_id ||
@@ -87,7 +87,7 @@ class GlobalIntelligentAnalysis extends Component {
       (type, data) => {
         if (data.type === "intelligentSubmit") {
           this.setState({
-            recordValue: data.record
+            recordValue: data.record,
           });
           this.records(data.type);
         } else if (data.type === "intelligentRecordDel") {
@@ -105,16 +105,16 @@ class GlobalIntelligentAnalysis extends Component {
           }
           if (!arr.length) {
             this.setState({
-              dataSource: []
+              dataSource: [],
             });
           }
           this.setState({
             recordsArr: arr,
-            recordValue: arr.length ? arr[0] : "暂无分析记录"
+            recordValue: arr.length ? arr[0] : "暂无分析记录",
           });
         } else if (data.type === "intelligentTotalValue") {
           this.setState({
-            recordValue: data.record
+            recordValue: data.record,
           });
         }
       }
@@ -178,7 +178,7 @@ class GlobalIntelligentAnalysis extends Component {
       !(modalEl && modalEl.contains(e.target))
     ) {
       this.setState({
-        modalVisible: false
+        modalVisible: false,
       });
     }
   };
@@ -192,21 +192,21 @@ class GlobalIntelligentAnalysis extends Component {
             let obj = {};
             if (data.record_list.length === 1) {
               obj = {
-                recordValue: data.record_list[0]
+                recordValue: data.record_list[0],
               };
               this.record_info(data.record_list[0]);
               this.analysisList(data.record_list[0]);
             }
             this.setState({
               ...obj,
-              recordsArr: data.record_list
+              recordsArr: data.record_list,
             });
           } else {
             this.setState({
               recordsArr: data.record_list,
               recordValue: data.record_list.length
                 ? data.record_list[0]
-                : "暂无分析记录"
+                : "暂无分析记录",
             });
             if (data.record_list.length) {
               this.record_info(data.record_list[0]);
@@ -233,7 +233,7 @@ class GlobalIntelligentAnalysis extends Component {
               sigLevel: data.record_info.sigLevel,
               compare_detail: data.record_info.compare_detail || [],
               compare_name: data.record_info.compare_name,
-              chapters: data.record_info.chapters
+              chapters: data.record_info.chapters,
             },
             () => {
               // this.analysisList(record);
@@ -279,7 +279,7 @@ class GlobalIntelligentAnalysis extends Component {
                     ? item.rnumber
                     : stateObj[item.state]}
                 </span>
-              )
+              ),
             });
             if (item.state === "running") {
               runningArr.push(item);
@@ -290,7 +290,7 @@ class GlobalIntelligentAnalysis extends Component {
 
           this.setState(
             {
-              dataSource
+              dataSource,
             },
             () => {
               if (
@@ -302,7 +302,7 @@ class GlobalIntelligentAnalysis extends Component {
                 intelligentSubMainTimer = setTimeout(() => {
                   clearTimeout(intelligentSubMainTimer);
                   PubSub.publish("delRecordAnalysis", {
-                    analysisType: "transcriptome"
+                    analysisType: "transcriptome",
                   });
                 }, 3000);
               }
@@ -327,14 +327,14 @@ class GlobalIntelligentAnalysis extends Component {
       pathname: intelligentChapter[obj.chapter].route,
       state: {
         record: obj.rnumber,
-        state: obj.state
-      }
+        state: obj.state,
+      },
     });
   };
 
   selectChange = (value, name) => {
     this.setState({
-      [name]: value
+      [name]: value,
     });
     this.record_info(value);
     this.analysisList(value);
@@ -344,7 +344,7 @@ class GlobalIntelligentAnalysis extends Component {
     if (name === "visible" && !recordsArr.length) return;
     this.setState(
       state => ({
-        [name]: !state[name]
+        [name]: !state[name],
       }),
       () => {
         if (
@@ -373,7 +373,7 @@ class GlobalIntelligentAnalysis extends Component {
       sigMethod,
       recordsArr,
       recordValue,
-      dataSource
+      dataSource,
     } = this.state;
     return (
       <div className="global-intelligent-analysis-component">
@@ -431,7 +431,7 @@ class GlobalIntelligentAnalysis extends Component {
           title="查看参数内容"
           onCancel={() => {
             this.setState({
-              visible: false
+              visible: false,
             });
           }}
           className="gi-analysis-component-modal"
@@ -540,4 +540,187 @@ class GlobalIntelligentAnalysis extends Component {
     );
   }
 }
-export { GlobalIntelligentAnalysis };
+
+const IntelligentGuideTitle = props => {
+  return (
+    <div className="intelligent-guide-title" style={{ ...props.style }}>
+      <div className="ig-title-tag">
+        <img
+          src={require("./../../../image/adorn.png")}
+          className="igt-tag-img"
+        />
+        <span className="igt-tag-txt">{props.title}</span>
+      </div>
+      <div className="ig-title-intro">{props.intro}</div>
+    </div>
+  );
+};
+
+const IntelligentGuideButton = props => {
+  return (
+    <div className="intelligent-guide-button">
+      <div
+        className={`ig-button-skip ${props.skip ? "" : " hide"}`}
+        onClick={() => props.click(props.index, "skip", props.type)}
+      >
+        <IconFontSymbol icon="icon-jump_over" style={{ fontSize: 78 }} />
+        <span className="igb-skip-txt">{props.skip}</span>
+      </div>
+      <div
+        className="ig-button-next"
+        onClick={() => props.click(props.index, "button", props.type)}
+      >
+        <IconFontSymbol icon="icon-click_on" style={{ fontSize: 136 }} />
+        <span className="igb-next-txt">{props.next}</span>
+      </div>
+    </div>
+  );
+};
+
+class IntelligentGuideMask extends Component {
+  state = {
+    mask: true,
+    submitArr: [
+      {
+        state: true,
+        skip: "跳过",
+        next: "下一步",
+        title: "分析内容",
+        intro: "勾选分析的章节",
+        subClassBtn: "igmsrcc-name-btn",
+        subClassTitle: "igmsrcc-name-title",
+        parentClass: "igmsrc-content-name",
+        parentClassActive: " igmsrc-content-name--highlight",
+      },
+      {
+        state: false,
+        skip: "跳过",
+        next: "下一步",
+        title: "样品分组",
+        intro: "调整样品分组及比较方案",
+        subClassBtn: "igmsrcc-sample-btn",
+        subClassTitle: "igmsrcc-sample-title",
+        parentClass: "igmsrc-content-sample",
+        parentClassActive: " igmsrc-content-sample--highlight",
+      },
+      {
+        state: false,
+        skip: "",
+        next: "完成",
+        title: "分析参数",
+        intro: "设置分析参数",
+        subClassBtn: "igmsrcc-params-btn",
+        subClassTitle: "igmsrcc-params-title",
+        parentClass: "igmsrc-content-params",
+        parentClassActive: " igmsrc-content-params--highlight",
+      },
+    ],
+  };
+
+  submitFn = (index, subType, type) => {
+    let { submitArr, mask } = this.state;
+    if (type === "submit") {
+      if (index !== submitArr.length - 1 && subType !== "skip") {
+        submitArr.forEach(item => {
+          item.state = false;
+        });
+        submitArr[index + 1].state = true;
+      }
+      this.setState({
+        submitArr,
+        mask:
+          subType === "skip"
+            ? false
+            : index === submitArr.length - 1
+            ? false
+            : true,
+      });
+    }
+  };
+  render() {
+    let { submitArr, mask } = this.state;
+    return (
+      <div className={`intelligent-guide-mask ${mask ? "" : " hide"}`}>
+        {/* <div className="ig-mask-submit">
+          <div className="igm-submit-left"></div>
+          <div className="igm-submit-right">
+            <div className="igms-right-top"></div>
+            <div className="igms-right-center">
+              <div className="igmsr-center-content">
+                {submitArr.map((item, index) => (
+                  <div
+                    className={`${item.parentClass} ${
+                      item.state ? item.parentClassActive : ""
+                    }`}
+                    key={item.parentClass}
+                  >
+                    <div
+                      className={`${item.subClassTitle} ${
+                        item.state ? "" : " hide"
+                      }`}
+                    >
+                      <IntelligentGuideTitle
+                        title={item.title}
+                        intro={item.intro}
+                      />
+                    </div>
+                    <div
+                      className={`${item.subClassBtn} ${
+                        item.state ? "" : " hide"
+                      }`}
+                    >
+                      <IntelligentGuideButton
+                        type="submit"
+                        index={index}
+                        skip={item.skip}
+                        next={item.next}
+                        click={this.submitFn}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="igmsr-center-edge"></div>
+            </div>
+            <div className="igms-right-footer"></div>
+          </div>
+        </div> */}
+        <div className="ig-mask-record">
+          <div className="igm-record-left"></div>
+          <div className="igm-record-center">
+            <div className="igmr-center-nav"></div>
+            <div className="igmr-center-header"></div>
+            <div className="igmr-center-title">
+              <div className="igmrc-title-left"></div>
+              <div className="igmrc-title-right">
+                <div className="igmrct-right-top"></div>
+                <div className="igmrct-right-bottom"></div>
+              </div>
+            </div>
+            <div className="igmr-center-content">
+              <div className="igmrc-content-area">
+                <div className="igmrcc-area-select"></div>
+                <div className="igmrcc-area-part"></div>
+                <div className="igmrcc-area-detail"></div>
+                <div className="igmrcc-area-part"></div>
+                <div className="igmrcc-area-intelligent"></div>
+                <div className="igmrcc-area-refresh">
+                  <div className="igmrcca-refresh-left"></div>
+                  <div className="igmrcca-refresh-right"></div>
+                </div>
+                <div className="igmrcc-area-table">
+                  <div className="igmrcca-table-left"></div>
+                  <div className="igmrcca-table-right"></div>
+                </div>
+              </div>
+              <div className="igmrc-content-edge"></div>
+            </div>
+            <div className="igmr-center-footer"></div>
+          </div>
+          <div className="igm-record-right"></div>
+        </div>
+      </div>
+    );
+  }
+}
+export { GlobalIntelligentAnalysis, IntelligentGuideMask };
