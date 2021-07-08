@@ -1,8 +1,7 @@
 import React, { Component } from "react";
-import { message } from "antd";
 import { GetQueryValue } from "./../utils/utils";
 import api from "./../fetch/fetch";
-import { handleFetchPostJson, handleFetchGet } from "./../request/request";
+import { handleFetchPostJson } from "./../request/request";
 
 export default class WxLogin extends Component {
   componentDidMount() {

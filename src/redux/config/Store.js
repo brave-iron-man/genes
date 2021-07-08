@@ -17,7 +17,8 @@ if (process.env.NODE_ENV === "development") {
   store = createStore(
     combineReducers(reducer),
     preloadedState,
-    applyMiddleware(logger, thunk)
+    // applyMiddleware(logger, thunk)
+    applyMiddleware(thunk)
   );
 } else {
   store = createStore(

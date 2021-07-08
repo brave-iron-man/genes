@@ -273,7 +273,6 @@ class PhyloTree extends Component {
   }
 
   componentDidMount() {
-    console.log(this.props);
     let requestParams = {};
     let { state } = this.props.location;
     if (state && state.state === "successful") {
@@ -305,13 +304,11 @@ class PhyloTree extends Component {
           if (state) {
             history.push(location.pathname);
           }
-          console.log(this.props);
           return;
         } else if (data.operateType === "taskDelete") {
           if (state && state.state === "successful") {
             history.push(state.route);
           }
-          console.log(this.props);
         } else if (data.operateType === "taskRoute") {
           requestParams =
             data.state === "successful"
@@ -1157,7 +1154,6 @@ class PhyloTree extends Component {
   };
   // 分析记录
   recordSelect = value => {
-    // console.log(value);
     let params = {
       project_id: this.project_id
     };
