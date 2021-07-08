@@ -1190,7 +1190,7 @@ class CorHeatmap extends Component {
                         value={parameterParam.rm_sp}
                       >
                         <Radio value={true}>删除</Radio>
-                        <Radio value={false}>未删除</Radio>
+                        <Radio value={false}>不删除</Radio>
                       </Radio.Group>
                     </div>
                   </div>
