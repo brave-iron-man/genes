@@ -1529,6 +1529,11 @@ class GoEnrichment extends Component {
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
     if (this.state.selectValue === "first-image") {
+      const chartSet = this.state.chartSet;
+      chartSet[name] = value;
+      this.setState({
+        chartSet: chartSet
+      });
       this.resizeChange(name);
     } else {
       this.drawEnrichmentSecond();
@@ -2632,11 +2637,10 @@ class GoEnrichment extends Component {
                       <div className="chart-adjustment-detail">
                         {selectValue === "first-image" ? (
                           <div className="adjustment-form-container">
-                            <div
-                              style={{ display: "flex", alignItems: "center" }}
-                            >
+                            <div className="modal-content-new-container">
                               <SelectIconColumnComponent
                                 value={chartSet.color_name}
+                                isValue={true}
                                 labelName="图表颜色"
                                 selectChartChange={value =>
                                   this.selectChartChange(
@@ -2649,11 +2653,7 @@ class GoEnrichment extends Component {
 
                               <IconFontSymbol
                                 icon={"icon-add_group"}
-                                style={{
-                                  marginLeft: "10px",
-                                  fontSize: "20px",
-                                  cursor: "pointer"
-                                }}
+                                iconClass="icon-new-svg"
                                 onClick={this.modalContent}
                               />
                             </div>

@@ -366,8 +366,6 @@ class TopologicalIndex extends Component {
       table_name,
       submitDisable
     } = this.state;
-    console.log(base_record);
-    console.log(this.state.treat_detail);
     const menu = (
       <Menu>
         {flatArr.map(item => (

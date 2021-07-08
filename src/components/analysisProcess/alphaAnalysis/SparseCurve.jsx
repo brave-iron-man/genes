@@ -4,12 +4,14 @@ import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   SelectIconColumnComponent,
   valueArr,
+  coloArr,
   SelectAnalysisComponent,
   RadioAnalysisComponent,
   IconFoldComponent,
@@ -19,7 +21,8 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
-  getGroupMethod
+  getGroupMethod,
+  getRepeatColor
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { sparseCurve_data } from "../../../utils/collapseData";
@@ -138,7 +141,12 @@ class SparseCurve extends Component {
       updateing: false,
       isFold: false,
       legend_max_length: 0,
-      delGroup: ""
+      delGroup: "",
+
+      colorCycle: false,
+      category_color: [],
+      colorOrigin: [],
+      modalVisible: false
     };
   }
 
@@ -196,11 +204,39 @@ class SparseCurve extends Component {
     });
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
+    const { chartSet, category_color, renameArr } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          let color = getRepeatColor(renameArr, valueArr[chartSet.color_name]);
+          renameArr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = color[index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              colorOrigin: color,
+              category_color: category_color1,
+              colorCycle: color.length > 50 ? true : false,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.6,
@@ -244,7 +280,14 @@ class SparseCurve extends Component {
   selectChartChange = (value, obj_name, name) => {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
-    this.createSparseCurve();
+    if (name == "color_name") {
+      this.resizeChange("color_name");
+      this.setState({
+        chartSet: chartSet
+      });
+    } else {
+      this.createSparseCurve();
+    }
   };
 
   checkboxChartChange = value => {
@@ -504,7 +547,7 @@ class SparseCurve extends Component {
           legend_max_length: legend_max_length
         },
         () => {
-          this.createSparseCurve();
+          this.resizeChange("color_name");
         }
       );
     }
@@ -525,16 +568,9 @@ class SparseCurve extends Component {
       yAxisSet,
       legendSet,
       groupDetail,
-      legend_max_length
+      legend_max_length,
+      category_color
     } = this.state;
-
-    let color = valueArr[chartSet.color_name];
-    let backup_color = [...valueArr[chartSet.color_name]];
-    groupDetail.arr.forEach((item, index) => {
-      if (index >= 2) {
-        color = color.concat(backup_color);
-      }
-    });
 
     d3.selectAll(".charts").select("svg").remove();
     const svg = d3
@@ -674,7 +710,7 @@ class SparseCurve extends Component {
         .duration(1500)
         .attr("d", lineGen(item.lineValue))
         .attr("stroke", () => {
-          return color[index];
+          return category_color[index].color;
         })
         .attr("stroke-width", chartSet.bar_width)
         .attr("fill", "none")
@@ -704,7 +740,12 @@ class SparseCurve extends Component {
           .append("g")
           .attr("class", `box-detail${index}`);
         item.boxSpot.forEach(data => {
-          this.drawBoxMethods(box_container_detail, data, index, color);
+          this.drawBoxMethods(
+            box_container_detail,
+            data,
+            index,
+            category_color
+          );
         });
       });
     }
@@ -736,15 +777,17 @@ class SparseCurve extends Component {
         .attr("height", 6)
         .attr("isClick", "true")
         .attr("index", i)
-        .attr("fill", color[i])
-        .attr("stroke", color[i])
+        .attr("fill", category_color[i].color)
+        .attr("stroke", category_color[i].color)
         .on("click", function (e) {
           const index = parseInt(d3.select(this).attr("index"));
           if (d3.select(this).attr("isClick") === "true") {
             d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
             d3.selectAll(`.line-detail${index}`).attr("visibility", "hidden");
           } else {
-            d3.select(this).attr("isClick", "true").attr("fill", color[index]);
+            d3.select(this)
+              .attr("isClick", "true")
+              .attr("fill", category_color[index].color);
             d3.selectAll(`.line-detail${index}`).attr("visibility", "visible");
           }
         });
@@ -759,8 +802,8 @@ class SparseCurve extends Component {
           .style("cursor", "pointer")
           .attr("index", i)
           .attr("isClick", "true")
-          .attr("fill", color[i])
-          .attr("stroke", color[i])
+          .attr("fill", category_color[i].color)
+          .attr("stroke", category_color[i].color)
           .on("click", function (e) {
             const index = parseInt(d3.select(this).attr("index"));
             if (d3.select(this).attr("isClick") === "true") {
@@ -769,7 +812,7 @@ class SparseCurve extends Component {
             } else {
               d3.select(this)
                 .attr("isClick", "true")
-                .attr("fill", color[index]);
+                .attr("fill", category_color[index].color);
               d3.selectAll(`.box-detail${index}`).attr("visibility", "visible");
             }
           });
@@ -992,7 +1035,7 @@ class SparseCurve extends Component {
           pathDrop.drop1.y
         }${this.getPathMethods(lineArr)}`
       )
-      .attr("stroke", color[index])
+      .attr("stroke", color[index].color)
       .attr("stroke-width", chartSet.bar_width)
       .attr("fill", "#ffffff")
       .style("cursor", "pointer");
@@ -1202,7 +1245,7 @@ class SparseCurve extends Component {
               renameArr: renameArr
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         }
@@ -1327,6 +1370,35 @@ class SparseCurve extends Component {
     this.sequence(params);
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
+
   render() {
     const {
       chartSet,
@@ -1341,10 +1413,29 @@ class SparseCurve extends Component {
       renameVisible,
       renameArr,
       updateing,
-      delGroup
+      delGroup,
+      modalVisible,
+      category_color,
+      colorCycle,
+      colorOrigin
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            colorCycle: colorCycle,
+            colorOrigin: colorOrigin,
+            reset: this.state.resetColor
+          }}
+        />
         <HeaderComponent firstTitle="Alpha多样性分析" secondTitle="稀疏曲线" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1482,17 +1573,25 @@ class SparseCurve extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <CheckboxComponent
                             labelName="图表样式"
                             checkboxName="添加边框"

@@ -130,23 +130,38 @@ class SelectIconComponent extends Component {
   };
 
   render() {
-    const { value, labelName } = this.props;
+    const { value, labelName, isValue } = this.props;
     return (
       <div className="form-details">
         <span className="form-label">{labelName}</span>
         <div className="form-element">
-          <Select defaultValue={value} onChange={this.selectChange}>
-            {heatMapcoloArr.map((item, index) => {
-              return (
-                <Option key={index} value={item.value}>
-                  <div className="select-icon-column">
-                    <IconFontSymbol icon={item.icon} />
-                    <span>{item.name}</span>
-                  </div>
-                </Option>
-              );
-            })}
-          </Select>
+          {isValue ? (
+            <Select value={value} onChange={this.selectChange}>
+              {heatMapcoloArr.map((item, index) => {
+                return (
+                  <Option key={index} value={item.value}>
+                    <div className="select-icon-column">
+                      <IconFontSymbol icon={item.icon} />
+                      <span>{item.name}</span>
+                    </div>
+                  </Option>
+                );
+              })}
+            </Select>
+          ) : (
+            <Select defaultValue={value} onChange={this.selectChange}>
+              {heatMapcoloArr.map((item, index) => {
+                return (
+                  <Option key={index} value={item.value}>
+                    <div className="select-icon-column">
+                      <IconFontSymbol icon={item.icon} />
+                      <span>{item.name}</span>
+                    </div>
+                  </Option>
+                );
+              })}
+            </Select>
+          )}
         </div>
       </div>
     );
@@ -1136,7 +1151,8 @@ class SelectIconColumnComponent extends Component {
       disabled,
       colorsArr,
       marginRight,
-      labelClass
+      labelClass,
+      isValue
     } = this.props;
     const colors = colorsArr && colorsArr.length ? colorsArr : coloArr;
     return (
@@ -1145,22 +1161,41 @@ class SelectIconColumnComponent extends Component {
           {labelName}
         </span>
         <div className="form-element">
-          <Select
-            defaultValue={value}
-            onChange={this.selectChange}
-            disabled={disabled}
-          >
-            {colors.map((item, index) => {
-              return (
-                <Option key={index} value={item.value}>
-                  <div className="select-icon-column">
-                    <IconFontSymbol icon={item.icon} />
-                    <span>{item.name}</span>
-                  </div>
-                </Option>
-              );
-            })}
-          </Select>
+          {isValue ? (
+            <Select
+              value={value}
+              onChange={this.selectChange}
+              disabled={disabled}
+            >
+              {colors.map((item, index) => {
+                return (
+                  <Option key={index} value={item.value}>
+                    <div className="select-icon-column">
+                      <IconFontSymbol icon={item.icon} />
+                      <span>{item.name}</span>
+                    </div>
+                  </Option>
+                );
+              })}
+            </Select>
+          ) : (
+            <Select
+              defaultValue={value}
+              onChange={this.selectChange}
+              disabled={disabled}
+            >
+              {colors.map((item, index) => {
+                return (
+                  <Option key={index} value={item.value}>
+                    <div className="select-icon-column">
+                      <IconFontSymbol icon={item.icon} />
+                      <span>{item.name}</span>
+                    </div>
+                  </Option>
+                );
+              })}
+            </Select>
+          )}
         </div>
       </div>
     );

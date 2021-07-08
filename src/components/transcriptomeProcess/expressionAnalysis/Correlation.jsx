@@ -2,7 +2,8 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, Checkbox, message, Slider, Input } from "antd";
-import { IconFont } from "../../common/IconFontComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { history } from "./../../../App";
 import { customPanelStyle } from "../../../utils/utils";
 import {
@@ -26,7 +27,9 @@ import {
   SelectIconComponent,
   SelectComponent,
   heatMapColor,
+  heatMapcoloArr,
   valueArr,
+  coloArr,
   SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
@@ -173,7 +176,12 @@ class Correlation extends Component {
       scale: "none",
 
       renameArr2: [],
-      lineType: "xline"
+      lineType: "xline",
+
+      category_color: [],
+      category_color_group: [],
+      modalVisible: false,
+      modalVisible_group: false
     };
   }
 
@@ -236,12 +244,72 @@ class Correlation extends Component {
     this.resizeChange();
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content-heatmap");
     if (resize_node) {
-      const { margin, yLines, xLines, chartSet } = this.state;
+      const {
+        margin,
+        yLines,
+        xLines,
+        category_color,
+        category_color_group,
+        chartSet,
+        uniqueArr
+      } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (
+          category_color.length == 0 ||
+          name == "color_name" ||
+          this.state.uploadRender == "re"
+        ) {
+          let category_color1 = [
+            { name: "lower", color: "", selected: true },
+            { name: "middle", color: "", selected: false },
+            { name: "high", color: "", selected: false }
+          ];
+          category_color1.forEach((item, index) => {
+            item.color = heatMapColor[chartSet.color_name][index];
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
+        if (
+          category_color_group.length == 0 ||
+          name == "group_color" ||
+          this.state.uploadRender == "re"
+        ) {
+          let category_color_group1 = [];
+          uniqueArr.forEach((item, index) => {
+            let obj = {};
+            obj.name = item;
+            obj.color = valueArr[chartSet.group_color][index];
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color_group1.push(obj);
+          });
+          this.setState(
+            {
+              category_color_group: category_color_group1,
+              resetColor_group: true
+            },
+            () => {
+              this.state.resetColor_group = false;
+            }
+          );
+        }
+
         this.state.margin.right =
           this.state.max_length * 10 + this.state.group_max_length * 16 + 100;
         this.state.margin.bottom = this.state.max_x_length * 10 + 50;
@@ -261,27 +329,25 @@ class Correlation extends Component {
         this.state.gridSizeHeight = Number.parseInt(
           clientWidth * (chartSet.height_coe / 100)
         );
-        this.drawChart();
+        this.timeOut = setTimeout(() => {
+          this.drawChart();
+        }, 500);
       }
     }
   };
 
   selectChartChange = (value, obj_name, name) => {
-    // if (name == "text_font_size") {
-    //   d3.selectAll(".chartSet-text").attr("font-size", value + "px");
-    // } else {
-    //   this.drawChart();
-    // }
-    this.state[obj_name][name] = value;
+    const chartSet = this.state.chartSet;
+    chartSet[name] = value;
     this.setState(
       {
-        chartSet: this.state.chartSet
+        chartSet: chartSet
       },
       () => {
         if (name == "text_font_size") {
           d3.selectAll(".chartSet-text").attr("font-size", value + "px");
         } else {
-          this.drawChart();
+          this.resizeChange(name);
         }
       }
     );
@@ -588,7 +654,9 @@ class Correlation extends Component {
       groupArr,
       uniqueArr,
       treeDepth_num,
-      legendSet
+      legendSet,
+      category_color_group,
+      category_color
     } = this.state;
 
     this.state.backup_xLines = [];
@@ -652,11 +720,12 @@ class Correlation extends Component {
     /*
      正式绘图 
     */
-    const colors = heatMapColor[chartSet.color_name];
+    const colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
       .select(".charts")
@@ -691,11 +760,9 @@ class Correlation extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${i *
-          gridSizeHeight +
-          gridSizeHeight / 2 +
-          toBottom +
-          5})`;
+        return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
+          i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
+        })`;
       })
       .attr("text-anchor", "start")
       .attr("fill", yAxisSet.y_text_color)
@@ -732,12 +799,9 @@ class Correlation extends Component {
         return d.new;
       })
       .attr("transform", (d, i) => {
-        return `translate(${i * gridSizeWidth +
-          5 +
-          gridSizeWidth / 2 +
-          toRight},${yLines.length * gridSizeHeight +
-          6 +
-          toBottom})rotate(-90)`;
+        return `translate(${
+          i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
+        },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
       })
       .attr("text-anchor", "end")
       .attr("fill", xAxisSet.x_text_color)
@@ -768,10 +832,7 @@ class Correlation extends Component {
       data_tip_backup.push(item.toFixed(2));
     });
 
-    const colorScale = d3
-      .scaleLinear()
-      .domain(data_tip_backup)
-      .range(colors);
+    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
 
     heatMapData.sort((a, b) => {
       return a.value - b.value;
@@ -797,7 +858,7 @@ class Correlation extends Component {
         .attr("hour", `${heatMapData[i].hour}`)
         .attr("day", `${heatMapData[i].day}`)
         .attr("value", heatMapData[i].value)
-        .on("mouseover", function() {
+        .on("mouseover", function () {
           let self = d3.select(this);
           const hour = self.attr("hour"),
             day = self.attr("day"),
@@ -835,7 +896,7 @@ class Correlation extends Component {
           d3.select(`.x-${stripscript(hour)}`).attr("fill", "red");
           d3.select(`.y-${stripscript(day)}`).attr("fill", "red");
         })
-        .on("mouseout", function() {
+        .on("mouseout", function () {
           let self = d3.select(this);
           const hour_length = Number.parseInt(self.attr("hour_length")),
             day_length = Number.parseInt(self.attr("day_length")),
@@ -921,11 +982,13 @@ class Correlation extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
+        `translate(${
+          margin.left +
           gridSizeWidth * xLines.length +
           toRight +
           this.state.max_length * 10 +
-          20},${margin.top + toBottom})`
+          20
+        },${margin.top + toBottom})`
       );
 
     legend_container
@@ -1036,7 +1099,7 @@ class Correlation extends Component {
         chartSet.show_group === "1" ? this.state.groupHeight - 3 : 0
       )
       .style("fill", d => {
-        return valueArr[chartSet.group_color][d.group];
+        return category_color_group[d.group].color;
       });
 
     const group_legend_container = svg
@@ -1044,12 +1107,14 @@ class Correlation extends Component {
       .attr("class", "legend-container")
       .attr(
         "transform",
-        `translate(${margin.left +
+        `translate(${
+          margin.left +
           gridSizeWidth * xLines.length +
           toRight +
           50 +
           this.state.max_length * 10 +
-          20},${margin.top + toBottom})`
+          20
+        },${margin.top + toBottom})`
       )
       .style("display", chartSet.show_group === "1" ? "block" : "none");
 
@@ -1065,7 +1130,7 @@ class Correlation extends Component {
       .attr("height", 20)
       .attr("width", 20)
       .style("fill", (d, i) => {
-        return valueArr[chartSet.group_color][i];
+        return category_color_group[i].color;
       });
 
     group_legend_container
@@ -1107,9 +1172,9 @@ class Correlation extends Component {
       .attr("class", "main-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          toRight +
-          margin.left} 25)`
+        `translate(${
+          (width - margin.left - margin.right) / 2 + toRight + margin.left
+        } 25)`
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
@@ -1124,9 +1189,9 @@ class Correlation extends Component {
       .attr("class", "xaxis-title")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left +
-          toRight} ${height + toBottom - 40})`
+        `translate(${
+          (width - margin.left - margin.right) / 2 + margin.left + toRight
+        } ${height + toBottom - 40})`
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
@@ -1141,9 +1206,9 @@ class Correlation extends Component {
       .attr("class", "yaxis-title")
       .attr(
         "transform",
-        `translate(${10} ${(height - margin.top - margin.bottom) / 2 +
-          margin.top +
-          toBottom}) rotate(-90)`
+        `translate(${10} ${
+          (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
+        }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
@@ -1275,7 +1340,7 @@ class Correlation extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function() {
+      .on("click", function () {
         const self = this;
         that.mouseOperation(yLines_nodes, self, "yLines");
       });
@@ -1405,7 +1470,7 @@ class Correlation extends Component {
       .style("fill", "none")
       .style("stroke", "#333333")
       .style("stroke-width", "2px")
-      .on("click", function() {
+      .on("click", function () {
         const self = this;
         that.mouseOperation(xLines_nodes, self, "xLines");
       });
@@ -1611,11 +1676,13 @@ class Correlation extends Component {
       t = obj.target,
       treeDepth_num = this.state.treeDepth_num;
     if (t.isChildren) {
-      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${s.y +
-        treeDepth_num},${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${
+        s.y + treeDepth_num
+      },${t.x}L${t.y},${t.x}`;
     } else {
-      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${s.y +
-        (t.y - s.y) / 2},${t.x}L${t.y},${t.x}`;
+      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${
+        s.y + (t.y - s.y) / 2
+      },${t.x}L${t.y},${t.x}`;
     }
   };
 
@@ -1626,11 +1693,13 @@ class Correlation extends Component {
       treeDepth_num = this.state.treeDepth_num;
 
     if (t.isChildren) {
-      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${s.y +
-        treeDepth_num}L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${
+        s.y + treeDepth_num
+      }L${t.x},${t.y}`;
     } else {
-      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${s.y +
-        (t.y - s.y) / 2}L${t.x},${t.y}`;
+      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${
+        s.y + (t.y - s.y) / 2
+      }L${t.x},${t.y}`;
     }
   };
 
@@ -1822,7 +1891,6 @@ class Correlation extends Component {
           updateing: false
         });
         if (res.data.is_async) {
-          // this.setState({ refresh: true });
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
@@ -1898,10 +1966,14 @@ class Correlation extends Component {
             renameArr2: data.yLabel,
             chartSet: chartSet,
             is_group: dataJson.group.length == 0 ? true : false,
-            groupHeight: dataJson.group.length == 0 ? -2 : 20
+            groupHeight: dataJson.group.length == 0 ? -2 : 20,
+            uploadRender: "re"
           },
           () => {
-            this.resizeChange();
+            this.timer = setTimeout(() => {
+              this.resizeChange();
+              this.state.uploadRender = "";
+            }, 500);
           }
         );
 
@@ -1978,9 +2050,7 @@ class Correlation extends Component {
           newXlinesArr.push(obj);
         });
 
-        d3.selectAll(".xLabels-container")
-          .selectAll("text")
-          .remove();
+        d3.selectAll(".xLabels-container").selectAll("text").remove();
 
         d3.selectAll(".xLabels-container")
           .selectAll(".xLabels")
@@ -1994,13 +2064,16 @@ class Correlation extends Component {
             return d.new;
           })
           .attr("transform", (d, i) => {
-            return `translate(${i * this.state.gridSizeWidth +
+            return `translate(${
+              i * this.state.gridSizeWidth +
               5 +
               this.state.gridSizeWidth / 2 +
-              this.state.toRight},${this.state.yLines.length *
-              this.state.gridSizeHeight +
+              this.state.toRight
+            },${
+              this.state.yLines.length * this.state.gridSizeHeight +
               6 +
-              this.state.toBottom})rotate(-90)`;
+              this.state.toBottom
+            })rotate(-90)`;
           })
           .attr("text-anchor", "end")
           .attr("fill", "#000000")
@@ -2022,9 +2095,7 @@ class Correlation extends Component {
           newYlinesArr.push(obj);
         });
 
-        d3.selectAll(".yLabels-container")
-          .selectAll("text")
-          .remove();
+        d3.selectAll(".yLabels-container").selectAll("text").remove();
 
         d3.selectAll(".yLabels-container")
           .selectAll(".yLabels")
@@ -2038,13 +2109,16 @@ class Correlation extends Component {
             return d.new;
           })
           .attr("transform", (d, i) => {
-            return `translate(${this.state.xLines.length *
-              this.state.gridSizeWidth +
+            return `translate(${
+              this.state.xLines.length * this.state.gridSizeWidth +
               5 +
-              this.state.toRight},${i * this.state.gridSizeHeight +
+              this.state.toRight
+            },${
+              i * this.state.gridSizeHeight +
               this.state.gridSizeHeight / 2 +
               this.state.toBottom +
-              5})`;
+              5
+            })`;
           })
           .attr("text-anchor", "start")
           .attr("fill", this.state.yAxisSet.y_text_color)
@@ -2066,6 +2140,64 @@ class Correlation extends Component {
         });
       }
     }
+  };
+
+  formValueChangeGroup = value => {
+    this.selectChartChange(value, "chartSet", "group_color");
+  };
+
+  formValueChange = value => {
+    this.selectChartChange(value, "chartSet", "color_name");
+  };
+
+  modalContentGroup = () => {
+    this.setState({
+      modalVisible_group: true
+    });
+  };
+
+  handleCancel_group = category_color => {
+    this.setState({
+      modalVisible_group: false,
+      category_color_group: category_color
+    });
+  };
+
+  handleOk_group = category_color => {
+    this.setState(
+      {
+        modalVisible_group: false,
+        category_color_group: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   render() {
@@ -2092,10 +2224,41 @@ class Correlation extends Component {
       renameArr,
       renameArr2,
       refresh,
-      updateing
+      updateing,
+      category_color,
+      category_color_group,
+      modalVisible,
+      modalVisible_group
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: heatMapcoloArr,
+            valueArr: heatMapColor,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
+
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible_group,
+            handleCancel: this.handleCancel_group,
+            handleOk: this.handleOk_group,
+            category_color: category_color_group,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.group_color,
+            formValueChange: this.formValueChangeGroup,
+            reset: this.state.resetColor_group
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="表达量分析"
           secondTitle="相关性分析"
@@ -2322,18 +2485,25 @@ class Correlation extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
-
+                          <div className="modal-content-new-container">
+                            <SelectIconComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <ColpickComponent
                             bg_color={chartSet.text_color}
                             color_button={"color-button-chartSet"}
@@ -2394,20 +2564,26 @@ class Correlation extends Component {
                               </Checkbox>
                             </div>
                           </div>
-
-                          <SelectIconColumnComponent
-                            value={chartSet.group_color}
-                            labelName="分组颜色"
-                            disabled={this.state.disabled}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "group_color"
-                              )
-                            }
-                          />
-
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.group_color}
+                              isValue={true}
+                              labelName="分组颜色"
+                              disabled={this.state.disabled}
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "group_color"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContentGroup}
+                            />
+                          </div>
                           <SelectComponent
                             labelName="聚类方式"
                             selectOptionsArr={[

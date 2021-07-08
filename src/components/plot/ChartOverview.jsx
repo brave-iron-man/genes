@@ -127,7 +127,6 @@ class ChartOverview extends Component {
 
   getImageList = () => {
     handleFetchGet("banner/carmap/?type=plot").then(res => {
-      console.log(res.data);
       if (res.data.code === 2000) {
         this.setState({
           bannerList: res.data.banner_list

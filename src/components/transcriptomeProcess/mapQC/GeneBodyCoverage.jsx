@@ -1,7 +1,8 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import Highcharts from "highcharts";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { geneBodyCoverage_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -13,7 +14,8 @@ import {
   IconFoldComponent,
   SelectComponent,
   SelectIconColumnComponent,
-  valueArr
+  valueArr,
+  coloArr
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
@@ -140,7 +142,10 @@ class GeneBodyCoverage extends Component {
 
       renameArr: [],
       renameVisible: false,
-      rename: true
+      rename: true,
+
+      category_color: [],
+      modalVisible: false
     };
   }
 
@@ -181,7 +186,7 @@ class GeneBodyCoverage extends Component {
               rename: true
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         }
@@ -195,7 +200,7 @@ class GeneBodyCoverage extends Component {
     const plot_data = this.state.plot_data;
     let dataSource = [],
       renameArr = [];
-    if (value === "All") {
+    if (value == "All") {
       for (let key in plot_data) {
         let obj = {};
         obj["name"] = key;
@@ -227,16 +232,45 @@ class GeneBodyCoverage extends Component {
             "line_color"
           );
         }
-        this.drawTrend();
+        this.resizeChange("color_name");
       }
     );
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content-trend");
+    const { renameArr, chartSet, category_color } = this.state;
+    let category_arr = [];
+    renameArr.forEach(item => {
+      category_arr.push(item);
+    });
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.9,
@@ -265,17 +299,20 @@ class GeneBodyCoverage extends Component {
       yAxisSet,
       dataSource,
       max_x,
-      selectValue
+      selectValue,
+      category_color
     } = this.state;
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"
         // marginRight: Math.ceil(dataSource.length / 20) * 90 + 50
       },
-      colors:
-        selectValue === "All"
-          ? valueArr[chartSet.color_name]
-          : [chartSet.line_color],
+      colors: selectValue === "All" ? colors : [chartSet.line_color],
       credits: { enabled: false },
       exporting: {
         enabled: false
@@ -392,12 +429,15 @@ class GeneBodyCoverage extends Component {
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
     if (obj_name == "chartSet") {
+      const { chartSet } = this.state;
+      chartSet[name] = value;
+      this.setState({
+        chartSet: chartSet
+      });
       if (name == "line_width" || name == "lineShape") {
         this.resizeChange();
       } else {
-        this.diffStatsCharts.update({
-          colors: valueArr[value]
-        });
+        this.resizeChange("color_name");
       }
     }
     if (obj_name == "xAxisSet") {
@@ -712,10 +752,39 @@ class GeneBodyCoverage extends Component {
           dataSource: dataSource
         },
         () => {
-          this.resizeChange();
+          this.resizeChange("color_name");
         }
       );
     }
+  };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -731,10 +800,25 @@ class GeneBodyCoverage extends Component {
       selectValue,
       renameVisible,
       renameArr,
-      rename
+      rename,
+      modalVisible,
+      category_color
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="比对结果质控"
           secondTitle="基因覆盖均一度"
@@ -842,17 +926,25 @@ class GeneBodyCoverage extends Component {
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
                           {selectValue === "All" ? (
-                            <SelectIconColumnComponent
-                              value={chartSet.color_name}
-                              labelName="图表颜色"
-                              selectChartChange={value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "color_name"
-                                )
-                              }
-                            />
+                            <div className="modal-content-new-container">
+                              <SelectIconColumnComponent
+                                value={chartSet.color_name}
+                                isValue={true}
+                                labelName="图表颜色"
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "color_name"
+                                  )
+                                }
+                              />
+                              <IconFontSymbol
+                                icon={"icon-add_group"}
+                                iconClass="icon-new-svg"
+                                onClick={this.modalContent}
+                              />
+                            </div>
                           ) : (
                             <ColpickComponent
                               bg_color={chartSet.line_color}

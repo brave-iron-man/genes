@@ -4,11 +4,12 @@ import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Checkbox } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectIconColumnComponent,
   valueArr,
+  coloArr,
   CheckboxComponent,
   SelectAnalysisComponent,
   InputAddonAnalysisComponent,
@@ -27,6 +28,7 @@ import {
   stripscript
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -127,7 +129,10 @@ class ZipiPage extends Component {
       reSet: false,
       treat_detail: [],
       isFold: false,
-      runBool: false
+      runBool: false,
+
+      category_color: [],
+      modalVisible: false
     };
   }
 
@@ -202,11 +207,36 @@ class ZipiPage extends Component {
     });
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
+    const { groupArr, category_color, chartSet } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          groupArr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -299,7 +329,10 @@ class ZipiPage extends Component {
   selectChartChange = (value, obj_name, name) => {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
-    this.zipiPage();
+    this.resizeChange("color_name");
+    this.setState({
+      chartSet: chartSet
+    });
   };
 
   transparencyChange = debounce(value => {
@@ -477,7 +510,8 @@ class ZipiPage extends Component {
       xAxisSet,
       yAxisSet,
       line,
-      words
+      words,
+      category_color
     } = this.state;
     d3.selectAll(".charts").select("svg").remove();
     const svg = d3
@@ -610,9 +644,8 @@ class ZipiPage extends Component {
         return (d.size * max_r * this.state.chartSet.size) / max_size;
       })
       .attr("fill", d => {
-        return valueArr[chartSet.color_name][
-          groupArr.indexOf(d.group ? d.group : "Others")
-        ];
+        return category_color[groupArr.indexOf(d.group ? d.group : "Others")]
+          .color;
       })
       .attr("cursor", "pointer")
       .on("mouseover", function (e) {
@@ -734,7 +767,7 @@ class ZipiPage extends Component {
       })
       .attr("r", "6")
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][i];
+        return category_color[i].color;
       });
 
     legend_container
@@ -890,7 +923,7 @@ class ZipiPage extends Component {
               level: res.data.level
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         }
@@ -993,6 +1026,35 @@ class ZipiPage extends Component {
     storageRequest(params);
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
+
   render() {
     const {
       chartSet,
@@ -1009,16 +1071,27 @@ class ZipiPage extends Component {
       columns,
       loading,
       plainOptions,
-      runBool
+      runBool,
+      modalVisible,
+      category_color
     } = this.state;
 
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="关联网络分析"
-          secondTitle="ZIPI图"
-          // detail={{ ...this.props.param_data.callbackParams }}
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
         />
+        <HeaderComponent firstTitle="关联网络分析" secondTitle="ZIPI图" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
             <StorageReport
@@ -1216,17 +1289,25 @@ class ZipiPage extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
 
                           <CheckboxComponent
                             labelName="图表样式"

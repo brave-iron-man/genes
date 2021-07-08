@@ -27,7 +27,7 @@ import {
   fontsize_list
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
+import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer

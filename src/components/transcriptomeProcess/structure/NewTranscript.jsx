@@ -1,12 +1,13 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import $ from "jquery";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
 import { newTranscript_data } from "../../../utils/collapseData";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -19,8 +20,7 @@ import {
   SelectComponent,
   IconFoldComponent,
   valueArr,
-  SelectAnalysisComponent,
-  InputAnalysisComponent,
+  coloArr,
   RadioWordwrap,
   ColpickComponent,
   MultiCheckboxComponent,
@@ -45,7 +45,6 @@ const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
 const long_chapter = "7_structure/7.2_newTranscript";
-const chapter = "newTranscript";
 const fileNameArr = [
   "新转录本注释",
   "新转录本注释统计",
@@ -235,7 +234,10 @@ class NewTranscript extends Component {
       dataSource: [],
       loading: false,
       reSet: false,
-      isFold: false
+      isFold: false,
+
+      category_color: [],
+      modalVisible: false
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -281,8 +283,9 @@ class NewTranscript extends Component {
               barData: data.res.json_file.plot_data.bar_plot
             },
             () => {
-              this.highchartsPieFn();
-              this.highchartsBarFn();
+              // this.highchartsPieFn();
+              // this.highchartsBarFn();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -293,8 +296,18 @@ class NewTranscript extends Component {
   };
   // 绘图方法饼图
   highchartsPieFn = () => {
-    const { chartSet, themeSet, legendSet, pieData } = this.state;
-    Highcharts.error = function(code) {
+    const {
+      chartSet,
+      themeSet,
+      legendSet,
+      pieData,
+      category_color
+    } = this.state;
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -319,7 +332,7 @@ class NewTranscript extends Component {
           beta: 0
         }
       },
-      colors: valueArr[chartSet.color_name],
+      colors: colors,
       credits: {
         enabled: false
       },
@@ -402,7 +415,7 @@ class NewTranscript extends Component {
   // 绘图方法柱状图
   highchartsBarFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, barData } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -485,7 +498,7 @@ class NewTranscript extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -497,7 +510,7 @@ class NewTranscript extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function() {
+        formatter: function () {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -755,9 +768,10 @@ class NewTranscript extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
-        params = {
-          colors: valueArr[chartSet.color_name]
-        };
+        this.setState({
+          chartSet: chartSet
+        });
+        this.resizeChange("color_name");
       } else {
         params = {
           plotOptions: {
@@ -777,10 +791,7 @@ class NewTranscript extends Component {
         }
       };
     }
-    this.setState({
-      chartSet,
-      xAxisSet
-    });
+
     if (activeTab === "firstTab" && pieData.length && name === "color_name") {
       this.chartInstancePie.update(params);
     } else if (activeTab === "secondTab" && barData.length) {
@@ -1133,12 +1144,40 @@ class NewTranscript extends Component {
       message
     );
   };
-  resizeChange = () => {
-    const { pieData, barData } = this.state;
+  resizeChange = name => {
+    const { pieData, barData, category_color, chartSet } = this.state;
     const resize_node = document.getElementById("left-process-content");
+    let category_arr = [];
+    pieData.forEach(item => {
+      category_arr.push(item.name);
+    });
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth,
@@ -1206,6 +1245,35 @@ class NewTranscript extends Component {
     storageRequest(params);
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
+
   render() {
     let {
       chartSet,
@@ -1221,10 +1289,25 @@ class NewTranscript extends Component {
       reSet,
       activeTab,
       isFold,
-      downloadOptions
+      downloadOptions,
+      modalVisible,
+      category_color
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="结构分析"
           secondTitle="新转录本分析"
@@ -1429,17 +1512,25 @@ class NewTranscript extends Component {
                               activeTab === "firstTab" ? "" : " hide"
                             }`}
                           >
-                            <SelectIconColumnComponent
-                              value={chartSet.color_name}
-                              labelName="图表颜色"
-                              selectChartChange={value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "color_name"
-                                )
-                              }
-                            />
+                            <div className="modal-content-new-container">
+                              <SelectIconColumnComponent
+                                value={chartSet.color_name}
+                                labelName="图表颜色"
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "color_name"
+                                  )
+                                }
+                              />
+                              <IconFontSymbol
+                                icon={"icon-add_group"}
+                                iconClass="icon-new-svg"
+                                onClick={this.modalContent}
+                              />
+                            </div>
+
                             <div className="form-details">
                               <span
                                 className="form-label"

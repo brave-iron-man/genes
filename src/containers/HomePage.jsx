@@ -66,18 +66,14 @@ const singleCube = [
     route: "/chart/InteStripBarplot",
     style: {},
     img: require("./../image/4.svg"),
-    // img: require("./../image/4.jpg"),
     transform: "rotateY(180deg) translateZ(-400px)"
-    // transform: "rotateY(180deg) translateZ(-400px)"
   },
   {
     id: "5",
     route: "/chart/ErrorBarplot",
     style: {},
     img: require("./../image/5.gif"),
-    // img: require("./../image/5.jpg"),
     transform: "rotateX(90deg) translateZ(-170px)"
-    // transform: "rotateX(90deg) translateZ(-190px)"
   },
   {
     id: "6",
@@ -115,13 +111,11 @@ const moreCube = [
   {
     alt: "4",
     img: require("./../image/4.svg"),
-    // img: require("./../image/4.jpg"),
     transform: "translateY(50px) translateZ(-340px) scale(0.5)"
   },
   {
     alt: "5",
     img: require("./../image/5.gif"),
-    // img: require("./../image/5.jpg"),
     transform:
       "translateX(-145px) translateY(50px) translateZ(-340px) scale(0.5)"
   },
@@ -140,26 +134,7 @@ class HomePage extends Component {
     };
   }
   componentDidMount() {
-    // 第一个banner下的按钮有hover效果
     $(".carousel0").css("z-index", "99");
-    // handleFetchGet("trans/trans_tag/").then(res => {
-    //   if (res && res.data.code === 2000) {
-    //     if (sessionStorage.getItem("isDisplay") === "true") {
-    //       this.setState({
-    //         visible: false
-    //       });
-    //     } else {
-    //       this.setState({
-    //         visible: res.data.tag
-    //       });
-    //       sessionStorage.setItem("isDisplay", "true");
-    //     }
-    //   } else {
-    //     this.setState({
-    //       visible: false
-    //     });
-    //   }
-    // });
     homeScreen();
   }
 
@@ -232,10 +207,8 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
-            {/* <div className="h-carousel-one carousel1"> */}
             <div id="home-screen">
               <div id="home-screen-cube" className="home-screen-cube">
-                {/* cube images */}
                 <img
                   id="1"
                   src={require("./../image/1.jpg")}
@@ -260,7 +233,6 @@ class HomePage extends Component {
                     </div>
                   </div>
                 ))}
-                {/* buttons */}
                 {moreCube.map((item, index) => (
                   <img
                     key={item.alt}
@@ -357,7 +329,6 @@ class HomePage extends Component {
                     src={require("../image/banner_four_title.png")}
                     alt="图片"
                     className="hc-one-left-item1"
-                    // className="hco-left-img2 hc-one-left-item1"
                   />
                   <div className="hc-one-left-item2">分析利器 重磅上线</div>
                   <div
@@ -388,7 +359,6 @@ class HomePage extends Component {
                     src={require("../image/school_font.png")}
                     alt=""
                     className="hc-one-left-item1"
-                    // style={{ width: "55%" }}
                   />
                   <div className="hc-one-left-item2">
                     多样化的在线知识，让学识技能更加精进
@@ -409,99 +379,6 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
-
-            {/* <div className="h-carousel-one carousel0">
-              <div className="h-carousel-one-child">
-                <div className="hc-one-left">
-                  <img
-                    src={require("../image/o_shu.png")}
-                    alt="o_shu.png"
-                    className="hc-one-left-item1"
-                  />
-                  <div className="hc-one-left-item2">简单智能 形式多样</div>
-                  <div
-                    className="hc-one-left-item3"
-                    onClick={() => this.goChart("chart")}
-                  >
-                    点击查看
-                  </div>
-                </div>
-                <div className="hc-one-analyze">
-                  <img
-                    src={require("../image/banner_one.gif")}
-                    alt=""
-                    className="hc-one-analyze-item1"
-                  />
-                  <img
-                    src={require("../image/banner_one_shadow.png")}
-                    className="hc-one-analyze-item2"
-                    alt=""
-                  />
-                </div>
-              </div>
-            </div> */}
-            {/* <div className="h-carousel-one carousel1">
-              <div className="h-carousel-one-child">
-                <div className="hc-one-left">
-                  <img
-                    src={require("../image/P_two.png")}
-                    alt=""
-                    className="hc-one-left-item1"
-                  />
-                  <div className="hc-one-left-item2">
-                    无需编程，小白也能做分析
-                  </div>
-                  <div
-                    className="hc-one-left-item3"
-                    onClick={() => this.goChart("chart")}
-                  >
-                    点击查看
-                  </div>
-                </div>
-                <div className="hc-one-interactive">
-                  <img
-                    src={require("../image/banner_two.gif")}
-                    className="hc-one-interactive-item1"
-                    alt=""
-                  />
-                  <img
-                    src={require("../image/banner_two_shadow.png")}
-                    className="hc-one-interactive-item2"
-                    alt=""
-                  />
-                </div>
-              </div>
-            </div> */}
-            {/* <div className="h-carousel-one carousel2">
-              <div className="h-carousel-one-child">
-                <div className="hc-one-left">
-                  <img
-                    src={require("../image/wei.png")}
-                    alt=""
-                    className="hc-one-left-item1"
-                  />
-                  <div className="hc-one-left-item2">简单化 智能化 多样化</div>
-                  <div
-                    className="hc-one-left-item3"
-                    onClick={() => this.goChart("analysis")}
-                  >
-                    点击查看
-                  </div>
-                </div>
-                <div className="hc-one-interactive">
-                  <img
-                    src={require("../image/banner_3.png")}
-                    className="hc-one-interactive-item1"
-                    alt=""
-                  /> */}
-            {/* <img
-                    src={require("../image/banner_two_shadow.png")}
-                    className="hc-one-interactive-item2"
-                    alt=""
-                  /> */}
-            {/* </div>
-              </div>
-            </div> */}
           </Carousel>
         </div>
         <div className="h-modules-box">
@@ -525,7 +402,6 @@ class HomePage extends Component {
               className="h-modules-item2"
               onClick={() => this.goChart("analysis")}
             >
-              {/* <ul className="h-modules-opacity"> */}
               <div>
                 <img src={require("../image/analysis.png")} alt="" />
                 <div>
@@ -535,27 +411,11 @@ class HomePage extends Component {
                 </div>
               </div>
               <div className="h-hover-one"></div>
-              {/* <div className="h-hover-two">
-                <div></div>
-                <span>敬请期待，暂未上线</span>
-              </div> */}
             </li>
             <li
               className="h-modules-item3"
               onClick={() => this.goChart("cloudClassroom")}
             >
-              {/* <div className="h-modules-opacity">
-                <img src={require("../image/college.png")} alt="" />
-                <div>
-                  <div className="title">云学院</div>
-                  <div className="txt">多样化的在线知识，让学识技能</div>
-                  <div className="txt">快速精进</div>
-                </div>
-              </div>
-              <div className="h-hover-two">
-                <div></div>
-                <span>敬请期待，暂未上线</span>
-              </div> */}
               <div>
                 <img src={require("../image/college.png")} alt="" />
                 <div>

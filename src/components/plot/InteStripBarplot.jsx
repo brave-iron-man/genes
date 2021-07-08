@@ -18,7 +18,8 @@ import {
   removeColPickMethod,
   fontsize_list,
   font_list,
-  stripscript1
+  stripscript1,
+  getRepeatColor
 } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
@@ -162,36 +163,15 @@ class InteStripBarplot extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { chartParam, category_color, columns } = this.state;
+    const { chartParam, category_color, samples } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       const isTransition = true;
       if (clientWidth != null && clientHeight != null) {
         let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          const legend_max_length =
-            d3.max(columns, d => {
-              return d.length;
-            }) *
-              7.5 +
-            15;
-
-          const groupDetail = getGroupMethod(
-            columns.length,
-            21,
-            legend_max_length,
-            legend_max_length
-          );
-
-          let color = valueArr[chartParam.color_name];
-          let backup_color = [...valueArr[chartParam.color_name]];
-          groupDetail.arr.forEach((item, index) => {
-            if (index >= 2) {
-              color = color.concat(backup_color);
-            }
-          });
-
-          this.state.samples.forEach((item, index) => {
+          let color = getRepeatColor(samples, valueArr[chartParam.color_name]);
+          samples.forEach((item, index) => {
             let obj = {};
             obj["color"] = color[index];
             obj["name"] = item;
@@ -262,7 +242,6 @@ class InteStripBarplot extends Component {
           }) *
             7.5 +
           15;
-
         const groupDetail = getGroupMethod(
           res.data.plot_data.columns.length,
           21,

@@ -1,15 +1,16 @@
 import React, { Component } from "react";
 import PubSub from "pubsub-js";
-import { Tabs, Icon, Collapse, Button, message, Select } from "antd";
+import { Tabs, Icon, Collapse, Button, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import store from "../../../redux/config/Store";
 import {
   customPanelStyle,
@@ -33,6 +34,7 @@ import {
   RadioWordwrap,
   SelectIconColumnComponent,
   valueArr,
+  coloArr,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { speciesClassification_data } from "../../../utils/collapseData";
@@ -61,20 +63,7 @@ const iconSelectedArr = [
 ];
 
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
-const downloadType = {
-  png: {
-    type: "image/png",
-    filename: "物种分类学注释"
-  },
-  pdf: {
-    type: "application/pdf",
-    filename: "物种分类学注释"
-  },
-  svg: {
-    type: "image/svg+xml",
-    filename: "物种分类学注释"
-  }
-};
+
 const exportArr = [
   {
     value: "下载 png",
@@ -164,7 +153,6 @@ class SpeciesClassification extends Component {
     super(props);
     this.state = {
       project_id: "",
-      // downloadOptions: [],
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -215,7 +203,10 @@ class SpeciesClassification extends Component {
       renameArr: [],
       renameVisible: false,
       downloadUrl: "",
-      delGroup: ""
+      delGroup: "",
+
+      category_color: [],
+      modalVisible: false
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -244,7 +235,6 @@ class SpeciesClassification extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -274,7 +264,6 @@ class SpeciesClassification extends Component {
         ...requestParams,
         project_id: this.project_id
       });
-      // }
     });
     window.addEventListener("resize", this.resizeChange);
   }
@@ -292,8 +281,15 @@ class SpeciesClassification extends Component {
       yAxisSet,
       legendSet,
       plotData,
-      renameArr
+      renameArr,
+      category_color
     } = this.state;
+
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+
     Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -315,7 +311,7 @@ class SpeciesClassification extends Component {
         type: "column",
         inverted: chartSet.type === "v" ? false : true
       },
-      colors: valueArr[chartSet.color_name],
+      colors: colors,
       credits: {
         enabled: false
       },
@@ -348,7 +344,6 @@ class SpeciesClassification extends Component {
           }
         },
         categories: renameArr,
-        // categories: ["苹果", "橘子", "梨", "葡萄", "香蕉"],
         lineWidth: 1,
         gridLineWidth: chartSet.add_grid ? 1 : 0,
         tickWidth: 1,
@@ -366,7 +361,6 @@ class SpeciesClassification extends Component {
           }
         },
         labels: {
-          // rotation: -45,
           style: {
             color: yAxisSet.y_text_color,
             fontSize: yAxisSet.y_text_size + "px",
@@ -396,7 +390,6 @@ class SpeciesClassification extends Component {
         },
         series: {
           borderWidth: 0,
-          // pointWidth: 10,
           pointPadding: chartSet.bar_padding,
           groupPadding: 0
         }
@@ -405,9 +398,6 @@ class SpeciesClassification extends Component {
         enabled: true,
         reversed: true,
         ...legendPos[legendSet.legend_pos],
-        // layout: "vertical",
-        // align: "right",
-        // verticalAlign: "middle",
         title: {
           text: legendSet.l_title,
           style: {
@@ -499,9 +489,7 @@ class SpeciesClassification extends Component {
       xAxisSet[name] = value;
     }
     if (name === "color_name") {
-      params = {
-        colors: valueArr[value]
-      };
+      this.resizeChange("color_name");
     } else if (name === "bar_padding") {
       params = {
         plotOptions: {
@@ -1010,7 +998,6 @@ class SpeciesClassification extends Component {
               originalData: originalResponse.data,
               columns_backend: originalResponse.columns,
               plainOptions: originalResponse.plainOptions,
-              // downloadOptions: res.data.table.down_table,
               dataSource: originalResponse.data,
               plotData: [
                 ...JSON.parse(JSON.stringify(res.data.table.plot_data.series))
@@ -1023,7 +1010,7 @@ class SpeciesClassification extends Component {
               this.setState({
                 reSet: false
               });
-              this.highchartsFn();
+              this.resizeChange("color_name");
             }
           );
           if (!res.data.table.plot_data.series.length) {
@@ -1057,7 +1044,6 @@ class SpeciesClassification extends Component {
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
-    // console.log(params);
     if (!params) return;
     let { set, arr, ...other } = params;
     let obj =
@@ -1075,7 +1061,6 @@ class SpeciesClassification extends Component {
   };
   // 分析记录
   recordSelect = value => {
-    // console.log(value);
     let params = {
       project_id: this.project_id
     };
@@ -1114,7 +1099,6 @@ class SpeciesClassification extends Component {
         handleFetchPostJson,
         message
       );
-      // this.chartInstance.exportChart(downloadType[type]);
     }
   };
   // 新建分组方案回调
@@ -1132,7 +1116,6 @@ class SpeciesClassification extends Component {
   };
   // 数据处理
   processData = params => {
-    // console.log(params);
     this.setState({
       [params.type]: params.value
     });
@@ -1149,11 +1132,40 @@ class SpeciesClassification extends Component {
       });
     }
   };
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
+    const { plotData, chartSet, category_color } = this.state;
+    let category_arr = [];
+    plotData.forEach(item => {
+      category_arr.push(item.name);
+    });
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 1.0,
@@ -1215,12 +1227,40 @@ class SpeciesClassification extends Component {
     this.annotatePlot(params, "record");
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
+
   render() {
     const {
       columns,
       dataSource,
       plainOptions,
-      // downloadOptions,
       selected,
       chartSet,
       themeSet,
@@ -1230,7 +1270,6 @@ class SpeciesClassification extends Component {
       reSet,
       newPlan,
       recordValue,
-      resultArr,
       level,
       process,
       activeKey,
@@ -1239,10 +1278,25 @@ class SpeciesClassification extends Component {
       renameArr,
       runBool,
       downloadUrl,
-      delGroup
+      delGroup,
+      modalVisible,
+      category_color
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="物种分类学注释"
@@ -1295,7 +1349,6 @@ class SpeciesClassification extends Component {
                       }}
                     />
                   </div>
-                  {/* <div className="charts"> */}
                   <div
                     id="highcharts-species"
                     style={{
@@ -1304,7 +1357,6 @@ class SpeciesClassification extends Component {
                       paddingBottom: 20
                     }}
                   ></div>
-                  {/* </div> */}
                 </div>
               </TabPane>
               <TabPane
@@ -1325,7 +1377,6 @@ class SpeciesClassification extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
@@ -1434,7 +1485,6 @@ class SpeciesClassification extends Component {
                 </div>
                 <div className="button-container">
                   <Button
-                    // className="form-content-button"
                     className="button-container-custom"
                     onClick={this.submitClick}
                   >
@@ -1466,17 +1516,25 @@ class SpeciesClassification extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <div className="form-details">
                             <span className="form-label">图表类型</span>
                             <div className="form-element">

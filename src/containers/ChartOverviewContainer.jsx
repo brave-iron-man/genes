@@ -10,14 +10,9 @@ import { methodsContext } from "./methodsContext";
 import { connect } from "react-redux";
 import { showPlotTool } from "../redux/actions/ShowPlotTool";
 import { bindActionCreators } from "redux";
-import store from "../redux/config/Store";
 import { storageFn } from "../utils/utils";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
-import {
-  GETSERIALIZE,
-  handleFetchGet,
-  handleFetchPut
-} from "../request/request";
+import { handleFetchGet, handleFetchPut } from "../request/request";
 import "../style/colpick.less";
 import "jquery-colpick";
 import api from "../fetch/fetch";
@@ -50,7 +45,6 @@ class ChartOverviewContainer extends Component {
   }
 
   componentDidMount() {
-    // this.dashboardFn(`func=&mode=&product=&order=ctime`, "default");
     if (location.pathname !== "/chart/") {
       this.dashboardFn(`func=&mode=&product=&order=count`);
       this.dashboardFn(`func=&mode=&product=&order=ctime`, "time");

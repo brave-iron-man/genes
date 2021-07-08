@@ -4,8 +4,9 @@ import * as d3 from "d3";
 import PubSub from "pubsub-js";
 import { history } from "../../../App";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -14,13 +15,15 @@ import {
   SelectIconColumnComponent,
   CheckboxComponent,
   SelectComponent,
+  coloArr,
   valueArr,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
   getGroupMethod,
-  stripscript
+  stripscript,
+  getRepeatColor
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { abundanceGradeCurve_data } from "../../../utils/collapseData";
@@ -122,7 +125,12 @@ class AbundanceGradeCurve extends Component {
       updateing: false,
       isFold: false,
       legend_max_length: 0,
-      delGroup: ""
+      delGroup: "",
+
+      colorCycle: false,
+      category_color: [],
+      colorOrigin: [],
+      modalVisible: false
     };
   }
   componentDidMount() {
@@ -179,11 +187,42 @@ class AbundanceGradeCurve extends Component {
     });
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
+    const { chartSet, category_color, colorGroupArr, samplesArr } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          let dataArr =
+            chartSet.display_method == "group" ? colorGroupArr : samplesArr;
+          let color = getRepeatColor(dataArr, valueArr[chartSet.color_name]);
+          dataArr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = color[index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+
+          this.setState(
+            {
+              colorOrigin: color,
+              category_color: category_color1,
+              colorCycle: color.length > 50 ? true : false,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.6,
@@ -221,7 +260,14 @@ class AbundanceGradeCurve extends Component {
   selectChartChange = (value, obj_name, name) => {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
-    this.createLineCurve();
+    if (name == "color_name") {
+      this.resizeChange("color_name");
+    } else {
+      this.createLineCurve();
+    }
+    this.setState({
+      chartSet: chartSet
+    });
   };
 
   radioChartChange = value => {
@@ -239,9 +285,9 @@ class AbundanceGradeCurve extends Component {
         30;
       groupDetail = getGroupMethod(
         colorGroupArr.length,
-        20, //每组个数
-        legend_max_length, //marginRight 向右移动的margin.right
-        legend_max_length //addRight 每组加上一个right
+        20,
+        legend_max_length,
+        legend_max_length
       );
     } else {
       legend_max_length =
@@ -253,9 +299,9 @@ class AbundanceGradeCurve extends Component {
       columnLength = samplesArr.length;
       groupDetail = getGroupMethod(
         samplesArr.length,
-        20, //每组个数
-        legend_max_length, //marginRight 向右移动的margin.right
-        legend_max_length //addRight 每组加上一个right
+        20,
+        legend_max_length,
+        legend_max_length
       );
     }
     groupDetail.arr.forEach((item, index) => {
@@ -281,7 +327,7 @@ class AbundanceGradeCurve extends Component {
         legend_max_length: legend_max_length
       },
       () => {
-        this.createLineCurve();
+        this.resizeChange("color_name");
       }
     );
   };
@@ -477,16 +523,17 @@ class AbundanceGradeCurve extends Component {
       yAxisSet,
       grid_color,
       groupDetail,
-      legend_max_length
+      legend_max_length,
+      category_color
     } = this.state;
 
-    let color = valueArr[chartSet.color_name];
-    let backup_color = [...valueArr[chartSet.color_name]];
-    groupDetail.arr.forEach((item, index) => {
-      if (index >= 2) {
-        color = color.concat(backup_color);
-      }
-    });
+    // let color = valueArr[chartSet.color_name];
+    // let backup_color = [...valueArr[chartSet.color_name]];
+    // groupDetail.arr.forEach((item, index) => {
+    //   if (index >= 2) {
+    //     color = color.concat(backup_color);
+    //   }
+    // });
 
     d3.selectAll(".charts").select("svg").remove();
 
@@ -644,11 +691,16 @@ class AbundanceGradeCurve extends Component {
         .duration(1000)
         .attr("d", lineGen(item.spot))
         .attr("stroke", () => {
-          return color[
+          return category_color[
             chartSet.display_method === "group"
               ? colorGroupArr.indexOf(item.group)
               : index
-          ];
+          ].color;
+          // color[
+          //   chartSet.display_method === "group"
+          //     ? colorGroupArr.indexOf(item.group)
+          //     : index
+          // ];
         })
         .attr("stroke-width", chartSet.bar_width)
         .attr("fill", "none")
@@ -666,7 +718,7 @@ class AbundanceGradeCurve extends Component {
     for (let i = 0; i < chartArr.length; i++) {
       let line_details = legend_container
         .append("line")
-        .attr("stroke", color[i])
+        .attr("stroke", category_color[i].color) //color[i])
         .attr("stroke-width", "2px");
 
       let text_details = legend_container
@@ -881,7 +933,6 @@ class AbundanceGradeCurve extends Component {
     });
   };
 
-  // 获取绘图数据
   sequence = params => {
     handleFetchPostJson("imdiv/rank_plot/", params).then(res => {
       if (res.data && res.data.code === 2000) {
@@ -925,9 +976,9 @@ class AbundanceGradeCurve extends Component {
               30;
             groupDetail = getGroupMethod(
               colorGroupArr.length,
-              20, //每组个数
-              legend_max_length, //marginRight 向右移动的margin.right
-              legend_max_length //addRight 每组加上一个right
+              20,
+              legend_max_length,
+              legend_max_length
             );
           } else {
             legend_max_length =
@@ -939,9 +990,9 @@ class AbundanceGradeCurve extends Component {
             columnLength = samplesArr.length;
             groupDetail = getGroupMethod(
               samplesArr.length,
-              20, //每组个数
-              legend_max_length, //marginRight 向右移动的margin.right
-              legend_max_length //addRight 每组加上一个right
+              20,
+              legend_max_length,
+              legend_max_length
             );
           }
           groupDetail.arr.forEach((item, index) => {
@@ -970,7 +1021,7 @@ class AbundanceGradeCurve extends Component {
               legend_max_length: legend_max_length
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         }
@@ -983,7 +1034,6 @@ class AbundanceGradeCurve extends Component {
     });
   };
 
-  // 保留分析设置参数
   saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
@@ -1000,7 +1050,6 @@ class AbundanceGradeCurve extends Component {
     });
   };
 
-  // 分析记录
   recordSelect = value => {
     let params = {
       project_id: this.state.project_id
@@ -1025,7 +1074,6 @@ class AbundanceGradeCurve extends Component {
     );
   };
 
-  // 绘图导出或打印文件
   exportFile = type => {
     const svg = document.querySelector("#svg");
     if (svg == null) {
@@ -1081,7 +1129,6 @@ class AbundanceGradeCurve extends Component {
     storageRequest(params);
   };
 
-  // 删除分组
   delGroupFn = value => {
     let params = {
       project_id: this.state.project_id
@@ -1096,6 +1143,35 @@ class AbundanceGradeCurve extends Component {
       }
     );
   };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
   render() {
     const {
       chartSet,
@@ -1109,14 +1185,32 @@ class AbundanceGradeCurve extends Component {
       renameVisible,
       renameArr,
       updateing,
-      delGroup
+      delGroup,
+      modalVisible,
+      category_color,
+      colorCycle,
+      colorOrigin
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            colorCycle: colorCycle,
+            colorOrigin: colorOrigin,
+            reset: this.state.resetColor
+          }}
+        />
         <HeaderComponent
           firstTitle="Alpha多样性分析"
           secondTitle="丰度等级曲线"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1267,17 +1361,25 @@ class AbundanceGradeCurve extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <CheckboxComponent
                             labelName="图表样式"
                             checkboxName="添加网格线"

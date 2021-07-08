@@ -14,8 +14,9 @@ import $ from "jquery";
 import PubSub from "pubsub-js";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle, widthSum } from "../../../utils/utils";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { PCATrans_data } from "../../../utils/collapseData";
 import { PCAComponent_data } from "../../../utils/collapseData";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -36,6 +37,7 @@ import {
 import {
   SelectIconColumnComponent,
   valueArr,
+  coloArr,
   MultiCheckboxComponent,
   MultiSelectComponent,
   Transparency,
@@ -399,7 +401,10 @@ class PCA extends Component {
       activeKey: "1",
       treat: "",
       resultArr: [],
-      isFold: false
+      isFold: false,
+
+      category_color: [],
+      modalVisible: false
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -467,7 +472,7 @@ class PCA extends Component {
           ...requestParams,
           project_id: this.project_id
         },
-        data.state === "successful" ? "exist": "origin"
+        data.state === "successful" ? "exist" : "origin"
       );
     });
   }
@@ -737,46 +742,109 @@ class PCA extends Component {
       initialData,
       axisType,
       startIndex,
-      endIndex
+      endIndex,
+      selectLeftArr
     } = this.state;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
-        initialData.forEach((item, index) => {
-          d3.selectAll(`.polygon-pca${index}`)
-            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
-            .attr(
-              "stroke",
-              `${valueArr[value][index % valueArr[value].length]}`
-            );
-
-          d3.selectAll(`.subhull-pca${index}`)
-            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
-            .attr(
-              "stroke",
-              `${valueArr[value][index % valueArr[value].length]}`
-            );
-
-          d3.selectAll(`.subline-pca${index}`).attr(
-            "stroke",
-            `${valueArr[value][index % valueArr[value].length]}`
-          );
-
-          d3.selectAll(`.subsymbol-pca${index}`)
-            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
-            .attr(
-              "color",
-              `${valueArr[value][index % valueArr[value].length]}`
-            );
-
-          d3.selectAll(`.icon-pca${index}`).attr(
-            "fill",
-            `${valueArr[value][index % valueArr[value].length]}`
-          );
-        });
         chartSet[name] = value;
-        this.setState({
-          chartSet
+        let category_color1 = [],
+          category_arr = [];
+        selectLeftArr.forEach(item => {
+          category_arr.push(item.name);
         });
+
+        category_arr.forEach((item, index) => {
+          let obj = {};
+          obj["color"] = valueArr[value][index];
+          obj["name"] = item;
+          if (index == 0) {
+            obj["selected"] = true;
+          } else {
+            obj["selected"] = false;
+          }
+          category_color1.push(obj);
+        });
+
+        this.setState(
+          {
+            category_color: category_color1,
+            resetColor: true,
+            chartSet: chartSet
+          },
+          () => {
+            this.state.resetColor = false;
+            initialData.forEach((item, index) => {
+              d3.selectAll(`.polygon-pca${index}`)
+                .attr(
+                  "fill",
+                  `${category_color1[index % valueArr[value].length].color}`
+                )
+                .attr(
+                  "stroke",
+                  `${category_color1[index % valueArr[value].length].color}`
+                );
+              // .attr(
+              //   "fill",
+              //   `${valueArr[value][index % valueArr[value].length]}`
+              // )
+              // .attr(
+              //   "stroke",
+              //   `${valueArr[value][index % valueArr[value].length]}`
+              // );
+
+              d3.selectAll(`.subhull-pca${index}`)
+                .attr(
+                  "fill",
+                  `${category_color1[index % valueArr[value].length].color}`
+                )
+                .attr(
+                  "stroke",
+                  `${category_color1[index % valueArr[value].length].color}`
+                );
+              // .attr(
+              //   "fill",
+              //   `${valueArr[value][index % valueArr[value].length]}`
+              // )
+              // .attr(
+              //   "stroke",
+              //   `${valueArr[value][index % valueArr[value].length]}`
+              // );
+
+              d3.selectAll(`.subline-pca${index}`).attr(
+                "stroke",
+                `${category_color1[index % valueArr[value].length].color}`
+                // "stroke",
+                // `${valueArr[value][index % valueArr[value].length]}`
+              );
+
+              d3.selectAll(`.subsymbol-pca${index}`)
+                .attr(
+                  "fill",
+                  `${category_color1[index % valueArr[value].length].color}`
+                )
+                .attr(
+                  "color",
+                  `${category_color1[index % valueArr[value].length].color}`
+                );
+              // .attr(
+              //   "fill",
+              //   `${valueArr[value][index % valueArr[value].length]}`
+              // )
+              // .attr(
+              //   "color",
+              //   `${valueArr[value][index % valueArr[value].length]}`
+              // );
+
+              d3.selectAll(`.icon-pca${index}`).attr(
+                "fill",
+                `${category_color1[index % valueArr[value].length].color}`
+                // "fill",
+                // `${valueArr[value][index % valueArr[value].length]}`
+              );
+            });
+          }
+        );
       } else if (name === "xValue") {
         if (value === chartSet.yValue) {
           message.warn("X轴不能和Y轴的值相同！");
@@ -1321,8 +1389,6 @@ class PCA extends Component {
       chartType,
       selected
     } = this.state;
-    // console.log(data);
-    // console.log(axisType);
     let arr = [];
     let selectIndex = selected.findIndex((item, index) => item === true);
     initialData.forEach((item, index) => {
@@ -1335,16 +1401,16 @@ class PCA extends Component {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
     });
-    let minX = d3.min(arr, function(d) {
+    let minX = d3.min(arr, function (d) {
       return d[0];
     });
-    let minY = d3.min(arr, function(d) {
+    let minY = d3.min(arr, function (d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function(d) {
+    let maxX = d3.max(arr, function (d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function(d) {
+    let maxY = d3.max(arr, function (d) {
       return d[1];
     });
 
@@ -1392,7 +1458,7 @@ class PCA extends Component {
 
   // 还原symbol和字体的颜色
   legendChild = () => {
-    const { chartSet, initialData } = this.state;
+    const { chartSet, initialData, category_color } = this.state;
     d3.selectAll(".legend-pca text")
       .attr("click", "false")
       .attr("fill", "#666");
@@ -1402,17 +1468,28 @@ class PCA extends Component {
         .attr("click", "false")
         .attr(
           "fill",
-          valueArr[chartSet.color_name][
-            index % valueArr[chartSet.color_name].length
-          ]
+          category_color[index % valueArr[chartSet.color_name].length].color
         );
+      // .attr(
+      //   "fill",
+      //   valueArr[chartSet.color_name][
+      //     index % valueArr[chartSet.color_name].length
+      //   ]
+      // );
     });
   };
 
   // 画椭圆
   ellipseFn = () => {
     d3.selectAll(".polygon-pca").attr("visibility", "hidden");
-    const { chartType, initialData, axisType, chartSet, selected } = this.state;
+    const {
+      chartType,
+      initialData,
+      axisType,
+      chartSet,
+      selected,
+      category_color
+    } = this.state;
     if (chartType !== "three" || !selected[2]) return;
     this.legendChild();
     d3.selectAll(".subsymbol-pca").attr("visibility", "visible");
@@ -1447,15 +1524,17 @@ class PCA extends Component {
         return `polygon-pca${i} polygon-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+        // return valueArr[chartSet.color_name][
+        //   i % valueArr[chartSet.color_name].length
+        // ];
       })
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+        // return valueArr[chartSet.color_name][
+        //   i % valueArr[chartSet.color_name].length
+        // ];
       })
       .attr("stroke-opacity", 0.6)
       .style("stroke-dasharray", chartSet.lineShape)
@@ -1485,7 +1564,8 @@ class PCA extends Component {
       endIndex,
       checkedArr,
       chartSet,
-      lineAdd
+      lineAdd,
+      category_color
     } = this.state;
     if (!lineAdd || !checkedArr[1].checked) return;
     let lUpdate = d3
@@ -1539,9 +1619,12 @@ class PCA extends Component {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
+        // return valueArr[chartSet.color_name][
+        //   groupIndex[d.group] % valueArr[chartSet.color_name].length
+        // ];
       })
       .attr("stroke-opacity", 0.3);
     lEnter
@@ -1571,9 +1654,12 @@ class PCA extends Component {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
+        // return valueArr[chartSet.color_name][
+        //   groupIndex[d.group] % valueArr[chartSet.color_name].length
+        // ];
       })
       .attr("stroke-opacity", 0.3);
     lExit.remove();
@@ -1583,7 +1669,14 @@ class PCA extends Component {
   // 画外围连线
   hullFn = () => {
     d3.selectAll(".subhull-pca").attr("visibility", "hidden");
-    let { initialData, chartSet, axisType, chartType, selected } = this.state;
+    let {
+      initialData,
+      chartSet,
+      axisType,
+      chartType,
+      selected,
+      category_color
+    } = this.state;
     if (chartType === "one" || !selected[1]) return;
     this.legendChild();
     d3.selectAll(".subsymbol-pca").attr("visibility", "visible");
@@ -1620,15 +1713,17 @@ class PCA extends Component {
         return `subhull-pca${i} subhull-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+        // return valueArr[chartSet.color_name][
+        //   i % valueArr[chartSet.color_name].length
+        // ];
       })
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+        // return valueArr[chartSet.color_name][
+        //   i % valueArr[chartSet.color_name].length
+        // ];
       })
       .attr("stroke-opacity", 0.6)
       .attr("stroke-width", 1)
@@ -1654,7 +1749,13 @@ class PCA extends Component {
 
   // 图例
   legendFn = () => {
-    const { initialData, width, symbolObj, chartSet } = this.state;
+    const {
+      initialData,
+      width,
+      symbolObj,
+      chartSet,
+      category_color
+    } = this.state;
     let update = d3
       .select(".legend-pca")
       .attr("transform", `translate(${width - 120}, ${padding.top + 7})`)
@@ -1695,9 +1796,10 @@ class PCA extends Component {
           .size(90)
       )
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+        // return valueArr[chartSet.color_name][
+        //   i % valueArr[chartSet.color_name].length
+        // ];
       })
       .attr("click", "false")
       .attr("cursor", "pointer")
@@ -1722,10 +1824,7 @@ class PCA extends Component {
     let r =
       (!d3.select(".legend-pca-g path").empty() &&
         Math.ceil(
-          d3
-            .select(".legend-pca-g path")
-            .node()
-            .getBBox().width / 2
+          d3.select(".legend-pca-g path").node().getBBox().width / 2
         )) ||
       0;
     d3.selectAll(".legend-pca-g text").attr("x", r + 5);
@@ -1755,21 +1854,14 @@ class PCA extends Component {
     d3.selectAll(".legend-pca-g").attr(
       "transform",
       (d, i) =>
-        `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${(i % sNumber) *
-          (lHeight + 2)})`
+        `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${
+          (i % sNumber) * (lHeight + 2)
+        })`
     );
     let svgWidth =
-      d3
-        .select(".legend-pca")
-        .node()
-        .getBBox().width > 120
+      d3.select(".legend-pca").node().getBBox().width > 120
         ? (100 *
-            (width -
-              120 +
-              d3
-                .select(".legend-pca")
-                .node()
-                .getBBox().width)) /
+            (width - 120 + d3.select(".legend-pca").node().getBBox().width)) /
             width +
           "%"
         : "100%";
@@ -1879,7 +1971,8 @@ class PCA extends Component {
       nameObj,
       chartSet,
       startIndex,
-      endIndex
+      endIndex,
+      category_color
       // symbolRadius
     } = this.state;
     let sUpdate = d3
@@ -1936,15 +2029,21 @@ class PCA extends Component {
           .size(realR[chartSet.dotSize])
       )
       .attr("color", (d, i) => {
-        return valueArr[chartSet.color_name][
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
+        // return valueArr[chartSet.color_name][
+        //   groupIndex[d.group] % valueArr[chartSet.color_name].length
+        // ];
       })
       .attr("group", d => d.data[0])
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
+        // return valueArr[chartSet.color_name][
+        //   groupIndex[d.group] % valueArr[chartSet.color_name].length
+        // ];
       })
       .transition()
       .duration(1000)
@@ -2047,15 +2146,21 @@ class PCA extends Component {
           .size(realR[chartSet.dotSize])
       )
       .attr("color", (d, i) => {
-        return valueArr[chartSet.color_name][
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
+        // return valueArr[chartSet.color_name][
+        //   groupIndex[d.group] % valueArr[chartSet.color_name].length
+        // ];
       })
       .attr("group", d => d.data[0])
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
+        // return valueArr[chartSet.color_name][
+        //   groupIndex[d.group] % valueArr[chartSet.color_name].length
+        // ];
       })
       .transition()
       .duration(1000)
@@ -2130,7 +2235,13 @@ class PCA extends Component {
   };
 
   visibilityFn = (i, bool, d) => {
-    const { chartSet, initialData, checkedArr, nameObj } = this.state;
+    const {
+      chartSet,
+      initialData,
+      checkedArr,
+      nameObj,
+      category_color
+    } = this.state;
     let ellipse =
       d3.select(".ellipse-pca").attr("visible") === "true" ? true : false;
     let hull = d3.select(".hull-pca").attr("visible") === "true" ? true : false;
@@ -2144,9 +2255,10 @@ class PCA extends Component {
         `${
           bool
             ? "#ccc"
-            : valueArr[chartSet.color_name][
-                i % valueArr[chartSet.color_name].length
-              ]
+            : category_color[i % valueArr[chartSet.color_name].length].color
+          // : valueArr[chartSet.color_name][
+          //     i % valueArr[chartSet.color_name].length
+          //   ]
         }`
       )
       .attr("click", bool);
@@ -2376,7 +2488,7 @@ class PCA extends Component {
     const { startIndex, endIndex, chartSet, nameObj } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(hoverR[chartSet.dotSize]));
         d3.select(".svgtooltip")
           .html(
@@ -2391,44 +2503,40 @@ class PCA extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(realR[chartSet.dotSize]));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function(d, i) {
-        d3.select(this)
-          .attr("fill", "#000")
-          .style("font-weight", "bold");
+      .on("mouseover", function (d, i) {
+        d3.select(this).attr("fill", "#000").style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function(d, i) {
-        d3.select(this)
-          .attr("fill", "#666")
-          .style("font-weight", "normal");
+      .on("mouseout", function (d, i) {
+        d3.select(this).attr("fill", "#666").style("font-weight", "normal");
         _this.opacityFn();
       });
 
-    d3.selectAll(".legend-pca text").on("click", function(d, i) {
+    d3.selectAll(".legend-pca text").on("click", function (d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool, d);
     });
-    d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
+    d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool, d);
@@ -2582,20 +2690,11 @@ class PCA extends Component {
 
     svg.append("g").attr("class", "symbol-scatter");
 
-    svg
-      .append("g")
-      .attr("class", "t-title-scatter")
-      .append("text");
+    svg.append("g").attr("class", "t-title-scatter").append("text");
 
-    svg
-      .append("g")
-      .attr("class", "x-title-scatter")
-      .append("text");
+    svg.append("g").attr("class", "x-title-scatter").append("text");
 
-    svg
-      .append("g")
-      .attr("class", "y-title-scatter")
-      .append("text");
+    svg.append("g").attr("class", "y-title-scatter").append("text");
     this.scatterUpdate();
   };
   // 散点图数据处理
@@ -2605,16 +2704,16 @@ class PCA extends Component {
     params.forEach((item, index) => {
       arr.push([Number(item[startIndex + 1]), Number(item[endIndex + 1])]);
     });
-    let minX = d3.min(arr, function(d) {
+    let minX = d3.min(arr, function (d) {
       return d[0];
     });
-    let minY = d3.min(arr, function(d) {
+    let minY = d3.min(arr, function (d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function(d) {
+    let maxX = d3.max(arr, function (d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function(d) {
+    let maxY = d3.max(arr, function (d) {
       return d[1];
     });
 
@@ -2703,7 +2802,7 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .text(function(d, i) {
+      .text(function (d, i) {
         return d[0];
       })
       .attr("font-size", 10)
@@ -2715,7 +2814,7 @@ class PCA extends Component {
       .attr("y", (d, i) => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
-      .attr("visibility", function(d, i) {
+      .attr("visibility", function (d, i) {
         return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
           ? "visible"
           : "hidden";
@@ -2728,7 +2827,7 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .text(function(d, i) {
+      .text(function (d, i) {
         return d[0];
       })
       .attr("font-size", 10)
@@ -2740,7 +2839,7 @@ class PCA extends Component {
       .attr("y", (d, i) => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
-      .attr("visibility", function(d, i) {
+      .attr("visibility", function (d, i) {
         return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
           ? "visible"
           : "hidden";
@@ -2749,20 +2848,11 @@ class PCA extends Component {
       .attr("dy", -8);
 
     textExit.remove();
-    let update = d3
-      .select(".symbol-scatter")
-      .selectAll("path")
-      .data(taxaScore);
+    let update = d3.select(".symbol-scatter").selectAll("path").data(taxaScore);
     let enter = update.enter();
     let exit = update.exit();
     update
-      .attr(
-        "d",
-        d3
-          .symbol()
-          .type(symbolIcon[chartSet.scatterSymbol])
-          .size(50)
-      )
+      .attr("d", d3.symbol().type(symbolIcon[chartSet.scatterSymbol]).size(50))
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -2783,13 +2873,7 @@ class PCA extends Component {
       .attr("fill-opacity", chartSet.scatterOpacity);
     enter
       .append("path")
-      .attr(
-        "d",
-        d3
-          .symbol()
-          .type(symbolIcon[chartSet.scatterSymbol])
-          .size(50)
-      )
+      .attr("d", d3.symbol().type(symbolIcon[chartSet.scatterSymbol]).size(50))
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
@@ -2823,7 +2907,7 @@ class PCA extends Component {
   scatterMouse = () => {
     const { startIndex, endIndex } = this.state;
     d3.selectAll(".symbol-scatter path")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(100));
         d3.select(".svgtooltip")
           .html(
@@ -2837,7 +2921,7 @@ class PCA extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(50));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
@@ -3008,7 +3092,7 @@ class PCA extends Component {
     // let symbolRadius = {};
     let selectLeftArr = [];
     // let selectLeftSizeArr = [];
-    let { checkedArr, selected, iconSelectedArr } = this.state;
+    let { checkedArr, selected, iconSelectedArr, chartSet } = this.state;
     this.setState({
       loading: true
     });
@@ -3058,6 +3142,25 @@ class PCA extends Component {
           iconSelectedArr[1].disabled = data.res.type === "one" ? true : false;
           iconSelectedArr[2].disabled =
             data.res.type !== "three" ? true : false;
+
+          let category_color1 = [],
+            category_arr = [];
+          selectLeftArr.forEach(item => {
+            category_arr.push(item.name);
+          });
+
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+
           this.setState(
             {
               topArr,
@@ -3105,11 +3208,15 @@ class PCA extends Component {
               columns_backend: originalMatrix.columns,
               plainOptions: originalMatrix.plainOptions,
               matrixTable: originalMatrix,
-              taxaTable: originTaxa
+              taxaTable: originTaxa,
+
+              category_color: category_color1,
+              resetColor: true
             },
             () => {
               this.setState({
-                reSet: false
+                reSet: false,
+                resetColor: false
               });
               if (type === "exist") {
                 // if (this.state.chartSet.selectValue === "PCA") {
@@ -3164,7 +3271,6 @@ class PCA extends Component {
   };
   // 分析记录
   recordSelect = (value, type) => {
-    // console.log(value);
     let params = {
       project_id: this.project_id
     };
@@ -3274,7 +3380,7 @@ class PCA extends Component {
   };
 
   checkedAllChange = e => {
-    let { groupcheckedArr, initialData, immutableData } = this.state;
+    let { groupcheckedArr, initialData, immutableData, chartSet } = this.state;
     if (e.target.checked) {
       initialData = JSON.parse(JSON.stringify(immutableData));
     } else {
@@ -3297,7 +3403,34 @@ class PCA extends Component {
       },
       () => {
         if (initialData.length) {
-          this.chartUpdate();
+          let category_color1 = [],
+            category_arr = [];
+          groupcheckedArr.forEach(item => {
+            if (item.checked) {
+              category_arr.push(item.name);
+            }
+          });
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+              this.chartUpdate();
+            }
+          );
         }
       }
     );
@@ -3305,7 +3438,7 @@ class PCA extends Component {
 
   checkedChange = (e, name, index) => {
     let initialData = [];
-    const { groupcheckedArr, immutableData } = this.state;
+    const { groupcheckedArr, immutableData, chartSet } = this.state;
     groupcheckedArr[index].checked = e.target.checked;
     let arr = groupcheckedArr.filter((item, index) => item.checked === true);
     groupcheckedArr.forEach((item, i) => {
@@ -3328,7 +3461,34 @@ class PCA extends Component {
           d3.select(".hull-pca").attr("opacity", 0);
           d3.select(".ellipse-pca").attr("opacity", 0);
         } else {
-          this.chartUpdate();
+          let category_color1 = [],
+            category_arr = [];
+          groupcheckedArr.forEach(item => {
+            if (item.checked) {
+              category_arr.push(item.name);
+            }
+          });
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+              this.chartUpdate();
+            }
+          );
         }
       }
     );
@@ -3360,6 +3520,99 @@ class PCA extends Component {
       }
     );
   };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        const { initialData, chartSet } = this.state;
+        initialData.forEach((item, index) => {
+          d3.selectAll(`.polygon-pca${index}`)
+            .attr(
+              "fill",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            )
+            .attr(
+              "stroke",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            );
+
+          d3.selectAll(`.subhull-pca${index}`)
+            .attr(
+              "fill",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            )
+            .attr(
+              "stroke",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            );
+
+          d3.selectAll(`.subline-pca${index}`).attr(
+            "stroke",
+            `${
+              category_color[index % valueArr[chartSet.color_name].length].color
+            }`
+          );
+
+          d3.selectAll(`.subsymbol-pca${index}`)
+            .attr(
+              "fill",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            )
+            .attr(
+              "color",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            );
+
+          d3.selectAll(`.icon-pca${index}`).attr(
+            "fill",
+            `${
+              category_color[index % valueArr[chartSet.color_name].length].color
+            }`
+          );
+        });
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
+
   render() {
     const {
       chartSet,
@@ -3392,7 +3645,9 @@ class PCA extends Component {
       topArr,
       topValue,
       bottomValue,
-      placeholder
+      placeholder,
+      modalVisible,
+      category_color
     } = this.state;
     const menu = (
       <Menu>
@@ -3453,6 +3708,19 @@ class PCA extends Component {
     );
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="表达量分析"
           secondTitle="PCA分析"
@@ -3696,17 +3964,26 @@ class PCA extends Component {
                                 : {}
                             }
                           > */}
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
+
                           <MultiCheckboxComponent
                             {...{
                               labelName: "图表样式",

@@ -6,7 +6,8 @@ import Exporting from "highcharts/modules/exporting";
 import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
 import { annovar_data } from "../../../utils/collapseData";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import SampleListSelect from "../../common/SampleListSelect";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -17,6 +18,7 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import {
   valueArr,
+  coloArr,
   DownloadBtn,
   UpdownLinkage,
   SelectComponent,
@@ -172,7 +174,9 @@ class Annovar extends Component {
       columns: [],
       reSet: false,
       loading: false,
-      searchValue: ""
+      searchValue: "",
+      category_color: [],
+      modalVisible: false
     };
 
     this.project_id =
@@ -202,7 +206,7 @@ class Annovar extends Component {
             ascBarData = JSON.parse(
               JSON.stringify(data.res.plot_data.bar_plot)
             );
-            ascBarData.sort(function(a, b) {
+            ascBarData.sort(function (a, b) {
               return a[1] - b[1];
             });
           }
@@ -211,7 +215,7 @@ class Annovar extends Component {
             ascPieData = JSON.parse(
               JSON.stringify(data.res.plot_data.pie_plot)
             );
-            ascPieData.sort(function(a, b) {
+            ascPieData.sort(function (a, b) {
               return a.y - b.y;
             });
           }
@@ -232,7 +236,7 @@ class Annovar extends Component {
               this.setState({
                 reSet: false
               });
-              this.highchartsFn();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -252,9 +256,14 @@ class Annovar extends Component {
       barData,
       pieData,
       ascBarData,
-      ascPieData
+      ascPieData,
+      category_color
     } = this.state;
-    Highcharts.error = function(code) {
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -283,7 +292,7 @@ class Annovar extends Component {
       credits: {
         enabled: false
       },
-      colors: valueArr[chartSet.color_name],
+      colors: colors,
       title: {
         text: themeSet.main_title,
         style: {
@@ -337,7 +346,7 @@ class Annovar extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -678,9 +687,10 @@ class Annovar extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
-        params = {
-          colors: valueArr[value]
-        };
+        this.setState({
+          chartSet: chartSet
+        });
+        this.resizeChange("color_name");
       } else {
         params = {
           plotOptions: {
@@ -700,10 +710,6 @@ class Annovar extends Component {
         }
       };
     }
-    this.setState({
-      chartSet,
-      xAxisSet
-    });
     if (!barData.length) return;
     this.chartInstance.update(params);
   };
@@ -862,11 +868,39 @@ class Annovar extends Component {
     }
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
+    const { barData, chartSet, category_color } = this.state;
+    let category_arr = [];
+    barData.forEach(item => {
+      category_arr.push(item[0]);
+    });
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
         this.setState(
           {
             width: clientWidth * 1.0,
@@ -919,6 +953,35 @@ class Annovar extends Component {
     storageRequest(params);
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
+
   render() {
     const {
       chartSet,
@@ -931,10 +994,25 @@ class Annovar extends Component {
       reSet,
       loading,
       activeKey,
-      isFold
+      isFold,
+      modalVisible,
+      category_color
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="变异检测"
           secondTitle="Annovar注释"
@@ -1081,17 +1159,24 @@ class Annovar extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <div
                             className="form-details"
                             style={{ paddingTop: 10, paddingBottom: 10 }}

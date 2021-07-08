@@ -1,14 +1,14 @@
 import React, { Component } from "react";
 import PubSub from "pubsub-js";
 import * as d3 from "d3";
-import "../../../style/InteStripBarplot";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import store from "../../../redux/config/Store";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   checkBoxChangeMethod,
@@ -18,7 +18,8 @@ import {
   removeColPickMethod,
   stripscript1,
   dataConversion,
-  getGroupMethod
+  getGroupMethod,
+  getRepeatColor
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -29,6 +30,7 @@ import {
   InputAddonAnalysisComponent,
   SelectIconColumnComponent,
   valueArr,
+  coloArr,
   IconFoldComponent,
   SelectComponent
 } from "../../common/analysisCommon/FormComponent";
@@ -42,6 +44,7 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
+import "../../../style/InteStripBarplot";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -161,7 +164,12 @@ class ClassificationAnalysis extends Component {
       isFold: false,
       max_length: 0,
       legend_max_length: 0,
-      delGroup: ""
+      delGroup: "",
+
+      colorCycle: false,
+      category_color: [],
+      colorOrigin: [],
+      modalVisible: false
     };
     this.timeOut = null;
   }
@@ -225,12 +233,41 @@ class ClassificationAnalysis extends Component {
     );
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const { dataSource_chart } = this.state;
     const resize_node = document.getElementById("left-process-content");
+    const { chartSet, category_color, samples } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          let color = getRepeatColor(samples, valueArr[chartSet.color_name]);
+          samples.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = color[index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+
+          this.setState(
+            {
+              colorOrigin: color,
+              category_color: category_color1,
+              colorCycle: color.length > 50 ? true : false,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.7,
@@ -312,7 +349,10 @@ class ClassificationAnalysis extends Component {
         this.drawChart(true);
       }
       if (name === "color_name") {
-        this.drawChart();
+        this.resizeChange("color_name");
+        this.setState({
+          chartSet: chartSet
+        });
       }
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
@@ -481,7 +521,7 @@ class ClassificationAnalysis extends Component {
             groupDetail: groupDetail
           },
           () => {
-            this.drawChart();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -558,7 +598,7 @@ class ClassificationAnalysis extends Component {
             max_y: max_y
           },
           () => {
-            this.drawChart();
+            this.resizeChange("color_name");
           }
         );
       }
@@ -703,18 +743,12 @@ class ClassificationAnalysis extends Component {
       themeSet,
       yAxisSet,
       xAxisSet,
-      groupDetail,
-      max_length
+      max_length,
+      category_color
     } = this.state;
     this.state.margin.bottom =
       70 + (xAxisSet.x_text_rotate === "90" ? max_length * 3 : 0);
-    let color = valueArr[chartSet.color_name];
-    let backup_color = [...valueArr[chartSet.color_name]];
-    groupDetail.arr.forEach((item, index) => {
-      if (index >= 2) {
-        color = color.concat(backup_color);
-      }
-    });
+
     const eventsArrReverse = [...eventsArr];
     d3.select(".charts").select("svg").remove();
     const svg = d3
@@ -847,9 +881,9 @@ class ClassificationAnalysis extends Component {
         })
         .attr("fill", (d, index) => {
           if (i == 0) {
-            colorArr.push(color[index]);
+            colorArr.push(category_color[index].color);
           }
-          return color[index];
+          return category_color[index].color;
         })
         .attr("class", (d, i) => {
           return `rect_${stripscript1(samples[i])}`;
@@ -857,10 +891,13 @@ class ClassificationAnalysis extends Component {
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
             .style("visibility", "visible")
-            .style("border-color", color[i])
+            .style("border-color", category_color[i].color)
             .select(".tips-title")
             .text(columns_chart[index]);
-          d3.select(".color-circle").style("background", color[i]);
+          d3.select(".color-circle").style(
+            "background",
+            category_color[i].color
+          );
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
@@ -953,19 +990,12 @@ class ClassificationAnalysis extends Component {
       chartSet,
       groupDetail,
       legend_max_length,
-      legendSet
+      legendSet,
+      category_color
     } = this.state;
-    let color = valueArr[chartSet.color_name];
-    let backup_color = [...valueArr[chartSet.color_name]];
-    groupDetail.arr.forEach((item, index) => {
-      if (index >= 2) {
-        color = color.concat(backup_color);
-      }
-    });
+
     let legend = d3.select(".legend-container");
-
     d3.select(".legend-container").selectAll("g").remove();
-
     if (legend_pos !== "bottom") {
       d3.select(".legend-container").attr(
         "transform",
@@ -992,7 +1022,7 @@ class ClassificationAnalysis extends Component {
           .append("rect")
           .attr("width", 11)
           .attr("height", 11)
-          .attr("fill", color[i]);
+          .attr("fill", category_color[i].color);
 
         let text_details = legend_items
           .append("text")
@@ -1426,7 +1456,7 @@ class ClassificationAnalysis extends Component {
               legend_max_length: legend_max_length
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         }
@@ -1583,6 +1613,35 @@ class ClassificationAnalysis extends Component {
     this.sequence(params);
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  formValueChange = (value, name) => {
+    this.selectChartChange(value, "chartSet", name);
+  };
+
   render() {
     const {
       classificationLevelOption,
@@ -1604,10 +1663,29 @@ class ClassificationAnalysis extends Component {
       renameVisible,
       renameArr,
       updateing,
-      delGroup
+      delGroup,
+      modalVisible,
+      category_color,
+      colorCycle,
+      colorOrigin
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            colorCycle: colorCycle,
+            colorOrigin: colorOrigin,
+            reset: this.state.resetColor
+          }}
+        />
         <HeaderComponent
           firstTitle="物种组成分析"
           secondTitle="分类学组成分析"
@@ -1816,17 +1894,25 @@ class ClassificationAnalysis extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <CheckboxComponent
                             labelName="图表样式"
                             checkboxName="添加趋势线"

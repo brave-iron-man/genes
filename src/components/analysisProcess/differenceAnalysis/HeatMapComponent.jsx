@@ -3,11 +3,12 @@ import * as d3 from "d3";
 import PubSub from "pubsub-js";
 import { history } from "../../../App";
 import { Tabs, Icon, Collapse, message, Checkbox, Slider, Input } from "antd";
+import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import { heatMapComponent_data } from "../../../utils/collapseData";
@@ -22,7 +23,9 @@ import {
   IconFoldComponent,
   RadioComponent,
   heatMapColor,
-  valueArr
+  valueArr,
+  heatMapcoloArr,
+  coloArr
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
@@ -273,7 +276,14 @@ class HeatMapComponent extends Component {
       max_length: 0,
       group_max_length: 0,
       max_x_length: 0,
-      delGroup: ""
+      delGroup: "",
+
+      category_color: [],
+      category_color_group: [],
+      modalVisible: false,
+      modalVisible_group: false,
+      colorCycle: false,
+      colorOrigin: []
     };
     this.timer = null;
   }
@@ -334,12 +344,20 @@ class HeatMapComponent extends Component {
     });
   }
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
     const height_other = document.getElementById("project-overview-other");
-    const chartSet = this.state.chartSet;
     if (resize_node) {
-      const { margin, yLines, xLines, uniqueArr, max_length } = this.state;
+      const {
+        margin,
+        yLines,
+        xLines,
+        uniqueArr,
+        max_length,
+        category_color,
+        category_color_group,
+        chartSet
+      } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         if (!this.state.message_tip) {
@@ -351,10 +369,74 @@ class HeatMapComponent extends Component {
             45;
           const groupDetail = getGroupMethod(
             uniqueArr.length,
-            15, //每组个数
-            legend_max_length, //marginRight 向右移动的margin.right
-            legend_max_length //addRight 每组加上一个right
+            15,
+            legend_max_length,
+            legend_max_length
           );
+
+          if (
+            category_color.length == 0 ||
+            name == "color_name" ||
+            this.state.uploadRender == "re"
+          ) {
+            let category_color1 = [
+              { name: "lower", color: "", selected: true },
+              { name: "middle", color: "", selected: false },
+              { name: "high", color: "", selected: false }
+            ];
+            const backup_data = [...heatMapColor[chartSet.color_name]];
+            category_color1.forEach((item, index) => {
+              item.color = backup_data[index];
+            });
+            this.setState(
+              {
+                category_color: category_color1,
+                resetColor: true
+              },
+              () => {
+                this.state.resetColor = false;
+              }
+            );
+          }
+
+          if (
+            category_color_group.length == 0 ||
+            name == "column_color_name" ||
+            this.state.uploadRender == "re"
+          ) {
+            let color = valueArr[chartSet.column_color_name];
+            let backup_color = [...valueArr[chartSet.column_color_name]];
+            groupDetail.arr.forEach((item, index) => {
+              if (index >= 2) {
+                color = color.concat(backup_color);
+              }
+            });
+
+            let category_color_group1 = [];
+            uniqueArr.forEach((item, index) => {
+              let obj = {};
+              obj.name = item;
+              obj.color = color[index];
+              if (index == 0) {
+                obj["selected"] = true;
+              } else {
+                obj["selected"] = false;
+              }
+              category_color_group1.push(obj);
+            });
+            this.setState(
+              {
+                category_color_group: category_color_group1,
+                resetColor_group: true,
+                colorOrigin: color,
+                colorCycle: color.length > 50 ? true : false
+              },
+              () => {
+                this.state.resetColor_group = false;
+              }
+            );
+          }
+
           const columnLength = uniqueArr.length;
           groupDetail.arr.forEach((item, index) => {
             if (index == 0) {
@@ -469,7 +551,10 @@ class HeatMapComponent extends Component {
     const chartSet = this.state.chartSet;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
-      this.createHeatMap();
+      this.resizeChange(name);
+      this.setState({
+        chartSet: chartSet
+      });
     }
   };
 
@@ -809,32 +894,13 @@ class HeatMapComponent extends Component {
       treeDepth_num,
       legendSet,
       groupDetail,
-      legend_max_length
+      legend_max_length,
+      category_color_group,
+      category_color
     } = this.state;
 
     this.state.backup_xLines = [];
     this.state.backup_yLines = [];
-
-    if (uniqueArr.length > 50) {
-      let numbers = Math.ceil(uniqueArr.length / 50);
-      for (let key in valueArr) {
-        let newArr = [];
-        for (let i = 0; i < numbers; i++) {
-          valueArr[key].forEach(item => {
-            newArr.push(item);
-          });
-        }
-        valueArr[key] = newArr;
-      }
-    }
-
-    let color = valueArr[chartSet.column_color_name];
-    // let backup_color = [...valueArr[chartSet.column_color_name]];
-    // groupDetail.arr.forEach((item, index) => {
-    //   if (index >= 2) {
-    //     color = color.concat(backup_color);
-    //   }
-    // });
 
     /*
       横向树状图所需要的变量
@@ -895,7 +961,10 @@ class HeatMapComponent extends Component {
     /*
      正式绘图 
     */
-    const colors = heatMapColor[chartSet.color_name];
+    const colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
 
     d3.selectAll(".charts").select("svg").remove();
 
@@ -1246,7 +1315,7 @@ class HeatMapComponent extends Component {
       })
       .attr("height", this.state.groupHeight - 3)
       .style("fill", d => {
-        return color[d.group];
+        return category_color_group[d.group].color;
       });
 
     const group_legend_container = svg
@@ -1270,7 +1339,7 @@ class HeatMapComponent extends Component {
         .attr("class", "rect-group")
         .attr("height", 20)
         .attr("width", 20)
-        .style("fill", color[i])
+        .style("fill", category_color_group[i].color)
         .attr("transform", `translate(0,10)`);
 
       let text_details = group_legend_container
@@ -2027,11 +2096,13 @@ class HeatMapComponent extends Component {
               uniqueArr: data.uniqueArr,
               max_length: max_length,
               max_x_length: max_x_length,
-              group_max_length: group_max_length
+              group_max_length: group_max_length,
+              uploadRender: "re"
             },
             () => {
               this.timer = setTimeout(() => {
                 this.resizeChange();
+                this.state.uploadRender = "";
               }, 500);
             }
           );
@@ -2250,6 +2321,64 @@ class HeatMapComponent extends Component {
     );
   };
 
+  formValueChangeGroup = value => {
+    this.selectChartChange(value, "chartSet", "column_color_name");
+  };
+
+  formValueChange = value => {
+    this.selectChartChange(value, "chartSet", "color_name");
+  };
+
+  modalContentGroup = () => {
+    this.setState({
+      modalVisible_group: true
+    });
+  };
+
+  handleCancel_group = category_color => {
+    this.setState({
+      modalVisible_group: false,
+      category_color_group: category_color
+    });
+  };
+
+  handleOk_group = category_color => {
+    this.setState(
+      {
+        modalVisible_group: false,
+        category_color_group: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       TopN,
@@ -2275,11 +2404,48 @@ class HeatMapComponent extends Component {
       renameArr,
       updateing,
       legendSet,
-      delGroup
+      delGroup,
+
+      category_color,
+      category_color_group,
+      modalVisible,
+      modalVisible_group,
+      colorCycle,
+      colorOrigin
     } = this.state;
 
     return (
       <div className="analysis-container">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: heatMapcoloArr,
+            valueArr: heatMapColor,
+            color_name: chartSet.color_name,
+            formValueChange: this.formValueChange,
+            reset: this.state.resetColor
+          }}
+        />
+
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible_group,
+            handleCancel: this.handleCancel_group,
+            handleOk: this.handleOk_group,
+            category_color: category_color_group,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.column_color_name,
+            formValueChange: this.formValueChangeGroup,
+            reset: this.state.resetColor_group,
+            colorCycle: colorCycle,
+            colorOrigin: colorOrigin
+          }}
+        />
+
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="物种组成热图"
@@ -2496,17 +2662,25 @@ class HeatMapComponent extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContent}
+                            />
+                          </div>
                           <CheckboxComponent
                             labelName="样品分组"
                             checkboxName="显示样品分组"
@@ -2514,19 +2688,26 @@ class HeatMapComponent extends Component {
                             checkboxChartChange={this.checkboxChartChangeGroup}
                             disabled={this.state.checkDisabled}
                           />
-
-                          <SelectIconColumnComponent
-                            value={chartSet.column_color_name}
-                            labelName="分组颜色"
-                            disabled={this.state.disabled}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "column_color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.column_color_name}
+                              isValue={true}
+                              labelName="分组颜色"
+                              disabled={this.state.disabled}
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "column_color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={this.modalContentGroup}
+                            />
+                          </div>
 
                           <CheckboxComponent
                             labelName="图表样式"
