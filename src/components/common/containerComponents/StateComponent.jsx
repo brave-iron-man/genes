@@ -577,6 +577,16 @@ const IntelligentGuideButton = props => {
   );
 };
 
+const TooltipVertical = props => {
+  return (
+    <div className="tooltip-vertical-component">
+      <div className="tv-component-"></div>
+    </div>
+  );
+};
+
+const TooltipHorizontal = props => {};
+
 class IntelligentGuideMask extends Component {
   state = {
     mask: true,
@@ -689,7 +699,7 @@ class IntelligentGuideMask extends Component {
           <div className="igm-record-left"></div>
           <div className="igm-record-center">
             <div className="igmr-center-nav"></div>
-            <div className="igmr-center-header"></div>
+            <div className="igmr-center-header igmr-center-header--highlight"></div>
             <div className="igmr-center-title">
               <div className="igmrc-title-left"></div>
               <div className="igmrc-title-right">
