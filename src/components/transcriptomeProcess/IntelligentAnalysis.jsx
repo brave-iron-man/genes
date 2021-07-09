@@ -210,6 +210,9 @@ export default class IntelligentAnalysis extends Component {
     delVisible: false,
     intelligentRefresh:
       sessionStorage.getItem("intelligentRefresh") === "false" ? false : true,
+
+    submitState: false,
+    recordState: false,
   };
 
   componentDidMount() {
@@ -237,9 +240,11 @@ export default class IntelligentAnalysis extends Component {
       }
     );
 
-    $(window).on("scroll", () => {
-      console.log(11);
-    });
+    this.guidePage();
+
+    // $(window).on("scroll", () => {
+    //   console.log($(document).scrollTop());
+    // });
   }
   componentWillUnmount() {
     clearTimeout(intelligentMainTimer);
@@ -339,6 +344,7 @@ export default class IntelligentAnalysis extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          this.autoguide();
           message.success(
             <span
               style={{
@@ -354,7 +360,7 @@ export default class IntelligentAnalysis extends Component {
             </span>
           );
           this.setState({
-            activeKey: "2",
+            // activeKey: "2",
             submitRecord: data.record,
           });
           this.records();
@@ -549,6 +555,38 @@ export default class IntelligentAnalysis extends Component {
           reload: false,
         });
       });
+  };
+
+  // 一键分析提交页引导
+  guidePage = () => {
+    handleFetchPostJson(api.guide_page, {
+      page: "auto_trans",
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            submitState: !!data.tag,
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  // 一键分析记录页引导
+  autoguide = () => {
+    handleFetchGet(api.auto_guide)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            activeKey: "2",
+            // paramsCollapse: false,
+            // recordState: true,
+            paramsCollapse: !data.tag,
+            recordState: !!data.tag,
+          });
+        }
+      })
+      .catch(err => {});
   };
 
   // 提交分析、分析记录切换
@@ -850,6 +888,10 @@ export default class IntelligentAnalysis extends Component {
     );
   };
 
+  scrollGuide = value => {
+    $("html, body").animate({ scrollTop: value || 0 }, 100);
+  };
+
   render() {
     const {
       expandedKeys,
@@ -887,10 +929,16 @@ export default class IntelligentAnalysis extends Component {
       delVisible,
       analysisState,
       intelligentRefresh,
+      submitState,
+      recordState,
     } = this.state;
     return (
       <div className="intelligent-analysis-page">
-        {/* <IntelligentGuideMask /> */}
+        <IntelligentGuideMask
+          submit={submitState}
+          record={recordState}
+          scroll={this.scrollGuide}
+        />
         <TranscriptomeHeaderComponent firstTitle="一键分析" />
         <div className="ia-page-content">
           <Tabs

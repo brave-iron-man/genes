@@ -136,6 +136,7 @@
 }
 
 .intelligent-guide-mask {
+  display: inline-table;
   position: absolute;
   left: 0;
   top: 0;
@@ -266,6 +267,7 @@
   }
 
   .igmr-center-header {
+    position: relative;
     height: 50px;
     background: rgba(63, 71, 82, 0.37);
   }
@@ -285,6 +287,7 @@
   }
 
   .igmrct-right-bottom {
+    position: relative;
     width: 42px;
     height: 42px;
     background: rgba(63, 71, 82, 0.37);
@@ -305,8 +308,19 @@
   }
 
   .igmrcc-area-select {
+    position: relative;
     height: 54px;
     background: rgba(63, 71, 82, 0.37);
+  }
+
+  .igmrcca-select-tooltip {
+    position: absolute;
+    top: 50%;
+    left: 480px;
+    font-size: 16px;
+    font-family: "PingFang";
+    color: #53a9ff;
+    transform: translateY(-50%);
   }
 
   .igmrcc-area-part {
@@ -315,13 +329,20 @@
   }
 
   .igmrcc-area-detail {
-    height: 534px;
+    position: relative;
+    height: 630px;
+    // height: 534px;
     background: rgba(63, 71, 82, 0.37);
   }
 
   .igmrcc-area-intelligent {
+    position: relative;
     height: 54px;
     background: rgba(63, 71, 82, 0.37);
+  }
+  .igmrcc-area-refreshpart {
+    background: rgba(63, 71, 82, 0.37);
+    height: 41px;
   }
 
   .igmrcc-area-table,
@@ -329,9 +350,10 @@
     display: flex;
   }
 
-  .igmrccai-refresh-left {
+  .igmrcca-refresh-left {
+    position: relative;
     width: 256px;
-    height: 88px;
+    height: 95px;
     background: rgba(63, 71, 82, 0.37);
   }
 
@@ -341,17 +363,20 @@
   }
 
   .igmrcca-table-left {
-    width: 680px;
-    height: 162px;
+    position: relative;
+    width: 768px;
+    height: 163px;
     background: rgba(63, 71, 82, 0.37);
   }
 
   .igmrcca-table-right {
-    width: 476px;
+    width: 388px;
     background: rgba(63, 71, 82, 0.37);
   }
-  // .igmr-center-footer {
-  // }
+  .igmr-center-footer {
+    height: calc(~"100% - 965px - 62px - 50px - 93px");
+    background: rgba(63, 71, 82, 0.37);
+  }
 
   .igmsrc-content-name--highlight,
   .igmsrc-content-sample--highlight,
@@ -361,9 +386,65 @@
   .igmrcc-area-select--highlight,
   .igmrcc-area-detail--highlight,
   .igmrcc-area-intelligent--highlight,
-  .igmrcca-refresh-left--hightlight,
+  .igmrcca-refresh-left--highlight,
   .igmrcca-table-left--highlight {
     background: inherit;
+  }
+
+  .igmrcca-select-box {
+    position: absolute;
+    right: 0;
+    top: 99px;
+  }
+
+  .igmrcca-detail-box,
+  .igmrccat-left-box,
+  .igmrc-header-successbox,
+  .igmrcca-intelligent-box {
+    position: absolute;
+    right: 0;
+    bottom: -40px;
+  }
+
+  .igmrccar-left-box {
+    position: absolute;
+    left: 0;
+    bottom: -40px;
+  }
+
+  .igmrctr-bottom-tooltip {
+    position: absolute;
+    left: -270px;
+    top: -10px;
+  }
+
+  .igmrctr-bottom-box {
+    position: absolute;
+    right: 0;
+    bottom: -60px;
+  }
+
+  .igmrccat-left-tooltip {
+    position: absolute;
+    right: -377px;
+    top: 36px;
+  }
+
+  .igmrc-header-running,
+  .igmrc-header-failed {
+    position: absolute;
+    top: -46px;
+  }
+  .igmrc-header-running {
+    right: 317px;
+  }
+  .igmrc-header-failed {
+    right: 161px;
+  }
+  .igmrc-header-success {
+    position: absolute;
+    bottom: -43px;
+    right: 238px;
   }
 }
 
@@ -437,5 +518,65 @@
   .igb-next-txt {
     position: absolute;
     right: 51px;
+  }
+}
+
+.tooltip-vertical-component {
+  position: relative;
+  // cursor: pointer;
+
+  .tv-component-block {
+    display: flex;
+    width: 96px;
+    padding: 7px 0;
+    justify-content: center;
+    font-size: 14px;
+    font-family: "PingFang";
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.6);
+    background: #fff;
+  }
+
+  .tv-component-icon {
+    position: absolute;
+    color: #fff;
+    font-size: 16px;
+    bottom: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .tv-component-success {
+    bottom: 30px;
+  }
+}
+
+.tooltip-horizontal-component {
+  position: relative;
+  .th-component-block {
+    position: relative;
+    z-index: 1;
+    width: 364px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-family: "PingFang";
+    color: #53a9ff;
+    background: #fff;
+  }
+  .th-component-entrywidth {
+    width: 255px;
+  }
+
+  .th-component-icon {
+    position: absolute;
+    color: #fff;
+    font-size: 16px;
+    top: 50%;
+    left: -11px;
+    transform: translateY(-50%);
+  }
+
+  .th-component-entry {
+    left: 250px;
   }
 }

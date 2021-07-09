@@ -580,16 +580,49 @@ const IntelligentGuideButton = props => {
 const TooltipVertical = props => {
   return (
     <div className="tooltip-vertical-component">
-      <div className="tv-component-"></div>
+      <div className="tv-component-block">{props.value}</div>
+      <Icon
+        type={`${props.type === "success" ? "caret-up" : "caret-down"}`}
+        className={`tv-component-icon ${
+          props.type === "success" ? " tv-component-success" : ""
+        }`}
+      />
     </div>
   );
 };
 
-const TooltipHorizontal = props => {};
+const TooltipHorizontal = props => {
+  return (
+    <div className="tooltip-horizontal-component">
+      <div
+        className={`th-component-block ${
+          props.type === "entry" ? " th-component-entrywidth" : ""
+        }`}
+      >
+        {props.value}
+      </div>
+      <Icon
+        type={`${props.type === "entry" ? "caret-right" : "caret-left"}`}
+        className={`th-component-icon ${
+          props.type === "entry" ? " th-component-entry" : ""
+        }`}
+      />
+    </div>
+  );
+};
 
 class IntelligentGuideMask extends Component {
   state = {
-    mask: true,
+    scrollObj: {
+      0: 200,
+      1: 500,
+      // 1: 364,
+      4: 0,
+    },
+    submitUpdate: false,
+    submitState: false,
+    recordUpdate: false,
+    recordState: false,
     submitArr: [
       {
         state: true,
@@ -625,33 +658,85 @@ class IntelligentGuideMask extends Component {
         parentClassActive: " igmsrc-content-params--highlight",
       },
     ],
+    recordArr: [true, false, false, false, false, false, false],
   };
-
-  submitFn = (index, subType, type) => {
-    let { submitArr, mask } = this.state;
-    if (type === "submit") {
-      if (index !== submitArr.length - 1 && subType !== "skip") {
-        submitArr.forEach(item => {
-          item.state = false;
-        });
-        submitArr[index + 1].state = true;
-      }
+  componentDidMount() {
+    this.setState({
+      submitState: this.props.submit,
+    });
+  }
+  componentDidUpdate(nextProps, nextState) {
+    // console.log(nextProps);
+    // console.log(nextState);
+    if (
+      nextProps.submit !== this.state.submitState &&
+      !this.state.submitUpdate
+    ) {
       this.setState({
-        submitArr,
-        mask:
-          subType === "skip"
-            ? false
-            : index === submitArr.length - 1
-            ? false
-            : true,
+        submitUpdate: true,
+        submitState: true,
       });
     }
+    if (
+      nextProps.record !== this.state.recordState &&
+      !this.state.recordUpdate
+    ) {
+      this.setState({
+        recordUpdate: true,
+        recordState: true,
+      });
+    }
+  }
+  submitFn = (index, subType, type) => {
+    let { submitArr } = this.state;
+    if (index !== submitArr.length - 1 && subType !== "skip") {
+      submitArr.forEach(item => {
+        item.state = false;
+      });
+      submitArr[index + 1].state = true;
+    }
+    this.setState({
+      submitArr,
+      submitState:
+        subType === "skip"
+          ? false
+          : index === submitArr.length - 1
+          ? false
+          : true,
+    });
+  };
+  recordFn = (index, type) => {
+    let { recordArr, scrollObj } = this.state;
+    if (type === "button" && index !== recordArr.length - 1) {
+      recordArr.forEach((item, i) => {
+        recordArr[i] = false;
+      });
+      recordArr[index + 1] = true;
+      console.log(index);
+      if (index === 0 || index === 1 || index === 4) {
+        this.props.scroll(scrollObj[index]);
+      }
+    } else {
+      recordArr.forEach((item, i) => {
+        recordArr[i] = false;
+      });
+    }
+    this.setState({
+      recordArr,
+      recordState:
+        type === "skip" ? false : index === recordArr.length - 1 ? false : true,
+    });
   };
   render() {
-    let { submitArr, mask } = this.state;
+    let { submitArr, recordArr, submitState, recordState } = this.state;
+
     return (
-      <div className={`intelligent-guide-mask ${mask ? "" : " hide"}`}>
-        {/* <div className="ig-mask-submit">
+      <div
+        className={`intelligent-guide-mask ${
+          submitState || recordState ? "" : " hide"
+        }`}
+      >
+        <div className={`ig-mask-submit ${submitState ? "" : " hide"}`}>
           <div className="igm-submit-left"></div>
           <div className="igm-submit-right">
             <div className="igms-right-top"></div>
@@ -694,32 +779,202 @@ class IntelligentGuideMask extends Component {
             </div>
             <div className="igms-right-footer"></div>
           </div>
-        </div> */}
-        <div className="ig-mask-record">
+        </div>
+        <div className={`ig-mask-record ${recordState ? "" : " hide"}`}>
           <div className="igm-record-left"></div>
           <div className="igm-record-center">
             <div className="igmr-center-nav"></div>
-            <div className="igmr-center-header igmr-center-header--highlight"></div>
+            <div
+              className={`igmr-center-header ${
+                recordArr[6] ? " igmr-center-header--highlight" : ""
+              }`}
+            >
+              <div
+                className={`igmrc-header-box ${recordArr[6] ? "" : " hide"}`}
+              >
+                <div className="igmrc-header-running">
+                  <TooltipVertical value="分析中" />
+                </div>
+                <div className="igmrc-header-failed">
+                  <TooltipVertical value="失败" />
+                </div>
+                <div className="igmrc-header-success">
+                  <TooltipVertical value="完成" type="success" />
+                </div>
+              </div>
+              <div
+                className={`igmrc-header-successbox ${
+                  recordArr[6] ? "" : " hide"
+                }`}
+              >
+                <IntelligentGuideButton
+                  next="完成"
+                  click={this.recordFn}
+                  index={6}
+                />
+              </div>
+            </div>
             <div className="igmr-center-title">
               <div className="igmrc-title-left"></div>
               <div className="igmrc-title-right">
                 <div className="igmrct-right-top"></div>
-                <div className="igmrct-right-bottom"></div>
+                <div
+                  className={`igmrct-right-bottom ${
+                    recordArr[5] ? " igmrct-right-bottom--highlight" : ""
+                  }`}
+                >
+                  <div
+                    className={`igmrctr-bottom-tooltip ${
+                      recordArr[5] ? "" : " hide"
+                    }`}
+                  >
+                    <TooltipHorizontal
+                      type="entry"
+                      value="分析快捷入口，可查看分析记录完成页面跳转。"
+                    />
+                  </div>
+                  <div
+                    className={`igmrctr-bottom-box ${
+                      recordArr[5] ? "" : " hide"
+                    }`}
+                  >
+                    <IntelligentGuideButton
+                      skip="跳过"
+                      next="下一步"
+                      click={this.recordFn}
+                      index={5}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
             <div className="igmr-center-content">
               <div className="igmrc-content-area">
-                <div className="igmrcc-area-select"></div>
+                <div
+                  className={`igmrcc-area-select ${
+                    recordArr[0] ? " igmrcc-area-select--highlight" : ""
+                  }`}
+                >
+                  <div
+                    className={`igmrcca-select-tooltip ${
+                      recordArr[0] ? "" : " hide"
+                    }`}
+                  >
+                    查看或者删除记录号
+                  </div>
+                  <div
+                    className={`igmrcca-select-box ${
+                      recordArr[0] ? "" : " hide"
+                    }`}
+                  >
+                    <IntelligentGuideButton
+                      skip="跳过"
+                      next="下一步"
+                      click={this.recordFn}
+                      index={0}
+                    />
+                  </div>
+                </div>
                 <div className="igmrcc-area-part"></div>
-                <div className="igmrcc-area-detail"></div>
+                <div
+                  className={`igmrcc-area-detail ${
+                    recordArr[1] ? " igmrcc-area-detail--highlight" : ""
+                  }`}
+                >
+                  <div
+                    className={`igmrcca-detail-box ${
+                      recordArr[1] ? "" : " hide"
+                    }`}
+                  >
+                    <IntelligentGuideButton
+                      skip="跳过"
+                      next="下一步"
+                      click={this.recordFn}
+                      index={1}
+                    />
+                  </div>
+                </div>
                 <div className="igmrcc-area-part"></div>
-                <div className="igmrcc-area-intelligent"></div>
-                <div className="igmrcc-area-refresh">
-                  <div className="igmrcca-refresh-left"></div>
+                <div
+                  className={`igmrcc-area-intelligent ${
+                    recordArr[2]
+                      ? " igmrcc-area-intelligent--highlight"
+                      : !recordArr[2] || !recordArr[3] || recordArr[3]
+                      ? " hide"
+                      : ""
+                  }`}
+                >
+                  <div
+                    className={`igmrcca-intelligent-box ${
+                      recordArr[2] ? "" : " hide"
+                    }`}
+                  >
+                    <IntelligentGuideButton
+                      skip="跳过"
+                      next="下一步"
+                      click={this.recordFn}
+                      index={2}
+                    />
+                  </div>
+                </div>
+                <div
+                  className={`igmrcc-area-refreshpart ${
+                    !recordArr[2] && (!recordArr[3] || recordArr[3])
+                      ? " hide"
+                      : ""
+                  }`}
+                ></div>
+                <div
+                  className={`igmrcc-area-refresh ${
+                    recordArr[2] ? " hide" : ""
+                  }`}
+                >
+                  <div
+                    className={`igmrcca-refresh-left ${
+                      recordArr[3] ? " igmrcca-refresh-left--highlight" : ""
+                    }`}
+                  >
+                    <div
+                      className={`igmrccar-left-box ${
+                        recordArr[3] ? "" : " hide"
+                      }`}
+                    >
+                      <IntelligentGuideButton
+                        skip="跳过"
+                        next="下一步"
+                        click={this.recordFn}
+                        index={3}
+                      />
+                    </div>
+                  </div>
                   <div className="igmrcca-refresh-right"></div>
                 </div>
                 <div className="igmrcc-area-table">
-                  <div className="igmrcca-table-left"></div>
+                  <div
+                    className={`igmrcca-table-left ${
+                      recordArr[4] ? " igmrcca-table-left--highlight" : ""
+                    }`}
+                  >
+                    <div
+                      className={`igmrccat-left-tooltip ${
+                        recordArr[4] ? "" : " hide"
+                      }`}
+                    >
+                      <TooltipHorizontal value="实时查看任务状态，当分析状态为完成时，点击记录编号的可快速获取相应分析内容。" />
+                    </div>
+                    <div
+                      className={`igmrccat-left-box ${
+                        recordArr[4] ? "" : " hide"
+                      }`}
+                    >
+                      <IntelligentGuideButton
+                        skip="跳过"
+                        next="下一步"
+                        click={this.recordFn}
+                        index={4}
+                      />
+                    </div>
+                  </div>
                   <div className="igmrcca-table-right"></div>
                 </div>
               </div>

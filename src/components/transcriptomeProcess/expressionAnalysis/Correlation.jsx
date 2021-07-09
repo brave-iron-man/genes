@@ -14,7 +14,7 @@ import {
   searchMethod,
   debounce,
   dataReorganization,
-  fontsize_list
+  fontsize_list,
 } from "../../../utils/tableMethods";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -30,7 +30,7 @@ import {
   heatMapcoloArr,
   valueArr,
   coloArr,
-  SelectIconColumnComponent
+  SelectIconColumnComponent,
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { correlation_data } from "../../../utils/collapseData";
@@ -41,7 +41,7 @@ import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import {
   StorageReport,
-  storageRequest
+  storageRequest,
 } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
 
@@ -51,16 +51,16 @@ const { Panel } = Collapse;
 const exportArr = [
   {
     value: "下载 png",
-    type: "png"
+    type: "png",
   },
   {
     value: "下载 pdf",
-    type: "pdf"
+    type: "pdf",
   },
   {
     value: "下载 svg",
-    type: "svg"
-  }
+    type: "svg",
+  },
 ];
 
 const long_chapter = "4_expression/4.5_correlation";
@@ -86,13 +86,13 @@ class Correlation extends Component {
         number: true,
         width_coe: 6,
         height_coe: 6,
-        text_font_size: 10
+        text_font_size: 10,
       },
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
         main_title_size: "12",
-        main_title_color: "#000000"
+        main_title_color: "#000000",
       },
       xAxisSet: {
         x_title: "",
@@ -101,7 +101,7 @@ class Correlation extends Component {
         x_title_color: "#000000",
         x_text_size: "12",
         x_text_font: "Arial",
-        x_text_color: "#000000"
+        x_text_color: "#000000",
       },
       yAxisSet: {
         y_title: "",
@@ -110,7 +110,7 @@ class Correlation extends Component {
         y_title_color: "#000000",
         y_text_size: "12",
         y_text_font: "Arial",
-        y_text_color: "#000000"
+        y_text_color: "#000000",
       },
       legendSet: {
         legend_title: "",
@@ -119,7 +119,7 @@ class Correlation extends Component {
         legend_title_color: "#000000",
         legend_text_font: "Arial",
         legend_text_size: "12",
-        legend_text_color: "#000000"
+        legend_text_color: "#000000",
       },
 
       width: 0,
@@ -128,7 +128,7 @@ class Correlation extends Component {
         top: 50,
         left: 60,
         bottom: 0,
-        right: 0
+        right: 0,
       },
       gridSizeWidth: 0,
       gridSizeHeight: 0,
@@ -181,7 +181,7 @@ class Correlation extends Component {
       category_color: [],
       category_color_group: [],
       modalVisible: false,
-      modalVisible_group: false
+      modalVisible_group: false,
     };
   }
 
@@ -190,11 +190,11 @@ class Correlation extends Component {
     if (state && state.state !== "failed") {
       this.sequence({
         record: state.record || state.name,
-        project_id: this.state.project_id
+        project_id: this.state.project_id,
       });
       this.setState({
         activeKey: "2",
-        recordValue: state.record || state.name
+        recordValue: state.record || state.name,
       });
       history.push(location.pathname);
     } else {
@@ -217,7 +217,7 @@ class Correlation extends Component {
         requestParams =
           data.state === "successful"
             ? {
-                record: data.name
+                record: data.name,
               }
             : {};
         recordParams = data.state === "successful" ? data.name : "origin";
@@ -228,18 +228,18 @@ class Correlation extends Component {
         activeKey:
           data.operateType === "taskRoute" && data.state === "successful"
             ? "2"
-            : preState.activeKey
+            : preState.activeKey,
       }));
       this.sequence({
         ...requestParams,
-        project_id: this.state.project_id
+        project_id: this.state.project_id,
       });
     });
   }
 
   foldCallBack = value => {
     this.setState({
-      isFold: value
+      isFold: value,
     });
     this.resizeChange();
   };
@@ -254,7 +254,7 @@ class Correlation extends Component {
         category_color,
         category_color_group,
         chartSet,
-        uniqueArr
+        uniqueArr,
       } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -266,7 +266,7 @@ class Correlation extends Component {
           let category_color1 = [
             { name: "lower", color: "", selected: true },
             { name: "middle", color: "", selected: false },
-            { name: "high", color: "", selected: false }
+            { name: "high", color: "", selected: false },
           ];
           category_color1.forEach((item, index) => {
             item.color = heatMapColor[chartSet.color_name][index];
@@ -274,7 +274,7 @@ class Correlation extends Component {
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
             },
             () => {
               this.state.resetColor = false;
@@ -302,7 +302,7 @@ class Correlation extends Component {
           this.setState(
             {
               category_color_group: category_color_group1,
-              resetColor_group: true
+              resetColor_group: true,
             },
             () => {
               this.state.resetColor_group = false;
@@ -341,7 +341,7 @@ class Correlation extends Component {
     chartSet[name] = value;
     this.setState(
       {
-        chartSet: chartSet
+        chartSet: chartSet,
       },
       () => {
         if (name == "text_font_size") {
@@ -367,7 +367,7 @@ class Correlation extends Component {
         {
           chartSet: chartSet,
           groupHeight: value ? 20 : -2,
-          disabled: chartSet.show_group == "1" ? false : true
+          disabled: chartSet.show_group == "1" ? false : true,
         },
         () => {
           if (name === "type" || name === "show_group") {
@@ -383,7 +383,7 @@ class Correlation extends Component {
     } else {
       this.setState(
         {
-          chartSet: chartSet
+          chartSet: chartSet,
         },
         () => {
           if (name === "type" || name === "show_group") {
@@ -404,7 +404,7 @@ class Correlation extends Component {
     chartSet[name] = value;
     this.setState(
       {
-        chartSet: chartSet
+        chartSet: chartSet,
       },
       () => {
         this.resizeChange();
@@ -431,7 +431,7 @@ class Correlation extends Component {
       themeSet: themeSet,
       xAxisSet: xAxisSet,
       yAxisSet: yAxisSet,
-      legendSet: legendSet
+      legendSet: legendSet,
     });
   };
 
@@ -554,10 +554,10 @@ class Correlation extends Component {
           xAxisSet: xAxisSet,
           yAxisSet: yAxisSet,
           legendSet: legendSet,
-          chartSet: chartSet
+          chartSet: chartSet,
         });
         $(el).colpickHide();
-      }
+      },
     });
   };
 
@@ -656,7 +656,7 @@ class Correlation extends Component {
       treeDepth_num,
       legendSet,
       category_color_group,
-      category_color
+      category_color,
     } = this.state;
 
     this.state.backup_xLines = [];
@@ -714,7 +714,7 @@ class Correlation extends Component {
 
     this.setState({
       toRight: toRight,
-      toBottom: toBottom
+      toBottom: toBottom,
     });
 
     /*
@@ -824,7 +824,7 @@ class Correlation extends Component {
       }),
       d3.max(heatMapData, d => {
         return d.value;
-      })
+      }),
     ];
 
     const data_tip_backup = [];
@@ -1067,7 +1067,7 @@ class Correlation extends Component {
       let obj = {
         x: 0,
         w: 0,
-        group: 0
+        group: 0,
       };
       obj.x = nums;
       nums += item.data.length;
@@ -1227,7 +1227,7 @@ class Correlation extends Component {
     for (let i = 0; i < yLines.length; i++) {
       yLines_num.push({
         name: yLines[i],
-        num: gridSizeHeight / 2 + i * gridSizeHeight
+        num: gridSizeHeight / 2 + i * gridSizeHeight,
       });
     }
 
@@ -1253,7 +1253,7 @@ class Correlation extends Component {
       this.state.backup_yLines.push({
         id: "yLines_" + item.id,
         name: item.data.name,
-        isClick: false
+        isClick: false,
       });
       if (item.children) {
         if (item.depth === 1) {
@@ -1293,7 +1293,7 @@ class Correlation extends Component {
         if (item === data.name) {
           outsideX1.push({
             name: item,
-            x: data.num + toBottom
+            x: data.num + toBottom,
           });
         }
       }
@@ -1356,7 +1356,7 @@ class Correlation extends Component {
     for (let i = 0; i < xLines.length; i++) {
       xLines_num.push({
         name: xLines[i],
-        num: gridSizeWidth / 2 + i * gridSizeWidth
+        num: gridSizeWidth / 2 + i * gridSizeWidth,
       });
     }
 
@@ -1382,7 +1382,7 @@ class Correlation extends Component {
       this.state.backup_xLines.push({
         id: "xLines_" + item.id,
         name: item.data.name,
-        isClick: false
+        isClick: false,
       });
       if (item.children) {
         if (item.depth === 1) {
@@ -1423,7 +1423,7 @@ class Correlation extends Component {
         if (item === data.name) {
           outsideX2.push({
             name: item,
-            x: data.num + toRight
+            x: data.num + toRight,
           });
         }
       }
@@ -1538,7 +1538,7 @@ class Correlation extends Component {
     nodes_arr.forEach(item => {
       all_arr.push({
         id: (lines_tip === "xLines" ? "xLines_" : "yLines_") + item.id,
-        name: item.data.name
+        name: item.data.name,
       });
     });
 
@@ -1599,7 +1599,7 @@ class Correlation extends Component {
 
     this.setState({
       xSelectedArr: [...new Set(xSelectedArr)],
-      ySelectedArr: [...new Set(ySelectedArr)]
+      ySelectedArr: [...new Set(ySelectedArr)],
     });
 
     this.state.xLines.forEach(item => {
@@ -1642,7 +1642,7 @@ class Correlation extends Component {
         id_arr.push({
           id: (lines_tip === "xLines" ? "xLines_" : "yLines_") + item.id,
           name: item.data.name,
-          isClick: false
+          isClick: false,
         });
         if (item.children) {
           this.getAllChildrenMethod(item.children, id_arr, lines_tip);
@@ -1716,8 +1716,8 @@ class Correlation extends Component {
       type: type,
       size: [
         this.state.width + this.state.toRight,
-        this.state.height + this.state.toBottom
-      ]
+        this.state.height + this.state.toBottom,
+      ],
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1733,13 +1733,13 @@ class Correlation extends Component {
 
   selectChange = (name, value) => {
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
   radioChange = (value, name) => {
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
@@ -1752,7 +1752,7 @@ class Correlation extends Component {
     searchMethod(this.state.originalData, this.state.columns, value, arr);
     this.setState({
       searchValue: value,
-      dataSource: arr
+      dataSource: arr,
     });
   };
 
@@ -1762,7 +1762,7 @@ class Correlation extends Component {
     checkBoxChangeMethod(value, columns_backend, new_columns);
     this.setState(
       {
-        columns: new_columns
+        columns: new_columns,
       },
       () => {
         this.searchChange(this.state.searchValue);
@@ -1772,7 +1772,7 @@ class Correlation extends Component {
 
   createPlan = () => {
     this.setState(state => ({
-      newPlan: state.newPlan ? false : true
+      newPlan: state.newPlan ? false : true,
     }));
   };
 
@@ -1785,18 +1785,18 @@ class Correlation extends Component {
           cor_method: "pearson",
           cluster_method: "complete",
           cluster_distance: "euclidean",
-          scale: "none"
+          scale: "none",
         };
     this.setState({
       ...obj,
       ...other,
-      resultArr: arr
+      resultArr: arr,
     });
   };
 
   recordSelect = (value, type) => {
     let params = {
-      project_id: this.state.project_id
+      project_id: this.state.project_id,
     };
     if (value !== "origin") {
       params.record = value;
@@ -1804,12 +1804,12 @@ class Correlation extends Component {
     if (type) {
       PubSub.publish("intelligentRecord", {
         type: "intelligentRecordDel",
-        record: this.state.recordValue
+        record: this.state.recordValue,
       });
     }
     this.setState({
       activeKey: "2",
-      recordValue: value
+      recordValue: value,
     });
     this.sequence(params);
   };
@@ -1822,7 +1822,7 @@ class Correlation extends Component {
       cluster_distance,
       scale,
       treat,
-      resultArr
+      resultArr,
     } = this.state;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
@@ -1831,7 +1831,7 @@ class Correlation extends Component {
       cluster_distance: cluster_distance,
       scale: scale,
       treat: treat,
-      arr: resultArr
+      arr: resultArr,
     };
     arr = arr.filter(item => item.status === true);
     arr.forEach(item => {
@@ -1871,7 +1871,7 @@ class Correlation extends Component {
     }
 
     this.setState({
-      updateing: true
+      updateing: true,
     });
     handleFetchPostJson("trans/correlation/", {
       project_id: this.state.project_id,
@@ -1881,14 +1881,14 @@ class Correlation extends Component {
       cor_method: cor_method,
       cluster_method: cluster_method,
       cluster_distance: cluster_distance,
-      scale: scale
+      scale: scale,
     }).then(res => {
       if (res && res.data.code === 2000) {
         PubSub.publish("delRecordAnalysis", {
-          analysisType: "transcriptome"
+          analysisType: "transcriptome",
         });
         this.setState({
-          updateing: false
+          updateing: false,
         });
         if (res.data.is_async) {
           message.success(
@@ -1899,12 +1899,12 @@ class Correlation extends Component {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.sequence({
             project_id: this.state.project_id,
-            record: res.data.rnumber
+            record: res.data.rnumber,
           });
         }
       } else {
         this.setState({
-          updateing: false
+          updateing: false,
         });
         message.error(res.data.message);
       }
@@ -1913,7 +1913,7 @@ class Correlation extends Component {
 
   sequence = params => {
     this.setState({
-      loading: true
+      loading: true,
     });
     handleFetchPostJson("trans/corre_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
@@ -1967,7 +1967,7 @@ class Correlation extends Component {
             chartSet: chartSet,
             is_group: dataJson.group.length == 0 ? true : false,
             groupHeight: dataJson.group.length == 0 ? -2 : 20,
-            uploadRender: "re"
+            uploadRender: "re",
           },
           () => {
             this.timer = setTimeout(() => {
@@ -1987,11 +1987,11 @@ class Correlation extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data
+            dataSource: originalResponse.data,
           },
           () => {
             this.setState({
-              reSet: false
+              reSet: false,
             });
           }
         );
@@ -2002,14 +2002,8 @@ class Correlation extends Component {
   };
 
   storageButton = () => {
-    const {
-      project_id,
-      recordValue,
-      height,
-      width,
-      toBottom,
-      toRight
-    } = this.state;
+    const { project_id, recordValue, height, width, toBottom, toRight } =
+      this.state;
     const svg = document.querySelector("#heatmap_chart");
     if (svg == null) {
       message.info("存入报告失败");
@@ -2020,15 +2014,15 @@ class Correlation extends Component {
       project_info: {
         project_id: project_id,
         record_id: recordValue,
-        chapter: long_chapter
+        chapter: long_chapter,
       },
       analysis_type: "trans",
       args_info: {
         source: xml,
         prefix: "correlation",
-        size: [width + toRight, height + toBottom]
+        size: [width + toRight, height + toBottom],
       },
-      method: "add_svg"
+      method: "add_svg",
     };
     storageRequest(params);
   };
@@ -2036,7 +2030,7 @@ class Correlation extends Component {
   showRename = (obj, lineType) => {
     this.setState({
       lineType: lineType,
-      renameVisible: obj.renameVisible
+      renameVisible: obj.renameVisible,
     });
     if (lineType == "xline") {
       if (obj.renameArr && obj.renameArr.length) {
@@ -2080,7 +2074,7 @@ class Correlation extends Component {
           .attr("font-family", "Arial")
           .attr("font-size", "12px");
         this.setState({
-          renameArr: obj.renameArr
+          renameArr: obj.renameArr,
         });
       }
     } else {
@@ -2136,7 +2130,7 @@ class Correlation extends Component {
               : "0"
           );
         this.setState({
-          renameArr2: obj.renameArr
+          renameArr2: obj.renameArr,
         });
       }
     }
@@ -2152,14 +2146,14 @@ class Correlation extends Component {
 
   modalContentGroup = () => {
     this.setState({
-      modalVisible_group: true
+      modalVisible_group: true,
     });
   };
 
   handleCancel_group = category_color => {
     this.setState({
       modalVisible_group: false,
-      category_color_group: category_color
+      category_color_group: category_color,
     });
   };
 
@@ -2167,7 +2161,7 @@ class Correlation extends Component {
     this.setState(
       {
         modalVisible_group: false,
-        category_color_group: category_color
+        category_color_group: category_color,
       },
       () => {
         this.resizeChange();
@@ -2177,14 +2171,14 @@ class Correlation extends Component {
 
   modalContent = () => {
     this.setState({
-      modalVisible: true
+      modalVisible: true,
     });
   };
 
   handleCancel = category_color => {
     this.setState({
       modalVisible: false,
-      category_color: category_color
+      category_color: category_color,
     });
   };
 
@@ -2192,7 +2186,7 @@ class Correlation extends Component {
     this.setState(
       {
         modalVisible: false,
-        category_color: category_color
+        category_color: category_color,
       },
       () => {
         this.resizeChange();
@@ -2228,7 +2222,7 @@ class Correlation extends Component {
       category_color,
       category_color_group,
       modalVisible,
-      modalVisible_group
+      modalVisible_group,
     } = this.state;
     return (
       <div className="analysis-container">
@@ -2242,7 +2236,7 @@ class Correlation extends Component {
             valueArr: heatMapColor,
             color_name: chartSet.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: this.state.resetColor,
           }}
         />
 
@@ -2256,7 +2250,7 @@ class Correlation extends Component {
             valueArr: valueArr,
             color_name: chartSet.group_color,
             formValueChange: this.formValueChangeGroup,
-            reset: this.state.resetColor_group
+            reset: this.state.resetColor_group,
           }}
         />
         <TranscriptomeHeaderComponent
@@ -2270,7 +2264,7 @@ class Correlation extends Component {
           >
             <StorageReport
               {...{
-                storageButton: this.storageButton
+                storageButton: this.storageButton,
               }}
             />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
@@ -2312,11 +2306,11 @@ class Correlation extends Component {
                           {
                             project_id: this.state.project_id,
                             record:
-                              recordValue === "origin" ? null : recordValue
+                              recordValue === "origin" ? null : recordValue,
                           },
                           "reload"
                         );
-                      }
+                      },
                     }}
                   />
                 </div>
@@ -2379,7 +2373,7 @@ class Correlation extends Component {
               activeKey={this.state.activeKey}
               onChange={key => {
                 this.setState({
-                  activeKey: key
+                  activeKey: key,
                 });
               }}
             >
@@ -2404,7 +2398,7 @@ class Correlation extends Component {
                         long_chapter: long_chapter,
                         project_id: this.state.project_id,
                         recordValue: recordValue,
-                        saveAnalysisSet: this.saveAnalysisSet
+                        saveAnalysisSet: this.saveAnalysisSet,
                       }}
                     />
 
@@ -2445,8 +2439,8 @@ class Correlation extends Component {
                         { value: "none", name: "none" },
                         {
                           value: "log10",
-                          name: "log10"
-                        }
+                          name: "log10",
+                        },
                       ]}
                       radioChange={value => this.radioChange(value, "scale")}
                       isValue={true}
@@ -2590,7 +2584,7 @@ class Correlation extends Component {
                               { name: "行列", value: "cols_rows" },
                               { name: "列", value: "cols" },
                               { name: "行", value: "rows" },
-                              { name: "无", value: "none" }
+                              { name: "无", value: "none" },
                             ]}
                             value={chartSet.clustering}
                             selectChartChange={value =>
@@ -2618,7 +2612,7 @@ class Correlation extends Component {
                                 }
                                 style={{
                                   width: 220,
-                                  margin: 0
+                                  margin: 0,
                                 }}
                               />
                             </div>
@@ -2630,7 +2624,7 @@ class Correlation extends Component {
                               alignItems: "center",
                               padding: 0,
                               position: "relative",
-                              top: "-10px"
+                              top: "-10px",
                             }}
                           >
                             <span className="form-label"></span>
@@ -2639,7 +2633,7 @@ class Correlation extends Component {
                               style={{
                                 display: "flex",
                                 alignItems: "center",
-                                fontWeight: 300
+                                fontWeight: 300,
                               }}
                             >
                               <span>1</span>
@@ -2648,7 +2642,7 @@ class Correlation extends Component {
                                   width: "52px",
                                   marginLeft: "75px",
                                   marginRight: "75px",
-                                  textAlign: "center"
+                                  textAlign: "center",
                                 }}
                                 disabled={true}
                                 value={chartSet.width_coe}
@@ -2673,7 +2667,7 @@ class Correlation extends Component {
                                 }
                                 style={{
                                   width: 220,
-                                  margin: 0
+                                  margin: 0,
                                 }}
                               />
                             </div>
@@ -2686,7 +2680,7 @@ class Correlation extends Component {
                               alignItems: "center",
                               padding: 0,
                               position: "relative",
-                              top: "-10px"
+                              top: "-10px",
                             }}
                           >
                             <span className="form-label"></span>
@@ -2695,7 +2689,7 @@ class Correlation extends Component {
                               style={{
                                 display: "flex",
                                 alignItems: "center",
-                                fontWeight: 300
+                                fontWeight: 300,
                               }}
                             >
                               <span>1</span>
@@ -2704,7 +2698,7 @@ class Correlation extends Component {
                                   width: "52px",
                                   marginLeft: "75px",
                                   marginRight: "75px",
-                                  textAlign: "center"
+                                  textAlign: "center",
                                 }}
                                 disabled={true}
                                 value={chartSet.height_coe}

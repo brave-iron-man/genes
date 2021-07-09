@@ -700,13 +700,50 @@
 //   }
 // }
 .transcriptome-process-container {
-  // position: inherit;
-  // overflow: inherit;
-  // width: 100%;
-  // height: 100%;
-  // z-index: 1;
-  // background: #ececec;
+  position: inherit;
+  overflow: inherit;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background: #ececec;
+  .backend-center {
+    width: 100%;
+    // width: calc(100% - 224px);
+    // height: calc(100% - 124px);
+    height: 100%;
+    padding-left: 244px;
+    margin-left: 0;
+    // margin-left: 224px;
+    margin-right: 0;
+    margin-top: 0;
+    padding-top: 94px;
+    // padding-left: 20px;
+    padding-right: 20px;
+    padding-bottom: 18px;
+    background: #ececec !important;
+  }
+
+  .analysis-content {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .analysis-process-content {
+    height: calc(100% - 68px);
+  }
+
+  // .analysis-container {
+  //   background: #fff;
+  // }
+  // .tabs-transcriptome {
+  //   height: calc(100% - 70px);
+  // }
+  .analysis-content {
+    padding-bottom: 0;
+    height: calc(100% - 70px);
+  }
 }
+
 .tp-container-center {
   display: inline-table;
   position: absolute;
@@ -715,7 +752,7 @@
   // width: calc(100% - 244px);
   // height: calc(100% - 104px);
   width: 100%;
-  height: 100%;
+  height: calc(~"100% - 94px");
   padding-left: 244px;
   padding-right: 20px;
   padding-top: 94px;

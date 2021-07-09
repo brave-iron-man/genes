@@ -32,5 +32,7 @@ export default {
   submit: "trans/auto/submit/", // 提交一键式分析
   records: "trans/auto/records/", // 一键式分析记录下拉列表
   record_info: "trans/auto/record_info/", // 一键式分析记录参数信息获取
-  analysis_list: "trans/auto/analysis_list/" // 一键式分析记录子分析记录列表
+  analysis_list: "trans/auto/analysis_list/", // 一键式分析记录子分析记录列表
+  guide_page: "trans/guide/guide_page/", // 记录、判断是否弹出引导页
+  auto_guide: "trans/guide/auto_guide/", // 判断用户是否提交过转录组一键式分析
 };
