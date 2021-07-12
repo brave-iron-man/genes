@@ -3,7 +3,7 @@ import { Icon, Table, Select, Modal, Tabs, Checkbox, message } from "antd";
 import PubSub from "pubsub-js";
 import {
   handleFetchGet,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "./../../../request/request";
 import store from "../../../redux/config/Store";
 import { history } from "./../../../App";
@@ -13,7 +13,7 @@ import {
   SelectOwnComponent,
   InputAddonComponent,
   SelectDelIconComponent,
-  IntelligenteAlternativeScheme,
+  IntelligenteAlternativeScheme
 } from "./../analysisCommon/FormComponent";
 import { intelligentChapter } from "./../../../utils/utils";
 import api from "./../../../fetch/transcriptome";
@@ -24,7 +24,7 @@ const { TabPane } = Tabs;
 let intelligentSubMainTimer = null;
 const sorterObj = {
   ascend: "asc",
-  descend: "desc",
+  descend: "desc"
 };
 
 const stateObj = {
@@ -32,7 +32,7 @@ const stateObj = {
   running: "分析中",
   failed: "失败",
   waiting: "等待中",
-  null: "等待中",
+  null: "等待中"
 };
 
 const stateClass = {
@@ -40,7 +40,7 @@ const stateClass = {
   running: " running-unify",
   failed: " failed-unify",
   waiting: " waiting-unify",
-  null: " waiting-unify",
+  null: " waiting-unify"
 };
 
 const intelligentColumns = [
@@ -48,13 +48,13 @@ const intelligentColumns = [
     title: "章节名称",
     dataIndex: "chapter",
     key: "chapter",
-    width: 140,
+    width: 140
   },
   {
     title: "记录编号",
     dataIndex: "record",
-    key: "record",
-  },
+    key: "record"
+  }
 ];
 class GlobalIntelligentAnalysis extends Component {
   state = {
@@ -73,7 +73,7 @@ class GlobalIntelligentAnalysis extends Component {
     recordValue: "",
     dataSource: [],
     fields: "start_time",
-    order: "descend",
+    order: "descend"
   };
   project_id =
     this.props.project_id ||
@@ -87,7 +87,7 @@ class GlobalIntelligentAnalysis extends Component {
       (type, data) => {
         if (data.type === "intelligentSubmit") {
           this.setState({
-            recordValue: data.record,
+            recordValue: data.record
           });
           this.records(data.type);
         } else if (data.type === "intelligentRecordDel") {
@@ -105,16 +105,16 @@ class GlobalIntelligentAnalysis extends Component {
           }
           if (!arr.length) {
             this.setState({
-              dataSource: [],
+              dataSource: []
             });
           }
           this.setState({
             recordsArr: arr,
-            recordValue: arr.length ? arr[0] : "暂无分析记录",
+            recordValue: arr.length ? arr[0] : "暂无分析记录"
           });
         } else if (data.type === "intelligentTotalValue") {
           this.setState({
-            recordValue: data.record,
+            recordValue: data.record
           });
         }
       }
@@ -178,7 +178,7 @@ class GlobalIntelligentAnalysis extends Component {
       !(modalEl && modalEl.contains(e.target))
     ) {
       this.setState({
-        modalVisible: false,
+        modalVisible: false
       });
     }
   };
@@ -192,21 +192,21 @@ class GlobalIntelligentAnalysis extends Component {
             let obj = {};
             if (data.record_list.length === 1) {
               obj = {
-                recordValue: data.record_list[0],
+                recordValue: data.record_list[0]
               };
               this.record_info(data.record_list[0]);
               this.analysisList(data.record_list[0]);
             }
             this.setState({
               ...obj,
-              recordsArr: data.record_list,
+              recordsArr: data.record_list
             });
           } else {
             this.setState({
               recordsArr: data.record_list,
               recordValue: data.record_list.length
                 ? data.record_list[0]
-                : "暂无分析记录",
+                : "暂无分析记录"
             });
             if (data.record_list.length) {
               this.record_info(data.record_list[0]);
@@ -233,7 +233,7 @@ class GlobalIntelligentAnalysis extends Component {
               sigLevel: data.record_info.sigLevel,
               compare_detail: data.record_info.compare_detail || [],
               compare_name: data.record_info.compare_name,
-              chapters: data.record_info.chapters,
+              chapters: data.record_info.chapters
             },
             () => {
               // this.analysisList(record);
@@ -279,7 +279,7 @@ class GlobalIntelligentAnalysis extends Component {
                     ? item.rnumber
                     : stateObj[item.state]}
                 </span>
-              ),
+              )
             });
             if (item.state === "running") {
               runningArr.push(item);
@@ -290,7 +290,7 @@ class GlobalIntelligentAnalysis extends Component {
 
           this.setState(
             {
-              dataSource,
+              dataSource
             },
             () => {
               if (
@@ -302,7 +302,7 @@ class GlobalIntelligentAnalysis extends Component {
                 intelligentSubMainTimer = setTimeout(() => {
                   clearTimeout(intelligentSubMainTimer);
                   PubSub.publish("delRecordAnalysis", {
-                    analysisType: "transcriptome",
+                    analysisType: "transcriptome"
                   });
                 }, 3000);
               }
@@ -327,14 +327,14 @@ class GlobalIntelligentAnalysis extends Component {
       pathname: intelligentChapter[obj.chapter].route,
       state: {
         record: obj.rnumber,
-        state: obj.state,
-      },
+        state: obj.state
+      }
     });
   };
 
   selectChange = (value, name) => {
     this.setState({
-      [name]: value,
+      [name]: value
     });
     this.record_info(value);
     this.analysisList(value);
@@ -344,7 +344,7 @@ class GlobalIntelligentAnalysis extends Component {
     if (name === "visible" && !recordsArr.length) return;
     this.setState(
       state => ({
-        [name]: !state[name],
+        [name]: !state[name]
       }),
       () => {
         if (
@@ -373,7 +373,7 @@ class GlobalIntelligentAnalysis extends Component {
       sigMethod,
       recordsArr,
       recordValue,
-      dataSource,
+      dataSource
     } = this.state;
     return (
       <div className="global-intelligent-analysis-component">
@@ -431,7 +431,7 @@ class GlobalIntelligentAnalysis extends Component {
           title="查看参数内容"
           onCancel={() => {
             this.setState({
-              visible: false,
+              visible: false
             });
           }}
           className="gi-analysis-component-modal"
@@ -617,7 +617,7 @@ class IntelligentGuideMask extends Component {
       0: 200,
       1: 500,
       // 1: 364,
-      4: 0,
+      4: 0
     },
     submitUpdate: false,
     submitState: false,
@@ -633,7 +633,7 @@ class IntelligentGuideMask extends Component {
         subClassBtn: "igmsrcc-name-btn",
         subClassTitle: "igmsrcc-name-title",
         parentClass: "igmsrc-content-name",
-        parentClassActive: " igmsrc-content-name--highlight",
+        parentClassActive: " igmsrc-content-name--highlight"
       },
       {
         state: false,
@@ -644,7 +644,7 @@ class IntelligentGuideMask extends Component {
         subClassBtn: "igmsrcc-sample-btn",
         subClassTitle: "igmsrcc-sample-title",
         parentClass: "igmsrc-content-sample",
-        parentClassActive: " igmsrc-content-sample--highlight",
+        parentClassActive: " igmsrc-content-sample--highlight"
       },
       {
         state: false,
@@ -655,14 +655,14 @@ class IntelligentGuideMask extends Component {
         subClassBtn: "igmsrcc-params-btn",
         subClassTitle: "igmsrcc-params-title",
         parentClass: "igmsrc-content-params",
-        parentClassActive: " igmsrc-content-params--highlight",
-      },
+        parentClassActive: " igmsrc-content-params--highlight"
+      }
     ],
-    recordArr: [true, false, false, false, false, false, false],
+    recordArr: [true, false, false, false, false, false, false]
   };
   componentDidMount() {
     this.setState({
-      submitState: this.props.submit,
+      submitState: this.props.submit
     });
   }
   componentDidUpdate(nextProps, nextState) {
@@ -674,7 +674,7 @@ class IntelligentGuideMask extends Component {
     ) {
       this.setState({
         submitUpdate: true,
-        submitState: true,
+        submitState: true
       });
     }
     if (
@@ -683,7 +683,7 @@ class IntelligentGuideMask extends Component {
     ) {
       this.setState({
         recordUpdate: true,
-        recordState: true,
+        recordState: true
       });
     }
   }
@@ -702,7 +702,7 @@ class IntelligentGuideMask extends Component {
           ? false
           : index === submitArr.length - 1
           ? false
-          : true,
+          : true
     });
   };
   recordFn = (index, type) => {
@@ -724,7 +724,7 @@ class IntelligentGuideMask extends Component {
     this.setState({
       recordArr,
       recordState:
-        type === "skip" ? false : index === recordArr.length - 1 ? false : true,
+        type === "skip" ? false : index === recordArr.length - 1 ? false : true
     });
   };
   render() {
@@ -799,7 +799,7 @@ class IntelligentGuideMask extends Component {
                   <TooltipVertical value="失败" />
                 </div>
                 <div className="igmrc-header-success">
-                  <TooltipVertical value="完成" type="success" />
+                  <TooltipVertical value="成功" type="success" />
                 </div>
               </div>
               <div
