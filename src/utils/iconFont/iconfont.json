@@ -6,6 +6,181 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "22881968",
+      "name": "word_cloud",
+      "font_class": "word_cloud",
+      "unicode": "e89c",
+      "unicode_decimal": 59548
+    },
+    {
+      "icon_id": "22866575",
+      "name": "g_apple",
+      "font_class": "g_apple",
+      "unicode": "e890",
+      "unicode_decimal": 59536
+    },
+    {
+      "icon_id": "22866576",
+      "name": "g_cloud",
+      "font_class": "g_cloud",
+      "unicode": "e891",
+      "unicode_decimal": 59537
+    },
+    {
+      "icon_id": "22866577",
+      "name": "g_funnel",
+      "font_class": "g_funnel",
+      "unicode": "e892",
+      "unicode_decimal": 59538
+    },
+    {
+      "icon_id": "22866578",
+      "name": "g_cat",
+      "font_class": "g_cat",
+      "unicode": "e893",
+      "unicode_decimal": 59539
+    },
+    {
+      "icon_id": "22866579",
+      "name": "g_flower",
+      "font_class": "g_flower1",
+      "unicode": "e894",
+      "unicode_decimal": 59540
+    },
+    {
+      "icon_id": "22866580",
+      "name": "g_maple_leaf",
+      "font_class": "g_maple_leaf",
+      "unicode": "e895",
+      "unicode_decimal": 59541
+    },
+    {
+      "icon_id": "22866581",
+      "name": "g_elephant",
+      "font_class": "g_elephant",
+      "unicode": "e896",
+      "unicode_decimal": 59542
+    },
+    {
+      "icon_id": "22866582",
+      "name": "g_tree",
+      "font_class": "g_tree",
+      "unicode": "e897",
+      "unicode_decimal": 59543
+    },
+    {
+      "icon_id": "22866583",
+      "name": "g_snails",
+      "font_class": "g_snails",
+      "unicode": "e898",
+      "unicode_decimal": 59544
+    },
+    {
+      "icon_id": "22866584",
+      "name": "g_map",
+      "font_class": "g_map",
+      "unicode": "e899",
+      "unicode_decimal": 59545
+    },
+    {
+      "icon_id": "22866585",
+      "name": "g_flask",
+      "font_class": "g_flask",
+      "unicode": "e89a",
+      "unicode_decimal": 59546
+    },
+    {
+      "icon_id": "22866586",
+      "name": "g_butterfly",
+      "font_class": "g_butterfly",
+      "unicode": "e89b",
+      "unicode_decimal": 59547
+    },
+    {
+      "icon_id": "22865902",
+      "name": "apple",
+      "font_class": "apple",
+      "unicode": "e884",
+      "unicode_decimal": 59524
+    },
+    {
+      "icon_id": "22865316",
+      "name": "butterfly",
+      "font_class": "butterfly",
+      "unicode": "e885",
+      "unicode_decimal": 59525
+    },
+    {
+      "icon_id": "22865317",
+      "name": "cat",
+      "font_class": "cat",
+      "unicode": "e886",
+      "unicode_decimal": 59526
+    },
+    {
+      "icon_id": "22865318",
+      "name": "elephant",
+      "font_class": "elephant",
+      "unicode": "e887",
+      "unicode_decimal": 59527
+    },
+    {
+      "icon_id": "22865319",
+      "name": "funnel",
+      "font_class": "funnel",
+      "unicode": "e888",
+      "unicode_decimal": 59528
+    },
+    {
+      "icon_id": "22865320",
+      "name": "flask",
+      "font_class": "flask",
+      "unicode": "e889",
+      "unicode_decimal": 59529
+    },
+    {
+      "icon_id": "22865321",
+      "name": "cloud",
+      "font_class": "cloud",
+      "unicode": "e88a",
+      "unicode_decimal": 59530
+    },
+    {
+      "icon_id": "22865322",
+      "name": "tree",
+      "font_class": "tree1",
+      "unicode": "e88b",
+      "unicode_decimal": 59531
+    },
+    {
+      "icon_id": "22865323",
+      "name": "maple_leaf",
+      "font_class": "maple_leaf",
+      "unicode": "e88c",
+      "unicode_decimal": 59532
+    },
+    {
+      "icon_id": "22865324",
+      "name": "snails",
+      "font_class": "snails",
+      "unicode": "e88d",
+      "unicode_decimal": 59533
+    },
+    {
+      "icon_id": "22865325",
+      "name": "flower",
+      "font_class": "flower1",
+      "unicode": "e88e",
+      "unicode_decimal": 59534
+    },
+    {
+      "icon_id": "22865326",
+      "name": "map",
+      "font_class": "map",
+      "unicode": "e88f",
+      "unicode_decimal": 59535
+    },
+    {
       "icon_id": "22717300",
       "name": "jump_over",
       "font_class": "jump_over",

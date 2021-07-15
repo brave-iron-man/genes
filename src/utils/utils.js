@@ -505,7 +505,8 @@ export const fontTransform = {
   ComDensityPlot: "icon-combination_1",
   ErrorBarplot: "icon-error_map_1",
   SigBoxplot: "icon-boxplot_significance",
-  CorHeatmap: "icon-corheatmap"
+  CorHeatmap: "icon-corheatmap",
+  WordCloud: "icon-word_cloud"
 };
 
 // 匹配h1、h2标签、属性、内容

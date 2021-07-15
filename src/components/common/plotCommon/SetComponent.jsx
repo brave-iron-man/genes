@@ -1223,6 +1223,146 @@ class PanelSet extends Component {
   }
 }
 
+class BorderLineSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+  render() {
+    const { tips, visible } = this.state;
+    return (
+      <li onClick={() => this.diagramFn("borderLine")} className="tagSet">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="tagSet-item1">
+              <Icon
+                type="caret-right"
+                className={`tagSet-icon${
+                  this.props.borderLineState ? " icon-active" : ""
+                }`}
+              />
+              <div className="tagSet-txt">边界线设置</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="tagSet-item1">
+            <Icon
+              type="caret-right"
+              className={`tagSet-icon${
+                this.props.borderLineState ? " icon-active" : ""
+              }`}
+            />
+            <div className="tagSet-txt">边界线设置</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
+class WordSet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tips: "",
+      visible: false
+    };
+  }
+
+  static getDerivedStateFromProps(nextProps) {
+    if (storageFn("token")) {
+      if (nextProps.chartOpen !== undefined) {
+        if (nextProps.chartOpen) {
+          return {
+            visible: false
+          };
+        } else {
+          return {
+            visible: true,
+            tips: "您还未提交绘图，不可点击！"
+          };
+        }
+      } else {
+        return {
+          visible: false
+        };
+      }
+    } else {
+      return {
+        tips: "您还未登陆，不可点击！",
+        visible: true
+      };
+    }
+  }
+
+  diagramFn = value => {
+    this.props.diagramFn(value);
+  };
+  render() {
+    const { tips, visible } = this.state;
+    return (
+      <li onClick={() => this.diagramFn("word")} className="tagSet">
+        {visible ? (
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <div className="tagSet-item1">
+              <Icon
+                type="caret-right"
+                className={`tagSet-icon${
+                  this.props.wordState ? " icon-active" : ""
+                }`}
+              />
+              <div className="tagSet-txt">词汇设置</div>
+            </div>
+          </Popover>
+        ) : (
+          <div className="tagSet-item1">
+            <Icon
+              type="caret-right"
+              className={`tagSet-icon${
+                this.props.wordState ? " icon-active" : ""
+              }`}
+            />
+            <div className="tagSet-txt">词汇设置</div>
+          </div>
+        )}
+      </li>
+    );
+  }
+}
+
 export {
   ChartSet,
   ThemeSet,
@@ -1240,5 +1380,7 @@ export {
   YaxisBorderSet,
   ThemeMainSet,
   BorderSet,
-  PanelSet
+  PanelSet,
+  BorderLineSet,
+  WordSet
 };

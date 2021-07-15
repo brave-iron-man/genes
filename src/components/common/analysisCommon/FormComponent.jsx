@@ -1,4 +1,4 @@
-import React, { Component, useState, useEffect, Fragment } from "react";
+import React, { Component, Fragment } from "react";
 import {
   Select,
   Checkbox,
@@ -18,7 +18,6 @@ import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import $ from "jquery";
 import "./../../../style/formComponent.less";
 
-const fontSize = { fontSize: "45px" };
 const { Option } = Select;
 
 class SelectComponent extends Component {
@@ -43,7 +42,6 @@ class SelectComponent extends Component {
         </span>
         <div className="form-element">
           <Select
-            // defaultValue={value}
             {...changeValue}
             onChange={this.selectChange}
             disabled={disabled}
@@ -236,395 +234,6 @@ class SelectIconStyleComponent extends Component {
     );
   }
 }
-
-// const valueArr = {
-//   first_color: [
-//     "#3B4992",
-//     "#EE0000",
-//     "#008B45",
-//     "#631879",
-//     "#008280",
-//     "#BB0021",
-//     "#5F559B",
-//     "#A20056",
-//     "#808180",
-//     "#1B1919",
-//     "#3B499290",
-//     "#EE000090",
-//     "#008B4590",
-//     "#63187990",
-//     "#00828090",
-//     "#BB002190",
-//     "#5F559B90",
-//     "#A2005690",
-//     "#80818090",
-//     "#1B191990",
-//     "#3B499270",
-//     "#EE000070",
-//     "#008B4570",
-//     "#63187970",
-//     "#00828070",
-//     "#BB002170",
-//     "#5F559B70",
-//     "#A2005670",
-//     "#80818070",
-//     "#1B191970",
-//     "#3B499250",
-//     "#EE000050",
-//     "#008B4550",
-//     "#63187950",
-//     "#00828050",
-//     "#BB002150",
-//     "#5F559B50",
-//     "#A2005650",
-//     "#80818050",
-//     "#1B191950",
-//     "#3B499230",
-//     "#EE000030",
-//     "#008B4530",
-//     "#63187930",
-//     "#00828030",
-//     "#BB002130",
-//     "#5F559B30",
-//     "#A2005630",
-//     "#80818030",
-//     "#1B191930",
-//     "#3B499210",
-//     "#EE000010",
-//     "#008B4510",
-//     "#63187910",
-//     "#00828010",
-//     "#BB002110",
-//     "#5F559B10",
-//     "#A2005610",
-//     "#80818010",
-//     "#1B191910"
-//   ],
-//   second_color: [
-//     "#00468B",
-//     "#ED0000",
-//     "#42B540",
-//     "#0099B4",
-//     "#925E9F",
-//     "#FDAF91",
-//     "#AD002A",
-//     "#ADB6B6",
-//     "#1B1919",
-//     "#00468B90",
-//     "#ED000090",
-//     "#42B54090",
-//     "#0099B490",
-//     "#925E9F90",
-//     "#FDAF9190",
-//     "#AD002A90",
-//     "#ADB6B690",
-//     "#1B191990",
-//     "#00468B70",
-//     "#ED000070",
-//     "#42B54070",
-//     "#0099B470",
-//     "#925E9F70",
-//     "#FDAF9170",
-//     "#AD002A70",
-//     "#ADB6B670",
-//     "#1B191970",
-//     "#00468B50",
-//     "#ED000050",
-//     "#42B54050",
-//     "#0099B450",
-//     "#925E9F50",
-//     "#FDAF9150",
-//     "#AD002A50",
-//     "#ADB6B650",
-//     "#1B191950",
-//     "#00468B30",
-//     "#ED000030",
-//     "#42B54030",
-//     "#0099B430",
-//     "#925E9F30",
-//     "#FDAF9130",
-//     "#AD002A30",
-//     "#ADB6B630",
-//     "#1B191930",
-//     "#00468B10",
-//     "#ED000010",
-//     "#42B54010",
-//     "#0099B410",
-//     "#925E9F10",
-//     "#FDAF9110",
-//     "#AD002A10",
-//     "#ADB6B610",
-//     "#1B191910"
-//   ],
-//   third_color: [
-//     "#BC3C29",
-//     "#0072B5",
-//     "#E18727",
-//     "#20854E",
-//     "#7876B1",
-//     "#6F99AD",
-//     "#DC91FF",
-//     "#EE4C97",
-//     "#BC3C2990",
-//     "#0072B590",
-//     "#E1872790",
-//     "#20854E90",
-//     "#7876B190",
-//     "#6F99AD90",
-//     "#DC91FF90",
-//     "#EE4C9790",
-//     "#BC3C2970",
-//     "#0072B570",
-//     "#E1872770",
-//     "#20854E70",
-//     "#7876B170",
-//     "#6F99AD70",
-//     "#DC91FF70",
-//     "#EE4C9770",
-//     "#BC3C2950",
-//     "#0072B550",
-//     "#E1872750",
-//     "#20854E50",
-//     "#7876B150",
-//     "#6F99AD50",
-//     "#DC91FF50",
-//     "#EE4C9750",
-//     "#BC3C2930",
-//     "#0072B530",
-//     "#E1872730",
-//     "#20854E30",
-//     "#7876B130",
-//     "#6F99AD30",
-//     "#DC91FF30",
-//     "#EE4C9730",
-//     "#BC3C2910",
-//     "#0072B510",
-//     "#E1872710",
-//     "#20854E10",
-//     "#7876B110",
-//     "#6F99AD10",
-//     "#DC91FF10",
-//     "#EE4C9710"
-//   ],
-//   fourth_color: [
-//     "#374E55",
-//     "#DF8F44",
-//     "#00A1D5",
-//     "#B24745",
-//     "#79AF97",
-//     "#6A6599",
-//     "#80796B",
-//     "#374E5590",
-//     "#DF8F4490",
-//     "#00A1D590",
-//     "#B2474590",
-//     "#79AF9790",
-//     "#6A659990",
-//     "#80796B90",
-//     "#374E5570",
-//     "#DF8F4470",
-//     "#00A1D570",
-//     "#B2474570",
-//     "#79AF9770",
-//     "#6A659970",
-//     "#80796B70",
-//     "#374E5550",
-//     "#DF8F4450",
-//     "#00A1D550",
-//     "#B2474550",
-//     "#79AF9750",
-//     "#6A659950",
-//     "#80796B50",
-//     "#374E5530",
-//     "#DF8F4430",
-//     "#00A1D530",
-//     "#B2474530",
-//     "#79AF9730",
-//     "#6A659930",
-//     "#80796B30",
-//     "#374E5510",
-//     "#DF8F4410",
-//     "#00A1D510",
-//     "#B2474510",
-//     "#79AF9710",
-//     "#6A659910",
-//     "#80796B10"
-//   ],
-//   fifth_color: [
-//     "#BF5B17",
-//     "#F0027F",
-//     "#386CB0",
-//     "#FDC086",
-//     "#BEAED4",
-//     "#7FC97F",
-//     "#FB8072",
-//     "#666666",
-//     "#B5B1B1",
-//     "#BF5B1790",
-//     "#F0027F90",
-//     "#386CB090",
-//     "#FDC08690",
-//     "#BEAED490",
-//     "#7FC97F90",
-//     "#FB807290",
-//     "#66666690",
-//     "#B5B1B190",
-//     "#BF5B1770",
-//     "#F0027F70",
-//     "#386CB070",
-//     "#FDC08670",
-//     "#BEAED470",
-//     "#7FC97F70",
-//     "#FB807270",
-//     "#66666670",
-//     "#B5B1B170",
-//     "#BF5B1750",
-//     "#F0027F50",
-//     "#386CB050",
-//     "#FDC08650",
-//     "#BEAED450",
-//     "#7FC97F50",
-//     "#FB807250",
-//     "#66666650",
-//     "#B5B1B150",
-//     "#BF5B1730",
-//     "#F0027F30",
-//     "#386CB030",
-//     "#FDC08630",
-//     "#BEAED430",
-//     "#7FC97F30",
-//     "#FB807230",
-//     "#66666630",
-//     "#B5B1B130",
-//     "#BF5B1710",
-//     "#F0027F10",
-//     "#386CB010",
-//     "#FDC08610",
-//     "#BEAED410",
-//     "#7FC97F10",
-//     "#FB807210",
-//     "#66666610",
-//     "#B5B1B110"
-//   ],
-//   sixth_color: [
-//     "#FF9966",
-//     "#FF6666",
-//     "#FFCCCC",
-//     "#CCFF99",
-//     "#CCCCCC",
-//     "#CCCCCC",
-//     "#66CCCC",
-//     "#66CCFF",
-//     "#CCCC99",
-//     "#FF996690",
-//     "#FF666690",
-//     "#FFCCCC90",
-//     "#CCFF9990",
-//     "#CCCCCC90",
-//     "#CCCCCC90",
-//     "#66CCCC90",
-//     "#66CCFF90",
-//     "#CCCC9990",
-//     "#FF996670",
-//     "#FF666670",
-//     "#FFCCCC70",
-//     "#CCFF9970",
-//     "#CCCCCC70",
-//     "#CCCCCC70",
-//     "#66CCCC70",
-//     "#66CCFF70",
-//     "#CCCC9970",
-//     "#FF996650",
-//     "#FF666650",
-//     "#FFCCCC50",
-//     "#CCFF9950",
-//     "#CCCCCC50",
-//     "#CCCCCC50",
-//     "#66CCCC50",
-//     "#66CCFF50",
-//     "#CCCC9950",
-//     "#FF996630",
-//     "#FF666630",
-//     "#FFCCCC30",
-//     "#CCFF9930",
-//     "#CCCCCC30",
-//     "#CCCCCC30",
-//     "#66CCCC30",
-//     "#66CCFF30",
-//     "#CCCC9930",
-//     "#FF996610",
-//     "#FF666610",
-//     "#FFCCCC10",
-//     "#CCFF9910",
-//     "#CCCCCC10",
-//     "#CCCCCC10",
-//     "#66CCCC10",
-//     "#66CCFF10",
-//     "#CCCC9910"
-//   ],
-//   seventh_color: [
-//     "#E64B35",
-//     "#4DBBD5",
-//     "#00A087",
-//     "#3C5488",
-//     "#F39B7F",
-//     "#8491B4",
-//     "#91D1C2",
-//     "#DC0000",
-//     "#7E6148",
-//     "#B09C85",
-//     "#E64B3590",
-//     "#4DBBD590",
-//     "#00A08790",
-//     "#3C548890",
-//     "#F39B7F90",
-//     "#8491B490",
-//     "#91D1C290",
-//     "#DC000090",
-//     "#7E614890",
-//     "#B09C8590",
-//     "#E64B3570",
-//     "#4DBBD570",
-//     "#00A08770",
-//     "#3C548870",
-//     "#F39B7F70",
-//     "#8491B470",
-//     "#91D1C270",
-//     "#DC000070",
-//     "#7E614870",
-//     "#B09C8570",
-//     "#E64B3550",
-//     "#4DBBD550",
-//     "#00A08750",
-//     "#3C548850",
-//     "#F39B7F50",
-//     "#8491B450",
-//     "#91D1C250",
-//     "#DC000050",
-//     "#7E614850",
-//     "#B09C8550",
-//     "#E64B3530",
-//     "#4DBBD530",
-//     "#00A08730",
-//     "#3C548830",
-//     "#F39B7F30",
-//     "#8491B430",
-//     "#91D1C230",
-//     "#DC000030",
-//     "#7E614830",
-//     "#B09C8530",
-//     "#E64B3510",
-//     "#4DBBD510",
-//     "#00A08710",
-//     "#3C548810",
-//     "#F39B7F10",
-//     "#8491B410",
-//     "#91D1C210",
-//     "#DC000010",
-//     "#7E614810",
-//     "#B09C8510"
-//   ]
-// };
 
 const valueArr = {
   first_color: [
@@ -1150,7 +759,6 @@ class SelectIconColumnComponent extends Component {
       labelName,
       disabled,
       colorsArr,
-      marginRight,
       labelClass,
       isValue
     } = this.props;
@@ -1317,7 +925,6 @@ class SelectIconColumnStyle extends Component {
         <div style={{ position: "relative", ...selectWrapStyle }}>
           <Select
             {...valueObj}
-            // defaultValue={value}
             onChange={this.selectChange}
             disabled={disabled}
             style={{ width: 200, ...selectStyle }}
@@ -1742,7 +1349,6 @@ class ColpickComponent extends Component {
               style={disabled ? { cursor: "not-allowed" } : {}}
             >
               <div
-                // className="color-button"
                 id={color_button}
                 style={disabled ? { pointerEvents: "none" } : {}}
               >
@@ -2153,19 +1759,7 @@ class Transparency extends Component {
           }}
           alt="透明度"
         />
-        <Slider
-          {...others}
-          // min={0}
-          // max={1}
-          // step={0.01}
-          // onChange={value => {
-          //   console.log(typeof value);
-          // }}
-          // step={0.01}
-          // value={}
-          // value={typeof inputValue === 'number' ? inputValue : 0}
-          style={{ width: 182, margin: 0, ...sliderStyle }}
-        />
+        <Slider {...others} style={{ width: 182, margin: 0, ...sliderStyle }} />
       </div>
     );
   }
@@ -2441,11 +2035,7 @@ class CheckedAlternativeScheme extends Component {
               position: "relative",
               display: displayArr.length ? "block" : "none",
               width: 220,
-              // minHeight: 136,
-              // maxHeight: 168,
               paddingTop: 8,
-              // paddingLeft: 16,
-              // paddingBottom: 32,
               marginTop: 10,
               border: "1px solid #E1E1E1",
               color: checkedDisabled ? "rgba(0, 0, 0, 0.25)" : "inherit",
@@ -2480,28 +2070,6 @@ class CheckedAlternativeScheme extends Component {
                   </Checkbox>
                 </li>
               ))}
-
-              {/* <li
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  height: 32,
-                  width: "100%",
-                  paddingLeft: 16,
-                  lineHeight: "32px",
-                  background: "#f5f5f5",
-                  ...alternativeLi
-                }}
-              >
-                <Checkbox
-                  checked={checkedAll}
-                  indeterminate={indeterminate}
-                  onChange={checkboxAllChange}
-                  disabled={!displayArr.length}
-                >
-                  全选
-                </Checkbox>
-              </li> */}
             </ul>
             <div
               style={{
@@ -3221,6 +2789,157 @@ class SelectDelIconComponent extends Component {
   }
 }
 
+const WordCloudColorArr = [
+  {
+    group: "first",
+    name: "离散型",
+    children: [
+      {
+        name: "Set1",
+        value: "Set1",
+        icon: "icon-Set1"
+      },
+      {
+        name: "Set2",
+        value: "Set2",
+        icon: "icon-set2"
+      },
+      {
+        name: "tab10",
+        value: "tab10",
+        icon: "icon-tab10"
+      },
+      {
+        name: "tab20",
+        value: "tab20",
+        icon: "icon-tab20"
+      },
+      {
+        name: "brg",
+        value: "brg",
+        icon: "icon-brg"
+      },
+      {
+        name: "CMRmap",
+        value: "CMRmap",
+        icon: "icon-CMRmap"
+      },
+      {
+        name: "gist_ncar",
+        value: "gist_ncar",
+        icon: "icon-gist_ncar"
+      },
+      {
+        name: "hsv",
+        value: "hsv",
+        icon: "icon-hsv"
+      },
+      {
+        name: "gnuplot",
+        value: "gnuplot",
+        icon: "icon-gnuplot"
+      },
+      {
+        name: "jet",
+        value: "jet",
+        icon: "icon-jet"
+      },
+      {
+        name: "rainbow",
+        value: "rainbow",
+        icon: "icon-rainbow1"
+      },
+      {
+        name: "terrain",
+        value: "terrain",
+        icon: "icon-terrain"
+      },
+
+      {
+        name: "turbo",
+        value: "turbo",
+        icon: "icon-turbo1"
+      }
+    ]
+  },
+  {
+    group: "second",
+    name: "渐变型",
+    children: [
+      {
+        name: "autumn",
+        value: "autumn",
+        icon: "icon-autumn"
+      },
+      {
+        name: "cool",
+        value: "cool",
+        icon: "icon-cool"
+      },
+      {
+        name: "gray",
+        value: "gray",
+        icon: "icon-gray"
+      },
+      {
+        name: "hot",
+        value: "hot",
+        icon: "icon-hot1"
+      },
+      {
+        name: "OrRd",
+        value: "OrRd",
+        icon: "icon-OrRd"
+      },
+      {
+        name: "plasma",
+        value: "plasma",
+        icon: "icon-plasma"
+      },
+      {
+        name: "spring",
+        value: "spring",
+        icon: "icon-spring"
+      },
+      {
+        name: "BrBG",
+        value: "BrBG",
+        icon: "icon-BrBG"
+      },
+      {
+        name: "bwr",
+        value: "bwr",
+        icon: "icon-bwr1"
+      },
+      {
+        name: "coolwarm",
+        value: "coolwarm",
+        icon: "icon-coolwarm"
+      },
+      {
+        name: "PiYG",
+        value: "PiYG",
+        icon: "icon-PiYG"
+      },
+      {
+        name: "Spectral",
+        value: "Spectral",
+        icon: "icon-spectral"
+      },
+      {
+        name: "summer",
+        value: "summer",
+        icon: "icon-summer"
+      },
+      {
+        name: "winter",
+        value: "winter",
+        icon: "icon-winter"
+      }
+    ]
+  }
+];
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -3263,5 +2982,6 @@ export {
   DelGroupModal,
   CheckedAlternativeScheme,
   IntelligenteAlternativeScheme,
-  SelectDelIconComponent
+  SelectDelIconComponent,
+  WordCloudColorArr
 };
