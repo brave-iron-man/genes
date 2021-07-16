@@ -70,7 +70,7 @@ class regSuccess extends Component {
           </div>
           <div className="info-item2">
             <span className="email-title">绑定邮箱:</span>
-            <span className="email-txt">前去绑定邮箱 ></span>
+            <span className="email-txt">前去绑定邮箱 &gt;</span>
           </div>
         </div>
         <div onClick={this.goLogin} className="back linear-gradient-btn-hover">

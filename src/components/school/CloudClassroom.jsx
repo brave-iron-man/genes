@@ -73,7 +73,7 @@ const DocList = props => {
             );
           }}
         >
-          查看更多>
+          查看更多&gt;
         </span>
       </div>
       {props.arr.length ? (
