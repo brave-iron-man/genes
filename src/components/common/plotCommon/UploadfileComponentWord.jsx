@@ -74,6 +74,7 @@ class UploadfileComponentWord extends Component {
               ) {
                 const formData = new FormData();
                 formData.append("localfile", file);
+                formData.append("file_type", "txt");
                 handleFetchPostJson("plot/uploadlocal/", formData)
                   .then(res => {
                     if (res.data.code === 2000) {

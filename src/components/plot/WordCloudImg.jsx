@@ -29,7 +29,7 @@ import {
   WordSet
 } from "../common/plotCommon/SetComponent";
 import { colorRgb, removeColPickMethod } from "../../utils/tableMethods";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
+import { getShowTableResponse } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -42,7 +42,7 @@ import "../../style/flowerplot";
 const { Option, OptGroup } = Select;
 const font_list = [
   { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Time New Roman" },
+  { name: "Times New Roman", value: "Times New Roman" },
   { name: "宋体", value: "宋体" },
   { name: "黑体", value: "黑体" },
   { name: "simhei", value: "simhei" }
@@ -73,9 +73,9 @@ class WordCloudImg extends Component {
       wordState: false,
 
       chartParam: {
-        colormap: "winter",
+        colormap: "tab10",
         background_color: "#ffffff",
-        scale: 1,
+        scale: 2.5,
         mask_type: "origin",
         mask: ""
       },
@@ -182,7 +182,7 @@ class WordCloudImg extends Component {
           {
             ...param,
             isFontweight: true,
-            show_data: resource.data_file.show_data,
+            show_data: resource.data_file.show_data.join(""),
             new_origin_mask: new_origin_mask,
             plot_file_path: plot_file_path,
             project_path: project_path + "?random=" + new Date().toUTCString(),
@@ -215,25 +215,27 @@ class WordCloudImg extends Component {
   }
 
   getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          error: "文件上传成功",
-          uploadState: true,
-          isFontweight: true,
-          ...obj
-          // show_data: res.data.show_data[0]
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
+    getShowTableResponse(path, true).then(res => {
+      if (res.data.code == 2000) {
+        this.setState(
+          {
+            error: "文件上传成功",
+            uploadState: true,
+            isFontweight: true,
+            show_data: res.data.show_data.join("")
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                uploadState: false,
+                error: ""
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        message.error(res.data.message || "文件上传失败！");
+      }
     });
   };
 
@@ -275,15 +277,10 @@ class WordCloudImg extends Component {
         let new_origin_mask = this.dataMethod(origin_mask);
         this.state.chartParam.mask = new_origin_mask[0].name;
 
-        let show_data = "";
-        data.input_demo.show_data.forEach(item => {
-          show_data = show_data + item.toString();
-        });
-
         this.setState({
           plot_file_path: data.input_demo.path,
           downloadUrl: data.input_demo.path,
-          show_data: show_data,
+          show_data: data.input_demo.show_data.join(""),
           isFontweight: isFontweight,
           error: "",
           submitState: 0,
@@ -393,7 +390,8 @@ class WordCloudImg extends Component {
       stopwords.push(this.state.stopWord);
       this.setState(
         {
-          wordParam: wordParam
+          wordParam: wordParam,
+          stopWord: ""
         },
         () => {
           message.success("添加成功");
@@ -651,17 +649,13 @@ class WordCloudImg extends Component {
 
   callBackFile = (obj, success) => {
     if (success) {
-      let show_data = "";
-      obj.show_data.forEach(item => {
-        show_data = show_data + "\n" + item.toString();
-      });
       this.setState(
         {
           submitState: 0,
           uploadState: true,
           plot_file_path: obj.file_save_path,
           isFontweight: true,
-          show_data: show_data,
+          show_data: obj.show_data.join(""),
           error: "文件上传成功"
         },
         () => {
@@ -778,7 +772,12 @@ class WordCloudImg extends Component {
                 </Dropdown>
               </div>
               <div
-                style={{ marginTop: "35px", height: "90%", overflow: "auto" }}
+                style={{
+                  marginTop: "35px",
+                  height: "90%",
+                  overflow: "auto",
+                  textAlign: "center"
+                }}
               >
                 <Zmage
                   className="zmage-container"
@@ -1044,7 +1043,7 @@ class WordCloudImg extends Component {
                       style={{ marginBottom: "0px" }}
                     >
                       <div className="color-template-item1 new-chart-title">
-                        背景颜色
+                        颜色
                       </div>
                       <div className="color-template-item2 new-right-element-color">
                         <div

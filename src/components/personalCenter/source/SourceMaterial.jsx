@@ -155,11 +155,12 @@ class SourceMaterial extends React.Component {
                 onSortEnd={this.onSortEnd}
                 editClick={this.editClick}
                 deleteClick={this.deleteClick}
+                addClick={this.addClick}
               />
             </div>
-            <div className="add-image" onClick={this.addClick}>
+            {/* <div className="add-image" onClick={this.addClick}>
               添加图片
-            </div>
+            </div> */}
           </div>
         </div>
 

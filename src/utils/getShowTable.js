@@ -2,8 +2,11 @@ import { handleFetchPostJson } from "../request/request";
 import { dataReorganization } from "./tableMethods";
 import { message } from "antd";
 
-async function getShowTableResponse(path) {
-  let res = await handleFetchPostJson("plot/show_file/", { path: path });
+async function getShowTableResponse(path, isText) {
+  let res = await handleFetchPostJson(
+    isText ? "plot/box_file/" : "plot/show_file/",
+    { path: path }
+  );
   return res;
 }
 

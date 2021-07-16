@@ -2853,12 +2853,6 @@ const WordCloudColorArr = [
         name: "terrain",
         value: "terrain",
         icon: "icon-terrain"
-      },
-
-      {
-        name: "turbo",
-        value: "turbo",
-        icon: "icon-turbo1"
       }
     ]
   },

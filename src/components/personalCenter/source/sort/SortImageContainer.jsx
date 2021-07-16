@@ -2,9 +2,20 @@ import React, { Component } from "react";
 import SortImageElement from "./SortImageElement";
 import { SortableContainer } from "react-sortable-hoc";
 class SortImageContainer extends Component {
+  addClick = () => {
+    this.props.addClick();
+  };
+
   render() {
     return (
-      <div style={{ textAlign: "center", display: "flex" }}>
+      <div
+        style={{
+          textAlign: "center",
+          display: "flex",
+          flexWrap: "wrap",
+          width: "100%"
+        }}
+      >
         {this.props.arr.map((item, index) => (
           <SortImageElement
             key={item.id}
@@ -16,6 +27,9 @@ class SortImageContainer extends Component {
             deleteClick={this.props.deleteClick}
           />
         ))}
+        <div className="add-image" onClick={this.addClick}>
+          添加图片
+        </div>
       </div>
     );
   }
