@@ -81,7 +81,7 @@ class WordCloudImg extends Component {
         mask: ""
       },
       borderLineParam: {
-        contour_width: 0,
+        contour_width: 1,
         contour_color: "#dddddd"
       },
       wordParam: {
