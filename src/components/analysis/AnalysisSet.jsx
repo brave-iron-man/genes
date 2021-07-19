@@ -1731,9 +1731,7 @@ class AnalysisSet extends Component {
                   <div style={{ color: "#40a9ff" }}>保存成功</div>
                   <div>
                     请进入
-                    <a onClick={this.projectProgress}>
-                      个人中心->项目进展
-                    </a>{" "}
+                    <a onClick={this.projectProgress}>个人中心-&gt;项目进展</a>
                     <br />
                     查看作业运行状态。
                   </div>

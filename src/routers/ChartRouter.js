@@ -186,7 +186,9 @@ const AsyncSignificanceBoxPlot = asyncComponent(() =>
 const AsyncCorHeatmap = asyncComponent(() =>
   import("../components/plot/CorHeatmap")
 );
-
+const AsyncWordCloudImg = asyncComponent(() =>
+  import("../components/plot/WordCloudImg")
+);
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -336,6 +338,7 @@ class ChartRouter extends React.Component {
           component={AsyncSignificanceBoxPlot}
         />
         <Route path="/chart/CorHeatmap" exact component={AsyncCorHeatmap} />
+        <Route path="/chart/WordCloud" exact component={AsyncWordCloudImg} />
       </Switch>
     );
   }

@@ -109,7 +109,7 @@ class CorHeatmap extends Component {
       chartParam: {
         color_tip: "eighth_color",
         color: "Bwr",
-        visualization_method: "circle"
+        visualization_method: "color"
       },
       parameterParam: {
         cor_method: "spearman",

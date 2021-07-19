@@ -123,7 +123,8 @@ const plotRoute = [
   "ComDensityPlot",
   "InteLayerAreaPlot",
   "SigBoxplot",
-  "CorHeatmap"
+  "CorHeatmap",
+  "WordCloud"
 ];
 // 绘图、云分析回退
 const goObj = {

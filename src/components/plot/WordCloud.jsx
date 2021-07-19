@@ -19,7 +19,7 @@ import {
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import { ChartSet, TagSet } from "../common/plotCommon/SetComponent";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
+import { getShowTableResponse } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -152,7 +152,7 @@ class WordCloud extends Component {
             submitState: 1,
             project_id: project_id,
             plot_file_path: data_file.path,
-            show_data: data_file.show_data[0],
+            show_data: data_file.show_data.join(""),
             tab: 1,
             chartData: chartData,
             isFontweight: true
@@ -201,22 +201,27 @@ class WordCloud extends Component {
   }
 
   getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj,
-          show_data: res.data.show_data[0]
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
+    getShowTableResponse(path, true).then(res => {
+      if (res.data.code == 2000) {
+        this.setState(
+          {
+            error: "文件上传成功",
+            uploadState: true,
+            isFontweight: true,
+            show_data: res.data.show_data.join("")
+          },
+          () => {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                uploadState: false,
+                error: ""
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        message.error(res.data.message || "文件上传失败！");
+      }
     });
   };
 
@@ -234,7 +239,7 @@ class WordCloud extends Component {
           {
             plot_file_path: data.show_data.path,
             downloadUrl: data.show_data.path,
-            show_data: data.show_data.show_data[0],
+            show_data: data.show_data.show_data.join(""),
             isFontweight: isFontweight,
             error: "",
             submitState: 0,
@@ -461,17 +466,13 @@ class WordCloud extends Component {
 
   callBackFile = (obj, success) => {
     if (success) {
-      let show_data = "";
-      obj.show_data.forEach(item => {
-        show_data = show_data + " " + item.toString();
-      });
       this.setState(
         {
           submitState: 0,
           uploadState: true,
           plot_file_path: obj.file_save_path,
           isFontweight: true,
-          show_data: show_data,
+          show_data: obj.show_data.join(""),
           error: "文件上传成功"
         },
         () => {
