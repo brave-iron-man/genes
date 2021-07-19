@@ -82,7 +82,7 @@ class WordCloudImg extends Component {
       },
       borderLineParam: {
         contour_width: 0,
-        contour_color: "#000000"
+        contour_color: "#dddddd"
       },
       wordParam: {
         font_path: "simhei",
