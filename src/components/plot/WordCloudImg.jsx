@@ -694,11 +694,11 @@ class WordCloudImg extends Component {
 
   deleteIcon = () => {
     const chartParam = this.state.chartParam;
-    (chartParam["mask"] = ""),
-      this.setState({
-        imgData: "",
-        chartParam: chartParam
-      });
+    chartParam["mask"] = "";
+    this.setState({
+      imgData: "",
+      chartParam: chartParam
+    });
   };
 
   render() {
