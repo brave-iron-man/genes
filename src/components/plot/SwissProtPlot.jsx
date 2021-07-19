@@ -38,7 +38,8 @@ import { history } from "../../App";
 import api from "../../fetch/cloudPlot";
 const aRe = /^(0|(0\.[0-9]?)|1)$/;
 const iRe = /^(0|([1-9][0-9]?)|100)$/;
-const eRe = /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
+const eRe =
+  /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
 const { Panel } = Collapse;
 let timer = null;
 
