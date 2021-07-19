@@ -11,8 +11,8 @@ let loginRedirect = "";
 let bindRedirect = "";
 if (process.env.NODE_ENV === "development") {
   // baseURL = "https://www.genescloud.cn:8888/api/v1/";
-  // baseURL = "https://www.genescloud.cn:9090/api/v1/";
-  baseURL = "http://47.103.176.40:9999/api/v1/";
+  baseURL = "https://www.genescloud.cn:9090/api/v1/";
+  // baseURL = "http://47.103.176.40:9999/api/v1/";
   // loginRedirect = "http%3A%2F%2F192.168.2.59%3A3000%2Fdummy%2Fweb%2FwxLogin";
   // bindRedirect = "http%3A%2F%2F192.168.2.59%3A3000%2Fdummy%2Fweb%2Fwxbind";
   loginRedirect =
@@ -28,7 +28,7 @@ if (process.env.NODE_ENV === "development") {
 const instance = axios.create({
   baseURL,
   // timeout: REQUEST_TIMEOUT,
-  headers: REQUEST_HEADERS,
+  headers: REQUEST_HEADERS
 });
 const cacheMap = new Map();
 const wrapperAdapter = adapter => config => {
@@ -89,7 +89,7 @@ instance.interceptors.response.use(
         storageDel("plot");
 
         history.push({
-          pathname: "/login",
+          pathname: "/login"
         });
       } else if (error.response.status === 500) {
         // history.push({
@@ -97,7 +97,7 @@ instance.interceptors.response.use(
         // });
       } else if (error.response.status === 404) {
         history.push({
-          pathname: "/sportContainer",
+          pathname: "/sportContainer"
         });
       }
       // 返回 response 里的错误信息
@@ -128,5 +128,5 @@ export default {
     return instance.delete(...options);
   },
   loginRedirect,
-  bindRedirect,
+  bindRedirect
 };
