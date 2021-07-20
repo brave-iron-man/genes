@@ -777,7 +777,8 @@ class WordCloudImg extends Component {
                   marginTop: "35px",
                   height: "90%",
                   overflow: "auto",
-                  textAlign: "center"
+                  textAlign: "center",
+                  marginRight: "20px"
                 }}
               >
                 <Zmage
