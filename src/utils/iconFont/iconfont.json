@@ -6,6 +6,118 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "22957151",
+      "name": "c_yunyu",
+      "font_class": "c_yunyu",
+      "unicode": "e87d",
+      "unicode_decimal": 59517
+    },
+    {
+      "icon_id": "22942156",
+      "name": "cloud_box",
+      "font_class": "cloud_box1",
+      "unicode": "e8a9",
+      "unicode_decimal": 59561
+    },
+    {
+      "icon_id": "22942157",
+      "name": "cloud_rain_box",
+      "font_class": "cloud_rain_box",
+      "unicode": "e8aa",
+      "unicode_decimal": 59562
+    },
+    {
+      "icon_id": "22942158",
+      "name": "g_cloud_box",
+      "font_class": "g_cloud_box",
+      "unicode": "e8ab",
+      "unicode_decimal": 59563
+    },
+    {
+      "icon_id": "22942159",
+      "name": "g_cloud_rain_box",
+      "font_class": "g_cloud_rain_box",
+      "unicode": "e8ac",
+      "unicode_decimal": 59564
+    },
+    {
+      "icon_id": "22942143",
+      "name": "yunyu",
+      "font_class": "yunyu",
+      "unicode": "e8a6",
+      "unicode_decimal": 59558
+    },
+    {
+      "icon_id": "22942145",
+      "name": "g_yunyu",
+      "font_class": "g_yunyu",
+      "unicode": "e8a7",
+      "unicode_decimal": 59559
+    },
+    {
+      "icon_id": "22940895",
+      "name": "round_shape",
+      "font_class": "round_shape",
+      "unicode": "e89d",
+      "unicode_decimal": 59549
+    },
+    {
+      "icon_id": "22940896",
+      "name": "plus",
+      "font_class": "plus",
+      "unicode": "e89e",
+      "unicode_decimal": 59550
+    },
+    {
+      "icon_id": "22940897",
+      "name": "asterisk",
+      "font_class": "asterisk",
+      "unicode": "e89f",
+      "unicode_decimal": 59551
+    },
+    {
+      "icon_id": "22940898",
+      "name": "wireframe_circle",
+      "font_class": "wireframe_circle",
+      "unicode": "e8a0",
+      "unicode_decimal": 59552
+    },
+    {
+      "icon_id": "22940899",
+      "name": "triangle",
+      "font_class": "triangle3",
+      "unicode": "e8a1",
+      "unicode_decimal": 59553
+    },
+    {
+      "icon_id": "22940900",
+      "name": "Wireframe_square",
+      "font_class": "Wireframe_square",
+      "unicode": "e8a2",
+      "unicode_decimal": 59554
+    },
+    {
+      "icon_id": "22940901",
+      "name": "multiplication_sign",
+      "font_class": "multiplication_sign",
+      "unicode": "e8a3",
+      "unicode_decimal": 59555
+    },
+    {
+      "icon_id": "22940902",
+      "name": "Wireframe_triangle",
+      "font_class": "Wireframe_triangle",
+      "unicode": "e8a4",
+      "unicode_decimal": 59556
+    },
+    {
+      "icon_id": "22940903",
+      "name": "square",
+      "font_class": "square1",
+      "unicode": "e8a5",
+      "unicode_decimal": 59557
+    },
+    {
       "icon_id": "22881968",
       "name": "word_cloud",
       "font_class": "word_cloud",
@@ -228,13 +340,6 @@
       "font_class": "boxplot_significance",
       "unicode": "e87c",
       "unicode_decimal": 59516
-    },
-    {
-      "icon_id": "22501034",
-      "name": "cloud_rain_map",
-      "font_class": "cloud_rain_map",
-      "unicode": "e87d",
-      "unicode_decimal": 59517
     },
     {
       "icon_id": "22123898",

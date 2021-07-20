@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1626335305940') format('woff2'),
-       url('iconfont.woff?t=1626335305940') format('woff'),
-       url('iconfont.ttf?t=1626335305940') format('truetype');
+  src: url('iconfont.woff2?t=1626761932980') format('woff2'),
+       url('iconfont.woff?t=1626761932980') format('woff'),
+       url('iconfont.ttf?t=1626761932980') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,70 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-c_yunyu:before {
+  content: "\e87d";
+}
+
+.icon-cloud_box1:before {
+  content: "\e8a9";
+}
+
+.icon-cloud_rain_box:before {
+  content: "\e8aa";
+}
+
+.icon-g_cloud_box:before {
+  content: "\e8ab";
+}
+
+.icon-g_cloud_rain_box:before {
+  content: "\e8ac";
+}
+
+.icon-yunyu:before {
+  content: "\e8a6";
+}
+
+.icon-g_yunyu:before {
+  content: "\e8a7";
+}
+
+.icon-round_shape:before {
+  content: "\e89d";
+}
+
+.icon-plus:before {
+  content: "\e89e";
+}
+
+.icon-asterisk:before {
+  content: "\e89f";
+}
+
+.icon-wireframe_circle:before {
+  content: "\e8a0";
+}
+
+.icon-triangle3:before {
+  content: "\e8a1";
+}
+
+.icon-Wireframe_square:before {
+  content: "\e8a2";
+}
+
+.icon-multiplication_sign:before {
+  content: "\e8a3";
+}
+
+.icon-Wireframe_triangle:before {
+  content: "\e8a4";
+}
+
+.icon-square1:before {
+  content: "\e8a5";
 }
 
 .icon-word_cloud:before {
@@ -139,10 +203,6 @@
 
 .icon-boxplot_significance:before {
   content: "\e87c";
-}
-
-.icon-cloud_rain_map:before {
-  content: "\e87d";
 }
 
 .icon-set_shu:before {

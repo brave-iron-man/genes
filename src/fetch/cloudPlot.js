@@ -64,5 +64,10 @@ export default {
 
   // 误差条形图
   errorbar: "plottool/errorbar/", // 示例数据获取、提交绘图、更新绘图、数据获取
-  group_list: "/plottool/group_list/" // 获取分组信息
+  group_list: "/plottool/group_list/", // 获取分组信息
+
+  // 云雨图
+  cloudrain: "/plottool/cloudrain/", // 云雨图提交、更新绘图
+  cloudrain_sample: "/plottool/cloudrain_sample/", // 云雨图示例数据获取
+  cloudrain_preview: "/plottool/cloudrain_preview/" // 云雨图结果预览
 };
