@@ -66,14 +66,16 @@ class LogResNav extends React.Component {
             >
               <Icon type="sound" />
             </div>
-            <div style={{ width: "685px" }}>
+            <div style={{ width: "600px" }}>
               <div className="home-marquee-top">
                 <p>
                   <span className="home-marquee-tips">
-                    云图汇上新啦：相关系数图、动感和弦图、追踪桑基图、赛跑条形图...交互酷炫，欢迎体验！使用谷歌chrome浏览器，体验更佳！
+                    云图汇上新啦：词云图、关联热图、差异检验箱线图......
+                    欢迎体验！使用谷歌chrome浏览器，体验更佳！
                   </span>
                   <span className="home-marquee-tips">
-                    云图汇上新啦：相关系数图、动感和弦图、追踪桑基图、赛跑条形图...交互酷炫，欢迎体验！使用谷歌chrome浏览器，体验更佳！
+                    云图汇上新啦：词云图、关联热图、差异检验箱线图......
+                    欢迎体验！使用谷歌chrome浏览器，体验更佳！
                   </span>
                 </p>
               </div>
