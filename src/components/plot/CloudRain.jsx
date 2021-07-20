@@ -1001,7 +1001,7 @@ export default class CloudRain extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <DiscreteGradientComponent
                     labelName="图表颜色"
@@ -1386,7 +1386,7 @@ export default class CloudRain extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     familyArr={familyArr}
@@ -1440,7 +1440,7 @@ export default class CloudRain extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     familyArr={familyArr}
@@ -1541,7 +1541,7 @@ export default class CloudRain extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={y_title}
@@ -1642,7 +1642,7 @@ export default class CloudRain extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     colorHide={false}
