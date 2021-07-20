@@ -10,7 +10,8 @@ import {
   Slider,
   Input,
   Popover,
-  Upload
+  Upload,
+  Tooltip
 } from "antd";
 import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -80,8 +81,8 @@ class WordCloudImg extends Component {
         mask: ""
       },
       borderLineParam: {
-        contour_width: 0,
-        contour_color: "#000000"
+        contour_width: 1,
+        contour_color: "#dddddd"
       },
       wordParam: {
         font_path: "simhei",
@@ -694,11 +695,11 @@ class WordCloudImg extends Component {
 
   deleteIcon = () => {
     const chartParam = this.state.chartParam;
-    (chartParam["mask"] = ""),
-      this.setState({
-        imgData: "",
-        chartParam: chartParam
-      });
+    chartParam["mask"] = "";
+    this.setState({
+      imgData: "",
+      chartParam: chartParam
+    });
   };
 
   render() {
@@ -738,7 +739,7 @@ class WordCloudImg extends Component {
     const props = {
       name: "avatar",
       showUploadList: false,
-      accept: "image/png, image/jpg",
+      accept: ".jpg,.png",
       customRequest: config => {
         this.uploadImage(config.file);
       }
@@ -776,7 +777,8 @@ class WordCloudImg extends Component {
                   marginTop: "35px",
                   height: "90%",
                   overflow: "auto",
-                  textAlign: "center"
+                  textAlign: "center",
+                  marginRight: "20px"
                 }}
               >
                 <Zmage
@@ -920,7 +922,7 @@ class WordCloudImg extends Component {
                                     点击上传本地图片
                                   </div>
                                   <div className="bottom-text">
-                                    支持jpg、png
+                                    支持 jpg、png ；纯色背景 效果更佳！
                                   </div>
                                 </div>
                               </div>
@@ -1224,8 +1226,23 @@ class WordCloudImg extends Component {
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1 new-chart-title">
-                      添加停用词
+                    <div
+                      className="chart-style-item1 new-chart-title"
+                      style={{ position: "relative" }}
+                    >
+                      添加屏蔽词
+                      <Tooltip title="所添加词在图形中不显示">
+                        <span
+                          style={{
+                            cursor: "pointer",
+                            color: "#cccccc",
+                            position: "absolute",
+                            right: "0px"
+                          }}
+                        >
+                          <IconFont icon="icon-doubt" />
+                        </span>
+                      </Tooltip>
                     </div>
                     <div
                       className="chart-style-item2 new-right-element"
