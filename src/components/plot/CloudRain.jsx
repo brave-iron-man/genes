@@ -7,7 +7,6 @@ import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFont, IconFontSymbol } from "./../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import SortContainerChecked from "../common/analysisCommon/SortContainerChecked";
 
 import {
   handleFetchGet,
@@ -20,34 +19,18 @@ import {
 } from "../../utils/colorSet";
 import {
   storageFn,
-  storageDel,
-  colorPrefix,
-  downloadImg,
   columnsData,
-  colorNameObj,
-  lineShapeStatic,
   familyStaticArr,
-  fontSizeStaticArr,
-  gradienLineColors,
-  cloudPlotMsgSuccess
+  fontSizeStaticArr
 } from "../../utils/utils";
 import {
   TableModal,
   NodeSizeInput,
-  heatMapColors,
-  SingleCheckbox,
-  SliderComponent,
   SelectComponent,
-  SwitchComponnet,
-  heatMapColorsArr,
   TooltipComponent,
   ThemeSetComponent,
-  ChartTypeComponent,
   CloudTitleComponent,
-  FileUploadComponent,
-  WidthHeightComponent,
   CustomColorComponent,
-  ChartColorsComponent,
   SelectInputComponent,
   TableSubmitComponent,
   DownloadMenuComponent,
@@ -58,13 +41,8 @@ import {
 } from "../common/plotCommon/PlotComponent";
 import {
   SlideSwitch,
-  CheckedGroup,
   RadioWordwrap,
-  ColpickComponent,
-  SelectOwnComponent,
-  InputAddonComponent,
-  MultiSelectComponent,
-  MultiCheckboxComponent
+  InputAddonComponent
 } from "../common/analysisCommon/FormComponent";
 
 import {
