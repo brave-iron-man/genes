@@ -189,6 +189,9 @@ const AsyncCorHeatmap = asyncComponent(() =>
 const AsyncWordCloudImg = asyncComponent(() =>
   import("../components/plot/WordCloudImg")
 );
+const AsyncCloudRain = asyncComponent(() =>
+  import("../components/plot/CloudRain")
+);
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -339,6 +342,7 @@ class ChartRouter extends React.Component {
         />
         <Route path="/chart/CorHeatmap" exact component={AsyncCorHeatmap} />
         <Route path="/chart/WordCloud" exact component={AsyncWordCloudImg} />
+        <Route path="/chart/CloudRain" exact component={AsyncCloudRain} />
       </Switch>
     );
   }

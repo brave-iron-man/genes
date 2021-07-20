@@ -2,34 +2,35 @@ import React, { Component, useState, useEffect } from "react";
 import {
   Menu,
   Icon,
+  Modal,
   Input,
   Table,
   Radio,
   Select,
   Upload,
+  Switch,
   Slider,
   message,
   Tooltip,
   Dropdown,
-  InputNumber,
   Checkbox,
-  Switch,
-  Modal
+  InputNumber
 } from "antd";
 import { Link } from "react-router-dom";
 import $ from "jquery";
 
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
-import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import { storageFn, fontSizeArr, fontFamilyArr } from "../../../utils/utils";
+import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import { coloArr } from "../../common/analysisCommon/FormComponent";
 import { colorRgb } from "../../../utils/tableMethods";
+import api from "../../../fetch/fetch";
 import {
   gradientColor_first,
   discreteColors_first,
   discreteColors_second
 } from "./../../../utils/colorSet";
-import api from "../../../fetch/fetch";
+
 import "../../../style/plotComponent";
 
 const { Option, OptGroup } = Select;
@@ -1525,6 +1526,7 @@ class SelectComponent extends Component {
       selectBox,
       selectArr,
       labelName,
+      selectStyle,
       selectChange,
       labelNameStyle,
       defaultValueBool
@@ -1548,6 +1550,7 @@ class SelectComponent extends Component {
           {...valueObj}
           disabled={disabled}
           onChange={selectChange}
+          style={{ ...selectStyle }}
           className="cs-component-style-wrap"
         >
           {selectArr.map((item, index) => (
@@ -1580,8 +1583,10 @@ class ThemeSetComponent extends Component {
       familyArr,
       sizeValue,
       labelName,
+      fontStyle,
       inputValue,
       colorClass,
+      titleStyle,
       inputStyle,
       inputChange,
       inputDefaul,
@@ -1590,12 +1595,12 @@ class ThemeSetComponent extends Component {
       selectChange,
       familyDefault,
       colorDisabled,
+      colorWrapStyle,
       labelNameStyle,
       selectFontStyle,
       selectSizeStyle,
       colorTemplateStyle,
-      labelNameOtherStyle,
-      colorWrapStyle
+      labelNameOtherStyle
     } = this.props;
     const inputValueObj = inputDefaul
       ? {
@@ -1625,7 +1630,7 @@ class ThemeSetComponent extends Component {
         <div className="ts-component-style-label" style={{ ...labelNameStyle }}>
           {labelName || "文本样式"}
         </div>
-        <div className="ts-component-style-title">
+        <div className="ts-component-style-title" style={{ ...titleStyle }}>
           <span
             className="tsc-style-title-label"
             style={{ ...labelNameOtherStyle }}
@@ -1639,7 +1644,7 @@ class ThemeSetComponent extends Component {
             style={{ ...inputStyle }}
           />
         </div>
-        <div className="ts-component-style-select">
+        <div className="ts-component-style-select" style={{ ...fontStyle }}>
           <span
             className="tsc-style-select-label"
             style={{ ...labelNameOtherStyle }}
@@ -1736,8 +1741,10 @@ class ThemeSetRotateComponent extends Component {
       sizeArr,
       colorBg,
       themeBox,
+      rotateBox,
       familyArr,
       rotateArr,
+      fontStyle,
       sizeValue,
       labelName,
       colorHide,
@@ -1756,6 +1763,7 @@ class ThemeSetRotateComponent extends Component {
       colorDisabled,
       checkedChange,
       labelNameStyle,
+      colorWrapStyle,
       selectFontStyle,
       selectSizeStyle,
       labelNumberStyle,
@@ -1807,7 +1815,7 @@ class ThemeSetRotateComponent extends Component {
             显示
           </Checkbox>
         </div>
-        <div className="ts-component-style-select">
+        <div className="ts-component-style-select" style={{ ...fontStyle }}>
           <span
             className="tsc-style-select-label"
             style={{ ...labelNameOtherStyle }}
@@ -1852,7 +1860,10 @@ class ThemeSetRotateComponent extends Component {
         {colorHide ? (
           ""
         ) : (
-          <div className="ts-component-style-color">
+          <div
+            className="ts-component-style-color"
+            style={{ ...colorWrapStyle }}
+          >
             <div
               className="tsc-style-color-label"
               style={{ ...labelNameOtherStyle }}
@@ -1896,7 +1907,12 @@ class ThemeSetRotateComponent extends Component {
         )}
 
         {!rotateHide && (
-          <div className="ts-component-style-rotate">
+          <div
+            className="ts-component-style-rotate"
+            style={{
+              ...rotateBox
+            }}
+          >
             <span
               className="tsc-style-rotate-label"
               style={{ ...labelNameOtherStyle }}
@@ -2204,7 +2220,7 @@ class MultiCheckedIconComponent extends Component {
                 className="mci-component-wrap_span"
                 style={{ ...iconContainerStyle }}
               >
-                {iconType === "sample" ? (
+                {iconType === "simple" ? (
                   <IconFont
                     icon={item.icon}
                     style={{
@@ -3001,8 +3017,8 @@ export {
   discreteColorsArr,
   gradientColorsArr,
   TooltipComponent,
-  SelectComponent,
   heatMapColorsArr,
+  SelectComponent,
   SliderComponent,
   disGraColorsArr,
   SwitchComponnet,

@@ -754,14 +754,8 @@ class SelectIconColumnComponent extends Component {
   };
 
   render() {
-    const {
-      value,
-      labelName,
-      disabled,
-      colorsArr,
-      labelClass,
-      isValue
-    } = this.props;
+    const { value, labelName, disabled, colorsArr, labelClass, isValue } =
+      this.props;
     const colors = colorsArr && colorsArr.length ? colorsArr : coloArr;
     return (
       <div className="form-details">
@@ -1322,13 +1316,8 @@ class SelectOtherComponent extends Component {
 
 class ColpickComponent extends Component {
   render() {
-    const {
-      bg_color,
-      color_button,
-      label_name,
-      disabled,
-      labelClass
-    } = this.props;
+    const { bg_color, color_button, label_name, disabled, labelClass } =
+      this.props;
     return (
       <div className="form-details">
         <span
@@ -1535,13 +1524,8 @@ class RadioAnalysisComponent extends Component {
   };
 
   render() {
-    const {
-      radioList,
-      radioValue,
-      labelName,
-      isValue,
-      isOtherStyle
-    } = this.props;
+    const { radioList, radioValue, labelName, isValue, isOtherStyle } =
+      this.props;
     return (
       <div
         className={
@@ -1605,13 +1589,8 @@ class InputAddonAnalysisComponent extends Component {
   };
 
   render() {
-    const {
-      inputValue,
-      labelName,
-      placeholder,
-      leftTip,
-      isDisabled
-    } = this.props;
+    const { inputValue, labelName, placeholder, leftTip, isDisabled } =
+      this.props;
 
     return (
       <div className="element-detail">
@@ -2308,7 +2287,12 @@ class SlideSwitch extends Component {
         >
           {labelName}
         </span>
-        <Switch {...value} onChange={switchChange} style={{ ...switchStyle }} />
+        <Switch
+          {...value}
+          onChange={switchChange}
+          size="small"
+          style={{ ...switchStyle }}
+        />
       </div>
     );
   }
