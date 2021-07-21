@@ -999,25 +999,8 @@ export default class CloudRain extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <DiscreteGradientComponent
-                    labelName="图表颜色"
-                    selectValue={color_name}
-                    discreteArr={[
-                      ...discreteColors_second.filter(
-                        (item, index) =>
-                          item.name !== "Paired" || item.name !== "Accent"
-                      ),
-                      ...discreteColors_first
-                    ]}
-                    selectChange={value =>
-                      this.selectChange(value, "color_name", "chartSet")
-                    }
-                    selectStyle={{
-                      width: 230
-                    }}
-                  /> */}
                   <SelectIconColumnStyle
                     value={color_name}
                     labelName="图表颜色"
