@@ -3,12 +3,12 @@ import * as d3 from "d3";
 import { src } from "./../../utils/src";
 
 var options = {
-  innerRadius: 238,
-  legend: "center",
-  nodestyle: "circle",
-  qtr: 1,
-  showZeros: false,
-  sort: "desc",
+  innerRadius: 183,
+  legend: "outside",
+  nodestyle: "square",
+  qtr: 4,
+  showZeros: true,
+  sort: "asc",
   stickyNodes: true,
   theme: "light"
 };
@@ -24,11 +24,11 @@ var diameter = Math.min(screen.width, screen.height) * 0.8;
 var d = diameter,
   dark = options.theme === "dark";
 var width = 954;
+const fs = d3.scaleLinear().domain([300, 768]).range([6, 9]);
 
-export default class RingChart extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {};
+class RingChartClass {
+  constructor(container) {
+    this._container = container;
 
     this._width = 0;
     this._height = 0;
@@ -106,19 +106,6 @@ export default class RingChart extends Component {
     this._oncancel = null;
   }
 
-  componentDidMount() {
-    const d = diameter,
-      dark = options.theme === "dark";
-
-    const svg = d3
-      .select(".ringChart")
-      .append("svg")
-      .style("background", dark ? "#2e2e2e" : "white")
-      .attr("cursor", "default")
-      .attr("width", 928)
-      .attr("height", diameter);
-  }
-
   size(_) {
     return arguments.length
       ? ((this._width = _[0]), (this._height = _[1]), this)
@@ -167,6 +154,15 @@ export default class RingChart extends Component {
 
   oncancel(_) {
     return arguments.length ? ((this._oncancel = _), this) : this._oncancel;
+  }
+
+  render() {
+    this._init();
+    this._process();
+    this._initScales();
+    this._renderChart();
+    if (this._legend.enabled) this._renderLegend();
+    return this;
   }
 
   _init() {
@@ -597,21 +593,22 @@ export default class RingChart extends Component {
         if (op.clickAction === "none") return;
 
         const f = this._focus;
-        if (f && (f === d || (f.key && f.key === d.key))) {
+        if (f && (f === e || (f.key && f.key === e.key))) {
           this._focus = null;
           this._cancel();
-          if (this._oncancel) this._oncancel(d);
+          if (this._oncancel) this._oncancel(e);
         } else {
-          this._focus = d;
-          this._highlight(d);
-          if (this._onclick) this._onclick(d);
+          this._focus = e;
+          this._highlight(e);
+          if (this._onclick) this._onclick(e);
         }
-        e.stopPropagation();
+        // e.stopPropagation();
+        d3.event.stopPropagation();
       })
       .on("mouseenter", (e, d) => {
         if (!this._focus) {
-          this._highlight(d);
-          if (this._onhover) this._onhover(d);
+          this._highlight(e);
+          if (this._onhover) this._onhover(e);
         }
       })
       .on("mouseleave", (e, d) => {
@@ -689,6 +686,46 @@ export default class RingChart extends Component {
 
   _seq(start, length) {
     return Array.from({ length: length }).map((d, i) => start + i);
+  }
+}
+
+export default class RingChart extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {};
+  }
+
+  componentDidMount() {
+    const svg = d3
+      .select(".ringChart")
+      .append("svg")
+      .style("background", dark ? "#2e2e2e" : "white")
+      .attr("cursor", "default")
+      .attr("width", width)
+      .attr("height", diameter);
+    // yield svg.node();
+    const chart = new RingChartClass(svg)
+      .tick({
+        name: "Date",
+        isDate: true,
+        fontSize: `${fs(d)}pt`,
+        color: dark ? "white" : "#666"
+      })
+      .size([diameter, diameter])
+      .innerRadius(+options.innerRadius)
+      .options({
+        order: options.sort,
+        nodeStyle: options.nodestyle,
+        showZeros: options.showZeros,
+        stickyNodes: options.stickyNodes
+      })
+      .legend({
+        centered: options.legend === "center",
+        labelColor: dark ? "white" : "#666",
+        fontSize: `${fs(d)}pt`
+      })
+      .data(salesData)
+      .render();
   }
 
   render() {

@@ -304,7 +304,7 @@ export default class CloudRain extends Component {
     main_title_size: 16,
     main_title_color: "#000000",
 
-    x_title: "Variable",
+    x_title: "Value",
     x_title_font: "sans",
     x_title_size: 14,
     x_title_color: "#000000",
@@ -313,7 +313,7 @@ export default class CloudRain extends Component {
     x_label_color: "#000000",
     x_label_rotation: 0,
 
-    y_title: "Value",
+    y_title: "Variable",
     y_title_font: "sans",
     y_title_size: 14,
     y_title_color: "#000000",
