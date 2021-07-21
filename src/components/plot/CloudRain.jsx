@@ -42,7 +42,8 @@ import {
 import {
   SlideSwitch,
   RadioWordwrap,
-  InputAddonComponent
+  InputAddonComponent,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 
 import {
@@ -205,6 +206,24 @@ const ggTheme = [
 
 const rotateArr = [0, 30, 45, 60, 90, 270];
 
+const bpColor = {
+  first_color: "AAAS",
+  seventh_color: "NPG",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "report",
+  sixth_color: "DEF",
+  second_color: "Lancet",
+  eighth_color: "BrBG",
+  ninth_color: "PiYG",
+  tenth_color: "RdBu",
+  eleventh_color: "bl2rd",
+  twelfth_color: "gnbu",
+  thirteenth_color: "Gwr",
+  fourteenth_color: "matlablike",
+  fifteenth_color: "Bwr"
+};
+
 export default class CloudRain extends Component {
   state = {
     tab: 0,
@@ -230,7 +249,7 @@ export default class CloudRain extends Component {
     plotImg: "",
     downloadUrl: {},
 
-    color_name: "NPG",
+    color_name: "seventh_color",
     type: "A",
 
     iconArr: [
@@ -789,6 +808,7 @@ export default class CloudRain extends Component {
     } = this.state;
     return {
       ...other,
+      color_name: bpColor[other.color_name],
       violin_nudge_x: Number(other.violin_nudge_x),
       violin_alpha: Number(other.violin_alpha),
       point_width: Number(other.point_width),
@@ -979,9 +999,9 @@ export default class CloudRain extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
-                  <DiscreteGradientComponent
+                  {/* <DiscreteGradientComponent
                     labelName="图表颜色"
                     selectValue={color_name}
                     discreteArr={[
@@ -994,6 +1014,20 @@ export default class CloudRain extends Component {
                     selectChange={value =>
                       this.selectChange(value, "color_name", "chartSet")
                     }
+                    selectStyle={{
+                      width: 230
+                    }}
+                  /> */}
+                  <SelectIconColumnStyle
+                    value={color_name}
+                    labelName="图表颜色"
+                    colorBool={true}
+                    selectChartChange={value =>
+                      this.selectChange(value, "color_name")
+                    }
+                    selectBoxStyle={{
+                      paddingLeft: 25
+                    }}
                     selectStyle={{
                       width: 230
                     }}
@@ -1017,7 +1051,7 @@ export default class CloudRain extends Component {
 
                   <RadioWordwrap
                     value={direction}
-                    labelName="图表反向"
+                    labelName="图表方向"
                     radioArr={dirArr}
                     radioStyle={{
                       paddingLeft: 25,
@@ -1126,101 +1160,107 @@ export default class CloudRain extends Component {
                     />
                   </div>
 
-                  <SlideSwitch
-                    labelName="雨点设置"
-                    checked={pointChecked}
-                    switchContainer={{
-                      paddingLeft: 25,
-                      marginTop: 25,
-                      justifyContent: "inherit"
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 20
-                    }}
-                    switchChange={value =>
-                      this.selectChange(value, "pointChecked")
-                    }
-                  />
-
-                  <div className={`${pointChecked ? "" : " hide"}`}>
-                    <InputAddonComponent
-                      labelName="图形大小"
-                      value={point_width}
-                      placeholder="取值范围[0,10]，默认值10"
-                      inputAddonStyle={{
-                        paddingLeft: 35,
+                  <div className={`${type === "B" ? " hide" : ""}`}>
+                    <SlideSwitch
+                      labelName="雨点设置"
+                      checked={pointChecked}
+                      switchContainer={{
+                        paddingLeft: 25,
                         marginTop: 25,
-                        marginBottom: 25
-                      }}
-                      inputStyle={{
-                        width: 230
+                        justifyContent: "inherit"
                       }}
                       labelNameStyle={{
                         display: "block",
-                        width: 86
+                        width: 86,
+                        marginRight: 20
                       }}
-                      onChange={e =>
-                        this.inputChange(e.target.value, "point_width")
+                      switchChange={value =>
+                        this.selectChange(value, "pointChecked")
                       }
                     />
-                    <SelectInputComponent
-                      selectValue={point_shape}
-                      inputValue={point_size}
-                      labelName="形状大小"
-                      placeholder="取值范围[0,5]"
-                      selectArr={symbolArr}
-                      selectInputBox={{
-                        paddingLeft: 35
-                      }}
-                      labelNameStyle={{
-                        marginRight: 11
-                      }}
-                      selectStyle={{
-                        width: 80
-                      }}
-                      inputStyle={{
-                        width: 135
-                      }}
-                      selectChange={value =>
-                        this.selectChange(value, "point_shape")
-                      }
-                      inputChange={e =>
-                        this.inputChange(e.target.value, "point_size")
-                      }
-                    />
-                    <NodeSizeInput
-                      endMax={1}
-                      step={0.01}
-                      sliderMax={1}
-                      labelName="透明度"
-                      sliderValue={Number(point_alpha)}
-                      sliderChange={value =>
-                        this.selectChange(value, "point_alpha", "slider")
-                      }
-                      inputValue={point_alpha.toString()}
-                      inputChange={e =>
-                        this.inputChange(e.target.value, "point_alpha", "input")
-                      }
-                      radioStyle={{
-                        display: "none"
-                      }}
-                      iconStyle={{
-                        display: "none"
-                      }}
-                      nodeSizeStyle={{
-                        marginTop: 25,
-                        paddingLeft: 35
-                      }}
-                      nodeSizeWrap={{
-                        marginTop: -7
-                      }}
-                      labelNameStyle={{
-                        marginRight: 9
-                      }}
-                      inputStyle={{ width: 62 }}
-                    />
+
+                    <div className={`${pointChecked ? "" : " hide"}`}>
+                      <InputAddonComponent
+                        labelName="图形大小"
+                        value={point_width}
+                        placeholder="取值范围[0,10]，默认值10"
+                        inputAddonStyle={{
+                          paddingLeft: 35,
+                          marginTop: 25,
+                          marginBottom: 25
+                        }}
+                        inputStyle={{
+                          width: 230
+                        }}
+                        labelNameStyle={{
+                          display: "block",
+                          width: 86
+                        }}
+                        onChange={e =>
+                          this.inputChange(e.target.value, "point_width")
+                        }
+                      />
+                      <SelectInputComponent
+                        selectValue={point_shape}
+                        inputValue={point_size}
+                        labelName="形状大小"
+                        placeholder="取值范围[0,5]"
+                        selectArr={symbolArr}
+                        selectInputBox={{
+                          paddingLeft: 35
+                        }}
+                        labelNameStyle={{
+                          marginRight: 11
+                        }}
+                        selectStyle={{
+                          width: 80
+                        }}
+                        inputStyle={{
+                          width: 135
+                        }}
+                        selectChange={value =>
+                          this.selectChange(value, "point_shape")
+                        }
+                        inputChange={e =>
+                          this.inputChange(e.target.value, "point_size")
+                        }
+                      />
+                      <NodeSizeInput
+                        endMax={1}
+                        step={0.01}
+                        sliderMax={1}
+                        labelName="透明度"
+                        sliderValue={Number(point_alpha)}
+                        sliderChange={value =>
+                          this.selectChange(value, "point_alpha", "slider")
+                        }
+                        inputValue={point_alpha.toString()}
+                        inputChange={e =>
+                          this.inputChange(
+                            e.target.value,
+                            "point_alpha",
+                            "input"
+                          )
+                        }
+                        radioStyle={{
+                          display: "none"
+                        }}
+                        iconStyle={{
+                          display: "none"
+                        }}
+                        nodeSizeStyle={{
+                          marginTop: 25,
+                          paddingLeft: 35
+                        }}
+                        nodeSizeWrap={{
+                          marginTop: -7
+                        }}
+                        labelNameStyle={{
+                          marginRight: 9
+                        }}
+                        inputStyle={{ width: 62 }}
+                      />
+                    </div>
                   </div>
                   <div className={`${type === "C" ? " hide" : ""}`}>
                     <SlideSwitch
