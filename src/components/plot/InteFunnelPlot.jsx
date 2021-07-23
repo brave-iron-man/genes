@@ -220,7 +220,7 @@ class InteFunnelPlot extends Component {
         this.setState(
           {
             width: clientWidth * 0.95,
-            height: clientHeight * 0.95
+            height: clientHeight * 0.9
           },
           () => {
             this.createChart();
@@ -696,7 +696,10 @@ class InteFunnelPlot extends Component {
               }}
             >
               <div className="plot-content-img-download">
-                <div className="InteFunnelChart"></div>
+                <div
+                  className="InteFunnelChart"
+                  style={{ marginTop: "30px" }}
+                ></div>
               </div>
             </div>
           </div>
