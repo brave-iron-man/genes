@@ -267,7 +267,7 @@ class WordCloudImg extends Component {
         const download_obj = { png: "", pdf: "", table: "", svg: "" };
         download_obj["pdf"] = data.output_demo.pdf.down_url;
         download_obj["png"] = data.output_demo.png.down_url;
-        download_obj["svg"] = data.output_demo.png.down_url;
+        download_obj["svg"] = data.output_demo.svg.down_url;
         download_obj["table"] = data.output_demo.table.down_url;
         const origin_mask = data.origin_mask;
         let new_origin_mask = this.dataMethod(origin_mask);
