@@ -15,7 +15,7 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   dataJsonMethod,
@@ -24,7 +24,10 @@ import {
   removeColPickMethod,
   dataReorganization,
   font_list,
-  fontsize_list
+  fontsize_list,
+  getItem,
+  setItem,
+  removeItem
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -59,7 +62,7 @@ class CorrelationPlot extends Component {
       downloadUrl: "",
       downloadUrl2: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       plot_file_path2: "",
       select: false,
@@ -177,25 +180,18 @@ class CorrelationPlot extends Component {
       category_color: [],
       category_color_group: [],
       modalVisible: false,
-      modalVisible_group: false
+      modalVisible_group: false,
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("CorrelationPlot")) {
-      let plot = JSON.parse(storageFn("CorrelationPlot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("CorrelationPlot")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("CorrelationPlot")
         },
         () => {
           this.resizeChange();
@@ -212,7 +208,6 @@ class CorrelationPlot extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let {
       chartParam,
       themeParam,
@@ -295,6 +290,7 @@ class CorrelationPlot extends Component {
             dataSource2: data2.data,
             columns2: data2.columns,
             tab: 1,
+            chartOpen: true,
             yLines: data.yLabel,
             xLines: data.xLabel,
             heatMapData: data.heatMapData,
@@ -493,8 +489,7 @@ class CorrelationPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("CorrelationPlot");
+    removeItem("CorrelationPlot");
     clearTimeout(this.timeOut);
   }
 
@@ -703,7 +698,6 @@ class CorrelationPlot extends Component {
         });
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        this.chartOpen = true;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
@@ -725,6 +719,7 @@ class CorrelationPlot extends Component {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             uploadRender: "re"
           },
           () => {
@@ -795,7 +790,6 @@ class CorrelationPlot extends Component {
         });
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        this.chartOpen = true;
         let chartParam = this.state.chartParam;
         if (isParameter) {
           chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
@@ -835,48 +829,38 @@ class CorrelationPlot extends Component {
   saveArg = () => {
     let state = this.state;
     let plotparams = {
-      submit: {
-        chartParam: state.chartParam,
-        themeParam: state.themeParam,
-        xaxisParam: state.xaxisParam,
-        yaxisParam: state.yaxisParam,
-        parameterParam: state.parameterParam
-      },
-      other: {
-        dataSource: state.dataSource,
-        columns: state.columns,
-        dataSource2: state.dataSource2,
-        columns2: state.columns2,
-        yLines: state.yLines,
-        xLines: state.xLines,
-        heatMapData: state.heatMapData,
-        colJSON: state.colJSON,
-        rowJSON: state.rowJSON,
-        groupArr: state.groupArr,
-        uniqueArr: state.uniqueArr,
-        max_length: state.max_length,
-        max_x_length: state.max_x_length,
-        group_max_length: state.group_max_length,
-        renameArr: state.xLines,
-        fileState: state.fileState,
-        fileState2: state.fileState2,
-        graphState: state.graphState,
-        themeState: state.themeState,
-        xaxisState: state.xaxisState,
-        yaxisState: state.yaxisState,
-        parameterState: state.parameterState,
-        submitState: state.submitState,
-        project_id: state.project_id,
-        is_group: state.is_group,
-        margin: state.margin,
-        plot_file_path: state.plot_file_path,
-        plot_file_path2: state.plot_file_path2
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: state.chartParam,
+      themeParam: state.themeParam,
+      xaxisParam: state.xaxisParam,
+      yaxisParam: state.yaxisParam,
+      parameterParam: state.parameterParam,
+      dataSource: state.dataSource,
+      columns: state.columns,
+      dataSource2: state.dataSource2,
+      columns2: state.columns2,
+      yLines: state.yLines,
+      xLines: state.xLines,
+      heatMapData: state.heatMapData,
+      colJSON: state.colJSON,
+      rowJSON: state.rowJSON,
+      groupArr: state.groupArr,
+      uniqueArr: state.uniqueArr,
+      max_length: state.max_length,
+      max_x_length: state.max_x_length,
+      group_max_length: state.group_max_length,
+      renameArr: state.xLines,
+      fileState: state.fileState,
+      fileState2: state.fileState2,
+      submitState: state.submitState,
+      project_id: state.project_id,
+      is_group: state.is_group,
+      margin: state.margin,
+      plot_file_path: state.plot_file_path,
+      plot_file_path2: state.plot_file_path2,
+      chartOpen: state.chartOpen,
+      tab: state.tab
     };
-    storageFn("CorrelationPlot", JSON.stringify(plotparams));
+    setItem("CorrelationPlot", plotparams);
   };
 
   submitImg = () => {
@@ -893,18 +877,19 @@ class CorrelationPlot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
     const {
       graphState,
       themeState,
       xaxisState,
       yaxisState,
-      parameterState
+      parameterState,
+      chartOpen
     } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -1114,71 +1099,39 @@ class CorrelationPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".chartparam-color", ".chartparamcolor-colpick");
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-  };
-
-  fixColor = val => {
     const { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
-    if (val == ".theme-color") {
-      return colorPrefix(themeParam.main_title_color);
-    } else if (val == ".chartparam-color") {
-      return colorPrefix(chartParam.text_color);
-    } else if (val == ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val == ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val == ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else {
-      return colorPrefix(yaxisParam.y_text_color);
-    }
+    this.colorSelect(chartParam, "text_color", ".chartparam-color");
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val == ".theme-color") {
-          themeParam.main_title_color = "#" + hex;
           this.updateMethod("themeParam");
         } else if (val == ".chartparam-color") {
-          chartParam.text_color = "#" + hex;
           this.updateMethod("chartParam");
         } else if (val == ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else if (val == ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
           this.updateMethod("yaxisParam");
         } else if (val == ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
           this.updateMethodTag("xaxisParam");
         } else {
-          yaxisParam.y_text_color = "#" + hex;
           this.updateMethodTag("yaxisParam");
         }
-        this.setState(
-          {
-            isParameter: false,
-            yaxisParam: yaxisParam,
-            xaxisParam: xaxisParam,
-            chartParam: chartParam,
-            themeParam: themeParam
-          },
-          () => {
-            this.updateFn();
-          }
-        );
-        $(el).colpickHide();
+        this.forceUpdate();
+        this.updateFn();
+
+        $(val).colpickHide();
       }
     });
   };
@@ -2431,7 +2384,13 @@ class CorrelationPlot extends Component {
       category_color,
       category_color_group,
       modalVisible,
-      modalVisible_group
+      modalVisible_group,
+      chartOpen,
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      parameterState
     } = this.state;
 
     const downMenu = (
@@ -2567,11 +2526,11 @@ class CorrelationPlot extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -2668,13 +2627,9 @@ class CorrelationPlot extends Component {
                         {colorRgb(chartParam.text_color)}
                       </div>
                       <div className="chartparam-color color-template-icon">
-                        <img
-                          src={require("../../image/color_template.png")}
-                          alt=""
-                        />
+                        <img src={require("../../image/color_template.png")} />
                       </div>
                     </div>
-                    <div className="colpick-move chartparamcolor-colpick"></div>
                   </div>
 
                   <div className="chart-color" style={{ borderBottom: "none" }}>
@@ -2882,11 +2837,11 @@ class CorrelationPlot extends Component {
                 </ItemListContainer>
 
                 <ParameterSet
-                  parameterState={this.state.parameterState}
+                  parameterState={parameterState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.parameterState}>
+                <ItemListContainer tips={parameterState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       相关性算法
@@ -2967,11 +2922,11 @@ class CorrelationPlot extends Component {
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -3042,21 +2997,19 @@ class CorrelationPlot extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -3127,12 +3080,10 @@ class CorrelationPlot extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -3193,21 +3144,19 @@ class CorrelationPlot extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -3278,12 +3227,10 @@ class CorrelationPlot extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -3345,12 +3292,10 @@ class CorrelationPlot extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

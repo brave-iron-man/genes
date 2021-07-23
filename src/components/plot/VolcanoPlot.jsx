@@ -13,7 +13,7 @@ import {
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   debounceOther,
@@ -21,7 +21,10 @@ import {
   stripscript,
   dataReorganization,
   font_list,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -64,7 +67,7 @@ class VolcanoPlot extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -139,31 +142,23 @@ class VolcanoPlot extends Component {
         left: 80
       },
       resource: {},
-      selectValue: "first-image"
+      selectValue: "first-image",
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("VolcanoPlot")) {
-      var plot = JSON.parse(storageFn("VolcanoPlot"));
-      this.chartOpen = plot.noState.chartOpen;
-      plot.submit.parameterParam["ylimit"] =
-        plot.submit.parameterParam["ylimit"] == "None"
+    if (getItem("VolcanoPlot")) {
+      var plot = getItem("VolcanoPlot");
+      plot.parameterParam["ylimit"] =
+        plot.parameterParam["ylimit"] == "None"
           ? ""
-          : plot.submit.parameterParam["ylimit"];
+          : plot.parameterParam["ylimit"];
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...plot
         },
         () => {
           this.resizeChange();
@@ -180,7 +175,6 @@ class VolcanoPlot extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let {
       chartParam,
       themeParam,
@@ -238,6 +232,7 @@ class VolcanoPlot extends Component {
             data: data.data,
             columns: data.columns,
             tab: 1,
+            chartOpen: true,
             isFontweight: true,
             resource: resource
           },
@@ -306,8 +301,7 @@ class VolcanoPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("VolcanoPlot");
+    removeItem("VolcanoPlot");
     clearTimeout(this.timeOut);
   }
 
@@ -374,7 +368,6 @@ class VolcanoPlot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   tabChange = value => {
@@ -389,15 +382,17 @@ class VolcanoPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
     const {
       graphState,
       themeState,
       xaxisState,
       yaxisState,
       legendState,
-      parameterState
+      parameterState,
+      chartOpen
     } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -573,21 +568,6 @@ class VolcanoPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
-    this.colorSelect(".chartparamcolor-up", ".chartparamcolor-up-colpick");
-    this.colorSelect(
-      ".chartparamcolor-nodiff",
-      ".chartparamcolor-nodiff-colpick"
-    );
-    this.colorSelect(".chartparamcolor-down", ".chartparamcolor-down-colpick");
-  };
-
-  fixColor = val => {
     const {
       themeParam,
       xaxisParam,
@@ -595,84 +575,54 @@ class VolcanoPlot extends Component {
       legendParam,
       chartParam
     } = this.state;
-    if (val == ".chartparamcolor-up") {
-      return colorPrefix(chartParam.up_color);
-    } else if (val == ".chartparamcolor-down") {
-      return colorPrefix(chartParam.down_color);
-    } else if (val == ".chartparamcolor-nodiff") {
-      return colorPrefix(chartParam.nodiff_color);
-    } else if (val == ".theme-color") {
-      return colorPrefix(themeParam.maintitle_color);
-    } else if (val == ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val == ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val == ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else if (val == ".legend-text-color") {
-      return colorPrefix(legendParam.legend_text_color);
-    } else {
-      return colorPrefix(yaxisParam.y_text_color);
-    }
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(chartParam, "up_color", ".chartparamcolor-up");
+    this.colorSelect(chartParam, "nodiff_color", ".chartparamcolor-nodiff");
+    this.colorSelect(chartParam, "down_color", ".chartparamcolor-down");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const {
-          themeParam,
-          xaxisParam,
-          yaxisParam,
-          legendParam,
-          chartParam
-        } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val == ".theme-color") {
-          themeParam.main_title_color = "#" + hex;
           this.updateMethod("themeParam");
         } else if (val == ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else if (val == ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
           this.updateMethod("yaxisParam");
         } else if (val == ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
           this.updateMethodTag("xaxisParam");
         } else if (val == ".legend-text-color") {
-          legendParam.legend_text_color = "#" + hex;
           this.updateMethodTag("legendParam");
         } else if (val == ".yaxis-text-color") {
-          yaxisParam.y_text_color = "#" + hex;
           this.updateMethodTag("yaxisParam");
         } else if (val == ".chartparamcolor-up") {
-          chartParam.up_color = "#" + hex;
           this.createVolcanoChart();
         } else if (val == ".chartparamcolor-down") {
-          chartParam.down_color = "#" + hex;
           this.createVolcanoChart();
         } else {
-          chartParam.nodiff_color = "#" + hex;
           this.createVolcanoChart();
         }
 
+        this.forceUpdate();
         this.setState(
           {
-            themeParam: themeParam,
-            xaxisParam: xaxisParam,
-            yaxisParam: yaxisParam,
-            legendParam: legendParam,
-            chartParam: chartParam,
             isParameter: false
           },
           () => {
             this.updateFn();
           }
         );
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -704,7 +654,6 @@ class VolcanoPlot extends Component {
     params["plot_param"] = plot_param;
     handleFetchPut("/plottool/volcano/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         const resource = res.data.plot_data;
         this.setState(
           {
@@ -769,13 +718,13 @@ class VolcanoPlot extends Component {
     });
     handleFetchPostJson("/plottool/volcano/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         const resource = res.data.plot_data;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             resource: resource
           },
@@ -795,44 +744,25 @@ class VolcanoPlot extends Component {
   };
 
   saveArg = () => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      parameterParam
-    } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        legendParam: legendParam,
-        parameterParam: parameterParam
-      },
-      other: {
-        data: stateValue.data,
-        columns: stateValue.columns,
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        themeState: stateValue.themeState,
-        xaxisState: stateValue.xaxisState,
-        yaxisState: stateValue.yaxisState,
-        parameterState: stateValue.parameterState,
-        legendState: stateValue.legendState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        plot_file_path: stateValue.plot_file_path,
-        resource: stateValue.resource
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      parameterParam: stateValue.parameterParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      plot_file_path: stateValue.plot_file_path,
+      resource: stateValue.resource,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
     };
-    storageFn("VolcanoPlot", JSON.stringify(plotparams));
+    setItem("VolcanoPlot", plotparams);
   };
 
   createVolcanoChart = () => {
@@ -897,9 +827,7 @@ class VolcanoPlot extends Component {
 
     let svg, offsetX;
     if (selectValue == "first-image") {
-      d3.selectAll(".charts1")
-        .select("svg")
-        .remove();
+      d3.selectAll(".charts1").select("svg").remove();
       svg = d3
         .select(".charts1")
         .append("svg")
@@ -909,9 +837,7 @@ class VolcanoPlot extends Component {
       offsetX =
         $("#volcano-chart-first").offset().left - $(".charts1").offset().left;
     } else {
-      d3.selectAll(".charts2")
-        .select("svg")
-        .remove();
+      d3.selectAll(".charts2").select("svg").remove();
       svg = d3
         .select(".charts2")
         .append("svg")
@@ -994,8 +920,9 @@ class VolcanoPlot extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeParam.main_title)
@@ -1010,8 +937,9 @@ class VolcanoPlot extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${height - margin.bottom / 2 + 20})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xaxisParam.x_title)
@@ -1026,9 +954,9 @@ class VolcanoPlot extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top - margin.bottom) /
-          2 +
-          margin.top}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
       )
       .append("text")
       .text(yaxisParam.y_title)
@@ -1113,7 +1041,7 @@ class VolcanoPlot extends Component {
         return chartColor[regulationArr.indexOf(d.Regu)];
       })
       .attr("cursor", "pointer")
-      .on("mouseover", function(e) {
+      .on("mouseover", function (e) {
         const tip_content =
           selectValue === "first-image"
             ? d3.select(".tips-content1")
@@ -1147,7 +1075,7 @@ class VolcanoPlot extends Component {
         value_tips.text(selectValue == "first-image" ? e.Y : e.X);
         group_tips.text(e.name);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         const tip_content =
           selectValue === "first-image"
             ? d3.select(".tips-content1")
@@ -1290,7 +1218,14 @@ class VolcanoPlot extends Component {
       xaxisParam,
       yaxisParam,
       legendParam,
-      parameterParam
+      parameterParam,
+      chartOpen,
+      graphState,
+      parameterState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      legendState
     } = this.state;
 
     const downMenu = (
@@ -1412,11 +1347,11 @@ class VolcanoPlot extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       Down
@@ -1430,13 +1365,9 @@ class VolcanoPlot extends Component {
                         {colorRgb(chartParam.down_color)}
                       </div>
                       <div className="chartparamcolor-down color-template-icon">
-                        <img
-                          src={require("../../image/color_template.png")}
-                          alt=""
-                        />
+                        <img src={require("../../image/color_template.png")} />
                       </div>
                     </div>
-                    <div className="colpick-move chartparamcolor-down-colpick"></div>
                   </div>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
@@ -1451,13 +1382,9 @@ class VolcanoPlot extends Component {
                         {colorRgb(chartParam.nodiff_color)}
                       </div>
                       <div className="chartparamcolor-nodiff color-template-icon">
-                        <img
-                          src={require("../../image/color_template.png")}
-                          alt=""
-                        />
+                        <img src={require("../../image/color_template.png")} />
                       </div>
                     </div>
-                    <div className="colpick-move chartparamcolor-nodiff-colpick"></div>
                   </div>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">Up</div>
@@ -1470,13 +1397,9 @@ class VolcanoPlot extends Component {
                         {colorRgb(chartParam.up_color)}
                       </div>
                       <div className="chartparamcolor-up color-template-icon">
-                        <img
-                          src={require("../../image/color_template.png")}
-                          alt=""
-                        />
+                        <img src={require("../../image/color_template.png")} />
                       </div>
                     </div>
-                    <div className="colpick-move chartparamcolor-up-colpick"></div>
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
@@ -1514,11 +1437,11 @@ class VolcanoPlot extends Component {
                 </ItemListContainer>
 
                 <ParameterSet
-                  parameterState={this.state.parameterState}
+                  parameterState={parameterState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.parameterState}>
+                <ItemListContainer tips={parameterState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       差异倍数
@@ -1576,11 +1499,11 @@ class VolcanoPlot extends Component {
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1651,21 +1574,19 @@ class VolcanoPlot extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1736,12 +1657,10 @@ class VolcanoPlot extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1802,21 +1721,19 @@ class VolcanoPlot extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1887,12 +1804,10 @@ class VolcanoPlot extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1954,21 +1869,19 @@ class VolcanoPlot extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -2027,12 +1940,10 @@ class VolcanoPlot extends Component {
                         <div className="legend-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

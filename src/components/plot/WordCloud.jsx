@@ -11,8 +11,13 @@ import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentWord from "../common/plotCommon/UploadfileComponentWord";
-import { storageFn, storageDel } from "../../utils/utils";
-import { debounceOther } from "../../utils/tableMethods";
+import { storageFn } from "../../utils/utils";
+import {
+  debounceOther,
+  setItem,
+  getItem,
+  removeItem
+} from "../../utils/tableMethods";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
@@ -71,7 +76,7 @@ class WordCloud extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -92,25 +97,18 @@ class WordCloud extends Component {
       },
       width: 0,
       height: 0,
-      show_data: ""
+      show_data: "",
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("WordCloud")) {
-      let plot = JSON.parse(storageFn("WordCloud"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("WordCloud")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("WordCloud")
         },
         () => {
           this.resizeChange();
@@ -128,7 +126,6 @@ class WordCloud extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let { chartParam } = this.state;
     let param = {
       chartParam: chartParam
@@ -154,6 +151,7 @@ class WordCloud extends Component {
             plot_file_path: data_file.path,
             show_data: data_file.show_data.join(""),
             tab: 1,
+            chartOpen: true,
             chartData: chartData,
             isFontweight: true
           },
@@ -226,8 +224,7 @@ class WordCloud extends Component {
   };
 
   componentWillUnmount() {
-    storageDel("tab");
-    storageDel("WordCloud");
+    removeItem("WordCloud");
     clearTimeout(this.timeOut);
   }
 
@@ -287,12 +284,11 @@ class WordCloud extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, tagState } = this.state;
+    const { graphState, tagState, chartOpen } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
     switch (name) {
       case "graph":
         this.setState({
@@ -367,12 +363,12 @@ class WordCloud extends Component {
     });
     handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             chartData: res.data.plot_data.plot_data || ""
           },
@@ -402,27 +398,19 @@ class WordCloud extends Component {
   };
 
   saveArg = () => {
-    const { chartParam, chartData, show_data } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam
-      },
-      other: {
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        tagState: stateValue.tagState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        chartData: chartData,
-        plot_file_path: stateValue.plot_file_path,
-        show_data: show_data
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      show_data: stateValue.show_data,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
-    storageFn("WordCloud", JSON.stringify(plotparams));
+    setItem("WordCloud", plotparams);
   };
 
   updateFn = debounceOther(() => {
@@ -504,7 +492,10 @@ class WordCloud extends Component {
       submitTxt,
       isFontweight,
       chartParam,
-      show_data
+      show_data,
+      chartOpen,
+      graphState,
+      tagState
     } = this.state;
 
     const downMenu = (
@@ -585,11 +576,11 @@ class WordCloud extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -615,11 +606,11 @@ class WordCloud extends Component {
                   </div>
                 </ItemListContainer>
                 <TagSet
-                  tagState={this.state.tagState}
+                  tagState={tagState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.tagState}>
+                <ItemListContainer tips={tagState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
                       最大单词数
@@ -636,7 +627,6 @@ class WordCloud extends Component {
                           )
                         }
                         style={{ width: "242px" }}
-                        // className="caption-item2"
                       />
                     </div>
                   </div>

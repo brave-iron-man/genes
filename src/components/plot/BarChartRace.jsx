@@ -16,14 +16,17 @@ import {
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   removeColPickMethod,
   dataReorganization,
   debounceOther,
   font_list,
-  fontsize_list
+  fontsize_list,
+  getItem,
+  setItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
@@ -55,7 +58,7 @@ class BarChartRace extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -110,26 +113,18 @@ class BarChartRace extends Component {
         y_text_color: "#000000"
       },
       width: 0,
-      height: 0
+      height: 0,
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("BarChartRace")) {
-      let plot = JSON.parse(storageFn("BarChartRace"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("BarChartRace")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("BarChartRace")
         },
         () => {
           this.resizeChange();
@@ -146,7 +141,6 @@ class BarChartRace extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let { chartParam, tagParam, xaxisParam, yaxisParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -186,6 +180,7 @@ class BarChartRace extends Component {
             data: data.data,
             columns: data.columns,
             tab: 1,
+            chartOpen: true,
             chartData: chartData,
             isFontweight: true
           },
@@ -253,8 +248,7 @@ class BarChartRace extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("BarChartRace");
+    removeItem("BarChartRace");
     clearTimeout(this.timeOut);
   }
 
@@ -322,12 +316,18 @@ class BarChartRace extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, xaxisState, yaxisState, tagState } = this.state;
+    const {
+      graphState,
+      xaxisState,
+      yaxisState,
+      tagState,
+      chartOpen
+    } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -450,68 +450,42 @@ class BarChartRace extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-    this.colorSelect(".tag-text-color", ".tag-text-color-colpick");
+    const { xaxisParam, yaxisParam, tagParam } = this.state;
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(tagParam, "tag_text_color", ".tag-text-color");
     this.colorSelect(
-      ".tag-number-text-color",
-      ".tag-number-text-color-colpick"
+      tagParam,
+      "tag_number_text_color",
+      ".tag-number-text-color"
     );
   };
 
-  fixColor = val => {
-    const { xaxisParam, yaxisParam, tagParam } = this.state;
-    if (val === ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val === ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val === ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else if (val === ".tag-text-color") {
-      return colorPrefix(tagParam.tag_text_color);
-    } else if (val === ".tag-number-text-color") {
-      return colorPrefix(tagParam.tag_number_text_color);
-    } else {
-      return colorPrefix(yaxisParam.y_text_color);
-    }
-  };
-
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { xaxisParam, yaxisParam, tagParam } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val === ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else if (val === ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
           this.updateMethod("yaxisParam");
         } else if (val === ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else if (val === ".tag-text-color") {
-          tagParam.tag_text_color = "#" + hex;
           this.updateMethod("tagParam");
         } else if (val === ".tag-number-text-color") {
-          tagParam.tag_number_text_color = "#" + hex;
           this.updateMethod("tagParam");
         } else {
-          yaxisParam.y_text_color = "#" + hex;
           this.updateMethod("yaxisParam");
         }
-        this.setState({
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          tagParam: tagParam
-        });
+        this.forceUpdate();
         this.updateFn();
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -717,12 +691,12 @@ class BarChartRace extends Component {
     });
     handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             chartData: res.data.plot_data.plot_data || []
           },
@@ -764,39 +738,23 @@ class BarChartRace extends Component {
   };
 
   saveArg = () => {
-    const {
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      chartData,
-      tagParam
-    } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        tagParam: tagParam
-      },
-      other: {
-        data: stateValue.data,
-        columns: stateValue.columns,
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        xaxisState: stateValue.xaxisState,
-        yaxisState: stateValue.yaxisState,
-        tagState: stateValue.tagState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        chartData: chartData,
-        plot_file_path: stateValue.plot_file_path
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      tagParam: stateValue.tagParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
     };
-    storageFn("BarChartRace", JSON.stringify(plotparams));
+    setItem("BarChartRace", plotparams);
   };
 
   updateFn = debounceOther(() => {
@@ -898,7 +856,12 @@ class BarChartRace extends Component {
       chartParam,
       xaxisParam,
       yaxisParam,
-      tagParam
+      tagParam,
+      chartOpen,
+      graphState,
+      xaxisState,
+      yaxisState,
+      tagState
     } = this.state;
 
     const downMenu = (
@@ -980,11 +943,11 @@ class BarChartRace extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -1153,11 +1116,11 @@ class BarChartRace extends Component {
                 </ItemListContainer>
 
                 <TagSet
-                  tagState={this.state.tagState}
+                  tagState={tagState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.tagState}>
+                <ItemListContainer tips={tagState}>
                   {/* <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
                       数值标签
@@ -1251,12 +1214,10 @@ class BarChartRace extends Component {
                           <div className="tag-number-text-color color-template-icon">
                             <img
                               src={require("../../image/color_template.png")}
-                              alt=""
                             />
                           </div>
                         </div>
                       </div>
-                      <div className="colpick-move tag-number-text-color-colpick"></div>
                     </div>
                   </div> */}
 
@@ -1348,22 +1309,20 @@ class BarChartRace extends Component {
                           <div className="tag-text-color color-template-icon">
                             <img
                               src={require("../../image/color_template.png")}
-                              alt=""
                             />
                           </div>
                         </div>
                       </div>
-                      <div className="colpick-move tag-text-color-colpick"></div>
                     </div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1434,12 +1393,10 @@ class BarChartRace extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
                   <div className="third-title">标签样式</div>
                   <div className="family">
@@ -1499,21 +1456,19 @@ class BarChartRace extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1584,12 +1539,10 @@ class BarChartRace extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
                   <div className="third-title">标签样式</div>
                   <div className="family">
@@ -1649,12 +1602,10 @@ class BarChartRace extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
 
                   <div

@@ -11,7 +11,7 @@ import {
   InputNumber,
   Radio
 } from "antd";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -31,7 +31,10 @@ import {
 import {
   colorRgb,
   removeColPickMethod,
-  dataReorganization
+  dataReorganization,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -73,7 +76,7 @@ class CorHeatmap extends Component {
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      tab: -1,
+      tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
@@ -101,10 +104,7 @@ class CorHeatmap extends Component {
       graphState: false,
       parameterState: false,
       tagState: false,
-      xaxisState: false,
-      yaxisState: false,
       legendState: false,
-      panelState: false,
 
       chartParam: {
         color_tip: "eighth_color",
@@ -130,27 +130,17 @@ class CorHeatmap extends Component {
         family: "sans",
         cl_cex: 0.6,
         cl_ratio: 0.2
-      }
+      },
+      chartOpen: false
     };
     this.timeOut = null;
   }
 
   componentDidMount() {
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("CorHeatmap")) {
-      const plot = JSON.parse(storageFn("CorHeatmap"));
+    if (getItem("CorHeatmap")) {
       this.setState({
-        chartParam: plot.chartParam,
-        legendParam: plot.legendParam,
-        tagParam: plot.tagParam,
-        parameterParam: plot.parameterParam,
-        ...plot.submit,
-        ...plot.other,
         updateState: 2,
-        project_id: plot.project_id
+        ...getItem("CorHeatmap")
       });
     } else {
       if (this.props.location.state) {
@@ -163,8 +153,6 @@ class CorHeatmap extends Component {
   }
 
   previewData = project_id => {
-    storageFn("tab", 1);
-    this.chartOpen = true;
     let { chartParam, parameterParam, legendParam, tagParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -220,7 +208,8 @@ class CorHeatmap extends Component {
             submitState: 2,
             updateState: 2,
             tab: 1,
-            project_id: this.props.location.state.project_id
+            chartOpen: true,
+            project_id: project_id
           },
           () => {
             this.saveArg();
@@ -302,8 +291,7 @@ class CorHeatmap extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("CorHeatmap");
+    removeItem("CorHeatmap");
     clearTimeout(this.timeOut);
   }
 
@@ -353,7 +341,6 @@ class CorHeatmap extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   fileTab = index => {
@@ -407,8 +394,15 @@ class CorHeatmap extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token")) return false;
-    const { graphState, legendState, parameterState, tagState } = this.state;
+    const {
+      graphState,
+      legendState,
+      parameterState,
+      tagState,
+      chartOpen
+    } = this.state;
+    if (!storageFn("token") || !chartOpen) return false;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -480,37 +474,20 @@ class CorHeatmap extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".sign-color", ".sign-color-colpick");
-    this.colorSelect(".tag-color", ".tag-color-colpick");
+    const { parameterParam, tagParam } = this.state;
+    this.colorSelect(parameterParam, "pch_col", ".sign-color");
+    this.colorSelect(tagParam, "tl_col", ".tag-color");
   };
 
-  fixColor = val => {
-    const { parameterParam, tagParam } = this.state;
-    if (val == ".sign-color") {
-      return colorPrefix(parameterParam.pch_col);
-    } else {
-      return colorPrefix(tagParam.tl_col);
-    }
-  };
-
-  colorSelect = (val, el) => {
-    const { parameterParam, tagParam } = this.state;
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        if (val == ".sign-color") {
-          parameterParam.pch_col = "#" + hex;
-        } else {
-          tagParam.tl_col = "#" + hex;
-        }
-        this.setState({
-          tagParam: tagParam,
-          parameterParam: parameterParam
-        });
-        $(el).colpickHide();
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.forceUpdate();
+        $(val).colpickHide();
       }
     });
   };
@@ -546,10 +523,6 @@ class CorHeatmap extends Component {
       columns2,
       fileState,
       fileState2,
-      graphState,
-      tagState,
-      parameterState,
-      legendState,
       submitState,
       project_path,
       chartParam,
@@ -559,36 +532,32 @@ class CorHeatmap extends Component {
       plot_file_path,
       plot_file_path2,
       project_id,
-      download_obj
+      download_obj,
+      chartOpen,
+      tab
     } = this.state;
 
     var plotparams = {
-      submit: {
-        plot_file_path: plot_file_path,
-        plot_file_path2: plot_file_path2
-      },
+      plot_file_path: plot_file_path,
+      plot_file_path2: plot_file_path2,
       chartParam: chartParam,
       legendParam: legendParam,
       tagParam: tagParam,
       parameterParam: parameterParam,
       project_id: project_id,
-      other: {
-        data: data,
-        columns: columns,
-        data2: data2,
-        columns2: columns2,
-        fileState: fileState,
-        fileState2: fileState2,
-        graphState: graphState,
-        tagState: tagState,
-        parameterState: parameterState,
-        legendState: legendState,
-        submitState: submitState,
-        project_path: project_path,
-        download_obj: download_obj
-      }
+      data: data,
+      columns: columns,
+      data2: data2,
+      columns2: columns2,
+      fileState: fileState,
+      fileState2: fileState2,
+      submitState: submitState,
+      project_path: project_path,
+      download_obj: download_obj,
+      tab: tab,
+      chartOpen: chartOpen
     };
-    storageFn("CorHeatmap", JSON.stringify(plotparams));
+    setItem("CorHeatmap", plotparams);
   };
 
   submitImg = () => {
@@ -618,7 +587,6 @@ class CorHeatmap extends Component {
           download_obj["pdf"] = res.data.plot_data.pdf.down_url;
           download_obj["png"] = res.data.plot_data.png.down_url;
           download_obj["table"] = res.data.plot_data.table;
-          storageFn("tab", 1);
           this.setState(
             {
               project_path:
@@ -630,7 +598,8 @@ class CorHeatmap extends Component {
               updateState: 2,
               submitTxt: "提交绘图",
               download_obj: download_obj,
-              project_id: res.data.project_id
+              project_id: res.data.project_id,
+              chartOpen: true
             },
             () => {
               this.saveArg();
@@ -790,7 +759,12 @@ class CorHeatmap extends Component {
       chartParam,
       parameterParam,
       tagParam,
-      legendParam
+      legendParam,
+      chartOpen,
+      graphState,
+      parameterState,
+      tagState,
+      legendState
     } = this.state;
     const downMenu = (
       <Menu>
@@ -884,10 +858,11 @@ class CorHeatmap extends Component {
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -946,11 +921,12 @@ class CorHeatmap extends Component {
                 </ItemListContainer>
 
                 <ParameterSet
-                  parameterState={this.state.parameterState}
+                  parameterState={parameterState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
 
-                <ItemListContainer tips={this.state.parameterState}>
+                <ItemListContainer tips={parameterState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       相关性算法
@@ -1109,12 +1085,10 @@ class CorHeatmap extends Component {
                           <div className="sign-color color-template-icon">
                             <img
                               src={require("../../image/color_template.png")}
-                              alt=""
                             />
                           </div>
                         </div>
                       </div>
-                      <div className="colpick-move sign-color-colpick"></div>
                     </div>
                   ) : null}
 
@@ -1197,11 +1171,12 @@ class CorHeatmap extends Component {
                 </ItemListContainer>
 
                 <TagSet
-                  tagState={this.state.tagState}
+                  tagState={tagState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
 
-                <ItemListContainer tips={this.state.tagState}>
+                <ItemListContainer tips={tagState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       字号
@@ -1245,20 +1220,19 @@ class CorHeatmap extends Component {
                         <div className="tag-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move tag-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="third-title">颜色标签</div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>

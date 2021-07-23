@@ -14,14 +14,17 @@ import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   debounceOther,
   removeColPickMethod,
   dataReorganization,
   font_list,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -89,7 +92,7 @@ class Ridgeline extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -148,29 +151,21 @@ class Ridgeline extends Component {
       },
       chartData: {},
       modalVisible: false,
-      category_color: []
+      category_color: [],
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("Ridgeline")) {
-      var plot = JSON.parse(storageFn("Ridgeline"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("Ridgeline")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("Ridgeline")
         },
         () => {
-          this.colorSelect(".chartParam-color", ".chartParam-color-colpick");
+          this.colorSelectWrap();
           this.resizeChange();
         }
       );
@@ -185,7 +180,6 @@ class Ridgeline extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -229,11 +223,12 @@ class Ridgeline extends Component {
             data: data.data,
             columns: data.columns,
             tab: 1,
+            chartOpen: true,
             isFontweight: true,
             chartData: chartData
           },
           () => {
-            this.colorSelect(".chartParam-color", ".chartParam-color-colpick");
+            this.colorSelectWrap();
             this.resizeChange("color_name");
           }
         );
@@ -331,8 +326,7 @@ class Ridgeline extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("Ridgeline");
+    removeItem("Ridgeline");
     clearTimeout(this.timeOut);
   }
 
@@ -482,7 +476,7 @@ class Ridgeline extends Component {
       group
         .append("path")
         .attr("fill", (d, index) => {
-          return category_color[index].color; //valueArr[chartParam.color_name][index];
+          return category_color[index].color;
         })
         .attr("d", d => area(d.values))
         .attr("opacity", chartParam.opacity);
@@ -567,12 +561,18 @@ class Ridgeline extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, themeState, xaxisState, yaxisState } = this.state;
+    const {
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      chartOpen
+    } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -658,7 +658,7 @@ class Ridgeline extends Component {
         chartParam: chartParam
       },
       () => {
-        this.colorSelect(".chartParam-color", ".chartParam-color-colpick");
+        this.colorSelectWrap();
         this.createChart();
       }
     );
@@ -726,76 +726,41 @@ class Ridgeline extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".chartParam-color", ".chartParam-color-colpick");
-    this.colorSelect(".line-style-color", ".line-style-color-colpick");
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-  };
-
-  fixColor = val => {
     const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
-    if (val == ".chartParam-color") {
-      return colorPrefix(chartParam.chart_sign_color);
-    } else if (val == ".line-style-color") {
-      return colorPrefix(chartParam.line_style_color);
-    } else if (val == ".theme-color") {
-      return colorPrefix(themeParam.maintitle_color);
-    } else if (val == ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val == ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val == ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else {
-      return colorPrefix(yaxisParam.y_text_color);
-    }
+    this.colorSelect(chartParam, "chart_sign_color", ".chartParam-color");
+    this.colorSelect(chartParam, "line_style_color", ".line-style-color");
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val == ".chartParam-color") {
-          chartParam.chart_sign_color = "#" + hex;
           this.createChart();
         } else if (val == ".line-style-color") {
-          chartParam.line_style_color = "#" + hex;
           this.createChart();
         } else if (val == ".theme-color") {
-          themeParam.main_title_color = "#" + hex;
           this.updateMethod("themeParam");
         } else if (val == ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else if (val == ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
           this.updateMethod("yaxisParam");
         } else if (val == ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
           this.updateMethodTag("xaxisParam");
         } else if (val == ".yaxis-text-color") {
-          yaxisParam.y_text_color = "#" + hex;
           this.updateMethodTag("yaxisParam");
         }
-        this.setState(
-          {
-            chartParam: chartParam,
-            themeParam: themeParam,
-            xaxisParam: xaxisParam,
-            yaxisParam: yaxisParam
-          },
-          () => {
-            this.updateFn();
-          }
-        );
-        $(el).colpickHide();
+        this.forceUpdate();
+        this.updateFn();
+        $(val).colpickHide();
       }
     });
   };
@@ -820,7 +785,6 @@ class Ridgeline extends Component {
     params["plot_param"] = plot_param;
     handleFetchPut("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         this.saveArg();
         this.resizeChange();
       } else {
@@ -866,13 +830,13 @@ class Ridgeline extends Component {
     });
     handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         let chartData = res.data.plot_data.plot_data;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             chartData: chartData
           },
@@ -892,33 +856,23 @@ class Ridgeline extends Component {
   };
 
   saveArg = () => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam
-      },
-      other: {
-        data: stateValue.data,
-        columns: stateValue.columns,
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        themeState: stateValue.themeState,
-        xaxisState: stateValue.xaxisState,
-        yaxisState: stateValue.yaxisState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        plot_file_path: stateValue.plot_file_path,
-        chartData: stateValue.chartData
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      plot_file_path: stateValue.plot_file_path,
+      chartData: stateValue.chartData,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
-    storageFn("Ridgeline", JSON.stringify(plotparams));
+    setItem("Ridgeline", plotparams);
   };
 
   downloadButton = value => {
@@ -1009,7 +963,12 @@ class Ridgeline extends Component {
       xaxisParam,
       yaxisParam,
       modalVisible,
-      category_color
+      category_color,
+      chartOpen,
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState
     } = this.state;
 
     const downMenu = (
@@ -1101,11 +1060,11 @@ class Ridgeline extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       颜色模式
@@ -1182,12 +1141,10 @@ class Ridgeline extends Component {
                           <div className="chartParam-color color-template-icon">
                             <img
                               src={require("../../image/color_template.png")}
-                              alt=""
                             />
                           </div>
                         </div>
                       </div>
-                      <div className="colpick-move chartParam-color-colpick"></div>
                     </div>
                   )}
 
@@ -1277,21 +1234,19 @@ class Ridgeline extends Component {
                         <div className="line-style-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move line-style-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1362,21 +1317,19 @@ class Ridgeline extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1447,12 +1400,10 @@ class Ridgeline extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1513,12 +1464,10 @@ class Ridgeline extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
 
                   <div className="angle">
@@ -1548,11 +1497,11 @@ class Ridgeline extends Component {
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1623,12 +1572,10 @@ class Ridgeline extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1690,12 +1637,10 @@ class Ridgeline extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

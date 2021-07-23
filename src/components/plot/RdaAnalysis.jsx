@@ -9,7 +9,7 @@ import {
   Dropdown,
   Icon
 } from "antd";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -34,7 +34,10 @@ import {
   removeColPickMethod,
   dataReorganization,
   font_list_image,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
@@ -75,7 +78,7 @@ class RdaAnalysis extends Component {
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      tab: -1,
+      tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
@@ -202,18 +205,15 @@ class RdaAnalysis extends Component {
       plainOptions: [],
       plainOptions2: [],
 
-      is_show_species: false
+      is_show_species: false,
+      chartOpen: false
     };
     this.timeOut = null;
   }
 
   componentDidMount() {
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("RdaPlot")) {
-      const plot = JSON.parse(storageFn("RdaPlot"));
+    if (getItem("RdaPlot")) {
+      const plot = getItem("RdaPlot");
       const selected = this.state.selected;
       const typeArr = ["none", "hull", "ellipse"];
       typeArr.forEach((item, index) => {
@@ -224,17 +224,9 @@ class RdaAnalysis extends Component {
         }
       });
       this.setState({
-        chartParam: plot.chartParam,
-        themeParam: plot.themeParam,
-        xaxisParam: plot.xaxisParam,
-        yaxisParam: plot.yaxisParam,
-        legendParam: plot.legendParam,
-        parameterParam: plot.parameterParam,
-        ...plot.submit,
-        ...plot.other,
+        ...plot,
         updateState: 2,
         selected: selected,
-        project_id: plot.project_id,
         isFactor: !plot.parameterParam.show_factor,
         is_show_species: plot.parameterParam.show_species
       });
@@ -249,8 +241,6 @@ class RdaAnalysis extends Component {
   }
 
   previewData = project_id => {
-    storageFn("tab", 1);
-    this.chartOpen = true;
     let {
       chartParam,
       themeParam,
@@ -371,13 +361,13 @@ class RdaAnalysis extends Component {
             data3: table3.data,
             columns3: table3.columns,
             project_path: project_path + "?random=" + new Date().toUTCString(),
-
+            chartOpen: true,
             selected: selected,
             download_obj: download_obj,
             submitState: 2,
             updateState: 2,
             tab: 1,
-            project_id: this.props.location.state.project_id
+            project_id: project_id
           },
           () => {
             this.saveArg();
@@ -509,8 +499,7 @@ class RdaAnalysis extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("RdaPlot");
+    removeItem("RdaPlot");
     clearTimeout(this.timeOut);
   }
 
@@ -593,7 +582,6 @@ class RdaAnalysis extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   //选择上传方式
@@ -673,15 +661,17 @@ class RdaAnalysis extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token")) return false;
     const {
       graphState,
       themeState,
       xaxisState,
       yaxisState,
       legendState,
-      parameterState
+      parameterState,
+      chartOpen
     } = this.state;
+    if (!storageFn("token") || !chartOpen) return false;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -833,64 +823,25 @@ class RdaAnalysis extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".legend-color", ".legend-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(legendParam, "legend_title_color", ".legend-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
   };
 
-  fixColor = val => {
-    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    if (val == ".theme-color") {
-      return colorPrefix(themeParam.main_title_color);
-    } else if (val == ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val == ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val == ".legend-color") {
-      return colorPrefix(legendParam.legend_title_color);
-    } else if (val == ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else if (val == ".yaxis-text-color") {
-      return colorPrefix(yaxisParam.y_text_color);
-    } else {
-      return colorPrefix(legendParam.legend_text_color);
-    }
-  };
-
-  colorSelect = (val, el) => {
-    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        if (val == ".theme-color") {
-          themeParam.main_title_color = "#" + hex;
-        } else if (val == ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
-        } else if (val == ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
-        } else if (val == ".legend-color") {
-          legendParam.legend_title_color = "#" + hex;
-        } else if (val == ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
-        } else if (val == ".yaxis-text-color") {
-          yaxisParam.y_text_color = "#" + hex;
-        } else {
-          legendParam.legend_text_color = "#" + hex;
-        }
-        this.setState({
-          themeParam: themeParam,
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          legendParam: legendParam
-        });
-        $(el).colpickHide();
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.forceUpdate();
+        $(val).colpickHide();
       }
     });
   };
@@ -935,11 +886,6 @@ class RdaAnalysis extends Component {
       fileState,
       fileState2,
       fileState3,
-      graphState,
-      themeState,
-      xaxisState,
-      yaxisState,
-      legendState,
       submitState,
       project_path,
       chartParam,
@@ -956,15 +902,15 @@ class RdaAnalysis extends Component {
       plainOptions,
       checkedList2,
       plainOptions2,
-      download_obj
+      download_obj,
+      tab,
+      chartOpen
     } = this.state;
 
     var plotparams = {
-      submit: {
-        plot_file_path: plot_file_path,
-        plot_file_path2: plot_file_path2,
-        plot_file_path3: plot_file_path3
-      },
+      plot_file_path: plot_file_path,
+      plot_file_path2: plot_file_path2,
+      plot_file_path3: plot_file_path3,
       chartParam: chartParam,
       themeParam: themeParam,
       xaxisParam: xaxisParam,
@@ -972,31 +918,26 @@ class RdaAnalysis extends Component {
       legendParam: legendParam,
       parameterParam: parameterParam,
       project_id: project_id,
-      other: {
-        data: data,
-        columns: columns,
-        data2: data2,
-        columns2: columns2,
-        data3: data3,
-        columns3: columns3,
-        fileState: fileState,
-        fileState2: fileState2,
-        fileState3: fileState3,
-        graphState: graphState,
-        themeState: themeState,
-        xaxisState: xaxisState,
-        yaxisState: yaxisState,
-        legendState: legendState,
-        submitState: submitState,
-        project_path: project_path,
-        checkedList: checkedList,
-        plainOptions: plainOptions,
-        checkedList2: checkedList2,
-        plainOptions2: plainOptions2,
-        download_obj: download_obj
-      }
+      data: data,
+      columns: columns,
+      data2: data2,
+      columns2: columns2,
+      data3: data3,
+      columns3: columns3,
+      fileState: fileState,
+      fileState2: fileState2,
+      fileState3: fileState3,
+      submitState: submitState,
+      project_path: project_path,
+      checkedList: checkedList,
+      plainOptions: plainOptions,
+      checkedList2: checkedList2,
+      plainOptions2: plainOptions2,
+      download_obj: download_obj,
+      tab: tab,
+      chartOpen: chartOpen
     };
-    storageFn("RdaPlot", JSON.stringify(plotparams));
+    setItem("RdaPlot", plotparams);
   };
 
   submitImg = () => {
@@ -1026,8 +967,6 @@ class RdaAnalysis extends Component {
           download_obj["pdf"] = res.data.plot_data.pdf.down_url;
           download_obj["png"] = res.data.plot_data.png.down_url;
           download_obj["table"] = res.data.plot_data.table;
-
-          storageFn("tab", 1);
           this.setState(
             {
               project_path:
@@ -1035,6 +974,7 @@ class RdaAnalysis extends Component {
                 "?random=" +
                 new Date().toUTCString(),
               tab: 1,
+              chartOpen: true,
               submitState: 2,
               updateState: 2,
               submitTxt: "提交绘图",
@@ -1257,7 +1197,14 @@ class RdaAnalysis extends Component {
       xaxisParam,
       yaxisParam,
       legendParam,
-      parameterParam
+      parameterParam,
+      chartOpen,
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      legendState,
+      parameterState
     } = this.state;
 
     const downMenu = (
@@ -1346,10 +1293,11 @@ class RdaAnalysis extends Component {
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -1390,10 +1338,11 @@ class RdaAnalysis extends Component {
                 </ItemListContainer>
 
                 <ParameterSet
-                  parameterState={this.state.parameterState}
+                  parameterState={parameterState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.parameterState}>
+                <ItemListContainer tips={parameterState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       椭圆置信度
@@ -1597,10 +1546,11 @@ class RdaAnalysis extends Component {
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1671,20 +1621,19 @@ class RdaAnalysis extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1755,12 +1704,10 @@ class RdaAnalysis extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1821,20 +1768,19 @@ class RdaAnalysis extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1905,12 +1851,10 @@ class RdaAnalysis extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1971,20 +1915,19 @@ class RdaAnalysis extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2055,12 +1998,10 @@ class RdaAnalysis extends Component {
                         <div className="legend-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -2121,12 +2062,10 @@ class RdaAnalysis extends Component {
                         <div className="legend-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { Input, Select, message, Menu, Dropdown, Icon } from "antd";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -23,7 +23,10 @@ import {
   removeColPickMethod,
   dataReorganization,
   font_list_image,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -54,7 +57,7 @@ class SignificanceBoxPlot extends Component {
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      tab: -1,
+      tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
@@ -114,28 +117,17 @@ class SignificanceBoxPlot extends Component {
         strip_title_font: "sans",
         strip_title_size: "12",
         strip_title_color: "#000000"
-      }
+      },
+      chartOpen: false
     };
     this.timeOut = null;
   }
 
   componentDidMount() {
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("SignificanceBoxPlot")) {
-      const plot = JSON.parse(storageFn("SignificanceBoxPlot"));
+    if (getItem("SignificanceBoxPlot")) {
       this.setState({
-        chartParam: plot.chartParam,
-        xaxisParam: plot.xaxisParam,
-        yaxisParam: plot.yaxisParam,
-        legendParam: plot.legendParam,
-        panelParam: plot.panelParam,
-        ...plot.submit,
-        ...plot.other,
         updateState: 2,
-        project_id: plot.project_id
+        ...getItem("SignificanceBoxPlot")
       });
     } else {
       if (this.props.location.state) {
@@ -148,8 +140,6 @@ class SignificanceBoxPlot extends Component {
   }
 
   previewData = project_id => {
-    storageFn("tab", 1);
-    this.chartOpen = true;
     let {
       chartParam,
       xaxisParam,
@@ -215,7 +205,8 @@ class SignificanceBoxPlot extends Component {
             submitState: 2,
             updateState: 2,
             tab: 1,
-            project_id: this.props.location.state.project_id
+            chartOpen: true,
+            project_id: project_id
           },
           () => {
             this.saveArg();
@@ -297,8 +288,7 @@ class SignificanceBoxPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("SignificanceBoxPlot");
+    removeItem("SignificanceBoxPlot");
     clearTimeout(this.timeOut);
   }
 
@@ -350,7 +340,6 @@ class SignificanceBoxPlot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   fileTab = index => {
@@ -404,14 +393,16 @@ class SignificanceBoxPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token")) return false;
     const {
       graphState,
       xaxisState,
       yaxisState,
       legendState,
-      panelState
+      panelState,
+      chartOpen
     } = this.state;
+    if (!storageFn("token") || !chartOpen) return false;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -473,54 +464,23 @@ class SignificanceBoxPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".legend-color", ".legend-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
-    this.colorSelect(".panel-text-color", ".panel-text-color-colpick");
+    const { xaxisParam, yaxisParam, legendParam, panelParam } = this.state;
+    this.colorSelect(legendParam, "legend_title_color", ".legend-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(panelParam, "strip_title_color", ".panel-text-color");
   };
 
-  fixColor = val => {
-    const { xaxisParam, yaxisParam, legendParam, panelParam } = this.state;
-    if (val == ".legend-color") {
-      return colorPrefix(legendParam.legend_title_color);
-    } else if (val == ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else if (val == ".yaxis-text-color") {
-      return colorPrefix(yaxisParam.y_text_color);
-    } else if (val == ".legend-text-color") {
-      return colorPrefix(legendParam.legend_text_color);
-    } else {
-      return colorPrefix(panelParam.panel_text_color);
-    }
-  };
-
-  colorSelect = (val, el) => {
-    const { xaxisParam, yaxisParam, legendParam, panelParam } = this.state;
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        if (val == ".legend-color") {
-          legendParam.legend_title_color = "#" + hex;
-        } else if (val == ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
-        } else if (val == ".yaxis-text-color") {
-          yaxisParam.y_text_color = "#" + hex;
-        } else if (val == ".legend-text-color") {
-          legendParam.legend_text_color = "#" + hex;
-        } else {
-          panelParam.strip_title_color = "#" + hex;
-        }
-        this.setState({
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          legendParam: legendParam,
-          panelParam: panelParam
-        });
-        $(el).colpickHide();
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.forceUpdate();
+        $(val).colpickHide();
       }
     });
   };
@@ -558,11 +518,6 @@ class SignificanceBoxPlot extends Component {
       columns3,
       fileState,
       fileState3,
-      graphState,
-      xaxisState,
-      yaxisState,
-      legendState,
-      panelState,
       submitState,
       project_path,
       chartParam,
@@ -573,38 +528,33 @@ class SignificanceBoxPlot extends Component {
       plot_file_path,
       plot_file_path3,
       project_id,
-      download_obj
+      download_obj,
+      tab,
+      chartOpen
     } = this.state;
 
     var plotparams = {
-      submit: {
-        plot_file_path: plot_file_path,
-        plot_file_path3: plot_file_path3
-      },
+      plot_file_path: plot_file_path,
+      plot_file_path3: plot_file_path3,
       chartParam: chartParam,
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam,
       legendParam: legendParam,
       panelParam: panelParam,
       project_id: project_id,
-      other: {
-        data: data,
-        columns: columns,
-        data3: data3,
-        columns3: columns3,
-        fileState: fileState,
-        fileState3: fileState3,
-        graphState: graphState,
-        xaxisState: xaxisState,
-        yaxisState: yaxisState,
-        legendState: legendState,
-        panelState: panelState,
-        submitState: submitState,
-        project_path: project_path,
-        download_obj: download_obj
-      }
+      data: data,
+      columns: columns,
+      data3: data3,
+      columns3: columns3,
+      fileState: fileState,
+      fileState3: fileState3,
+      submitState: submitState,
+      project_path: project_path,
+      download_obj: download_obj,
+      tab: tab,
+      chartOpen: chartOpen
     };
-    storageFn("SignificanceBoxPlot", JSON.stringify(plotparams));
+    setItem("SignificanceBoxPlot", plotparams);
   };
 
   submitImg = () => {
@@ -634,7 +584,6 @@ class SignificanceBoxPlot extends Component {
           download_obj["pdf"] = res.data.plot_data.pdf.down_url;
           download_obj["png"] = res.data.plot_data.png.down_url;
           download_obj["table"] = res.data.plot_data.table;
-          storageFn("tab", 1);
           this.setState(
             {
               project_path:
@@ -642,6 +591,7 @@ class SignificanceBoxPlot extends Component {
                 "?random=" +
                 new Date().toUTCString(),
               tab: 1,
+              chartOpen: true,
               submitState: 2,
               updateState: 2,
               submitTxt: "提交绘图",
@@ -809,7 +759,13 @@ class SignificanceBoxPlot extends Component {
       xaxisParam,
       yaxisParam,
       legendParam,
-      panelParam
+      panelParam,
+      chartOpen,
+      graphState,
+      xaxisState,
+      yaxisState,
+      legendState,
+      panelState
     } = this.state;
     const downMenu = (
       <Menu>
@@ -891,10 +847,11 @@ class SignificanceBoxPlot extends Component {
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -921,10 +878,11 @@ class SignificanceBoxPlot extends Component {
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -973,12 +931,10 @@ class SignificanceBoxPlot extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
 
                   <div className="family">
@@ -1004,10 +960,11 @@ class SignificanceBoxPlot extends Component {
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1056,12 +1013,10 @@ class SignificanceBoxPlot extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
 
                   <div className="family">
@@ -1087,10 +1042,11 @@ class SignificanceBoxPlot extends Component {
                 </ItemListContainer>
 
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1161,12 +1117,10 @@ class SignificanceBoxPlot extends Component {
                         <div className="legend-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1225,20 +1179,19 @@ class SignificanceBoxPlot extends Component {
                         <div className="legend-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <PanelSet
-                  panelState={this.state.panelState}
+                  panelState={panelState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.panelState}>
+                <ItemListContainer tips={panelState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1295,12 +1248,10 @@ class SignificanceBoxPlot extends Component {
                         <div className="panel-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move panel-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

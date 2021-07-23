@@ -5,14 +5,17 @@ import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   debounceOther,
   removeColPickMethod,
   dataReorganization,
   font_list,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -48,7 +51,7 @@ class SpiralHeatmap extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -104,26 +107,18 @@ class SpiralHeatmap extends Component {
       },
       chartData: [],
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("SpiralHeatmap")) {
-      var plot = JSON.parse(storageFn("SpiralHeatmap"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("SpiralHeatmap")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("SpiralHeatmap")
         },
         () => {
           this.resizeChange();
@@ -140,7 +135,6 @@ class SpiralHeatmap extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let {
       chartParam,
       themeParam,
@@ -194,6 +188,7 @@ class SpiralHeatmap extends Component {
             data: data.data,
             columns: data.columns,
             tab: 1,
+            chartOpen: true,
             isFontweight: true,
             chartData: chartData
           },
@@ -282,8 +277,7 @@ class SpiralHeatmap extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("SpiralHeatmap");
+    removeItem("SpiralHeatmap");
     clearTimeout(this.timeOut);
   }
 
@@ -352,18 +346,19 @@ class SpiralHeatmap extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
     const {
       graphState,
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      chartOpen
     } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -498,64 +493,35 @@ class SpiralHeatmap extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
-    this.colorSelect(".legend-title-color", ".legend-title-color-colpick");
-  };
-
-  fixColor = val => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    if (val == ".theme-color") {
-      return colorPrefix(themeParam.maintitle_color);
-    } else if (val == ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else if (val == ".legend-text-color") {
-      return colorPrefix(legendParam.legend_text_color);
-    } else if (val == ".legend-title-color") {
-      return colorPrefix(legendParam.legend_title_color);
-    } else {
-      return colorPrefix(yaxisParam.y_text_color);
-    }
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(legendParam, "legend_title_color", ".legend-title-color");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val == ".theme-color") {
-          themeParam.main_title_color = "#" + hex;
           this.updateMethod("themeParam");
         } else if (val == ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
           this.updateMethodTag("xaxisParam");
         } else if (val == ".legend-text-color") {
-          legendParam.legend_text_color = "#" + hex;
           this.updateMethodTag("legendParam");
         } else if (val == ".legend-title-color") {
-          legendParam.legend_title_color = "#" + hex;
           this.updateMethod("legendParam");
         } else if (val == ".yaxis-text-color") {
-          yaxisParam.y_text_color = "#" + hex;
           this.updateMethodTag("yaxisParam");
         }
-        this.setState(
-          {
-            themeParam: themeParam,
-            xaxisParam: xaxisParam,
-            yaxisParam: yaxisParam,
-            legendParam: legendParam
-          },
-          () => {
-            this.updateFn();
-          }
-        );
-        $(el).colpickHide();
+        this.forceUpdate();
+        this.updateFn();
+        $(val).colpickHide();
       }
     });
   };
@@ -573,7 +539,7 @@ class SpiralHeatmap extends Component {
       category_color
     } = this.state;
 
-    const colors = []; //heatMapColor[chartParam.color_name];
+    const colors = [];
     category_color.forEach(item => {
       colors.push(item.color);
     });
@@ -812,13 +778,13 @@ class SpiralHeatmap extends Component {
     });
     handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         let chartData = res.data.plot_data.plot_data;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             chartData: chartData
           },
@@ -838,41 +804,24 @@ class SpiralHeatmap extends Component {
   };
 
   saveArg = () => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        legendParam: legendParam
-      },
-      other: {
-        data: stateValue.data,
-        columns: stateValue.columns,
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        themeState: stateValue.themeState,
-        xaxisState: stateValue.xaxisState,
-        yaxisState: stateValue.yaxisState,
-        legendState: stateValue.legendState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        plot_file_path: stateValue.plot_file_path,
-        chartData: stateValue.chartData
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      plot_file_path: stateValue.plot_file_path,
+      chartData: stateValue.chartData,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
-    storageFn("SpiralHeatmap", JSON.stringify(plotparams));
+    setItem("SpiralHeatmap", plotparams);
   };
 
   downloadButton = value => {
@@ -967,7 +916,13 @@ class SpiralHeatmap extends Component {
       yaxisParam,
       legendParam,
       category_color,
-      modalVisible
+      modalVisible,
+      chartOpen,
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      legendState
     } = this.state;
 
     const downMenu = (
@@ -1073,11 +1028,11 @@ class SpiralHeatmap extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -1134,11 +1089,11 @@ class SpiralHeatmap extends Component {
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1209,21 +1164,19 @@ class SpiralHeatmap extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1282,21 +1235,19 @@ class SpiralHeatmap extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1355,20 +1306,18 @@ class SpiralHeatmap extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1439,12 +1388,10 @@ class SpiralHeatmap extends Component {
                         <div className="legend-title-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-title-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1505,12 +1452,10 @@ class SpiralHeatmap extends Component {
                         <div className="legend-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

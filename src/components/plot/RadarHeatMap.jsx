@@ -15,14 +15,17 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   removeColPickMethod,
   dataReorganization,
   debounceOther,
   font_list,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
@@ -93,7 +96,7 @@ class RadarHeatMap extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -149,35 +152,28 @@ class RadarHeatMap extends Component {
       ],
       selected: [true, false],
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("RadarHeatMap")) {
-      let plot = JSON.parse(storageFn("RadarHeatMap"));
+    if (getItem("RadarHeatMap")) {
+      let plot = getItem("RadarHeatMap");
       const selected = this.state.selected;
       const typeArr = ["rect", "radar"];
       typeArr.forEach((item, index) => {
-        if (item == plot.submit.chartParam.plot_type) {
+        if (item == plot.chartParam.plot_type) {
           selected[index] = true;
         } else {
           selected[index] = false;
         }
       });
-      this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other,
+          ...plot,
           selected: selected
         },
         () => {
@@ -195,7 +191,6 @@ class RadarHeatMap extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let {
       chartParam,
       xaxisParam,
@@ -251,7 +246,8 @@ class RadarHeatMap extends Component {
             tab: 1,
             chartData: chartData,
             isFontweight: true,
-            selected: selected
+            selected: selected,
+            chartOpen: true
           },
           () => {
             this.resizeChange("color_name");
@@ -337,8 +333,7 @@ class RadarHeatMap extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("RadarHeatMap");
+    removeItem("RadarHeatMap");
     clearTimeout(this.timeOut);
   }
 
@@ -406,12 +401,18 @@ class RadarHeatMap extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, xaxisState, yaxisState, legendState } = this.state;
+    const {
+      graphState,
+      xaxisState,
+      yaxisState,
+      legendState,
+      chartOpen
+    } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -520,47 +521,29 @@ class RadarHeatMap extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
-  };
-
-  fixColor = val => {
     const { xaxisParam, yaxisParam, legendParam } = this.state;
-    if (val === ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else if (val === ".yaxis-text-color") {
-      return colorPrefix(yaxisParam.y_text_color);
-    } else {
-      return colorPrefix(legendParam.legend_text_color);
-    }
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { xaxisParam, yaxisParam, legendParam } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val === ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else if (val === ".yaxis-text-color") {
-          yaxisParam.y_text_color = "#" + hex;
           this.updateMethod("yaxisParam");
         } else {
-          legendParam.legend_text_color = "#" + hex;
           this.updateMethod("legendParam");
         }
-        this.setState({
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          legendParam: legendParam
-        });
+        this.forceUpdate();
         this.updateFn();
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -789,12 +772,12 @@ class RadarHeatMap extends Component {
     });
     handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             chartData: res.data.plot_data.plot_data || []
           },
@@ -836,39 +819,23 @@ class RadarHeatMap extends Component {
   };
 
   saveArg = () => {
-    const {
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      chartData
-    } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        legendParam: legendParam
-      },
-      other: {
-        data: stateValue.data,
-        columns: stateValue.columns,
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        xaxisState: stateValue.xaxisState,
-        yaxisState: stateValue.yaxisState,
-        legendState: stateValue.legendState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        chartData: chartData,
-        plot_file_path: stateValue.plot_file_path
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
-    storageFn("RadarHeatMap", JSON.stringify(plotparams));
+    setItem("RadarHeatMap", plotparams);
   };
 
   updateFn = debounceOther(() => {
@@ -986,7 +953,12 @@ class RadarHeatMap extends Component {
       yaxisParam,
       legendParam,
       category_color,
-      modalVisible
+      modalVisible,
+      chartOpen,
+      graphState,
+      xaxisState,
+      yaxisState,
+      legendState
     } = this.state;
 
     const downMenu = (
@@ -1081,11 +1053,11 @@ class RadarHeatMap extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -1140,11 +1112,11 @@ class RadarHeatMap extends Component {
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1203,12 +1175,10 @@ class RadarHeatMap extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
 
                   <div
@@ -1237,11 +1207,11 @@ class RadarHeatMap extends Component {
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1300,27 +1270,24 @@ class RadarHeatMap extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="family" style={{ marginTop: "20px" }}>
                     <div className="family-item1 new-chart-title">位置</div>
                     <Radio.Group
                       onChange={e => this.radioChange(e, "legend_position")}
                       value={legendParam.legend_position}
-                      // disabled={chartParam.plot_type == "radar"}
                     >
                       <Radio value="bottom">水平</Radio>
                       <Radio value="right">垂直</Radio>
@@ -1453,12 +1420,10 @@ class RadarHeatMap extends Component {
                         <div className="legend-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

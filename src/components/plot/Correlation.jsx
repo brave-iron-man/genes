@@ -10,7 +10,7 @@ import {
   Icon,
   Tooltip
 } from "antd";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -32,7 +32,10 @@ import {
 import {
   colorRgb,
   removeColPickMethod,
-  dataReorganization
+  dataReorganization,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -159,7 +162,7 @@ class Correlation extends Component {
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      tab: -1,
+      tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
@@ -268,18 +271,15 @@ class Correlation extends Component {
           disabled: false
         }
       ],
-      selected: [true, false, false, false, false, false, false]
+      selected: [true, false, false, false, false, false, false],
+      chartOpen: false
     };
     this.timeOut = null;
   }
 
   componentDidMount() {
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("Correlation")) {
-      const plot = JSON.parse(storageFn("Correlation"));
+    if (getItem("Correlation")) {
+      const plot = getItem("Correlation");
       const selected = this.state.selected;
       const typeArr = [
         "full",
@@ -298,15 +298,9 @@ class Correlation extends Component {
         }
       });
       this.setState({
-        chartParam: plot.chartParam,
-        themeParam: plot.themeParam,
-        tagParam: plot.tagParam,
-        legendParam: plot.legendParam,
-        ...plot.submit,
-        ...plot.other,
+        ...plot,
         updateState: 2,
-        selected: selected,
-        project_id: plot.project_id
+        selected: selected
       });
     } else {
       if (this.props.location.state) {
@@ -319,8 +313,6 @@ class Correlation extends Component {
   }
 
   previewData = project_id => {
-    storageFn("tab", 1);
-    this.chartOpen = true;
     let { chartParam, themeParam, tagParam, legendParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -385,7 +377,8 @@ class Correlation extends Component {
             submitState: 2,
             updateState: 2,
             tab: 1,
-            project_id: this.props.location.state.project_id
+            chartOpen: true,
+            project_id: project_id
           },
           () => {
             this.saveArg();
@@ -430,8 +423,7 @@ class Correlation extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("Correlation");
+    removeItem("Correlation");
     clearTimeout(this.timeOut);
   }
 
@@ -471,7 +463,6 @@ class Correlation extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   fileTab = index => {
@@ -500,14 +491,16 @@ class Correlation extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token")) return false;
     const {
       graphState,
       themeState,
       legendState,
       tagState,
-      parameterState
+      parameterState,
+      chartOpen
     } = this.state;
+    if (!storageFn("token") || !chartOpen) return false;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -618,58 +611,24 @@ class Correlation extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".rect-color", ".rect-color-colpick");
-    this.colorSelect(".correlation-color", ".correlation-color-colpick");
-    this.colorSelect(".shadow-color", ".shadow-color-colpick");
-    this.colorSelect(".sign-color", ".sign-color-colpick");
-    this.colorSelect(".tag-color", ".tag-color-colpick");
-  };
-
-  fixColor = val => {
     const { themeParam, chartParam, tagParam } = this.state;
-    if (val == ".theme-color") {
-      return colorPrefix(themeParam.main_col);
-    } else if (val == ".rect-color") {
-      return colorPrefix(chartParam.rect_col);
-    } else if (val == ".correlation-color") {
-      return colorPrefix(chartParam.number_col);
-    } else if (val == ".shadow-color") {
-      return colorPrefix(chartParam.shade_col);
-    } else if (val == ".sign-color") {
-      return colorPrefix(chartParam.pch_col);
-    } else if (val == ".tag-color") {
-      return colorPrefix(tagParam.tl_col);
-    }
+    this.colorSelect(themeParam, "main_col", ".theme-color");
+    this.colorSelect(chartParam, "rect_col", ".rect-color");
+    this.colorSelect(chartParam, "number_col", ".correlation-color");
+    this.colorSelect(chartParam, "shade_col", ".shadow-color");
+    this.colorSelect(chartParam, "pch_col", ".sign-color");
+    this.colorSelect(tagParam, "tl_col", ".tag-color");
   };
 
-  colorSelect = (val, el) => {
-    const { chartParam, themeParam, tagParam } = this.state;
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        if (val == ".theme-color") {
-          themeParam.main_col = "#" + hex;
-        } else if (val == ".rect-color") {
-          chartParam.rect_col = "#" + hex;
-        } else if (val == ".correlation-color") {
-          chartParam.number_col = "#" + hex;
-        } else if (val == ".shadow-color") {
-          chartParam.shade_col = "#" + hex;
-        } else if (val == ".sign-color") {
-          chartParam.pch_col = "#" + hex;
-        } else if (val == ".tag-color") {
-          tagParam.tl_col = "#" + hex;
-        }
-        this.setState({
-          chartParam: chartParam,
-          themeParam: themeParam,
-          tagParam: tagParam
-        });
-        $(el).colpickHide();
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.forceUpdate();
+        $(val).colpickHide();
       }
     });
   };
@@ -700,10 +659,6 @@ class Correlation extends Component {
       data,
       columns,
       fileState,
-      graphState,
-      themeState,
-      tagState,
-      legendState,
       submitState,
       project_path,
       chartParam,
@@ -713,33 +668,29 @@ class Correlation extends Component {
       color_tip,
       plot_file_path,
       project_id,
-      download_obj
+      download_obj,
+      chartOpen,
+      tab
     } = this.state;
 
     var plotparams = {
-      submit: {
-        plot_file_path: plot_file_path
-      },
+      plot_file_path: plot_file_path,
       chartParam: chartParam,
       themeParam: themeParam,
       tagParam: tagParam,
       legendParam: legendParam,
       project_id: project_id,
-      other: {
-        data: data,
-        columns: columns,
-        fileState: fileState,
-        graphState: graphState,
-        tagState: tagState,
-        themeState: themeState,
-        legendState: legendState,
-        submitState: submitState,
-        project_path: project_path,
-        download_obj: download_obj,
-        color_tip: color_tip
-      }
+      data: data,
+      columns: columns,
+      fileState: fileState,
+      submitState: submitState,
+      project_path: project_path,
+      download_obj: download_obj,
+      color_tip: color_tip,
+      tab: tab,
+      chartOpen: chartOpen
     };
-    storageFn("Correlation", JSON.stringify(plotparams));
+    setItem("Correlation", plotparams);
   };
 
   submitImg = () => {
@@ -769,7 +720,6 @@ class Correlation extends Component {
           download_obj["pdf"] = res.data.result_data.pdf.down_url;
           download_obj["png"] = res.data.result_data.png.down_url;
           download_obj["table"] = res.data.result_data.zip.down_url;
-          storageFn("tab", 1);
           this.setState(
             {
               project_path:
@@ -777,6 +727,7 @@ class Correlation extends Component {
                 "?random=" +
                 new Date().toUTCString(),
               tab: 1,
+              chartOpen: true,
               submitState: 2,
               updateState: 2,
               submitTxt: "提交绘图",
@@ -904,7 +855,13 @@ class Correlation extends Component {
       chartParam,
       themeParam,
       tagParam,
-      legendParam
+      legendParam,
+      chartOpen,
+      graphState,
+      parameterState,
+      themeState,
+      tagState,
+      legendState
     } = this.state;
     const downMenu = (
       <Menu>
@@ -975,10 +932,11 @@ class Correlation extends Component {
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -1223,12 +1181,10 @@ class Correlation extends Component {
                           <div className="shadow-color color-template-icon">
                             <img
                               src={require("../../image/color_template.png")}
-                              alt=""
                             />
                           </div>
                         </div>
                       </div>
-                      <div className="colpick-move shadow-color-colpick"></div>
                     </div>
                   </div>
 
@@ -1266,11 +1222,11 @@ class Correlation extends Component {
                 </ItemListContainer>
 
                 <ParameterSet
-                  parameterState={this.state.parameterState}
+                  parameterState={parameterState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.parameterState}>
+                <ItemListContainer tips={parameterState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-style-item1 new-chart-title">
                       数据处理
@@ -1409,12 +1365,10 @@ class Correlation extends Component {
                           <div className="rect-color color-template-icon">
                             <img
                               src={require("../../image/color_template.png")}
-                              alt=""
                             />
                           </div>
                         </div>
                       </div>
-                      <div className="colpick-move rect-color-colpick"></div>
                     </div>
 
                     <div
@@ -1476,12 +1430,10 @@ class Correlation extends Component {
                           <div className="correlation-color color-template-icon">
                             <img
                               src={require("../../image/color_template.png")}
-                              alt=""
                             />
                           </div>
                         </div>
                       </div>
-                      <div className="colpick-move correlation-color-colpick"></div>
                     </div>
 
                     <div
@@ -1621,12 +1573,10 @@ class Correlation extends Component {
                           <div className="sign-color color-template-icon">
                             <img
                               src={require("../../image/color_template.png")}
-                              alt=""
                             />
                           </div>
                         </div>
                       </div>
-                      <div className="colpick-move sign-color-colpick"></div>
                     </div>
 
                     <div
@@ -1656,10 +1606,11 @@ class Correlation extends Component {
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1719,21 +1670,19 @@ class Correlation extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <TagSet
-                  tagState={this.state.tagState}
+                  tagState={tagState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.tagState}>
+                <ItemListContainer tips={tagState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       位置
@@ -1787,12 +1736,10 @@ class Correlation extends Component {
                         <div className="tag-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move tag-color-colpick"></div>
                   </div>
 
                   <div className="chart-style" style={{ borderBottom: "none" }}>
@@ -1841,10 +1788,11 @@ class Correlation extends Component {
                 </ItemListContainer>
 
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="chart-style" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       位置

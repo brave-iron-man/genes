@@ -17,14 +17,17 @@ import {
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   removeColPickMethod,
   dataReorganization,
   debounceOther,
   font_list,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
@@ -55,7 +58,7 @@ class AxisBreak extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -100,26 +103,18 @@ class AxisBreak extends Component {
       width: 0,
       height: 0,
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("AxisBreak")) {
-      let plot = JSON.parse(storageFn("AxisBreak"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("AxisBreak")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("AxisBreak")
         },
         () => {
           this.resizeChange();
@@ -136,7 +131,6 @@ class AxisBreak extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let { chartParam, xaxisParam, yaxisParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -172,6 +166,7 @@ class AxisBreak extends Component {
             data: data.data,
             columns: data.columns,
             tab: 1,
+            chartOpen: true,
             chartData: chartData,
             isFontweight: true
           },
@@ -264,8 +259,7 @@ class AxisBreak extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("AxisBreak");
+    removeItem("AxisBreak");
     clearTimeout(this.timeOut);
   }
 
@@ -336,12 +330,12 @@ class AxisBreak extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, xaxisState, yaxisState } = this.state;
+    const { graphState, xaxisState, yaxisState, chartOpen } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -458,52 +452,32 @@ class AxisBreak extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-  };
-
-  fixColor = val => {
     const { xaxisParam, yaxisParam } = this.state;
-    if (val === ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val === ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val === ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else {
-      return colorPrefix(yaxisParam.y_text_color);
-    }
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { xaxisParam, yaxisParam } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val === ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else if (val === ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
           this.updateMethod("yaxisParam");
         } else if (val === ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else {
-          yaxisParam.y_text_color = "#" + hex;
           this.updateMethod("yaxisParam");
         }
-        this.setState({
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam
-        });
+        this.forceUpdate();
         this.updateFn();
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -648,12 +622,12 @@ class AxisBreak extends Component {
     });
     handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             chartData: res.data.plot_data.plot_data || []
           },
@@ -683,31 +657,22 @@ class AxisBreak extends Component {
   };
 
   saveArg = () => {
-    const { chartParam, xaxisParam, yaxisParam, chartData } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam
-      },
-      other: {
-        data: stateValue.data,
-        columns: stateValue.columns,
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        xaxisState: stateValue.xaxisState,
-        yaxisState: stateValue.yaxisState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        chartData: chartData,
-        plot_file_path: stateValue.plot_file_path
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
-    storageFn("AxisBreak", JSON.stringify(plotparams));
+    setItem("AxisBreak", plotparams);
   };
 
   updateFn = debounceOther(() => {
@@ -824,7 +789,11 @@ class AxisBreak extends Component {
       xaxisParam,
       yaxisParam,
       modalVisible,
-      category_color
+      category_color,
+      chartOpen,
+      graphState,
+      xaxisState,
+      yaxisState
     } = this.state;
 
     const downMenu = (
@@ -919,11 +888,11 @@ class AxisBreak extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -1070,11 +1039,11 @@ class AxisBreak extends Component {
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1145,12 +1114,10 @@ class AxisBreak extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
                   <div className="third-title">标签样式</div>
                   <div className="family">
@@ -1210,12 +1177,10 @@ class AxisBreak extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
 
                   <div
@@ -1244,11 +1209,11 @@ class AxisBreak extends Component {
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1319,12 +1284,10 @@ class AxisBreak extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
                   <div className="third-title">标签样式</div>
                   <div className="family">
@@ -1384,12 +1347,10 @@ class AxisBreak extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

@@ -4,12 +4,7 @@ import { Input, Select, Checkbox, Menu, Dropdown, Icon, message } from "antd";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
-import {
-  columnsData,
-  storageFn,
-  storageDel,
-  colorPrefix
-} from "../../utils/utils";
+import { columnsData, storageFn } from "../../utils/utils";
 import {
   colorRgb,
   dataConversion,
@@ -19,7 +14,10 @@ import {
   fontsize_list,
   font_list,
   stripscript1,
-  getRepeatColor
+  getRepeatColor,
+  getItem,
+  setItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
@@ -50,7 +48,7 @@ class InteStripBarplot extends Component {
       downloadUrl: "",
       previewBool: false,
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -121,9 +119,9 @@ class InteStripBarplot extends Component {
       colorCycle: false,
       category_color: [],
       colorOrigin: [],
-      modalVisible: false
+      modalVisible: false,
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
@@ -135,18 +133,10 @@ class InteStripBarplot extends Component {
       width: clientWidth * 0.8,
       height: clientHeight * 0.87
     });
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("InteStripBarplot")) {
-      var plot = JSON.parse(storageFn("InteStripBarplot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("InteStripBarplot")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("InteStripBarplot")
         },
         () => {
           this.resizeChange();
@@ -224,8 +214,7 @@ class InteStripBarplot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("InteStripBarplot");
+    removeItem("InteStripBarplot");
     clearTimeout(this.timeOut);
   }
 
@@ -339,18 +328,19 @@ class InteStripBarplot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
     const {
       graphState,
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      chartOpen
     } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -513,72 +503,41 @@ class InteStripBarplot extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-    this.colorSelect(".legend-color", ".legend-color-colpick");
-    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
-  };
-
-  fixColor = val => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    if (val === ".theme-color") {
-      return colorPrefix(themeParam.maintitle_color);
-    } else if (val === ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val === ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val === ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else if (val === ".yaxis-text-color") {
-      return colorPrefix(yaxisParam.y_text_color);
-    } else if (val === ".legend-color") {
-      return colorPrefix(legendParam.legend_title_color);
-    } else {
-      return colorPrefix(legendParam.legend_text_color);
-    }
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(legendParam, "legend_title_color", ".legend-color");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val === ".theme-color") {
-          themeParam.maintitle_color = "#" + hex;
           this.updateMethod("themeParam");
         } else if (val === ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else if (val === ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
           this.updateMethod("yaxisParam");
         } else if (val === ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
           this.updateMethodTag("xaxisParam");
         } else if (val === ".yaxis-text-color") {
-          yaxisParam.y_text_color = "#" + hex;
           this.updateMethodTag("yaxisParam");
         } else if (val === ".legend-color") {
-          legendParam.legend_title_color = "#" + hex;
           this.updateMethod("legendParam");
         } else {
-          legendParam.legend_text_color = "#" + hex;
           this.updateMethodTag("legendParam");
         }
-        this.setState({
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          themeParam: themeParam,
-          legendParam: legendParam
-        });
+        this.forceUpdate();
         this.updateFn(false);
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -620,11 +579,11 @@ class InteStripBarplot extends Component {
     handleFetchPostJson("plot/strip/", params).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
-        this.chartOpen = true;
         this.setState(
           {
             submitState: 1,
             tab: 1,
+            chartOpen: true,
             eventsArr: [...this.state.samples]
           },
           () => {
@@ -663,49 +622,31 @@ class InteStripBarplot extends Component {
   };
 
   saveArg = () => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        legendParam: legendParam
-      },
-      other: {
-        dataSource: stateValue.dataSource,
-        columns: stateValue.columns,
-        dataSource_chart: stateValue.dataSource_chart,
-        columns_chart: stateValue.columns_chart,
-        samples: [...stateValue.samples],
-        eventsArr: [...stateValue.samples],
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        themeState: stateValue.themeState,
-        xaxisState: stateValue.xaxisState,
-        yaxisState: stateValue.yaxisState,
-        legendState: stateValue.legendState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        plot_file_path: stateValue.plot_file_path,
-
-        groupDetail: stateValue.groupDetail,
-        legend_max_length: stateValue.legend_max_length,
-        max_length: stateValue.max_length,
-        margin: stateValue.margin
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      dataSource: stateValue.dataSource,
+      columns: stateValue.columns,
+      dataSource_chart: stateValue.dataSource_chart,
+      columns_chart: stateValue.columns_chart,
+      samples: [...stateValue.samples],
+      eventsArr: [...stateValue.samples],
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      plot_file_path: stateValue.plot_file_path,
+      groupDetail: stateValue.groupDetail,
+      legend_max_length: stateValue.legend_max_length,
+      max_length: stateValue.max_length,
+      margin: stateValue.margin,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
     };
-    storageFn("InteStripBarplot", JSON.stringify(plotparams));
+    setItem("InteStripBarplot", plotparams);
   };
 
   barPlotYun = (path, type) => {
@@ -825,7 +766,9 @@ class InteStripBarplot extends Component {
                 });
               }, 3000);
               if (type) {
-                this.chartOpen = true;
+                this.setState({
+                  chartOpen: true
+                });
                 this.colorSelectWrap();
                 this.resizeChange("color_name");
                 this.updateFn(true);
@@ -1436,7 +1379,13 @@ class InteStripBarplot extends Component {
       modalVisible,
       category_color,
       colorCycle,
-      colorOrigin
+      colorOrigin,
+      chartOpen,
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      legendState
     } = this.state;
 
     const downMenu = (
@@ -1668,11 +1617,11 @@ class InteStripBarplot extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       分组颜色
@@ -1722,11 +1671,11 @@ class InteStripBarplot extends Component {
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1797,21 +1746,19 @@ class InteStripBarplot extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1882,12 +1829,10 @@ class InteStripBarplot extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1948,12 +1893,10 @@ class InteStripBarplot extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
 
                   <div className="angle">
@@ -1977,11 +1920,11 @@ class InteStripBarplot extends Component {
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2052,12 +1995,10 @@ class InteStripBarplot extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -2119,21 +2060,19 @@ class InteStripBarplot extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2204,12 +2143,10 @@ class InteStripBarplot extends Component {
                         <div className="legend-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -2270,12 +2207,10 @@ class InteStripBarplot extends Component {
                         <div className="legend-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

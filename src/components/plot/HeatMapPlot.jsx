@@ -15,12 +15,7 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import {
-  columnsData,
-  storageFn,
-  storageDel,
-  colorPrefix
-} from "../../utils/utils";
+import { columnsData, storageFn } from "../../utils/utils";
 import {
   colorRgb,
   dataJsonMethod,
@@ -29,7 +24,10 @@ import {
   removeColPickMethod,
   dataReorganization,
   font_list,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -64,7 +62,7 @@ class HeatMapPlot extends Component {
       downloadUrl: "",
       downloadUrl2: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       plot_file_path2: "",
       select: false,
@@ -182,25 +180,18 @@ class HeatMapPlot extends Component {
       category_color: [],
       category_color_group: [],
       modalVisible: false,
-      modalVisible_group: false
+      modalVisible_group: false,
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("HeatMapPlot")) {
-      let plot = JSON.parse(storageFn("HeatMapPlot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("HeatMapPlot")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("HeatMapPlot")
         },
         () => {
           this.resizeChange();
@@ -217,7 +208,6 @@ class HeatMapPlot extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let {
       chartParam,
       themeParam,
@@ -303,6 +293,7 @@ class HeatMapPlot extends Component {
             dataSource2: data2.data,
             columns2: data2.columns,
             tab: 1,
+            chartOpen: true,
             yLines: data.yLabel,
             plainOptions: data.yLabel,
             checkedList: data.yLabel,
@@ -484,8 +475,7 @@ class HeatMapPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("HeatMapPlot");
+    removeItem("HeatMapPlot");
     clearTimeout(this.timeOut);
   }
 
@@ -685,7 +675,6 @@ class HeatMapPlot extends Component {
         });
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        this.chartOpen = true;
         let chartParam = this.state.chartParam;
         chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
@@ -709,6 +698,7 @@ class HeatMapPlot extends Component {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             uploadRender: "re"
           },
@@ -768,52 +758,42 @@ class HeatMapPlot extends Component {
   saveArg = () => {
     let state = this.state;
     let plotparams = {
-      submit: {
-        chartParam: state.chartParam,
-        themeParam: state.themeParam,
-        xaxisParam: state.xaxisParam,
-        yaxisParam: state.yaxisParam,
-        legendParam: state.legendParam
-      },
-      other: {
-        dataSource: state.dataSource,
-        columns: state.columns,
-        dataSource2: state.dataSource2,
-        columns2: state.columns2,
-        yLines: state.yLines,
-        xLines: state.xLines,
-        plainOptions: state.plainOptions,
-        checkedList: state.checkedList,
-        indeterminate: state.indeterminate,
-        checkAll: state.checkAll,
-        heatMapData: state.heatMapData,
-        colJSON: state.colJSON,
-        rowJSON: state.rowJSON,
-        groupArr: state.groupArr,
-        uniqueArr: state.uniqueArr,
-        max_length: state.max_length,
-        max_x_length: state.max_x_length,
-        group_max_length: state.group_max_length,
-        renameArr: state.xLines,
-        fileState: state.fileState,
-        fileState2: state.fileState2,
-        graphState: state.graphState,
-        themeState: state.themeState,
-        xaxisState: state.xaxisState,
-        yaxisState: state.yaxisState,
-        legendState: state.legendState,
-        submitState: state.submitState,
-        project_id: state.project_id,
-        is_group: state.is_group,
-        plot_file_path: state.plot_file_path,
-        plot_file_path2: state.plot_file_path2,
-        margin: state.margin
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: state.chartParam,
+      themeParam: state.themeParam,
+      xaxisParam: state.xaxisParam,
+      yaxisParam: state.yaxisParam,
+      legendParam: state.legendParam,
+      dataSource: state.dataSource,
+      columns: state.columns,
+      dataSource2: state.dataSource2,
+      columns2: state.columns2,
+      yLines: state.yLines,
+      xLines: state.xLines,
+      plainOptions: state.plainOptions,
+      checkedList: state.checkedList,
+      indeterminate: state.indeterminate,
+      checkAll: state.checkAll,
+      heatMapData: state.heatMapData,
+      colJSON: state.colJSON,
+      rowJSON: state.rowJSON,
+      groupArr: state.groupArr,
+      uniqueArr: state.uniqueArr,
+      max_length: state.max_length,
+      max_x_length: state.max_x_length,
+      group_max_length: state.group_max_length,
+      renameArr: state.xLines,
+      fileState: state.fileState,
+      fileState2: state.fileState2,
+      submitState: state.submitState,
+      project_id: state.project_id,
+      is_group: state.is_group,
+      plot_file_path: state.plot_file_path,
+      plot_file_path2: state.plot_file_path2,
+      margin: state.margin,
+      chartOpen: state.chartOpen,
+      tab: state.tab
     };
-    storageFn("HeatMapPlot", JSON.stringify(plotparams));
+    setItem("HeatMapPlot", plotparams);
   };
 
   submitImg = () => {
@@ -838,7 +818,6 @@ class HeatMapPlot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
@@ -847,9 +826,11 @@ class HeatMapPlot extends Component {
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      chartOpen
     } = this.state;
-    if (!storageFn("token") || !this.chartOpen) return;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -1115,84 +1096,47 @@ class HeatMapPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-    this.colorSelect(".legend-color", ".legend-color-colpick");
-    this.colorSelect(".legend-text-color", "legend-text-color-colpick");
-    this.colorSelect(".legend-color2", ".legend-color-colpick2");
-    this.colorSelect(".legend-text-color2", "legend-text-color-colpick2");
-  };
-
-  fixColor = val => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    if (val == ".theme-color") {
-      return colorPrefix(themeParam.main_title_color);
-    } else if (val == ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val == ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val == ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else if (val == ".yaxis-text-color") {
-      return colorPrefix(yaxisParam.y_text_color);
-    } else if (val == ".legend-text-color") {
-      return colorPrefix(legendParam.legend_text_color);
-    } else if (val == ".legend-color") {
-      return colorPrefix(legendParam.legend_title_color);
-    } else if (val == ".legend-text-color2") {
-      return colorPrefix(legendParam.legend_text_color2);
-    } else if (val == ".legend-color2") {
-      return colorPrefix(legendParam.legend_title_color2);
-    }
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(legendParam, "legend_title_color", ".legend-color");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(legendParam, "legend_title_color2", ".legend-color2");
+    this.colorSelect(legendParam, "legend_text_color2", ".legend-text-color2");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val == ".theme-color") {
-          themeParam.main_title_color = "#" + hex;
           this.updateMethod("themeParam");
         } else if (val == ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
           this.updateMethod("xaxisParam");
         } else if (val == ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
           this.updateMethod("yaxisParam");
         } else if (val == ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
           this.updateMethodTag("xaxisParam");
         } else if (val == ".yaxis-text-color") {
-          yaxisParam.y_text_color = "#" + hex;
           this.updateMethodTag("yaxisParam");
         } else if (val == ".legend-color") {
-          legendParam.legend_title_color = "#" + hex;
           this.updateMethod("legendParam");
         } else if (val == ".legend-text-color") {
-          legendParam.legend_text_color = "#" + hex;
           this.updateMethodTag("legendParam");
         } else if (val == ".legend-color2") {
-          legendParam.legend_title_color2 = "#" + hex;
           this.updateMethod("legendParam", "group");
         } else if (val == ".legend-text-color2") {
-          legendParam.legend_text_color2 = "#" + hex;
           this.updateMethodTag("legendParam", "group");
         }
-        this.setState({
-          themeParam: themeParam,
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          legendParam: legendParam
-        });
+        this.forceUpdate();
         this.updateFn();
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -2406,7 +2350,13 @@ class HeatMapPlot extends Component {
       category_color,
       category_color_group,
       modalVisible,
-      modalVisible_group
+      modalVisible_group,
+      chartOpen,
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      legendState,
     } = this.state;
     const downMenu = (
       <Menu>
@@ -2540,11 +2490,11 @@ class HeatMapPlot extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
@@ -2831,11 +2781,11 @@ class HeatMapPlot extends Component {
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2904,21 +2854,19 @@ class HeatMapPlot extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2989,12 +2937,10 @@ class HeatMapPlot extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -3055,21 +3001,19 @@ class HeatMapPlot extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -3140,12 +3084,10 @@ class HeatMapPlot extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -3207,21 +3149,19 @@ class HeatMapPlot extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="third-title">标题样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -3292,12 +3232,10 @@ class HeatMapPlot extends Component {
                         <div className="legend-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -3358,12 +3296,10 @@ class HeatMapPlot extends Component {
                         <div className="legend-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
 
                   {/* 这是分隔符 */}
@@ -3440,12 +3376,10 @@ class HeatMapPlot extends Component {
                         <div className="legend-color2 color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-color-colpick2"></div>
                   </div>
 
                   <div className="third-title">分组图例标签</div>
@@ -3507,12 +3441,10 @@ class HeatMapPlot extends Component {
                         <div className="legend-text-color2 color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick2"></div>
                   </div>
                 </ItemListContainer>
               </ul>
