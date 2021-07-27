@@ -36,7 +36,6 @@ import {
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
 import api from "../../fetch/fetch";
-import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
@@ -1622,7 +1621,7 @@ class InteStripBarplot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       分组颜色
                     </div>
@@ -1655,7 +1654,7 @@ class InteStripBarplot extends Component {
                     />
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表样式
                     </div>

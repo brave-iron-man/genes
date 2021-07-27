@@ -44,7 +44,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-import "../../style/flowerplot";
 
 const { Option } = Select;
 const colorsList = heatMapcoloArr;
@@ -863,7 +862,7 @@ class CorHeatmap extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -887,7 +886,7 @@ class CorHeatmap extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图形样式
                     </div>
@@ -927,7 +926,7 @@ class CorHeatmap extends Component {
                 />
 
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       相关性算法
                     </div>
@@ -948,7 +947,7 @@ class CorHeatmap extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显示星标
                     </div>
@@ -960,10 +959,7 @@ class CorHeatmap extends Component {
                     </div>
                   </div>
                   {parameterParam.pch_star ? (
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         星标水平
                       </div>
@@ -991,10 +987,7 @@ class CorHeatmap extends Component {
 
                   {parameterParam.pch_star ? (
                     <div>
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none", paddingBottom: 0 }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           星标大小
                         </div>
@@ -1038,8 +1031,8 @@ class CorHeatmap extends Component {
                       </div>
 
                       <div
-                        className="chart-style"
-                        style={{ borderBottom: "none", paddingTop: 0 }}
+                        className="chart-style cancel-border-bottom"
+                        style={{ paddingTop: 0 }}
                       >
                         <div className="chart-style-item1 new-chart-title"></div>
                         <div
@@ -1063,10 +1056,7 @@ class CorHeatmap extends Component {
                     </div>
                   ) : null}
                   {parameterParam.pch_star ? (
-                    <div
-                      className="color-template-box chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="color-template-box chart-style cancel-border-bottom">
                       <div
                         className="color-template"
                         style={{ marginBottom: "0px" }}
@@ -1092,7 +1082,7 @@ class CorHeatmap extends Component {
                     </div>
                   ) : null}
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       p值筛选
                     </div>
@@ -1113,7 +1103,7 @@ class CorHeatmap extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       R值筛选
                     </div>
@@ -1134,7 +1124,7 @@ class CorHeatmap extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       物种数目
                     </div>
@@ -1154,7 +1144,7 @@ class CorHeatmap extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       未鉴定物种
                     </div>
@@ -1177,7 +1167,7 @@ class CorHeatmap extends Component {
                 />
 
                 <ItemListContainer tips={tagState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       字号
                     </div>
@@ -1198,10 +1188,7 @@ class CorHeatmap extends Component {
                     </Select>
                   </div>
 
-                  <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
-                  >
+                  <div className="color-template-box chart-style cancel-border-bottom">
                     <div
                       className="color-template"
                       style={{ marginBottom: "0px" }}
@@ -1235,7 +1222,7 @@ class CorHeatmap extends Component {
                 <ItemListContainer tips={legendState}>
                   <div className="third-title">颜色标签</div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       字体
                     </div>
@@ -1252,7 +1239,7 @@ class CorHeatmap extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       字号
                     </div>
@@ -1273,7 +1260,7 @@ class CorHeatmap extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       宽度
                     </div>

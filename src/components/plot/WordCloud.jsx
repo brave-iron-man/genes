@@ -30,7 +30,6 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
-import "../../style/InteStripBarplot";
 
 const { Option } = Select;
 
@@ -581,7 +580,7 @@ class WordCloud extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -611,7 +610,7 @@ class WordCloud extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={tagState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       最大单词数
                     </div>
@@ -631,7 +630,7 @@ class WordCloud extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       最小字符长度
                     </div>
@@ -651,7 +650,7 @@ class WordCloud extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       最大字号
                     </div>

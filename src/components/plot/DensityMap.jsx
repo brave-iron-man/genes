@@ -54,7 +54,7 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-import "../../style/flowerplot";
+// import "../../style/flowerplot";
 const { Option, OptGroup } = Select;
 const numberKey = [
   "height",
@@ -1942,14 +1942,17 @@ class DensityMap extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-type" style={{ paddingBottom: "0" }}>
+                  <div
+                    className="chart-type cancel-border-bottom"
+                    style={{ paddingBottom: "0" }}
+                  >
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
                     <div className="chart-type-item2">
                       <div
                         className="chart-top form-element"
-                        style={{ marginLeft: "-20px" }}
+                        style={{ marginLeft: "-20px", marginBottom: 0 }}
                       >
                         <SelectedIcon
                           selectClick={index => this.selectClick(index)}
@@ -1961,7 +1964,7 @@ class DensityMap extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表样式
                     </div>
@@ -1980,7 +1983,7 @@ class DensityMap extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图形高度
                     </div>
@@ -1999,7 +2002,7 @@ class DensityMap extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       间距边图比
                     </div>
@@ -2018,7 +2021,7 @@ class DensityMap extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       主图边图比
                     </div>
@@ -2044,7 +2047,7 @@ class DensityMap extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       分组选择
                     </div>
@@ -2113,10 +2116,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "scatter" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             主图颜色
                           </div>
@@ -2189,10 +2189,7 @@ class DensityMap extends Component {
                         </div>
                       )}
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           散点大小
                         </div>
@@ -2212,10 +2209,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-color-item1 new-chart-title">
                           散点形状
                         </div>
@@ -2251,10 +2245,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "hist" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             主图颜色
                           </div>
@@ -2327,10 +2318,7 @@ class DensityMap extends Component {
                         </div>
                       )}
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -2352,10 +2340,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           数值转换
                         </div>
@@ -2383,10 +2368,7 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "hex" && (
                     <div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-color-item1 new-chart-title">
                           主图颜色
                         </div>
@@ -2456,10 +2438,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -2481,10 +2460,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           X轴转换
                         </div>
@@ -2506,10 +2482,7 @@ class DensityMap extends Component {
                         </Radio.Group>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           Y轴转换
                         </div>
@@ -2531,18 +2504,12 @@ class DensityMap extends Component {
                         </Radio.Group>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           六边形数目
                         </div>
                       </div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           X轴
                         </div>
@@ -2565,10 +2532,7 @@ class DensityMap extends Component {
                           className="chart-color-select new-right-element"
                         />
                       </div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           Y轴
                         </div>
@@ -2597,10 +2561,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "kde" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             主图颜色
                           </div>
@@ -2673,10 +2634,7 @@ class DensityMap extends Component {
                         </div>
                       )}
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -2699,10 +2657,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           轮廊数量
                         </div>
@@ -2724,10 +2679,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           带宽大小
                         </div>
@@ -2751,10 +2703,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           带宽矫正
                         </div>
@@ -2809,10 +2758,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           点的大小
                         </div>
@@ -2832,10 +2778,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           置信区间
                         </div>
@@ -2855,10 +2798,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-color-item1 new-chart-title">
                           散点形状
                         </div>
@@ -2904,10 +2844,7 @@ class DensityMap extends Component {
                         </Select>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           对数回归
                         </div>
@@ -2931,7 +2868,7 @@ class DensityMap extends Component {
                     </div>
                   )}
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       透明度
                     </div>
@@ -2989,10 +2926,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "scatter" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             边图颜色
                           </div>
@@ -3064,10 +2998,7 @@ class DensityMap extends Component {
                         </div>
                       )}
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3095,10 +3026,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "hist" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             边图颜色
                           </div>
@@ -3218,10 +3146,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -3243,10 +3168,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           核密度曲线
                         </div>
@@ -3269,10 +3191,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3326,10 +3245,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -3351,10 +3267,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3401,10 +3314,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           核密度曲线
                         </div>
@@ -3432,10 +3342,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "kde" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             边图颜色
                           </div>
@@ -3507,10 +3414,7 @@ class DensityMap extends Component {
                         </div>
                       )}
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3564,10 +3468,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3590,10 +3491,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           核密度曲线
                         </div>
@@ -3616,10 +3514,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -3667,7 +3562,7 @@ class DensityMap extends Component {
                     </div>
                   )}
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       XY轴刻度
                     </div>
@@ -3683,7 +3578,7 @@ class DensityMap extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       透明度
                     </div>
@@ -3909,8 +3804,8 @@ class DensityMap extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -4114,8 +4009,8 @@ class DensityMap extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -4228,8 +4123,8 @@ class DensityMap extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -4342,8 +4237,8 @@ class DensityMap extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -4383,8 +4278,8 @@ class DensityMap extends Component {
 
                     <ItemListContainer tips={legendState}>
                       <div
-                        className="chart-style"
-                        style={{ borderBottom: "none", paddingTop: 30 }}
+                        className="chart-style cancel-border-bottom"
+                        style={{ paddingTop: 30 }}
                       >
                         <div className="chart-color-item1 new-chart-title">
                           方向

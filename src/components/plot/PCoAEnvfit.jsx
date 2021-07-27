@@ -47,7 +47,7 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-import "../../style/flowerplot";
+
 const { Option } = Select;
 const CheckboxGroup = Checkbox.Group;
 const colorsList = coloArr;
@@ -1287,7 +1287,7 @@ class PCoAEnvfit extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -1311,7 +1311,7 @@ class PCoAEnvfit extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-type">
+                  <div className="chart-type cancel-border-bottom">
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
@@ -1333,7 +1333,7 @@ class PCoAEnvfit extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       椭圆置信度
                     </div>
@@ -1355,7 +1355,7 @@ class PCoAEnvfit extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       置换检验次数
                     </div>
@@ -1378,7 +1378,7 @@ class PCoAEnvfit extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       p值矫正
                     </div>
@@ -1402,8 +1402,8 @@ class PCoAEnvfit extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingBottom: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       长度缩放
@@ -1411,8 +1411,8 @@ class PCoAEnvfit extends Component {
                   </div>
 
                   <div
-                    className="chart-color"
-                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                    className="chart-color cancel-border-bottom"
+                    style={{ paddingBottom: 0 }}
                   >
                     <div
                       className="chart-style-item1"
@@ -1438,7 +1438,7 @@ class PCoAEnvfit extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div
                       className="chart-style-item1"
                       style={{ marginLeft: "50px" }}
@@ -1463,7 +1463,7 @@ class PCoAEnvfit extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显示样品名
                     </div>
@@ -1478,7 +1478,7 @@ class PCoAEnvfit extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显示因子
                     </div>
@@ -1493,7 +1493,7 @@ class PCoAEnvfit extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       对应因子
                     </div>
@@ -1518,7 +1518,7 @@ class PCoAEnvfit extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       对应分组
                     </div>

@@ -47,7 +47,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/InteStripBarplot";
 
 const { Option } = Select;
 am4core.useTheme(am4themes_animated);
@@ -948,7 +947,7 @@ class BarChartRace extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -972,7 +971,7 @@ class BarChartRace extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       透明度
                     </div>
@@ -1015,7 +1014,7 @@ class BarChartRace extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       动画速率
                     </div>
@@ -1039,7 +1038,7 @@ class BarChartRace extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       排序方式
                     </div>
@@ -1054,7 +1053,7 @@ class BarChartRace extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       播放按钮
                     </div>
@@ -1221,7 +1220,7 @@ class BarChartRace extends Component {
                     </div>
                   </div> */}
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       分类标签
                     </div>
@@ -1609,8 +1608,8 @@ class BarChartRace extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度

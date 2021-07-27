@@ -46,7 +46,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/InteStripBarplot";
 
 const { Option } = Select;
 const heatMapColor = {
@@ -1058,7 +1057,7 @@ class RadarHeatMap extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -1093,8 +1092,8 @@ class RadarHeatMap extends Component {
                   </div>
 
                   <div
-                    className="chart-type"
-                    style={{ paddingBottom: "0", borderBottom: "none" }}
+                    className="chart-type cancel-border-bottom"
+                    style={{ paddingBottom: "0" }}
                   >
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
@@ -1182,8 +1181,8 @@ class RadarHeatMap extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -1295,9 +1294,8 @@ class RadarHeatMap extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
+                    className="chart-style cancel-border-bottom"
                     style={{
-                      borderBottom: "none",
                       paddingBottom: 0,
                       paddingTop: "0px"
                     }}
@@ -1333,9 +1331,8 @@ class RadarHeatMap extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
+                    className="chart-style cancel-border-bottom"
                     style={{
-                      borderBottom: "none",
                       paddingTop: 0,
                       marginBottom: "10px"
                     }}

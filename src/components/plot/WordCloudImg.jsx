@@ -44,7 +44,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-import "../../style/flowerplot";
 
 const { Option, OptGroup } = Select;
 const font_list = [
@@ -797,7 +796,7 @@ class WordCloudImg extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -827,7 +826,7 @@ class WordCloudImg extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表形状
                     </div>
@@ -849,8 +848,8 @@ class WordCloudImg extends Component {
                   </div>
 
                   <div
-                    className="chart-color"
-                    style={{ borderBottom: "none", marginTop: 0 }}
+                    className="chart-color cancel-border-bottom"
+                    style={{ marginTop: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title"></div>
                     <div className="chart-style-item2">
@@ -933,10 +932,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
-                  >
+                  <div className="color-template-box chart-style cancel-border-bottom">
                     <div
                       className="color-template"
                       style={{ marginBottom: "0px" }}
@@ -961,7 +957,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       清晰度
                     </div>
@@ -989,7 +985,7 @@ class WordCloudImg extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={borderLineState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       粗细
                     </div>
@@ -1014,10 +1010,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
-                  >
+                  <div className="color-template-box chart-style cancel-border-bottom">
                     <div
                       className="color-template"
                       style={{ marginBottom: "0px" }}
@@ -1049,7 +1042,7 @@ class WordCloudImg extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={wordState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       字体
                     </div>
@@ -1070,7 +1063,7 @@ class WordCloudImg extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       最小词字号
                     </div>
@@ -1091,7 +1084,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       最大词字号
                     </div>
@@ -1111,7 +1104,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       词语个数
                     </div>
@@ -1129,7 +1122,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       重复词
                     </div>
@@ -1151,8 +1144,8 @@ class WordCloudImg extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingBottom: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title">
                       相对缩放比率
@@ -1179,8 +1172,8 @@ class WordCloudImg extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title"></div>
                     <div
@@ -1202,7 +1195,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div
                       className="chart-style-item1 new-chart-title"
                       style={{ position: "relative" }}

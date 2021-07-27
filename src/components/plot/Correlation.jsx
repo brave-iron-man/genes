@@ -45,7 +45,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-import "../../style/flowerplot";
 const { Option } = Select;
 
 const color_backup = {
@@ -937,7 +936,7 @@ class Correlation extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -982,10 +981,7 @@ class Correlation extends Component {
                       display: chartParam.type == "combine" ? "none" : "block"
                     }}
                   >
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         图形样式
                       </div>
@@ -1029,10 +1025,7 @@ class Correlation extends Component {
                           : "none"
                     }}
                   >
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         主题样式
                       </div>
@@ -1059,10 +1052,7 @@ class Correlation extends Component {
                       display: chartParam.type == "combine" ? "block" : "none"
                     }}
                   >
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         上三角样式
                       </div>
@@ -1094,10 +1084,7 @@ class Correlation extends Component {
                       </Select>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         下三角样式
                       </div>
@@ -1135,10 +1122,7 @@ class Correlation extends Component {
                       display: chartParam.style == "shade" ? "block" : "none"
                     }}
                   >
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         添加阴影
                       </div>
@@ -1159,10 +1143,7 @@ class Correlation extends Component {
                       </Select>
                     </div>
 
-                    <div
-                      className="color-template-box chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="color-template-box chart-style cancel-border-bottom">
                       <div
                         className="color-template"
                         style={{ marginBottom: "0px" }}
@@ -1188,7 +1169,7 @@ class Correlation extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显示对角
                     </div>
@@ -1203,7 +1184,7 @@ class Correlation extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       全局字体
                     </div>
@@ -1227,7 +1208,7 @@ class Correlation extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       数据处理
                     </div>
@@ -1242,7 +1223,7 @@ class Correlation extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       相关性算法
                     </div>
@@ -1259,7 +1240,7 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       排序方式
                     </div>
@@ -1286,10 +1267,7 @@ class Correlation extends Component {
                         chartParam.order_cor == "hclust" ? "block" : "none"
                     }}
                   >
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         聚类方式
                       </div>
@@ -1314,19 +1292,13 @@ class Correlation extends Component {
                       </Select>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         聚类矩形
                       </div>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         数目
                       </div>
@@ -1343,10 +1315,7 @@ class Correlation extends Component {
                       />
                     </div>
 
-                    <div
-                      className="color-template-box chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="color-template-box chart-style cancel-border-bottom">
                       <div
                         className="color-template"
                         style={{ marginBottom: "0px" }}
@@ -1371,10 +1340,7 @@ class Correlation extends Component {
                       </div>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         宽度
                       </div>
@@ -1393,7 +1359,7 @@ class Correlation extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       系数值
                     </div>
@@ -1408,10 +1374,7 @@ class Correlation extends Component {
                   <div
                     style={{ display: chartParam.addCoef ? "block" : "none" }}
                   >
-                    <div
-                      className="color-template-box chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="color-template-box chart-style cancel-border-bottom">
                       <div
                         className="color-template"
                         style={{ marginBottom: "0px" }}
@@ -1436,10 +1399,7 @@ class Correlation extends Component {
                       </div>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         系数值大小
                       </div>
@@ -1464,10 +1424,7 @@ class Correlation extends Component {
                       </Select>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         小数位数
                       </div>
@@ -1493,7 +1450,7 @@ class Correlation extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显著性标识
                     </div>
@@ -1508,10 +1465,7 @@ class Correlation extends Component {
                   <div
                     style={{ display: chartParam.add_insig ? "block" : "none" }}
                   >
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         显著水平
                       </div>
@@ -1527,10 +1481,7 @@ class Correlation extends Component {
                       </Select>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         标识类型
                       </div>
@@ -1551,10 +1502,7 @@ class Correlation extends Component {
                       </Select>
                     </div>
 
-                    <div
-                      className="color-template-box chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="color-template-box chart-style cancel-border-bottom">
                       <div
                         className="color-template"
                         style={{ marginBottom: "0px" }}
@@ -1579,10 +1527,7 @@ class Correlation extends Component {
                       </div>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         标识大小
                       </div>
@@ -1683,7 +1628,7 @@ class Correlation extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={tagState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       位置
                     </div>
@@ -1714,10 +1659,7 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
-                  >
+                  <div className="color-template-box chart-style cancel-border-bottom">
                     <div
                       className="color-template"
                       style={{ marginBottom: "0px" }}
@@ -1742,7 +1684,7 @@ class Correlation extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       大小
                     </div>
@@ -1763,7 +1705,7 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       标签角度
                     </div>
@@ -1793,7 +1735,7 @@ class Correlation extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       位置
                       <Tooltip
@@ -1824,7 +1766,7 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       标签数目
                     </div>
@@ -1844,7 +1786,7 @@ class Correlation extends Component {
                       })}
                     </Select>
                   </div>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       大小
                     </div>

@@ -45,7 +45,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
@@ -1352,7 +1351,7 @@ class VolcanoPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       Down
                     </div>
@@ -1369,7 +1368,7 @@ class VolcanoPlot extends Component {
                       </div>
                     </div>
                   </div>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       Nodiff
                     </div>
@@ -1386,7 +1385,7 @@ class VolcanoPlot extends Component {
                       </div>
                     </div>
                   </div>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">Up</div>
                     <div className="color-template-item2 new-right-element-color">
                       <div
@@ -1402,7 +1401,7 @@ class VolcanoPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表样式
                     </div>
@@ -1416,7 +1415,7 @@ class VolcanoPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       点大小
                     </div>
@@ -1442,7 +1441,7 @@ class VolcanoPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       差异倍数
                     </div>
@@ -1460,7 +1459,7 @@ class VolcanoPlot extends Component {
                     />
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       显著性水平
                     </div>
@@ -1478,7 +1477,7 @@ class VolcanoPlot extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       y轴限度
                     </div>

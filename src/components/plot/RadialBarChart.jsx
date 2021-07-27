@@ -47,8 +47,7 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/barplot";
-import "../../style/InteStripBarplot";
+
 const { Option } = Select;
 class RadialBarChart extends Component {
   constructor(...props) {
@@ -1151,7 +1150,7 @@ class RadialBarChart extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -1184,7 +1183,7 @@ class RadialBarChart extends Component {
                     />
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表样式
                     </div>
@@ -1205,7 +1204,7 @@ class RadialBarChart extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title"></div>
                     <div className="chart-style-item2">
                       <Checkbox
@@ -1217,7 +1216,7 @@ class RadialBarChart extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       排序方式
                     </div>

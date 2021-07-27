@@ -49,7 +49,6 @@ import {
 import { IconFontSymbol } from "../common/IconFontComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
-import "../../style/barplot";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
@@ -2356,7 +2355,7 @@ class HeatMapPlot extends Component {
       themeState,
       xaxisState,
       yaxisState,
-      legendState,
+      legendState
     } = this.state;
     const downMenu = (
       <Menu>
@@ -2495,7 +2494,7 @@ class HeatMapPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -2528,7 +2527,7 @@ class HeatMapPlot extends Component {
                     />
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显示分组
                     </div>
@@ -2544,7 +2543,7 @@ class HeatMapPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       分组颜色
                     </div>
@@ -2578,7 +2577,7 @@ class HeatMapPlot extends Component {
                     />
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       显示聚类
                     </div>
@@ -2596,7 +2595,7 @@ class HeatMapPlot extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       显示名称
                     </div>
@@ -2617,8 +2616,8 @@ class HeatMapPlot extends Component {
                   chartParam.show_name == "rows" ? (
                     <div>
                       <div
-                        className="chart-color"
-                        style={{ borderBottom: "none", marginTop: "10px" }}
+                        className="chart-color cancel-border-bottom"
+                        style={{ marginTop: "10px" }}
                       >
                         <div className="chart-style-item1 new-chart-title"></div>
                         <Checkbox
@@ -2642,7 +2641,7 @@ class HeatMapPlot extends Component {
                     </div>
                   ) : null}
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表样式
                     </div>
@@ -2656,7 +2655,7 @@ class HeatMapPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       是否斜体
                     </div>
@@ -2672,8 +2671,8 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingBottom: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title">
                       单元格宽度
@@ -2702,8 +2701,8 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title"></div>
                     <div
@@ -2726,8 +2725,8 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingBottom: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title">
                       单元格高度
@@ -2756,8 +2755,8 @@ class HeatMapPlot extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title"></div>
                     <div

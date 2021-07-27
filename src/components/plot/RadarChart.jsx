@@ -46,8 +46,6 @@ import {
 } from "../../request/request";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
-import "../../style/barplot";
-import "../../style/InteStripBarplot";
 
 highchartsMore(Highcharts);
 const { Option } = Select;
@@ -933,7 +931,7 @@ class RadarChart extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -966,7 +964,7 @@ class RadarChart extends Component {
                     />
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表样式
                     </div>
@@ -996,9 +994,8 @@ class RadarChart extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
+                    className="chart-style cancel-border-bottom"
                     style={{
-                      borderBottom: "none",
                       position: "relative",
                       top: "-15px"
                     }}
@@ -1028,7 +1025,7 @@ class RadarChart extends Component {
                       </Checkbox>
                     </div>
                   </div>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       水平线数目
                     </div>
@@ -1046,7 +1043,7 @@ class RadarChart extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       线条样式
                     </div>
@@ -1066,7 +1063,7 @@ class RadarChart extends Component {
                       })}
                     </Select>
                   </div>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       填充透明度
                     </div>

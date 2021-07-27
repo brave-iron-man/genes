@@ -432,7 +432,8 @@ export const fontIconSymbolArr = [
   "ActiveChordPlot",
   "InteOriHeatmap",
   "CylinderPlot",
-  "ridgeline_Plot"
+  "ridgeline_Plot",
+  "InteFunnelPlot"
 ];
 
 // 字体库名转换

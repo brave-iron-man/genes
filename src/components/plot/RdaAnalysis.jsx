@@ -43,7 +43,7 @@ import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-import "../../style/flowerplot";
+// import "../../style/flowerplot";
 const { Option } = Select;
 const CheckboxGroup = Checkbox.Group;
 const colorsList = coloArr;
@@ -1298,7 +1298,7 @@ class RdaAnalysis extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -1321,7 +1321,7 @@ class RdaAnalysis extends Component {
                       })}
                     </Select>
                   </div>
-                  <div className="chart-type">
+                  <div className="chart-type cancel-border-bottom">
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
@@ -1343,7 +1343,7 @@ class RdaAnalysis extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       椭圆置信度
                     </div>
@@ -1365,7 +1365,7 @@ class RdaAnalysis extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       数据标准化
                     </div>
@@ -1388,7 +1388,7 @@ class RdaAnalysis extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       得分缩放
                     </div>
@@ -1410,7 +1410,7 @@ class RdaAnalysis extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显示样品名
                     </div>
@@ -1425,7 +1425,7 @@ class RdaAnalysis extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显示物种
                     </div>
@@ -1440,7 +1440,7 @@ class RdaAnalysis extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       排序方法
                     </div>
@@ -1461,7 +1461,7 @@ class RdaAnalysis extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       物种数量
                     </div>
@@ -1481,7 +1481,7 @@ class RdaAnalysis extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显示因子
                     </div>
@@ -1496,7 +1496,7 @@ class RdaAnalysis extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       对应因子
                     </div>
@@ -1521,7 +1521,7 @@ class RdaAnalysis extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       对应分组
                     </div>

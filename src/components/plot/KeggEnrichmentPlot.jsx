@@ -54,8 +54,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/InteStripBarplot";
-import "../../style/flowerplot";
 import "../../style/goEnrichmentPlot";
 
 const { Option } = Select;
@@ -2451,10 +2449,7 @@ class KeggEnrichmentPlot extends Component {
                 />
                 {imageType ? (
                   <ItemListContainer tips={graphState}>
-                    <div
-                      className="chart-color"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-color cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         图表颜色
                       </div>
@@ -2495,8 +2490,8 @@ class KeggEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-type"
-                      style={{ borderBottom: "none", paddingBottom: "0px" }}
+                      className="chart-type cancel-border-bottom"
+                      style={{ paddingBottom: "0px" }}
                     >
                       <div className="chart-type-item1 new-chart-title">
                         图表类型
@@ -2513,8 +2508,8 @@ class KeggEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-style"
-                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
                         图表样式
@@ -2529,10 +2524,7 @@ class KeggEnrichmentPlot extends Component {
                       </div>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         条形间距
                       </div>
@@ -2561,8 +2553,8 @@ class KeggEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-style"
-                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
                         {chartParam.type == "h" ? "图表宽度" : "图表高度"}
@@ -2584,8 +2576,8 @@ class KeggEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-style"
-                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
                         {chartParam.type !== "h" ? "图表宽度" : "图表高度"}
@@ -2608,10 +2600,7 @@ class KeggEnrichmentPlot extends Component {
                   </ItemListContainer>
                 ) : (
                   <ItemListContainer tips={graphState}>
-                    <div
-                      className="chart-color"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-color cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         图表颜色
                       </div>
@@ -2641,10 +2630,7 @@ class KeggEnrichmentPlot extends Component {
                       </Select>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-style-item1 new-chart-title">
                         颜色映射
                       </div>
@@ -2668,7 +2654,7 @@ class KeggEnrichmentPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       检验方法
                     </div>
@@ -2689,7 +2675,7 @@ class KeggEnrichmentPlot extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       通路数目
                     </div>

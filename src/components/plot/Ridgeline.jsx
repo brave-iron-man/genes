@@ -45,8 +45,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/barplot";
-import "../../style/InteStripBarplot";
 
 let lineShapeArr = [
   {
@@ -1065,7 +1063,7 @@ class Ridgeline extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       颜色模式
                     </div>
@@ -1079,10 +1077,7 @@ class Ridgeline extends Component {
                   </div>
 
                   {chartParam.color_type == "more_color" ? (
-                    <div
-                      className="chart-color"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-color cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         图表颜色
                       </div>
@@ -1148,7 +1143,7 @@ class Ridgeline extends Component {
                     </div>
                   )}
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       透明度
                     </div>
@@ -1191,7 +1186,7 @@ class Ridgeline extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       线条样式
                     </div>

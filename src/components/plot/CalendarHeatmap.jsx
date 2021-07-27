@@ -41,7 +41,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import "../../style/barplot";
-import "../../style/InteStripBarplot";
 
 const { Option } = Select;
 class CalendarHeatmap extends Component {
@@ -1015,7 +1014,7 @@ class CalendarHeatmap extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -1040,8 +1039,8 @@ class CalendarHeatmap extends Component {
                   </div>
 
                   <div
-                    className="chart-type"
-                    style={{ borderBottom: "none", paddingBottom: "0px" }}
+                    className="chart-type cancel-border-bottom"
+                    style={{ paddingBottom: "0px" }}
                   >
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
@@ -1057,29 +1056,7 @@ class CalendarHeatmap extends Component {
                     </div>
                   </div>
 
-                  {/* <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", marginTop: 0 }}
-                  >
-                    <div className="chart-style-item1">颜色映射</div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.onPositionChange(
-                            e.target.value,
-                            "type",
-                            "chartParam"
-                          )
-                        }
-                        value={chartParam.type}
-                      >
-                        <Radio value="rect_other">长方形</Radio>
-                        <Radio value="rect_other2">正方形</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div> */}
-
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       显示特效
                     </div>

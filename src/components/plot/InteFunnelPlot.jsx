@@ -36,8 +36,6 @@ import {
 } from "../../request/request";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
-import "../../style/barplot";
-import "../../style/InteStripBarplot";
 
 const { Option } = Select;
 
@@ -734,7 +732,7 @@ class InteFunnelPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -768,8 +766,8 @@ class InteFunnelPlot extends Component {
                   </div>
 
                   <div
-                    className="chart-type"
-                    style={{ paddingBottom: "0", borderBottom: "none" }}
+                    className="chart-type cancel-border-bottom"
+                    style={{ paddingBottom: "0" }}
                   >
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
@@ -783,7 +781,7 @@ class InteFunnelPlot extends Component {
                     />
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       统计方法
                     </div>
@@ -804,7 +802,7 @@ class InteFunnelPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       百分比数值
                     </div>
@@ -889,7 +887,7 @@ class InteFunnelPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       格式化
                     </div>
