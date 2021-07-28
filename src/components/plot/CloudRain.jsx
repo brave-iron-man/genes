@@ -200,8 +200,7 @@ const ggTheme = [
   "theme_minimal",
   "theme_pander",
   "theme_solarized",
-  "theme_stata",
-  "theme_void"
+  "theme_stata"
 ];
 
 const rotateArr = [0, 30, 45, 60, 90, 270];
