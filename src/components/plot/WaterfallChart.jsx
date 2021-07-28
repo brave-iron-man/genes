@@ -3,14 +3,17 @@ import * as G2 from "@antv/g2";
 import { Input, Select, Menu, Dropdown, Icon, Radio, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   removeColPickMethod,
   dataReorganization,
   debounceOther,
   font_list,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
@@ -28,7 +31,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/InteStripBarplot";
 
 const { Option } = Select;
 
@@ -75,7 +77,7 @@ class WaterfallChart extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -118,26 +120,18 @@ class WaterfallChart extends Component {
       },
       width: 0,
       height: 0,
-      chartData: []
+      chartData: [],
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("WaterfallChart")) {
-      let plot = JSON.parse(storageFn("WaterfallChart"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("WaterfallChart")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("WaterfallChart")
         },
         () => {
           this.resizeChange();
@@ -154,7 +148,6 @@ class WaterfallChart extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let { chartParam, xaxisParam, yaxisParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -194,6 +187,7 @@ class WaterfallChart extends Component {
             data: data.data,
             columns: data.columns,
             tab: 1,
+            chartOpen: true,
             isFontweight: true,
             chartData: chartData
           },
@@ -261,8 +255,7 @@ class WaterfallChart extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("WaterfallChart");
+    removeItem("WaterfallChart");
     clearTimeout(this.timeOut);
   }
 
@@ -331,12 +324,12 @@ class WaterfallChart extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, xaxisState, yaxisState } = this.state;
+    const { graphState, xaxisState, yaxisState, chartOpen } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -389,65 +382,27 @@ class WaterfallChart extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".chart-all-color", ".chart-all-color-colpick");
-    this.colorSelect(".total-all-color", ".total-all-color-colpick");
-    this.colorSelect(".other-all-color", ".other-all-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-  };
-
-  fixColor = val => {
     const { chartParam, xaxisParam, yaxisParam } = this.state;
-    if (val == ".chart-all-color") {
-      return colorPrefix(chartParam.chart_color);
-    } else if (val == ".total-all-color") {
-      return colorPrefix(chartParam.total_color);
-    } else if (val == ".other-all-color") {
-      return colorPrefix(chartParam.other_color);
-    } else if (val === ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val === ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val === ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else {
-      return colorPrefix(yaxisParam.y_text_color);
-    }
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(chartParam, "chart_color", ".chart-all-color");
+    this.colorSelect(chartParam, "total_color", ".total-all-color");
+    this.colorSelect(chartParam, "other_color", ".other-all-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { chartParam, xaxisParam, yaxisParam } = this.state;
-        if (val == ".chart-all-color") {
-          chartParam.chart_color = "#" + hex;
-        } else if (val == ".total-all-color") {
-          chartParam.total_color = "#" + hex;
-        } else if (val == ".other-all-color") {
-          chartParam.other_color = "#" + hex;
-        } else if (val === ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
-        } else if (val === ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
-        } else if (val === ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
-        } else {
-          yaxisParam.y_text_color = "#" + hex;
-        }
-        this.setState({
-          chartParam: chartParam,
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam
-        });
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.forceUpdate();
         this.createChart();
         this.updateFn();
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -467,13 +422,13 @@ class WaterfallChart extends Component {
     });
     handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         let chartData = res.data.plot_data.plot_data;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             chartData: chartData
           },
@@ -503,31 +458,22 @@ class WaterfallChart extends Component {
   };
 
   saveArg = () => {
-    const { chartParam, xaxisParam, yaxisParam, chartData } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam
-      },
-      other: {
-        data: stateValue.data,
-        columns: stateValue.columns,
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        xaxisState: stateValue.xaxisState,
-        yaxisState: stateValue.yaxisState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        chartData: chartData,
-        plot_file_path: stateValue.plot_file_path
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
-    storageFn("WaterfallChart", JSON.stringify(plotparams));
+    setItem("WaterfallChart", plotparams);
   };
 
   updateFn = debounceOther(() => {
@@ -538,7 +484,6 @@ class WaterfallChart extends Component {
     params["plot_param"] = plot_param;
     handleFetchPut("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         this.saveArg();
         this.resizeChange();
       } else {
@@ -833,7 +778,11 @@ class WaterfallChart extends Component {
       isFontweight,
       chartParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      chartOpen,
+      graphState,
+      xaxisState,
+      yaxisState
     } = this.state;
 
     const downMenu = (
@@ -899,11 +848,11 @@ class WaterfallChart extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   <div
                     className="color-template-box"
                     style={{ marginTop: "20px" }}
@@ -923,12 +872,10 @@ class WaterfallChart extends Component {
                         <div className="chart-all-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move chart-all-color-colpick"></div>
                   </div>
 
                   <div
@@ -950,12 +897,10 @@ class WaterfallChart extends Component {
                         <div className="other-all-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move other-all-color-colpick"></div>
                   </div>
 
                   <div
@@ -977,15 +922,13 @@ class WaterfallChart extends Component {
                         <div className="total-all-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move total-all-color-colpick"></div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       显示连接线
                     </div>
@@ -1000,7 +943,7 @@ class WaterfallChart extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       连接线样式
                     </div>
@@ -1023,11 +966,11 @@ class WaterfallChart extends Component {
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1098,12 +1041,10 @@ class WaterfallChart extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1164,17 +1105,15 @@ class WaterfallChart extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -1198,11 +1137,11 @@ class WaterfallChart extends Component {
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1273,12 +1212,10 @@ class WaterfallChart extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1339,12 +1276,10 @@ class WaterfallChart extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

@@ -11,17 +11,12 @@ import {
   Radio,
   Tabs,
   Slider,
-  Modal,
+  Modal
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
-import {
-  storageFn,
-  storageDel,
-  colorPrefix,
-  cloudPlotMsgSuccess,
-} from "../../utils/utils";
+import { storageFn, colorPrefix, cloudPlotMsgSuccess } from "../../utils/utils";
 import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   colorRgb,
@@ -30,33 +25,34 @@ import {
   dataReorganization,
   font_list,
   fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
-  ItemListContainer,
+  ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   ChartSet,
   ThemeSet,
   XaxisSet,
-  YaxisSet,
+  YaxisSet
 } from "../common/plotCommon/SetComponent";
 import {
   heatMapcoloArr,
   coloArr,
   valueArr,
-  heatMapColor,
+  heatMapColor
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut,
+  handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/InteStripBarplot";
-import "../../style/flowerplot";
 import "../../style/goEnrichmentPlot";
 
 const { Option } = Select;
@@ -68,7 +64,7 @@ class GoEnrichmentPlot extends Component {
       isModalVisible: false,
       imageType: true,
       project_id: "",
-      tab: -1,
+      tab: 0,
       submitTxt: "提交绘图",
       downloadUrl1: "",
       downloadUrl2: "",
@@ -105,7 +101,7 @@ class GoEnrichmentPlot extends Component {
         chart_type: true,
         coefficient: 7,
         coefficient2: 0.75,
-        bar_padding: 0.2,
+        bar_padding: 0.2
       },
       themeParam: {
         main_title: "",
@@ -115,7 +111,7 @@ class GoEnrichmentPlot extends Component {
         main_title2: "",
         main_title_font2: "Arial",
         main_title_size2: "12",
-        main_title_color2: "#000000",
+        main_title_color2: "#000000"
       },
       xaxisParam: {
         x_title: "GO term",
@@ -131,7 +127,7 @@ class GoEnrichmentPlot extends Component {
         x_title_color2: "#000000",
         x_text_font2: "Arial",
         x_text_size2: "12",
-        x_text_color2: "#000000",
+        x_text_color2: "#000000"
       },
       yaxisParam: {
         y_title: "-log10(P value)",
@@ -147,7 +143,7 @@ class GoEnrichmentPlot extends Component {
         y_title_color2: "#000000",
         y_text_font2: "Arial",
         y_text_size2: "12",
-        y_text_color2: "#000000",
+        y_text_color2: "#000000"
       },
       legendParam: {
         legend_title2: "Group",
@@ -156,7 +152,7 @@ class GoEnrichmentPlot extends Component {
         legend_title_color2: "#000000",
         legend_text_font2: "Arial",
         legend_text_size2: "12",
-        legend_text_color2: "#000000",
+        legend_text_color2: "#000000"
       },
       padjustMethod: "BH",
       topN: "10",
@@ -172,14 +168,14 @@ class GoEnrichmentPlot extends Component {
         top: 0,
         right: 0,
         bottom: 0,
-        left: 0,
+        left: 0
       },
 
       margin: {
         top: 40,
         left: 80,
         bottom: 50,
-        right: 100,
+        right: 100
       },
 
       second_y_max_length: 0,
@@ -188,47 +184,41 @@ class GoEnrichmentPlot extends Component {
         {
           icon: "icon-g_histogram",
           iconActive: "icon-histogram",
-          name: "垂直柱状图",
+          name: "垂直柱状图"
         },
         {
           icon: "icon-g_cluster",
           iconActive: "icon-cluster",
-          name: "水平柱状图",
-        },
+          name: "水平柱状图"
+        }
       ],
       selected: [false, true],
       selectedValue: ["v", "h"],
       new_category_color: [],
       new_column_color: [],
       pick_color: "#000000",
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.uploadTimeout = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0,
-    });
-    if (storageFn("GOEnrichmentPlot")) {
-      var plot = JSON.parse(storageFn("GOEnrichmentPlot"));
+    if (getItem("GOEnrichmentPlot")) {
+      var plot = getItem("GOEnrichmentPlot");
       const selected = this.state.selected;
       const typeArr = ["v", "h"];
       typeArr.forEach((item, index) => {
-        if (item == plot.submit.chartParam.type) {
+        if (item == plot.chartParam.type) {
           selected[index] = true;
         } else {
           selected[index] = false;
         }
       });
-      this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other,
-          selected: selected,
+          ...plot,
+          selected: selected
         },
         () => {
           this.resizeChange();
@@ -245,16 +235,15 @@ class GoEnrichmentPlot extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
       xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
+      yaxisParam: yaxisParam
     };
     handleFetchPostJson("/plottool/go_preview/", {
-      project_id: project_id,
+      project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
         let annotation_data = res.data.annotation_data,
@@ -314,15 +303,14 @@ class GoEnrichmentPlot extends Component {
             dataSource2: data2.data,
             columns2: data2.columns,
             tab: 1,
-
+            chartOpen: true,
             second_y_max_length: second_y_max_length,
             plot_data: plot_data,
             selected: selected,
-
             isFontweight: true,
             isFontweight2: true,
             topN: param_data.topN,
-            padjustMethod: param_data.padjustMethod,
+            padjustMethod: param_data.padjustMethod
           },
           () => {
             this.resizeChange("color_name");
@@ -342,7 +330,7 @@ class GoEnrichmentPlot extends Component {
       plot_data,
       bar_margin,
       chartParam,
-      new_category_color,
+      new_category_color
     } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
 
@@ -383,7 +371,7 @@ class GoEnrichmentPlot extends Component {
       });
       this.setState({
         new_category_color: new_category_color1,
-        new_column_color: new_column_color1,
+        new_column_color: new_column_color1
       });
     }
 
@@ -401,7 +389,7 @@ class GoEnrichmentPlot extends Component {
             container_width: clientWidth * 0.95,
             heightSecond: clientHeight * 0.8,
             widthSecond:
-              second_y_max_length * 6 + middleRect + this.state.margin.right,
+              second_y_max_length * 6 + middleRect + this.state.margin.right
           },
           () => {
             if (imageType) {
@@ -415,7 +403,7 @@ class GoEnrichmentPlot extends Component {
                     bar_width: bar_margin.left + rectWidth + bar_margin.right,
                     bar_height: clientHeight * chartParam.coefficient2,
                     rectWidth: rectWidth,
-                    maxlogPvalue: maxlogPvalue,
+                    maxlogPvalue: maxlogPvalue
                   },
                   () => {
                     this.createBar();
@@ -431,7 +419,7 @@ class GoEnrichmentPlot extends Component {
                     bar_width: clientWidth * chartParam.coefficient2,
                     bar_height: bar_margin.top + rectHeight + bar_margin.bottom,
                     rectHeight: rectHeight,
-                    maxlogPvalue: maxlogPvalue,
+                    maxlogPvalue: maxlogPvalue
                   },
                   () => {
                     this.createBar();
@@ -450,7 +438,7 @@ class GoEnrichmentPlot extends Component {
   tabChange = value => {
     this.setState(
       {
-        imageType: value == "first-image" ? true : false,
+        imageType: value == "first-image" ? true : false
       },
       () => {
         this.resizeChange();
@@ -464,7 +452,7 @@ class GoEnrichmentPlot extends Component {
         {
           cloudFile: false,
           submitState: 0,
-          plot_file_path: this.props.args.path,
+          plot_file_path: this.props.args.path
         },
         () => {
           this.getCloudData(this.props.args.path, "annotation_data");
@@ -476,7 +464,7 @@ class GoEnrichmentPlot extends Component {
         {
           cloudFile2: false,
           submitState: 0,
-          plot_file_path2: this.props.args.path,
+          plot_file_path2: this.props.args.path
         },
         () => {
           this.getCloudData(this.props.args.path, "genelist_data");
@@ -495,13 +483,13 @@ class GoEnrichmentPlot extends Component {
             columns: obj.columns,
             error: "文件上传成功",
             uploadState: true,
-            isFontweight: true,
+            isFontweight: true
           },
           () => {
             this.uploadTimeout = setTimeout(() => {
               this.setState({
                 uploadState: false,
-                error: "",
+                error: ""
               });
             }, 3000);
           }
@@ -514,13 +502,13 @@ class GoEnrichmentPlot extends Component {
             columns2: obj.columns,
             error2: "文件上传成功",
             uploadState2: true,
-            isFontweight2: true,
+            isFontweight2: true
           },
           () => {
             this.uploadTimeout = setTimeout(() => {
               this.setState({
                 uploadState2: false,
-                error2: "",
+                error2: ""
               });
             }, 3000);
           }
@@ -531,8 +519,7 @@ class GoEnrichmentPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("GOEnrichmentPlot");
+    removeItem("GOEnrichmentPlot");
     clearTimeout(this.uploadTimeout);
   }
 
@@ -581,7 +568,7 @@ class GoEnrichmentPlot extends Component {
             isFontweight2: isFontweight,
 
             second_y_max_length: second_y_max_length,
-            plot_data: plot_data,
+            plot_data: plot_data
           },
           () => {
             this.resizeChange("color_name");
@@ -592,7 +579,7 @@ class GoEnrichmentPlot extends Component {
           downloadUrl: "",
           downloadUrl2: "",
           error: (res && res.data && res.data.message) || "示例文件出错啦",
-          error2: (res && res.data && res.data.message) || "示例文件出错啦",
+          error2: (res && res.data && res.data.message) || "示例文件出错啦"
         });
       }
     });
@@ -601,14 +588,14 @@ class GoEnrichmentPlot extends Component {
   showUpload = () => {
     this.setState({
       select: !this.state.select,
-      error: "",
+      error: ""
     });
   };
 
   showUpload2 = () => {
     this.setState({
       select2: !this.state.select2,
-      error2: "",
+      error2: ""
     });
   };
 
@@ -621,12 +608,12 @@ class GoEnrichmentPlot extends Component {
     if (index === 2) {
       this.props.args.cloudFile(1);
       this.setState({
-        cloudFile: true,
+        cloudFile: true
       });
     }
     this.setState({
       fileState: index,
-      select: false,
+      select: false
     });
   };
 
@@ -639,12 +626,12 @@ class GoEnrichmentPlot extends Component {
     if (index === 2) {
       this.props.args.cloudFile(1);
       this.setState({
-        cloudFile2: true,
+        cloudFile2: true
       });
     }
     this.setState({
       fileState2: index,
-      select2: false,
+      select2: false
     });
   };
 
@@ -657,7 +644,7 @@ class GoEnrichmentPlot extends Component {
       plot_file_path,
       plot_file_path2,
       topN,
-      padjustMethod,
+      padjustMethod
     } = this.state;
     let params = {};
     let plot_param = Object.assign(
@@ -691,7 +678,7 @@ class GoEnrichmentPlot extends Component {
     }
     this.setState({
       submitState: 2,
-      submitTxt: "绘图中...",
+      submitTxt: "绘图中..."
     });
 
     handleFetchPostJson("/plottool/go/", params).then(res => {
@@ -700,12 +687,12 @@ class GoEnrichmentPlot extends Component {
         this.setState({
           submitState: 0,
           submitTxt: "提交绘图",
-          project_id: res.data.project_id,
+          project_id: res.data.project_id
         });
       } else {
         this.setState({
           submitState: 0,
-          submitTxt: "提交绘图",
+          submitTxt: "提交绘图"
         });
         message.error(res.data.message);
       }
@@ -713,8 +700,13 @@ class GoEnrichmentPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam, project_id } =
-      this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      project_id
+    } = this.state;
     let params = {};
     params["project_id"] = project_id;
     let plot_param = Object.assign(
@@ -737,68 +729,65 @@ class GoEnrichmentPlot extends Component {
   saveArg = () => {
     let state = this.state;
     let plotparams = {
-      submit: {
-        chartParam: state.chartParam,
-        themeParam: state.themeParam,
-        xaxisParam: state.xaxisParam,
-        yaxisParam: state.yaxisParam,
-      },
-      other: {
-        dataSource: state.dataSource,
-        columns: state.columns,
-        dataSource2: state.dataSource2,
-        columns2: state.columns2,
-        fileState: state.fileState,
-        fileState2: state.fileState2,
-        graphState: state.graphState,
-        themeState: state.themeState,
-        xaxisState: state.xaxisState,
-        yaxisState: state.yaxisState,
-        submitState: state.submitState,
-        project_id: state.project_id,
-        plot_file_path: state.plot_file_path,
-        plot_file_path2: state.plot_file_path2,
-        second_y_max_length: state.second_y_max_length,
-        plot_data: state.plot_data,
-        topN: state.topN,
-        padjustMethod: state.padjustMethod,
-      },
-      noState: {
-        chartOpen: this.chartOpen,
-      },
+      chartParam: state.chartParam,
+      themeParam: state.themeParam,
+      xaxisParam: state.xaxisParam,
+      yaxisParam: state.yaxisParam,
+      dataSource: state.dataSource,
+      columns: state.columns,
+      dataSource2: state.dataSource2,
+      columns2: state.columns2,
+      fileState: state.fileState,
+      fileState2: state.fileState2,
+      submitState: state.submitState,
+      project_id: state.project_id,
+      plot_file_path: state.plot_file_path,
+      plot_file_path2: state.plot_file_path2,
+      second_y_max_length: state.second_y_max_length,
+      plot_data: state.plot_data,
+      topN: state.topN,
+      padjustMethod: state.padjustMethod,
+      chartOpen: state.chartOpen,
+      tab: state.tab
     };
-    storageFn("GOEnrichmentPlot", JSON.stringify(plotparams));
+    setItem("GOEnrichmentPlot", plotparams);
   };
 
   tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, themeState, xaxisState, yaxisState } = this.state;
+    const {
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      chartOpen
+    } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
-          graphState: !graphState,
+          graphState: !graphState
         });
         break;
       case "theme":
         this.setState({
-          themeState: !themeState,
+          themeState: !themeState
         });
         break;
       case "xaxis":
         this.setState({
-          xaxisState: !xaxisState,
+          xaxisState: !xaxisState
         });
         break;
       case "yaxis":
         this.setState({
-          yaxisState: !yaxisState,
+          yaxisState: !yaxisState
         });
         break;
     }
@@ -834,7 +823,7 @@ class GoEnrichmentPlot extends Component {
         chartParam: chartParam,
         themeParam: themeParam,
         xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
+        yaxisParam: yaxisParam
       },
       () => {
         this.updateFn();
@@ -847,7 +836,7 @@ class GoEnrichmentPlot extends Component {
     chartParam[key] = value;
     this.setState(
       {
-        chartParam: chartParam,
+        chartParam: chartParam
       },
       () => {
         this.updateFn();
@@ -871,7 +860,7 @@ class GoEnrichmentPlot extends Component {
       {
         selected,
         chartParam,
-        xaxisParam,
+        xaxisParam
       },
       () => {
         this.updateFn();
@@ -971,7 +960,7 @@ class GoEnrichmentPlot extends Component {
     chartParam[name] = e.target.checked;
     this.setState(
       {
-        chartParam: chartParam,
+        chartParam: chartParam
       },
       () => {
         this.updateFn();
@@ -985,7 +974,7 @@ class GoEnrichmentPlot extends Component {
     chartParam[name] = e.target.value;
     this.setState(
       {
-        chartParam: chartParam,
+        chartParam: chartParam
       },
       () => {
         this.createFactor();
@@ -995,17 +984,22 @@ class GoEnrichmentPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".chartparam-color", ".chartparamcolor-colpick");
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
+    this.colorSelect(".chartparam-color");
+    this.colorSelect(".theme-color");
+    this.colorSelect(".xaxis-color");
+    this.colorSelect(".yaxis-color");
+    this.colorSelect(".xaxis-text-color");
+    this.colorSelect(".yaxis-text-color");
   };
 
   fixColor = val => {
-    let { themeParam, chartParam, xaxisParam, yaxisParam, pick_color } =
-      this.state;
+    let {
+      themeParam,
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      pick_color
+    } = this.state;
     if (val == ".theme-color") {
       return colorPrefix(themeParam.main_title_color);
     } else if (val == ".chartparam-color") {
@@ -1023,12 +1017,11 @@ class GoEnrichmentPlot extends Component {
     }
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = val => {
     $(val).colpick({
       layout: "rgbhex",
       color: this.fixColor(val),
       livePreview: true,
-      element: el,
       onSubmit: (hsb, hex, rgb, el) => {
         let {
           imageType,
@@ -1038,7 +1031,7 @@ class GoEnrichmentPlot extends Component {
           yaxisParam,
           pick_color,
           new_category_color,
-          new_column_color,
+          new_column_color
         } = this.state;
         if (val == ".theme-color") {
           themeParam[imageType ? "main_title_color" : "main_title_color2"] =
@@ -1084,21 +1077,26 @@ class GoEnrichmentPlot extends Component {
             yaxisParam: yaxisParam,
             pick_color: pick_color,
             new_category_color: new_category_color,
-            new_column_color: new_column_color,
+            new_column_color: new_column_color
           },
           () => {
             this.updateFn();
           }
         );
         $(el).colpickHide();
-      },
+      }
     });
   };
 
   downloadButton = value => {
     let svg, width, height;
-    const { bar_margin, rectWidth, rectHeight, bar_height, bar_width } =
-      this.state;
+    const {
+      bar_margin,
+      rectWidth,
+      rectHeight,
+      bar_height,
+      bar_width
+    } = this.state;
     if (this.state.imageType) {
       svg = document.querySelector("#goenrich");
       if (this.state.chartParam.type === "h") {
@@ -1125,7 +1123,7 @@ class GoEnrichmentPlot extends Component {
       prefix: this.state.imageType ? "柱状图" : "因子图",
       legend: "",
       type: value,
-      size: [width, height],
+      size: [width, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1186,7 +1184,7 @@ class GoEnrichmentPlot extends Component {
       rectHeight,
       maxlogPvalue,
       plot_data,
-      new_category_color,
+      new_category_color
     } = this.state;
 
     let data = this.dataMethod(plot_data);
@@ -1565,7 +1563,7 @@ class GoEnrichmentPlot extends Component {
       heightSecond,
       margin,
       plot_data,
-      middleRect,
+      middleRect
     } = this.state;
 
     const term = plot_data.term,
@@ -1591,7 +1589,7 @@ class GoEnrichmentPlot extends Component {
         ? [
             (max * (1 / 3)).toFixed(0),
             (max * (2 / 3)).toFixed(0),
-            max.toFixed(0),
+            max.toFixed(0)
           ]
         : [0, 1, 2];
 
@@ -1936,13 +1934,13 @@ class GoEnrichmentPlot extends Component {
             columns: dataSource.columns,
             plot_file_path: obj.file_save_path,
             isFontweight: true,
-            error: "文件上传成功",
+            error: "文件上传成功"
           },
           () => {
             this.uploadTimeout = setTimeout(() => {
               this.setState({
                 error: "",
-                uploadState: false,
+                uploadState: false
               });
             }, 3000);
           }
@@ -1966,13 +1964,13 @@ class GoEnrichmentPlot extends Component {
             columns2: dataSource.columns,
             plot_file_path2: obj.file_save_path,
             isFontweight2: true,
-            error2: "文件上传成功",
+            error2: "文件上传成功"
           },
           () => {
             this.uploadTimeout = setTimeout(() => {
               this.setState({
                 error2: "",
-                uploadState2: false,
+                uploadState2: false
               });
             }, 3000);
           }
@@ -1981,11 +1979,11 @@ class GoEnrichmentPlot extends Component {
     } else {
       if (type == "first_props") {
         this.setState({
-          error: obj.error,
+          error: obj.error
         });
       } else {
         this.setState({
-          error2: obj.error,
+          error2: obj.error
         });
       }
     }
@@ -1993,14 +1991,14 @@ class GoEnrichmentPlot extends Component {
 
   valueChange = (value, name) => {
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
 
   modalContent = () => {
     this.setState(
       {
-        isModalVisible: true,
+        isModalVisible: true
       },
       () => {
         this.uploadTimeout = setTimeout(() => {
@@ -2012,7 +2010,7 @@ class GoEnrichmentPlot extends Component {
 
   handleOk = () => {
     this.setState({
-      isModalVisible: false,
+      isModalVisible: false
     });
     this.createBar();
   };
@@ -2048,7 +2046,7 @@ class GoEnrichmentPlot extends Component {
     this.setState({
       new_category_color: new_category_color,
       new_column_color: new_column_color,
-      isModalVisible: false,
+      isModalVisible: false
     });
   };
 
@@ -2070,7 +2068,7 @@ class GoEnrichmentPlot extends Component {
     });
     this.setState({
       new_category_color: new_category_color,
-      new_column_color: new_column_color,
+      new_column_color: new_column_color
     });
   };
 
@@ -2090,7 +2088,7 @@ class GoEnrichmentPlot extends Component {
     });
     this.setState({
       new_category_color: new_category_color,
-      new_column_color: new_column_color,
+      new_column_color: new_column_color
     });
   };
 
@@ -2124,6 +2122,11 @@ class GoEnrichmentPlot extends Component {
       topN,
       new_category_color,
       new_column_color,
+      chartOpen,
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState
     } = this.state;
 
     const downMenu = (
@@ -2166,7 +2169,7 @@ class GoEnrichmentPlot extends Component {
                       key={item.name}
                       style={{
                         cursor: "pointer",
-                        background: item.selected ? "#E7E7E7" : "#ffffff",
+                        background: item.selected ? "#E7E7E7" : "#ffffff"
                       }}
                       onClick={() => this.selectColor(item.name, item.color)}
                     >
@@ -2250,7 +2253,6 @@ class GoEnrichmentPlot extends Component {
                   style={{ background: this.state.pick_color }}
                 ></div>
                 <div className="color-text modal-color">自定义颜色</div>
-                <div className="colpick-move modal-color-colpick"></div>
               </div>
             </div>
           </div>
@@ -2268,7 +2270,7 @@ class GoEnrichmentPlot extends Component {
               className="plot-content-img-box"
               id="plot-content-img-box"
               style={{
-                position: "relative",
+                position: "relative"
               }}
             >
               <div
@@ -2280,7 +2282,7 @@ class GoEnrichmentPlot extends Component {
                     type="menu"
                     style={{
                       fontSize: "20px",
-                      cursor: "pointer",
+                      cursor: "pointer"
                     }}
                   />
                 </Dropdown>
@@ -2290,7 +2292,7 @@ class GoEnrichmentPlot extends Component {
                 id="tabs-container"
                 style={{
                   width: this.state.container_width / 0.95,
-                  paddingTop: "5px",
+                  paddingTop: "5px"
                 }}
               >
                 <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
@@ -2301,7 +2303,7 @@ class GoEnrichmentPlot extends Component {
                       style={{
                         width: this.state.container_width,
                         height: this.state.heightSecond,
-                        overflow: "auto",
+                        overflow: "auto"
                       }}
                     >
                       <div className="tool-tips-container">
@@ -2318,7 +2320,7 @@ class GoEnrichmentPlot extends Component {
                       style={{
                         width: this.state.container_width,
                         overflow: "auto",
-                        textAlign: "center",
+                        textAlign: "center"
                       }}
                     ></div>
                   </TabPane>
@@ -2367,16 +2369,13 @@ class GoEnrichmentPlot extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
                 {imageType ? (
-                  <ItemListContainer tips={this.state.graphState}>
-                    <div
-                      className="chart-color"
-                      style={{ borderBottom: "none" }}
-                    >
+                  <ItemListContainer tips={graphState}>
+                    <div className="chart-color cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         图表颜色
                       </div>
@@ -2410,15 +2409,15 @@ class GoEnrichmentPlot extends Component {
                         style={{
                           marginLeft: "10px",
                           fontSize: "20px",
-                          cursor: "pointer",
+                          cursor: "pointer"
                         }}
                         onClick={this.modalContent}
                       />
                     </div>
 
                     <div
-                      className="chart-type"
-                      style={{ borderBottom: "none", paddingBottom: "0px" }}
+                      className="chart-type cancel-border-bottom"
+                      style={{ paddingBottom: "0px" }}
                     >
                       <div className="chart-type-item1 new-chart-title">
                         图表类型
@@ -2435,8 +2434,8 @@ class GoEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-style"
-                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
                         图表样式
@@ -2451,10 +2450,7 @@ class GoEnrichmentPlot extends Component {
                       </div>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         条形间距
                       </div>
@@ -2483,8 +2479,8 @@ class GoEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-style"
-                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
                         {chartParam.type == "h" ? "图表宽度" : "图表高度"}
@@ -2499,15 +2495,15 @@ class GoEnrichmentPlot extends Component {
                             this.transparencyChange(value, "coefficient")
                           }
                           style={{
-                            width: 220,
+                            width: 220
                           }}
                         />
                       </div>
                     </div>
 
                     <div
-                      className="chart-style"
-                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
                         {chartParam.type !== "h" ? "图表宽度" : "图表高度"}
@@ -2522,18 +2518,15 @@ class GoEnrichmentPlot extends Component {
                             this.transparencyChange(value, "coefficient2")
                           }
                           style={{
-                            width: 220,
+                            width: 220
                           }}
                         />
                       </div>
                     </div>
                   </ItemListContainer>
                 ) : (
-                  <ItemListContainer tips={this.state.graphState}>
-                    <div
-                      className="chart-color"
-                      style={{ borderBottom: "none" }}
-                    >
+                  <ItemListContainer tips={graphState}>
+                    <div className="chart-color cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         图表颜色
                       </div>
@@ -2563,10 +2556,7 @@ class GoEnrichmentPlot extends Component {
                       </Select>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-style-item1 new-chart-title">
                         颜色映射
                       </div>
@@ -2584,11 +2574,11 @@ class GoEnrichmentPlot extends Component {
                 )}
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2672,7 +2662,7 @@ class GoEnrichmentPlot extends Component {
                                 imageType
                                   ? "main_title_color"
                                   : "main_title_color2"
-                              ],
+                              ]
                           }}
                           className="color-template-bg"
                         ></div>
@@ -2688,21 +2678,19 @@ class GoEnrichmentPlot extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2778,7 +2766,7 @@ class GoEnrichmentPlot extends Component {
                             background:
                               xaxisParam[
                                 imageType ? "x_title_color" : "x_title_color2"
-                              ],
+                              ]
                           }}
                           className="color-template-bg"
                         ></div>
@@ -2792,12 +2780,10 @@ class GoEnrichmentPlot extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -2859,7 +2845,7 @@ class GoEnrichmentPlot extends Component {
                             background:
                               xaxisParam[
                                 imageType ? "x_text_color" : "x_text_color2"
-                              ],
+                              ]
                           }}
                           className="color-template-bg"
                         ></div>
@@ -2873,21 +2859,19 @@ class GoEnrichmentPlot extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2963,7 +2947,7 @@ class GoEnrichmentPlot extends Component {
                             background:
                               yaxisParam[
                                 imageType ? "y_title_color" : "y_title_color2"
-                              ],
+                              ]
                           }}
                           className="color-template-bg"
                         ></div>
@@ -2977,12 +2961,10 @@ class GoEnrichmentPlot extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -3045,7 +3027,7 @@ class GoEnrichmentPlot extends Component {
                             background:
                               yaxisParam[
                                 imageType ? "y_text_color" : "y_text_color2"
-                              ],
+                              ]
                           }}
                           className="color-template-bg"
                         ></div>
@@ -3059,12 +3041,10 @@ class GoEnrichmentPlot extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

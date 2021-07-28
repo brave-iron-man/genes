@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23001452",
+      "name": "funnel",
+      "font_class": "funnel1",
+      "unicode": "e8b2",
+      "unicode_decimal": 59570
+    },
+    {
+      "icon_id": "23001083",
+      "name": "g_2d_funnel_1",
+      "font_class": "g_2d_funnel_1",
+      "unicode": "e8a8",
+      "unicode_decimal": 59560
+    },
+    {
+      "icon_id": "23001084",
+      "name": "flat",
+      "font_class": "flat1",
+      "unicode": "e8ad",
+      "unicode_decimal": 59565
+    },
+    {
+      "icon_id": "23001085",
+      "name": "g_2d_funnel",
+      "font_class": "g_2d_funnel",
+      "unicode": "e8ae",
+      "unicode_decimal": 59566
+    },
+    {
+      "icon_id": "23001086",
+      "name": "flat_1",
+      "font_class": "flat_1",
+      "unicode": "e8af",
+      "unicode_decimal": 59567
+    },
+    {
+      "icon_id": "23001087",
+      "name": "3d_funnel",
+      "font_class": "a-3d_funnel",
+      "unicode": "e8b0",
+      "unicode_decimal": 59568
+    },
+    {
+      "icon_id": "23001088",
+      "name": "g_3d_funnel",
+      "font_class": "g_3d_funnel",
+      "unicode": "e8b1",
+      "unicode_decimal": 59569
+    },
+    {
       "icon_id": "22957151",
       "name": "c_yunyu",
       "font_class": "c_yunyu",

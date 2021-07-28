@@ -6,14 +6,17 @@ import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   removeColPickMethod,
   dataReorganization,
   debounceOther,
   font_list,
-  fontsize_list
+  fontsize_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import {
   heatMapColor,
@@ -37,7 +40,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/InteStripBarplot";
 
 const { Option } = Select;
 
@@ -84,7 +86,7 @@ class HexagonPlot extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -135,26 +137,18 @@ class HexagonPlot extends Component {
       width: 0,
       height: 0,
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-
-    if (storageFn("HexagonPlot")) {
-      let plot = JSON.parse(storageFn("HexagonPlot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("HexagonPlot")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("HexagonPlot")
         },
         () => {
           this.resizeChange();
@@ -171,7 +165,6 @@ class HexagonPlot extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -211,6 +204,7 @@ class HexagonPlot extends Component {
             data: data.data,
             columns: data.columns,
             tab: 1,
+            chartOpen: true,
             chartData: chartData,
             isFontweight: true
           },
@@ -301,8 +295,7 @@ class HexagonPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("HexagonPlot");
+    removeItem("HexagonPlot");
     clearTimeout(this.timeOut);
   }
 
@@ -370,12 +363,18 @@ class HexagonPlot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, xaxisState, yaxisState, legendState } = this.state;
+    const {
+      graphState,
+      xaxisState,
+      yaxisState,
+      legendState,
+      chartOpen
+    } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -446,61 +445,26 @@ class HexagonPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
-    this.colorSelect(".chartparamcolor-down", ".chartparamcolor-down-colpick");
-    this.colorSelect(".legend-text-color", ".legend-text-color-colpick");
-  };
-
-  fixColor = val => {
     const { xaxisParam, yaxisParam, chartParam, legendParam } = this.state;
-    if (val === ".xaxis-color") {
-      return colorPrefix(xaxisParam.x_title_color);
-    } else if (val == ".chartparamcolor-down") {
-      return colorPrefix(chartParam.down_color);
-    } else if (val === ".yaxis-color") {
-      return colorPrefix(yaxisParam.y_title_color);
-    } else if (val === ".xaxis-text-color") {
-      return colorPrefix(xaxisParam.x_text_color);
-    } else if (val == ".legend-text-color") {
-      return colorPrefix(legendParam.legend_text_color);
-    } else {
-      return colorPrefix(yaxisParam.y_text_color);
-    }
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(chartParam, "border_color", ".chartparamcolor-down");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { xaxisParam, yaxisParam, chartParam, legendParam } = this.state;
-        if (val === ".xaxis-color") {
-          xaxisParam.x_title_color = "#" + hex;
-        } else if (val === ".yaxis-color") {
-          yaxisParam.y_title_color = "#" + hex;
-        } else if (val == ".chartparamcolor-down") {
-          chartParam.border_color = "#" + hex;
-        } else if (val === ".xaxis-text-color") {
-          xaxisParam.x_text_color = "#" + hex;
-        } else if (val == ".legend-text-color") {
-          legendParam.legend_text_color = "#" + hex;
-        } else {
-          yaxisParam.y_text_color = "#" + hex;
-        }
-        this.setState({
-          xaxisParam: xaxisParam,
-          yaxisParam: yaxisParam,
-          chartParam: chartParam,
-          legendParam: legendParam
-        });
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.forceUpdate();
         this.createHexagon();
         this.updateFn();
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -625,7 +589,6 @@ class HexagonPlot extends Component {
     category_color.forEach(item => {
       color.push(item.color);
     });
-    //heatMapColor[chartParam.color_name];
     chart
       .polygon()
       .position("x*y")
@@ -653,12 +616,12 @@ class HexagonPlot extends Component {
     });
     handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             chartData: res.data.plot_data.chartData || []
           },
@@ -688,31 +651,22 @@ class HexagonPlot extends Component {
   };
 
   saveArg = () => {
-    const { chartParam, xaxisParam, yaxisParam, chartData } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam
-      },
-      other: {
-        data: stateValue.data,
-        columns: stateValue.columns,
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        xaxisState: stateValue.xaxisState,
-        yaxisState: stateValue.yaxisState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        chartData: chartData,
-        plot_file_path: stateValue.plot_file_path
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
     };
-    storageFn("HexagonPlot", JSON.stringify(plotparams));
+    setItem("HexagonPlot", plotparams);
   };
 
   updateFn = debounceOther(() => {
@@ -821,7 +775,12 @@ class HexagonPlot extends Component {
       yaxisParam,
       legendParam,
       category_color,
-      modalVisible
+      modalVisible,
+      chartOpen,
+      graphState,
+      xaxisState,
+      yaxisState,
+      legendState
     } = this.state;
 
     const downMenu = (
@@ -907,12 +866,12 @@ class HexagonPlot extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                <ItemListContainer tips={graphState}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -945,7 +904,7 @@ class HexagonPlot extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       边框颜色
                     </div>
@@ -958,16 +917,12 @@ class HexagonPlot extends Component {
                         {colorRgb(chartParam.border_color)}
                       </div>
                       <div className="chartparamcolor-down color-template-icon">
-                        <img
-                          src={require("../../image/color_template.png")}
-                          alt=""
-                        />
+                        <img src={require("../../image/color_template.png")} />
                       </div>
                     </div>
-                    <div className="colpick-move chartparamcolor-down-colpick"></div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       线条样式
                     </div>
@@ -992,7 +947,7 @@ class HexagonPlot extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       边框粗细
                     </div>
@@ -1027,7 +982,7 @@ class HexagonPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       x轴分箱数目
                     </div>
@@ -1052,7 +1007,7 @@ class HexagonPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       y轴分箱数目
                     </div>
@@ -1079,11 +1034,11 @@ class HexagonPlot extends Component {
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1154,12 +1109,10 @@ class HexagonPlot extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1220,21 +1173,19 @@ class HexagonPlot extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1305,12 +1256,10 @@ class HexagonPlot extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -1371,21 +1320,19 @@ class HexagonPlot extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1444,12 +1391,10 @@ class HexagonPlot extends Component {
                         <div className="legend-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  legend-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

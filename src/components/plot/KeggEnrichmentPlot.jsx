@@ -15,7 +15,7 @@ import {
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn, colorPrefix } from "../../utils/utils";
 import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   colorRgb,
@@ -23,7 +23,10 @@ import {
   removeColPickMethod,
   dataReorganization,
   fontsize_list,
-  font_list
+  font_list,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
@@ -51,8 +54,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-import "../../style/InteStripBarplot";
-import "../../style/flowerplot";
 import "../../style/goEnrichmentPlot";
 
 const { Option } = Select;
@@ -65,7 +66,7 @@ class KeggEnrichmentPlot extends Component {
       imageType: true,
       submitTxt: "提交绘图",
       project_id: "",
-      tab: -1,
+      tab: 0,
       downloadUrl: "",
       downloadUrl2: "",
       plot_file_path: "",
@@ -199,25 +200,20 @@ class KeggEnrichmentPlot extends Component {
       selectedValue: ["v", "h"],
       new_category_color: [],
       new_column_color: [],
-      pick_color: "#000000"
+      pick_color: "#000000",
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.uploadTimeout = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("KeggEnrichmentPlot")) {
-      var plot = JSON.parse(storageFn("KeggEnrichmentPlot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("KeggEnrichmentPlot")) {
+      var plot = getItem("KeggEnrichmentPlot");
       const selected = this.state.selected;
       const typeArr = ["v", "h"];
       typeArr.forEach((item, index) => {
-        if (item == plot.submit.chartParam.type) {
+        if (item == plot.chartParam.type) {
           selected[index] = true;
         } else {
           selected[index] = false;
@@ -226,8 +222,7 @@ class KeggEnrichmentPlot extends Component {
 
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other,
+          ...plot,
           selected: selected
         },
         () => {
@@ -245,7 +240,6 @@ class KeggEnrichmentPlot extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let {
       chartParam,
       themeParam,
@@ -323,7 +317,7 @@ class KeggEnrichmentPlot extends Component {
             dataSource2: data2.data,
             columns2: data2.columns,
             tab: 1,
-
+            chartOpen: true,
             second_y_max_length: second_y_max_length,
             plot_data: plot_data,
             selected: selected,
@@ -541,8 +535,7 @@ class KeggEnrichmentPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("KeggEnrichmentPlot");
+    removeItem("KeggEnrichmentPlot");
     clearTimeout(this.uploadTimeout);
   }
 
@@ -708,7 +701,6 @@ class KeggEnrichmentPlot extends Component {
     });
     handleFetchPostJson("/plottool/kegg/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         const plot_data = res.data.plot_data;
         const Pathway = plot_data.Pathway;
         const second_y_max_length = d3.max(Pathway, item => {
@@ -718,7 +710,7 @@ class KeggEnrichmentPlot extends Component {
           {
             second_y_max_length: second_y_max_length,
             plot_data: plot_data,
-
+            chartOpen: true,
             project_id: res.data.project_id,
             submitState: 1,
             submitTxt: "提交绘图",
@@ -791,46 +783,34 @@ class KeggEnrichmentPlot extends Component {
   saveArg = () => {
     let state = this.state;
     let plotparams = {
-      submit: {
-        chartParam: state.chartParam,
-        themeParam: state.themeParam,
-        xaxisParam: state.xaxisParam,
-        yaxisParam: state.yaxisParam,
-        parameterParam: state.parameterParam
-      },
-      other: {
-        dataSource: state.dataSource,
-        columns: state.columns,
-        dataSource2: state.dataSource2,
-        columns2: state.columns2,
-        fileState: state.fileState,
-        fileState2: state.fileState2,
-        graphState: state.graphState,
-        themeState: state.themeState,
-        xaxisState: state.xaxisState,
-        yaxisState: state.yaxisState,
-        parameterState: state.parameterState,
-        submitState: state.submitState,
-        project_id: state.project_id,
-        pathway: state.pathway,
-        plot_file_path: state.plot_file_path,
-        plot_file_path2: state.plot_file_path2,
-
-        second_y_max_length: state.second_y_max_length,
-        plot_data: state.plot_data
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: state.chartParam,
+      themeParam: state.themeParam,
+      xaxisParam: state.xaxisParam,
+      yaxisParam: state.yaxisParam,
+      parameterParam: state.parameterParam,
+      dataSource: state.dataSource,
+      columns: state.columns,
+      dataSource2: state.dataSource2,
+      columns2: state.columns2,
+      fileState: state.fileState,
+      fileState2: state.fileState2,
+      submitState: state.submitState,
+      project_id: state.project_id,
+      pathway: state.pathway,
+      plot_file_path: state.plot_file_path,
+      plot_file_path2: state.plot_file_path2,
+      second_y_max_length: state.second_y_max_length,
+      plot_data: state.plot_data,
+      tab: state.tab,
+      chartOpen: state.chartOpen
     };
-    storageFn("KeggEnrichmentPlot", JSON.stringify(plotparams));
+    setItem("KeggEnrichmentPlot", plotparams);
   };
 
   tabFn = index => {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   pathWaycallBack = value => {
@@ -840,14 +820,16 @@ class KeggEnrichmentPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
     const {
       graphState,
       themeState,
       xaxisState,
       yaxisState,
-      parameterState
+      parameterState,
+      chartOpen
     } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -1081,12 +1063,12 @@ class KeggEnrichmentPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".chartparam-color", ".chartparamcolor-colpick");
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
-    this.colorSelect(".yaxis-text-color", ".yaxis-text-color-colpick");
+    this.colorSelect(".chartparam-color");
+    this.colorSelect(".theme-color");
+    this.colorSelect(".xaxis-color");
+    this.colorSelect(".yaxis-color");
+    this.colorSelect(".xaxis-text-color");
+    this.colorSelect(".yaxis-text-color");
   };
 
   fixColor = val => {
@@ -1114,12 +1096,11 @@ class KeggEnrichmentPlot extends Component {
     }
   };
 
-  colorSelect = (val, el) => {
+  colorSelect = val => {
     $(val).colpick({
       layout: "rgbhex",
       color: this.fixColor(val),
       livePreview: true,
-      element: el,
       onSubmit: (hsb, hex, rgb, el) => {
         let {
           imageType,
@@ -2097,7 +2078,7 @@ class KeggEnrichmentPlot extends Component {
       },
       () => {
         this.uploadTimeout = setTimeout(() => {
-          this.colorSelect(".modal-color", ".modal-color-colpick");
+          this.colorSelect(".modal-color");
         }, 500);
       }
     );
@@ -2215,7 +2196,13 @@ class KeggEnrichmentPlot extends Component {
       yaxisParam,
       parameterParam,
       new_category_color,
-      new_column_color
+      new_column_color,
+      chartOpen,
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      parameterState
     } = this.state;
 
     const downMenu = (
@@ -2342,7 +2329,6 @@ class KeggEnrichmentPlot extends Component {
                 ></div>
                 <div className="color-text modal-color">自定义颜色</div>
               </div>
-              <div className="colpick-move modal-color-colpick"></div>
             </div>
           </div>
         </Modal>
@@ -2457,16 +2443,13 @@ class KeggEnrichmentPlot extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
                 {imageType ? (
-                  <ItemListContainer tips={this.state.graphState}>
-                    <div
-                      className="chart-color"
-                      style={{ borderBottom: "none" }}
-                    >
+                  <ItemListContainer tips={graphState}>
+                    <div className="chart-color cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         图表颜色
                       </div>
@@ -2507,8 +2490,8 @@ class KeggEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-type"
-                      style={{ borderBottom: "none", paddingBottom: "0px" }}
+                      className="chart-type cancel-border-bottom"
+                      style={{ paddingBottom: "0px" }}
                     >
                       <div className="chart-type-item1 new-chart-title">
                         图表类型
@@ -2525,8 +2508,8 @@ class KeggEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-style"
-                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
                         图表样式
@@ -2541,10 +2524,7 @@ class KeggEnrichmentPlot extends Component {
                       </div>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         条形间距
                       </div>
@@ -2573,8 +2553,8 @@ class KeggEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-style"
-                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
                         {chartParam.type == "h" ? "图表宽度" : "图表高度"}
@@ -2596,8 +2576,8 @@ class KeggEnrichmentPlot extends Component {
                     </div>
 
                     <div
-                      className="chart-style"
-                      style={{ borderBottom: "none", paddingTop: "0px" }}
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
                         {chartParam.type !== "h" ? "图表宽度" : "图表高度"}
@@ -2619,11 +2599,8 @@ class KeggEnrichmentPlot extends Component {
                     </div>
                   </ItemListContainer>
                 ) : (
-                  <ItemListContainer tips={this.state.graphState}>
-                    <div
-                      className="chart-color"
-                      style={{ borderBottom: "none" }}
-                    >
+                  <ItemListContainer tips={graphState}>
+                    <div className="chart-color cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         图表颜色
                       </div>
@@ -2653,10 +2630,7 @@ class KeggEnrichmentPlot extends Component {
                       </Select>
                     </div>
 
-                    <div
-                      className="chart-style"
-                      style={{ borderBottom: "none" }}
-                    >
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-style-item1 new-chart-title">
                         颜色映射
                       </div>
@@ -2675,12 +2649,12 @@ class KeggEnrichmentPlot extends Component {
 
                 {/*参数调整 */}
                 <ParameterSet
-                  parameterState={this.state.parameterState}
+                  parameterState={parameterState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.parameterState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                <ItemListContainer tips={parameterState}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       检验方法
                     </div>
@@ -2701,7 +2675,7 @@ class KeggEnrichmentPlot extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       通路数目
                     </div>
@@ -2721,11 +2695,11 @@ class KeggEnrichmentPlot extends Component {
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2825,21 +2799,19 @@ class KeggEnrichmentPlot extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -2929,12 +2901,10 @@ class KeggEnrichmentPlot extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -3010,21 +2980,19 @@ class KeggEnrichmentPlot extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -3114,12 +3082,10 @@ class KeggEnrichmentPlot extends Component {
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -3196,12 +3162,10 @@ class KeggEnrichmentPlot extends Component {
                         <div className="yaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

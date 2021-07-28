@@ -125,7 +125,8 @@ const plotRoute = [
   "SigBoxplot",
   "CorHeatmap",
   "WordCloud",
-  "CloudRain"
+  "CloudRain",
+  "InteFunnelPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

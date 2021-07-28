@@ -13,7 +13,7 @@ import {
   Spin,
   Modal
 } from "antd";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -41,7 +41,10 @@ import {
 import {
   colorRgb,
   removeColPickMethod,
-  dataReorganization
+  dataReorganization,
+  setItem,
+  getItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -51,7 +54,7 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-import "../../style/flowerplot";
+// import "../../style/flowerplot";
 const { Option, OptGroup } = Select;
 const numberKey = [
   "height",
@@ -175,7 +178,7 @@ class DensityMap extends Component {
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      tab: -1,
+      tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
@@ -349,20 +352,15 @@ class DensityMap extends Component {
       index: [],
       groupCheckAll: false,
       columnLength: 0,
-      isSpin: false
+      isSpin: false,
+      chartOpen: false
     };
     this.timeOut = null;
-    this.chartOpen = false;
   }
 
   componentDidMount() {
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("DensityMap")) {
-      const plot = JSON.parse(storageFn("DensityMap"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("DensityMap")) {
+      const plot = getItem("DensityMap");
       const {
         selected,
         selectedHistBarBorder,
@@ -420,29 +418,17 @@ class DensityMap extends Component {
 
       this.setState(
         {
-          chartParam: plot.chartParam,
-          group: plot.group,
           groupCheckAll:
             plot.group == "none" ? true : plot.group == "false" ? true : false,
-          xaxisBorderParam: plot.xaxisBorderParam,
-          yaxisBorderParam: plot.yaxisBorderParam,
-          themeMainParam: plot.themeMainParam,
-          borderParam: plot.borderParam,
-          legendParam: plot.legendParam,
-          xaxisMainParam: plot.xaxisMainParam,
-          yaxisMainParam: plot.yaxisMainParam,
-          plainOptions: plot.plainOptions,
           checkedList: checkedList,
-          ...plot.submit,
-          ...plot.other,
           updateState: 2,
           selected: selected,
           selectedHistBarBorder: selectedHistBarBorder,
           selectedHistElementBorder: selectedHistElementBorder,
           selectedHexElementBorder: selectedHexElementBorder,
           selectedRegElementBorder: selectedRegElementBorder,
-          project_id: plot.project_id,
-          isDownload: true
+          isDownload: true,
+          ...plot
         },
         () => {
           this.colorSelectWrap();
@@ -459,12 +445,9 @@ class DensityMap extends Component {
   }
 
   previewData = project_id => {
-    storageFn("tab", 1);
-    this.chartOpen = true;
     this.setState({
       isSpin: true
     });
-    this.chartOpen = true;
     let {
       themeMainParam,
       borderParam,
@@ -688,7 +671,8 @@ class DensityMap extends Component {
             submitState: 2,
             updateState: 2,
             tab: 1,
-            project_id: this.props.location.state.project_id,
+            chartOpen: true,
+            project_id: project_id,
             checkedList: checkedList,
             plainOptions: plainOptions,
             groupCheckAll:
@@ -783,8 +767,7 @@ class DensityMap extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("DensityMap");
+    removeItem("DensityMap");
     clearTimeout(this.timeOut);
   }
 
@@ -872,7 +855,6 @@ class DensityMap extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   fileTab = index => {
@@ -901,7 +883,6 @@ class DensityMap extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return false;
     const {
       graphState,
       themeMainState,
@@ -911,8 +892,11 @@ class DensityMap extends Component {
       yaxisMainState,
       xaxisBorderState,
       yaxisBorderState,
-      legendState
+      legendState,
+      chartOpen
     } = this.state;
+    if (!storageFn("token") || !chartOpen) return false;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -1258,162 +1242,112 @@ class DensityMap extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".xaxisMain-color", ".xaxisMain-color-colpick");
-    this.colorSelect(".xaxisMain-text-color", ".xaxisMain-text-color-colpick");
-    this.colorSelect(".yaxisMain-color", ".yaxisMain-color-colpick");
-    this.colorSelect(".yaxisMain-text-color", ".yaxisMain-text-color-colpick");
+    const {
+      xaxisMainParam,
+      yaxisMainParam,
+      xaxisBorderParam,
+      yaxisBorderParam,
+      themeMainParam,
+      borderParam
+    } = this.state;
+    this.colorSelect(xaxisMainParam, "x_title_fontcolor", ".xaxisMain-color");
     this.colorSelect(
-      ".xaxisBorder-text-color",
-      ".xaxisBorder-text-color-colpick"
+      xaxisMainParam,
+      "x_label_fontcolor",
+      ".xaxisMain-text-color"
+    );
+    this.colorSelect(yaxisMainParam, "y_title_fontcolor", ".yaxisMain-color");
+    this.colorSelect(
+      yaxisMainParam,
+      "y_label_fontcolor",
+      ".yaxisMain-text-color"
     );
     this.colorSelect(
-      ".yaxisBorder-text-color",
-      ".yaxisBorder-text-color-colpick"
+      xaxisBorderParam,
+      "x_label_fontcolor",
+      ".xaxisBorder-text-color"
     );
     this.colorSelect(
+      yaxisBorderParam,
+      "y_label_fontcolor",
+      ".yaxisBorder-text-color"
+    );
+    this.colorSelect(
+      themeMainParam,
+      "regMain",
       ".themeMain-regMain-color",
-      ".themeMain-regMain-color-colpick"
+      "color"
     );
     this.colorSelect(
+      borderParam,
+      "regBorder",
       ".borderParam-regBorder-color",
-      ".borderParam-regBorder-color-colpick"
+      "color"
     );
     this.colorSelect(
+      borderParam,
+      "hexBorder",
       ".borderParam-hexBorder-color",
-      ".borderParam-hexBorder-color-colpick"
+      "color"
     );
     this.colorSelect(
+      themeMainParam,
+      "scatterMain",
       ".themeMain-scatterMain-color",
-      ".themeMain-scatterMain-color-colpick"
+      "color"
     );
     this.colorSelect(
+      borderParam,
+      "scatterBorder",
       ".borderParam-scatterBorder-color",
-      ".borderParam-scatterBorder-color-colpick"
+      "color"
     );
     this.colorSelect(
+      themeMainParam,
+      "histMain",
       ".themeMain-histMain-color",
-      ".themeMain-histMain-color-colpick"
+      "color"
     );
     this.colorSelect(
+      borderParam,
+      "histBorder",
       ".borderParam-histBorder-color",
-      ".borderParam-histBorder-color-colpick"
+      "color"
     );
     this.colorSelect(
+      themeMainParam,
+      "kdeMain",
       ".themeMain-kdeMain-color",
-      ".themeMain-kdeMain-color-colpick"
+      "color"
     );
     this.colorSelect(
+      borderParam,
+      "kdeBorder",
       ".borderParam-kdeBorder-color",
-      "borderParam-kdeBorder-color-colpick"
+      "color"
     );
     this.colorSelect(
+      themeMainParam,
+      "hexMain",
       ".themeMain-hexMain-border-color",
-      ".themeMain-hexMain-border-color-colpick"
+      "color"
     );
   };
 
-  fixColor = val => {
-    const {
-      xaxisMainParam,
-      yaxisMainParam,
-      xaxisBorderParam,
-      yaxisBorderParam,
-      themeMainParam,
-      borderParam
-    } = this.state;
-    if (val == ".xaxisMain-color") {
-      return colorPrefix(xaxisMainParam.x_title_fontcolor);
-    } else if (val == ".xaxisMain-text-color") {
-      return colorPrefix(xaxisMainParam.x_label_fontcolor);
-    } else if (val == ".yaxisMain-text-color") {
-      return colorPrefix(yaxisMainParam.y_label_fontcolor);
-    } else if (val == ".yaxisMain-color") {
-      return colorPrefix(yaxisMainParam.y_title_fontcolor);
-    } else if (val == ".xaxisBorder-text-color") {
-      return colorPrefix(xaxisBorderParam.x_title_fontcolor);
-    } else if (val == ".yaxisBorder-text-color") {
-      return colorPrefix(yaxisBorderParam.y_title_fontcolor);
-    } else if (val == ".themeMain-regMain-color") {
-      return colorPrefix(themeMainParam.regMain.color);
-    } else if (val == ".borderParam-regBorder-color") {
-      return colorPrefix(borderParam.regBorder.color);
-    } else if (val == ".borderParam-hexBorder-color") {
-      return colorPrefix(borderParam.hexBorder.color);
-    } else if (val == ".themeMain-scatterMain-color") {
-      return colorPrefix(themeMainParam.scatterMain.color);
-    } else if (val == ".borderParam-scatterBorder-color") {
-      return colorPrefix(borderParam.scatterBorder.color);
-    } else if (val == ".themeMain-histMain-color") {
-      return colorPrefix(themeMainParam.histMain.color);
-    } else if (val == ".borderParam-histBorder-color") {
-      return colorPrefix(borderParam.histBorder.color);
-    } else if (val == ".themeMain-kdeMain-color") {
-      return colorPrefix(themeMainParam.kdeMain.color);
-    } else if (val == ".borderParam-kdeBorder-color") {
-      return colorPrefix(borderParam.kdeBorder.color);
-    } else if (val == ".themeMain-hexMain-border-color") {
-      return colorPrefix(themeMainParam.hexMain.color);
-    }
-  };
-
-  colorSelect = (val, el) => {
-    const {
-      xaxisMainParam,
-      yaxisMainParam,
-      xaxisBorderParam,
-      yaxisBorderParam,
-      themeMainParam,
-      borderParam
-    } = this.state;
+  colorSelect = (param, key, val, color) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: color ? param[key]["color"] : param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        let color = "#" + hex;
-        if (val == ".xaxisMain-color") {
-          xaxisMainParam.x_title_fontcolor = color;
-        } else if (val == ".xaxisMain-text-color") {
-          xaxisMainParam.x_label_fontcolor = color;
-        } else if (val == ".yaxisMain-color") {
-          yaxisMainParam.y_title_fontcolor = color;
-        } else if (val == ".yaxisMain-text-color") {
-          yaxisMainParam.y_label_fontcolor = color;
-        } else if (val == ".xaxisBorder-text-color") {
-          xaxisBorderParam.x_label_fontcolor = color;
-        } else if (val == ".yaxisBorder-text-color") {
-          yaxisBorderParam.y_label_fontcolor = color;
-        } else if (val == ".themeMain-regMain-color") {
-          themeMainParam.regMain.color = color;
-        } else if (val == ".borderParam-regBorder-color") {
-          borderParam.regBorder.color = color;
-        } else if (val == ".borderParam-hexBorder-color") {
-          borderParam.hexBorder.color = color;
-        } else if (val == ".themeMain-scatterMain-color") {
-          themeMainParam.scatterMain.color = color;
-        } else if (val == ".borderParam-scatterBorder-color") {
-          borderParam.scatterBorder.color = color;
-        } else if (val == ".themeMain-histMain-color") {
-          themeMainParam.histMain.color = color;
-        } else if (val == ".borderParam-histBorder-color") {
-          borderParam.histBorder.color = color;
-        } else if (val == ".themeMain-kdeMain-color") {
-          themeMainParam.kdeMain.color = color;
-        } else if (val == ".borderParam-kdeBorder-color") {
-          borderParam.kdeBorder.color = color;
-        } else if (val == ".themeMain-hexMain-border-color") {
-          themeMainParam.hexMain.color = color;
+      onSubmit: (...args) => {
+        console.log(param, key, val, color);
+        if (color) {
+          param[key]["color"] = "#" + args[1];
+        } else {
+          param[key] = "#" + args[1];
         }
-        this.setState({
-          xaxisMainParam: xaxisMainParam,
-          yaxisMainParam: yaxisMainParam,
-          xaxisBorderParam: xaxisBorderParam,
-          yaxisBorderParam: yaxisBorderParam,
-          themeMainParam: themeMainParam,
-          borderParam: borderParam
-        });
-        $(el).colpickHide();
+        this.forceUpdate();
+        $(val).colpickHide();
       }
     });
   };
@@ -1630,15 +1564,6 @@ class DensityMap extends Component {
       data,
       columns,
       fileState,
-      graphState,
-      parameterState,
-      themeMainState,
-      borderState,
-      xaxisMainState,
-      yaxisMainState,
-      xaxisBorderState,
-      yaxisBorderState,
-      legendState,
       submitState,
       project_path,
       chartParam,
@@ -1654,13 +1579,13 @@ class DensityMap extends Component {
       download_obj,
       group,
       checkedList,
-      plainOptions
+      plainOptions,
+      chartOpen,
+      tab
     } = this.state;
 
     var plotparams = {
-      submit: {
-        plot_file_path: plot_file_path
-      },
+      plot_file_path: plot_file_path,
       chartParam: chartParam,
       themeMainParam: themeMainParam,
       borderParam: borderParam,
@@ -1673,29 +1598,17 @@ class DensityMap extends Component {
       group: group,
       checkedList: checkedList,
       plainOptions: plainOptions,
-      other: {
-        data: data,
-        columns: columns,
-        fileState: fileState,
-        graphState: graphState,
-        themeMainState: themeMainState,
-        parameterState: parameterState,
-        borderState: borderState,
-        xaxisMainState: xaxisMainState,
-        yaxisMainState: yaxisMainState,
-        xaxisBorderState: xaxisBorderState,
-        yaxisBorderState: yaxisBorderState,
-        legendState: legendState,
-        submitState: submitState,
-        project_path: project_path,
-        download_obj: download_obj
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      data: data,
+      columns: columns,
+      fileState: fileState,
+      submitState: submitState,
+      project_path: project_path,
+      download_obj: download_obj,
+      tab: tab,
+      chartOpen: chartOpen
     };
     this.colorSelectWrap();
-    storageFn("DensityMap", JSON.stringify(plotparams));
+    setItem("DensityMap", plotparams);
   };
 
   submitImg = () => {
@@ -1738,13 +1651,12 @@ class DensityMap extends Component {
           const download_obj = { png: "", pdf: "" };
           download_obj["pdf"] = res.data.plot_data.pdf;
           download_obj["png"] = res.data.plot_data.png;
-          storageFn("tab", 1);
-          this.chartOpen = true;
           this.setState(
             {
               project_path:
                 res.data.plot_data.png + "?random=" + new Date().toUTCString(),
               tab: 1,
+              chartOpen: true,
               submitState: 2,
               updateState: 2,
               submitTxt: "提交绘图",
@@ -1794,7 +1706,6 @@ class DensityMap extends Component {
         const download_obj = { png: "", pdf: "" };
         download_obj["pdf"] = res.data.plot_data.pdf;
         download_obj["png"] = res.data.plot_data.png;
-        this.chartOpen = true;
         this.setState(
           {
             project_path:
@@ -1927,7 +1838,17 @@ class DensityMap extends Component {
       yaxisBorderParam,
       legendParam,
       group,
-      isSpin
+      isSpin,
+      chartOpen,
+      graphState,
+      parameterState,
+      themeMainState,
+      borderState,
+      xaxisMainState,
+      yaxisMainState,
+      xaxisBorderState,
+      yaxisBorderState,
+      legendState
     } = this.state;
     const downMenu = (
       <Menu>
@@ -2015,20 +1936,23 @@ class DensityMap extends Component {
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
                   isDensity={true}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
-                  <div className="chart-type" style={{ paddingBottom: "0" }}>
+                <ItemListContainer tips={graphState}>
+                  <div
+                    className="chart-type cancel-border-bottom"
+                    style={{ paddingBottom: "0" }}
+                  >
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
                     <div className="chart-type-item2">
                       <div
                         className="chart-top form-element"
-                        style={{ marginLeft: "-20px" }}
+                        style={{ marginLeft: "-20px", marginBottom: 0 }}
                       >
                         <SelectedIcon
                           selectClick={index => this.selectClick(index)}
@@ -2040,7 +1964,7 @@ class DensityMap extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表样式
                     </div>
@@ -2059,7 +1983,7 @@ class DensityMap extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图形高度
                     </div>
@@ -2078,7 +2002,7 @@ class DensityMap extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       间距边图比
                     </div>
@@ -2097,7 +2021,7 @@ class DensityMap extends Component {
                     />
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       主图边图比
                     </div>
@@ -2118,12 +2042,12 @@ class DensityMap extends Component {
                 </ItemListContainer>
 
                 <ParameterSet
-                  parameterState={this.state.parameterState}
+                  parameterState={parameterState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.parameterState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                <ItemListContainer tips={parameterState}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       分组选择
                     </div>
@@ -2184,18 +2108,15 @@ class DensityMap extends Component {
                 </ItemListContainer>
 
                 <ThemeMainSet
-                  themeMainState={this.state.themeMainState}
+                  themeMainState={themeMainState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeMainState}>
+                <ItemListContainer tips={themeMainState}>
                   {chartParam.kind == "scatter" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             主图颜色
                           </div>
@@ -2261,19 +2182,14 @@ class DensityMap extends Component {
                               <div className="themeMain-scatterMain-color color-template-icon">
                                 <img
                                   src={require("../../image/color_template.png")}
-                                  alt=""
                                 />
                               </div>
                             </div>
                           </div>
-                          <div className="colpick-move themeMain-scatterMain-color-colpick"></div>
                         </div>
                       )}
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           散点大小
                         </div>
@@ -2293,10 +2209,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-color-item1 new-chart-title">
                           散点形状
                         </div>
@@ -2332,10 +2245,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "hist" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             主图颜色
                           </div>
@@ -2401,19 +2311,14 @@ class DensityMap extends Component {
                               <div className="themeMain-histMain-color color-template-icon">
                                 <img
                                   src={require("../../image/color_template.png")}
-                                  alt=""
                                 />
                               </div>
                             </div>
                           </div>
-                          <div className="colpick-move themeMain-histMain-color-colpick"></div>
                         </div>
                       )}
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -2435,10 +2340,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           数值转换
                         </div>
@@ -2466,10 +2368,7 @@ class DensityMap extends Component {
 
                   {chartParam.kind == "hex" && (
                     <div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-color-item1 new-chart-title">
                           主图颜色
                         </div>
@@ -2533,18 +2432,13 @@ class DensityMap extends Component {
                             <div className="themeMain-hexMain-border-color color-template-icon">
                               <img
                                 src={require("../../image/color_template.png")}
-                                alt=""
                               />
                             </div>
                           </div>
                         </div>
-                        <div className="colpick-move themeMain-hexMain-border-color-colpick"></div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -2566,10 +2460,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           X轴转换
                         </div>
@@ -2591,10 +2482,7 @@ class DensityMap extends Component {
                         </Radio.Group>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           Y轴转换
                         </div>
@@ -2616,18 +2504,12 @@ class DensityMap extends Component {
                         </Radio.Group>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           六边形数目
                         </div>
                       </div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           X轴
                         </div>
@@ -2650,10 +2532,7 @@ class DensityMap extends Component {
                           className="chart-color-select new-right-element"
                         />
                       </div>
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           Y轴
                         </div>
@@ -2682,10 +2561,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "kde" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             主图颜色
                           </div>
@@ -2751,19 +2627,14 @@ class DensityMap extends Component {
                               <div className="themeMain-kdeMain-color color-template-icon">
                                 <img
                                   src={require("../../image/color_template.png")}
-                                  alt=""
                                 />
                               </div>
                             </div>
                           </div>
-                          <div className="colpick-move themeMain-kdeMain-color-colpick"></div>
                         </div>
                       )}
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -2786,10 +2657,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           轮廊数量
                         </div>
@@ -2811,10 +2679,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           带宽大小
                         </div>
@@ -2838,10 +2703,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           带宽矫正
                         </div>
@@ -2890,18 +2752,13 @@ class DensityMap extends Component {
                             <div className="themeMain-regMain-color color-template-icon">
                               <img
                                 src={require("../../image/color_template.png")}
-                                alt=""
                               />
                             </div>
                           </div>
                         </div>
-                        <div className="colpick-move themeMain-regMain-color-colpick"></div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           点的大小
                         </div>
@@ -2921,10 +2778,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           置信区间
                         </div>
@@ -2944,10 +2798,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-color-item1 new-chart-title">
                           散点形状
                         </div>
@@ -2993,10 +2844,7 @@ class DensityMap extends Component {
                         </Select>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           对数回归
                         </div>
@@ -3020,7 +2868,7 @@ class DensityMap extends Component {
                     </div>
                   )}
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       透明度
                     </div>
@@ -3070,18 +2918,15 @@ class DensityMap extends Component {
                 </ItemListContainer>
 
                 <BorderSet
-                  borderState={this.state.borderState}
+                  borderState={borderState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.borderState}>
+                <ItemListContainer tips={borderState}>
                   {chartParam.kind == "scatter" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             边图颜色
                           </div>
@@ -3146,19 +2991,14 @@ class DensityMap extends Component {
                               <div className="borderParam-scatterBorder-color color-template-icon">
                                 <img
                                   src={require("../../image/color_template.png")}
-                                  alt=""
                                 />
                               </div>
                             </div>
                           </div>
-                          <div className="colpick-move borderParam-scatterBorder-color-colpick"></div>
                         </div>
                       )}
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3186,10 +3026,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "hist" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             边图颜色
                           </div>
@@ -3254,12 +3091,10 @@ class DensityMap extends Component {
                               <div className="borderParam-histBorder-color color-template-icon">
                                 <img
                                   src={require("../../image/color_template.png")}
-                                  alt=""
                                 />
                               </div>
                             </div>
                           </div>
-                          <div className="colpick-move borderParam-histBorder-color-colpick"></div>
                         </div>
                       )}
 
@@ -3311,10 +3146,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -3336,10 +3168,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           核密度曲线
                         </div>
@@ -3362,10 +3191,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3413,18 +3239,13 @@ class DensityMap extends Component {
                             <div className="borderParam-hexBorder-color color-template-icon">
                               <img
                                 src={require("../../image/color_template.png")}
-                                alt=""
                               />
                             </div>
                           </div>
                         </div>
-                        <div className="colpick-move borderParam-hexBorder-color-colpick"></div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -3446,10 +3267,7 @@ class DensityMap extends Component {
                         />
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3496,10 +3314,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           核密度曲线
                         </div>
@@ -3527,10 +3342,7 @@ class DensityMap extends Component {
                   {chartParam.kind == "kde" && (
                     <div>
                       {group == "true" && (
-                        <div
-                          className="chart-color"
-                          style={{ borderBottom: "none" }}
-                        >
+                        <div className="chart-color cancel-border-bottom">
                           <div className="chart-color-item1 new-chart-title">
                             边图颜色
                           </div>
@@ -3595,19 +3407,14 @@ class DensityMap extends Component {
                               <div className="borderParam-kdeBorder-color color-template-icon">
                                 <img
                                   src={require("../../image/color_template.png")}
-                                  alt=""
                                 />
                               </div>
                             </div>
                           </div>
-                          <div className="colpick-move borderParam-kdeBorder-color-colpick"></div>
                         </div>
                       )}
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3655,18 +3462,13 @@ class DensityMap extends Component {
                             <div className="borderParam-regBorder-color color-template-icon">
                               <img
                                 src={require("../../image/color_template.png")}
-                                alt=""
                               />
                             </div>
                           </div>
                         </div>
-                        <div className="colpick-move borderParam-regBorder-color-colpick"></div>
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           颜色填充
                         </div>
@@ -3689,10 +3491,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-style"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-style cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           核密度曲线
                         </div>
@@ -3715,10 +3514,7 @@ class DensityMap extends Component {
                         </div>
                       </div>
 
-                      <div
-                        className="chart-color"
-                        style={{ borderBottom: "none" }}
-                      >
+                      <div className="chart-color cancel-border-bottom">
                         <div className="chart-style-item1 new-chart-title">
                           分箱数目
                         </div>
@@ -3766,7 +3562,7 @@ class DensityMap extends Component {
                     </div>
                   )}
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       XY轴刻度
                     </div>
@@ -3782,7 +3578,7 @@ class DensityMap extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       透明度
                     </div>
@@ -3832,11 +3628,11 @@ class DensityMap extends Component {
                 </ItemListContainer>
 
                 <XaxisMainSet
-                  xaxisMainState={this.state.xaxisMainState}
+                  xaxisMainState={xaxisMainState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisMainState}>
+                <ItemListContainer tips={xaxisMainState}>
                   <div className="third-title">标题样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -3922,12 +3718,10 @@ class DensityMap extends Component {
                         <div className="xaxisMain-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxisMain-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -4003,17 +3797,15 @@ class DensityMap extends Component {
                         <div className="xaxisMain-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxisMain-text-color-colpick"></div>
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -4041,11 +3833,11 @@ class DensityMap extends Component {
                 </ItemListContainer>
 
                 <YaxisMainSet
-                  yaxisMainState={this.state.yaxisMainState}
+                  yaxisMainState={yaxisMainState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisMainState}>
+                <ItemListContainer tips={yaxisMainState}>
                   <div className="third-title">标题样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -4131,12 +3923,10 @@ class DensityMap extends Component {
                         <div className="yaxisMain-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move yaxisMain-color-colpick"></div>
                   </div>
 
                   <div className="third-title">标签样式</div>
@@ -4212,17 +4002,15 @@ class DensityMap extends Component {
                         <div className="yaxisMain-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move yaxisMain-text-color-colpick"></div>
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -4250,11 +4038,11 @@ class DensityMap extends Component {
                 </ItemListContainer>
 
                 <XaxisBorderSet
-                  xaxisBorderState={this.state.xaxisBorderState}
+                  xaxisBorderState={xaxisBorderState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisBorderState}>
+                <ItemListContainer tips={xaxisBorderState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">
@@ -4328,17 +4116,15 @@ class DensityMap extends Component {
                         <div className="xaxisBorder-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxisBorder-text-color-colpick"></div>
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -4366,11 +4152,11 @@ class DensityMap extends Component {
                 </ItemListContainer>
 
                 <YaxisBorderSet
-                  yaxisBorderState={this.state.yaxisBorderState}
+                  yaxisBorderState={yaxisBorderState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisBorderState}>
+                <ItemListContainer tips={yaxisBorderState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">
@@ -4444,17 +4230,15 @@ class DensityMap extends Component {
                         <div className="yaxisBorder-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move yaxisBorder-text-color-colpick"></div>
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-color-item1 new-chart-title">
                       角度
@@ -4487,15 +4271,15 @@ class DensityMap extends Component {
                 group == "true" ? (
                   <div>
                     <LegendSet
-                      legendState={this.state.legendState}
+                      legendState={legendState}
                       diagramFn={this.diagramFn}
-                      chartOpen={this.chartOpen}
+                      chartOpen={chartOpen}
                     />
 
-                    <ItemListContainer tips={this.state.legendState}>
+                    <ItemListContainer tips={legendState}>
                       <div
-                        className="chart-style"
-                        style={{ borderBottom: "none", paddingTop: 30 }}
+                        className="chart-style cancel-border-bottom"
+                        style={{ paddingTop: 30 }}
                       >
                         <div className="chart-color-item1 new-chart-title">
                           方向

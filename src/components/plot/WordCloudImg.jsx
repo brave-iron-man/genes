@@ -13,7 +13,7 @@ import {
   Upload,
   Tooltip
 } from "antd";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentWordImg from "../common/plotCommon/UploadfileComponentWordImg";
@@ -29,7 +29,13 @@ import {
   BorderLineSet,
   WordSet
 } from "../common/plotCommon/SetComponent";
-import { colorRgb, removeColPickMethod } from "../../utils/tableMethods";
+import {
+  colorRgb,
+  removeColPickMethod,
+  setItem,
+  getItem,
+  removeItem
+} from "../../utils/tableMethods";
 import { getShowTableResponse } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -38,7 +44,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-import "../../style/flowerplot";
 
 const { Option, OptGroup } = Select;
 const font_list = [
@@ -56,7 +61,7 @@ class WordCloudImg extends Component {
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      tab: -1,
+      tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
@@ -95,26 +100,17 @@ class WordCloudImg extends Component {
       },
       stopWord: "",
       new_origin_mask: [],
-      imgData: ""
+      imgData: "",
+      chartOpen: false
     };
     this.timeOut = null;
   }
 
   componentDidMount() {
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("WordCloudImg")) {
-      const plot = JSON.parse(storageFn("WordCloudImg"));
+    if (getItem("WordCloudImg")) {
       this.setState({
-        chartParam: plot.chartParam,
-        borderLineParam: plot.borderLineParam,
-        wordParam: plot.wordParam,
-        ...plot.submit,
-        ...plot.other,
-        updateState: 2,
-        project_id: plot.project_id
+        ...getItem("WordCloudImg"),
+        updateState: 2
       });
     } else {
       if (this.props.location.state) {
@@ -127,8 +123,6 @@ class WordCloudImg extends Component {
   }
 
   previewData = project_id => {
-    storageFn("tab", 1);
-    this.chartOpen = true;
     let { chartParam, borderLineParam, wordParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -191,7 +185,8 @@ class WordCloudImg extends Component {
             submitState: 2,
             updateState: 2,
             tab: 1,
-            project_id: this.props.location.state.project_id
+            chartOpen: true,
+            project_id: project_id
           },
           () => {
             this.saveArg();
@@ -242,8 +237,7 @@ class WordCloudImg extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("WordCloudImg");
+    removeItem("WordCloudImg");
     clearTimeout(this.timeOut);
   }
 
@@ -272,7 +266,7 @@ class WordCloudImg extends Component {
         const download_obj = { png: "", pdf: "", table: "", svg: "" };
         download_obj["pdf"] = data.output_demo.pdf.down_url;
         download_obj["png"] = data.output_demo.png.down_url;
-        download_obj["svg"] = data.output_demo.png.down_url;
+        download_obj["svg"] = data.output_demo.svg.down_url;
         download_obj["table"] = data.output_demo.table.down_url;
         const origin_mask = data.origin_mask;
         let new_origin_mask = this.dataMethod(origin_mask);
@@ -305,7 +299,6 @@ class WordCloudImg extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   fileTab = index => {
@@ -334,8 +327,11 @@ class WordCloudImg extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token")) return false;
-    const { graphState, borderLineState, wordState } = this.state;
+    const { graphState, borderLineState, wordState, chartOpen } = this.state;
+    if (!storageFn("token") || !chartOpen) {
+      return false;
+    }
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -430,37 +426,20 @@ class WordCloudImg extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".background-color", ".background-color-colpick");
-    this.colorSelect(".border-color", ".border-color-colpick");
+    const { chartParam, borderLineParam } = this.state;
+    this.colorSelect(chartParam, "background_color", ".background-color");
+    this.colorSelect(borderLineParam, "contour_color", ".border-color");
   };
 
-  fixColor = val => {
-    const { chartParam, borderLineParam } = this.state;
-    if (val == ".background-color") {
-      return colorPrefix(chartParam.background_color);
-    } else {
-      return colorPrefix(borderLineParam.contour_color);
-    }
-  };
-
-  colorSelect = (val, el) => {
-    const { chartParam, borderLineParam } = this.state;
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        if (val == ".background-color") {
-          chartParam.background_color = "#" + hex;
-        } else {
-          borderLineParam.contour_color = "#" + hex;
-        }
-        this.setState({
-          chartParam: chartParam,
-          borderLineParam: borderLineParam
-        });
-        $(el).colpickHide();
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.forceUpdate();
+        $(val).colpickHide();
       }
     });
   };
@@ -484,9 +463,6 @@ class WordCloudImg extends Component {
       data,
       columns,
       fileState,
-      graphState,
-      borderLineState,
-      wordState,
       submitState,
       project_path,
       chartParam,
@@ -497,33 +473,30 @@ class WordCloudImg extends Component {
       download_obj,
       new_origin_mask,
       imgData,
-      show_data
+      show_data,
+      tab,
+      chartOpen
     } = this.state;
 
     var plotparams = {
-      submit: {
-        plot_file_path: plot_file_path
-      },
+      plot_file_path: plot_file_path,
       chartParam: chartParam,
       borderLineParam: borderLineParam,
       wordParam: wordParam,
       project_id: project_id,
-      other: {
-        data: data,
-        columns: columns,
-        fileState: fileState,
-        graphState: graphState,
-        borderLineState: borderLineState,
-        wordState: wordState,
-        submitState: submitState,
-        project_path: project_path,
-        download_obj: download_obj,
-        new_origin_mask: new_origin_mask,
-        imgData: imgData,
-        show_data: show_data
-      }
+      data: data,
+      columns: columns,
+      fileState: fileState,
+      submitState: submitState,
+      project_path: project_path,
+      download_obj: download_obj,
+      new_origin_mask: new_origin_mask,
+      imgData: imgData,
+      show_data: show_data,
+      tab: tab,
+      chartOpen: chartOpen
     };
-    storageFn("WordCloudImg", JSON.stringify(plotparams));
+    setItem("WordCloudImg", plotparams);
   };
 
   submitImg = () => {
@@ -561,7 +534,6 @@ class WordCloudImg extends Component {
           download_obj["png"] = res.data.plot_data.png.down_url;
           download_obj["svg"] = res.data.plot_data.svg.down_url;
           download_obj["table"] = res.data.plot_data.table.down_url;
-          storageFn("tab", 1);
           this.setState(
             {
               project_path:
@@ -571,6 +543,7 @@ class WordCloudImg extends Component {
               tab: 1,
               submitState: 2,
               updateState: 2,
+              chartOpen: true,
               submitTxt: "提交绘图",
               download_obj: download_obj,
               project_id: res.data.project_id
@@ -717,7 +690,11 @@ class WordCloudImg extends Component {
       select,
       chartParam,
       borderLineParam,
-      wordParam
+      wordParam,
+      chartOpen,
+      graphState,
+      borderLineState,
+      wordState
     } = this.state;
     const downMenu = (
       <Menu>
@@ -814,11 +791,12 @@ class WordCloudImg extends Component {
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                <ItemListContainer tips={graphState}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -848,7 +826,7 @@ class WordCloudImg extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表形状
                     </div>
@@ -870,8 +848,8 @@ class WordCloudImg extends Component {
                   </div>
 
                   <div
-                    className="chart-color"
-                    style={{ borderBottom: "none", marginTop: 0 }}
+                    className="chart-color cancel-border-bottom"
+                    style={{ marginTop: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title"></div>
                     <div className="chart-style-item2">
@@ -954,10 +932,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
-                  >
+                  <div className="color-template-box chart-style cancel-border-bottom">
                     <div
                       className="color-template"
                       style={{ marginBottom: "0px" }}
@@ -976,15 +951,13 @@ class WordCloudImg extends Component {
                         <div className="background-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move background-color-colpick"></div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       清晰度
                     </div>
@@ -1007,11 +980,12 @@ class WordCloudImg extends Component {
                 </ItemListContainer>
 
                 <BorderLineSet
-                  borderLineState={this.state.borderLineState}
+                  borderLineState={borderLineState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.borderLineState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                <ItemListContainer tips={borderLineState}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       粗细
                     </div>
@@ -1036,10 +1010,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div
-                    className="color-template-box chart-style"
-                    style={{ borderBottom: "none" }}
-                  >
+                  <div className="color-template-box chart-style cancel-border-bottom">
                     <div
                       className="color-template"
                       style={{ marginBottom: "0px" }}
@@ -1058,21 +1029,20 @@ class WordCloudImg extends Component {
                         <div className="border-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move border-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <WordSet
-                  wordState={this.state.wordState}
+                  wordState={wordState}
                   diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.wordState}>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                <ItemListContainer tips={wordState}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       字体
                     </div>
@@ -1093,7 +1063,7 @@ class WordCloudImg extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       最小词字号
                     </div>
@@ -1114,7 +1084,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       最大词字号
                     </div>
@@ -1134,7 +1104,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       词语个数
                     </div>
@@ -1152,7 +1122,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       重复词
                     </div>
@@ -1174,8 +1144,8 @@ class WordCloudImg extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingBottom: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingBottom: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title">
                       相对缩放比率
@@ -1202,8 +1172,8 @@ class WordCloudImg extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
+                    className="chart-style cancel-border-bottom"
+                    style={{ paddingTop: 0 }}
                   >
                     <div className="chart-style-item1 new-chart-title"></div>
                     <div
@@ -1225,7 +1195,7 @@ class WordCloudImg extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div
                       className="chart-style-item1 new-chart-title"
                       style={{ position: "relative" }}

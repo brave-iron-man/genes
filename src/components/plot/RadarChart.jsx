@@ -16,14 +16,17 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn, storageDel, colorPrefix } from "../../utils/utils";
+import { storageFn } from "../../utils/utils";
 import {
   colorRgb,
   debounceOther,
   removeColPickMethod,
   dataReorganization,
   fontsize_list,
-  font_list
+  font_list,
+  getItem,
+  setItem,
+  removeItem
 } from "../../utils/tableMethods";
 import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
@@ -43,8 +46,6 @@ import {
 } from "../../request/request";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
-import "../../style/barplot";
-import "../../style/InteStripBarplot";
 
 highchartsMore(Highcharts);
 const { Option } = Select;
@@ -91,7 +92,7 @@ class RadarChart extends Component {
     this.state = {
       downloadUrl: "",
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       select: false,
       error: "",
@@ -131,26 +132,19 @@ class RadarChart extends Component {
       height: 0,
       plot_data: {},
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      chartOpen: false
     };
-    this.chartOpen = false;
     this.timeOut = null;
     this.Highcharts = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    this.colorSelectWrap();
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    if (storageFn("RadarChart")) {
-      var plot = JSON.parse(storageFn("RadarChart"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("RadarChart")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("RadarChart")
         },
         () => {
           this.resizeChange();
@@ -167,7 +161,6 @@ class RadarChart extends Component {
   }
 
   previewData = project_id => {
-    this.chartOpen = true;
     let { chartParam, themeParam, xaxisParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -204,6 +197,7 @@ class RadarChart extends Component {
             data: data.data,
             columns: data.columns,
             tab: 1,
+            chartOpen: true,
             plot_data: plot_data,
             isFontweight: true
           },
@@ -296,8 +290,7 @@ class RadarChart extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("RadarChart");
+    removeItem("RadarChart");
     clearTimeout(this.timeOut);
   }
 
@@ -314,7 +307,7 @@ class RadarChart extends Component {
       colors.push(item.color);
     });
     Highcharts.setOptions({
-      colors: colors //valueArr[chartParam.color_name]
+      colors: colors
     });
     this.Highcharts = Highcharts.chart("container", {
       chart: {
@@ -412,12 +405,12 @@ class RadarChart extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
-    const { graphState, themeState, xaxisState } = this.state;
+    const { graphState, themeState, xaxisState, chartOpen } = this.state;
+    if (!storageFn("token") || !chartOpen) return;
+    this.colorSelectWrap();
     switch (name) {
       case "graph":
         this.setState({
@@ -582,43 +575,26 @@ class RadarChart extends Component {
   };
 
   colorSelectWrap = () => {
-    this.colorSelect(".theme-color", ".theme-color-colpick");
-    this.colorSelect(".xaxis-text-color", ".xaxis-text-color-colpick");
+    const { themeParam, xaxisParam } = this.state;
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
   };
 
-  fixColor = val => {
-    const { themeParam, chartParam, xaxisParam } = this.state;
-    if (val == ".chartparamcolor-up") {
-      return colorPrefix(chartParam.up_color);
-    } else if (val == ".theme-color") {
-      return colorPrefix(themeParam.main_title_color);
-    } else {
-      return colorPrefix(xaxisParam.x_text_color);
-    }
-  };
-
-  colorSelect = (val, el) => {
+  colorSelect = (param, key, val) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: this.fixColor(val),
+      color: param[key],
       livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
-        const { themeParam, xaxisParam } = this.state;
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
         if (val == ".theme-color") {
-          themeParam.main_title_color = "#" + hex;
-          this.updateThemeMethod(themeParam);
+          this.updateThemeMethod(param);
         } else {
-          xaxisParam.x_text_color = "#" + hex;
-          this.updateXaxisMethod(xaxisParam);
+          this.updateXaxisMethod(param);
         }
-
-        this.setState({
-          themeParam: themeParam,
-          xaxisParam: xaxisParam
-        });
+        this.forceUpdate();
         this.updateFn();
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -639,12 +615,12 @@ class RadarChart extends Component {
 
     handleFetchPostJson("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         this.setState(
           {
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
+            chartOpen: true,
             project_id: res.data.project_id,
             plot_data: res.data.plot_data.plot_data
           },
@@ -732,31 +708,22 @@ class RadarChart extends Component {
   };
 
   saveArg = () => {
-    const { chartParam, themeParam, xaxisParam } = this.state;
     const stateValue = this.state;
     const plotparams = {
-      submit: {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam
-      },
-      other: {
-        data: stateValue.data,
-        columns: stateValue.columns,
-        fileState: stateValue.fileState,
-        graphState: stateValue.graphState,
-        themeState: stateValue.themeState,
-        xaxisState: stateValue.xaxisState,
-        submitState: stateValue.submitState,
-        project_id: stateValue.project_id,
-        plot_data: stateValue.plot_data,
-        plot_file_path: stateValue.plot_file_path
-      },
-      noState: {
-        chartOpen: this.chartOpen
-      }
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      plot_data: stateValue.plot_data,
+      plot_file_path: stateValue.plot_file_path,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
     };
-    storageFn("RadarChart", JSON.stringify(plotparams));
+    setItem("RadarChart", plotparams);
   };
 
   downloadButton = value => {
@@ -861,7 +828,11 @@ class RadarChart extends Component {
       themeParam,
       xaxisParam,
       category_color,
-      modalVisible
+      modalVisible,
+      chartOpen,
+      graphState,
+      themeState,
+      xaxisState
     } = this.state;
 
     const downMenu = (
@@ -955,12 +926,12 @@ class RadarChart extends Component {
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                <ItemListContainer tips={graphState}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       图表颜色
                     </div>
@@ -993,7 +964,7 @@ class RadarChart extends Component {
                     />
                   </div>
 
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表样式
                     </div>
@@ -1023,9 +994,8 @@ class RadarChart extends Component {
                   </div>
 
                   <div
-                    className="chart-style"
+                    className="chart-style cancel-border-bottom"
                     style={{
-                      borderBottom: "none",
                       position: "relative",
                       top: "-15px"
                     }}
@@ -1055,7 +1025,7 @@ class RadarChart extends Component {
                       </Checkbox>
                     </div>
                   </div>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       水平线数目
                     </div>
@@ -1073,7 +1043,7 @@ class RadarChart extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                  <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
                       线条样式
                     </div>
@@ -1093,7 +1063,7 @@ class RadarChart extends Component {
                       })}
                     </Select>
                   </div>
-                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                  <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       填充透明度
                     </div>
@@ -1138,11 +1108,11 @@ class RadarChart extends Component {
                 </ItemListContainer>
 
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     <div className="caption-item1 new-chart-title">标题</div>
@@ -1213,22 +1183,20 @@ class RadarChart extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move theme-color-colpick"></div>
                   </div>
                 </ItemListContainer>
 
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                   isTag={true}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1287,12 +1255,10 @@ class RadarChart extends Component {
                         <div className="xaxis-text-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move xaxis-text-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>

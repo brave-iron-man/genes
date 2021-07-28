@@ -566,6 +566,22 @@ const getRepeatColor = (arr, colors) => {
   return color;
 };
 
+const setItem = (key, value) => {
+  return sessionStorage.setItem(key, JSON.stringify(value));
+};
+
+const getItem = key => {
+  if (sessionStorage.getItem(key)) {
+    return JSON.parse(sessionStorage.getItem(key));
+  } else {
+    return false;
+  }
+};
+
+const removeItem = key => {
+  return sessionStorage.removeItem(key);
+};
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -590,5 +606,8 @@ export {
   dispersedColor,
   gradualColor,
   stripscript1,
-  getRepeatColor
+  getRepeatColor,
+  setItem,
+  getItem,
+  removeItem
 };
