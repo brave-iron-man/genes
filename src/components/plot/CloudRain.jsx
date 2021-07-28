@@ -200,8 +200,7 @@ const ggTheme = [
   "theme_minimal",
   "theme_pander",
   "theme_solarized",
-  "theme_stata",
-  "theme_void"
+  "theme_stata"
 ];
 
 const rotateArr = [0, 30, 45, 60, 90, 270];
@@ -997,9 +996,9 @@ export default class CloudRain extends Component {
                 <Panel
                   key="chartSet"
                   header={
-                    <TooltipComponent content="图表设置" status={submitState} />
+                    <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                 >
                   <SelectIconColumnStyle
                     value={color_name}
@@ -1384,10 +1383,10 @@ export default class CloudRain extends Component {
                   header={
                     <TooltipComponent
                       content="主标题设置"
-                      status={submitState}
+                      status={updateState}
                     />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                 >
                   <ThemeSetComponent
                     familyArr={familyArr}
@@ -1439,9 +1438,9 @@ export default class CloudRain extends Component {
                 <Panel
                   key="xAxisSet"
                   header={
-                    <TooltipComponent content="X轴设置" status={submitState} />
+                    <TooltipComponent content="X轴设置" status={updateState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                 >
                   <ThemeSetComponent
                     familyArr={familyArr}
@@ -1540,9 +1539,9 @@ export default class CloudRain extends Component {
                 <Panel
                   key="yAxisSet"
                   header={
-                    <TooltipComponent content="Y轴设置" status={submitState} />
+                    <TooltipComponent content="Y轴设置" status={updateState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={y_title}
@@ -1641,9 +1640,9 @@ export default class CloudRain extends Component {
                 <Panel
                   key="legendSet"
                   header={
-                    <TooltipComponent content="图例设置" status={submitState} />
+                    <TooltipComponent content="图例设置" status={updateState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                 >
                   <ThemeSetComponent
                     colorHide={false}
