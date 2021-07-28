@@ -908,6 +908,7 @@ class SpiralHeatmap extends Component {
       data,
       submitState,
       submitTxt,
+      downloadUrl,
       isFontweight,
       chartParam,
       themeParam,
@@ -916,6 +917,7 @@ class SpiralHeatmap extends Component {
       legendParam,
       category_color,
       modalVisible,
+      resetColor,
       chartOpen,
       graphState,
       themeState,
@@ -953,7 +955,7 @@ class SpiralHeatmap extends Component {
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            resetColor: this.state.resetColor
+            resetColor: resetColor
           }}
         />
         <div className="plot-content">
@@ -1007,7 +1009,7 @@ class SpiralHeatmap extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

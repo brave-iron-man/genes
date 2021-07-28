@@ -16,7 +16,6 @@ import {
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
 import { storageFn, colorPrefix } from "../../utils/utils";
-import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   colorRgb,
   debounceOther,
@@ -45,7 +44,8 @@ import {
   heatMapcoloArr,
   coloArr,
   valueArr,
-  heatMapColor
+  heatMapColor,
+  SelectPlotType
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -102,7 +102,6 @@ class KeggEnrichmentPlot extends Component {
         number: false,
         type: "h",
         isPvalue: "Pvalue",
-        chart_type: true,
         coefficient: 7,
         coefficient2: 0.75,
         bar_padding: 0.2
@@ -184,19 +183,20 @@ class KeggEnrichmentPlot extends Component {
       },
       second_y_max_length: 0,
       plot_data: {},
-      iconSelectedArr: [
+      imageTypeArr: [
         {
           icon: "icon-g_histogram",
-          iconActive: "icon-histogram",
-          name: "垂直柱状图"
+          selectIcon: "icon-histogram",
+          name: "垂直柱状图",
+          value: "v"
         },
         {
           icon: "icon-g_cluster",
-          iconActive: "icon-cluster",
-          name: "水平柱状图"
+          selectIcon: "icon-cluster",
+          name: "水平柱状图",
+          value: "h"
         }
       ],
-      selected: [false, true],
       selectedValue: ["v", "h"],
       new_category_color: [],
       new_column_color: [],
@@ -210,20 +210,9 @@ class KeggEnrichmentPlot extends Component {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("KeggEnrichmentPlot")) {
       var plot = getItem("KeggEnrichmentPlot");
-      const selected = this.state.selected;
-      const typeArr = ["v", "h"];
-      typeArr.forEach((item, index) => {
-        if (item == plot.chartParam.type) {
-          selected[index] = true;
-        } else {
-          selected[index] = false;
-        }
-      });
-
       this.setState(
         {
-          ...plot,
-          selected: selected
+          ...plot
         },
         () => {
           this.resizeChange();
@@ -294,17 +283,6 @@ class KeggEnrichmentPlot extends Component {
         const second_y_max_length = d3.max(Pathway, item => {
           return item.length;
         });
-
-        const selected = this.state.selected;
-        const typeArr = ["v", "h"];
-        typeArr.forEach((item, index) => {
-          if (item == param_data.type) {
-            selected[index] = true;
-          } else {
-            selected[index] = false;
-          }
-        });
-
         this.setState(
           {
             ...param,
@@ -320,8 +298,6 @@ class KeggEnrichmentPlot extends Component {
             chartOpen: true,
             second_y_max_length: second_y_max_length,
             plot_data: plot_data,
-            selected: selected,
-
             pathway: param_data.pathway,
             isFontweight: true,
             isFontweight2: true
@@ -870,6 +846,9 @@ class KeggEnrichmentPlot extends Component {
     if (param == "chartParam") {
       chartParam[name] = value;
       if (imageTypes == "bar") {
+        if (name == "type") {
+          chartParam["coefficient2"] = value === "h" ? 0.8 : 0.9;
+        }
         this.resizeChange(name);
       } else {
         this.createFactor();
@@ -902,31 +881,6 @@ class KeggEnrichmentPlot extends Component {
         isParameter: param == "parameterParam" ? true : false
       },
       () => {
-        this.updateFn();
-      }
-    );
-  };
-
-  selectClick = index => {
-    let { selected, selectedValue, chartParam, xaxisParam } = this.state;
-    for (let i = 0; i < selected.length; i++) {
-      selected[i] = false;
-    }
-    selected[index] = true;
-    chartParam["type"] = selectedValue[selected.indexOf(true)];
-    chartParam["chart_type"] =
-      selectedValue[selected.indexOf(true)] == "v" ? true : false;
-    chartParam["coefficient2"] =
-      selectedValue[selected.indexOf(true)] === "h" ? 0.8 : 0.9;
-    this.setState(
-      {
-        selected,
-        chartParam,
-        isParameter: false,
-        xaxisParam
-      },
-      () => {
-        this.resizeChange();
         this.updateFn();
       }
     );
@@ -1764,30 +1718,7 @@ class KeggEnrichmentPlot extends Component {
       .attr("fill", d => {
         return d.color;
       })
-      .attr("cursor", "pointer")
-      .on("mouseover", function (e) {
-        // d3.select(".tips-content1")
-        //   .style("display", "block")
-        //   .style(
-        //     "left",
-        //     xScale(selectValue == "first-image" ? e.X : e.A) +
-        //       15 +
-        //       offsetX +
-        //       "px"
-        //   )
-        //   .style(
-        //     "top",
-        //     yScale(selectValue == "first-image" ? e.Y : e.X) - 40 + "px"
-        //   );
-        // d3.select(".data-tips1").text(selectValue == "first-image" ? e.X : e.A);
-        // d3.select(".value-tips1").text(
-        //   selectValue == "first-image" ? e.Y : e.X
-        // );
-        // d3.select(".group-tips1").text(e.name);
-      })
-      .on("mouseout", function () {
-        // d3.select(".tips-content1").style("display", "none");
-      });
+      .attr("cursor", "pointer");
 
     const legend_container = svg
       .append("g")
@@ -2182,6 +2113,8 @@ class KeggEnrichmentPlot extends Component {
       fileState2,
       uploadState,
       uploadState2,
+      downloadUrl,
+      downloadUrl2,
       columns,
       columns2,
       dataSource,
@@ -2197,6 +2130,8 @@ class KeggEnrichmentPlot extends Component {
       parameterParam,
       new_category_color,
       new_column_color,
+      isModalVisible,
+      pick_color,
       chartOpen,
       graphState,
       themeState,
@@ -2226,7 +2161,7 @@ class KeggEnrichmentPlot extends Component {
       <div className="plot bar-plot">
         <Modal
           title="颜色编辑"
-          visible={this.state.isModalVisible}
+          visible={isModalVisible}
           onOk={this.handleOk}
           onCancel={this.handleCancel}
           okText="确定"
@@ -2325,7 +2260,7 @@ class KeggEnrichmentPlot extends Component {
               <div className="pick-color-container">
                 <div
                   className="color-type"
-                  style={{ background: this.state.pick_color }}
+                  style={{ background: pick_color }}
                 ></div>
                 <div className="color-text modal-color">自定义颜色</div>
               </div>
@@ -2409,7 +2344,7 @@ class KeggEnrichmentPlot extends Component {
 
             <UploadEnrichment
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -2423,7 +2358,7 @@ class KeggEnrichmentPlot extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
-              downloadUrl2={this.state.downloadUrl2}
+              downloadUrl2={downloadUrl2}
               plot_file_path2={plot_file_path2}
               showUpload2={this.showUpload2}
               select2={select2}
@@ -2496,15 +2431,19 @@ class KeggEnrichmentPlot extends Component {
                       <div className="chart-type-item1 new-chart-title">
                         图表类型
                       </div>
-                      <div className="chart-type-item2">
-                        <div className="chart-top form-element">
-                          <SelectedIcon
-                            selectClick={this.selectClick}
-                            selected={this.state.selected}
-                            iconSelectedArr={this.state.iconSelectedArr}
-                          />
-                        </div>
-                      </div>
+                      <SelectPlotType
+                        imageTypeArr={this.state.imageTypeArr}
+                        selectIconMethod={value =>
+                          this.formValueChange(
+                            value,
+                            "type",
+                            "chartParam",
+                            "bar",
+                            "chart"
+                          )
+                        }
+                        value={chartParam.type}
+                      />
                     </div>
 
                     <div

@@ -782,7 +782,8 @@ class WaterfallChart extends Component {
       chartOpen,
       graphState,
       xaxisState,
-      yaxisState
+      yaxisState,
+      downloadUrl
     } = this.state;
 
     const downMenu = (
@@ -828,7 +829,7 @@ class WaterfallChart extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

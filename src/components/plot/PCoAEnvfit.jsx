@@ -19,7 +19,6 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
-import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   ChartSet,
   ThemeSet,
@@ -38,7 +37,10 @@ import {
   getItem,
   removeItem
 } from "../../utils/tableMethods";
-import { coloArr } from "../common/analysisCommon/FormComponent";
+import {
+  coloArr,
+  SelectPlotType
+} from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -172,27 +174,26 @@ class PCoAEnvfit extends Component {
         select_group: "",
         select_factor: ""
       },
-      iconSelectedArr: [
+      imageTypeArr: [
         {
           icon: "icon-g_scatter_plot",
-          iconActive: "icon-scatter_plot1",
-          name: "散点图"
+          selectIcon: "icon-scatter_plot1",
+          name: "散点图",
+          value: "none"
         },
         {
           icon: "icon-g_group_connection",
-          iconActive: "icon-group_connection",
+          selectIcon: "icon-group_connection",
           name: "按组连线",
-          disabled: false
+          value: "hull"
         },
         {
           icon: "icon-g_confidence_ellipse",
-          iconActive: "icon-confidence_ellipse",
+          selectIcon: "icon-confidence_ellipse",
           name: "置信椭圆",
-          disabled: false
+          value: "ellipse"
         }
       ],
-      selected: [true, false, false],
-
       checkedList: [],
       indeterminate: false,
       checkAll: true,
@@ -211,19 +212,9 @@ class PCoAEnvfit extends Component {
   componentDidMount() {
     if (getItem("PCoAEnvfit")) {
       const plot = getItem("PCoAEnvfit");
-      const selected = this.state.selected;
-      const typeArr = ["none", "hull", "ellipse"];
-      typeArr.forEach((item, index) => {
-        if (item == plot.chartParam.plot_type) {
-          selected[index] = true;
-        } else {
-          selected[index] = false;
-        }
-      });
       this.setState({
         ...plot,
         updateState: 2,
-        selected: selected,
         project_id: plot.project_id,
         isFactor: !plot.parameterParam.show_factor
       });
@@ -322,17 +313,6 @@ class PCoAEnvfit extends Component {
           indeterminate2 = false;
           checkAll2 = true;
         }
-
-        const selected = this.state.selected;
-        const typeArr = ["none", "hull", "ellipse"];
-        typeArr.forEach((item, index) => {
-          if (item == resource.param_data.plot_type) {
-            selected[index] = true;
-          } else {
-            selected[index] = false;
-          }
-        });
-
         this.setState(
           {
             ...param,
@@ -359,7 +339,6 @@ class PCoAEnvfit extends Component {
             columns3: table3.columns,
             project_path: project_path + "?random=" + new Date().toUTCString(),
             chartOpen: true,
-            selected: selected,
             download_obj: download_obj,
             submitState: 2,
             updateState: 2,
@@ -741,26 +720,6 @@ class PCoAEnvfit extends Component {
     this.setState({
       parameterParam: parameterParam,
       isFactor: name === "show_factor" ? !e.target.value : this.state.isFactor
-    });
-  };
-
-  // 图表类型
-  selectClick = index => {
-    let { selected, chartParam } = this.state;
-    for (let i = 0; i < selected.length; i++) {
-      selected[i] = false;
-    }
-    selected[index] = true;
-    if (index == 0) {
-      chartParam["plot_type"] = "none";
-    } else if (index == 1) {
-      chartParam["plot_type"] = "hull";
-    } else {
-      chartParam["plot_type"] = "ellipse";
-    }
-    this.setState({
-      selected,
-      chartParam: chartParam
     });
   };
 
@@ -1191,7 +1150,9 @@ class PCoAEnvfit extends Component {
       xaxisState,
       yaxisState,
       legendState,
-      parameterState
+      parameterState,
+      updateState,
+      updateTxt
     } = this.state;
 
     const downMenu = (
@@ -1236,7 +1197,7 @@ class PCoAEnvfit extends Component {
           </div>
 
           <div className="plot-content-item2">
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             <UploadfileThree
               tab={tab}
               submitState={submitState}
@@ -1315,15 +1276,13 @@ class PCoAEnvfit extends Component {
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
-                    <div className="chart-type-item2">
-                      <div className="chart-top form-element">
-                        <SelectedIcon
-                          selectClick={this.selectClick}
-                          selected={this.state.selected}
-                          iconSelectedArr={this.state.iconSelectedArr}
-                        />
-                      </div>
-                    </div>
+                    <SelectPlotType
+                      imageTypeArr={this.state.imageTypeArr}
+                      selectIconMethod={value =>
+                        this.formValueChange(value, "plot_type", "chartParam")
+                      }
+                      value={chartParam.plot_type}
+                    />
                   </div>
                 </ItemListContainer>
 
@@ -2069,11 +2028,11 @@ class PCoAEnvfit extends Component {
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

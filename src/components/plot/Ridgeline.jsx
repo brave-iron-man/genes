@@ -966,7 +966,9 @@ class Ridgeline extends Component {
       graphState,
       themeState,
       xaxisState,
-      yaxisState
+      yaxisState,
+      resetColor,
+      downloadUrl
     } = this.state;
 
     const downMenu = (
@@ -998,7 +1000,7 @@ class Ridgeline extends Component {
             valueArr: valueArr,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -1038,7 +1040,7 @@ class Ridgeline extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

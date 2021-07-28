@@ -694,7 +694,10 @@ class WordCloudImg extends Component {
       chartOpen,
       graphState,
       borderLineState,
-      wordState
+      wordState,
+      downloadUrl,
+      updateState,
+      updateTxt
     } = this.state;
     const downMenu = (
       <Menu>
@@ -768,11 +771,11 @@ class WordCloudImg extends Component {
           </div>
 
           <div className="plot-content-item2">
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             <UploadfileComponentWordImg
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -788,7 +791,7 @@ class WordCloudImg extends Component {
               show_data={show_data}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
@@ -1260,11 +1263,11 @@ class WordCloudImg extends Component {
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

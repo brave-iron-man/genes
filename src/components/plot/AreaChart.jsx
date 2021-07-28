@@ -28,9 +28,12 @@ import {
   getItem,
   removeItem
 } from "../../utils/tableMethods";
-import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
+import {
+  coloArr,
+  valueArr,
+  SelectPlotType
+} from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
-import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -100,20 +103,20 @@ class AreaChart extends Component {
       },
       width: 0,
       height: 0,
-      iconSelectedArr: [
+      imageTypeArr: [
         {
           icon: "icon-g_sleek",
-          iconActive: "icon-sleek",
-          name: "圆滑面积图"
+          selectIcon: "icon-sleek",
+          name: "圆滑面积图",
+          value: "first"
         },
         {
           icon: "icon-g_right_angle",
-          iconActive: "icon-right_angle",
+          selectIcon: "icon-right_angle",
           name: "三角面积图",
-          disabled: false
+          value: "second"
         }
       ],
-      selected: [true, false],
       category_color: [],
       modalVisible: false,
       chartOpen: false
@@ -125,19 +128,9 @@ class AreaChart extends Component {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("AreaChart")) {
       let plot = getItem("AreaChart");
-      const selected = this.state.selected;
-      const typeArr = ["first", "second"];
-      typeArr.forEach((item, index) => {
-        if (item == plot.chartParam.type) {
-          selected[index] = true;
-        } else {
-          selected[index] = false;
-        }
-      });
       this.setState(
         {
-          ...plot,
-          selected: selected
+          ...plot
         },
         () => {
           this.resizeChange();
@@ -164,7 +157,7 @@ class AreaChart extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
-        let { chartParam, xaxisParam, yaxisParam, selected } = this.state;
+        let { chartParam, xaxisParam, yaxisParam } = this.state;
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
           chartData = res.data.plot_data.plot_data;
@@ -180,14 +173,6 @@ class AreaChart extends Component {
             param["yaxisParam"][key] = value;
           }
         }
-        const typeArr = ["first", "second"];
-        typeArr.forEach((item, index) => {
-          if (item == param_data.type) {
-            selected[index] = true;
-          } else {
-            selected[index] = false;
-          }
-        });
         let data = dataReorganization(data_file.show_data);
         this.setState(
           {
@@ -200,8 +185,7 @@ class AreaChart extends Component {
             tab: 1,
             chartOpen: true,
             chartData: chartData,
-            isFontweight: true,
-            selected: selected
+            isFontweight: true
           },
           () => {
             this.resizeChange("color_name");
@@ -427,29 +411,6 @@ class AreaChart extends Component {
         });
         break;
     }
-  };
-
-  selectClick = index => {
-    let { selected, chartParam } = this.state;
-    for (let i = 0; i < selected.length; i++) {
-      selected[i] = false;
-    }
-    selected[index] = true;
-    if (index == 0) {
-      chartParam["type"] = "first";
-    } else {
-      chartParam["type"] = "second";
-    }
-    this.setState(
-      {
-        selected,
-        chartParam: chartParam
-      },
-      () => {
-        this.createChart();
-        this.updateFn();
-      }
-    );
   };
 
   transparencyChange = (value, name) => {
@@ -800,6 +761,7 @@ class AreaChart extends Component {
       plot_file_path,
       select,
       error,
+      downloadUrl,
       fileState,
       uploadState,
       columns,
@@ -812,6 +774,7 @@ class AreaChart extends Component {
       yaxisParam,
       category_color,
       modalVisible,
+      resetColor,
       chartOpen,
       graphState,
       xaxisState,
@@ -847,7 +810,7 @@ class AreaChart extends Component {
             valueArr: valueArr,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -890,7 +853,7 @@ class AreaChart extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -955,15 +918,13 @@ class AreaChart extends Component {
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
-                    <div className="chart-type-item2">
-                      <div className="chart-top form-element">
-                        <SelectedIcon
-                          selectClick={this.selectClick}
-                          selected={this.state.selected}
-                          iconSelectedArr={this.state.iconSelectedArr}
-                        />
-                      </div>
-                    </div>
+                    <SelectPlotType
+                      imageTypeArr={this.state.imageTypeArr}
+                      selectIconMethod={value =>
+                        this.formValueChange(value, "type", "chartParam")
+                      }
+                      value={chartParam.type}
+                    />
                   </div>
 
                   <div

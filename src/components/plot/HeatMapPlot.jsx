@@ -1595,7 +1595,7 @@ class HeatMapPlot extends Component {
           : 0
       )
       .style("fill", d => {
-        return category_color_group[d.group].color; //valueArr[chartParam.group_color][d.group];
+        return category_color_group[d.group].color;
       });
 
     const group_legend_container = svg
@@ -1628,7 +1628,7 @@ class HeatMapPlot extends Component {
       .attr("height", 20)
       .attr("width", 20)
       .style("fill", (d, i) => {
-        return category_color_group[i].color; //valueArr[chartParam.group_color][i];
+        return category_color_group[i].color;
       });
 
     group_legend_container
@@ -2333,6 +2333,8 @@ class HeatMapPlot extends Component {
       fileState2,
       uploadState,
       uploadState2,
+      downloadUrl,
+      downloadUrl2,
       columns,
       columns2,
       dataSource,
@@ -2350,12 +2352,15 @@ class HeatMapPlot extends Component {
       category_color_group,
       modalVisible,
       modalVisible_group,
+      resetColor,
+      resetColor_group,
       chartOpen,
       graphState,
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      is_group
     } = this.state;
     const downMenu = (
       <Menu>
@@ -2386,7 +2391,7 @@ class HeatMapPlot extends Component {
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
 
@@ -2400,7 +2405,7 @@ class HeatMapPlot extends Component {
             valueArr: valueArr,
             color_name: chartParam.group_color,
             formValueChange: this.formValueChangeGroup,
-            reset: this.state.resetColor_group
+            reset: resetColor_group
           }}
         />
         <div className="plot-content">
@@ -2457,7 +2462,7 @@ class HeatMapPlot extends Component {
 
             <Uploadfile
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -2472,7 +2477,7 @@ class HeatMapPlot extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               callBackFile={this.callBackFile}
-              downloadUrl2={this.state.downloadUrl2}
+              downloadUrl2={downloadUrl2}
               plot_file_path2={plot_file_path2}
               showUpload2={this.showUpload2}
               select2={select2}
@@ -2535,7 +2540,7 @@ class HeatMapPlot extends Component {
                       <Radio.Group
                         onChange={e => this.radioChange(e, "show_group")}
                         value={chartParam.show_group}
-                        disabled={this.state.is_group}
+                        disabled={is_group}
                       >
                         <Radio value="1">是</Radio>
                         <Radio value="0">否</Radio>

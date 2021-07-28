@@ -763,7 +763,9 @@ class CorHeatmap extends Component {
       graphState,
       parameterState,
       tagState,
-      legendState
+      legendState,
+      updateState,
+      updateTxt
     } = this.state;
     const downMenu = (
       <Menu>
@@ -819,7 +821,7 @@ class CorHeatmap extends Component {
           </div>
 
           <div className="plot-content-item2">
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             <UploadfileThree
               tab={tab}
@@ -854,7 +856,7 @@ class CorHeatmap extends Component {
               isNotGroup={true}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
@@ -1283,11 +1285,11 @@ class CorHeatmap extends Component {
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

@@ -765,7 +765,9 @@ class SignificanceBoxPlot extends Component {
       xaxisState,
       yaxisState,
       legendState,
-      panelState
+      panelState,
+      updateState,
+      updateTxt
     } = this.state;
     const downMenu = (
       <Menu>
@@ -844,7 +846,7 @@ class SignificanceBoxPlot extends Component {
               isNotFactor={true}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
@@ -1256,11 +1258,11 @@ class SignificanceBoxPlot extends Component {
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

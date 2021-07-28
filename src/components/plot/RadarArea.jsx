@@ -800,6 +800,7 @@ class RadarArea extends Component {
       columns,
       data,
       submitState,
+      downloadUrl,
       submitTxt,
       isFontweight,
       chartParam,
@@ -808,6 +809,7 @@ class RadarArea extends Component {
       legendParam,
       category_color,
       modalVisible,
+      resetColor,
       chartOpen,
       graphState,
       xaxisState,
@@ -844,7 +846,7 @@ class RadarArea extends Component {
             valueArr: valueArr,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -887,7 +889,7 @@ class RadarArea extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
