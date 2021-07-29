@@ -223,6 +223,24 @@ const bpColor = {
   fifteenth_color: "Bwr"
 };
 
+const colorValue = {
+  AAAS: "first_color",
+  NPG: "seventh_color",
+  NEJM: "third_color",
+  JAMA: "fourth_color",
+  report: "fifth_color",
+  DEF: "sixth_color",
+  Lancet: "second_color",
+  BrBG: "eighth_color",
+  PiYG: "ninth_color",
+  RdBu: "tenth_color",
+  bl2rd: "eleventh_color",
+  gnbu: "twelfth_color",
+  Gwr: "thirteenth_color",
+  matlablike: "fourteenth_color",
+  Bwr: "fifteenth_color"
+};
+
 export default class CloudRain extends Component {
   state = {
     tab: 0,
@@ -248,7 +266,7 @@ export default class CloudRain extends Component {
     plotImg: "",
     downloadUrl: {},
 
-    color_name: "seventh_color",
+    color_name: "NPG",
     type: "A",
 
     iconArr: [
@@ -649,7 +667,7 @@ export default class CloudRain extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     this.setState({
-      [name]: value
+      [name]: name === "color_name" ? bpColor[value] : value
     });
   };
 
@@ -807,7 +825,7 @@ export default class CloudRain extends Component {
     } = this.state;
     return {
       ...other,
-      color_name: bpColor[other.color_name],
+      // color_name: bpColor[other.color_name],
       violin_nudge_x: Number(other.violin_nudge_x),
       violin_alpha: Number(other.violin_alpha),
       point_width: Number(other.point_width),
@@ -1001,7 +1019,7 @@ export default class CloudRain extends Component {
                   disabled={storageFn("token") && updateState ? false : true}
                 >
                   <SelectIconColumnStyle
-                    value={color_name}
+                    value={colorValue[color_name]}
                     labelName="图表颜色"
                     colorBool={true}
                     selectChartChange={value =>
