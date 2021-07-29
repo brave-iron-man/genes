@@ -54,7 +54,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-// import "../../style/flowerplot";
 const { Option, OptGroup } = Select;
 const numberKey = [
   "height",
@@ -1819,6 +1818,8 @@ class DensityMap extends Component {
     const {
       tab,
       submitState,
+      updateState,
+      updateTxt,
       submitTxt,
       project_path,
       error,
@@ -1848,7 +1849,8 @@ class DensityMap extends Component {
       yaxisMainState,
       xaxisBorderState,
       yaxisBorderState,
-      legendState
+      legendState,
+      downloadUrl
     } = this.state;
     const downMenu = (
       <Menu>
@@ -1897,10 +1899,10 @@ class DensityMap extends Component {
           </div>
 
           <div className="plot-content-item2">
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -1933,7 +1935,7 @@ class DensityMap extends Component {
               />
             </Modal>
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
@@ -4429,11 +4431,11 @@ class DensityMap extends Component {
                 ) : null}
               </ul>
             </AdjustmentContainer>
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

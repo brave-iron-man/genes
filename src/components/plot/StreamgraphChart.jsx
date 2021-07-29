@@ -1242,6 +1242,7 @@ class StreamgraphChart extends Component {
       data,
       submitState,
       submitTxt,
+      downloadUrl,
       isFontweight,
       chartParam,
       themeParam,
@@ -1249,6 +1250,7 @@ class StreamgraphChart extends Component {
       yaxisParam,
       legendParam,
       category_color,
+      resetColor,
       modalVisible,
       colorCycle,
       colorOrigin,
@@ -1291,7 +1293,7 @@ class StreamgraphChart extends Component {
             formValueChange: this.formValueChange,
             colorCycle: colorCycle,
             colorOrigin: colorOrigin,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -1345,7 +1347,7 @@ class StreamgraphChart extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

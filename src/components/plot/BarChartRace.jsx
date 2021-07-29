@@ -94,7 +94,6 @@ class BarChartRace extends Component {
       },
       tagParam: {
         tagDisabled: true,
-        tagNumberDisabled: true,
         tag_number_text_color: "#000000",
         tag_number_text_font: "Arial",
         tag_number_text_size: "12",
@@ -433,9 +432,6 @@ class BarChartRace extends Component {
       this.labelOther.fontSize = tagParam.tag_text_size;
       this.labelOther.fontFamily = tagParam.tag_text_font;
       this.labelOther.fill = tagParam.tag_text_color;
-      // this.labelBullet.label.fill = tagParam.tag_number_text_color;
-      // this.labelBullet.label.fontSize = tagParam.tag_number_text_size;
-      // this.labelBullet.label.fontFamily = tagParam.tag_number_text_font;
     } else {
       this.labels_template_y.fill = yaxisParam.y_text_color;
       this.labels_template_y.fontSize = yaxisParam.y_text_size;
@@ -512,13 +508,6 @@ class BarChartRace extends Component {
 
     let chart = am4core.create("chartdiv", am4charts.XYChart);
     let stepDuration = Number(chartParam.step);
-
-    // chart.numberFormatter.bigNumberPrefixes = [
-    //   { number: 1e4, suffix: "万" }
-    //   // { number: 1e6, suffix: "M" },
-    //   // { number: 1e9, suffix: "B" }
-    // ];
-
     let label = chart.plotContainer.createChild(am4core.Label);
     this.labelOther = label;
     this.labelOther.x = am4core.percent(97);
@@ -597,7 +586,6 @@ class BarChartRace extends Component {
     this.labelBullet.label.horizontalCenter = "left";
     this.labelBullet.label.text =
       "{values.valueX.workingValue.formatNumber('#.')}";
-    // "{values.valueX.workingValue.formatNumber('#.0as')}";
     this.labelBullet.label.textAlign = "end";
     this.labelBullet.label.dx = 10;
     this.labelBullet.label.fill = tagParam.tag_number_text_color;
@@ -843,6 +831,7 @@ class BarChartRace extends Component {
       width,
       tab,
       plot_file_path,
+      downloadUrl,
       select,
       error,
       fileState,
@@ -922,7 +911,7 @@ class BarChartRace extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -1066,52 +1055,6 @@ class BarChartRace extends Component {
                       </Checkbox>
                     </div>
                   </div>
-
-                  {/* <div
-                    className="chart-style"
-                    style={{ borderBottom: "none", paddingTop: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      圆弧弧度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <IconFont
-                        icon="icon-transparent"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                      <Slider
-                        min={0}
-                        max={50}
-                        step={1}
-                        value={chartParam.radius}
-                        onChange={value =>
-                          this.transparencyChange(value, "radius")
-                        }
-                        style={{
-                          width: 144,
-                          marginLeft: 20,
-                          marginRight: 20,
-                          position: "relative",
-                          top: 2
-                        }}
-                      />
-                      <IconFont
-                        icon="icon-opaque"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                    </div>
-                  </div> */}
                 </ItemListContainer>
 
                 <TagSet
@@ -1120,106 +1063,6 @@ class BarChartRace extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={tagState}>
-                  {/* <div className="chart-color" style={{ borderBottom: "none" }}>
-                    <div className="chart-style-item1 new-chart-title">
-                      数值标签
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={tagParam.tagNumberDisabled}
-                        onChange={e =>
-                          this.switchChange(
-                            e.target.checked,
-                            "tagNumberDisabled"
-                          )
-                        }
-                      >
-                        <span className="check-val">显示</span>
-                      </Checkbox>
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      display: tagParam.tagNumberDisabled ? "block" : "none",
-                      marginTop: "10px"
-                    }}
-                  >
-                    <div className="family">
-                      <div className="family-item1 new-chart-title">字体</div>
-                      <Select
-                        value={tagParam.tag_number_text_font}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "tag_number_text_font",
-                            "tagParam",
-                            "tag"
-                          )
-                        }
-                        className="family-item2 new-family-item2"
-                      >
-                        {font_list.map(item => (
-                          <Option key={item.value} value={item.value}>
-                            {item.name}
-                          </Option>
-                        ))}
-                      </Select>
-
-                      <Select
-                        value={tagParam.tag_number_text_size}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "tag_number_text_size",
-                            "tagParam",
-                            "tag"
-                          )
-                        }
-                        className="size-item2 new-size-item2"
-                      >
-                        {[
-                          "20",
-                          "30",
-                          "40",
-                          "50",
-                          "60",
-                          "70",
-                          "80",
-                          "90",
-                          "100"
-                        ].map(val => (
-                          <Option key={val} value={val}>
-                            {val}
-                          </Option>
-                        ))}
-                      </Select>
-                    </div>
-
-                    <div className="color-template-box">
-                      <div className="color-template">
-                        <div className="color-template-item1 new-chart-title">
-                          颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
-                          <div
-                            style={{
-                              background: tagParam.tag_number_text_color
-                            }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(tagParam.tag_number_text_color)}
-                          </div>
-                          <div className="tag-number-text-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div> */}
-
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       分类标签

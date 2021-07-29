@@ -1036,7 +1036,9 @@ class RadialBarChart extends Component {
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      resetColor,
+      downloadUrl
     } = this.state;
 
     const downMenu = (
@@ -1068,7 +1070,7 @@ class RadialBarChart extends Component {
             valueArr: valueArr,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -1125,7 +1127,7 @@ class RadialBarChart extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

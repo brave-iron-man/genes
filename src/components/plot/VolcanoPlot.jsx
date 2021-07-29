@@ -1224,7 +1224,8 @@ class VolcanoPlot extends Component {
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      downloadUrl
     } = this.state;
 
     const downMenu = (
@@ -1278,8 +1279,6 @@ class VolcanoPlot extends Component {
                   textAlign: "center"
                 }}
               >
-                {/* <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
-                  <TabPane tab="火山图" key="first-image"> */}
                 <div className="charts1" key="chart1">
                   <div className="tips-content1 tips-content">
                     <div>
@@ -1296,26 +1295,6 @@ class VolcanoPlot extends Component {
                     </div>
                   </div>
                 </div>
-                {/* </TabPane> */}
-                {/* <TabPane tab="MA图" key="second-image">
-                    <div className="charts2" key="chart2">
-                      <div className="tips-content2 tips-content">
-                        <div>
-                          <span>X: </span>
-                          <span className="data-tips2"></span>
-                        </div>
-                        <div>
-                          <span>Y: </span>
-                          <span className="value-tips2"></span>
-                        </div>
-                        <div>
-                          <span>name: </span>
-                          <span className="group-tips2"></span>
-                        </div>
-                      </div>
-                    </div>
-                  </TabPane> */}
-                {/* </Tabs> */}
               </div>
             </div>
           </div>
@@ -1325,7 +1304,7 @@ class VolcanoPlot extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

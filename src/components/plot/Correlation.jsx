@@ -19,9 +19,11 @@ import {
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { heatMapcoloArr } from "../common/analysisCommon/FormComponent";
+import {
+  heatMapcoloArr,
+  SelectPlotType
+} from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
-import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   ChartSet,
   ThemeSet,
@@ -227,50 +229,50 @@ class Correlation extends Component {
         cl_length: "5",
         cl_cex: "0.8"
       },
-      iconSelectedArr: [
+      imageTypeArr: [
         {
           icon: "icon-g_all",
-          iconActive: "icon-all",
-          name: "完整图"
+          selectIcon: "icon-all",
+          name: "完整图",
+          value: "full"
         },
         {
           icon: "icon-g_left_half",
-          iconActive: "icon-left_half",
+          selectIcon: "icon-left_half",
           name: "下三角图",
-          disabled: false
+          value: "lower"
         },
         {
           icon: "icon-g_right_half",
-          iconActive: "icon-right_half",
+          selectIcon: "icon-right_half",
           name: "上三角图",
-          disabled: false
+          value: "upper"
         },
         {
           icon: "icon-g_space",
-          iconActive: "icon-space",
+          selectIcon: "icon-space",
           name: "组合图",
-          disabled: false
+          value: "combine"
         },
         {
           icon: "icon-g_border_heat_map",
-          iconActive: "icon-border_heat_map",
+          selectIcon: "icon-border_heat_map",
           name: "主题完整图",
-          disabled: false
+          value: "gfull"
         },
         {
           icon: "icon-g_border_triangle_up",
-          iconActive: "icon-border_triangle_up",
+          selectIcon: "icon-border_triangle_up",
           name: "主题上三角图",
-          disabled: false
+          value: "gupper"
         },
         {
           icon: "icon-g_border_triangle_down",
-          iconActive: "icon-border_triangle_down",
+          selectIcon: "icon-border_triangle_down",
           name: "主题下三角图",
-          disabled: false
+          value: "glower"
         }
       ],
-      selected: [true, false, false, false, false, false, false],
       chartOpen: false
     };
     this.timeOut = null;
@@ -279,27 +281,9 @@ class Correlation extends Component {
   componentDidMount() {
     if (getItem("Correlation")) {
       const plot = getItem("Correlation");
-      const selected = this.state.selected;
-      const typeArr = [
-        "full",
-        "lower",
-        "upper",
-        "combine",
-        "gfull",
-        "gupper",
-        "glower"
-      ];
-      typeArr.forEach((item, index) => {
-        if (item == plot.chartParam.type) {
-          selected[index] = true;
-        } else {
-          selected[index] = false;
-        }
-      });
       this.setState({
         ...plot,
-        updateState: 2,
-        selected: selected
+        updateState: 2
       });
     } else {
       if (this.props.location.state) {
@@ -346,23 +330,6 @@ class Correlation extends Component {
             param["tagParam"][key] = value;
           }
         }
-        const selected = this.state.selected;
-        const typeArr = [
-          "full",
-          "lower",
-          "upper",
-          "combine",
-          "gfull",
-          "gupper",
-          "glower"
-        ];
-        typeArr.forEach((item, index) => {
-          if (item == resource.param_data.type) {
-            selected[index] = true;
-          } else {
-            selected[index] = false;
-          }
-        });
         this.setState(
           {
             ...param,
@@ -371,7 +338,6 @@ class Correlation extends Component {
             data: table.data,
             columns: table.columns,
             project_path: project_path + "?random=" + new Date().toUTCString(),
-            selected: selected,
             download_obj: download_obj,
             submitState: 2,
             updateState: 2,
@@ -537,6 +503,26 @@ class Correlation extends Component {
         this.setState({
           color_tip: value
         });
+      } else if (name == "type") {
+        chartParam[name] = value;
+        if (value == "full") {
+          tagParam["tl_pos"] = tag_obj["full"][0].value;
+        } else if (value == "lower") {
+          tagParam["tl_pos"] = tag_obj["lower"][0].value;
+        } else if (value == "upper") {
+          tagParam["tl_pos"] = tag_obj["upper"][0].value;
+        } else if (value == "combine") {
+          tagParam["tl_pos"] = tag_obj["combine"][0].value;
+        } else if (value == "gfull") {
+          tagParam["tl_pos"] = "d";
+          chartParam["style"] = "circle";
+        } else if (value == "gupper") {
+          tagParam["tl_pos"] = "d";
+          chartParam["style"] = "circle";
+        } else {
+          tagParam["tl_pos"] = "d";
+          chartParam["style"] = "circle";
+        }
       } else {
         chartParam[name] = value;
       }
@@ -568,44 +554,6 @@ class Correlation extends Component {
     chartParam[name] = checked;
     this.setState({
       chartParam: chartParam
-    });
-  };
-
-  selectClick = index => {
-    let { selected, chartParam, tagParam } = this.state;
-    for (let i = 0; i < selected.length; i++) {
-      selected[i] = false;
-    }
-    selected[index] = true;
-    if (index == 0) {
-      chartParam["type"] = "full";
-      tagParam["tl_pos"] = tag_obj["full"][0].value;
-    } else if (index == 1) {
-      chartParam["type"] = "lower";
-      tagParam["tl_pos"] = tag_obj["lower"][0].value;
-    } else if (index == 2) {
-      chartParam["type"] = "upper";
-      tagParam["tl_pos"] = tag_obj["upper"][0].value;
-    } else if (index == 3) {
-      chartParam["type"] = "combine";
-      tagParam["tl_pos"] = tag_obj["combine"][0].value;
-    } else if (index == 4) {
-      chartParam["type"] = "gfull";
-      tagParam["tl_pos"] = "d";
-      chartParam["style"] = "circle";
-    } else if (index == 5) {
-      chartParam["type"] = "gupper";
-      tagParam["tl_pos"] = "d";
-      chartParam["style"] = "circle";
-    } else {
-      chartParam["type"] = "glower";
-      tagParam["tl_pos"] = "d";
-      chartParam["style"] = "circle";
-    }
-    this.setState({
-      selected,
-      chartParam: chartParam,
-      tagParam: tagParam
     });
   };
 
@@ -860,7 +808,8 @@ class Correlation extends Component {
       parameterState,
       themeState,
       tagState,
-      legendState
+      legendState,
+      downloadUrl
     } = this.state;
     const downMenu = (
       <Menu>
@@ -904,13 +853,10 @@ class Correlation extends Component {
           </div>
 
           <div className="plot-content-item2">
-            {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
-
-            {/* 文件上传 */}
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -928,7 +874,7 @@ class Correlation extends Component {
               isCorrelation={true}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
@@ -964,16 +910,13 @@ class Correlation extends Component {
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
-                    <div className="chart-type-item2">
-                      <div className="chart-top form-element">
-                        <SelectedIcon
-                          selectClick={this.selectClick}
-                          selected={this.state.selected}
-                          iconSelectedArr={this.state.iconSelectedArr}
-                          isCorrelation={true}
-                        />
-                      </div>
-                    </div>
+                    <SelectPlotType
+                      imageTypeArr={this.state.imageTypeArr}
+                      selectIconMethod={value =>
+                        this.formValueChange(value, "type", "chartParam")
+                      }
+                      value={chartParam.type}
+                    />
                   </div>
 
                   <div

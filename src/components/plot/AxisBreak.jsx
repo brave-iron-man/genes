@@ -553,7 +553,6 @@ class AxisBreak extends Component {
     let valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
     valueAxis.min = 0;
     valueAxis.max = maxValue;
-    // valueAxis.strictMinMax = true;
     valueAxis.renderer.minGridDistance = 30;
 
     this.labels_template_y = valueAxis.renderer.labels.template;
@@ -597,7 +596,6 @@ class AxisBreak extends Component {
 
     series.columns.template.adapter.add("fill", function (fill, target) {
       return category_color[target.dataItem.index].color;
-      //valueArr[chartParam.color_name][target.dataItem.index];
     });
 
     let eles = document.querySelectorAll("[aria-labelledby$=-title]");
@@ -778,6 +776,7 @@ class AxisBreak extends Component {
       select,
       error,
       fileState,
+      downloadUrl,
       uploadState,
       columns,
       data,
@@ -788,6 +787,7 @@ class AxisBreak extends Component {
       xaxisParam,
       yaxisParam,
       modalVisible,
+      resetColor,
       category_color,
       chartOpen,
       graphState,
@@ -824,7 +824,7 @@ class AxisBreak extends Component {
             valueArr: valueArr,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -867,7 +867,7 @@ class AxisBreak extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

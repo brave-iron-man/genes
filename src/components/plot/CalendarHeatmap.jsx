@@ -22,9 +22,9 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   heatMapcoloArr,
-  heatMapColor
+  heatMapColor,
+  SelectPlotType
 } from "../common/analysisCommon/FormComponent";
-import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   ChartSet,
@@ -70,7 +70,6 @@ class CalendarHeatmap extends Component {
         color_name: "first_color",
         plot_type: "rect",
         top_number: 10
-        // type: "rect_other"
       },
       themeParam: {
         main_title: "",
@@ -97,20 +96,20 @@ class CalendarHeatmap extends Component {
       width: 0,
       height: 0,
       chartData: [],
-      iconSelectedArr: [
+      imageTypeArr: [
         {
           icon: "icon-g_rectangle",
-          iconActive: "icon-rectangle",
-          name: "矩形图"
+          selectIcon: "icon-rectangle",
+          name: "矩形图",
+          value: "rect"
         },
         {
           icon: "icon-g_round",
-          iconActive: "icon-round1",
+          selectIcon: "icon-round1",
           name: "散点图",
-          disabled: false
+          value: "point"
         }
       ],
-      selected: [true, false],
       chartOpen: false
     };
     this.timeOut = null;
@@ -121,19 +120,9 @@ class CalendarHeatmap extends Component {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("CalendarHeatmap")) {
       var plot = getItem("CalendarHeatmap");
-      const selected = this.state.selected;
-      const typeArr = ["rect", "point"];
-      typeArr.forEach((item, index) => {
-        if (item == plot.chartParam.plot_type) {
-          selected[index] = true;
-        } else {
-          selected[index] = false;
-        }
-      });
       this.setState(
         {
-          ...plot,
-          selected: selected
+          ...plot
         },
         () => {
           this.resizeChange();
@@ -194,16 +183,6 @@ class CalendarHeatmap extends Component {
             ? data_file.show_data.slice(0, 51)
             : data_file.show_data
         );
-
-        const selected = this.state.selected;
-        const typeArr = ["rect", "point"];
-        typeArr.forEach((item, index) => {
-          if (item == param_data.plot_type) {
-            selected[index] = true;
-          } else {
-            selected[index] = false;
-          }
-        });
         this.setState(
           {
             ...param,
@@ -215,8 +194,7 @@ class CalendarHeatmap extends Component {
             tab: 1,
             chartOpen: true,
             isFontweight: true,
-            chartData: chartData,
-            selected: selected
+            chartData: chartData
           },
           () => {
             this.resizeChange();
@@ -371,7 +349,6 @@ class CalendarHeatmap extends Component {
             : legendParam.legend_position == "right"
             ? 100
             : 10,
-        ///cellSize: chartParam.type == "rect_other2" ? 14 : [15, 20],
         range: [chartData[0][0], chartData[chartData.length - 1][0]],
         orient: "horizontal",
         itemStyle: {
@@ -687,29 +664,6 @@ class CalendarHeatmap extends Component {
     );
   };
 
-  selectClick = index => {
-    let { selected, chartParam } = this.state;
-    for (let i = 0; i < selected.length; i++) {
-      selected[i] = false;
-    }
-    selected[index] = true;
-    if (index == 0) {
-      chartParam["plot_type"] = "rect";
-    } else if (index == 1) {
-      chartParam["plot_type"] = "point";
-    }
-    this.setState(
-      {
-        selected,
-        chartParam: chartParam
-      },
-      () => {
-        this.createChart();
-        this.updateFn();
-      }
-    );
-  };
-
   colorSelectWrap = () => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
@@ -909,6 +863,7 @@ class CalendarHeatmap extends Component {
       select,
       error,
       fileState,
+      downloadUrl,
       uploadState,
       columns,
       data,
@@ -989,7 +944,7 @@ class CalendarHeatmap extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -1045,15 +1000,13 @@ class CalendarHeatmap extends Component {
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
-                    <div className="chart-type-item2">
-                      <div className="chart-top form-element">
-                        <SelectedIcon
-                          selectClick={this.selectClick}
-                          selected={this.state.selected}
-                          iconSelectedArr={this.state.iconSelectedArr}
-                        />
-                      </div>
-                    </div>
+                    <SelectPlotType
+                      imageTypeArr={this.state.imageTypeArr}
+                      selectIconMethod={value =>
+                        this.formValueChange(value, "plot_type", "chartParam")
+                      }
+                      value={chartParam.plot_type}
+                    />
                   </div>
 
                   <div className="chart-color cancel-border-bottom">

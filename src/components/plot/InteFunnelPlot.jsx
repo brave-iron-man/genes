@@ -615,6 +615,7 @@ class InteFunnelPlot extends Component {
       error,
       fileState,
       uploadState,
+      downloadUrl,
       columns,
       data,
       submitState,
@@ -625,6 +626,7 @@ class InteFunnelPlot extends Component {
       tagParam,
       category_color,
       modalVisible,
+      resetColor,
       chartOpen,
       graphState,
       xaxisState,
@@ -660,7 +662,7 @@ class InteFunnelPlot extends Component {
             valueArr: valueArr,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -707,7 +709,7 @@ class InteFunnelPlot extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

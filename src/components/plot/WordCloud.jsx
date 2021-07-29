@@ -334,13 +334,6 @@ class WordCloud extends Component {
     series.colors.passOptions = {};
     series.angles = [0, -90];
     series.fontWeight = "700";
-
-    // setInterval(function () {
-    //   series.dataItems
-    //     .getIndex(Math.round(Math.random() * (series.dataItems.length - 1)))
-    //     .setValue("value", Math.round(Math.random() * 10));
-    // }, 10000);
-
     let eles = document.querySelectorAll("[aria-labelledby$=-title]");
     eles.forEach(ele => {
       ele.style.visibility = "hidden";
@@ -494,7 +487,8 @@ class WordCloud extends Component {
       show_data,
       chartOpen,
       graphState,
-      tagState
+      tagState,
+      downloadUrl
     } = this.state;
 
     const downMenu = (
@@ -556,7 +550,7 @@ class WordCloud extends Component {
 
             <UploadfileComponentWord
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

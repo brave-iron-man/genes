@@ -769,6 +769,7 @@ class HexagonPlot extends Component {
       data,
       submitState,
       submitTxt,
+      downloadUrl,
       isFontweight,
       chartParam,
       xaxisParam,
@@ -776,6 +777,7 @@ class HexagonPlot extends Component {
       legendParam,
       category_color,
       modalVisible,
+      resetColor,
       chartOpen,
       graphState,
       xaxisState,
@@ -803,7 +805,7 @@ class HexagonPlot extends Component {
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -846,7 +848,7 @@ class HexagonPlot extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

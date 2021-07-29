@@ -2375,6 +2375,8 @@ class CorrelationPlot extends Component {
       submitTxt,
       isFontweight,
       isFontweight2,
+      downloadUrl,
+      downloadUrl2,
       chartParam,
       themeParam,
       xaxisParam,
@@ -2384,6 +2386,8 @@ class CorrelationPlot extends Component {
       category_color_group,
       modalVisible,
       modalVisible_group,
+      resetColor,
+      resetColor_group,
       chartOpen,
       graphState,
       themeState,
@@ -2421,7 +2425,7 @@ class CorrelationPlot extends Component {
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
 
@@ -2435,7 +2439,7 @@ class CorrelationPlot extends Component {
             valueArr: valueArr,
             color_name: chartParam.group_color,
             formValueChange: this.formValueChangeGroup,
-            reset: this.state.resetColor_group
+            reset: resetColor_group
           }}
         />
 
@@ -2494,7 +2498,7 @@ class CorrelationPlot extends Component {
 
             <Uploadfile
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -2509,7 +2513,7 @@ class CorrelationPlot extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               callBackFile={this.callBackFile}
-              downloadUrl2={this.state.downloadUrl2}
+              downloadUrl2={downloadUrl2}
               plot_file_path2={plot_file_path2}
               showUpload2={this.showUpload2}
               select2={select2}

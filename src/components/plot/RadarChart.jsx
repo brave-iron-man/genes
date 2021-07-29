@@ -832,7 +832,11 @@ class RadarChart extends Component {
       chartOpen,
       graphState,
       themeState,
-      xaxisState
+      xaxisState,
+      resetColor,
+      downloadUrl,
+      width,
+      height
     } = this.state;
 
     const downMenu = (
@@ -864,7 +868,7 @@ class RadarChart extends Component {
             valueArr: valueArr,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -893,8 +897,8 @@ class RadarChart extends Component {
               <div
                 id="container"
                 style={{
-                  width: this.state.width,
-                  height: this.state.height,
+                  width: width,
+                  height: height,
                   marginTop: "20px"
                 }}
               ></div>
@@ -906,7 +910,7 @@ class RadarChart extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

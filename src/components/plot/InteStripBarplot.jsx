@@ -805,8 +805,6 @@ class InteStripBarplot extends Component {
       chartParam,
       category_color
     } = this.state;
-    // const eventsArr = eventsArr.reverse();
-
     let color = valueArr[chartParam.color_name];
     let backup_color = [...valueArr[chartParam.color_name]];
     groupDetail.arr.forEach((item, index) => {
@@ -942,8 +940,8 @@ class InteStripBarplot extends Component {
           return y(0);
         })
         .attr("fill", (d, i) => {
-          colorArr.push(category_color[i].color); //color[i]);
-          return category_color[i].color; //color[i];
+          colorArr.push(category_color[i].color);
+          return category_color[i].color;
         })
         .attr("class", (d, i) => {
           return `rect_${stripscript1(samples[i])}`;
@@ -951,13 +949,13 @@ class InteStripBarplot extends Component {
         .on("mouseover", (d, i) => {
           d3.select(".tool-tips")
             .style("visibility", "visible")
-            .style("border-color", category_color[i].color) //color[i])
+            .style("border-color", category_color[i].color)
             .select(".tips-title")
             .text(columns_chart[index]);
           d3.select(".color-circle").style(
             "background",
             category_color[i].color
-          ); //color[i]);
+          );
           d3.select(".tips-name").text(samples[i] + ":");
           d3.select(".tips-value").text(d.toFixed(2) + "%");
         })
@@ -1040,11 +1038,10 @@ class InteStripBarplot extends Component {
 
     //以下是图例的生成
     svg.append("g").attr("class", "legend-container");
-    this.legendMethods(category_color); //color);
+    this.legendMethods(category_color);
   };
 
   legendMethods = category_color => {
-    //color => {
     const {
       width,
       samples,
@@ -1078,7 +1075,7 @@ class InteStripBarplot extends Component {
         .append("rect")
         .attr("width", 11)
         .attr("height", 11)
-        .attr("fill", category_color[i].color); //color[i]);
+        .attr("fill", category_color[i].color);
 
       let text_details = legend_items
         .append("text")
@@ -1369,6 +1366,7 @@ class InteStripBarplot extends Component {
       dataSource,
       submitState,
       submitTxt,
+      downloadUrl,
       isFontweight,
       chartParam,
       themeParam,
@@ -1377,6 +1375,7 @@ class InteStripBarplot extends Component {
       legendParam,
       modalVisible,
       category_color,
+      resetColor,
       colorCycle,
       colorOrigin,
       chartOpen,
@@ -1546,7 +1545,7 @@ class InteStripBarplot extends Component {
             formValueChange: this.formValueChange,
             colorCycle: colorCycle,
             colorOrigin: colorOrigin,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -1595,7 +1594,7 @@ class InteStripBarplot extends Component {
 
             <UploadfileComponent
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}

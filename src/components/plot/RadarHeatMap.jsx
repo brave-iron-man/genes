@@ -16,6 +16,7 @@ import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
+import { SelectPlotType } from "../common/analysisCommon/FormComponent";
 import {
   colorRgb,
   removeColPickMethod,
@@ -28,7 +29,6 @@ import {
   removeItem
 } from "../../utils/tableMethods";
 import { IconFontSymbol } from "../common/IconFontComponent";
-import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -136,20 +136,20 @@ class RadarHeatMap extends Component {
       },
       width: 0,
       height: 0,
-      iconSelectedArr: [
+      imageTypeArr: [
         {
           icon: "icon-g_heat_map_with_legend",
-          iconActive: "icon-heat_map_with_legend",
-          name: "矩形图"
+          selectIcon: "icon-heat_map_with_legend",
+          name: "矩形图",
+          value: "rect"
         },
         {
           icon: "icon-g_radar_heat_map",
-          iconActive: "icon-radar_heat_map",
+          selectIcon: "icon-radar_heat_map",
           name: "圆形图",
-          disabled: false
+          value: "radar"
         }
       ],
-      selected: [true, false],
       category_color: [],
       modalVisible: false,
       chartOpen: false
@@ -161,19 +161,9 @@ class RadarHeatMap extends Component {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("RadarHeatMap")) {
       let plot = getItem("RadarHeatMap");
-      const selected = this.state.selected;
-      const typeArr = ["rect", "radar"];
-      typeArr.forEach((item, index) => {
-        if (item == plot.chartParam.plot_type) {
-          selected[index] = true;
-        } else {
-          selected[index] = false;
-        }
-      });
       this.setState(
         {
-          ...plot,
-          selected: selected
+          ...plot
         },
         () => {
           this.resizeChange();
@@ -225,14 +215,6 @@ class RadarHeatMap extends Component {
             param["legendParam"][key] = value;
           }
         }
-        const typeArr = ["rect", "radar"];
-        typeArr.forEach((item, index) => {
-          if (item == param_data.plot_type) {
-            selected[index] = true;
-          } else {
-            selected[index] = false;
-          }
-        });
         let data = dataReorganization(data_file.show_data);
         this.setState(
           {
@@ -245,7 +227,6 @@ class RadarHeatMap extends Component {
             tab: 1,
             chartData: chartData,
             isFontweight: true,
-            selected: selected,
             chartOpen: true
           },
           () => {
@@ -545,29 +526,6 @@ class RadarHeatMap extends Component {
         $(val).colpickHide();
       }
     });
-  };
-
-  selectClick = index => {
-    let { selected, chartParam } = this.state;
-    for (let i = 0; i < selected.length; i++) {
-      selected[i] = false;
-    }
-    selected[index] = true;
-    if (index == 0) {
-      chartParam["plot_type"] = "rect";
-    } else {
-      chartParam["plot_type"] = "radar";
-    }
-    this.setState(
-      {
-        selected,
-        chartParam: chartParam
-      },
-      () => {
-        this.createChart();
-        this.updateFn();
-      }
-    );
   };
 
   createChart = () => {
@@ -957,7 +915,9 @@ class RadarHeatMap extends Component {
       graphState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      downloadUrl,
+      resetColor
     } = this.state;
 
     const downMenu = (
@@ -989,7 +949,7 @@ class RadarHeatMap extends Component {
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor
           }}
         />
         <div className="plot-content">
@@ -1032,7 +992,7 @@ class RadarHeatMap extends Component {
 
             <UploadfileComponentOther
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
+              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
               showUpload={this.showUpload}
               select={select}
@@ -1098,15 +1058,13 @@ class RadarHeatMap extends Component {
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
-                    <div className="chart-type-item2">
-                      <div className="chart-top form-element">
-                        <SelectedIcon
-                          selectClick={this.selectClick}
-                          selected={this.state.selected}
-                          iconSelectedArr={this.state.iconSelectedArr}
-                        />
-                      </div>
-                    </div>
+                    <SelectPlotType
+                      imageTypeArr={this.state.imageTypeArr}
+                      selectIconMethod={value =>
+                        this.formValueChange(value, "plot_type", "chartParam")
+                      }
+                      value={chartParam.plot_type}
+                    />
                   </div>
                 </ItemListContainer>
 
