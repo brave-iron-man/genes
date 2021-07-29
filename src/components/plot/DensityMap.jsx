@@ -1399,6 +1399,7 @@ class DensityMap extends Component {
       this.props.args.showPopup(1);
       return false;
     }
+    let params = this.paramsFn();
     if (params.message) {
       message.warning(params.message);
       return false;
@@ -1416,7 +1417,7 @@ class DensityMap extends Component {
       submitTxt: "绘图中...",
       isSpin: true
     });
-    handleFetchPostJson("/plottool/com_dens/", this.paramsFn())
+    handleFetchPostJson("/plottool/com_dens/", params)
       .then(res => {
         this.setState({
           isSpin: false
