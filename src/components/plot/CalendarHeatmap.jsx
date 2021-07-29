@@ -43,6 +43,21 @@ import $ from "jquery";
 import "../../style/barplot";
 
 const { Option } = Select;
+const imageTypeArr = [
+  {
+    icon: "icon-g_rectangle",
+    selectIcon: "icon-rectangle",
+    name: "矩形图",
+    value: "rect"
+  },
+  {
+    icon: "icon-g_round",
+    selectIcon: "icon-round1",
+    name: "散点图",
+    value: "point"
+  }
+];
+
 class CalendarHeatmap extends Component {
   constructor(...props) {
     super(...props);
@@ -96,20 +111,6 @@ class CalendarHeatmap extends Component {
       width: 0,
       height: 0,
       chartData: [],
-      imageTypeArr: [
-        {
-          icon: "icon-g_rectangle",
-          selectIcon: "icon-rectangle",
-          name: "矩形图",
-          value: "rect"
-        },
-        {
-          icon: "icon-g_round",
-          selectIcon: "icon-round1",
-          name: "散点图",
-          value: "point"
-        }
-      ],
       chartOpen: false
     };
     this.timeOut = null;
@@ -119,10 +120,9 @@ class CalendarHeatmap extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("CalendarHeatmap")) {
-      var plot = getItem("CalendarHeatmap");
       this.setState(
         {
-          ...plot
+          ...getItem("CalendarHeatmap")
         },
         () => {
           this.resizeChange();
@@ -557,7 +557,11 @@ class CalendarHeatmap extends Component {
         legendParam: legendParam
       },
       () => {
-        this.updateMethod(param);
+        if (name == "legend_position") {
+          this.createChart();
+        } else {
+          this.updateMethod(param);
+        }
         this.updateFn();
       }
     );
@@ -645,25 +649,6 @@ class CalendarHeatmap extends Component {
     }
   };
 
-  onPositionChange = (value, name, param) => {
-    const { legendParam, chartParam } = this.state;
-    if (param == "legendParam") {
-      legendParam[name] = value;
-    } else {
-      chartParam[name] = value;
-    }
-    this.setState(
-      {
-        legendParam: legendParam,
-        chartParam: chartParam
-      },
-      () => {
-        this.createChart();
-        this.updateFn();
-      }
-    );
-  };
-
   colorSelectWrap = () => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
@@ -676,7 +661,6 @@ class CalendarHeatmap extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {
@@ -757,12 +741,11 @@ class CalendarHeatmap extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         let chartData = res.data.plot_data.plot_data;
         this.setState(
@@ -1001,7 +984,7 @@ class CalendarHeatmap extends Component {
                       图表类型
                     </div>
                     <SelectPlotType
-                      imageTypeArr={this.state.imageTypeArr}
+                      imageTypeArr={imageTypeArr}
                       selectIconMethod={value =>
                         this.formValueChange(value, "plot_type", "chartParam")
                       }
@@ -1123,12 +1106,7 @@ class CalendarHeatmap extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1142,12 +1120,7 @@ class CalendarHeatmap extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1194,12 +1167,7 @@ class CalendarHeatmap extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1213,12 +1181,7 @@ class CalendarHeatmap extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1268,8 +1231,7 @@ class CalendarHeatmap extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_font",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="family-item2 new-family-item2"
@@ -1287,8 +1249,7 @@ class CalendarHeatmap extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_size",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="size-item2 new-size-item2"
@@ -1327,7 +1288,7 @@ class CalendarHeatmap extends Component {
                     <div className="family-item1 new-chart-title">图例位置</div>
                     <Radio.Group
                       onChange={e =>
-                        this.onPositionChange(
+                        this.formValueChange(
                           e.target.value,
                           "legend_position",
                           "legendParam"

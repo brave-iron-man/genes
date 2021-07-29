@@ -74,6 +74,26 @@ const color_backup = {
   sixth_color: "DEF",
   seventh_color: "NPG"
 };
+const imageTypeArr = [
+  {
+    icon: "icon-g_scatter_plot",
+    selectIcon: "icon-scatter_plot1",
+    name: "散点图",
+    value: "none"
+  },
+  {
+    icon: "icon-g_group_connection",
+    selectIcon: "icon-group_connection",
+    name: "按组连线",
+    value: "hull"
+  },
+  {
+    icon: "icon-g_confidence_ellipse",
+    selectIcon: "icon-confidence_ellipse",
+    name: "置信椭圆",
+    value: "ellipse"
+  }
+];
 
 class PCoAEnvfit extends Component {
   constructor(...props) {
@@ -174,26 +194,6 @@ class PCoAEnvfit extends Component {
         select_group: "",
         select_factor: ""
       },
-      imageTypeArr: [
-        {
-          icon: "icon-g_scatter_plot",
-          selectIcon: "icon-scatter_plot1",
-          name: "散点图",
-          value: "none"
-        },
-        {
-          icon: "icon-g_group_connection",
-          selectIcon: "icon-group_connection",
-          name: "按组连线",
-          value: "hull"
-        },
-        {
-          icon: "icon-g_confidence_ellipse",
-          selectIcon: "icon-confidence_ellipse",
-          name: "置信椭圆",
-          value: "ellipse"
-        }
-      ],
       checkedList: [],
       indeterminate: false,
       checkAll: true,
@@ -786,7 +786,6 @@ class PCoAEnvfit extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
@@ -825,66 +824,36 @@ class PCoAEnvfit extends Component {
   };
 
   saveArg = () => {
-    const {
-      data,
-      data2,
-      data3,
-      columns2,
-      columns,
-      columns3,
-      fileState,
-      fileState2,
-      fileState3,
-      submitState,
-      project_path,
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      parameterParam,
-      plot_file_path,
-      plot_file_path2,
-      plot_file_path3,
-      project_id,
-      checkedList,
-      plainOptions,
-      checkedList2,
-      plainOptions2,
-      download_obj,
-      tab,
-      chartOpen
-    } = this.state;
-
-    var plotparams = {
-      plot_file_path: plot_file_path,
-      plot_file_path2: plot_file_path2,
-      plot_file_path3: plot_file_path3,
-      chartParam: chartParam,
-      themeParam: themeParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
-      legendParam: legendParam,
-      parameterParam: parameterParam,
-      project_id: project_id,
-      data: data,
-      columns: columns,
-      data2: data2,
-      columns2: columns2,
-      data3: data3,
-      columns3: columns3,
-      fileState: fileState,
-      fileState2: fileState2,
-      fileState3: fileState3,
-      submitState: submitState,
-      project_path: project_path,
-      checkedList: checkedList,
-      plainOptions: plainOptions,
-      checkedList2: checkedList2,
-      plainOptions2: plainOptions2,
-      download_obj: download_obj,
-      chartOpen: chartOpen,
-      tab: tab
+    const stateValue = this.state;
+    const plotparams = {
+      plot_file_path: stateValue.plot_file_path,
+      plot_file_path2: stateValue.plot_file_path2,
+      plot_file_path3: stateValue.plot_file_path3,
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      parameterParam: stateValue.parameterParam,
+      project_id: stateValue.project_id,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      data2: stateValue.data2,
+      columns2: stateValue.columns2,
+      data3: stateValue.data3,
+      columns3: stateValue.columns3,
+      fileState: stateValue.fileState,
+      fileState2: stateValue.fileState2,
+      fileState3: stateValue.fileState3,
+      submitState: stateValue.submitState,
+      project_path: stateValue.project_path,
+      checkedList: stateValue.checkedList,
+      plainOptions: stateValue.plainOptions,
+      checkedList2: stateValue.checkedList2,
+      plainOptions2: stateValue.plainOptions2,
+      download_obj: stateValue.download_obj,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
     };
     setItem("PCoAEnvfit", plotparams);
   };
@@ -1277,7 +1246,7 @@ class PCoAEnvfit extends Component {
                       图表类型
                     </div>
                     <SelectPlotType
-                      imageTypeArr={this.state.imageTypeArr}
+                      imageTypeArr={imageTypeArr}
                       selectIconMethod={value =>
                         this.formValueChange(value, "plot_type", "chartParam")
                       }
@@ -1673,12 +1642,7 @@ class PCoAEnvfit extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1692,12 +1656,7 @@ class PCoAEnvfit extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1821,12 +1780,7 @@ class PCoAEnvfit extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1840,12 +1794,7 @@ class PCoAEnvfit extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1971,8 +1920,7 @@ class PCoAEnvfit extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_font",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="family-item2 new-family-item2"
@@ -1990,8 +1938,7 @@ class PCoAEnvfit extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_size",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="size-item2 new-size-item2"

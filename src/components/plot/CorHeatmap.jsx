@@ -448,30 +448,6 @@ class CorHeatmap extends Component {
     });
   };
 
-  switchChange = (checked, name) => {
-    const parameterParam = this.state.parameterParam;
-    parameterParam[name] = checked;
-    this.setState({
-      parameterParam: parameterParam
-    });
-  };
-
-  radioChangeOther = (e, name) => {
-    const { parameterParam } = this.state;
-    parameterParam[name] = e.target.value;
-    this.setState({
-      parameterParam: parameterParam
-    });
-  };
-
-  transparencyChange = (value, name) => {
-    const { parameterParam } = this.state;
-    parameterParam[name] = value;
-    this.setState({
-      parameterParam: parameterParam
-    });
-  };
-
   colorSelectWrap = () => {
     const { parameterParam, tagParam } = this.state;
     this.colorSelect(parameterParam, "pch_col", ".sign-color");
@@ -482,7 +458,6 @@ class CorHeatmap extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
@@ -515,46 +490,26 @@ class CorHeatmap extends Component {
   };
 
   saveArg = () => {
-    const {
-      data,
-      data2,
-      columns,
-      columns2,
-      fileState,
-      fileState2,
-      submitState,
-      project_path,
-      chartParam,
-      tagParam,
-      parameterParam,
-      legendParam,
-      plot_file_path,
-      plot_file_path2,
-      project_id,
-      download_obj,
-      chartOpen,
-      tab
-    } = this.state;
-
-    var plotparams = {
-      plot_file_path: plot_file_path,
-      plot_file_path2: plot_file_path2,
-      chartParam: chartParam,
-      legendParam: legendParam,
-      tagParam: tagParam,
-      parameterParam: parameterParam,
-      project_id: project_id,
-      data: data,
-      columns: columns,
-      data2: data2,
-      columns2: columns2,
-      fileState: fileState,
-      fileState2: fileState2,
-      submitState: submitState,
-      project_path: project_path,
-      download_obj: download_obj,
-      tab: tab,
-      chartOpen: chartOpen
+    const stateValue = this.state;
+    const plotparams = {
+      plot_file_path: stateValue.plot_file_path,
+      plot_file_path2: stateValue.plot_file_path2,
+      chartParam: stateValue.chartParam,
+      legendParam: stateValue.legendParam,
+      tagParam: stateValue.tagParam,
+      parameterParam: stateValue.parameterParam,
+      project_id: stateValue.project_id,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      data2: stateValue.data2,
+      columns2: stateValue.columns2,
+      fileState: stateValue.fileState,
+      fileState2: stateValue.fileState2,
+      submitState: stateValue.submitState,
+      project_path: stateValue.project_path,
+      download_obj: stateValue.download_obj,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
     setItem("CorHeatmap", plotparams);
   };
@@ -956,7 +911,9 @@ class CorHeatmap extends Component {
                     <div className="chart-style-item2">
                       <Switch
                         checked={parameterParam.pch_star}
-                        onChange={e => this.switchChange(e, "pch_star")}
+                        onChange={e =>
+                          this.formValueChange(e, "pch_star", "parameterParam")
+                        }
                       />
                     </div>
                   </div>
@@ -1011,7 +968,11 @@ class CorHeatmap extends Component {
                             step={0.1}
                             value={parameterParam.pch_cex}
                             onChange={value =>
-                              this.transparencyChange(value, "pch_cex")
+                              this.formValueChange(
+                                value,
+                                "pch_cex",
+                                "parameterParam"
+                              )
                             }
                             style={{
                               width: 180,
@@ -1152,7 +1113,13 @@ class CorHeatmap extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChangeOther(e, "rm_sp")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "rm_sp",
+                            "parameterParam"
+                          )
+                        }
                         value={parameterParam.rm_sp}
                       >
                         <Radio value={true}>删除</Radio>

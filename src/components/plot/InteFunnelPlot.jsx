@@ -38,6 +38,26 @@ import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
 
 const { Option } = Select;
+const imageTypeArr = [
+  {
+    icon: "icon-g_2d_funnel_1",
+    selectIcon: "icon-g_2d_funnel",
+    name: "2d",
+    value: "2d"
+  },
+  {
+    icon: "icon-g_3d_funnel",
+    selectIcon: "icon-a-3d_funnel",
+    name: "3d",
+    value: "3d"
+  },
+  {
+    icon: "icon-flat_1",
+    selectIcon: "icon-flat1",
+    name: "flat",
+    value: "flat"
+  }
+];
 
 class InteFunnelPlot extends Component {
   constructor(...props) {
@@ -82,27 +102,7 @@ class InteFunnelPlot extends Component {
       plot_data: {},
       category_color: [],
       modalVisible: false,
-      chartOpen: false,
-      imageTypeArr: [
-        {
-          icon: "icon-g_2d_funnel_1",
-          selectIcon: "icon-g_2d_funnel",
-          name: "2d",
-          value: "2d"
-        },
-        {
-          icon: "icon-g_3d_funnel",
-          selectIcon: "icon-a-3d_funnel",
-          name: "3d",
-          value: "3d"
-        },
-        {
-          icon: "icon-flat_1",
-          selectIcon: "icon-flat1",
-          name: "flat",
-          value: "flat"
-        }
-      ]
+      chartOpen: false
     };
     this.timeOut = null;
   }
@@ -398,7 +398,6 @@ class InteFunnelPlot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
@@ -775,7 +774,7 @@ class InteFunnelPlot extends Component {
                       图表类型
                     </div>
                     <SelectPlotType
-                      imageTypeArr={this.state.imageTypeArr}
+                      imageTypeArr={imageTypeArr}
                       selectIconMethod={value =>
                         this.formValueChange(value, "style", "chartParam")
                       }

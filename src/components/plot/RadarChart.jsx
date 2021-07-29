@@ -584,7 +584,6 @@ class RadarChart extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {
@@ -607,13 +606,12 @@ class RadarChart extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -1207,12 +1205,7 @@ class RadarChart extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1226,12 +1219,7 @@ class RadarChart extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >

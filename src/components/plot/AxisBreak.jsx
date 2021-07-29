@@ -357,14 +357,11 @@ class AxisBreak extends Component {
   formValueChange = (value, name, param) => {
     const { chartParam, xaxisParam, yaxisParam } = this.state;
     if (param === "chartParam") {
+      chartParam[name] = value;
       if (name == "color_name") {
-        chartParam[name] = value;
-        if (name == "color_name") {
-          this.resizeChange("color_name");
-        } else {
-          this.createChart();
-        }
-        this.updateFn();
+        this.resizeChange("color_name");
+      } else {
+        this.createChart();
       }
       if (name == "start_number" || name == "end_number") {
         chartParam[name] = value;
@@ -372,27 +369,16 @@ class AxisBreak extends Component {
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod("xaxisParam");
-      this.updateFn();
     } else {
       yaxisParam[name] = value;
       this.updateMethod("yaxisParam");
-      this.updateFn();
     }
+    this.updateFn();
     this.setState({
       chartParam: chartParam,
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     });
-  };
-
-  transparencyChange = (value, name) => {
-    const { chartParam } = this.state;
-    chartParam[name] = value;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.createChart();
-    this.updateFn();
   };
 
   submitClick = () => {
@@ -410,20 +396,6 @@ class AxisBreak extends Component {
     }
     this.updateFn();
     this.createChart();
-  };
-
-  radioChange = (e, name) => {
-    const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.value;
-    this.setState(
-      {
-        chartParam: chartParam
-      },
-      () => {
-        this.createChart();
-        this.updateFn();
-      }
-    );
   };
 
   updateMethod = param => {
@@ -462,7 +434,6 @@ class AxisBreak extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val === ".xaxis-color") {
@@ -612,12 +583,11 @@ class AxisBreak extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -931,7 +901,13 @@ class AxisBreak extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "sortType")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "sortType",
+                            "chartParam"
+                          )
+                        }
                         value={chartParam.sortType}
                       >
                         <Radio value="none">不排序</Radio>
@@ -1000,7 +976,11 @@ class AxisBreak extends Component {
                         step={0.01}
                         value={chartParam.breakSizeSign}
                         onChange={value =>
-                          this.transparencyChange(value, "breakSizeSign")
+                          this.formValueChange(
+                            value,
+                            "breakSizeSign",
+                            "chartParam"
+                          )
                         }
                         style={{
                           width: 220,
@@ -1124,12 +1104,7 @@ class AxisBreak extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1143,12 +1118,7 @@ class AxisBreak extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1294,12 +1264,7 @@ class AxisBreak extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1313,12 +1278,7 @@ class AxisBreak extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >

@@ -57,6 +57,20 @@ import "../../style/goEnrichmentPlot";
 
 const { Option } = Select;
 const { TabPane } = Tabs;
+const imageTypeArr = [
+  {
+    icon: "icon-g_histogram",
+    selectIcon: "icon-histogram",
+    name: "垂直柱状图",
+    value: "v"
+  },
+  {
+    icon: "icon-g_cluster",
+    selectIcon: "icon-cluster",
+    name: "水平柱状图",
+    value: "h"
+  }
+];
 class GoEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -179,20 +193,6 @@ class GoEnrichmentPlot extends Component {
 
       second_y_max_length: 0,
       plot_data: {},
-      imageTypeArr: [
-        {
-          icon: "icon-g_histogram",
-          selectIcon: "icon-histogram",
-          name: "垂直柱状图",
-          value: "v"
-        },
-        {
-          icon: "icon-g_cluster",
-          selectIcon: "icon-cluster",
-          name: "水平柱状图",
-          value: "h"
-        }
-      ],
       new_category_color: [],
       new_column_color: [],
       pick_color: "#000000",
@@ -204,10 +204,9 @@ class GoEnrichmentPlot extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("GOEnrichmentPlot")) {
-      var plot = getItem("GOEnrichmentPlot");
       this.setState(
         {
-          ...plot
+          ...getItem("GOEnrichmentPlot")
         },
         () => {
           this.resizeChange();
@@ -647,8 +646,7 @@ class GoEnrichmentPlot extends Component {
       return false;
     }
 
-    let params;
-    params = this.paramsFn();
+    let params = this.paramsFn();
     if (params.plot_param.topN == "") {
       message.warning("条目数目");
       return false;
@@ -704,28 +702,28 @@ class GoEnrichmentPlot extends Component {
   });
 
   saveArg = () => {
-    let state = this.state;
-    let plotparams = {
-      chartParam: state.chartParam,
-      themeParam: state.themeParam,
-      xaxisParam: state.xaxisParam,
-      yaxisParam: state.yaxisParam,
-      dataSource: state.dataSource,
-      columns: state.columns,
-      dataSource2: state.dataSource2,
-      columns2: state.columns2,
-      fileState: state.fileState,
-      fileState2: state.fileState2,
-      submitState: state.submitState,
-      project_id: state.project_id,
-      plot_file_path: state.plot_file_path,
-      plot_file_path2: state.plot_file_path2,
-      second_y_max_length: state.second_y_max_length,
-      plot_data: state.plot_data,
-      topN: state.topN,
-      padjustMethod: state.padjustMethod,
-      chartOpen: state.chartOpen,
-      tab: state.tab
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      dataSource: stateValue.dataSource,
+      columns: stateValue.columns,
+      dataSource2: stateValue.dataSource2,
+      columns2: stateValue.columns2,
+      fileState: stateValue.fileState,
+      fileState2: stateValue.fileState2,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      plot_file_path: stateValue.plot_file_path,
+      plot_file_path2: stateValue.plot_file_path2,
+      second_y_max_length: stateValue.second_y_max_length,
+      plot_data: stateValue.plot_data,
+      topN: stateValue.topN,
+      padjustMethod: stateValue.padjustMethod,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
     };
     setItem("GOEnrichmentPlot", plotparams);
   };
@@ -977,7 +975,6 @@ class GoEnrichmentPlot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: this.fixColor(val),
-      livePreview: true,
       onSubmit: (hsb, hex, rgb, el) => {
         let {
           imageType,
@@ -2356,7 +2353,7 @@ class GoEnrichmentPlot extends Component {
                         图表类型
                       </div>
                       <SelectPlotType
-                        imageTypeArr={this.state.imageTypeArr}
+                        imageTypeArr={imageTypeArr}
                         selectIconMethod={value =>
                           this.formValueChange(
                             value,

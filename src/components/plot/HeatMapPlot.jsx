@@ -641,9 +641,7 @@ class HeatMapPlot extends Component {
   };
 
   submitFn = () => {
-    let params;
-    params = this.paramsFn();
-    handleFetchPostJson("plot/iheatmap/", params).then(res => {
+    handleFetchPostJson("plot/iheatmap/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         let dataJson = res.data.plot_data || {};
         let data;
@@ -755,42 +753,42 @@ class HeatMapPlot extends Component {
   });
 
   saveArg = () => {
-    let state = this.state;
-    let plotparams = {
-      chartParam: state.chartParam,
-      themeParam: state.themeParam,
-      xaxisParam: state.xaxisParam,
-      yaxisParam: state.yaxisParam,
-      legendParam: state.legendParam,
-      dataSource: state.dataSource,
-      columns: state.columns,
-      dataSource2: state.dataSource2,
-      columns2: state.columns2,
-      yLines: state.yLines,
-      xLines: state.xLines,
-      plainOptions: state.plainOptions,
-      checkedList: state.checkedList,
-      indeterminate: state.indeterminate,
-      checkAll: state.checkAll,
-      heatMapData: state.heatMapData,
-      colJSON: state.colJSON,
-      rowJSON: state.rowJSON,
-      groupArr: state.groupArr,
-      uniqueArr: state.uniqueArr,
-      max_length: state.max_length,
-      max_x_length: state.max_x_length,
-      group_max_length: state.group_max_length,
-      renameArr: state.xLines,
-      fileState: state.fileState,
-      fileState2: state.fileState2,
-      submitState: state.submitState,
-      project_id: state.project_id,
-      is_group: state.is_group,
-      plot_file_path: state.plot_file_path,
-      plot_file_path2: state.plot_file_path2,
-      margin: state.margin,
-      chartOpen: state.chartOpen,
-      tab: state.tab
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      dataSource: stateValue.dataSource,
+      columns: stateValue.columns,
+      dataSource2: stateValue.dataSource2,
+      columns2: stateValue.columns2,
+      yLines: stateValue.yLines,
+      xLines: stateValue.xLines,
+      plainOptions: stateValue.plainOptions,
+      checkedList: stateValue.checkedList,
+      indeterminate: stateValue.indeterminate,
+      checkAll: stateValue.checkAll,
+      heatMapData: stateValue.heatMapData,
+      colJSON: stateValue.colJSON,
+      rowJSON: stateValue.rowJSON,
+      groupArr: stateValue.groupArr,
+      uniqueArr: stateValue.uniqueArr,
+      max_length: stateValue.max_length,
+      max_x_length: stateValue.max_x_length,
+      group_max_length: stateValue.group_max_length,
+      renameArr: stateValue.xLines,
+      fileState: stateValue.fileState,
+      fileState2: stateValue.fileState2,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      is_group: stateValue.is_group,
+      plot_file_path: stateValue.plot_file_path,
+      plot_file_path2: stateValue.plot_file_path2,
+      margin: stateValue.margin,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
     };
     setItem("HeatMapPlot", plotparams);
   };
@@ -1111,7 +1109,6 @@ class HeatMapPlot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {

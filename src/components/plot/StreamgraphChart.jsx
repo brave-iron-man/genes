@@ -871,12 +871,10 @@ class StreamgraphChart extends Component {
     } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
-      if (chartParam.color_name) {
-        if (name == "color_name") {
-          this.resizeChange("color_name");
-        } else {
-          this.createChart();
-        }
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.createChart();
       }
     } else if (param == "themeParam") {
       themeParam[name] = value;
@@ -981,30 +979,6 @@ class StreamgraphChart extends Component {
     }
   };
 
-  plotStyleFn = e => {
-    const chartParam = this.state.chartParam;
-    chartParam["orders"] = e.target.checked;
-    this.setState(
-      {
-        chartParam: chartParam
-      },
-      () => {
-        this.createChart();
-        this.updateFn();
-      }
-    );
-  };
-
-  transparencyChange = (value, name) => {
-    const { chartParam } = this.state;
-    chartParam[name] = value;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.createChart();
-    this.updateFn();
-  };
-
   colorSelectWrap = () => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
@@ -1020,7 +994,6 @@ class StreamgraphChart extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {
@@ -1107,12 +1080,11 @@ class StreamgraphChart extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         let chartData = res.data.plot_data.plot_data;
         this.setState(
@@ -1427,7 +1399,11 @@ class StreamgraphChart extends Component {
                         step={0.1}
                         value={chartParam.opacity_scale}
                         onChange={value =>
-                          this.transparencyChange(value, "opacity_scale")
+                          this.formValueChange(
+                            value,
+                            "opacity_scale",
+                            "chartParam"
+                          )
                         }
                         style={{
                           width: 144,
@@ -1455,7 +1431,13 @@ class StreamgraphChart extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.orders}
-                        onChange={this.plotStyleFn}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "orders",
+                            "chartParam"
+                          )
+                        }
                       >
                         <span className="check-val">反向显示</span>
                       </Checkbox>

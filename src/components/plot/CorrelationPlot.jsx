@@ -661,12 +661,11 @@ class CorrelationPlot extends Component {
   };
 
   submitFn = () => {
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/icormap/", params).then(res => {
+    handleFetchPostJson("/plottool/icormap/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
         let dataJson = res.data.plot_data || {};
@@ -826,38 +825,38 @@ class CorrelationPlot extends Component {
   });
 
   saveArg = () => {
-    let state = this.state;
-    let plotparams = {
-      chartParam: state.chartParam,
-      themeParam: state.themeParam,
-      xaxisParam: state.xaxisParam,
-      yaxisParam: state.yaxisParam,
-      parameterParam: state.parameterParam,
-      dataSource: state.dataSource,
-      columns: state.columns,
-      dataSource2: state.dataSource2,
-      columns2: state.columns2,
-      yLines: state.yLines,
-      xLines: state.xLines,
-      heatMapData: state.heatMapData,
-      colJSON: state.colJSON,
-      rowJSON: state.rowJSON,
-      groupArr: state.groupArr,
-      uniqueArr: state.uniqueArr,
-      max_length: state.max_length,
-      max_x_length: state.max_x_length,
-      group_max_length: state.group_max_length,
-      renameArr: state.xLines,
-      fileState: state.fileState,
-      fileState2: state.fileState2,
-      submitState: state.submitState,
-      project_id: state.project_id,
-      is_group: state.is_group,
-      margin: state.margin,
-      plot_file_path: state.plot_file_path,
-      plot_file_path2: state.plot_file_path2,
-      chartOpen: state.chartOpen,
-      tab: state.tab
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      parameterParam: stateValue.parameterParam,
+      dataSource: stateValue.dataSource,
+      columns: stateValue.columns,
+      dataSource2: stateValue.dataSource2,
+      columns2: stateValue.columns2,
+      yLines: stateValue.yLines,
+      xLines: stateValue.xLines,
+      heatMapData: stateValue.heatMapData,
+      colJSON: stateValue.colJSON,
+      rowJSON: stateValue.rowJSON,
+      groupArr: stateValue.groupArr,
+      uniqueArr: stateValue.uniqueArr,
+      max_length: stateValue.max_length,
+      max_x_length: stateValue.max_x_length,
+      group_max_length: stateValue.group_max_length,
+      renameArr: stateValue.xLines,
+      fileState: stateValue.fileState,
+      fileState2: stateValue.fileState2,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      is_group: stateValue.is_group,
+      margin: stateValue.margin,
+      plot_file_path: stateValue.plot_file_path,
+      plot_file_path2: stateValue.plot_file_path2,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
     };
     setItem("CorrelationPlot", plotparams);
   };
@@ -1111,7 +1110,6 @@ class CorrelationPlot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {

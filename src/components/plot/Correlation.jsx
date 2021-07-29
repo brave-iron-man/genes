@@ -155,6 +155,50 @@ const tag_obj = {
     { value: "n", name: "none" }
   ]
 };
+const imageTypeArr = [
+  {
+    icon: "icon-g_all",
+    selectIcon: "icon-all",
+    name: "完整图",
+    value: "full"
+  },
+  {
+    icon: "icon-g_left_half",
+    selectIcon: "icon-left_half",
+    name: "下三角图",
+    value: "lower"
+  },
+  {
+    icon: "icon-g_right_half",
+    selectIcon: "icon-right_half",
+    name: "上三角图",
+    value: "upper"
+  },
+  {
+    icon: "icon-g_space",
+    selectIcon: "icon-space",
+    name: "组合图",
+    value: "combine"
+  },
+  {
+    icon: "icon-g_border_heat_map",
+    selectIcon: "icon-border_heat_map",
+    name: "主题完整图",
+    value: "gfull"
+  },
+  {
+    icon: "icon-g_border_triangle_up",
+    selectIcon: "icon-border_triangle_up",
+    name: "主题上三角图",
+    value: "gupper"
+  },
+  {
+    icon: "icon-g_border_triangle_down",
+    selectIcon: "icon-border_triangle_down",
+    name: "主题下三角图",
+    value: "glower"
+  }
+];
 
 class Correlation extends Component {
   constructor(...props) {
@@ -229,50 +273,6 @@ class Correlation extends Component {
         cl_length: "5",
         cl_cex: "0.8"
       },
-      imageTypeArr: [
-        {
-          icon: "icon-g_all",
-          selectIcon: "icon-all",
-          name: "完整图",
-          value: "full"
-        },
-        {
-          icon: "icon-g_left_half",
-          selectIcon: "icon-left_half",
-          name: "下三角图",
-          value: "lower"
-        },
-        {
-          icon: "icon-g_right_half",
-          selectIcon: "icon-right_half",
-          name: "上三角图",
-          value: "upper"
-        },
-        {
-          icon: "icon-g_space",
-          selectIcon: "icon-space",
-          name: "组合图",
-          value: "combine"
-        },
-        {
-          icon: "icon-g_border_heat_map",
-          selectIcon: "icon-border_heat_map",
-          name: "主题完整图",
-          value: "gfull"
-        },
-        {
-          icon: "icon-g_border_triangle_up",
-          selectIcon: "icon-border_triangle_up",
-          name: "主题上三角图",
-          value: "gupper"
-        },
-        {
-          icon: "icon-g_border_triangle_down",
-          selectIcon: "icon-border_triangle_down",
-          name: "主题下三角图",
-          value: "glower"
-        }
-      ],
       chartOpen: false
     };
     this.timeOut = null;
@@ -280,9 +280,8 @@ class Correlation extends Component {
 
   componentDidMount() {
     if (getItem("Correlation")) {
-      const plot = getItem("Correlation");
       this.setState({
-        ...plot,
+        ...getItem("Correlation"),
         updateState: 2
       });
     } else {
@@ -541,22 +540,6 @@ class Correlation extends Component {
     });
   };
 
-  radioChange = (e, name) => {
-    const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.value;
-    this.setState({
-      chartParam: chartParam
-    });
-  };
-
-  switchChange = (checked, name) => {
-    const chartParam = this.state.chartParam;
-    chartParam[name] = checked;
-    this.setState({
-      chartParam: chartParam
-    });
-  };
-
   colorSelectWrap = () => {
     const { themeParam, chartParam, tagParam } = this.state;
     this.colorSelect(themeParam, "main_col", ".theme-color");
@@ -571,7 +554,6 @@ class Correlation extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
@@ -602,40 +584,23 @@ class Correlation extends Component {
   };
 
   saveArg = () => {
-    const {
-      data,
-      columns,
-      fileState,
-      submitState,
-      project_path,
-      chartParam,
-      themeParam,
-      tagParam,
-      legendParam,
-      color_tip,
-      plot_file_path,
-      project_id,
-      download_obj,
-      chartOpen,
-      tab
-    } = this.state;
-
-    var plotparams = {
-      plot_file_path: plot_file_path,
-      chartParam: chartParam,
-      themeParam: themeParam,
-      tagParam: tagParam,
-      legendParam: legendParam,
-      project_id: project_id,
-      data: data,
-      columns: columns,
-      fileState: fileState,
-      submitState: submitState,
-      project_path: project_path,
-      download_obj: download_obj,
-      color_tip: color_tip,
-      tab: tab,
-      chartOpen: chartOpen
+    const stateValue = this.state;
+    const plotparams = {
+      plot_file_path: stateValue.plot_file_path,
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      tagParam: stateValue.tagParam,
+      legendParam: stateValue.legendParam,
+      project_id: stateValue.project_id,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_path: stateValue.project_path,
+      download_obj: stateValue.download_obj,
+      color_tip: stateValue.color_tip,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
     setItem("Correlation", plotparams);
   };
@@ -911,7 +876,7 @@ class Correlation extends Component {
                       图表类型
                     </div>
                     <SelectPlotType
-                      imageTypeArr={this.state.imageTypeArr}
+                      imageTypeArr={imageTypeArr}
                       selectIconMethod={value =>
                         this.formValueChange(value, "type", "chartParam")
                       }
@@ -1118,7 +1083,13 @@ class Correlation extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "diag")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "diag",
+                            "chartParam"
+                          )
+                        }
                         value={chartParam.diag}
                       >
                         <Radio value={true}>显示</Radio>
@@ -1157,7 +1128,13 @@ class Correlation extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "scale")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "scale",
+                            "chartParam"
+                          )
+                        }
                         value={chartParam.scale}
                       >
                         <Radio value={"none"}>无</Radio>
@@ -1309,7 +1286,9 @@ class Correlation extends Component {
                     <div className="chart-style-item2">
                       <Switch
                         checked={chartParam.addCoef}
-                        onChange={e => this.switchChange(e, "addCoef")}
+                        onChange={e =>
+                          this.formValueChange(e, "addCoef", "chartParam")
+                        }
                       />
                     </div>
                   </div>
@@ -1400,7 +1379,9 @@ class Correlation extends Component {
                     <div className="chart-style-item2">
                       <Switch
                         checked={chartParam.add_insig}
-                        onChange={e => this.switchChange(e, "add_insig")}
+                        onChange={e =>
+                          this.formValueChange(e, "add_insig", "chartParam")
+                        }
                       />
                     </div>
                   </div>

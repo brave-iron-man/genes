@@ -551,21 +551,6 @@ class VolcanoPlot extends Component {
     }
   };
 
-  plotStyleFn = e => {
-    const chartParam = this.state.chartParam;
-    chartParam["add_border"] = e.target.checked;
-    this.setState(
-      {
-        chartParam: chartParam,
-        isParameter: false
-      },
-      () => {
-        this.createVolcanoChart();
-        this.updateFn();
-      }
-    );
-  };
-
   colorSelectWrap = () => {
     const {
       themeParam,
@@ -589,7 +574,6 @@ class VolcanoPlot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {
@@ -710,12 +694,11 @@ class VolcanoPlot extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/volcano/", params).then(res => {
+    handleFetchPostJson("/plottool/volcano/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         const resource = res.data.plot_data;
         this.setState(
@@ -1387,7 +1370,13 @@ class VolcanoPlot extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.add_border}
-                        onChange={this.plotStyleFn}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "add_border",
+                            "chartParam"
+                          )
+                        }
                       >
                         <span className="check-val">添加边框</span>
                       </Checkbox>

@@ -404,26 +404,6 @@ class ViolinPlot extends Component {
     this.updateFn();
   };
 
-  transparencyChange = (value, name) => {
-    const { chartParam } = this.state;
-    chartParam[name] = value;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.createViolin();
-    this.updateFn();
-  };
-
-  plotStyleFn = (name, e) => {
-    const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.checked;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.createViolin();
-    this.updateFn();
-  };
-
   colorSelectWrap = () => {
     const { xaxisParam, yaxisParam } = this.state;
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
@@ -436,7 +416,6 @@ class ViolinPlot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
@@ -1048,7 +1027,13 @@ class ViolinPlot extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.add_box}
-                        onChange={e => this.plotStyleFn("add_box", e)}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "add_box",
+                            "chartParam"
+                          )
+                        }
                       >
                         <span className="check-val">添加盒型图</span>
                       </Checkbox>
@@ -1077,7 +1062,11 @@ class ViolinPlot extends Component {
                         step={0.1}
                         value={chartParam.opacity_scale}
                         onChange={value =>
-                          this.transparencyChange(value, "opacity_scale")
+                          this.formValueChange(
+                            value,
+                            "opacity_scale",
+                            "chartParam"
+                          )
                         }
                         style={{
                           width: 144,
@@ -1119,7 +1108,11 @@ class ViolinPlot extends Component {
                         step={0.005}
                         value={chartParam.banwidth_scale}
                         onChange={value =>
-                          this.transparencyChange(value, "banwidth_scale")
+                          this.formValueChange(
+                            value,
+                            "banwidth_scale",
+                            "chartParam"
+                          )
                         }
                         style={{
                           width: 144,
@@ -1229,12 +1222,7 @@ class ViolinPlot extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1248,12 +1236,7 @@ class ViolinPlot extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1376,12 +1359,7 @@ class ViolinPlot extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1395,12 +1373,7 @@ class ViolinPlot extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >

@@ -47,6 +47,7 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
+import "../../style/InteStripBarplot";
 
 const { Option } = Select;
 class RadialBarChart extends Component {
@@ -724,35 +725,14 @@ class RadialBarChart extends Component {
         legendParam: legendParam
       },
       () => {
-        this.updateMethod(param);
-        this.updateFn();
-      }
-    );
-  };
-
-  plotStyleFn = (e, name) => {
-    const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.checked;
-    this.setState(
-      {
-        chartParam: chartParam
-      },
-      () => {
-        this.createChart();
-        this.updateFn();
-      }
-    );
-  };
-
-  radioChange = (e, name) => {
-    const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.value;
-    this.setState(
-      {
-        chartParam: chartParam
-      },
-      () => {
-        this.createChart();
+        if (
+          (name == "isLegend" || name == "addGride",
+          name == "addGride" || name == "sortType")
+        ) {
+          this.createChart();
+        } else {
+          this.updateMethod(param);
+        }
         this.updateFn();
       }
     );
@@ -803,7 +783,6 @@ class RadialBarChart extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {
@@ -884,12 +863,11 @@ class RadialBarChart extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         let chartData = res.data.plot_data.plot_data;
         this.setState(
@@ -1192,14 +1170,26 @@ class RadialBarChart extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.isLegend}
-                        onChange={e => this.plotStyleFn(e, "isLegend")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "isLegend",
+                            "chartParam"
+                          )
+                        }
                       >
                         <span className="check-val">显示图例</span>
                       </Checkbox>
 
                       <Checkbox
                         checked={chartParam.addGride}
-                        onChange={e => this.plotStyleFn(e, "addGride")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "addGride",
+                            "chartParam"
+                          )
+                        }
                       >
                         <span className="check-val">添加网格线</span>
                       </Checkbox>
@@ -1211,7 +1201,13 @@ class RadialBarChart extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.isScale}
-                        onChange={e => this.plotStyleFn(e, "isScale")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "isScale",
+                            "chartParam"
+                          )
+                        }
                       >
                         <span className="check-val">显示刻度</span>
                       </Checkbox>
@@ -1224,7 +1220,13 @@ class RadialBarChart extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "sortType")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "sortType",
+                            "chartParam"
+                          )
+                        }
                         value={chartParam.sortType}
                       >
                         <Radio value="number">按数值</Radio>
@@ -1330,12 +1332,7 @@ class RadialBarChart extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1349,12 +1346,7 @@ class RadialBarChart extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1401,12 +1393,7 @@ class RadialBarChart extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1420,12 +1407,7 @@ class RadialBarChart extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1476,8 +1458,7 @@ class RadialBarChart extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_font",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="family-item2 new-family-item2"
@@ -1495,8 +1476,7 @@ class RadialBarChart extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_size",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="size-item2 new-size-item2"
