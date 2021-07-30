@@ -2941,17 +2941,17 @@ const WordCloudColorArr = [
 
 class SelectPlotType extends Component {
   render() {
-   const imageTypeArr =  this.props.imageTypeArr
-   imageTypeArr.forEach(item=>{
-     if(item.value ==this.props.value){
-       item.select = true
-     }else{
-      item.select  =false
-     }
-   })
+    const imageTypeArr = this.props.imageTypeArr;
+    imageTypeArr.forEach(item => {
+      if (item.value == this.props.value) {
+        item.select = true;
+      } else {
+        item.select = false;
+      }
+    });
     return (
       <div className="select-icon-new-container">
-        {this.props.imageTypeArr.map(item => {
+        {imageTypeArr.map(item => {
           return (
             <Popover
               content={
@@ -2971,7 +2971,7 @@ class SelectPlotType extends Component {
                 }}
               >
                 <IconFontSymbol
-                  icon={ item.select? item.selectIcon : item.icon}
+                  icon={item.select ? item.selectIcon : item.icon}
                 />
               </div>
             </Popover>

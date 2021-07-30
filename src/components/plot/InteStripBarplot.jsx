@@ -516,7 +516,6 @@ class InteStripBarplot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val === ".theme-color") {

@@ -435,7 +435,6 @@ class WordCloudImg extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
@@ -459,42 +458,24 @@ class WordCloudImg extends Component {
   };
 
   saveArg = () => {
-    const {
-      data,
-      columns,
-      fileState,
-      submitState,
-      project_path,
-      chartParam,
-      borderLineParam,
-      wordParam,
-      plot_file_path,
-      project_id,
-      download_obj,
-      new_origin_mask,
-      imgData,
-      show_data,
-      tab,
-      chartOpen
-    } = this.state;
-
-    var plotparams = {
-      plot_file_path: plot_file_path,
-      chartParam: chartParam,
-      borderLineParam: borderLineParam,
-      wordParam: wordParam,
-      project_id: project_id,
-      data: data,
-      columns: columns,
-      fileState: fileState,
-      submitState: submitState,
-      project_path: project_path,
-      download_obj: download_obj,
-      new_origin_mask: new_origin_mask,
-      imgData: imgData,
-      show_data: show_data,
-      tab: tab,
-      chartOpen: chartOpen
+    const stateValue = this.state;
+    const plotparams = {
+      plot_file_path: stateValue.plot_file_path,
+      chartParam: stateValue.chartParam,
+      borderLineParam: stateValue.borderLineParam,
+      wordParam: stateValue.wordParam,
+      project_id: stateValue.project_id,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_path: stateValue.project_path,
+      download_obj: stateValue.download_obj,
+      new_origin_mask: stateValue.new_origin_mask,
+      imgData: stateValue.imgData,
+      show_data: stateValue.show_data,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
     setItem("WordCloudImg", plotparams);
   };

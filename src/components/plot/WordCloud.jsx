@@ -348,12 +348,11 @@ class WordCloud extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {

@@ -424,26 +424,6 @@ class HexagonPlot extends Component {
     this.updateFn();
   };
 
-  plotStyleFn = (name, e) => {
-    const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.checked;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.createHexagon();
-    this.updateFn();
-  };
-
-  transparencyChange = (value, name) => {
-    const { chartParam } = this.state;
-    chartParam[name] = value;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.createHexagon();
-    this.updateFn();
-  };
-
   colorSelectWrap = () => {
     const { xaxisParam, yaxisParam, chartParam, legendParam } = this.state;
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
@@ -458,7 +438,6 @@ class HexagonPlot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
@@ -609,12 +588,11 @@ class HexagonPlot extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -967,7 +945,11 @@ class HexagonPlot extends Component {
                         step={1}
                         value={chartParam.border_width}
                         onChange={value =>
-                          this.transparencyChange(value, "border_width")
+                          this.formValueChange(
+                            value,
+                            "border_width",
+                            "chartParam"
+                          )
                         }
                         style={{
                           width: 155,
@@ -998,7 +980,11 @@ class HexagonPlot extends Component {
                         step={1}
                         value={chartParam.x_box_number}
                         onChange={value =>
-                          this.transparencyChange(value, "x_box_number")
+                          this.formValueChange(
+                            value,
+                            "x_box_number",
+                            "chartParam"
+                          )
                         }
                         style={{
                           width: 230,
@@ -1023,7 +1009,11 @@ class HexagonPlot extends Component {
                         step={1}
                         value={chartParam.y_box_number}
                         onChange={value =>
-                          this.transparencyChange(value, "y_box_number")
+                          this.formValueChange(
+                            value,
+                            "y_box_number",
+                            "chartParam"
+                          )
                         }
                         style={{
                           width: 230,
@@ -1123,12 +1113,7 @@ class HexagonPlot extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1142,12 +1127,7 @@ class HexagonPlot extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1270,12 +1250,7 @@ class HexagonPlot extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1289,12 +1264,7 @@ class HexagonPlot extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1344,8 +1314,7 @@ class HexagonPlot extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_font",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="family-item2 new-family-item2"
@@ -1363,8 +1332,7 @@ class HexagonPlot extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_size",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="size-item2 new-size-item2"

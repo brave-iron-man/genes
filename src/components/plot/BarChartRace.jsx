@@ -354,13 +354,23 @@ class BarChartRace extends Component {
     const { chartParam, xaxisParam, yaxisParam, tagParam } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
-      this.createChart();
+      if (name == "opacity") {
+        this.seriesOther.columns.template.fillOpacity = value;
+      } else if (name == "display") {
+        this.playButtonOther.y = am4core.percent(chartParam.display ? 95 : 130);
+      } else {
+        this.createChart();
+      }
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod("xaxisParam");
     } else if (param === "tagParam") {
       tagParam[name] = value;
-      this.updateMethod("tagParam");
+      if (name == "tagDisabled") {
+        this.labelOther.fillOpacity = value ? 1 : 0;
+      } else {
+        this.updateMethod("tagParam");
+      }
     } else {
       yaxisParam[name] = value;
       this.updateMethod("yaxisParam");
@@ -372,48 +382,6 @@ class BarChartRace extends Component {
       tagParam: tagParam
     });
     this.updateFn();
-  };
-
-  transparencyChange = (value, name) => {
-    const { chartParam } = this.state;
-    chartParam[name] = value;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.seriesOther.columns.template.fillOpacity = value;
-    this.updateFn();
-  };
-
-  switchChange = (checked, name) => {
-    const tagParam = this.state.tagParam;
-    tagParam[name] = checked;
-    if (name == "tagDisabled") {
-      this.labelOther.fillOpacity = checked ? 1 : 0;
-    } else {
-    }
-    this.setState({
-      tagParam: tagParam
-    });
-  };
-
-  radioChange = (e, name) => {
-    const chartParam = this.state.chartParam;
-    chartParam[name] = name == "display" ? e.target.checked : e.target.value;
-    this.setState(
-      {
-        chartParam: chartParam
-      },
-      () => {
-        if (name == "orderBy") {
-          this.createChart();
-        } else {
-          this.playButtonOther.y = am4core.percent(
-            chartParam.display ? 95 : 130
-          );
-        }
-        this.updateFn();
-      }
-    );
   };
 
   updateMethod = param => {
@@ -462,7 +430,6 @@ class BarChartRace extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val === ".xaxis-color") {
@@ -671,12 +638,11 @@ class BarChartRace extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -982,7 +948,7 @@ class BarChartRace extends Component {
                         step={0.01}
                         value={chartParam.opacity}
                         onChange={value =>
-                          this.transparencyChange(value, "opacity")
+                          this.formValueChange(value, "opacity", "chartParam")
                         }
                         style={{
                           width: 144,
@@ -1033,7 +999,13 @@ class BarChartRace extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "orderBy")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "orderBy",
+                            "chartParam"
+                          )
+                        }
                         value={chartParam.orderBy}
                       >
                         <Radio value="asc">升序</Radio>
@@ -1049,7 +1021,13 @@ class BarChartRace extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.display}
-                        onChange={e => this.radioChange(e, "display")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "display",
+                            "chartParam"
+                          )
+                        }
                       >
                         <span className="check-val">显示</span>
                       </Checkbox>
@@ -1071,7 +1049,11 @@ class BarChartRace extends Component {
                       <Checkbox
                         checked={tagParam.tagDisabled}
                         onChange={e =>
-                          this.switchChange(e.target.checked, "tagDisabled")
+                          this.formValueChange(
+                            e.target.checked,
+                            "tagDisabled",
+                            "tagParam"
+                          )
                         }
                       >
                         <span className="check-val">显示</span>
@@ -1092,8 +1074,7 @@ class BarChartRace extends Component {
                           this.formValueChange(
                             value,
                             "tag_text_font",
-                            "tagParam",
-                            "tag"
+                            "tagParam"
                           )
                         }
                         className="family-item2 new-family-item2"
@@ -1111,8 +1092,7 @@ class BarChartRace extends Component {
                           this.formValueChange(
                             value,
                             "tag_text_size",
-                            "tagParam",
-                            "tag"
+                            "tagParam"
                           )
                         }
                         className="size-item2 new-size-item2"
@@ -1246,12 +1226,7 @@ class BarChartRace extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1265,12 +1240,7 @@ class BarChartRace extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1392,12 +1362,7 @@ class BarChartRace extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1411,12 +1376,7 @@ class BarChartRace extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >

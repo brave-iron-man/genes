@@ -26,7 +26,7 @@ import arrayMove from "array-move";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { dispersedColor, gradualColor } from "../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
-import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
+import { SelectPlotType } from "../common/analysisCommon/FormComponent";
 import {
   ChartSet,
   ParameterSet,
@@ -93,80 +93,77 @@ const font_list_image = [
   { name: "黑体", value: "黑体" },
   { name: "宋体", value: "宋体" }
 ];
-const barArr = ["stack", "fill", "dodge"];
-const elementArr = ["bars", "step", "poly"];
-const typeArr = ["kde", "scatter", "hist", "hex", "reg"];
 const styleArr = ["ticks", "white", "dark", "whitegrid", "darkgrid"];
-
 const iconArr = [
   {
     icon: "icon-g_kde",
-    iconActive: "icon-kde",
-    name: "核密度图"
+    selectIcon: "icon-kde",
+    name: "核密度图",
+    value: "kde"
   },
   {
     icon: "icon-g_scatter",
-    iconActive: "icon-scatter",
+    selectIcon: "icon-scatter",
     name: "散点密度图",
-    disabled: false
+    value: "scatter"
   },
   {
     icon: "icon-g_hist",
-    iconActive: "icon-hist",
+    selectIcon: "icon-hist",
     name: "直方密度图",
-    disabled: false
+    value: "hist"
   },
   {
     icon: "icon-g_hex",
-    iconActive: "icon-hex",
+    selectIcon: "icon-hex",
     name: "六边形密度图",
-    disabled: false
+    value: "hex"
   },
   {
     icon: "icon-g_reg",
-    iconActive: "icon-reg",
+    selectIcon: "icon-reg",
     name: "回归密度图",
-    disabled: false
+    value: "reg"
   }
 ];
-
-const barIconArr = [
+const elementIconArr = [
   {
     icon: "icon-g_stack",
-    iconActive: "icon-stack",
-    name: "堆叠"
+    selectIcon: "icon-stack",
+    name: "堆叠",
+    value: "stack"
   },
   {
     icon: "icon-g_fill",
-    iconActive: "icon-fill",
+    selectIcon: "icon-fill",
     name: "百分比",
-    disabled: false
+    value: "fill"
   },
   {
     icon: "icon-g_dodge",
-    iconActive: "icon-dodge",
+    selectIcon: "icon-dodge",
     name: "平铺",
-    disabled: false
+    value: "dodge"
   }
 ];
-
-const elementIconArr = [
+const barIconArr = [
   {
     icon: "icon-g_bars",
-    iconActive: "icon-bars",
-    name: "条形"
+    selectIcon: "icon-bars",
+    name: "条形",
+    value: "bars"
   },
   {
     icon: "icon-g_step",
-    iconActive: "icon-step",
+    selectIcon: "icon-step",
     name: "阶梯型",
-    disabled: false
+    value: "step"
   },
   {
     icon: "icon-g_poly",
-    iconActive: "icon-poly",
+    selectIcon: "icon-poly",
     name: "多边形",
-    disabled: false
+    value: "poly"
   }
 ];
 
@@ -335,14 +332,6 @@ class DensityMap extends Component {
         label_font: "Arial",
         label_fontsize: 16
       },
-      iconSelectedArr: iconArr,
-      selected: [true, false, false, false, false],
-
-      selectedRegElementBorder: [true, false, false],
-      selectedHexElementBorder: [true, false, false],
-      selectedHistBarBorder: [true, false, false],
-      selectedHistElementBorder: [true, false, false],
-
       group: "none",
       checkedList: [],
       plainOptions: [],
@@ -360,49 +349,6 @@ class DensityMap extends Component {
   componentDidMount() {
     if (getItem("DensityMap")) {
       const plot = getItem("DensityMap");
-      const {
-        selected,
-        selectedHistBarBorder,
-        selectedHistElementBorder,
-        selectedHexElementBorder,
-        selectedRegElementBorder
-      } = this.state;
-      typeArr.forEach((item, index) => {
-        if (item == plot.chartParam.kind) {
-          selected[index] = true;
-        } else {
-          selected[index] = false;
-        }
-      });
-      barArr.forEach((item, index) => {
-        if (item == plot.borderParam.histBorder.multiple) {
-          selectedHistBarBorder[index] = true;
-        } else {
-          selectedHistBarBorder[index] = false;
-        }
-      });
-      elementArr.forEach((item, index) => {
-        if (item == plot.borderParam.histBorder.element) {
-          selectedHistElementBorder[index] = true;
-        } else {
-          selectedHistElementBorder[index] = false;
-        }
-      });
-      elementArr.forEach((item, index) => {
-        if (item == plot.borderParam.hexBorder.element) {
-          selectedHexElementBorder[index] = true;
-        } else {
-          selectedHexElementBorder[index] = false;
-        }
-      });
-      elementArr.forEach((item, index) => {
-        if (item == plot.borderParam.regBorder.element) {
-          selectedRegElementBorder[index] = true;
-        } else {
-          selectedRegElementBorder[index] = false;
-        }
-      });
-
       let checkedList = [];
       plot.plainOptions.forEach(item => {
         let obj = {};
@@ -421,11 +367,6 @@ class DensityMap extends Component {
             plot.group == "none" ? true : plot.group == "false" ? true : false,
           checkedList: checkedList,
           updateState: 2,
-          selected: selected,
-          selectedHistBarBorder: selectedHistBarBorder,
-          selectedHistElementBorder: selectedHistElementBorder,
-          selectedHexElementBorder: selectedHexElementBorder,
-          selectedRegElementBorder: selectedRegElementBorder,
           isDownload: true,
           ...plot
         },
@@ -453,12 +394,7 @@ class DensityMap extends Component {
       xaxisBorderParam,
       yaxisBorderParam,
       xaxisMainParam,
-      yaxisMainParam,
-      selectedHistBarBorder,
-      selectedHistElementBorder,
-      selectedHexElementBorder,
-      selectedRegElementBorder,
-      selected
+      yaxisMainParam
     } = this.state;
     handleFetchPostJson("/plottool/dens_preview/", {
       project_id: project_id
@@ -575,47 +511,6 @@ class DensityMap extends Component {
           borderParam["marginal_ticks"] = param_data.hex_param.marginal_ticks;
           themeMainParam["alpha"] = param_data.hex_param.joint_kws.alpha;
           borderParam["alpha"] = param_data.hex_param.marginal_kws.alpha;
-        }
-
-        typeArr.forEach((item, index) => {
-          if (item == resource.param_data.overall_param.kind) {
-            selected[index] = true;
-          } else {
-            selected[index] = false;
-          }
-        });
-
-        if (kindName == "hist") {
-          barArr.forEach((item, index) => {
-            if (item == param_data.hist_param.marginal_kws.multiple) {
-              selectedHistBarBorder[index] = true;
-            } else {
-              selectedHistBarBorder[index] = false;
-            }
-          });
-          elementArr.forEach((item, index) => {
-            if (item == param_data.hist_param.marginal_kws.element) {
-              selectedHistElementBorder[index] = true;
-            } else {
-              selectedHistElementBorder[index] = false;
-            }
-          });
-        } else if (kindName == "hex") {
-          elementArr.forEach((item, index) => {
-            if (item == param_data.hex_param.marginal_kws.element) {
-              selectedHexElementBorder[index] = true;
-            } else {
-              selectedHexElementBorder[index] = false;
-            }
-          });
-        } else if (kindName == "reg") {
-          elementArr.forEach((item, index) => {
-            if (item == param_data.reg_param.marginal_kws.element) {
-              selectedRegElementBorder[index] = true;
-            } else {
-              selectedRegElementBorder[index] = false;
-            }
-          });
         }
 
         let groupList = [];
@@ -1138,104 +1033,17 @@ class DensityMap extends Component {
     });
   };
 
-  selectClick = (index, types) => {
-    let {
-      selected,
-      chartParam,
-      borderParam,
-      selectedHistBarBorder,
-      selectedHexElementBorder,
-      selectedHistElementBorder,
-      selectedRegElementBorder
-    } = this.state;
-    if (types === undefined) {
-      for (let i = 0; i < selected.length; i++) {
-        selected[i] = false;
-      }
-      selected[index] = true;
-      if (index == 1) {
-        chartParam["kind"] = "scatter";
-      } else if (index == 2) {
-        chartParam["kind"] = "hist";
-      } else if (index == 3) {
-        chartParam["kind"] = "hex";
-      } else if (index == 0) {
-        chartParam["kind"] = "kde";
-      } else if (index == 4) {
-        chartParam["kind"] = "reg";
-      }
-      this.setState(
-        {
-          selected,
-          chartParam: chartParam
-        },
-        () => {
-          this.colorSelectWrap();
-        }
-      );
-    } else if (types == "histBar") {
-      for (let i = 0; i < selectedHistBarBorder.length; i++) {
-        selectedHistBarBorder[i] = false;
-      }
-      selectedHistBarBorder[index] = true;
-      if (index == 1) {
-        borderParam["histBorder"]["multiple"] = "fill";
-      } else if (index == 0) {
-        borderParam["histBorder"]["multiple"] = "stack";
-      } else if (index == 2) {
-        borderParam["histBorder"]["multiple"] = "dodge";
-      }
+  selectValueChange = (value, name, param, childElement) => {
+    const { chartParam, borderParam } = this.state;
+    if (param == "borderParam") {
+      borderParam[childElement][name] = value;
       this.setState({
-        selectedHistBarBorder,
-        borderParam: borderParam
-      });
-    } else if (types == "histElement") {
-      for (let i = 0; i < selectedHistElementBorder.length; i++) {
-        selectedHistElementBorder[i] = false;
-      }
-      selectedHistElementBorder[index] = true;
-      if (index == 0) {
-        borderParam["histBorder"]["element"] = "bars";
-      } else if (index == 1) {
-        borderParam["histBorder"]["element"] = "step";
-      } else if (index == 2) {
-        borderParam["histBorder"]["element"] = "poly";
-      }
-      this.setState({
-        selectedHistElementBorder,
-        borderParam: borderParam
-      });
-    } else if (types == "hexElement") {
-      for (let i = 0; i < selectedHexElementBorder.length; i++) {
-        selectedHexElementBorder[i] = false;
-      }
-      selectedHexElementBorder[index] = true;
-      if (index == 0) {
-        borderParam["hexBorder"]["element"] = "bars";
-      } else if (index == 1) {
-        borderParam["hexBorder"]["element"] = "step";
-      } else if (index == 2) {
-        borderParam["hexBorder"]["element"] = "poly";
-      }
-      this.setState({
-        selectedHexElementBorder,
         borderParam: borderParam
       });
     } else {
-      for (let i = 0; i < selectedRegElementBorder.length; i++) {
-        selectedRegElementBorder[i] = false;
-      }
-      selectedRegElementBorder[index] = true;
-      if (index == 0) {
-        borderParam["regBorder"]["element"] = "bars";
-      } else if (index == 1) {
-        borderParam["regBorder"]["element"] = "step";
-      } else if (index == 2) {
-        borderParam["regBorder"]["element"] = "poly";
-      }
+      chartParam[name] = value;
       this.setState({
-        selectedRegElementBorder,
-        borderParam: borderParam
+        chartParam: chartParam
       });
     }
   };
@@ -1337,7 +1145,6 @@ class DensityMap extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: color ? param[key]["color"] : param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         console.log(param, key, val, color);
         if (color) {
@@ -1559,52 +1366,29 @@ class DensityMap extends Component {
   };
 
   saveArg = () => {
-    const {
-      data,
-      columns,
-      fileState,
-      submitState,
-      project_path,
-      chartParam,
-      themeMainParam,
-      borderParam,
-      xaxisMainParam,
-      yaxisMainParam,
-      xaxisBorderParam,
-      yaxisBorderParam,
-      legendParam,
-      plot_file_path,
-      project_id,
-      download_obj,
-      group,
-      checkedList,
-      plainOptions,
-      chartOpen,
-      tab
-    } = this.state;
-
-    var plotparams = {
-      plot_file_path: plot_file_path,
-      chartParam: chartParam,
-      themeMainParam: themeMainParam,
-      borderParam: borderParam,
-      xaxisMainParam: xaxisMainParam,
-      yaxisMainParam: yaxisMainParam,
-      xaxisBorderParam: xaxisBorderParam,
-      yaxisBorderParam: yaxisBorderParam,
-      legendParam: legendParam,
-      project_id: project_id,
-      group: group,
-      checkedList: checkedList,
-      plainOptions: plainOptions,
-      data: data,
-      columns: columns,
-      fileState: fileState,
-      submitState: submitState,
-      project_path: project_path,
-      download_obj: download_obj,
-      tab: tab,
-      chartOpen: chartOpen
+    const stateValue = this.state;
+    const plotparams = {
+      plot_file_path: stateValue.plot_file_path,
+      chartParam: stateValue.chartParam,
+      themeMainParam: stateValue.themeMainParam,
+      borderParam: stateValue.borderParam,
+      xaxisMainParam: stateValue.xaxisMainParam,
+      yaxisMainParam: stateValue.yaxisMainParam,
+      xaxisBorderParam: stateValue.xaxisBorderParam,
+      yaxisBorderParam: stateValue.yaxisBorderParam,
+      legendParam: stateValue.legendParam,
+      project_id: stateValue.project_id,
+      group: stateValue.group,
+      checkedList: stateValue.checkedList,
+      plainOptions: stateValue.plainOptions,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_path: stateValue.project_path,
+      download_obj: stateValue.download_obj,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
     this.colorSelectWrap();
     setItem("DensityMap", plotparams);
@@ -1951,19 +1735,13 @@ class DensityMap extends Component {
                     <div className="chart-type-item1 new-chart-title">
                       图表类型
                     </div>
-                    <div className="chart-type-item2">
-                      <div
-                        className="chart-top form-element"
-                        style={{ marginLeft: "-20px", marginBottom: 0 }}
-                      >
-                        <SelectedIcon
-                          selectClick={index => this.selectClick(index)}
-                          selected={this.state.selected}
-                          iconSelectedArr={this.state.iconSelectedArr}
-                          isCorrelation={true}
-                        />
-                      </div>
-                    </div>
+                    <SelectPlotType
+                      imageTypeArr={iconArr}
+                      selectIconMethod={value =>
+                        this.selectValueChange(value, "kind", "chartParam")
+                      }
+                      value={chartParam.kind}
+                    />
                   </div>
 
                   <div className="chart-style cancel-border-bottom">
@@ -3101,51 +2879,45 @@ class DensityMap extends Component {
                       )}
 
                       <div
-                        className="chart-type"
+                        className="chart-type cancel-border-bottom"
                         style={{ paddingBottom: "0" }}
                       >
                         <div className="chart-type-item1 new-chart-title">
                           柱形样式
                         </div>
-                        <div className="chart-type-item2">
-                          <div
-                            className="chart-top form-element"
-                            style={{ marginLeft: "-20px" }}
-                          >
-                            <SelectedIcon
-                              selectClick={index =>
-                                this.selectClick(index, "histBar")
-                              }
-                              selected={this.state.selectedHistBarBorder}
-                              iconSelectedArr={barIconArr}
-                              isCorrelation={true}
-                            />
-                          </div>
-                        </div>
+                        <SelectPlotType
+                          imageTypeArr={elementIconArr}
+                          selectIconMethod={value =>
+                            this.selectValueChange(
+                              value,
+                              "multiple",
+                              "borderParam",
+                              "histBorder"
+                            )
+                          }
+                          value={borderParam["histBorder"]["multiple"]}
+                        />
                       </div>
 
                       <div
-                        className="chart-type"
+                        className="chart-type cancel-border-bottom"
                         style={{ paddingBottom: "0" }}
                       >
                         <div className="chart-type-item1 new-chart-title">
                           图形类型
                         </div>
-                        <div className="chart-type-item2">
-                          <div
-                            className="chart-top form-element"
-                            style={{ marginLeft: "-20px" }}
-                          >
-                            <SelectedIcon
-                              selectClick={index =>
-                                this.selectClick(index, "histElement")
-                              }
-                              selected={this.state.selectedHistElementBorder}
-                              iconSelectedArr={elementIconArr}
-                              isCorrelation={true}
-                            />
-                          </div>
-                        </div>
+                        <SelectPlotType
+                          imageTypeArr={barIconArr}
+                          selectIconMethod={value =>
+                            this.selectValueChange(
+                              value,
+                              "element",
+                              "borderParam",
+                              "histBorder"
+                            )
+                          }
+                          value={borderParam["histBorder"]["element"]}
+                        />
                       </div>
 
                       <div className="chart-color cancel-border-bottom">
@@ -3293,27 +3065,24 @@ class DensityMap extends Component {
                       </div>
 
                       <div
-                        className="chart-type"
+                        className="chart-type cancel-border-bottom"
                         style={{ paddingBottom: "0" }}
                       >
                         <div className="chart-type-item1 new-chart-title">
                           图形类型
                         </div>
-                        <div className="chart-type-item2">
-                          <div
-                            className="chart-top form-element"
-                            style={{ marginLeft: "-20px" }}
-                          >
-                            <SelectedIcon
-                              selectClick={index =>
-                                this.selectClick(index, "hexElement")
-                              }
-                              selected={this.state.selectedHexElementBorder}
-                              iconSelectedArr={elementIconArr}
-                              isCorrelation={true}
-                            />
-                          </div>
-                        </div>
+                        <SelectPlotType
+                          imageTypeArr={barIconArr}
+                          selectIconMethod={value =>
+                            this.selectValueChange(
+                              value,
+                              "element",
+                              "borderParam",
+                              "hexBorder"
+                            )
+                          }
+                          value={borderParam["hexBorder"]["element"]}
+                        />
                       </div>
 
                       <div className="chart-style cancel-border-bottom">
@@ -3539,27 +3308,24 @@ class DensityMap extends Component {
                       </div>
 
                       <div
-                        className="chart-type"
+                        className="chart-type cancel-border-bottom"
                         style={{ paddingBottom: "0" }}
                       >
                         <div className="chart-type-item1 new-chart-title">
                           图形类型
                         </div>
-                        <div className="chart-type-item2">
-                          <div
-                            className="chart-top form-element"
-                            style={{ marginLeft: "-20px" }}
-                          >
-                            <SelectedIcon
-                              selectClick={index =>
-                                this.selectClick(index, "regElement")
-                              }
-                              selected={this.state.selectedRegElementBorder}
-                              iconSelectedArr={elementIconArr}
-                              isCorrelation={true}
-                            />
-                          </div>
-                        </div>
+                        <SelectPlotType
+                          imageTypeArr={barIconArr}
+                          selectIconMethod={value =>
+                            this.selectValueChange(
+                              value,
+                              "element",
+                              "borderParam",
+                              "regBorder"
+                            )
+                          }
+                          value={borderParam["regBorder"]["element"]}
+                        />
                       </div>
                     </div>
                   )}

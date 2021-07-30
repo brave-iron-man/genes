@@ -397,9 +397,21 @@ class SpiralHeatmap extends Component {
     } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
-      if (chartParam.color_name) {
-        if (name == "color_name") {
-          this.resizeChange("color_name");
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        if (name == "x_tag") {
+          d3.selectAll(".arc-label-details").attr(
+            "display",
+            value ? "block" : "none"
+          );
+        } else if (name == "y_tag") {
+          if (name == "y_tag") {
+            d3.selectAll(".coil-label").attr(
+              "display",
+              value ? "block" : "none"
+            );
+          }
         } else {
           this.createChart();
         }
@@ -433,25 +445,6 @@ class SpiralHeatmap extends Component {
         this.updateFn();
       }
     );
-  };
-
-  plotStyleFn = (e, name) => {
-    const { chartParam } = this.state;
-    const value = e.target.checked;
-    chartParam[name] = value;
-    if (name == "x_tag") {
-      d3.selectAll(".arc-label-details").attr(
-        "display",
-        value ? "block" : "none"
-      );
-    }
-    if (name == "y_tag") {
-      d3.selectAll(".coil-label").attr("display", value ? "block" : "none");
-    }
-    this.updateFn();
-    this.setState({
-      chartParam: chartParam
-    });
   };
 
   updateMethodTag = type => {
@@ -504,7 +497,6 @@ class SpiralHeatmap extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {
@@ -770,12 +762,11 @@ class SpiralHeatmap extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         let chartData = res.data.plot_data.plot_data;
         this.setState(
@@ -1074,14 +1065,26 @@ class SpiralHeatmap extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={chartParam.x_tag}
-                        onChange={e => this.plotStyleFn(e, "x_tag")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "x_tag",
+                            "chartParam"
+                          )
+                        }
                       >
                         <span className="check-val">显示X轴标签</span>
                       </Checkbox>
 
                       <Checkbox
                         checked={chartParam.y_tag}
-                        onChange={e => this.plotStyleFn(e, "y_tag")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "y_tag",
+                            "chartParam"
+                          )
+                        }
                       >
                         <span className="check-val">显示Y轴标签</span>
                       </Checkbox>

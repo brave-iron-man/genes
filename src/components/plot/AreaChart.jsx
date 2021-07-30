@@ -52,6 +52,21 @@ import {
 import $ from "jquery";
 
 const { Option } = Select;
+const imageTypeArr = [
+  {
+    icon: "icon-g_sleek",
+    selectIcon: "icon-sleek",
+    name: "圆滑面积图",
+    value: "first"
+  },
+  {
+    icon: "icon-g_right_angle",
+    selectIcon: "icon-right_angle",
+    name: "三角面积图",
+    value: "second"
+  }
+];
+
 am4core.useTheme(am4themes_animated);
 
 class AreaChart extends Component {
@@ -103,20 +118,6 @@ class AreaChart extends Component {
       },
       width: 0,
       height: 0,
-      imageTypeArr: [
-        {
-          icon: "icon-g_sleek",
-          selectIcon: "icon-sleek",
-          name: "圆滑面积图",
-          value: "first"
-        },
-        {
-          icon: "icon-g_right_angle",
-          selectIcon: "icon-right_angle",
-          name: "三角面积图",
-          value: "second"
-        }
-      ],
       category_color: [],
       modalVisible: false,
       chartOpen: false
@@ -127,10 +128,9 @@ class AreaChart extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("AreaChart")) {
-      let plot = getItem("AreaChart");
       this.setState(
         {
-          ...plot
+          ...getItem("AreaChart")
         },
         () => {
           this.resizeChange();
@@ -413,27 +413,6 @@ class AreaChart extends Component {
     }
   };
 
-  transparencyChange = (value, name) => {
-    const { chartParam } = this.state;
-    chartParam[name] = value;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.series.columns.template.fillOpacity = value;
-    this.updateFn();
-  };
-
-  radioChange = (e, name) => {
-    const { chartParam } = this.state;
-    chartParam[name] = e.target.value;
-    this.setState({
-      chartParam: chartParam
-    });
-
-    this.resizeChange(name);
-    this.updateFn();
-  };
-
   formValueChange = (value, name, param) => {
     const { chartParam, xaxisParam, yaxisParam } = this.state;
     if (param === "chartParam") {
@@ -441,7 +420,11 @@ class AreaChart extends Component {
       if (name == "color_name") {
         this.resizeChange("color_name");
       } else {
-        this.createChart();
+        if (name == "opacity") {
+          this.series.columns.template.fillOpacity = value;
+        } else {
+          this.createChart();
+        }
       }
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
@@ -494,7 +477,6 @@ class AreaChart extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val === ".xaxis-color") {
@@ -599,12 +581,11 @@ class AreaChart extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -919,7 +900,7 @@ class AreaChart extends Component {
                       图表类型
                     </div>
                     <SelectPlotType
-                      imageTypeArr={this.state.imageTypeArr}
+                      imageTypeArr={imageTypeArr}
                       selectIconMethod={value =>
                         this.formValueChange(value, "type", "chartParam")
                       }
@@ -952,7 +933,7 @@ class AreaChart extends Component {
                         step={0.01}
                         value={chartParam.opacity}
                         onChange={value =>
-                          this.transparencyChange(value, "opacity")
+                          this.formValueChange(value, "opacity", "chartParam")
                         }
                         style={{
                           width: 144,
@@ -979,7 +960,13 @@ class AreaChart extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "orderBy")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "orderBy",
+                            "chartParam"
+                          )
+                        }
                         value={chartParam.orderBy}
                       >
                         <Radio value="none">不排序</Radio>
@@ -1078,12 +1065,7 @@ class AreaChart extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1097,12 +1079,7 @@ class AreaChart extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1249,12 +1226,7 @@ class AreaChart extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1268,12 +1240,7 @@ class AreaChart extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >

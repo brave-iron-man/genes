@@ -367,20 +367,6 @@ class WaterfallChart extends Component {
     this.updateFn();
   };
 
-  radioChange = e => {
-    const chartParam = this.state.chartParam;
-    chartParam["line"] = e.target.value;
-    this.setState(
-      {
-        chartParam: chartParam
-      },
-      () => {
-        this.createChart();
-        this.updateFn();
-      }
-    );
-  };
-
   colorSelectWrap = () => {
     const { chartParam, xaxisParam, yaxisParam } = this.state;
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
@@ -396,7 +382,6 @@ class WaterfallChart extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
@@ -415,12 +400,11 @@ class WaterfallChart extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         let chartData = res.data.plot_data.plot_data;
         this.setState(
@@ -572,29 +556,6 @@ class WaterfallChart extends Component {
     chart.source(chartDataFields);
     // 自定义图例
     chart.legend(false);
-    // chart.legend({
-    //   custom: true,
-    //   position: "right-center",
-    //   clickable: false,
-    //   items: [
-    //     {
-    //       value: "各项花销",
-    //       marker: {
-    //         symbol: "square",
-    //         fill: "#1890FF",
-    //         radius: 5
-    //       }
-    //     },
-    //     {
-    //       value: "总费用",
-    //       marker: {
-    //         symbol: "square",
-    //         fill: "#8c8c8c",
-    //         radius: 5
-    //       }
-    //     }
-    //   ]
-    // });
     chart
       .interval()
       .position("name*value")
@@ -935,7 +896,13 @@ class WaterfallChart extends Component {
                     </div>
                     <div className="chart-style-item2">
                       <Radio.Group
-                        onChange={e => this.radioChange(e, "line")}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "line",
+                            "chartParam"
+                          )
+                        }
                         value={chartParam.line}
                       >
                         <Radio value={true}>显示</Radio>
@@ -1054,12 +1021,7 @@ class WaterfallChart extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1073,12 +1035,7 @@ class WaterfallChart extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1225,12 +1182,7 @@ class WaterfallChart extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1244,12 +1196,7 @@ class WaterfallChart extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >

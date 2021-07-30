@@ -602,6 +602,9 @@ class Ridgeline extends Component {
       if (name == "color_name") {
         this.resizeChange("color_name");
       } else {
+        if (name == "color_type") {
+          this.colorSelectWrap();
+        }
         this.createChart();
       }
     } else if (param == "themeParam") {
@@ -612,7 +615,16 @@ class Ridgeline extends Component {
       if (types == "tag") {
         this.updateMethodTag(param);
       } else {
-        this.updateMethod(param);
+        if (name == "x_text_rotate") {
+          d3.selectAll(".xAxis-container")
+            .selectAll("text")
+            .attr(
+              "transform",
+              `rotate(${value} ${value == "90" ? -12 : -15} ${25})`
+            );
+        } else {
+          this.updateMethod(param);
+        }
       }
     } else {
       yaxisParam[name] = value;
@@ -633,44 +645,6 @@ class Ridgeline extends Component {
         this.updateFn();
       }
     );
-  };
-
-  xaxisRotateFn = value => {
-    const xaxisParam = this.state.xaxisParam;
-    xaxisParam["x_text_rotate"] = value;
-    this.setState({
-      xaxisParam: xaxisParam
-    });
-    d3.selectAll(".xAxis-container")
-      .selectAll("text")
-      .attr("transform", `rotate(${value} ${value == "90" ? -12 : -15} ${25})`);
-    this.updateFn();
-  };
-
-  radioChange = e => {
-    const chartParam = this.state.chartParam;
-    const value = e.target.value;
-    chartParam["color_type"] = value;
-    this.setState(
-      {
-        chartParam: chartParam
-      },
-      () => {
-        this.colorSelectWrap();
-        this.createChart();
-      }
-    );
-    this.updateFn();
-  };
-
-  transparencyChange = (value, name) => {
-    const { chartParam } = this.state;
-    chartParam[name] = value;
-    this.setState({
-      chartParam: chartParam
-    });
-    this.createChart();
-    this.updateFn();
   };
 
   updateMethodTag = type => {
@@ -738,7 +712,6 @@ class Ridgeline extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val == ".chartParam-color") {
@@ -821,12 +794,11 @@ class Ridgeline extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         let chartData = res.data.plot_data.plot_data;
         this.setState(
@@ -1070,7 +1042,13 @@ class Ridgeline extends Component {
                       颜色模式
                     </div>
                     <Radio.Group
-                      onChange={this.radioChange}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "color_type",
+                          "chartParam"
+                        )
+                      }
                       value={chartParam.color_type}
                     >
                       <Radio value="more_color">彩色</Radio>
@@ -1167,7 +1145,7 @@ class Ridgeline extends Component {
                         step={0.1}
                         value={Number(chartParam.opacity)}
                         onChange={value =>
-                          this.transparencyChange(value, "opacity")
+                          this.formValueChange(value, "opacity", "chartParam")
                         }
                         style={{
                           width: 160,
@@ -1471,7 +1449,13 @@ class Ridgeline extends Component {
                     <div className="angle-item1 new-chart-title">角度</div>
                     <Select
                       value={xaxisParam.x_text_rotate}
-                      onChange={this.xaxisRotateFn}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_text_rotate",
+                          "xaxisParam"
+                        )
+                      }
                       className="new-right-element"
                     >
                       <Option value="0" key="0">

@@ -476,7 +476,6 @@ class SignificanceBoxPlot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
@@ -511,48 +510,27 @@ class SignificanceBoxPlot extends Component {
   };
 
   saveArg = () => {
-    const {
-      data,
-      data3,
-      columns,
-      columns3,
-      fileState,
-      fileState3,
-      submitState,
-      project_path,
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      panelParam,
-      plot_file_path,
-      plot_file_path3,
-      project_id,
-      download_obj,
-      tab,
-      chartOpen
-    } = this.state;
-
-    var plotparams = {
-      plot_file_path: plot_file_path,
-      plot_file_path3: plot_file_path3,
-      chartParam: chartParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
-      legendParam: legendParam,
-      panelParam: panelParam,
-      project_id: project_id,
-      data: data,
-      columns: columns,
-      data3: data3,
-      columns3: columns3,
-      fileState: fileState,
-      fileState3: fileState3,
-      submitState: submitState,
-      project_path: project_path,
-      download_obj: download_obj,
-      tab: tab,
-      chartOpen: chartOpen
+    const stateValue = this.state;
+    const plotparams = {
+      plot_file_path: stateValue.plot_file_path,
+      plot_file_path3: stateValue.plot_file_path3,
+      chartParam: stateValue.chartParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      panelParam: stateValue.panelParam,
+      project_id: stateValue.project_id,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      data3: stateValue.data3,
+      columns3: stateValue.columns3,
+      fileState: stateValue.fileState,
+      fileState3: stateValue.fileState3,
+      submitState: stateValue.submitState,
+      project_path: stateValue.project_path,
+      download_obj: stateValue.download_obj,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
     setItem("SignificanceBoxPlot", plotparams);
   };

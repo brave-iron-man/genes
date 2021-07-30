@@ -88,6 +88,20 @@ const heatMapcolorArr = [
     icon: "icon-PuBu"
   }
 ];
+const imageTypeArr = [
+  {
+    icon: "icon-g_heat_map_with_legend",
+    selectIcon: "icon-heat_map_with_legend",
+    name: "矩形图",
+    value: "rect"
+  },
+  {
+    icon: "icon-g_radar_heat_map",
+    selectIcon: "icon-radar_heat_map",
+    name: "圆形图",
+    value: "radar"
+  }
+];
 
 class RadarHeatMap extends Component {
   constructor(...props) {
@@ -136,20 +150,6 @@ class RadarHeatMap extends Component {
       },
       width: 0,
       height: 0,
-      imageTypeArr: [
-        {
-          icon: "icon-g_heat_map_with_legend",
-          selectIcon: "icon-heat_map_with_legend",
-          name: "矩形图",
-          value: "rect"
-        },
-        {
-          icon: "icon-g_radar_heat_map",
-          selectIcon: "icon-radar_heat_map",
-          name: "圆形图",
-          value: "radar"
-        }
-      ],
       category_color: [],
       modalVisible: false,
       chartOpen: false
@@ -160,10 +160,9 @@ class RadarHeatMap extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("RadarHeatMap")) {
-      let plot = getItem("RadarHeatMap");
       this.setState(
         {
-          ...plot
+          ...getItem("RadarHeatMap")
         },
         () => {
           this.resizeChange();
@@ -434,7 +433,11 @@ class RadarHeatMap extends Component {
       this.updateMethod("yaxisParam");
     } else {
       legendParam[name] = value;
-      this.updateMethod("legendParam");
+      if (name == "legend_width" || name == "legend_position") {
+        this.createChart();
+      } else {
+        this.updateMethod("legendParam");
+      }
     }
     this.setState({
       chartParam: chartParam,
@@ -443,30 +446,6 @@ class RadarHeatMap extends Component {
       legendParam: legendParam
     });
     this.updateFn();
-  };
-
-  transparencyChange = (value, name) => {
-    const { legendParam } = this.state;
-    legendParam[name] = value;
-    this.setState({
-      legendParam: legendParam
-    });
-    this.createChart();
-    this.updateFn();
-  };
-
-  radioChange = (e, name) => {
-    const legendParam = this.state.legendParam;
-    legendParam[name] = e.target.value;
-    this.setState(
-      {
-        legendParam: legendParam
-      },
-      () => {
-        this.createChart();
-        this.updateFn();
-      }
-    );
   };
 
   updateMethod = param => {
@@ -511,7 +490,6 @@ class RadarHeatMap extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
-      livePreview: true,
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         if (val === ".xaxis-text-color") {
@@ -722,12 +700,11 @@ class RadarHeatMap extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
     this.setState({
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", params).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -1059,7 +1036,7 @@ class RadarHeatMap extends Component {
                       图表类型
                     </div>
                     <SelectPlotType
-                      imageTypeArr={this.state.imageTypeArr}
+                      imageTypeArr={imageTypeArr}
                       selectIconMethod={value =>
                         this.formValueChange(value, "plot_type", "chartParam")
                       }
@@ -1080,12 +1057,7 @@ class RadarHeatMap extends Component {
                     <Select
                       value={xaxisParam.x_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_font",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_font", "xaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1099,12 +1071,7 @@ class RadarHeatMap extends Component {
                     <Select
                       value={xaxisParam.x_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_size",
-                          "xaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "x_text_size", "xaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1175,12 +1142,7 @@ class RadarHeatMap extends Component {
                     <Select
                       value={yaxisParam.y_text_font}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_font",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_font", "yaxisParam")
                       }
                       className="family-item2 new-family-item2"
                     >
@@ -1194,12 +1156,7 @@ class RadarHeatMap extends Component {
                     <Select
                       value={yaxisParam.y_text_size}
                       onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_size",
-                          "yaxisParam",
-                          "tag"
-                        )
+                        this.formValueChange(value, "y_text_size", "yaxisParam")
                       }
                       className="size-item2 new-size-item2"
                     >
@@ -1243,7 +1200,13 @@ class RadarHeatMap extends Component {
                   <div className="family" style={{ marginTop: "20px" }}>
                     <div className="family-item1 new-chart-title">位置</div>
                     <Radio.Group
-                      onChange={e => this.radioChange(e, "legend_position")}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "legend_position",
+                          "legendParam"
+                        )
+                      }
                       value={legendParam.legend_position}
                     >
                       <Radio value="bottom">水平</Radio>
@@ -1275,7 +1238,11 @@ class RadarHeatMap extends Component {
                         step={10}
                         value={Number(legendParam.legend_width)}
                         onChange={value =>
-                          this.transparencyChange(value, "legend_width")
+                          this.formValueChange(
+                            value,
+                            "legend_width",
+                            "legendParam"
+                          )
                         }
                         style={{
                           width: 220,
@@ -1314,7 +1281,7 @@ class RadarHeatMap extends Component {
                         disabled={true}
                         value={legendParam.legend_width}
                       />
-                      <span>20</span>
+                      <span>100</span>
                     </div>
                   </div>
 
@@ -1326,8 +1293,7 @@ class RadarHeatMap extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_font",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="family-item2 new-family-item2"
@@ -1345,8 +1311,7 @@ class RadarHeatMap extends Component {
                         this.formValueChange(
                           value,
                           "legend_text_size",
-                          "legendParam",
-                          "tag"
+                          "legendParam"
                         )
                       }
                       className="size-item2 new-size-item2"

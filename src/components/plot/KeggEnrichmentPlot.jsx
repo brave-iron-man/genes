@@ -58,6 +58,20 @@ import "../../style/goEnrichmentPlot";
 
 const { Option } = Select;
 const { TabPane } = Tabs;
+const imageTypeArr = [
+  {
+    icon: "icon-g_histogram",
+    selectIcon: "icon-histogram",
+    name: "垂直柱状图",
+    value: "v"
+  },
+  {
+    icon: "icon-g_cluster",
+    selectIcon: "icon-cluster",
+    name: "水平柱状图",
+    value: "h"
+  }
+];
 class KeggEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -183,20 +197,6 @@ class KeggEnrichmentPlot extends Component {
       },
       second_y_max_length: 0,
       plot_data: {},
-      imageTypeArr: [
-        {
-          icon: "icon-g_histogram",
-          selectIcon: "icon-histogram",
-          name: "垂直柱状图",
-          value: "v"
-        },
-        {
-          icon: "icon-g_cluster",
-          selectIcon: "icon-cluster",
-          name: "水平柱状图",
-          value: "h"
-        }
-      ],
       selectedValue: ["v", "h"],
       new_category_color: [],
       new_column_color: [],
@@ -209,10 +209,9 @@ class KeggEnrichmentPlot extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("KeggEnrichmentPlot")) {
-      var plot = getItem("KeggEnrichmentPlot");
       this.setState(
         {
-          ...plot
+          ...getItem("KeggEnrichmentPlot")
         },
         () => {
           this.resizeChange();
@@ -665,8 +664,7 @@ class KeggEnrichmentPlot extends Component {
     } else if (this.state.submitState) {
       return false;
     }
-    let params;
-    params = this.paramsFn();
+    let params = this.paramsFn();
     if (params.plot_param.pathway == "") {
       message.warning("请选择参考物种");
       return false;
@@ -757,28 +755,28 @@ class KeggEnrichmentPlot extends Component {
   });
 
   saveArg = () => {
-    let state = this.state;
-    let plotparams = {
-      chartParam: state.chartParam,
-      themeParam: state.themeParam,
-      xaxisParam: state.xaxisParam,
-      yaxisParam: state.yaxisParam,
-      parameterParam: state.parameterParam,
-      dataSource: state.dataSource,
-      columns: state.columns,
-      dataSource2: state.dataSource2,
-      columns2: state.columns2,
-      fileState: state.fileState,
-      fileState2: state.fileState2,
-      submitState: state.submitState,
-      project_id: state.project_id,
-      pathway: state.pathway,
-      plot_file_path: state.plot_file_path,
-      plot_file_path2: state.plot_file_path2,
-      second_y_max_length: state.second_y_max_length,
-      plot_data: state.plot_data,
-      tab: state.tab,
-      chartOpen: state.chartOpen
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      parameterParam: stateValue.parameterParam,
+      dataSource: stateValue.dataSource,
+      columns: stateValue.columns,
+      dataSource2: stateValue.dataSource2,
+      columns2: stateValue.columns2,
+      fileState: stateValue.fileState,
+      fileState2: stateValue.fileState2,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      pathway: stateValue.pathway,
+      plot_file_path: stateValue.plot_file_path,
+      plot_file_path2: stateValue.plot_file_path2,
+      second_y_max_length: stateValue.second_y_max_length,
+      plot_data: stateValue.plot_data,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
     };
     setItem("KeggEnrichmentPlot", plotparams);
   };
@@ -1054,7 +1052,6 @@ class KeggEnrichmentPlot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: this.fixColor(val),
-      livePreview: true,
       onSubmit: (hsb, hex, rgb, el) => {
         let {
           imageType,
@@ -2432,7 +2429,7 @@ class KeggEnrichmentPlot extends Component {
                         图表类型
                       </div>
                       <SelectPlotType
-                        imageTypeArr={this.state.imageTypeArr}
+                        imageTypeArr={imageTypeArr}
                         selectIconMethod={value =>
                           this.formValueChange(
                             value,
