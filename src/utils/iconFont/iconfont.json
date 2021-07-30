@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23219924",
+      "name": "lollipop",
+      "font_class": "lollipop",
+      "unicode": "e8b3",
+      "unicode_decimal": 59571
+    },
+    {
       "icon_id": "23001452",
       "name": "funnel",
       "font_class": "funnel1",

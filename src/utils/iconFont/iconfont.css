@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1627002749656') format('woff2'),
-       url('iconfont.woff?t=1627002749656') format('woff'),
-       url('iconfont.ttf?t=1627002749656') format('truetype');
+  src: url('iconfont.woff2?t=1627551724056') format('woff2'),
+       url('iconfont.woff?t=1627551724056') format('woff'),
+       url('iconfont.ttf?t=1627551724056') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,10 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-lollipop:before {
+  content: "\e8b3";
 }
 
 .icon-funnel1:before {

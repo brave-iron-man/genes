@@ -1053,21 +1053,28 @@ table {
   }
 }
 
-.error-barplot-spin {
+.error-barplot-spin,
+.spin-loading-lollipop {
   position: absolute;
   height: 100%;
-
   .ant-spin-container {
     height: 100%;
     max-height: inherit !important;
   }
-
   .ant-spin-text {
     font-weight: 800;
   }
-
   .ant-spin-blur {
     height: 100%;
+  }
+}
+
+.spin-loading-lollipop {
+  width: 100%;
+  .ant-spin-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 

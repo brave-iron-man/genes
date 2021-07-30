@@ -720,7 +720,7 @@ export default class CloudRain extends Component {
       this.setState({}, () => {
         this.bindColpickMethods(
           "#themeSet-title-color",
-          "chartSet",
+          "themeSet",
           "main_title_color"
         );
       });

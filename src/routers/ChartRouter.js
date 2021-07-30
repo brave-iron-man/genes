@@ -198,6 +198,9 @@ const AsyncRingChart = asyncComponent(() =>
 const AsyncInteFunnelPlot = asyncComponent(() =>
   import("../components/plot/InteFunnelPlot")
 );
+const AsyncVerticalLollipop = asyncComponent(() =>
+  import("../components/plot/VerticalLollipop")
+);
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -354,6 +357,11 @@ class ChartRouter extends React.Component {
           path="/chart/InteFunnelPlot"
           exact
           component={AsyncInteFunnelPlot}
+        />
+        <Route
+          exact
+          path="/chart/VerticalLollipop"
+          component={AsyncVerticalLollipop}
         />
       </Switch>
     );

@@ -126,7 +126,8 @@ const plotRoute = [
   "CorHeatmap",
   "WordCloud",
   "CloudRain",
-  "InteFunnelPlot"
+  "InteFunnelPlot",
+  "VerticalLollipop"
 ];
 // 绘图、云分析回退
 const goObj = {
