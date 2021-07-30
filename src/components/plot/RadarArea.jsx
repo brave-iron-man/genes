@@ -181,11 +181,7 @@ class RadarArea extends Component {
             let obj = {};
             obj["color"] = valueArr[chartParam.color_name][index];
             obj["name"] = item;
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
+            obj["selected"] = index == 0 ? true : false;
             category_color1.push(obj);
           });
           this.setState(
@@ -319,37 +315,11 @@ class RadarArea extends Component {
   };
 
   diagramFn = name => {
-    const {
-      graphState,
-      xaxisState,
-      yaxisState,
-      legendState,
-      chartOpen
-    } = this.state;
-    if (!storageFn("token") || !chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "xaxis":
-        this.setState({
-          xaxisState: !xaxisState
-        });
-        break;
-      case "yaxis":
-        this.setState({
-          yaxisState: !yaxisState
-        });
-        break;
-      case "legend":
-        this.setState({
-          legendState: !legendState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -548,7 +518,6 @@ class RadarArea extends Component {
       this[item] = chart.series.push(new am4charts.RadarColumnSeries());
       this[item].columns.template.width = am4core.percent(80);
       this[item].columns.template.fill = category_color[index].color;
-      // valueArr[chartParam["color_name"]][index];
       this[item].columns.template.strokeWidth = "0";
       this[item].columns.template.tooltipText = "{name}: {valueY.value}";
       this[item].name = plot_data.name[index];
@@ -894,7 +863,7 @@ class RadarArea extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -956,7 +925,7 @@ class RadarArea extends Component {
 
                 <XaxisSet
                   xaxisState={xaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("xaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
@@ -1017,7 +986,7 @@ class RadarArea extends Component {
 
                 <YaxisSet
                   yaxisState={yaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("yaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>
@@ -1078,7 +1047,7 @@ class RadarArea extends Component {
 
                 <LegendSet
                   legendState={legendState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("legendState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>

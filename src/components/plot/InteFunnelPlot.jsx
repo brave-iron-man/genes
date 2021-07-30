@@ -197,11 +197,7 @@ class InteFunnelPlot extends Component {
             let obj = {};
             obj["color"] = valueArr[chartParam.color_name][index];
             obj["name"] = item.stage;
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
+            obj["selected"] = index == 0 ? true : false;
             category_color1.push(obj);
           });
           this.setState(
@@ -342,26 +338,11 @@ class InteFunnelPlot extends Component {
   };
 
   diagramFn = name => {
-    const { graphState, xaxisState, tagState, chartOpen } = this.state;
-    if (!storageFn("token") || !chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "xaxis":
-        this.setState({
-          xaxisState: !xaxisState
-        });
-        break;
-      case "tag":
-        this.setState({
-          tagState: !tagState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -729,7 +710,7 @@ class InteFunnelPlot extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -827,7 +808,7 @@ class InteFunnelPlot extends Component {
 
                 <NumberSet
                   xaxisState={xaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("xaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
@@ -912,7 +893,7 @@ class InteFunnelPlot extends Component {
 
                 <TagSet
                   tagState={tagState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("tagState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={tagState}>

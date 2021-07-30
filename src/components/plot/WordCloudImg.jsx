@@ -327,28 +327,13 @@ class WordCloudImg extends Component {
   };
 
   diagramFn = name => {
-    const { graphState, borderLineState, wordState, chartOpen } = this.state;
-    if (!storageFn("token") || !chartOpen) {
+    if (!storageFn("token") || !this.state.chartOpen) {
       return false;
     }
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "borderLine":
-        this.setState({
-          borderLineState: !borderLineState
-        });
-        break;
-      case "word":
-        this.setState({
-          wordState: !wordState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -776,7 +761,7 @@ class WordCloudImg extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -965,7 +950,7 @@ class WordCloudImg extends Component {
 
                 <BorderLineSet
                   borderLineState={borderLineState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("borderLineState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={borderLineState}>
@@ -1022,7 +1007,7 @@ class WordCloudImg extends Component {
 
                 <WordSet
                   wordState={wordState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("wordState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={wordState}>

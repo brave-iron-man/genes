@@ -640,49 +640,11 @@ class RdaAnalysis extends Component {
   };
 
   diagramFn = name => {
-    const {
-      graphState,
-      themeState,
-      xaxisState,
-      yaxisState,
-      legendState,
-      parameterState,
-      chartOpen
-    } = this.state;
-    if (!storageFn("token") || !chartOpen) return false;
+    if (!storageFn("token") || !this.state.chartOpen) return false;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "parameter":
-        this.setState({
-          parameterState: !parameterState
-        });
-        break;
-      case "theme":
-        this.setState({
-          themeState: !themeState
-        });
-        break;
-      case "xaxis":
-        this.setState({
-          xaxisState: !xaxisState
-        });
-        break;
-      case "yaxis":
-        this.setState({
-          yaxisState: !yaxisState
-        });
-        break;
-      case "legend":
-        this.setState({
-          legendState: !legendState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -1225,7 +1187,7 @@ class RdaAnalysis extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -1268,7 +1230,7 @@ class RdaAnalysis extends Component {
 
                 <ParameterSet
                   parameterState={parameterState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("parameterState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
@@ -1476,7 +1438,7 @@ class RdaAnalysis extends Component {
 
                 <ThemeSet
                   themeState={themeState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("themeState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={themeState}>
@@ -1559,7 +1521,7 @@ class RdaAnalysis extends Component {
 
                 <XaxisSet
                   xaxisState={xaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("xaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
@@ -1696,7 +1658,7 @@ class RdaAnalysis extends Component {
 
                 <YaxisSet
                   yaxisState={yaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("yaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>
@@ -1833,7 +1795,7 @@ class RdaAnalysis extends Component {
 
                 <LegendSet
                   legendState={legendState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("legendState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>

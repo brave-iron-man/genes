@@ -286,20 +286,10 @@ class WordCloud extends Component {
   };
 
   diagramFn = name => {
-    const { graphState, tagState, chartOpen } = this.state;
-    if (!storageFn("token") || !chartOpen) return;
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "tag":
-        this.setState({
-          tagState: !tagState
-        });
-        break;
-    }
+    if (!storageFn("token") || !this.state.chartOpen) return;
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -569,7 +559,7 @@ class WordCloud extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -599,7 +589,7 @@ class WordCloud extends Component {
                 </ItemListContainer>
                 <TagSet
                   tagState={tagState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("tagState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={tagState}>

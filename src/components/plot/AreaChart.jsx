@@ -68,7 +68,6 @@ const imageTypeArr = [
 ];
 
 am4core.useTheme(am4themes_animated);
-
 class AreaChart extends Component {
   constructor(...props) {
     super(...props);
@@ -157,7 +156,6 @@ class AreaChart extends Component {
       project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
-        let { chartParam, xaxisParam, yaxisParam } = this.state;
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
           chartData = res.data.plot_data.plot_data;
@@ -248,11 +246,7 @@ class AreaChart extends Component {
             let obj = {};
             obj["color"] = valueArr[chartParam.color_name][index];
             obj["name"] = item.name;
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
+            obj["selected"] = index == 0 ? true : false;
             category_color1.push(obj);
           });
           this.setState(
@@ -391,26 +385,11 @@ class AreaChart extends Component {
   };
 
   diagramFn = name => {
-    const { graphState, xaxisState, yaxisState, chartOpen } = this.state;
-    if (!storageFn("token") || !chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "xaxis":
-        this.setState({
-          xaxisState: !xaxisState
-        });
-        break;
-      case "yaxis":
-        this.setState({
-          yaxisState: !yaxisState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -855,7 +834,7 @@ class AreaChart extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -979,7 +958,7 @@ class AreaChart extends Component {
 
                 <XaxisSet
                   xaxisState={xaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("xaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
@@ -1140,7 +1119,7 @@ class AreaChart extends Component {
 
                 <YaxisSet
                   yaxisState={yaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("yaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>

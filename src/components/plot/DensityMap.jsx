@@ -777,67 +777,11 @@ class DensityMap extends Component {
   };
 
   diagramFn = name => {
-    const {
-      graphState,
-      themeMainState,
-      parameterState,
-      borderState,
-      xaxisMainState,
-      yaxisMainState,
-      xaxisBorderState,
-      yaxisBorderState,
-      legendState,
-      chartOpen
-    } = this.state;
-    if (!storageFn("token") || !chartOpen) return false;
+    if (!storageFn("token") || !this.state.chartOpen) return false;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "themeMain":
-        this.setState({
-          themeMainState: !themeMainState
-        });
-        break;
-      case "parameter":
-        this.setState({
-          parameterState: !parameterState
-        });
-        break;
-      case "border":
-        this.setState({
-          borderState: !borderState
-        });
-        break;
-      case "xaxisMain":
-        this.setState({
-          xaxisMainState: !xaxisMainState
-        });
-        break;
-      case "yaxisMain":
-        this.setState({
-          yaxisMainState: !yaxisMainState
-        });
-        break;
-      case "xaxisBorder":
-        this.setState({
-          xaxisBorderState: !xaxisBorderState
-        });
-        break;
-      case "yaxisBorder":
-        this.setState({
-          yaxisBorderState: !yaxisBorderState
-        });
-        break;
-      case "legend":
-        this.setState({
-          legendState: !legendState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   checkElementChange = (e, name) => {
@@ -1723,7 +1667,7 @@ class DensityMap extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   isDensity={true}
                   chartOpen={chartOpen}
                 />
@@ -1823,7 +1767,7 @@ class DensityMap extends Component {
 
                 <ParameterSet
                   parameterState={parameterState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("parameterState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
@@ -1889,7 +1833,7 @@ class DensityMap extends Component {
 
                 <ThemeMainSet
                   themeMainState={themeMainState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("themeMainState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={themeMainState}>
@@ -2699,7 +2643,7 @@ class DensityMap extends Component {
 
                 <BorderSet
                   borderState={borderState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("borderState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={borderState}>
@@ -3397,7 +3341,7 @@ class DensityMap extends Component {
 
                 <XaxisMainSet
                   xaxisMainState={xaxisMainState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("xaxisMainState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisMainState}>
@@ -3602,7 +3546,7 @@ class DensityMap extends Component {
 
                 <YaxisMainSet
                   yaxisMainState={yaxisMainState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("yaxisMainState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisMainState}>
@@ -3807,7 +3751,7 @@ class DensityMap extends Component {
 
                 <XaxisBorderSet
                   xaxisBorderState={xaxisBorderState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("xaxisBorderState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisBorderState}>
@@ -3921,7 +3865,7 @@ class DensityMap extends Component {
 
                 <YaxisBorderSet
                   yaxisBorderState={yaxisBorderState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("yaxisBorderState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisBorderState}>
@@ -4040,7 +3984,7 @@ class DensityMap extends Component {
                   <div>
                     <LegendSet
                       legendState={legendState}
-                      diagramFn={this.diagramFn}
+                      diagramFn={() => this.diagramFn("legendState")}
                       chartOpen={chartOpen}
                     />
 

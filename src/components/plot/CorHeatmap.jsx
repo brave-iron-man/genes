@@ -393,37 +393,11 @@ class CorHeatmap extends Component {
   };
 
   diagramFn = name => {
-    const {
-      graphState,
-      legendState,
-      parameterState,
-      tagState,
-      chartOpen
-    } = this.state;
-    if (!storageFn("token") || !chartOpen) return false;
+    if (!storageFn("token") || !this.state.chartOpen) return false;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "parameter":
-        this.setState({
-          parameterState: !parameterState
-        });
-        break;
-      case "legend":
-        this.setState({
-          legendState: !legendState
-        });
-        break;
-      case "tag":
-        this.setState({
-          tagState: !tagState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -815,7 +789,7 @@ class CorHeatmap extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -878,7 +852,7 @@ class CorHeatmap extends Component {
 
                 <ParameterSet
                   parameterState={parameterState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("parameterState")}
                   chartOpen={chartOpen}
                 />
 
@@ -1131,7 +1105,7 @@ class CorHeatmap extends Component {
 
                 <TagSet
                   tagState={tagState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("tagState")}
                   chartOpen={chartOpen}
                 />
 
@@ -1185,7 +1159,7 @@ class CorHeatmap extends Component {
 
                 <LegendSet
                   legendState={legendState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("legendState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>

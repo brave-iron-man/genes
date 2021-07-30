@@ -490,43 +490,11 @@ class CalendarHeatmap extends Component {
   };
 
   diagramFn = name => {
-    const {
-      graphState,
-      themeState,
-      xaxisState,
-      yaxisState,
-      legendState,
-      chartOpen
-    } = this.state;
-    if (!storageFn("token") || !chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "theme":
-        this.setState({
-          themeState: !themeState
-        });
-        break;
-      case "xaxis":
-        this.setState({
-          xaxisState: !xaxisState
-        });
-        break;
-      case "yaxis":
-        this.setState({
-          yaxisState: !yaxisState
-        });
-        break;
-      case "legend":
-        this.setState({
-          legendState: !legendState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -948,7 +916,7 @@ class CalendarHeatmap extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -1013,7 +981,7 @@ class CalendarHeatmap extends Component {
 
                 <ThemeSet
                   themeState={themeState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("themeState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={themeState}>
@@ -1096,7 +1064,7 @@ class CalendarHeatmap extends Component {
 
                 <XaxisSet
                   xaxisState={xaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("xaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
@@ -1157,7 +1125,7 @@ class CalendarHeatmap extends Component {
 
                 <YaxisSet
                   yaxisState={yaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("yaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>
@@ -1218,7 +1186,7 @@ class CalendarHeatmap extends Component {
 
                 <LegendSet
                   legendState={legendState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("legendState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>

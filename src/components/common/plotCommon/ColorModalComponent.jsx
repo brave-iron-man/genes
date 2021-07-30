@@ -41,38 +41,32 @@ class ColorModalComponent extends Component {
   componentDidUpdate() {
     if (this.props.modalVisible) {
       this.timeOut = setTimeout(() => {
-        this.colorSelect(".modal-color", ".modal-color-colpick");
+        this.colorSelect(".modal-color");
       }, 500);
     }
   }
 
-  colorSelect = (val, el) => {
+  colorSelect = val => {
     $(val).colpick({
       layout: "rgbhex",
       color: this.state.pick_color,
-      livePreview: true,
-      element: el,
-      onSubmit: (hsb, hex, rgb, el) => {
+      onSubmit: (...args) => {
         const { category_color, column_color } = this.state;
-        let pick_color = "#" + hex;
+        let pick_color = "#" + args[1];
         category_color.forEach(item => {
           if (item.selected) {
             item.color = pick_color;
           }
         });
         column_color.forEach(item => {
-          if (item.color == pick_color) {
-            item.selected = true;
-          } else {
-            item.selected = false;
-          }
+          item.selected = item.color == pick_color ? true : false;
         });
         this.setState({
           pick_color: pick_color,
           category_color: category_color,
           column_color: column_color
         });
-        $(el).colpickHide();
+        $(val).colpickHide();
       }
     });
   };
@@ -123,18 +117,10 @@ class ColorModalComponent extends Component {
   selectColor = (name, color) => {
     let { category_color, column_color } = this.state;
     category_color.forEach(item => {
-      if (item.name === name) {
-        item.selected = true;
-      } else {
-        item.selected = false;
-      }
+      item.selected = item.name == name ? true : false;
     });
     column_color.forEach(item => {
-      if (item.color == color) {
-        item.selected = true;
-      } else {
-        item.selected = false;
-      }
+      item.selected = item.color == color ? true : false;
     });
     this.setState({
       category_color: category_color,
@@ -146,11 +132,7 @@ class ColorModalComponent extends Component {
   selectDetailColor = color => {
     let { category_color, column_color } = this.state;
     column_color.forEach(item => {
-      if (item.color == color) {
-        item.selected = true;
-      } else {
-        item.selected = false;
-      }
+      item.selected = item.color == color ? true : false;
     });
     category_color.forEach(item => {
       if (item.selected) {
@@ -270,7 +252,6 @@ class ColorModalComponent extends Component {
               ></div>
               <div className="color-text modal-color">自定义颜色</div>
             </div>
-            <div className="colpick-move modal-color-colpick"></div>
           </div>
         </div>
       </Modal>
