@@ -967,11 +967,10 @@ export default class VerticalLollipop extends Component {
                 >
                   <RadioWordwrap
                     value={ascendingKeyBool[ascending]}
-                    labelName="排序"
+                    labelName="排序方式"
                     radioArr={ascendingArr}
                     radioStyle={{
-                      paddingLeft: 25,
-                      marginBottom: 25
+                      paddingLeft: 25
                     }}
                     radioGroupSubStyle={{
                       marginRight: 0
