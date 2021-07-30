@@ -639,68 +639,76 @@ class HeatMapPlot extends Component {
   submitFn = () => {
     handleFetchPostJson("plot/iheatmap/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
-        let dataJson = res.data.plot_data || {};
-        let data;
-        let margin = this.state.margin;
-
-        if (dataJson.grouporder) {
-          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        if (res.data.plot_data.error_info) {
+          message.error(res.data.plot_data.error_info);
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
         } else {
-          data = dataJsonMethod(dataJson);
-        }
+          let dataJson = res.data.plot_data || {};
+          let data;
+          let margin = this.state.margin;
 
-        let yLabel_length = [],
-          xLabel_length = [];
-        data.yLabel.forEach(item => {
-          yLabel_length.push(item.length);
-        });
-        data.xLabel.forEach(item => {
-          xLabel_length.push(item.length);
-        });
-        let max_length = d3.max(yLabel_length, d => {
-          return d;
-        });
-        let max_x_length = d3.max(xLabel_length, d => {
-          return d;
-        });
-        let group_max_length = d3.max(data.groupArr, d => {
-          return d.group.length;
-        });
-        margin.right = max_length * 10 + group_max_length * 16 + 100;
-        margin.bottom = max_x_length * 10 + 80;
-        let chartParam = this.state.chartParam;
-        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-        this.setState(
-          {
-            yLines: data.yLabel,
-            xLines: data.xLabel,
-            plainOptions: data.yLabel,
-            checkedList: data.yLabel,
-            heatMapData: data.heatMapData,
-            colJSON: data.colJSON,
-            rowJSON: data.rowJSON,
-            groupArr: data.groupArr,
-            uniqueArr: data.uniqueArr,
-            max_length: max_length,
-            max_x_length: max_x_length,
-            group_max_length: group_max_length,
-            renameArr: data.xLabel,
-            chartParam: chartParam,
-            is_group: dataJson.group.length == 0 ? true : false,
-            groupHeight: dataJson.group.length == 0 ? -2 : 20,
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            chartOpen: true,
-            project_id: res.data.project_id,
-            uploadRender: "re"
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange();
-            this.state.uploadRender = "";
+          if (dataJson.grouporder) {
+            data = dataJsonMethod(dataJson, dataJson.grouporder);
+          } else {
+            data = dataJsonMethod(dataJson);
           }
-        );
+
+          let yLabel_length = [],
+            xLabel_length = [];
+          data.yLabel.forEach(item => {
+            yLabel_length.push(item.length);
+          });
+          data.xLabel.forEach(item => {
+            xLabel_length.push(item.length);
+          });
+          let max_length = d3.max(yLabel_length, d => {
+            return d;
+          });
+          let max_x_length = d3.max(xLabel_length, d => {
+            return d;
+          });
+          let group_max_length = d3.max(data.groupArr, d => {
+            return d.group.length;
+          });
+          margin.right = max_length * 10 + group_max_length * 16 + 100;
+          margin.bottom = max_x_length * 10 + 80;
+          let chartParam = this.state.chartParam;
+          chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+          this.setState(
+            {
+              yLines: data.yLabel,
+              xLines: data.xLabel,
+              plainOptions: data.yLabel,
+              checkedList: data.yLabel,
+              heatMapData: data.heatMapData,
+              colJSON: data.colJSON,
+              rowJSON: data.rowJSON,
+              groupArr: data.groupArr,
+              uniqueArr: data.uniqueArr,
+              max_length: max_length,
+              max_x_length: max_x_length,
+              group_max_length: group_max_length,
+              renameArr: data.xLabel,
+              chartParam: chartParam,
+              is_group: dataJson.group.length == 0 ? true : false,
+              groupHeight: dataJson.group.length == 0 ? -2 : 20,
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              uploadRender: "re"
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange();
+              this.state.uploadRender = "";
+            }
+          );
+        }
       } else {
         this.setState({
           submitState: 0,
