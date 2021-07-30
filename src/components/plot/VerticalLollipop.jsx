@@ -827,7 +827,7 @@ export default class VerticalLollipop extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="棒棒糖图-基础版"
+              title="垂直棒棒糖图"
               helpTitle="查看帮助"
             />
             {/* 表格数据 */}
