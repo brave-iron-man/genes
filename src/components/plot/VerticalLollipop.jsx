@@ -79,7 +79,30 @@ const downloadArr = [
 const rotateArr = [-90, -60, -45, 0, 45, 60, 90];
 const fontSizeArr = [5, 6, 7, 8, 9, 10, 11, 12];
 const fontFamilyArr = ["Arial", "Times New Roman", "宋体", "黑体", "simhei"];
-
+const ascendingKeyBool = {
+  true: 2,
+  false: 1,
+  null: 0
+};
+const ascendingKeyNumber = {
+  2: true,
+  1: false,
+  0: null
+};
+const ascendingArr = [
+  {
+    name: "升序",
+    value: 2
+  },
+  {
+    name: "降序",
+    value: 1
+  },
+  {
+    name: "不排序",
+    value: 0
+  }
+];
 const locArr = [
   {
     name: "左对齐",
@@ -213,6 +236,9 @@ export default class VerticalLollipop extends Component {
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
+
+    sort: true,
+    ascending: false,
 
     markercolor: "#327BA5",
     marker: "o",
@@ -617,9 +643,16 @@ export default class VerticalLollipop extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    this.setState({
-      [name]: value
-    });
+    if (name === "ascending") {
+      this.setState({
+        sort: !!value,
+        ascending: ascendingKeyNumber[value]
+      });
+    } else {
+      this.setState({
+        [name]: value
+      });
+    }
   };
 
   inputChange = (value, name) => {
@@ -784,6 +817,9 @@ export default class VerticalLollipop extends Component {
       columns,
       dataSource,
 
+      sort,
+      ascending,
+
       markercolor,
       marker,
       markersize,
@@ -922,6 +958,32 @@ export default class VerticalLollipop extends Component {
                 )}
                 onChange={key => this.collapseChange(key)}
               >
+                <Panel
+                  key="chartSet"
+                  header={
+                    <TooltipComponent content="图表设置" status={updateState} />
+                  }
+                  disabled={storageFn("token") && updateState ? false : true}
+                >
+                  <RadioWordwrap
+                    value={ascendingKeyBool[ascending]}
+                    labelName="排序"
+                    radioArr={ascendingArr}
+                    radioStyle={{
+                      paddingLeft: 25,
+                      marginBottom: 25
+                    }}
+                    radioGroupSubStyle={{
+                      marginRight: 0
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20
+                    }}
+                    radioChange={value => this.selectChange(value, "ascending")}
+                  />
+                </Panel>
                 <Panel
                   key="markerSet"
                   header={
