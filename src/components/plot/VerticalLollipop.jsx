@@ -978,7 +978,7 @@ export default class VerticalLollipop extends Component {
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20
+                      marginRight: 10
                     }}
                     radioChange={value => this.selectChange(value, "ascending")}
                   />
