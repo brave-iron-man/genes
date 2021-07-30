@@ -317,37 +317,11 @@ class BarChartRace extends Component {
   };
 
   diagramFn = name => {
-    const {
-      graphState,
-      xaxisState,
-      yaxisState,
-      tagState,
-      chartOpen
-    } = this.state;
-    if (!storageFn("token") || !chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "xaxis":
-        this.setState({
-          xaxisState: !xaxisState
-        });
-        break;
-      case "yaxis":
-        this.setState({
-          yaxisState: !yaxisState
-        });
-        break;
-      case "tag":
-        this.setState({
-          tagState: !tagState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -898,7 +872,7 @@ class BarChartRace extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -1037,7 +1011,7 @@ class BarChartRace extends Component {
 
                 <TagSet
                   tagState={tagState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("tagState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={tagState}>
@@ -1141,7 +1115,7 @@ class BarChartRace extends Component {
 
                 <XaxisSet
                   xaxisState={xaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("xaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
@@ -1277,7 +1251,7 @@ class BarChartRace extends Component {
 
                 <YaxisSet
                   yaxisState={yaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("yaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>

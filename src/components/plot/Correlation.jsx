@@ -455,43 +455,11 @@ class Correlation extends Component {
   };
 
   diagramFn = name => {
-    const {
-      graphState,
-      themeState,
-      legendState,
-      tagState,
-      parameterState,
-      chartOpen
-    } = this.state;
-    if (!storageFn("token") || !chartOpen) return false;
+    if (!storageFn("token") || !this.state.chartOpen) return false;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "theme":
-        this.setState({
-          themeState: !themeState
-        });
-        break;
-      case "parameter":
-        this.setState({
-          parameterState: !parameterState
-        });
-        break;
-      case "tag":
-        this.setState({
-          tagState: !tagState
-        });
-        break;
-      case "legend":
-        this.setState({
-          legendState: !legendState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param) => {
@@ -843,7 +811,7 @@ class Correlation extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
@@ -1118,7 +1086,7 @@ class Correlation extends Component {
 
                 <ParameterSet
                   parameterState={parameterState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("parameterState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
@@ -1476,7 +1444,7 @@ class Correlation extends Component {
 
                 <ThemeSet
                   themeState={themeState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("themeState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={themeState}>
@@ -1548,7 +1516,7 @@ class Correlation extends Component {
 
                 <TagSet
                   tagState={tagState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("tagState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={tagState}>
@@ -1655,7 +1623,7 @@ class Correlation extends Component {
 
                 <LegendSet
                   legendState={legendState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("legendState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>

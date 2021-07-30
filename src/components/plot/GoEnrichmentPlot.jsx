@@ -332,11 +332,7 @@ class GoEnrichmentPlot extends Component {
         let obj = {};
         obj["color"] = item;
         obj["name"] = new_category[index];
-        if (index == 0) {
-          obj["selected"] = true;
-        } else {
-          obj["selected"] = false;
-        }
+        obj["selected"] = index == 0 ? true : false;
         new_category_color1.push(obj);
       });
       valueArr[chartParam.color_name].forEach((item, index) => {
@@ -735,37 +731,11 @@ class GoEnrichmentPlot extends Component {
   };
 
   diagramFn = name => {
-    const {
-      graphState,
-      themeState,
-      xaxisState,
-      yaxisState,
-      chartOpen
-    } = this.state;
-    if (!storageFn("token") || !chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     this.colorSelectWrap();
-    switch (name) {
-      case "graph":
-        this.setState({
-          graphState: !graphState
-        });
-        break;
-      case "theme":
-        this.setState({
-          themeState: !themeState
-        });
-        break;
-      case "xaxis":
-        this.setState({
-          xaxisState: !xaxisState
-        });
-        break;
-      case "yaxis":
-        this.setState({
-          yaxisState: !yaxisState
-        });
-        break;
-    }
+    this.setState({
+      [name]: !this.state[name]
+    });
   };
 
   formValueChange = (value, name, param, imageTypes, types) => {
@@ -2300,7 +2270,7 @@ class GoEnrichmentPlot extends Component {
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={graphState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
                 {imageType ? (
@@ -2509,7 +2479,7 @@ class GoEnrichmentPlot extends Component {
 
                 <ThemeSet
                   themeState={themeState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("themeState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={themeState}>
@@ -2621,7 +2591,7 @@ class GoEnrichmentPlot extends Component {
 
                 <XaxisSet
                   xaxisState={xaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("xaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
@@ -2802,7 +2772,7 @@ class GoEnrichmentPlot extends Component {
 
                 <YaxisSet
                   yaxisState={yaxisState}
-                  diagramFn={this.diagramFn}
+                  diagramFn={() => this.diagramFn("yaxisState")}
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>
