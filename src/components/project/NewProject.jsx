@@ -164,9 +164,19 @@ const auditObj = {
     },
     {
       name: "陈元美"
+    },
+    {
+      name: "李天然"
     }
   ],
-  TR: [{ name: "徐晶晶" }, { name: "马培培" }, { name: "陈元美" }]
+  TR: [
+    { name: "徐晶晶" },
+    { name: "马培培" },
+    { name: "陈元美" },
+    {
+      name: "李天然"
+    }
+  ]
 };
 const NewProject = props => {
   const state = props.location.state;
