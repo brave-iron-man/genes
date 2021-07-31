@@ -237,24 +237,24 @@ export default class VerticalLollipop extends Component {
     plotImg: "",
     downloadUrl: {},
 
-    sort: true,
-    ascending: false,
+    sort: false,
+    ascending: null,
 
-    markercolor: "#327BA5",
+    markercolor: "#3da9fc",
     marker: "o",
     markersize: 15,
-    markeredgecolor: "#FFA90B",
-    markeredgewidth: 1,
+    markeredgecolor: "#094067",
+    markeredgewidth: 1.2,
 
-    stems_color: "#696969",
+    stems_color: "#969696",
     stems_linestyle: "solid",
     linewidth: 1,
 
     // baseline: false,
     bottom: 0,
-    base_color: "#fc8181",
+    base_color: "#fcb081",
     base_linestyle: "solid",
-    base_linewidth: 1,
+    base_linewidth: 1.5,
 
     loc: "center",
     title: "Main Title",
@@ -863,7 +863,7 @@ export default class VerticalLollipop extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="垂直棒棒糖图"
+              title="棒棒糖图"
               helpTitle="查看帮助"
             />
             {/* 表格数据 */}
@@ -1078,7 +1078,7 @@ export default class VerticalLollipop extends Component {
                       display: "block",
                       width: 86
                     }}
-                    placeholder="取值范围[0-2]，默认值1"
+                    placeholder="取值范围[0-2]，默认值1.2"
                     onChange={e =>
                       this.inputChange(e.target.value, "markeredgewidth")
                     }
@@ -1247,7 +1247,7 @@ export default class VerticalLollipop extends Component {
                       display: "block",
                       width: 86
                     }}
-                    placeholder="取值范围[0-2]，默认值1"
+                    placeholder="取值范围[0-2]，默认值1.5"
                     onChange={e =>
                       this.inputChange(e.target.value, "base_linewidth")
                     }
