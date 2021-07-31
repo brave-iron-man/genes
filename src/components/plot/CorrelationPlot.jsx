@@ -17,7 +17,6 @@ import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
 import { storageFn } from "../../utils/utils";
 import {
-  colorRgb,
   dataJsonMethod,
   stripscript,
   debounceOther,
@@ -44,7 +43,8 @@ import {
   heatMapcoloArr,
   coloArr,
   valueArr,
-  heatMapColor
+  heatMapColor,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
@@ -2579,23 +2579,14 @@ class CorrelationPlot extends Component {
                     />
                   </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      数值颜色
-                    </div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{ background: chartParam.text_color }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(chartParam.text_color)}
-                      </div>
-                      <div className="chartparam-color color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "chartparam-color",
+                      colpick_color: chartParam.text_color,
+                      isChart: true,
+                      title: "数值颜色"
+                    }}
+                  />
 
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">
@@ -2945,28 +2936,12 @@ class CorrelationPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: themeParam.main_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
-                        </div>
-                        <div className="theme-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "theme-color",
+                      colpick_color: themeParam.main_title_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <XaxisSet
@@ -3028,28 +3003,12 @@ class CorrelationPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.x_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.x_title_color)}
-                        </div>
-                        <div className="xaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-color",
+                      colpick_color: xaxisParam.x_title_color
+                    }}
+                  />
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
@@ -3093,27 +3052,12 @@ class CorrelationPlot extends Component {
                     </Select>
                   </div>
 
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.x_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.x_text_color)}
-                        </div>
-                        <div className="xaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-text-color",
+                      colpick_color: xaxisParam.x_text_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet
@@ -3176,28 +3120,12 @@ class CorrelationPlot extends Component {
                     </Select>
                   </div>
 
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_title_color)}
-                        </div>
-                        <div className="yaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-color",
+                      colpick_color: yaxisParam.y_title_color
+                    }}
+                  />
                   <div className="third-title">标签样式</div>
 
                   <div className="family">
@@ -3241,27 +3169,12 @@ class CorrelationPlot extends Component {
                     </Select>
                   </div>
 
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_text_color)}
-                        </div>
-                        <div className="yaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-text-color",
+                      colpick_color: yaxisParam.y_text_color
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

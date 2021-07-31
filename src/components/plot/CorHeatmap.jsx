@@ -20,7 +20,10 @@ import {
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { heatMapcoloArr } from "../common/analysisCommon/FormComponent";
+import {
+  heatMapcoloArr,
+  ColorColpickComponent
+} from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   ChartSet,
@@ -29,7 +32,6 @@ import {
   ParameterSet
 } from "../common/plotCommon/SetComponent";
 import {
-  colorRgb,
   removeColPickMethod,
   dataReorganization,
   setItem,
@@ -414,12 +416,19 @@ class CorHeatmap extends Component {
     } else {
       tagParam[name] = value;
     }
-    this.setState({
-      chartParam: chartParam,
-      legendParam: legendParam,
-      tagParam: tagParam,
-      parameterParam: parameterParam
-    });
+    this.setState(
+      {
+        chartParam: chartParam,
+        legendParam: legendParam,
+        tagParam: tagParam,
+        parameterParam: parameterParam
+      },
+      () => {
+        if (name == "pch_star" && value == true) {
+          this.colorSelect(parameterParam, "pch_col", ".sign-color");
+        }
+      }
+    );
   };
 
   colorSelectWrap = () => {
@@ -993,30 +1002,14 @@ class CorHeatmap extends Component {
                     </div>
                   ) : null}
                   {parameterParam.pch_star ? (
-                    <div className="color-template-box chart-style cancel-border-bottom">
-                      <div
-                        className="color-template"
-                        style={{ marginBottom: "0px" }}
-                      >
-                        <div className="color-template-item1 new-chart-title">
-                          星标颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
-                          <div
-                            style={{ background: parameterParam.pch_col }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(parameterParam.pch_col)}
-                          </div>
-                          <div className="sign-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "sign-color",
+                        colpick_color: parameterParam.pch_col,
+                        isChart: true,
+                        title: "星标颜色"
+                      }}
+                    />
                   ) : null}
 
                   <div className="chart-style cancel-border-bottom">
@@ -1130,31 +1123,13 @@ class CorHeatmap extends Component {
                       })}
                     </Select>
                   </div>
-
-                  <div className="color-template-box chart-style cancel-border-bottom">
-                    <div
-                      className="color-template"
-                      style={{ marginBottom: "0px" }}
-                    >
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: tagParam.tl_col }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(tagParam.tl_col)}
-                        </div>
-                        <div className="tag-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "tag-color",
+                      colpick_color: tagParam.tl_col,
+                      isChart: true
+                    }}
+                  />
                 </ItemListContainer>
 
                 <LegendSet

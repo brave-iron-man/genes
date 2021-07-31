@@ -21,7 +21,8 @@ import {
 import {
   coloArr,
   valueArr,
-  SelectPlotType
+  SelectPlotType,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -929,27 +930,12 @@ class InteFunnelPlot extends Component {
                     </Select>
                   </div>
 
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: tagParam.label_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(tagParam.label_color)}
-                        </div>
-                        <div className="tag-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "tag-text-color",
+                      colpick_color: tagParam.label_color
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

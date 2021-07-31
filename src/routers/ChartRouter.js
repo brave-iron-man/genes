@@ -201,6 +201,9 @@ const AsyncInteFunnelPlot = asyncComponent(() =>
 const AsyncVerticalLollipop = asyncComponent(() =>
   import("../components/plot/VerticalLollipop")
 );
+const AsyncLineConfidenceInterval = asyncComponent(() =>
+  import("../components/plot/LineConfidenceInterval")
+);
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -362,6 +365,11 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/VerticalLollipop"
           component={AsyncVerticalLollipop}
+        />
+        <Route
+          exact
+          path="/chart/LineConfidenceInterval"
+          component={AsyncLineConfidenceInterval}
         />
       </Switch>
     );

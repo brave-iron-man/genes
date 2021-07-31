@@ -1,15 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import {
-  Input,
-  Select,
-  Checkbox,
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Tabs
-} from "antd";
+import { Input, Select, Checkbox, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -38,6 +29,7 @@ import {
   LegendSet,
   ParameterSet
 } from "../common/plotCommon/SetComponent";
+import { ColorColpickComponent } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -48,7 +40,6 @@ import $ from "jquery";
 import "../../style/InteStripBarplot";
 
 const { Option } = Select;
-const { TabPane } = Tabs;
 const circle_size_arr = [
   "0.4",
   "0.8",
@@ -122,10 +113,6 @@ class VolcanoPlot extends Component {
         y_text_color: "#000000"
       },
       legendParam: {
-        legend_title: "",
-        legend_title_font: "Arial",
-        legend_title_size: "12",
-        legend_title_color: "#000000",
         legend_text_font: "Arial",
         legend_text_size: "12",
         legend_text_color: "#000000"
@@ -1486,28 +1473,12 @@ class VolcanoPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: themeParam.main_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
-                        </div>
-                        <div className="theme-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "theme-color",
+                      colpick_color: themeParam.main_title_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <XaxisSet
@@ -1569,29 +1540,12 @@ class VolcanoPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.x_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.x_title_color)}
-                        </div>
-                        <div className="xaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-color",
+                      colpick_color: xaxisParam.x_title_color
+                    }}
+                  />
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1633,28 +1587,12 @@ class VolcanoPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.x_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.x_text_color)}
-                        </div>
-                        <div className="xaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-text-color",
+                      colpick_color: xaxisParam.x_text_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet
@@ -1716,29 +1654,12 @@ class VolcanoPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_title_color)}
-                        </div>
-                        <div className="yaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-color",
+                      colpick_color: yaxisParam.y_title_color
+                    }}
+                  />
                   <div className="third-title">标签样式</div>
 
                   <div className="family">
@@ -1781,28 +1702,12 @@ class VolcanoPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_text_color)}
-                        </div>
-                        <div className="yaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-text-color",
+                      colpick_color: yaxisParam.y_text_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <LegendSet
@@ -1852,28 +1757,12 @@ class VolcanoPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: legendParam.legend_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(legendParam.legend_text_color)}
-                        </div>
-                        <div className="legend-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "legend-text-color",
+                      colpick_color: legendParam.legend_text_color
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

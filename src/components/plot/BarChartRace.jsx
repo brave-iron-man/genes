@@ -18,7 +18,6 @@ import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
 import {
-  colorRgb,
   removeColPickMethod,
   dataReorganization,
   debounceOther,
@@ -28,7 +27,11 @@ import {
   setItem,
   removeItem
 } from "../../utils/tableMethods";
-import { coloArr, valueArr } from "../common/analysisCommon/FormComponent";
+import {
+  coloArr,
+  valueArr,
+  ColorColpickComponent
+} from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
@@ -1088,28 +1091,12 @@ class BarChartRace extends Component {
                         ))}
                       </Select>
                     </div>
-
-                    <div className="color-template-box">
-                      <div className="color-template">
-                        <div className="color-template-item1 new-chart-title">
-                          颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
-                          <div
-                            style={{ background: tagParam.tag_text_color }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(tagParam.tag_text_color)}
-                          </div>
-                          <div className="tag-text-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "tag-text-color",
+                        colpick_color: tagParam.tag_text_color
+                      }}
+                    />
                   </div>
                 </ItemListContainer>
 
@@ -1172,28 +1159,13 @@ class BarChartRace extends Component {
                       ))}
                     </Select>
                   </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-color",
+                      colpick_color: yaxisParam.y_title_color
+                    }}
+                  />
 
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_title_color)}
-                        </div>
-                        <div className="yaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1225,28 +1197,12 @@ class BarChartRace extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_text_color)}
-                        </div>
-                        <div className="yaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-text-color",
+                      colpick_color: yaxisParam.y_text_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet
@@ -1308,28 +1264,13 @@ class BarChartRace extends Component {
                       ))}
                     </Select>
                   </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-color",
+                      colpick_color: xaxisParam.x_title_color
+                    }}
+                  />
 
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.x_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.x_title_color)}
-                        </div>
-                        <div className="xaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1361,28 +1302,12 @@ class BarChartRace extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.x_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.x_text_color)}
-                        </div>
-                        <div className="xaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-text-color",
+                      colpick_color: xaxisParam.x_text_color
+                    }}
+                  />
 
                   <div
                     className="chart-style cancel-border-bottom"
