@@ -9,7 +9,10 @@ import {
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { coloArr } from "../common/analysisCommon/FormComponent";
+import {
+  coloArr,
+  ColorColpickComponent
+} from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   ChartSet,
@@ -19,7 +22,6 @@ import {
   PanelSet
 } from "../common/plotCommon/SetComponent";
 import {
-  colorRgb,
   removeColPickMethod,
   dataReorganization,
   font_list_image,
@@ -862,29 +864,12 @@ class SignificanceBoxPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.x_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.x_text_color)}
-                        </div>
-                        <div className="xaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-text-color",
+                      colpick_color: xaxisParam.x_text_color
+                    }}
+                  />
                   <div className="family">
                     <div className="family-item1 new-chart-title">角度</div>
                     <Select
@@ -944,29 +929,12 @@ class SignificanceBoxPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_text_color)}
-                        </div>
-                        <div className="yaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-text-color",
+                      colpick_color: yaxisParam.y_text_color
+                    }}
+                  />
                   <div className="family">
                     <div className="family-item1 new-chart-title">角度</div>
                     <Select
@@ -1048,29 +1016,12 @@ class SignificanceBoxPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: legendParam.legend_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(legendParam.legend_title_color)}
-                        </div>
-                        <div className="legend-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
+                  <ColorColpickComponent
+                    {...{
+                      classType: "legend-color",
+                      colpick_color: legendParam.legend_title_color
+                    }}
+                  />
                   <div className="third-title">标签样式</div>
                   <div className="family">
                     <div className="family-item1 new-chart-title">字体</div>
@@ -1110,28 +1061,12 @@ class SignificanceBoxPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: legendParam.legend_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(legendParam.legend_text_color)}
-                        </div>
-                        <div className="legend-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "legend-text-color",
+                      colpick_color: legendParam.legend_text_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <PanelSet
@@ -1179,28 +1114,12 @@ class SignificanceBoxPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: panelParam.strip_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(panelParam.strip_title_color)}
-                        </div>
-                        <div className="panel-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "panel-text-color",
+                      colpick_color: panelParam.strip_title_color
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

@@ -17,7 +17,6 @@ import Uploadfile from "../common/plotCommon/Uploadfile";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { columnsData, storageFn } from "../../utils/utils";
 import {
-  colorRgb,
   dataJsonMethod,
   stripscript,
   debounceOther,
@@ -44,7 +43,8 @@ import {
   heatMapcoloArr,
   coloArr,
   valueArr,
-  heatMapColor
+  heatMapColor,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
@@ -2811,27 +2811,12 @@ class HeatMapPlot extends Component {
                       ))}
                     </Select>
                   </div>
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: themeParam.main_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(themeParam.main_title_color)}
-                        </div>
-                        <div className="theme-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "theme-color",
+                      colpick_color: themeParam.main_title_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <XaxisSet
@@ -2893,28 +2878,12 @@ class HeatMapPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.x_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.x_title_color)}
-                        </div>
-                        <div className="xaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-color",
+                      colpick_color: xaxisParam.x_title_color
+                    }}
+                  />
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
@@ -2957,28 +2926,12 @@ class HeatMapPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.x_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.x_text_color)}
-                        </div>
-                        <div className="xaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-text-color",
+                      colpick_color: xaxisParam.x_text_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet
@@ -3040,28 +2993,12 @@ class HeatMapPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_title_color)}
-                        </div>
-                        <div className="yaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-color",
+                      colpick_color: yaxisParam.y_title_color
+                    }}
+                  />
 
                   <div className="third-title">标签样式</div>
 
@@ -3105,28 +3042,12 @@ class HeatMapPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: yaxisParam.y_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(yaxisParam.y_text_color)}
-                        </div>
-                        <div className="yaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-text-color",
+                      colpick_color: yaxisParam.y_text_color
+                    }}
+                  />
                 </ItemListContainer>
 
                 <LegendSet
@@ -3188,28 +3109,12 @@ class HeatMapPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: legendParam.legend_title_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(legendParam.legend_title_color)}
-                        </div>
-                        <div className="legend-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "legend-color",
+                      colpick_color: legendParam.legend_title_color
+                    }}
+                  />
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
@@ -3252,28 +3157,12 @@ class HeatMapPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: legendParam.legend_text_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(legendParam.legend_text_color)}
-                        </div>
-                        <div className="legend-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "legend-text-color",
+                      colpick_color: legendParam.legend_text_color
+                    }}
+                  />
 
                   {/* 这是分隔符 */}
 
@@ -3330,30 +3219,12 @@ class HeatMapPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{
-                            background: legendParam.legend_title_color2
-                          }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(legendParam.legend_title_color2)}
-                        </div>
-                        <div className="legend-color2 color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "legend-color2",
+                      colpick_color: legendParam.legend_title_color2
+                    }}
+                  />
 
                   <div className="third-title">分组图例标签</div>
 
@@ -3397,28 +3268,12 @@ class HeatMapPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: legendParam.legend_text_color2 }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(legendParam.legend_text_color2)}
-                        </div>
-                        <div className="legend-text-color2 color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "legend-text-color2",
+                      colpick_color: legendParam.legend_text_color2
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

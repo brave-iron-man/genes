@@ -18,7 +18,6 @@ import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
 import { storageFn, colorPrefix, cloudPlotMsgSuccess } from "../../utils/utils";
 import {
-  colorRgb,
   debounceOther,
   removeColPickMethod,
   dataReorganization,
@@ -43,7 +42,8 @@ import {
   coloArr,
   valueArr,
   heatMapColor,
-  SelectPlotType
+  SelectPlotType,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { IconFontSymbol } from "../common/IconFontComponent";
@@ -2552,41 +2552,15 @@ class GoEnrichmentPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{
-                            background:
-                              themeParam[
-                                imageType
-                                  ? "main_title_color"
-                                  : "main_title_color2"
-                              ]
-                          }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(
-                            themeParam[
-                              imageType
-                                ? "main_title_color"
-                                : "main_title_color2"
-                            ]
-                          )}
-                        </div>
-                        <div className="theme-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "theme-color",
+                      colpick_color:
+                        themeParam[
+                          imageType ? "main_title_color" : "main_title_color2"
+                        ]
+                    }}
+                  />
                 </ItemListContainer>
 
                 <XaxisSet
@@ -2658,37 +2632,15 @@ class GoEnrichmentPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{
-                            background:
-                              xaxisParam[
-                                imageType ? "x_title_color" : "x_title_color2"
-                              ]
-                          }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(
-                            xaxisParam[
-                              imageType ? "x_title_color" : "x_title_color2"
-                            ]
-                          )}
-                        </div>
-                        <div className="xaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-color",
+                      colpick_color:
+                        xaxisParam[
+                          imageType ? "x_title_color" : "x_title_color2"
+                        ]
+                    }}
+                  />
 
                   <div className="third-title">标签样式</div>
                   <div className="family">
@@ -2737,37 +2689,13 @@ class GoEnrichmentPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{
-                            background:
-                              xaxisParam[
-                                imageType ? "x_text_color" : "x_text_color2"
-                              ]
-                          }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(
-                            xaxisParam[
-                              imageType ? "x_text_color" : "x_text_color2"
-                            ]
-                          )}
-                        </div>
-                        <div className="xaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "xaxis-text-color",
+                      colpick_color:
+                        xaxisParam[imageType ? "x_text_color" : "x_text_color2"]
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet
@@ -2839,37 +2767,15 @@ class GoEnrichmentPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{
-                            background:
-                              yaxisParam[
-                                imageType ? "y_title_color" : "y_title_color2"
-                              ]
-                          }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(
-                            yaxisParam[
-                              imageType ? "y_title_color" : "y_title_color2"
-                            ]
-                          )}
-                        </div>
-                        <div className="yaxis-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-color",
+                      colpick_color:
+                        yaxisParam[
+                          imageType ? "y_title_color" : "y_title_color2"
+                        ]
+                    }}
+                  />
 
                   <div className="third-title">标签样式</div>
 
@@ -2919,37 +2825,13 @@ class GoEnrichmentPlot extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{
-                            background:
-                              yaxisParam[
-                                imageType ? "y_text_color" : "y_text_color2"
-                              ]
-                          }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(
-                            yaxisParam[
-                              imageType ? "y_text_color" : "y_text_color2"
-                            ]
-                          )}
-                        </div>
-                        <div className="yaxis-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "yaxis-text-color",
+                      colpick_color:
+                        yaxisParam[imageType ? "y_text_color" : "y_text_color2"]
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

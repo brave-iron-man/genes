@@ -2982,6 +2982,41 @@ class SelectPlotType extends Component {
   }
 }
 
+class ColorColpickComponent extends Component {
+  render() {
+    return (
+      <div
+        className={
+          this.props.isChart
+            ? "color-template-box chart-style cancel-border-bottom"
+            : "color-template-box "
+        }
+      >
+        <div
+          className="color-template"
+          style={this.props.isChart ? { marginBottom: 0 } : {}}
+        >
+          <div className="color-template-item1 new-chart-title">
+            {this.props.title ? this.props.title : "颜色"}
+          </div>
+          <div className="color-template-item2 new-right-element-color">
+            <div
+              style={{ background: this.props.colpick_color }}
+              className="color-template-bg"
+            ></div>
+            <div className="color-template-val">
+              {colorRgb(this.props.colpick_color)}
+            </div>
+            <div className={`${this.props.classType} color-template-icon`}>
+              <img src={require("../../../image/color_template.png")} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -3026,5 +3061,6 @@ export {
   IntelligenteAlternativeScheme,
   SelectDelIconComponent,
   WordCloudColorArr,
-  SelectPlotType
+  SelectPlotType,
+  ColorColpickComponent
 };

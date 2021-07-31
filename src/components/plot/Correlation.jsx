@@ -21,7 +21,8 @@ import {
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
   heatMapcoloArr,
-  SelectPlotType
+  SelectPlotType,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -32,7 +33,6 @@ import {
   LegendSet
 } from "../common/plotCommon/SetComponent";
 import {
-  colorRgb,
   removeColPickMethod,
   dataReorganization,
   setItem,
@@ -1018,31 +1018,14 @@ class Correlation extends Component {
                         })}
                       </Select>
                     </div>
-
-                    <div className="color-template-box chart-style cancel-border-bottom">
-                      <div
-                        className="color-template"
-                        style={{ marginBottom: "0px" }}
-                      >
-                        <div className="color-template-item1 new-chart-title">
-                          阴影颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
-                          <div
-                            style={{ background: chartParam.shade_col }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(chartParam.shade_col)}
-                          </div>
-                          <div className="shadow-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "shadow-color",
+                        colpick_color: chartParam.shade_col,
+                        isChart: true,
+                        title: "阴影颜色"
+                      }}
+                    />
                   </div>
 
                   <div className="chart-color cancel-border-bottom">
@@ -1203,31 +1186,13 @@ class Correlation extends Component {
                       />
                     </div>
 
-                    <div className="color-template-box chart-style cancel-border-bottom">
-                      <div
-                        className="color-template"
-                        style={{ marginBottom: "0px" }}
-                      >
-                        <div className="color-template-item1 new-chart-title">
-                          颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
-                          <div
-                            style={{ background: chartParam.rect_col }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(chartParam.rect_col)}
-                          </div>
-                          <div className="rect-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
+                    <ColorColpickComponent
+                      {...{
+                        classType: "rect-color",
+                        colpick_color: chartParam.rect_col,
+                        isChart: true
+                      }}
+                    />
                     <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         宽度
@@ -1264,31 +1229,14 @@ class Correlation extends Component {
                   <div
                     style={{ display: chartParam.addCoef ? "block" : "none" }}
                   >
-                    <div className="color-template-box chart-style cancel-border-bottom">
-                      <div
-                        className="color-template"
-                        style={{ marginBottom: "0px" }}
-                      >
-                        <div className="color-template-item1 new-chart-title">
-                          系数值颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
-                          <div
-                            style={{ background: chartParam.number_col }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(chartParam.number_col)}
-                          </div>
-                          <div className="correlation-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
+                    <ColorColpickComponent
+                      {...{
+                        classType: "correlation-color",
+                        colpick_color: chartParam.number_col,
+                        isChart: true,
+                        title: "系数值颜色"
+                      }}
+                    />
                     <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         系数值大小
@@ -1394,30 +1342,14 @@ class Correlation extends Component {
                       </Select>
                     </div>
 
-                    <div className="color-template-box chart-style cancel-border-bottom">
-                      <div
-                        className="color-template"
-                        style={{ marginBottom: "0px" }}
-                      >
-                        <div className="color-template-item1 new-chart-title">
-                          标识颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
-                          <div
-                            style={{ background: chartParam.pch_col }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(chartParam.pch_col)}
-                          </div>
-                          <div className="sign-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "sign-color",
+                        colpick_color: chartParam.pch_col,
+                        isChart: true,
+                        title: "标识颜色"
+                      }}
+                    />
 
                     <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
@@ -1490,28 +1422,12 @@ class Correlation extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box">
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: themeParam.main_col }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(themeParam.main_col)}
-                        </div>
-                        <div className="theme-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "theme-color",
+                      colpick_color: themeParam.main_col
+                    }}
+                  />
                 </ItemListContainer>
 
                 <TagSet
@@ -1550,31 +1466,13 @@ class Correlation extends Component {
                       ))}
                     </Select>
                   </div>
-
-                  <div className="color-template-box chart-style cancel-border-bottom">
-                    <div
-                      className="color-template"
-                      style={{ marginBottom: "0px" }}
-                    >
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: tagParam.tl_col }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(tagParam.tl_col)}
-                        </div>
-                        <div className="tag-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "tag-color",
+                      colpick_color: tagParam.tl_col,
+                      isChart: true
+                    }}
+                  />
 
                   <div className="chart-style cancel-border-bottom">
                     <div className="chart-color-item1 new-chart-title">

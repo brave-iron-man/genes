@@ -22,7 +22,10 @@ import {
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { WordCloudColorArr } from "../common/analysisCommon/FormComponent";
+import {
+  WordCloudColorArr,
+  ColorColpickComponent
+} from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   ChartSet,
@@ -30,7 +33,6 @@ import {
   WordSet
 } from "../common/plotCommon/SetComponent";
 import {
-  colorRgb,
   removeColPickMethod,
   setItem,
   getItem,
@@ -900,31 +902,14 @@ class WordCloudImg extends Component {
                       )}
                     </div>
                   </div>
-
-                  <div className="color-template-box chart-style cancel-border-bottom">
-                    <div
-                      className="color-template"
-                      style={{ marginBottom: "0px" }}
-                    >
-                      <div className="color-template-item1 new-chart-title">
-                        背景颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.background_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.background_color)}
-                        </div>
-                        <div className="background-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "background-color",
+                      colpick_color: chartParam.background_color,
+                      isChart: true,
+                      title: "背景颜色"
+                    }}
+                  />
 
                   <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
@@ -978,31 +963,13 @@ class WordCloudImg extends Component {
                       />
                     </div>
                   </div>
-
-                  <div className="color-template-box chart-style cancel-border-bottom">
-                    <div
-                      className="color-template"
-                      style={{ marginBottom: "0px" }}
-                    >
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: borderLineParam.contour_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(borderLineParam.contour_color)}
-                        </div>
-                        <div className="border-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "border-color",
+                      colpick_color: borderLineParam.contour_color,
+                      isChart: true
+                    }}
+                  />
                 </ItemListContainer>
 
                 <WordSet
