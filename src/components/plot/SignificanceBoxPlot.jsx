@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Select, message, Menu, Dropdown, Icon } from "antd";
+import { Select, message, Menu, Dropdown, Icon } from "antd";
 import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -11,7 +11,8 @@ import {
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
   coloArr,
-  ColorColpickComponent
+  TextStyleComponent,
+  TagStyleComponent
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -25,7 +26,6 @@ import {
   removeColPickMethod,
   dataReorganization,
   font_list_image,
-  fontsize_list,
   setItem,
   getItem,
   removeItem
@@ -833,41 +833,16 @@ class SignificanceBoxPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={xaxisParam.x_text_font}
-                      onChange={value =>
-                        this.formValueChange(value, "x_text_font", "xaxisParam")
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list_image.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={xaxisParam.x_text_size}
-                      onChange={value =>
-                        this.formValueChange(value, "x_text_size", "xaxisParam")
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      text_font: "x_text_font",
+                      text_size: "x_text_size",
+                      formValueChange: this.formValueChange,
                       classType: "xaxis-text-color",
-                      colpick_color: xaxisParam.x_text_color
+                      color_key: "x_text_color",
+                      font_list: font_list_image
                     }}
                   />
                   <div className="family">
@@ -898,41 +873,16 @@ class SignificanceBoxPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={yaxisParam.y_text_font}
-                      onChange={value =>
-                        this.formValueChange(value, "y_text_font", "yaxisParam")
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list_image.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={yaxisParam.y_text_size}
-                      onChange={value =>
-                        this.formValueChange(value, "y_text_size", "yaxisParam")
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: yaxisParam,
+                      param_name: "yaxisParam",
+                      text_font: "y_text_font",
+                      text_size: "y_text_size",
+                      formValueChange: this.formValueChange,
                       classType: "yaxis-text-color",
-                      colpick_color: yaxisParam.y_text_color
+                      color_key: "y_text_color",
+                      font_list: font_list_image
                     }}
                   />
                   <div className="family">
@@ -963,108 +913,29 @@ class SignificanceBoxPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>
-                  <div className="third-title">文本样式</div>
-                  <div className="caption">
-                    <div className="caption-item1 new-chart-title">标题</div>
-                    <Input
-                      value={legendParam.legend_title}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "legend_title",
-                          "legendParam"
-                        )
-                      }
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={legendParam.legend_title_font}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "legend_title_font",
-                          "legendParam"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list_image.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={legendParam.legend_title_size}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "legend_title_size",
-                          "legendParam"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TextStyleComponent
                     {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      title: "legend_title",
+                      title_font: "legend_title_font",
+                      title_size: "legend_title_size",
+                      formValueChange: this.formValueChange,
                       classType: "legend-color",
-                      colpick_color: legendParam.legend_title_color
+                      color_key: "legend_title_color",
+                      font_list: font_list_image
                     }}
                   />
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={legendParam.legend_text_font}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "legend_text_font",
-                          "legendParam"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list_image.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={legendParam.legend_text_size}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "legend_text_size",
-                          "legendParam"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      text_font: "legend_text_font",
+                      text_size: "legend_text_size",
+                      formValueChange: this.formValueChange,
                       classType: "legend-text-color",
-                      colpick_color: legendParam.legend_text_color
+                      color_key: "legend_text_color",
+                      font_list: font_list_image
                     }}
                   />
                 </ItemListContainer>
@@ -1075,49 +946,16 @@ class SignificanceBoxPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={panelState}>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={panelParam.strip_title_font}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "strip_title_font",
-                          "panelParam"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list_image.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={panelParam.strip_title_size}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "strip_title_size",
-                          "panelParam"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: panelParam,
+                      param_name: "panelParam",
+                      text_font: "strip_title_font",
+                      text_size: "strip_title_size",
+                      formValueChange: this.formValueChange,
                       classType: "panel-text-color",
-                      colpick_color: panelParam.strip_title_color
+                      color_key: "strip_title_color",
+                      font_list: font_list_image
                     }}
                   />
                 </ItemListContainer>

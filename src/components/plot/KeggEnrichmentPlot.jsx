@@ -20,8 +20,6 @@ import {
   debounceOther,
   removeColPickMethod,
   dataReorganization,
-  fontsize_list,
-  font_list,
   setItem,
   getItem,
   removeItem
@@ -45,7 +43,8 @@ import {
   valueArr,
   heatMapColor,
   SelectPlotType,
-  ColorColpickComponent
+  TextStyleComponent,
+  TagStyleComponent
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -2600,82 +2599,30 @@ class KeggEnrichmentPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={themeState}>
-                  <div className="third-title">文本样式</div>
-                  <div className="caption">
-                    <div className="caption-item1 new-chart-title">标题</div>
-                    <Input
-                      value={
-                        themeParam[imageType ? "main_title" : "main_title2"]
-                      }
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          imageType ? "main_title" : "main_title2",
-                          "themeParam",
-                          imageType ? "bar" : "factor",
-                          "theme"
-                        )
-                      }
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={
-                        themeParam[
-                          imageType ? "main_title_font" : "main_title_font2"
-                        ]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "main_title_font" : "main_title_font2",
-                          "themeParam",
-                          imageType ? "bar" : "factor",
-                          "theme"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={
-                        themeParam[
-                          imageType ? "main_title_size" : "main_title_size2"
-                        ]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "main_title_size" : "main_title_size2",
-                          "themeParam",
-                          imageType ? "bar" : "factor",
-                          "theme"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TextStyleComponent
                     {...{
+                      param: themeParam,
+                      param_name: "themeParam",
+                      title: imageType ? "main_title" : "main_title2",
+                      title_font: imageType
+                        ? "main_title_font"
+                        : "main_title_font2",
+                      title_size: imageType
+                        ? "main_title_size"
+                        : "main_title_size2",
+                      formValueChange: (value, key, param_name) => {
+                        this.formValueChange(
+                          value,
+                          key,
+                          param_name,
+                          imageType ? "bar" : "factor",
+                          "theme"
+                        );
+                      },
                       classType: "theme-color",
-                      colpick_color:
-                        themeParam[
-                          imageType ? "main_title_color" : "main_title_color2"
-                        ]
+                      color_key: imageType
+                        ? "main_title_color"
+                        : "main_title_color2"
                     }}
                   />
                 </ItemListContainer>
@@ -2686,132 +2633,43 @@ class KeggEnrichmentPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
-                  <div className="third-title">文本样式</div>
-                  <div className="caption">
-                    <div className="caption-item1 new-chart-title">标题</div>
-                    <Input
-                      value={xaxisParam[imageType ? "x_title" : "x_title2"]}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          imageType ? "x_title" : "x_title2",
-                          "xaxisParam",
-                          imageType ? "bar" : "factor",
-                          "x_title"
-                        )
-                      }
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={
-                        xaxisParam[imageType ? "x_title_font" : "x_title_font2"]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "x_title_font" : "x_title_font2",
-                          "xaxisParam",
-                          imageType ? "bar" : "factor",
-                          "x_title"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={
-                        xaxisParam[imageType ? "x_title_size" : "x_title_size2"]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "x_title_size" : "x_title_size2",
-                          "xaxisParam",
-                          imageType ? "bar" : "factor",
-                          "x_title"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TextStyleComponent
                     {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      title: imageType ? "x_title" : "x_title2",
+                      title_font: imageType ? "x_title_font" : "x_title_font2",
+                      title_size: imageType ? "x_title_size" : "x_title_size2",
+                      formValueChange: (value, key, param_name) => {
+                        this.formValueChange(
+                          value,
+                          key,
+                          param_name,
+                          imageType ? "bar" : "factor",
+                          "x_title"
+                        );
+                      },
                       classType: "xaxis-color",
-                      colpick_color:
-                        xaxisParam[
-                          imageType ? "x_title_color" : "x_title_color2"
-                        ]
+                      color_key: imageType ? "x_title_color" : "x_title_color2"
                     }}
                   />
-
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={
-                        xaxisParam[imageType ? "x_text_font" : "x_text_font2"]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "x_text_font" : "x_text_font2",
-                          "xaxisParam",
-                          imageType ? "bar" : "factor",
-                          "tag"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={
-                        xaxisParam[imageType ? "x_text_size" : "x_text_size2"]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "x_text_size" : "x_text_size2",
-                          "xaxisParam",
-                          imageType ? "bar" : "factor",
-                          "tag"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      text_font: imageType ? "x_text_font" : "x_text_font2",
+                      text_size: imageType ? "x_text_size" : "x_text_size2",
+                      formValueChange: (value, key, param_name) => {
+                        this.formValueChange(
+                          value,
+                          key,
+                          param_name,
+                          imageType ? "bar" : "factor",
+                          "tag"
+                        );
+                      },
                       classType: "xaxis-text-color",
-                      colpick_color:
-                        xaxisParam[imageType ? "x_text_color" : "x_text_color2"]
+                      color_key: imageType ? "x_text_color" : "x_text_color2"
                     }}
                   />
                 </ItemListContainer>
@@ -2822,131 +2680,44 @@ class KeggEnrichmentPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>
-                  <div className="third-title">文本样式</div>
-                  <div className="caption">
-                    <div className="caption-item1 new-chart-title">标题</div>
-                    <Input
-                      value={yaxisParam[imageType ? "y_title" : "y_title2"]}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          imageType ? "y_title" : "y_title2",
-                          "yaxisParam",
-                          imageType ? "bar" : "factor",
-                          "y_title"
-                        )
-                      }
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={
-                        yaxisParam[imageType ? "y_title_font" : "y_title_font2"]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "y_title_font" : "y_title_font2",
-                          "yaxisParam",
-                          imageType ? "bar" : "factor",
-                          "y_title"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={
-                        yaxisParam[imageType ? "y_title_size" : "y_title_size2"]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "y_title_size" : "y_title_size2",
-                          "yaxisParam",
-                          imageType ? "bar" : "factor",
-                          "y_title"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TextStyleComponent
                     {...{
+                      param: yaxisParam,
+                      param_name: "yaxisParam",
+                      title: imageType ? "y_title" : "y_title2",
+                      title_font: imageType ? "y_title_font" : "y_title_font2",
+                      title_size: imageType ? "y_title_size" : "y_title_size2",
+                      formValueChange: (value, key, param_name) => {
+                        this.formValueChange(
+                          value,
+                          key,
+                          param_name,
+                          imageType ? "bar" : "factor",
+                          "y_title"
+                        );
+                      },
                       classType: "yaxis-color",
-                      colpick_color:
-                        yaxisParam[
-                          imageType ? "y_title_color" : "y_title_color2"
-                        ]
+                      color_key: imageType ? "y_title_color" : "y_title_color2"
                     }}
                   />
-                  <div className="third-title">标签样式</div>
 
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={
-                        yaxisParam[imageType ? "y_text_font" : "y_text_font2"]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "y_text_font" : "y_text_font2",
-                          "yaxisParam",
-                          imageType ? "bar" : "factor",
-                          "tag"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={
-                        yaxisParam[imageType ? "y_text_size" : "y_text_size2"]
-                      }
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          imageType ? "y_text_size" : "y_text_size2",
-                          "yaxisParam",
-                          imageType ? "bar" : "factor",
-                          "tag"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: yaxisParam,
+                      param_name: "yaxisParam",
+                      text_font: imageType ? "y_text_font" : "y_text_font2",
+                      text_size: imageType ? "y_text_size" : "y_text_size2",
+                      formValueChange: (value, key, param_name) => {
+                        this.formValueChange(
+                          value,
+                          key,
+                          param_name,
+                          imageType ? "bar" : "factor",
+                          "tag"
+                        );
+                      },
                       classType: "yaxis-text-color",
-                      colpick_color:
-                        yaxisParam[imageType ? "y_text_color" : "y_text_color2"]
+                      color_key: imageType ? "y_text_color" : "y_text_color2"
                     }}
                   />
                 </ItemListContainer>

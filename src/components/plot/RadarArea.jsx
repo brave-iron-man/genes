@@ -12,8 +12,6 @@ import {
   removeColPickMethod,
   dataReorganization,
   debounceOther,
-  font_list,
-  fontsize_list,
   stripscript,
   setItem,
   getItem,
@@ -22,7 +20,7 @@ import {
 import {
   coloArr,
   valueArr,
-  ColorColpickComponent
+  TagStyleComponent
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -358,11 +356,11 @@ class RadarArea extends Component {
     if (param == "xaxisParam") {
       this.labels_template_x.fill = xaxisParam.x_text_color;
       this.labels_template_x.fontSize = xaxisParam.x_text_size;
-      this.labels_template_x.fontFamily = xaxisParam.x_title_font;
+      this.labels_template_x.fontFamily = xaxisParam.x_text_font;
     } else if (param == "yaxisParam") {
       this.labels_template_y.fill = yaxisParam.y_text_color;
       this.labels_template_y.fontSize = yaxisParam.y_text_size;
-      this.labels_template_y.fontFamily = yaxisParam.y_title_font;
+      this.labels_template_y.fontFamily = yaxisParam.y_text_font;
     } else {
       this.legend_container.labels.template.fill =
         legendParam.legend_text_color;
@@ -932,41 +930,15 @@ class RadarArea extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={xaxisParam.x_text_font}
-                      onChange={value =>
-                        this.formValueChange(value, "x_text_font", "xaxisParam")
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={xaxisParam.x_text_size}
-                      onChange={value =>
-                        this.formValueChange(value, "x_text_size", "xaxisParam")
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      text_font: "x_text_font",
+                      text_size: "x_text_size",
+                      formValueChange: this.formValueChange,
                       classType: "xaxis-text-color",
-                      colpick_color: xaxisParam.x_text_color
+                      color_key: "x_text_color"
                     }}
                   />
                 </ItemListContainer>
@@ -977,41 +949,15 @@ class RadarArea extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={yaxisParam.y_text_font}
-                      onChange={value =>
-                        this.formValueChange(value, "y_text_font", "yaxisParam")
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={yaxisParam.y_text_size}
-                      onChange={value =>
-                        this.formValueChange(value, "y_text_size", "yaxisParam")
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: yaxisParam,
+                      param_name: "yaxisParam",
+                      text_font: "y_text_font",
+                      text_size: "y_text_size",
+                      formValueChange: this.formValueChange,
                       classType: "yaxis-text-color",
-                      colpick_color: yaxisParam.y_text_color
+                      color_key: "y_text_color"
                     }}
                   />
                 </ItemListContainer>
@@ -1022,49 +968,15 @@ class RadarArea extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={legendParam.legend_text_font}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "legend_text_font",
-                          "legendParam"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={legendParam.legend_text_size}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "legend_text_size",
-                          "legendParam"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      text_font: "legend_text_font",
+                      text_size: "legend_text_size",
+                      formValueChange: this.formValueChange,
                       classType: "legend-text-color",
-                      colpick_color: legendParam.legend_text_color
+                      color_key: "legend_text_color"
                     }}
                   />
                 </ItemListContainer>
