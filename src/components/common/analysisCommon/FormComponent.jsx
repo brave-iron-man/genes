@@ -14,6 +14,7 @@ import {
   Modal
 } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
+import { font_list, fontsize_list } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import $ from "jquery";
 import "./../../../style/formComponent.less";
@@ -3017,6 +3018,150 @@ class ColorColpickComponent extends Component {
   }
 }
 
+class TextStyleComponent extends Component {
+  render() {
+    const f_list = this.props.font_list ? this.props.font_list : font_list;
+    const size_list = this.props.fontsize_list
+      ? this.props.fontsize_list
+      : fontsize_list;
+    return (
+      <div>
+        <div className="third-title">文本样式</div>
+        <div className="caption">
+          <div className="caption-item1 new-chart-title">标题</div>
+          <Input
+            value={this.props.param[this.props.title]}
+            onChange={e =>
+              this.props.formValueChange(
+                e.target.value,
+                this.props.title,
+                this.props.param_name
+              )
+            }
+            className="caption-item2 new-right-element"
+          />
+        </div>
+        <div className="family">
+          <div className="family-item1 new-chart-title">字体</div>
+          <Select
+            value={this.props.param[this.props.title_font]}
+            onChange={value =>
+              this.props.formValueChange(
+                value,
+                this.props.title_font,
+                this.props.param_name
+              )
+            }
+            className="family-item2 new-family-item2"
+          >
+            {f_list.map(item => (
+              <Option key={item.value} value={item.value}>
+                {item.name}
+              </Option>
+            ))}
+          </Select>
+
+          <Select
+            value={this.props.param[this.props.title_size]}
+            onChange={value =>
+              this.props.formValueChange(
+                value,
+                this.props.title_size,
+                this.props.param_name
+              )
+            }
+            className="size-item2 new-size-item2"
+          >
+            {size_list.map(val => (
+              <Option key={val} value={val}>
+                {val}
+              </Option>
+            ))}
+          </Select>
+        </div>
+        <ColorColpickComponent
+          {...{
+            classType: this.props.classType,
+            colpick_color: this.props.param[this.props.color_key]
+          }}
+        />
+      </div>
+    );
+  }
+}
+
+class TagStyleComponent extends Component {
+  render() {
+    const f_list = this.props.font_list ? this.props.font_list : font_list;
+    const size_list = this.props.fontsize_list
+      ? this.props.fontsize_list
+      : fontsize_list;
+    return (
+      <div>
+        <div className="third-title">标签样式</div>
+        <div className="family">
+          <div className="family-item1 new-chart-title">字体</div>
+          <Select
+            value={this.props.param[this.props.text_font]}
+            onChange={value =>
+              this.props.isTag
+                ? this.props.formValueChange(
+                    value,
+                    this.props.text_font,
+                    this.props.param_name,
+                    "tag"
+                  )
+                : this.props.formValueChange(
+                    value,
+                    this.props.text_font,
+                    this.props.param_name
+                  )
+            }
+            className="family-item2 new-family-item2"
+          >
+            {f_list.map(item => (
+              <Option key={item.value} value={item.value}>
+                {item.name}
+              </Option>
+            ))}
+          </Select>
+
+          <Select
+            value={this.props.param[this.props.text_size]}
+            onChange={value =>
+              this.props.isTag
+                ? this.props.formValueChange(
+                    value,
+                    this.props.text_size,
+                    this.props.param_name,
+                    "tag"
+                  )
+                : this.props.formValueChange(
+                    value,
+                    this.props.text_size,
+                    this.props.param_name
+                  )
+            }
+            className="size-item2 new-size-item2"
+          >
+            {size_list.map(val => (
+              <Option key={val} value={val}>
+                {val}
+              </Option>
+            ))}
+          </Select>
+        </div>
+        <ColorColpickComponent
+          {...{
+            classType: this.props.classType,
+            colpick_color: this.props.param[this.props.color_key]
+          }}
+        />
+      </div>
+    );
+  }
+}
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -3062,5 +3207,7 @@ export {
   SelectDelIconComponent,
   WordCloudColorArr,
   SelectPlotType,
-  ColorColpickComponent
+  ColorColpickComponent,
+  TextStyleComponent,
+  TagStyleComponent
 };

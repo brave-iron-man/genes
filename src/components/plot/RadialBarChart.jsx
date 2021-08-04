@@ -1,15 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import {
-  Input,
-  Select,
-  Menu,
-  Dropdown,
-  Icon,
-  Checkbox,
-  message,
-  Radio
-} from "antd";
+import { Select, Menu, Dropdown, Icon, Checkbox, message, Radio } from "antd";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -18,8 +9,6 @@ import {
   debounceOther,
   removeColPickMethod,
   dataReorganization,
-  font_list,
-  fontsize_list,
   stripscript,
   setItem,
   getItem,
@@ -33,7 +22,8 @@ import {
 import {
   coloArr,
   valueArr,
-  ColorColpickComponent
+  TextStyleComponent,
+  TagStyleComponent
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -1210,63 +1200,16 @@ class RadialBarChart extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={themeState}>
-                  <div className="third-title">文本样式</div>
-                  <div className="caption">
-                    <div className="caption-item1 new-chart-title">标题</div>
-                    <Input
-                      value={themeParam.main_title}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "main_title",
-                          "themeParam"
-                        )
-                      }
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={themeParam.main_title_font}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "main_title_font",
-                          "themeParam"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={themeParam.main_title_size}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "main_title_size",
-                          "themeParam"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TextStyleComponent
                     {...{
+                      param: themeParam,
+                      param_name: "themeParam",
+                      title: "main_title",
+                      title_font: "main_title_font",
+                      title_size: "main_title_size",
+                      formValueChange: this.formValueChange,
                       classType: "theme-color",
-                      colpick_color: themeParam.main_title_color
+                      color_key: "main_title_color"
                     }}
                   />
                 </ItemListContainer>
@@ -1277,41 +1220,15 @@ class RadialBarChart extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={xaxisState}>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={xaxisParam.x_text_font}
-                      onChange={value =>
-                        this.formValueChange(value, "x_text_font", "xaxisParam")
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={xaxisParam.x_text_size}
-                      onChange={value =>
-                        this.formValueChange(value, "x_text_size", "xaxisParam")
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      text_font: "x_text_font",
+                      text_size: "x_text_size",
+                      formValueChange: this.formValueChange,
                       classType: "xaxis-text-color",
-                      colpick_color: xaxisParam.x_text_color
+                      color_key: "x_text_color"
                     }}
                   />
                 </ItemListContainer>
@@ -1322,41 +1239,15 @@ class RadialBarChart extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={yaxisState}>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={yaxisParam.y_text_font}
-                      onChange={value =>
-                        this.formValueChange(value, "y_text_font", "yaxisParam")
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={yaxisParam.y_text_size}
-                      onChange={value =>
-                        this.formValueChange(value, "y_text_size", "yaxisParam")
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: yaxisParam,
+                      param_name: "yaxisParam",
+                      text_font: "y_text_font",
+                      text_size: "y_text_size",
+                      formValueChange: this.formValueChange,
                       classType: "yaxis-text-color",
-                      colpick_color: yaxisParam.y_text_color
+                      color_key: "y_text_color"
                     }}
                   />
                 </ItemListContainer>
@@ -1368,49 +1259,15 @@ class RadialBarChart extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>
-                  <div className="third-title">标签样式</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={legendParam.legend_text_font}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "legend_text_font",
-                          "legendParam"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={legendParam.legend_text_size}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "legend_text_size",
-                          "legendParam"
-                        )
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      text_font: "legend_text_font",
+                      text_size: "legend_text_size",
+                      formValueChange: this.formValueChange,
                       classType: "legend-text-color",
-                      colpick_color: legendParam.legend_text_color
+                      color_key: "legend_text_color"
                     }}
                   />
                 </ItemListContainer>
