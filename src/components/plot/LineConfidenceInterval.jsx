@@ -109,7 +109,7 @@ class LineConfidenceInterval extends Component {
         chart_color: "#4682B4",
         line_style: "0",
         line_width: 1.6,
-        ci: "99",
+        ci: "95",
         sampling: false,
         add_grid: false,
         opacity: 0.2
