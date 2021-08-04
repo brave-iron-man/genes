@@ -2,13 +2,12 @@ import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import {
   Input,
   Select,
   Menu,
   Dropdown,
-  Radio,
   Icon,
   Slider,
   Button,
@@ -30,9 +29,10 @@ import {
   coloArr,
   valueArr,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -767,7 +767,7 @@ class AxisBreak extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -845,60 +845,32 @@ class AxisBreak extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
-                      }
-                    >
-                      {coloArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                    <IconFontSymbol
-                      icon={"icon-add_group"}
-                      style={{
-                        marginLeft: "10px",
-                        fontSize: "20px",
-                        cursor: "pointer"
-                      }}
-                      onClick={this.modalContent}
-                    />
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      formValueChange: this.formValueChange,
+                      modalContent: this.modalContent,
+                      isModal: true,
+                      selectList: coloArr
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      排序方式
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "sortType",
-                            "chartParam"
-                          )
-                        }
-                        value={chartParam.sortType}
-                      >
-                        <Radio value="none">不排序</Radio>
-                        <Radio value="number">按数值</Radio>
-                        <Radio value="name">按名称</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      name: "sortType",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      element_name: "排序方式",
+                      radioArr: [
+                        { name: "不排序", value: "none" },
+                        { name: "按数值", value: "number" },
+                        { name: "按名称", value: "name" }
+                      ],
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">

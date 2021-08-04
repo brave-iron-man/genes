@@ -1,24 +1,17 @@
 import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
-import {
-  Input,
-  Radio,
-  Select,
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Slider
-} from "antd";
+import { Input, Radio, Menu, Dropdown, Icon, message, Slider } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
 import {
-  SelectPlotType,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlotType,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -28,7 +21,6 @@ import {
   getItem,
   removeItem
 } from "../../utils/tableMethods";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -47,7 +39,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-const { Option } = Select;
 const heatMapColor = {
   first_color: ["#f44335", "#ffd668"],
   second_color: ["#f44335", "#FCCCCA"],
@@ -962,55 +953,26 @@ class RadarHeatMap extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
-                      }
-                    >
-                      {heatMapcolorArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-
-                    <IconFontSymbol
-                      icon={"icon-add_group"}
-                      style={{
-                        marginLeft: "10px",
-                        fontSize: "20px",
-                        cursor: "pointer"
-                      }}
-                      onClick={this.modalContent}
-                    />
-                  </div>
-
-                  <div
-                    className="chart-type cancel-border-bottom"
-                    style={{ paddingBottom: "0" }}
-                  >
-                    <div className="chart-type-item1 new-chart-title">
-                      图表类型
-                    </div>
-                    <SelectPlotType
-                      imageTypeArr={imageTypeArr}
-                      selectIconMethod={value =>
-                        this.formValueChange(value, "plot_type", "chartParam")
-                      }
-                      value={chartParam.plot_type}
-                    />
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      formValueChange: this.formValueChange,
+                      modalContent: this.modalContent,
+                      isModal: true,
+                      selectList: heatMapcolorArr
+                    }}
+                  />
+                  <ChartSelectPlotType
+                    {...{
+                      imageTypeArr: imageTypeArr,
+                      name: "plot_type",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <XaxisSet
@@ -1030,29 +992,16 @@ class RadarHeatMap extends Component {
                       color_key: "x_text_color"
                     }}
                   />
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-color-item1 new-chart-title">
-                      角度
-                    </div>
-                    <Select
-                      value={xaxisParam.rotate}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "rotate", "xaxisParam")
-                      }
-                    >
-                      {["0", "30", "45", "60", "90"].map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+
+                  <ChartSelectPlot
+                    {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      name: "rotate",
+                      formValueChange: this.formValueChange,
+                      selectArr: [0, 30, 45, 60, 90]
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet

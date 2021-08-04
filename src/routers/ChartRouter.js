@@ -371,7 +371,7 @@ class ChartRouter extends React.Component {
         />
         <Route
           exact
-          path="/chart/LineConfidenceInterval"
+          path="/chart/InteConfLine"
           component={AsyncLineConfidenceInterval}
         />
         <Route

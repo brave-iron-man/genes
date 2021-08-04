@@ -7,7 +7,7 @@ import am4themes_material from "@amcharts/amcharts4/themes/material";
 import am4themes_spiritedaway from "@amcharts/amcharts4/themes/spiritedaway";
 import am4themes_moonrisekingdom from "@amcharts/amcharts4/themes/moonrisekingdom";
 
-import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
+import { Input, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentWord from "../common/plotCommon/UploadfileComponentWord";
@@ -18,11 +18,15 @@ import {
   getItem,
   removeItem
 } from "../../utils/tableMethods";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
+import {
+  ChartColorSelect,
+  ChartInputPlot,
+  ChartInputNumberPlot
+} from "../common/analysisCommon/FormComponent";
 import { ChartSet, TagSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse } from "../../utils/getShowTable";
 import {
@@ -30,8 +34,6 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
-
-const { Option } = Select;
 
 const colorsName = {
   frozen: am4themes_frozen,
@@ -563,29 +565,15 @@ class WordCloud extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
-                      }
-                    >
-                      {colorArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      formValueChange: this.formValueChange,
+                      selectList: colorArr
+                    }}
+                  />
                 </ItemListContainer>
                 <TagSet
                   tagState={tagState}
@@ -613,45 +601,26 @@ class WordCloud extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      最小字符长度
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <Input
-                        value={chartParam.word_length}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "word_length",
-                            "chartParam"
-                          )
-                        }
-                        placeholder="请输入1—10的数字"
-                        className="caption-item2"
-                      />
-                    </div>
-                  </div>
+                  <ChartInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "word_length",
+                      element_name: "最小字符长度",
+                      formValueChange: this.formValueChange,
+                      placeholder: "请输入1—10的数字"
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      最大字号
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <Input
-                        value={chartParam.word_size}
-                        type="number"
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "word_size",
-                            "chartParam"
-                          )
-                        }
-                        className="caption-item2"
-                      />
-                    </div>
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "word_size",
+                      element_name: "最大字号",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

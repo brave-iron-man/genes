@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Select, Menu, Dropdown, Icon, Checkbox, message } from "antd";
+import { Menu, Dropdown, Icon, Checkbox, message } from "antd";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -22,9 +22,9 @@ import {
   heatMapcoloArr,
   heatMapColor,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   ChartSet,
   ThemeSet,
@@ -42,7 +42,6 @@ import {
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 
-const { Option } = Select;
 class SpiralHeatmap extends Component {
   constructor(...props) {
     super(...props);
@@ -992,38 +991,17 @@ class SpiralHeatmap extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
-                      }
-                    >
-                      {heatMapcoloArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                    <IconFontSymbol
-                      icon={"icon-add_group"}
-                      style={{
-                        marginLeft: "10px",
-                        fontSize: "20px",
-                        cursor: "pointer"
-                      }}
-                      onClick={this.modalContent}
-                    />
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      formValueChange: this.formValueChange,
+                      selectList: heatMapcoloArr,
+                      isModal: true,
+                      modalContent: this.modalContent
+                    }}
+                  />
 
                   <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">

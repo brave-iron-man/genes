@@ -2,17 +2,7 @@ import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
-import {
-  Input,
-  Select,
-  Menu,
-  Slider,
-  Dropdown,
-  Checkbox,
-  Radio,
-  Icon,
-  message
-} from "antd";
+import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -29,9 +19,12 @@ import {
   coloArr,
   valueArr,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartCheckComponent,
+  ChartColorSelect,
+  ChartOpacity,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -878,72 +871,26 @@ class BarChartRace extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
-                      }
-                    >
-                      {coloArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
-
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      透明度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <IconFont
-                        icon="icon-transparent"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                      <Slider
-                        min={0}
-                        max={1}
-                        step={0.01}
-                        value={chartParam.opacity}
-                        onChange={value =>
-                          this.formValueChange(value, "opacity", "chartParam")
-                        }
-                        style={{
-                          width: 144,
-                          marginLeft: 20,
-                          marginRight: 20,
-                          position: "relative",
-                          top: 2
-                        }}
-                      />
-                      <IconFont
-                        icon="icon-opaque"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      formValueChange: this.formValueChange,
+                      selectList: coloArr
+                    }}
+                  />
+                  <ChartOpacity
+                    {...{
+                      name: "opacity",
+                      param_name: "chartParam",
+                      param: chartParam,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
@@ -968,47 +915,29 @@ class BarChartRace extends Component {
                       </span>
                     </div>
                   </div>
-
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      排序方式
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "orderBy",
-                            "chartParam"
-                          )
-                        }
-                        value={chartParam.orderBy}
-                      >
-                        <Radio value="asc">升序</Radio>
-                        <Radio value="des">降序</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
-
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      播放按钮
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.display}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.checked,
-                            "display",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        <span className="check-val">显示</span>
-                      </Checkbox>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      name: "orderBy",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      element_name: "排序方式",
+                      radioArr: [
+                        { name: "升序", value: "asc" },
+                        { name: "降序", value: "des" }
+                      ],
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <ChartCheckComponent
+                    {...{
+                      param_name: "chartParam",
+                      name: "display",
+                      param: chartParam,
+                      element_name: "播放按钮",
+                      check_name: "显示",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <TagSet
@@ -1017,25 +946,16 @@ class BarChartRace extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={tagState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      分类标签
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={tagParam.tagDisabled}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.checked,
-                            "tagDisabled",
-                            "tagParam"
-                          )
-                        }
-                      >
-                        <span className="check-val">显示</span>
-                      </Checkbox>
-                    </div>
-                  </div>
+                  <ChartCheckComponent
+                    {...{
+                      param_name: "tagParam",
+                      name: "tagDisabled",
+                      param: tagParam,
+                      element_name: "分类标签",
+                      check_name: "显示",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                   <div
                     style={{
                       display: tagParam.tagDisabled ? "block" : "none",

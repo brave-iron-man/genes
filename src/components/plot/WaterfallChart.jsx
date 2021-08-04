@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
-import { Select, Menu, Dropdown, Icon, Radio, message } from "antd";
+import { Select, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
@@ -19,7 +19,9 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartRadioComponent,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   ChartSet,
@@ -877,47 +879,30 @@ class WaterfallChart extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      显示连接线
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "line",
-                            "chartParam"
-                          )
-                        }
-                        value={chartParam.line}
-                      >
-                        <Radio value={true}>显示</Radio>
-                        <Radio value={false}>隐藏</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      name: "line",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      element_name: "显示连接线",
+                      radioArr: [
+                        { name: "显示", value: true },
+                        { name: "隐藏", value: false }
+                      ],
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      连接线样式
-                    </div>
-                    <Select
-                      value={chartParam.line_style}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "line_style", "chartParam")
-                      }
-                    >
-                      {lineShapeArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "line_style",
+                      element_name: "连接线样式",
+                      selectArr: lineShapeArr,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <XaxisSet

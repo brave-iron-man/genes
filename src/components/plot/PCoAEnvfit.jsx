@@ -1,14 +1,5 @@
 import React, { Component } from "react";
-import {
-  Input,
-  Select,
-  Checkbox,
-  message,
-  Radio,
-  Menu,
-  Dropdown,
-  Icon
-} from "antd";
+import { Input, Checkbox, message, Menu, Dropdown, Icon } from "antd";
 import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -18,7 +9,6 @@ import {
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   ChartSet,
   ThemeSet,
@@ -37,9 +27,12 @@ import {
 } from "../../utils/tableMethods";
 import {
   coloArr,
-  SelectPlotType,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlotType,
+  ChartSelectPlot,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -50,7 +43,6 @@ import {
 import $ from "jquery";
 import Zmage from "react-zmage";
 
-const { Option } = Select;
 const CheckboxGroup = Checkbox.Group;
 const colorsList = coloArr;
 
@@ -678,10 +670,10 @@ class PCoAEnvfit extends Component {
 
   radioChange = (e, name) => {
     const parameterParam = this.state.parameterParam;
-    parameterParam[name] = e.target.value;
+    parameterParam[name] = e;
     this.setState({
       parameterParam: parameterParam,
-      isFactor: name === "show_factor" ? !e.target.value : this.state.isFactor
+      isFactor: name === "show_factor" ? !e : this.state.isFactor
     });
   };
 
@@ -1179,42 +1171,24 @@ class PCoAEnvfit extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_tip}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_tip", "chartParam")
-                      }
-                    >
-                      {colorsList.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
-
-                  <div className="chart-type cancel-border-bottom">
-                    <div className="chart-type-item1 new-chart-title">
-                      图表类型
-                    </div>
-                    <SelectPlotType
-                      imageTypeArr={imageTypeArr}
-                      selectIconMethod={value =>
-                        this.formValueChange(value, "plot_type", "chartParam")
-                      }
-                      value={chartParam.plot_type}
-                    />
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_tip",
+                      selectList: colorsList,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <ChartSelectPlotType
+                    {...{
+                      imageTypeArr: imageTypeArr,
+                      name: "plot_type",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <ParameterSet
@@ -1223,73 +1197,36 @@ class PCoAEnvfit extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      椭圆置信度
-                    </div>
-                    <Select
-                      value={parameterParam.confidence_ellipse}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "confidence_ellipse",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      <Option value="0.95">0.95</Option>
-                      <Option value="0.9">0.9</Option>
-                      <Option value="0.8">0.8</Option>
-                      <Option value="0.7">0.7</Option>
-                    </Select>
-                  </div>
-
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      置换检验次数
-                    </div>
-                    <Select
-                      value={parameterParam.perm_times}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "perm_times",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      {standArr.map(item => (
-                        <Option key={item} value={item}>
-                          {item}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      p值矫正
-                    </div>
-                    <Select
-                      value={parameterParam.p_adjust}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "p_adjust",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      {p_adjust_arr.map(item => (
-                        <Option key={item} value={item}>
-                          {item}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "confidence_ellipse",
+                      formValueChange: this.formValueChange,
+                      element_name: "椭圆置信度",
+                      selectArr: [0.95, 0.9, 0.8, 0.7]
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "perm_times",
+                      formValueChange: this.formValueChange,
+                      element_name: "置换检验次数",
+                      selectArr: standArr
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "p_adjust",
+                      formValueChange: this.formValueChange,
+                      element_name: "p值矫正",
+                      selectArr: p_adjust_arr
+                    }}
+                  />
 
                   <div
                     className="chart-style cancel-border-bottom"
@@ -1353,35 +1290,37 @@ class PCoAEnvfit extends Component {
                     />
                   </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      显示样品名
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "show_label")}
-                        value={parameterParam.show_label}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "show_label",
+                      element_name: "显示样品名",
+                      formValueChange: value => {
+                        this.radioChange(value, "show_label");
+                      },
+                      radioArr: [
+                        { name: "是", value: true },
+                        { name: "否", value: false }
+                      ]
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      显示因子
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "show_factor")}
-                        value={parameterParam.show_factor}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "show_factor",
+                      element_name: "显示因子",
+                      formValueChange: value => {
+                        this.radioChange(value, "show_factor");
+                      },
+                      radioArr: [
+                        { name: "是", value: true },
+                        { name: "否", value: false }
+                      ]
+                    }}
+                  />
 
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">

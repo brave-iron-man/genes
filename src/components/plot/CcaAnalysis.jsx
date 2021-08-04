@@ -1,14 +1,5 @@
 import React, { Component } from "react";
-import {
-  Input,
-  Select,
-  Checkbox,
-  message,
-  Radio,
-  Menu,
-  Dropdown,
-  Icon
-} from "antd";
+import { Checkbox, message, Menu, Dropdown, Icon } from "antd";
 import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -20,11 +11,14 @@ import {
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
   coloArr,
-  SelectPlotType,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlotType,
+  ChartSelectPlot,
+  ChartRadioComponent,
+  ChartInputPlot
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   ChartSet,
   ThemeSet,
@@ -45,7 +39,7 @@ import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
-const { Option } = Select;
+
 const CheckboxGroup = Checkbox.Group;
 const colorsList = coloArr;
 
@@ -674,15 +668,15 @@ class CcaAnalysis extends Component {
 
   radioChange = (e, name) => {
     const parameterParam = this.state.parameterParam;
-    parameterParam[name] = e.target.value;
-    let is_show_species;
+    parameterParam[name] = e;
+    let is_show_species = this.state.is_show_species;
     if (name == "show_species") {
-      is_show_species = e.target.value;
+      is_show_species = e;
     }
     this.setState({
       parameterParam: parameterParam,
       is_show_species: is_show_species,
-      isFactor: name === "show_factor" ? !e.target.value : this.state.isFactor
+      isFactor: name === "show_factor" ? !e : this.state.isFactor
     });
   };
 
@@ -1182,42 +1176,25 @@ class CcaAnalysis extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_tip}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_tip", "chartParam")
-                      }
-                    >
-                      {colorsList.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_tip",
+                      formValueChange: this.formValueChange,
+                      selectList: colorsList
+                    }}
+                  />
 
-                  <div className="chart-type cancel-border-bottom">
-                    <div className="chart-type-item1 new-chart-title">
-                      图表类型
-                    </div>
-                    <SelectPlotType
-                      imageTypeArr={imageTypeArr}
-                      selectIconMethod={value =>
-                        this.formValueChange(value, "plot_type", "chartParam")
-                      }
-                      value={chartParam.plot_type}
-                    />
-                  </div>
+                  <ChartSelectPlotType
+                    {...{
+                      imageTypeArr: imageTypeArr,
+                      name: "plot_type",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <ParameterSet
@@ -1226,158 +1203,114 @@ class CcaAnalysis extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      椭圆置信度
-                    </div>
-                    <Select
-                      value={parameterParam.confidence_ellipse}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "confidence_ellipse",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      <Option value="0.95">0.95</Option>
-                      <Option value="0.9">0.9</Option>
-                      <Option value="0.8">0.8</Option>
-                      <Option value="0.7">0.7</Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "confidence_ellipse",
+                      formValueChange: this.formValueChange,
+                      element_name: "椭圆置信度",
+                      selectArr: [
+                        { name: "0.95", value: "0.95" },
+                        { name: "0.9", value: "0.9" },
+                        { name: "0.8", value: "0.8" },
+                        { name: "0.7", value: "0.7" }
+                      ]
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      数据标准化
-                    </div>
-                    <Select
-                      value={parameterParam.stand_species}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "stand_species",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      {standArr.map(item => (
-                        <Option key={item} value={item}>
-                          {item}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "stand_species",
+                      formValueChange: this.formValueChange,
+                      element_name: "数据标准化",
+                      selectArr: standArr
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      得分缩放
-                    </div>
-                    <Select
-                      value={parameterParam.scale_scores}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "scale_scores",
-                          "parameterParam"
-                        )
-                      }
-                    >
-                      <Option value="none">none</Option>
-                      <Option value="sites">sites</Option>
-                      <Option value="species">species</Option>
-                      <Option value="symmetric">symmetric</Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "scale_scores",
+                      formValueChange: this.formValueChange,
+                      element_name: "得分缩放",
+                      selectArr: ["none", "sites", "species", "symmetric"]
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      显示样品名
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "show_label")}
-                        value={parameterParam.show_label}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "show_label",
+                      element_name: "显示样品名",
+                      formValueChange: value => {
+                        this.radioChange(value, "show_label");
+                      },
+                      radioArr: [
+                        { name: "是", value: true },
+                        { name: "否", value: false }
+                      ]
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      显示物种
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "show_species")}
-                        value={parameterParam.show_species}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "show_species",
+                      element_name: "显示物种",
+                      formValueChange: value => {
+                        this.radioChange(value, "show_species");
+                      },
+                      radioArr: [
+                        { name: "是", value: true },
+                        { name: "否", value: false }
+                      ]
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      排序方法
-                    </div>
-                    <Select
-                      value={parameterParam.sort_species}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "sort_species",
-                          "parameterParam"
-                        )
-                      }
-                      disabled={!is_show_species}
-                    >
-                      <Option value="goodness">goodness</Option>
-                      <Option value="abundance">abundance</Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "sort_species",
+                      formValueChange: this.formValueChange,
+                      element_name: "排序方法",
+                      selectArr: ["goodness", "abundance"],
+                      disabled: !is_show_species
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      物种数量
-                    </div>
-                    <Input
-                      value={parameterParam.num_species}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "num_species",
-                          "parameterParam"
-                        )
-                      }
-                      placeholder="默认10，取值范围≥1 的整数"
-                      className="chart-color-select new-right-element"
-                      style={{ background: "#f5f5f5" }}
-                      disabled={!this.state.is_show_species}
-                    />
-                  </div>
-
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      显示因子
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "show_factor")}
-                        value={parameterParam.show_factor}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartInputPlot
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "num_species",
+                      disabled: !is_show_species,
+                      element_name: "物种数量",
+                      placeholder: "默认10，取值范围≥1 的整数",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "parameterParam",
+                      param: parameterParam,
+                      name: "show_factor",
+                      element_name: "显示因子",
+                      formValueChange: value => {
+                        this.radioChange(value, "show_factor");
+                      },
+                      radioArr: [
+                        { name: "是", value: true },
+                        { name: "否", value: false }
+                      ]
+                    }}
+                  />
 
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
