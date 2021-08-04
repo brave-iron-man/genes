@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Input, Select, Checkbox, Menu, Dropdown, Icon, message } from "antd";
+import { Input, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -29,7 +29,10 @@ import {
 } from "../common/plotCommon/SetComponent";
 import {
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartCheckComponent,
+  ChartSelectPlot,
+  ChartInputPlot
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -40,7 +43,6 @@ import {
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 
-const { Option } = Select;
 const circle_size_arr = [
   "0.4",
   "0.8",
@@ -1313,44 +1315,27 @@ class VolcanoPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      图表样式
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.add_border}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.checked,
-                            "add_border",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        <span className="check-val">添加边框</span>
-                      </Checkbox>
-                    </div>
-                  </div>
+                  <ChartCheckComponent
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "add_border",
+                      formValueChange: this.formValueChange,
+                      element_name: "图表样式",
+                      check_name: "添加边框"
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      点大小
-                    </div>
-                    <Select
-                      value={chartParam.circle_size}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "circle_size", "chartParam")
-                      }
-                    >
-                      {circle_size_arr.map(item => (
-                        <Option key={item} value={item}>
-                          {item}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "ciicle_size",
+                      element_name: "点大小",
+                      selectArr: circle_size_arr,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <ParameterSet
@@ -1359,41 +1344,27 @@ class VolcanoPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      差异倍数
-                    </div>
-                    <Input
-                      value={parameterParam.FC}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "FC",
-                          "parameterParam"
-                        )
-                      }
-                      placeholder="处理组/对照组的表达差异倍数[1,100]"
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
+                  <ChartInputPlot
+                    {...{
+                      param: parameterParam,
+                      param_name: "parameterParam",
+                      name: "FC",
+                      element_name: "差异倍数",
+                      formValueChange: this.formValueChange,
+                      placeholder: "处理组/对照组的表达差异倍数[1,100]"
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      显著性水平
-                    </div>
-                    <Input
-                      value={parameterParam.sigLevel}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "sigLevel",
-                          "parameterParam"
-                        )
-                      }
-                      placeholder="[0,1] 最多三位小数"
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
+                  <ChartInputPlot
+                    {...{
+                      param: parameterParam,
+                      param_name: "parameterParam",
+                      name: "sigLevel",
+                      element_name: "显著性水平",
+                      formValueChange: this.formValueChange,
+                      placeholder: "[0,1] 最多三位小数"
+                    }}
+                  />
 
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">

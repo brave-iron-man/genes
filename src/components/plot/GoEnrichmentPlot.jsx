@@ -2,12 +2,10 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import {
   Select,
-  Checkbox,
   Menu,
   Dropdown,
   Icon,
   message,
-  Radio,
   Tabs,
   Slider,
   Modal
@@ -39,9 +37,13 @@ import {
   coloArr,
   valueArr,
   heatMapColor,
-  SelectPlotType,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlotType,
+  ChartCheckComponent,
+  ChartSelectPlot,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { IconFontSymbol } from "../common/IconFontComponent";
@@ -879,7 +881,7 @@ class GoEnrichmentPlot extends Component {
 
   plotStyleFn = (e, name) => {
     const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.checked;
+    chartParam[name] = e;
     this.setState(
       {
         chartParam: chartParam
@@ -893,7 +895,7 @@ class GoEnrichmentPlot extends Component {
 
   radioChange = (e, name) => {
     const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.value;
+    chartParam[name] = e;
     this.setState(
       {
         chartParam: chartParam
@@ -2273,112 +2275,75 @@ class GoEnrichmentPlot extends Component {
                 />
                 {imageType ? (
                   <ItemListContainer tips={graphState}>
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        图表颜色
-                      </div>
-                      <Select
-                        value={chartParam.color_name}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: value => {
                           this.formValueChange(
                             value,
                             "color_name",
                             "chartParam",
                             "bar",
                             "chart"
-                          )
-                        }
-                      >
-                        {coloArr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              <div className="select-icon-column">
-                                <IconFontSymbol icon={item.icon} />
-                                <span> {item.name}</span>
-                              </div>
-                            </Option>
                           );
-                        })}
-                      </Select>
+                        },
+                        isModal: true,
+                        selectList: coloArr,
+                        modalContent: this.modalContent
+                      }}
+                    />
 
-                      <IconFontSymbol
-                        icon={"icon-add_group"}
-                        style={{
-                          marginLeft: "10px",
-                          fontSize: "20px",
-                          cursor: "pointer"
-                        }}
-                        onClick={this.modalContent}
-                      />
-                    </div>
-
-                    <div
-                      className="chart-type cancel-border-bottom"
-                      style={{ paddingBottom: "0px" }}
-                    >
-                      <div className="chart-type-item1 new-chart-title">
-                        图表类型
-                      </div>
-                      <SelectPlotType
-                        imageTypeArr={imageTypeArr}
-                        selectIconMethod={value =>
+                    <ChartSelectPlotType
+                      {...{
+                        imageTypeArr: imageTypeArr,
+                        name: "type",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        formValueChange: value => {
                           this.formValueChange(
                             value,
                             "type",
                             "chartParam",
                             "bar",
                             "chart"
-                          )
+                          );
                         }
-                        value={chartParam.type}
-                      />
-                    </div>
+                      }}
+                    />
 
-                    <div
-                      className="chart-style cancel-border-bottom"
-                      style={{ paddingTop: "0px" }}
-                    >
-                      <div className="chart-style-item1 new-chart-title">
-                        图表样式
-                      </div>
-                      <div className="chart-style-item2">
-                        <Checkbox
-                          checked={chartParam.number}
-                          onChange={e => this.plotStyleFn(e, "number")}
-                        >
-                          <span className="check-val">显示数值</span>
-                        </Checkbox>
-                      </div>
-                    </div>
+                    <ChartCheckComponent
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "number",
+                        element_name: "图形样式",
+                        formValueChange: value => {
+                          this.plotStyleFn(value, "number");
+                        },
+                        check_name: "显示数值"
+                      }}
+                    />
 
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        条形间距
-                      </div>
-                      <Select
-                        value={chartParam.bar_padding}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
+                    <ChartSelectPlot
+                      {...{
+                        param_name: "chartParam",
+                        param: chartParam,
+                        name: "bar_padding",
+                        formValueChange: value => {
                           this.formValueChange(
                             value,
                             "bar_padding",
                             "chartParam",
                             "bar",
                             "chart"
-                          )
-                        }
-                      >
-                        <Option value="0.1">0.1</Option>
-                        <Option value="0.2">0.2</Option>
-                        <Option value="0.3">0.3</Option>
-                        <Option value="0.4">0.4</Option>
-                        <Option value="0.5">0.5</Option>
-                        <Option value="0.6">0.6</Option>
-                        <Option value="0.7">0.7</Option>
-                        <Option value="0.8">0.8</Option>
-                      </Select>
-                    </div>
+                          );
+                        },
+                        element_name: "条形间距",
+                        selectArr: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
+                      }}
+                    />
 
                     <div
                       className="chart-style cancel-border-bottom"
@@ -2428,50 +2393,38 @@ class GoEnrichmentPlot extends Component {
                   </ItemListContainer>
                 ) : (
                   <ItemListContainer tips={graphState}>
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        图表颜色
-                      </div>
-                      <Select
-                        value={chartParam.color_name2}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name2",
+                        formValueChange: value => {
                           this.formValueChange(
                             value,
                             "color_name2",
                             "chartParam",
                             "factor",
                             "chart"
-                          )
-                        }
-                      >
-                        {heatMapcoloArr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              <div className="select-icon-column">
-                                <IconFontSymbol icon={item.icon} />
-                                <span> {item.name}</span>
-                              </div>
-                            </Option>
                           );
-                        })}
-                      </Select>
-                    </div>
-
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        颜色映射
-                      </div>
-                      <div className="chart-style-item2">
-                        <Radio.Group
-                          onChange={e => this.radioChange(e, "isPvalue")}
-                          value={chartParam.isPvalue}
-                        >
-                          <Radio value="Pvalue">Pvalue</Radio>
-                          <Radio value="AdjustPvalue">AdjustPvalue</Radio>
-                        </Radio.Group>
-                      </div>
-                    </div>
+                        },
+                        selectList: heatMapcoloArr
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        param_name: "chartParam",
+                        param: chartParam,
+                        name: "isPvalue",
+                        element_name: "颜色映射",
+                        formValueChange: value => {
+                          this.radioChange(value, "isPvalue");
+                        },
+                        radioArr: [
+                          { name: "Pvalue", value: "Pvalue" },
+                          { name: "AdjustPvalue", value: "AdjustPvalue" }
+                        ]
+                      }}
+                    />
                   </ItemListContainer>
                 )}
 

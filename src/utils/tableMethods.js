@@ -52,7 +52,7 @@ const debounceOther = (func, wait = 800) => {
     // event.persist && event.persist(); //保留对事件的引用
     //const event = e && {...e}   //深拷贝事件对象
     timeout = setTimeout(() => {
-      func();
+      func(arguments);
     }, wait); // 指定 xx ms 后触发真正想进行的操作 handler
   };
 };

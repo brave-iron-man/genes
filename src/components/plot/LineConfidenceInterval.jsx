@@ -1,11 +1,13 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Select, Menu, Dropdown, Icon, message } from "antd";
+import { Menu, Dropdown, Icon, message, Slider, Input } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
 import {
+  colorRgb,
   debounceOther,
   removeColPickMethod,
   dataReorganization,
@@ -14,8 +16,14 @@ import {
   removeItem
 } from "../../utils/tableMethods";
 import {
+  valueArr,
+  coloArr,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlot,
+  ChartRadioComponent,
+  ChartCheckComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -36,7 +44,42 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-const { Option } = Select;
+let lineShapeArr = [
+  {
+    value: "0",
+    name: (
+      <img
+        src={require("../../image/straigh_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "10 10",
+    name: (
+      <img
+        src={require("../../image/short_straight_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "2 2",
+    name: <img src={require("../../image/point.png")} style={{ width: 180 }} />
+  },
+  {
+    value: "10 10 2 2",
+    name: (
+      <img src={require("../../image/dash_dot.png")} style={{ width: 180 }} />
+    )
+  },
+  {
+    value: "20 10 2 2",
+    name: (
+      <img src={require("../../image/long_dash.png")} style={{ width: 180 }} />
+    )
+  }
+];
 
 class LineConfidenceInterval extends Component {
   constructor(...props) {
@@ -63,31 +106,35 @@ class LineConfidenceInterval extends Component {
       legendState: false,
       chartParam: {
         color_name: "first_color",
-        color: "#4682B4",
-        line_style: "dashed",
-        line_width: "1.2"
+        chart_color: "#4682B4",
+        line_style: "0",
+        line_width: 1.6,
+        ci: "95",
+        sampling: false,
+        add_grid: false,
+        opacity: 0.2
       },
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: "14",
         main_title_color: "#000000"
       },
       xaxisParam: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: "12",
+        x_title_size: "14",
         x_title_color: "#000000",
-        x_text_size: "12",
+        x_text_size: "14",
         x_text_font: "Arial",
         x_text_color: "#000000"
       },
       yaxisParam: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: "12",
+        y_title_size: "14",
         y_title_color: "#000000",
-        y_text_size: "12",
+        y_text_size: "14",
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
@@ -97,19 +144,21 @@ class LineConfidenceInterval extends Component {
         legend_title_size: "12",
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: "14",
         legend_text_color: "#000000"
       },
       width: 0,
       height: 0,
       margin: {
-        top: 40,
-        right: 80,
-        bottom: 50,
-        left: 80
+        left: 80,
+        right: 0,
+        top: 60,
+        bottom: 60
       },
-      resource: {},
-      chartOpen: true
+      plot_data: [],
+      chartOpen: false,
+      category_color: [],
+      modalVisible: false
     };
     this.timeOut = null;
   }
@@ -157,7 +206,7 @@ class LineConfidenceInterval extends Component {
     }).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
-          resource = res.data.plot_data,
+          plot_data = res.data.plot_data.plot_data,
           param_data = res.data.param_data;
         for (let key in param_data) {
           let value = param_data[key];
@@ -190,10 +239,10 @@ class LineConfidenceInterval extends Component {
             tab: 1,
             chartOpen: true,
             isFontweight: true,
-            resource: resource
+            plot_data: plot_data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -202,15 +251,47 @@ class LineConfidenceInterval extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
+    const { plot_data, chartParam, category_color } = this.state;
+    if (plot_data.length < 1) {
+      return false;
+    }
+    let isGroup = plot_data[0].group ? true : false;
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (isGroup) {
+          let category_color1 = [];
+          if (category_color.length == 0 || name == "color_name") {
+            let originGroup = [];
+            plot_data.forEach(item => {
+              originGroup.push(item.group);
+            });
+            let new_originGroup = [...new Set(originGroup)];
+            new_originGroup.forEach((item, index) => {
+              let obj = {};
+              obj["color"] = valueArr[chartParam.color_name][index];
+              obj["name"] = item;
+              obj["selected"] = index == 0 ? true : false;
+              category_color1.push(obj);
+            });
+            this.setState(
+              {
+                category_color: category_color1,
+                resetColor: true
+              },
+              () => {
+                this.state.resetColor = false;
+              }
+            );
+          }
+        }
         this.setState(
           {
             width: clientWidth * 0.95,
-            height: clientHeight * 0.85
+            height: clientHeight * 0.95,
+            isGroup: isGroup
           },
           () => {
             this.createChart();
@@ -261,37 +342,39 @@ class LineConfidenceInterval extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=Volcano").then(res => {
-      if (res.data.code === 2000) {
-        const data = res.data.data;
-        const dataSource = dataReorganization(
-          data.show_data.length > 51
-            ? data.show_data.slice(0, 51)
-            : data.show_data
-        );
-        const resource = res.data.json;
-        this.setState(
-          {
-            plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
-            columns: dataSource.columns,
-            data: dataSource.data,
-            error: "",
-            submitState: 0,
-            resource: resource
-          },
-          () => {
-            this.resizeChange();
-          }
-        );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
+    handleFetchGet("/plottool/common_sample/?plot_type=InteConfLine").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          const plot_data = res.data.json.plot_data.plot_data;
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              plot_data: plot_data
+            },
+            () => {
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
       }
-    });
+    );
   };
 
   showUpload = () => {
@@ -343,7 +426,11 @@ class LineConfidenceInterval extends Component {
     } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
-      this.createChart();
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.updateMethod(param, name);
+      }
     } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
@@ -372,73 +459,80 @@ class LineConfidenceInterval extends Component {
         legendParam: legendParam
       },
       () => {
-        this.updateFn();
+        this.updateFn(name);
       }
     );
   };
 
   updateMethodTag = type => {
-    // const { xaxisParam, yaxisParam, legendParam } = this.state;
-    // const charts = d3.select(".charts1");
-    // if (type == "xaxisParam") {
-    //   charts
-    //     .selectAll(".xAxis-container")
-    //     .selectAll("text")
-    //     .attr("fill", xaxisParam.x_text_color)
-    //     .attr("font-size", xaxisParam.x_text_size)
-    //     .attr("font-family", xaxisParam.x_text_font);
-    // } else if (type == "legendParam") {
-    //   charts
-    //     .selectAll(".legend-container")
-    //     .selectAll("text")
-    //     .attr("fill", legendParam.legend_text_color)
-    //     .attr("font-size", legendParam.legend_text_size)
-    //     .attr("font-family", legendParam.legend_text_font);
-    // } else {
-    //   charts
-    //     .selectAll(".yAxis-container")
-    //     .selectAll("text")
-    //     .attr("fill", yaxisParam.y_text_color)
-    //     .attr("font-size", yaxisParam.y_text_size)
-    //     .attr("font-family", yaxisParam.y_text_font);
-    // }
+    const { xaxisParam, yaxisParam, legendParam } = this.state;
+    if (type == "xaxisParam") {
+      d3.selectAll(".xAxis-text")
+        .attr("fill", xaxisParam.x_text_color)
+        .attr("font-size", xaxisParam.x_text_size)
+        .attr("font-family", xaxisParam.x_text_font);
+    } else if (type == "legendParam") {
+      d3.selectAll(".legend-text-detail")
+        .attr("fill", legendParam.legend_text_color)
+        .attr("font-size", legendParam.legend_text_size)
+        .attr("font-family", legendParam.legend_text_font);
+    } else {
+      d3.selectAll(".yAxis-text")
+        .attr("fill", yaxisParam.y_text_color)
+        .attr("font-size", yaxisParam.y_text_size)
+        .attr("font-family", yaxisParam.y_text_font);
+    }
   };
 
-  updateMethod = type => {
-    // const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    // const charts = d3.select(".charts1");
-    // if (type == "themeParam") {
-    //   charts
-    //     .selectAll(".main-title-container")
-    //     .selectAll("text")
-    //     .text(themeParam.main_title)
-    //     .attr("fill", themeParam.main_title_color)
-    //     .attr("font-size", themeParam.main_title_size)
-    //     .attr("font-family", themeParam.main_title_font);
-    // } else if (type == "xaxisParam") {
-    //   charts
-    //     .selectAll(".xAxis-title-container")
-    //     .selectAll("text")
-    //     .text(xaxisParam.x_title)
-    //     .attr("fill", xaxisParam.x_title_color)
-    //     .attr("font-size", xaxisParam.x_title_size)
-    //     .attr("font-family", xaxisParam.x_title_font);
-    // } else if (type == "legendParam") {
-    //   charts
-    //     .selectAll(".legend-container")
-    //     .selectAll("text")
-    //     .attr("fill", legendParam.legend_text_color)
-    //     .attr("font-size", legendParam.legend_text_size)
-    //     .attr("font-family", legendParam.legend_text_font);
-    // } else {
-    //   charts
-    //     .selectAll(".yAxis-title-container")
-    //     .selectAll("text")
-    //     .text(yaxisParam.y_title)
-    //     .attr("fill", yaxisParam.y_title_color)
-    //     .attr("font-size", yaxisParam.y_title_size)
-    //     .attr("font-family", yaxisParam.y_title_font);
-    // }
+  updateMethod = (type, name) => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
+    if (type == "themeParam") {
+      d3.select(".main-title-text")
+        .text(themeParam.main_title)
+        .attr("fill", themeParam.main_title_color)
+        .attr("font-size", themeParam.main_title_size)
+        .attr("font-family", themeParam.main_title_font);
+    } else if (type == "xaxisParam") {
+      d3.select(".xAxis-title-text")
+        .text(xaxisParam.x_title)
+        .attr("fill", xaxisParam.x_title_color)
+        .attr("font-size", xaxisParam.x_title_size)
+        .attr("font-family", xaxisParam.x_title_font);
+    } else if (type == "legendParam") {
+      d3.select(".legend-title")
+        .text(legendParam.legend_title)
+        .attr("fill", legendParam.legend_text_color)
+        .attr("font-size", legendParam.legend_text_size)
+        .attr("font-family", legendParam.legend_text_font);
+    } else if (type == "yaxisParam") {
+      d3.select(".yAxis-title-text")
+        .text(yaxisParam.y_title)
+        .attr("fill", yaxisParam.y_title_color)
+        .attr("font-size", yaxisParam.y_title_size)
+        .attr("font-family", yaxisParam.y_title_font);
+    } else {
+      if (name == "opacity") {
+        d3.selectAll(".area-container")
+          .selectAll("path")
+          .attr("opacity", chartParam.opacity);
+      }
+      if (name == "line_width") {
+        d3.selectAll(".path-container")
+          .selectAll("path")
+          .attr("stroke-width", chartParam.line_width);
+      }
+      if (name == "line_style") {
+        d3.selectAll(".path-container")
+          .selectAll("path")
+          .attr("stroke-dasharray", chartParam.line_style);
+      }
+    }
   };
 
   colorSelectWrap = () => {
@@ -449,6 +543,7 @@ class LineConfidenceInterval extends Component {
       legendParam,
       chartParam
     } = this.state;
+    this.colorSelect(chartParam, "chart_color", ".chartParam-color");
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
     this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
@@ -464,22 +559,21 @@ class LineConfidenceInterval extends Component {
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        // if (val == ".theme-color") {
-        //   this.updateMethod("themeParam");
-        // } else if (val == ".xaxis-color") {
-        //   this.updateMethod("xaxisParam");
-        // } else if (val == ".yaxis-color") {
-        //   this.updateMethod("yaxisParam");
-        // } else if (val == ".xaxis-text-color") {
-        //   this.updateMethodTag("xaxisParam");
-        // } else if (val == ".legend-text-color") {
-        //   this.updateMethodTag("legendParam");
-        // } else if (val == ".yaxis-text-color") {
-        //   this.updateMethodTag("yaxisParam");
-        // } else {
-        //   this.createChart();
-        // }
-
+        if (val == ".theme-color") {
+          this.updateMethod("themeParam");
+        } else if (val == ".xaxis-color") {
+          this.updateMethod("xaxisParam");
+        } else if (val == ".yaxis-color") {
+          this.updateMethod("yaxisParam");
+        } else if (val == ".xaxis-text-color") {
+          this.updateMethodTag("xaxisParam");
+        } else if (val == ".legend-text-color") {
+          this.updateMethodTag("legendParam");
+        } else if (val == ".yaxis-text-color") {
+          this.updateMethodTag("yaxisParam");
+        } else {
+          this.createChart();
+        }
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();
@@ -487,45 +581,49 @@ class LineConfidenceInterval extends Component {
     });
   };
 
-  updateFn = debounceOther(() => {
-    // const {
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   legendParam,
-    //   project_id
-    // } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign(
-    //   {},
-    //   chartParam,
-    //   themeParam,
-    //   xaxisParam,
-    //   yaxisParam,
-    //   legendParam
-    // );
-    // params["plot_param"] = plot_param;
-    // handleFetchPut("/plottool/volcano/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     const resource = res.data.plot_data;
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //         resource: resource
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+  updateFn = debounceOther(args => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      project_id
+    } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    );
+    params["plot_param"] = plot_param;
+    params["replot"] = "InteConfLine";
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        const plot_data = res.data.plot_data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            plot_data: plot_data
+          },
+          () => {
+            this.saveArg();
+            if (args[0] == "ci") {
+              this.resizeChange("color_name");
+            }
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   paramsFn = () => {
@@ -548,6 +646,7 @@ class LineConfidenceInterval extends Component {
     );
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
+    params["plot_name"] = "InteConfLine";
     return params;
   };
 
@@ -563,9 +662,9 @@ class LineConfidenceInterval extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/volcano/", this.paramsFn()).then(res => {
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
-        const resource = res.data.plot_data;
+        const plot_data = res.data.plot_data.plot_data;
         this.setState(
           {
             submitState: 1,
@@ -573,11 +672,11 @@ class LineConfidenceInterval extends Component {
             tab: 1,
             chartOpen: true,
             project_id: res.data.project_id,
-            resource: resource
+            plot_data: plot_data
           },
           () => {
             this.saveArg();
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -604,14 +703,293 @@ class LineConfidenceInterval extends Component {
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_file_path: stateValue.plot_file_path,
-      resource: stateValue.resource,
+      plot_data: stateValue.plot_data,
       chartOpen: stateValue.chartOpen,
       tab: stateValue.tab
     };
     setItem("LineConfidenceInterval", plotparams);
   };
 
-  createChart = () => {};
+  createChart = () => {
+    const {
+      margin,
+      width,
+      height,
+      plot_data,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      category_color
+    } = this.state;
+    if (plot_data.length < 1) {
+      return false;
+    }
+    let isGroup = plot_data[0].group ? true : false;
+    let new_group;
+    let new_data = [];
+    let colors = category_color;
+
+    if (isGroup) {
+      margin.right = 100;
+      const group = [];
+      plot_data.forEach(item => {
+        group.push(item.group);
+      });
+      new_group = [...new Set(group)];
+      new_group.forEach(item => {
+        let obj = {};
+        obj.group = item;
+        obj.line_data = [];
+        plot_data.forEach(data => {
+          if (data.group == item) {
+            obj.line_data.push(data);
+          }
+        });
+        new_data.push(obj);
+      });
+    } else {
+      margin.right = 50;
+    }
+
+    let xDomain = [];
+    plot_data.forEach(item => {
+      xDomain.push(item.x);
+    });
+    let new_xDomain = [...new Set(xDomain)];
+    const yMax = d3.max(plot_data, d => {
+      return d.y;
+    });
+    const maxValueY =
+      d3.ticks(0, yMax, 10)[d3.ticks(0, yMax, 10).length - 1] +
+      d3.tickStep(0, yMax, 10) +
+      d3.tickStep(0, yMax, 10) * 3;
+
+    d3.selectAll(".LineConfidenceInterval").select("svg").remove();
+    const svg = d3
+      .select(".LineConfidenceInterval")
+      .append("svg")
+      .attr("id", "LineConfidenceInterval")
+      .attr("width", width)
+      .attr("height", height);
+
+    let xScale = d3
+      .scalePoint()
+      .range([margin.left, width - margin.right])
+      .domain(new_xDomain);
+    let yScale = d3
+      .scaleLinear()
+      .range([height - margin.bottom, margin.top])
+      .domain([0, maxValueY]);
+
+    let xAxis = d3.axisBottom(xScale);
+    let yAxis = d3.axisLeft(yScale);
+
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .attr(
+        "transform",
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
+      )
+      .append("text")
+      .text(themeParam.main_title)
+      .attr("class", "main-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", themeParam.main_title_color)
+      .attr("font-size", themeParam.main_title_size)
+      .attr("font-family", themeParam.main_title_font);
+
+    svg
+      .append("g")
+      .attr("class", "xAxis-title-container")
+      .attr(
+        "transform",
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          height - margin.bottom + 50
+        })`
+      )
+      .append("text")
+      .text(xaxisParam.x_title)
+      .attr("class", "xAxis-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", xaxisParam.x_title_color)
+      .attr("font-size", xaxisParam.x_title_size)
+      .attr("font-family", xaxisParam.x_title_font);
+
+    svg
+      .append("g")
+      .attr("class", "yAxis-title-container")
+      .attr(
+        "transform",
+        `translate(${margin.left / 2},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
+      )
+      .append("text")
+      .text(yaxisParam.y_title)
+      .attr("class", "yAxis-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", yaxisParam.y_title_color)
+      .attr("font-size", yaxisParam.y_title_size)
+      .attr("font-family", yaxisParam.y_title_font);
+
+    svg
+      .append("g")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(xAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "xAxis-text")
+          .attr("fill", xaxisParam.x_text_color)
+          .attr("font-size", xaxisParam.x_text_size)
+          .attr("font-family", xaxisParam.x_text_font);
+      });
+
+    svg
+      .append("g")
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(yAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "yAxis-text")
+          .attr("fill", yaxisParam.y_text_color)
+          .attr("font-size", yaxisParam.y_text_size)
+          .attr("font-family", yaxisParam.y_text_font);
+      });
+
+    const lineContainer = svg.append("g").attr("class", "line-container");
+
+    if (isGroup) {
+      const legend_container = svg
+        .append("g")
+        .attr("class", "legend-container")
+        .attr(
+          "transform",
+          `translate(${width - margin.right + 30},${margin.top + 50})`
+        );
+      legend_container
+        .append("g")
+        .attr("class", "legend-title-container")
+        .append("text")
+        .attr("x", -5)
+        .attr("y", 5)
+        .attr("class", "legend-title")
+        .text(legendParam.legend_title)
+        .attr("fill", legendParam.legend_title_color)
+        .attr("font-family", legendParam.legend_title_font)
+        .attr("font-size", legendParam.legend_title_size);
+
+      for (let i = 0; i < new_data.length; i++) {
+        lineContainer
+          .append("g")
+          .attr("class", "area-container")
+          .append("path")
+          .datum(new_data[i].line_data)
+          .attr("fill", colors[i].color)
+          .attr("opacity", chartParam.opacity)
+          .attr("stroke", "none")
+          .attr(
+            "d",
+            d3
+              .area()
+              .x(d => {
+                return xScale(d.x);
+              })
+              .y0(d => {
+                return yScale(d.ci_neg);
+              })
+              .y1(d => {
+                return yScale(d.ci_pos);
+              })
+          );
+        lineContainer
+          .append("g")
+          .attr("class", "path-container")
+          .append("path")
+          .datum(new_data[i].line_data)
+          .attr("fill", "none")
+          .attr("stroke", colors[i].color)
+          .attr("stroke-width", chartParam.line_width)
+          .attr("stroke-dasharray", chartParam.line_style)
+          .attr(
+            "d",
+            d3
+              .line()
+              .x(d => {
+                return xScale(d.x);
+              })
+              .y(d => {
+                return yScale(d.y);
+              })
+          );
+
+        legend_container
+          .append("rect")
+          .attr("class", "legend-rect-detail")
+          .attr("width", 15)
+          .attr("height", 15)
+          .attr("x", 0)
+          .attr("y", 30 * i + 20)
+          .attr("fill", colors[i].color);
+
+        legend_container
+          .append("text")
+          .attr("class", "legend-text-detail")
+          .text(new_data[i].group)
+          .attr("x", 20)
+          .attr("y", 30 * i + 33)
+          .attr("fill", legendParam.legend_text_color)
+          .attr("font-family", legendParam.legend_text_font)
+          .attr("font-size", legendParam.legend_text_size);
+      }
+    } else {
+      lineContainer
+        .append("g")
+        .attr("class", "area-container")
+        .append("path")
+        .datum(plot_data)
+        .attr("fill", chartParam.chart_color)
+        .attr("opacity", chartParam.opacity)
+        .attr("stroke", "none")
+        .attr(
+          "d",
+          d3
+            .area()
+            .x(d => {
+              return xScale(d.x);
+            })
+            .y0(d => {
+              return yScale(d.ci_neg);
+            })
+            .y1(d => {
+              return yScale(d.ci_pos);
+            })
+        );
+      lineContainer
+        .append("g")
+        .attr("class", "path-container")
+        .append("path")
+        .datum(plot_data)
+        .attr("fill", "none")
+        .attr("stroke", chartParam.chart_color)
+        .attr("stroke-width", chartParam.line_width)
+        .attr(
+          "d",
+          d3
+            .line()
+            .x(d => {
+              return xScale(d.x);
+            })
+            .y(d => {
+              return yScale(d.y);
+            })
+        );
+    }
+  };
 
   downloadButton = value => {
     const { width, height } = this.state;
@@ -658,6 +1036,31 @@ class LineConfidenceInterval extends Component {
     }
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -682,7 +1085,11 @@ class LineConfidenceInterval extends Component {
       xaxisState,
       yaxisState,
       legendState,
-      downloadUrl
+      downloadUrl,
+      category_color,
+      modalVisible,
+      resetColor,
+      isGroup
     } = this.state;
 
     const downMenu = (
@@ -704,55 +1111,51 @@ class LineConfidenceInterval extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorMpdalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange,
+            reset: resetColor
+          }}
+        />
         <div className="plot-content">
-          <div className="plot-content-item1">
+          <div className="plot-content-item1" style={{ position: "relative" }}>
+            <div
+              className="menu-down-container"
+              style={{ right: "60px", top: "100px" }}
+            >
+              <Dropdown overlay={downMenu} placement="bottomCenter">
+                <Icon
+                  type="menu"
+                  style={{
+                    fontSize: "20px",
+                    cursor: "pointer"
+                  }}
+                />
+              </Dropdown>
+            </div>
             <CloudTitleComponent
               helpBool={true}
-              title="置信区间折线图"
+              title="交互置信折线图"
               helpTitle="查看帮助"
             />
+
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
-              style={{ position: "relative" }}
+              style={{
+                position: "relative"
+              }}
             >
-              <div className="menu-down-container">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
+              <div className="plot-content-img-download">
+                <div className="LineConfidenceInterval"></div>
               </div>
-              {/* <div
-                className="tabs-container"
-                id="tabs-container"
-                style={{
-                  width: this.state.container_width,
-                  paddingTop: "40px",
-                  textAlign: "center"
-                }}
-              > */}
-              {/* <div className="charts1" key="chart1">
-                  <div className="tips-content1 tips-content">
-                    <div>
-                      <span>X: </span>
-                      <span className="data-tips1"></span>
-                    </div>
-                    <div>
-                      <span>Y: </span>
-                      <span className="value-tips1"></span>
-                    </div>
-                    <div>
-                      <span>name: </span>
-                      <span className="group-tips1"></span>
-                    </div>
-                  </div>
-                </div> */}
-              {/* </div> */}
             </div>
           </div>
 
@@ -785,7 +1188,214 @@ class LineConfidenceInterval extends Component {
                   diagramFn={() => this.diagramFn("graphState")}
                   chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={graphState}></ItemListContainer>
+                <ItemListContainer tips={graphState}>
+                  {isGroup ? (
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        selectList: coloArr,
+                        isModal: true,
+                        modalContent: this.modalContent
+                      }}
+                    />
+                  ) : (
+                    <div className="chart-color cancel-border-bottom">
+                      <div className="chart-color-item1 new-chart-title">
+                        图表颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: chartParam.chart_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(chartParam.chart_color)}
+                        </div>
+                        <div className="chartParam-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div
+                    className="chart-style cancel-border-bottom"
+                    style={{
+                      paddingBottom: 0,
+                      paddingTop: "0px"
+                    }}
+                  >
+                    <div className="chart-style-item1 new-chart-title">
+                      图表透明度
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        paddingLeft: "10px"
+                      }}
+                    >
+                      <Slider
+                        min={0}
+                        max={1}
+                        step={0.1}
+                        value={Number(chartParam.opacity)}
+                        onChange={value =>
+                          this.formValueChange(value, "opacity", "chartParam")
+                        }
+                        style={{
+                          width: 220,
+                          marginLeft: 0,
+                          marginRight: 0,
+                          position: "relative",
+                          top: 0
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    className="chart-style cancel-border-bottom"
+                    style={{
+                      paddingTop: 0
+                    }}
+                  >
+                    <div className="chart-style-item1 new-chart-title"></div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        paddingLeft: "8px"
+                      }}
+                    >
+                      <span>0</span>
+                      <Input
+                        style={{
+                          width: "52px",
+                          marginLeft: "80px",
+                          marginRight: "70px"
+                        }}
+                        disabled={true}
+                        value={chartParam.opacity}
+                      />
+                      <span>1</span>
+                    </div>
+                  </div>
+
+                  {/* <ChartCheckComponent
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "add_grid",
+                      check_name: "网格线",
+                      element_name: "图表样式",
+                      formValueChange: this.formValueChange
+                    }}
+                  /> */}
+
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "ci",
+                      element_name: "置信度",
+                      formValueChange: this.formValueChange,
+                      radioArr: [
+                        { name: "0.99", value: "99" },
+                        { name: "0.95", value: "95" },
+                        { name: "0.9", value: "90" }
+                      ]
+                    }}
+                  />
+
+                  <div
+                    className="chart-style cancel-border-bottom"
+                    style={{
+                      paddingBottom: 0,
+                      paddingTop: "0px"
+                    }}
+                  >
+                    <div className="chart-style-item1 new-chart-title">
+                      线条粗细
+                    </div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        paddingLeft: "10px"
+                      }}
+                    >
+                      <Slider
+                        min={0}
+                        max={10}
+                        step={0.1}
+                        value={Number(chartParam.line_width)}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "line_width",
+                            "chartParam"
+                          )
+                        }
+                        style={{
+                          width: 220,
+                          marginLeft: 0,
+                          marginRight: 0,
+                          position: "relative",
+                          top: 0
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    className="chart-style cancel-border-bottom"
+                    style={{
+                      paddingTop: 0
+                    }}
+                  >
+                    <div className="chart-style-item1 new-chart-title"></div>
+                    <div
+                      className="chart-style-item2 new-right-element"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        paddingLeft: "8px"
+                      }}
+                    >
+                      <span>0</span>
+                      <Input
+                        style={{
+                          width: "52px",
+                          marginLeft: "80px",
+                          marginRight: "70px"
+                        }}
+                        disabled={true}
+                        value={chartParam.line_width}
+                      />
+                      <span>10</span>
+                    </div>
+                  </div>
+
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "line_style",
+                      element_name: "线条样式",
+                      selectArr: lineShapeArr,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                </ItemListContainer>
 
                 <ThemeSet
                   themeState={themeState}
@@ -832,7 +1442,9 @@ class LineConfidenceInterval extends Component {
                       param_name: "xaxisParam",
                       text_font: "x_text_font",
                       text_size: "x_text_size",
-                      formValueChange: this.formValueChange,
+                      formValueChange: (value, name, param_name) => {
+                        this.formValueChange(value, name, param_name, "tag");
+                      },
                       classType: "xaxis-text-color",
                       color_key: "x_text_color",
                       isTag: true
@@ -864,45 +1476,53 @@ class LineConfidenceInterval extends Component {
                       param_name: "yaxisParam",
                       text_font: "y_text_font",
                       text_size: "y_text_size",
-                      formValueChange: this.formValueChange,
+                      formValueChange: (value, name, param_name) => {
+                        this.formValueChange(value, name, param_name, "tag");
+                      },
                       classType: "yaxis-text-color",
                       color_key: "y_text_color",
                       isTag: true
                     }}
                   />
                 </ItemListContainer>
+                {isGroup ? (
+                  <LegendSet
+                    legendState={legendState}
+                    diagramFn={() => this.diagramFn("legendState")}
+                    chartOpen={chartOpen}
+                  />
+                ) : null}
 
-                <LegendSet
-                  legendState={legendState}
-                  diagramFn={() => this.diagramFn("legendState")}
-                  chartOpen={chartOpen}
-                />
-                <ItemListContainer tips={legendState}>
-                  <TextStyleComponent
-                    {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      title: "legend_title",
-                      title_font: "legend_title_font",
-                      title_size: "legend_title_size",
-                      formValueChange: this.formValueChange,
-                      classType: "legend-title-color",
-                      color_key: "legend_title_color"
-                    }}
-                  />
-                  <TagStyleComponent
-                    {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      text_font: "legend_text_font",
-                      text_size: "legend_text_size",
-                      formValueChange: this.formValueChange,
-                      classType: "legend-text-color",
-                      color_key: "legend_text_color",
-                      isTag: true
-                    }}
-                  />
-                </ItemListContainer>
+                {isGroup ? (
+                  <ItemListContainer tips={legendState}>
+                    <TextStyleComponent
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        title: "legend_title",
+                        title_font: "legend_title_font",
+                        title_size: "legend_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "legend-title-color",
+                        color_key: "legend_title_color"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        text_font: "legend_text_font",
+                        text_size: "legend_text_size",
+                        formValueChange: (value, name, param_name) => {
+                          this.formValueChange(value, name, param_name, "tag");
+                        },
+                        classType: "legend-text-color",
+                        color_key: "legend_text_color",
+                        isTag: true
+                      }}
+                    />
+                  </ItemListContainer>
+                ) : null}
               </ul>
             </AdjustmentContainer>
           </div>

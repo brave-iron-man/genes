@@ -1,16 +1,7 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
-import {
-  Select,
-  Checkbox,
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Slider,
-  InputNumber
-} from "antd";
+import { Menu, Dropdown, Icon, message, InputNumber } from "antd";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -28,9 +19,11 @@ import {
   coloArr,
   valueArr,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartOpacity,
+  ChartCheckComponent
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -43,8 +36,6 @@ import {
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
-
-const { Option } = Select;
 
 class ViolinPlot extends Component {
   constructor(...props) {
@@ -969,151 +960,55 @@ class ViolinPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
-                      }
-                    >
-                      {coloArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                    <IconFontSymbol
-                      icon={"icon-add_group"}
-                      style={{
-                        marginLeft: "10px",
-                        fontSize: "20px",
-                        cursor: "pointer"
-                      }}
-                      onClick={this.modalContent}
-                    />
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      formValueChange: this.formValueChange,
+                      selectList: coloArr,
+                      isModal: true,
+                      modalContent: this.modalContent
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      图表样式
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.add_box}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.checked,
-                            "add_box",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        <span className="check-val">添加盒型图</span>
-                      </Checkbox>
-                    </div>
-                  </div>
+                  <ChartCheckComponent
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "add_box",
+                      formValueChange: this.formValueChange,
+                      element_name: "图表样式",
+                      check_name: "添加盒型图"
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      填充透明度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <IconFont
-                        icon="icon-transparent"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                      <Slider
-                        min={0}
-                        max={1}
-                        step={0.1}
-                        value={chartParam.opacity_scale}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "opacity_scale",
-                            "chartParam"
-                          )
-                        }
-                        style={{
-                          width: 144,
-                          marginLeft: 20,
-                          marginRight: 20,
-                          position: "relative",
-                          top: 2
-                        }}
-                      />
-                      <IconFont
-                        icon="icon-opaque"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                    </div>
-                  </div>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      核函数带宽
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <IconFont
-                        icon="icon-sharp1"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                      <Slider
-                        min={0.04}
-                        max={0.3}
-                        step={0.005}
-                        value={chartParam.banwidth_scale}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "banwidth_scale",
-                            "chartParam"
-                          )
-                        }
-                        style={{
-                          width: 144,
-                          marginLeft: 20,
-                          marginRight: 20,
-                          position: "relative",
-                          top: 2
-                        }}
-                      />
-                      <IconFont
-                        icon="icon-smooth"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <ChartOpacity
+                    {...{
+                      name: "opacity_scale",
+                      param_name: "chartParam",
+                      param: chartParam,
+                      min: 0,
+                      max: 1,
+                      step: 0.1,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+
+                  <ChartOpacity
+                    {...{
+                      name: "banwidth_scale",
+                      param_name: "chartParam",
+                      param: chartParam,
+                      min: 0.04,
+                      max: 0.3,
+                      step: 0.005,
+                      formValueChange: this.formValueChange,
+                      element_name: "核函数带宽",
+                      prevIcon: "icon-sharp1",
+                      nextIcon: "icon-smooth"
+                    }}
+                  />
                 </ItemListContainer>
 
                 <XaxisSet

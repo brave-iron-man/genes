@@ -1,15 +1,5 @@
 import React, { Component } from "react";
-import {
-  Input,
-  Select,
-  message,
-  Radio,
-  Switch,
-  Menu,
-  Dropdown,
-  Icon,
-  Tooltip
-} from "antd";
+import { Input, Select, message, Menu, Dropdown, Icon, Tooltip } from "antd";
 import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -21,8 +11,13 @@ import {
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
   heatMapcoloArr,
-  SelectPlotType,
-  ColorColpickComponent
+  ColorColpickComponent,
+  ChartSelectPlotType,
+  ChartSelectIconPlot,
+  ChartSelectPlot,
+  ChartRadioComponent,
+  ChartInputPlot,
+  ChartSwitchPlot
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -839,56 +834,36 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-type" style={{ paddingBottom: "0" }}>
-                    <div className="chart-type-item1 new-chart-title">
-                      图表类型
-                    </div>
-                    <SelectPlotType
-                      imageTypeArr={imageTypeArr}
-                      selectIconMethod={value =>
-                        this.formValueChange(value, "type", "chartParam")
-                      }
-                      value={chartParam.type}
-                    />
-                  </div>
+                  <ChartSelectPlotType
+                    {...{
+                      imageTypeArr: imageTypeArr,
+                      name: "type",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
                   <div
                     style={{
                       display: chartParam.type == "combine" ? "none" : "block"
                     }}
                   >
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        图形样式
-                      </div>
-                      <Select
-                        value={chartParam.style}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(value, "style", "chartParam")
-                        }
-                      >
-                        {(chartParam.type == "gfull" ||
-                        chartParam.type == "gupper" ||
-                        chartParam.type == "glower"
-                          ? plot_arr_other
-                          : plot_arr
-                        ).map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              <span>
-                                <IconFontSymbol
-                                  icon={item.icon}
-                                  style={{ fontSize: "14px" }}
-                                />
-                              </span>
-                              <span style={{ marginRight: "10px" }}></span>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <ChartSelectIconPlot
+                      {...{
+                        param_name: "chartParam",
+                        name: "style",
+                        param: chartParam,
+                        element_name: "图形样式",
+                        selectIconList:
+                          chartParam.type == "gfull" ||
+                          chartParam.type == "gupper" ||
+                          chartParam.type == "glower"
+                            ? plot_arr_other
+                            : plot_arr,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
                   </div>
 
                   <div
@@ -901,26 +876,16 @@ class Correlation extends Component {
                           : "none"
                     }}
                   >
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        主题样式
-                      </div>
-                      <Select
-                        value={chartParam.gg_theme}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(value, "gg_theme", "chartParam")
-                        }
-                      >
-                        {theme_arr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "gg_theme",
+                        selectArr: theme_arr,
+                        element_name: "主题样式",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
                   </div>
 
                   <div
@@ -928,69 +893,27 @@ class Correlation extends Component {
                       display: chartParam.type == "combine" ? "block" : "none"
                     }}
                   >
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        上三角样式
-                      </div>
-                      <Select
-                        value={chartParam.upper_style}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "upper_style",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        {plot_arr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              <span>
-                                <IconFontSymbol
-                                  icon={item.icon}
-                                  style={{ fontSize: "14px" }}
-                                />
-                              </span>
-                              <span style={{ marginRight: "10px" }}></span>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <ChartSelectIconPlot
+                      {...{
+                        param_name: "chartParam",
+                        name: "upper_style",
+                        param: chartParam,
+                        element_name: "上三角样式",
+                        selectIconList: plot_arr,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
 
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        下三角样式
-                      </div>
-                      <Select
-                        value={chartParam.lower_style}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "lower_style",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        {plot_arr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              <span>
-                                <IconFontSymbol
-                                  icon={item.icon}
-                                  style={{ fontSize: "14px" }}
-                                />
-                              </span>
-                              <span style={{ marginRight: "10px" }}></span>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <ChartSelectIconPlot
+                      {...{
+                        param_name: "chartParam",
+                        name: "lower_style",
+                        param: chartParam,
+                        element_name: "下三角样式",
+                        selectIconList: plot_arr,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
                   </div>
 
                   <div
@@ -998,26 +921,17 @@ class Correlation extends Component {
                       display: chartParam.style == "shade" ? "block" : "none"
                     }}
                   >
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        添加阴影
-                      </div>
-                      <Select
-                        value={chartParam.addshade}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(value, "addshade", "chartParam")
-                        }
-                      >
-                        {shadow_arr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "addshade",
+                        selectArr: shadow_arr,
+                        element_name: "添加阴影",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+
                     <ColorColpickComponent
                       {...{
                         classType: "shadow-color",
@@ -1028,43 +942,30 @@ class Correlation extends Component {
                     />
                   </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      显示对角
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "diag",
-                            "chartParam"
-                          )
-                        }
-                        value={chartParam.diag}
-                      >
-                        <Radio value={true}>显示</Radio>
-                        <Radio value={false}>隐藏</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "diag",
+                      element_name: "显示对角",
+                      formValueChange: this.formValueChange,
+                      radioArr: [
+                        { name: "显示", value: true },
+                        { name: "隐藏", value: false }
+                      ]
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      全局字体
-                    </div>
-                    <Select
-                      value={chartParam.family}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "family", "chartParam")
-                      }
-                    >
-                      <Option value="sans">sans</Option>
-                      <Option value="serif">serif</Option>
-                      <Option value="mono">mono</Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "family",
+                      selectArr: ["sans", "serif", "mono"],
+                      element_name: "全局字体",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <ParameterSet
@@ -1073,64 +974,41 @@ class Correlation extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={parameterState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      数据处理
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "scale",
-                            "chartParam"
-                          )
-                        }
-                        value={chartParam.scale}
-                      >
-                        <Radio value={"none"}>无</Radio>
-                        <Radio value={"log10"}>log10</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "scale",
+                      element_name: "数据处理",
+                      formValueChange: this.formValueChange,
+                      radioArr: [
+                        { name: "无", value: "none" },
+                        { name: "log10", value: "log10" }
+                      ]
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      相关性算法
-                    </div>
-                    <Select
-                      value={chartParam.cor_method}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "cor_method", "chartParam")
-                      }
-                    >
-                      <Option value="pearson">pearson</Option>
-                      <Option value="kendall">kendall</Option>
-                      <Option value="spearman">spearman</Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "cor_method",
+                      selectArr: ["pearson", "kendall", "spearman"],
+                      element_name: "相关性算法",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      排序方式
-                    </div>
-                    <Select
-                      value={chartParam.order_cor}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "order_cor", "chartParam")
-                      }
-                    >
-                      {sort_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "order_cor",
+                      selectArr: sort_arr,
+                      element_name: "排序方式",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
                   <div
                     style={{
@@ -1138,30 +1016,16 @@ class Correlation extends Component {
                         chartParam.order_cor == "hclust" ? "block" : "none"
                     }}
                   >
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        聚类方式
-                      </div>
-                      <Select
-                        value={chartParam.hclust_method}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "hclust_method",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        {clustering_arr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "hclust_method",
+                        selectArr: clustering_arr,
+                        element_name: "聚类方式",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
 
                     <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
@@ -1169,22 +1033,15 @@ class Correlation extends Component {
                       </div>
                     </div>
 
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        数目
-                      </div>
-                      <Input
-                        value={chartParam.rect_num}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "rect_num",
-                            "chartParam"
-                          )
-                        }
-                        className="caption-item2 new-right-element"
-                      />
-                    </div>
+                    <ChartInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "rect_num",
+                        element_name: "数目",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
 
                     <ColorColpickComponent
                       {...{
@@ -1193,38 +1050,28 @@ class Correlation extends Component {
                         isChart: true
                       }}
                     />
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        宽度
-                      </div>
-                      <Input
-                        value={chartParam.rect_lwd}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "rect_lwd",
-                            "chartParam"
-                          )
-                        }
-                        placeholder="整数[1,5]"
-                        className="caption-item2 new-right-element"
-                      />
-                    </div>
+
+                    <ChartInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "rect_lwd",
+                        element_name: "宽度",
+                        placeholder: "整数[1,5]",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
                   </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      系数值
-                    </div>
-                    <div className="chart-style-item2">
-                      <Switch
-                        checked={chartParam.addCoef}
-                        onChange={e =>
-                          this.formValueChange(e, "addCoef", "chartParam")
-                        }
-                      />
-                    </div>
-                  </div>
+                  <ChartSwitchPlot
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "addCoef",
+                      formValueChange: this.formValueChange,
+                      element_name: "系数值"
+                    }}
+                  />
 
                   <div
                     style={{ display: chartParam.addCoef ? "block" : "none" }}
@@ -1237,110 +1084,64 @@ class Correlation extends Component {
                         title: "系数值颜色"
                       }}
                     />
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        系数值大小
-                      </div>
-                      <Select
-                        value={chartParam.number_cex}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "number_cex",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        {correlation_arr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item}>
-                              {item}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
 
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        小数位数
-                      </div>
-                      <Select
-                        value={chartParam.number_digits}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "number_digits",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        {number_arr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item}>
-                              {item}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "number_cex",
+                        selectArr: correlation_arr,
+                        element_name: "系数值大小",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "number_digits",
+                        selectArr: number_arr,
+                        element_name: "小数位数",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
                   </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      显著性标识
-                    </div>
-                    <div className="chart-style-item2">
-                      <Switch
-                        checked={chartParam.add_insig}
-                        onChange={e =>
-                          this.formValueChange(e, "add_insig", "chartParam")
-                        }
-                      />
-                    </div>
-                  </div>
+                  <ChartSwitchPlot
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "add_insig",
+                      formValueChange: this.formValueChange,
+                      element_name: "显著性标识"
+                    }}
+                  />
 
                   <div
                     style={{ display: chartParam.add_insig ? "block" : "none" }}
                   >
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        显著水平
-                      </div>
-                      <Select
-                        value={chartParam.sig_level}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(value, "sig_level", "chartParam")
-                        }
-                      >
-                        <Option value="0.01">0.01</Option>
-                        <Option value="0.05">0.05</Option>
-                      </Select>
-                    </div>
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "sig_level",
+                        selectArr: [0.01, 0.05],
+                        element_name: "显著水平",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
 
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        标识类型
-                      </div>
-                      <Select
-                        value={chartParam.insig}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(value, "insig", "chartParam")
-                        }
-                      >
-                        {sign_arr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "insig",
+                        selectArr: sign_arr,
+                        element_name: "标识类型",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
 
                     <ColorColpickComponent
                       {...{
@@ -1351,26 +1152,16 @@ class Correlation extends Component {
                       }}
                     />
 
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        标识大小
-                      </div>
-                      <Select
-                        value={chartParam.pch_cex}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(value, "pch_cex", "chartParam")
-                        }
-                      >
-                        {correlation_arr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item}>
-                              {item}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "pch_cex",
+                        selectArr: correlation_arr,
+                        element_name: "标识大小",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
                   </div>
                 </ItemListContainer>
 

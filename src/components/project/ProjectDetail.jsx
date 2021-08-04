@@ -128,7 +128,8 @@ const plotRoute = [
   "CloudRain",
   "InteFunnelPlot",
   "VerticalLollipop",
-  "MatchstickPlot"
+  "MatchstickPlot",
+  "InteConfLine"
 ];
 // 绘图、云分析回退
 const goObj = {

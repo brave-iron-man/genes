@@ -5,8 +5,6 @@ import {
   Menu,
   Dropdown,
   Icon,
-  InputNumber,
-  Radio,
   Slider,
   Input,
   Popover,
@@ -24,7 +22,10 @@ import {
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
   WordCloudColorArr,
-  ColorColpickComponent
+  ColorColpickComponent,
+  ChartSelectPlot,
+  ChartInputNumberPlot,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
@@ -797,26 +798,19 @@ class WordCloudImg extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      图表形状
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "mask_type",
-                            "chartParam"
-                          )
-                        }
-                        value={chartParam.mask_type}
-                      >
-                        <Radio value="origin">模板</Radio>
-                        <Radio value="custom">自定义</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      name: "mask_type",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      element_name: "图表形状",
+                      radioArr: [
+                        { name: "摸板", value: "origin" },
+                        { name: "自定义", value: "custom" }
+                      ],
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
                   <div
                     className="chart-color cancel-border-bottom"
@@ -911,26 +905,19 @@ class WordCloudImg extends Component {
                     }}
                   />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      清晰度
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <InputNumber
-                        value={chartParam.scale}
-                        min={0.2}
-                        max={5}
-                        step={0.1}
-                        onChange={e =>
-                          this.formValueChange(e, "scale", "chartParam")
-                        }
-                        placeholder="取值范围[0.2-5]，默认值1"
-                        type="number"
-                        className="caption-item2"
-                        style={{ width: "230px" }}
-                      />
-                    </div>
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "scale",
+                      min: 0.2,
+                      max: 5,
+                      step: 0.1,
+                      element_name: "清晰度",
+                      placeholder: "取值范围[0.2-5]，默认值1",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <BorderLineSet
@@ -939,30 +926,19 @@ class WordCloudImg extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={borderLineState}>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      粗细
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <InputNumber
-                        value={borderLineParam.contour_width}
-                        min={0}
-                        max={100}
-                        step={1}
-                        onChange={e =>
-                          this.formValueChange(
-                            e,
-                            "contour_width",
-                            "borderLineParam"
-                          )
-                        }
-                        placeholder="取值范围[0-100]，默认值0"
-                        type="number"
-                        className="caption-item2"
-                        style={{ width: "230px" }}
-                      />
-                    </div>
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: borderLineParam,
+                      param_name: "borderLineParam",
+                      name: "contour_width",
+                      min: 0,
+                      max: 100,
+                      step: 1,
+                      element_name: "粗细",
+                      placeholder: "取值范围[0-100]，默认值0",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                   <ColorColpickComponent
                     {...{
                       classType: "border-color",
@@ -978,106 +954,68 @@ class WordCloudImg extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={wordState}>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      字体
-                    </div>
-                    <Select
-                      value={wordParam.font_path}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "font_path", "wordParam")
-                      }
-                    >
-                      {font_list.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: wordParam,
+                      param_name: "wordParam",
+                      name: "font_path",
+                      element_name: "字体",
+                      selectArr: font_list,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      最小词字号
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <InputNumber
-                        value={wordParam.min_font_size}
-                        min={1}
-                        max={20}
-                        step={1}
-                        onChange={e =>
-                          this.formValueChange(e, "min_font_size", "wordParam")
-                        }
-                        placeholder="取值范围[1-20]，默认值4"
-                        type="number"
-                        className="caption-item2"
-                        style={{ width: "230px" }}
-                      />
-                    </div>
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: wordParam,
+                      param_name: "wordParam",
+                      name: "min_font_size",
+                      min: 0,
+                      max: 20,
+                      step: 1,
+                      element_name: "最小词字号",
+                      placeholder: "取值范围[1-20]，默认值4",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      最大词字号
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <InputNumber
-                        value={wordParam.max_font_size}
-                        min={60}
-                        step={1}
-                        onChange={e =>
-                          this.formValueChange(e, "max_font_size", "wordParam")
-                        }
-                        placeholder="取值范围[60,+∞)，默认值100"
-                        type="number"
-                        className="caption-item2"
-                        style={{ width: "230px" }}
-                      />
-                    </div>
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: wordParam,
+                      param_name: "wordParam",
+                      name: "max_font_size",
+                      min: 60,
+                      step: 1,
+                      element_name: "最大词字号",
+                      placeholder: "取值范围[60,+∞)，默认值100",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      词语个数
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <InputNumber
-                        value={wordParam.max_words}
-                        onChange={e =>
-                          this.formValueChange(e, "max_words", "wordParam")
-                        }
-                        placeholder="取值范围无限制"
-                        type="number"
-                        className="caption-item2"
-                        style={{ width: "230px" }}
-                      />
-                    </div>
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: wordParam,
+                      param_name: "wordParam",
+                      name: "max_words",
+                      element_name: "词语个数",
+                      placeholder: "取值范围无限制",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      重复词
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "repeat",
-                            "wordParam"
-                          )
-                        }
-                        value={wordParam.repeat}
-                      >
-                        <Radio value={true}>允许</Radio>
-                        <Radio value={false}>不允许</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      name: "repeat",
+                      param: wordParam,
+                      param_name: "wordParam",
+                      element_name: "重复词",
+                      radioArr: [
+                        { name: "允许", value: true },
+                        { name: "不允许", value: false }
+                      ],
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
                   <div
                     className="chart-style cancel-border-bottom"

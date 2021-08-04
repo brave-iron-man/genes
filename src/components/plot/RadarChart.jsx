@@ -1,17 +1,7 @@
 import React, { Component } from "react";
 import Highcharts from "highcharts";
 import highchartsMore from "highcharts/highcharts-more";
-import {
-  Input,
-  Select,
-  Checkbox,
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Slider,
-  InputNumber
-} from "antd";
+import { Checkbox, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -29,9 +19,12 @@ import {
   coloArr,
   valueArr,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlot,
+  ChartInputNumberPlot,
+  ChartOpacity
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -50,7 +43,6 @@ import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
 
 highchartsMore(Highcharts);
-const { Option } = Select;
 let lineShapeArr = [
   {
     value: "Solid",
@@ -916,38 +908,17 @@ class RadarChart extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
-                      }
-                    >
-                      {coloArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                    <IconFontSymbol
-                      icon={"icon-add_group"}
-                      style={{
-                        marginLeft: "10px",
-                        fontSize: "20px",
-                        cursor: "pointer"
-                      }}
-                      onClick={this.modalContent}
-                    />
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      selectList: coloArr,
+                      formValueChange: this.formValueChange,
+                      isModal: true,
+                      modalContent: this.modalContent
+                    }}
+                  />
 
                   <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
@@ -1010,86 +981,42 @@ class RadarChart extends Component {
                       </Checkbox>
                     </div>
                   </div>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      水平线数目
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <InputNumber
-                        value={chartParam.amount_number}
-                        min={2}
-                        onChange={e =>
-                          this.formValueChange(e, "amount_number", "chartParam")
-                        }
-                        type="number"
-                        className="caption-item2"
-                        style={{ width: "220px" }}
-                      />
-                    </div>
-                  </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      线条样式
-                    </div>
-                    <Select
-                      value={chartParam.line_style}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "line_style", "chartParam")
+                  <ChartInputNumberPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "amount_number",
+                      min: 2,
+                      formValueChange: this.formValueChange,
+                      element_name: "水平线数目"
+                    }}
+                  />
+
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "line_style",
+                      formValueChange: this.formValueChange,
+                      selectArr: lineShapeArr,
+                      element_name: "线条样式"
+                    }}
+                  />
+
+                  <ChartOpacity
+                    {...{
+                      name: "opacity_scale",
+                      param_name: "chartParam",
+                      param: chartParam,
+                      min: 0,
+                      max: 1,
+                      step: 0.1,
+                      formValueChange: value => {
+                        this.transparencyChange(value, "opacity_scale");
                       }
-                    >
-                      {lineShapeArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      填充透明度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <IconFont
-                        icon="icon-transparent"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                      <Slider
-                        min={0}
-                        max={1}
-                        step={0.1}
-                        value={chartParam.opacity_scale}
-                        onChange={value =>
-                          this.transparencyChange(value, "opacity_scale")
-                        }
-                        style={{
-                          width: 144,
-                          marginLeft: 20,
-                          marginRight: 20,
-                          position: "relative",
-                          top: 2
-                        }}
-                      />
-                      <IconFont
-                        icon="icon-opaque"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                    </div>
-                  </div>
+                    }}
+                  />
                 </ItemListContainer>
 
                 <ThemeSet

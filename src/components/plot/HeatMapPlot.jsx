@@ -1,16 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import {
-  Input,
-  Select,
-  Checkbox,
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Radio,
-  Slider
-} from "antd";
+import { Input, Checkbox, Menu, Dropdown, Icon, message, Slider } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
@@ -43,14 +33,15 @@ import {
   valueArr,
   heatMapColor,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartRadioComponent,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 
-const { Option } = Select;
 const CheckboxGroup = Checkbox.Group;
 
 class HeatMapPlot extends Component {
@@ -1038,7 +1029,7 @@ class HeatMapPlot extends Component {
 
   radioChange = (e, name) => {
     const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.value;
+    chartParam[name] = e;
     this.setState(
       {
         chartParam: chartParam
@@ -1050,7 +1041,7 @@ class HeatMapPlot extends Component {
     if (name == "show_group") {
       this.setState(
         {
-          groupHeight: e.target.value === "1" ? 20 : -2
+          groupHeight: e === "1" ? 20 : -2
         },
         () => {
           this.drawChart();
@@ -2467,124 +2458,81 @@ class HeatMapPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
-                      }
-                    >
-                      {heatMapcoloArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                    <IconFontSymbol
-                      icon={"icon-add_group"}
-                      style={{
-                        marginLeft: "10px",
-                        fontSize: "20px",
-                        cursor: "pointer"
-                      }}
-                      onClick={this.modalContent}
-                    />
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      formValueChange: this.formValueChange,
+                      modalContent: this.modalContent,
+                      isModal: true,
+                      selectList: heatMapcoloArr
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      显示分组
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "show_group")}
-                        value={chartParam.show_group}
-                        disabled={is_group}
-                      >
-                        <Radio value="1">是</Radio>
-                        <Radio value="0">否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "show_group",
+                      element_name: "显示分组",
+                      formValueChange: value => {
+                        this.radioChange(value, "show_group");
+                      },
+                      radioArr: [
+                        { name: "是", value: "1" },
+                        { name: "否", value: "0" }
+                      ],
+                      disabled: is_group
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      分组颜色
-                    </div>
-                    <Select
-                      value={chartParam.group_color}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "group_color", "chartParam")
-                      }
-                      disabled={chartParam.show_group == "1" ? false : true}
-                    >
-                      {coloArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                    <IconFontSymbol
-                      icon={"icon-add_group"}
-                      style={{
-                        marginLeft: "10px",
-                        fontSize: "20px",
-                        cursor: "pointer"
-                      }}
-                      onClick={this.modalContentGroup}
-                    />
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "group_color",
+                      formValueChange: this.formValueChange,
+                      modalContent: this.modalContentGroup,
+                      isModal: true,
+                      selectList: coloArr,
+                      element_name: "分组颜色",
+                      disabled: chartParam.show_group == "1" ? false : true
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      显示聚类
-                    </div>
-                    <Select
-                      value={chartParam.clustering}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "clustering", "chartParam")
-                      }
-                    >
-                      <Option value="cols_rows">行列</Option>
-                      <Option value="cols">列</Option>
-                      <Option value="rows">行</Option>
-                      <Option value="none">无</Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "clustering",
+                      selectArr: [
+                        { name: "行列", value: "cols_rows" },
+                        { name: "列", value: "cols" },
+                        { name: "行", value: "rows" },
+                        { name: "无", value: "none" }
+                      ],
+                      element_name: "显示聚类",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      显示名称
-                    </div>
-                    <Select
-                      value={chartParam.show_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "show_name", "chartParam")
-                      }
-                    >
-                      <Option value="cols_rows">行列</Option>
-                      <Option value="rows">行</Option>
-                      <Option value="cols">列</Option>
-                      <Option value="none">无</Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "show_name",
+                      selectArr: [
+                        { name: "行列", value: "cols_rows" },
+                        { name: "列", value: "cols" },
+                        { name: "行", value: "rows" },
+                        { name: "无", value: "none" }
+                      ],
+                      element_name: "显示名称",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+
                   {chartParam.show_name == "cols_rows" ||
                   chartParam.show_name == "rows" ? (
                     <div>
@@ -2628,20 +2576,21 @@ class HeatMapPlot extends Component {
                     </div>
                   </div>
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      是否斜体
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e => this.radioChange(e, "latin_italics")}
-                        value={chartParam.latin_italics}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "latin_italics",
+                      element_name: "是否斜体",
+                      formValueChange: value => {
+                        this.radioChange(value, "latin_italics");
+                      },
+                      radioArr: [
+                        { name: "是", value: true },
+                        { name: "否", value: false }
+                      ]
+                    }}
+                  />
 
                   <div
                     className="chart-style cancel-border-bottom"

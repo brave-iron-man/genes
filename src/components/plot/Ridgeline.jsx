@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Select, Menu, Dropdown, Icon, message, Radio, Slider } from "antd";
+import { Select, Menu, Dropdown, Icon, message } from "antd";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -23,9 +23,12 @@ import {
   coloArr,
   valueArr,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlot,
+  ChartRadioComponent,
+  ChartOpacity
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   ChartSet,
   ThemeSet,
@@ -1001,62 +1004,32 @@ class Ridgeline extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      颜色模式
-                    </div>
-                    <Radio.Group
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "color_type",
-                          "chartParam"
-                        )
-                      }
-                      value={chartParam.color_type}
-                    >
-                      <Radio value="more_color">彩色</Radio>
-                      <Radio value="sign_color">单色</Radio>
-                    </Radio.Group>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "color_type",
+                      element_name: "颜色模式",
+                      formValueChange: this.formValueChange,
+                      radioArr: [
+                        { name: "彩色", value: "more_color" },
+                        { name: "单色", value: "sign_color" }
+                      ]
+                    }}
+                  />
 
                   {chartParam.color_type == "more_color" ? (
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        图表颜色
-                      </div>
-                      <Select
-                        value={chartParam.color_name}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "color_name",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        {coloArr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              <div className="select-icon-column">
-                                <IconFontSymbol icon={item.icon} />
-                                <span>{item.name}</span>
-                              </div>
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                      <IconFontSymbol
-                        icon={"icon-add_group"}
-                        style={{
-                          marginLeft: "10px",
-                          fontSize: "20px",
-                          cursor: "pointer"
-                        }}
-                        onClick={this.modalContent}
-                      />
-                    </div>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        selectList: coloArr,
+                        isModal: true,
+                        modalContent: this.modalContent
+                      }}
+                    />
                   ) : (
                     <div
                       className="color-template-box"
@@ -1087,69 +1060,28 @@ class Ridgeline extends Component {
                     </div>
                   )}
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      透明度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <IconFont
-                        icon="icon-transparent"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                      <Slider
-                        min={0}
-                        max={1}
-                        step={0.1}
-                        value={Number(chartParam.opacity)}
-                        onChange={value =>
-                          this.formValueChange(value, "opacity", "chartParam")
-                        }
-                        style={{
-                          width: 160,
-                          marginLeft: 20,
-                          marginRight: 20,
-                          position: "relative",
-                          top: 2
-                        }}
-                      />
-                      <IconFont
-                        icon="icon-opaque"
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          color: "#cccccc"
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <ChartOpacity
+                    {...{
+                      name: "opacity",
+                      param_name: "chartParam",
+                      param: chartParam,
+                      min: 0,
+                      max: 1,
+                      step: 0.1,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      线条样式
-                    </div>
-                    <Select
-                      value={chartParam.line_style}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "line_style", "chartParam")
-                      }
-                    >
-                      {lineShapeArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "line_style",
+                      formValueChange: this.formValueChange,
+                      element_name: "线条样式",
+                      selectArr: lineShapeArr
+                    }}
+                  />
 
                   <div
                     className="color-template-box"

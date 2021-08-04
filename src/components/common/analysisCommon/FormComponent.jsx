@@ -11,7 +11,8 @@ import {
   Switch,
   Dropdown,
   Menu,
-  Modal
+  Modal,
+  InputNumber
 } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { font_list, fontsize_list } from "../../../utils/tableMethods";
@@ -3162,6 +3163,345 @@ class TagStyleComponent extends Component {
   }
 }
 
+class ChartColorSelect extends Component {
+  render() {
+    return (
+      <div>
+        <div className="chart-color">
+          <div className="chart-color-item1 new-chart-title">
+            {this.props.element_name ? this.props.element_name : "图表颜色"}
+          </div>
+          <Select
+            value={this.props.param[this.props.name]}
+            className="chart-color-select new-right-element"
+            onChange={value =>
+              this.props.formValueChange(
+                value,
+                this.props.name,
+                this.props.param_name
+              )
+            }
+            disabled={this.props.disabled}
+          >
+            {this.props.selectList.map((item, index) => {
+              return (
+                <Option key={index} value={item.value}>
+                  <div className="select-icon-column">
+                    <IconFontSymbol icon={item.icon} />
+                    <span>{item.name}</span>
+                  </div>
+                </Option>
+              );
+            })}
+          </Select>
+          {this.props.isModal ? (
+            <IconFontSymbol
+              icon={"icon-add_group"}
+              style={{
+                marginLeft: "10px",
+                fontSize: "20px",
+                cursor: "pointer"
+              }}
+              onClick={this.props.modalContent}
+            />
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+}
+
+class ChartSelectPlotType extends Component {
+  render() {
+    return (
+      <div
+        className="chart-type cancel-border-bottom"
+        style={{ paddingBottom: "0" }}
+      >
+        <div className="chart-type-item1 new-chart-title">图表类型</div>
+        <SelectPlotType
+          imageTypeArr={this.props.imageTypeArr}
+          selectIconMethod={value =>
+            this.props.formValueChange(
+              value,
+              this.props.name,
+              this.props.param_name
+            )
+          }
+          value={this.props.param[this.props.name]}
+        />
+      </div>
+    );
+  }
+}
+
+class ChartRadioComponent extends Component {
+  render() {
+    return (
+      <div className="chart-style cancel-border-bottom">
+        <div className="chart-style-item1 new-chart-title">
+          {this.props.element_name}
+        </div>
+        <div className="chart-style-item2">
+          <Radio.Group
+            onChange={e =>
+              this.props.formValueChange(
+                e.target.value,
+                this.props.name,
+                this.props.param_name
+              )
+            }
+            value={this.props.param[this.props.name]}
+            disabled={this.props.disabled}
+          >
+            {this.props.radioArr.map((item, index) => {
+              return (
+                <Radio value={item.value} key={index}>
+                  {item.name}
+                </Radio>
+              );
+            })}
+          </Radio.Group>
+        </div>
+      </div>
+    );
+  }
+}
+
+class ChartOpacity extends Component {
+  render() {
+    return (
+      <div
+        className="chart-style cancel-border-bottom"
+        style={{ paddingTop: 0 }}
+      >
+        <div className="chart-style-item1 new-chart-title">
+          {this.props.element_name ? this.props.element_name : "透明度"}
+        </div>
+        <div
+          className="chart-style-item2 new-right-element"
+          style={{ display: "flex", alignItems: "center" }}
+        >
+          <IconFont
+            icon={
+              this.props.prevIcon ? this.props.prevIcon : "icon-transparent"
+            }
+            style={{
+              width: "16px",
+              height: "16px",
+              color: "#cccccc"
+            }}
+          />
+          <Slider
+            min={this.props.min}
+            max={this.props.max}
+            step={this.props.step}
+            value={this.props.param[this.props.name]}
+            onChange={value =>
+              this.props.formValueChange(
+                value,
+                this.props.name,
+                this.props.param_name
+              )
+            }
+            style={{
+              width: 144,
+              marginLeft: 20,
+              marginRight: 20,
+              position: "relative",
+              top: 2
+            }}
+          />
+          <IconFont
+            icon={this.props.nextIcon ? this.props.nextIcon : "icon-opaque"}
+            style={{
+              width: "16px",
+              height: "16px",
+              color: "#cccccc"
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
+class ChartCheckComponent extends Component {
+  render() {
+    return (
+      <div className="chart-color cancel-border-bottom">
+        <div className="chart-style-item1 new-chart-title">
+          {this.props.element_name}
+        </div>
+        <div className="chart-style-item2">
+          <Checkbox
+            checked={this.props.param[this.props.name]}
+            onChange={e =>
+              this.props.formValueChange(
+                e.target.checked,
+                this.props.name,
+                this.props.param_name
+              )
+            }
+          >
+            <span className="check-val">{this.props.check_name}</span>
+          </Checkbox>
+        </div>
+      </div>
+    );
+  }
+}
+
+class ChartSelectPlot extends Component {
+  render() {
+    return (
+      <div className="chart-style cancel-border-bottom">
+        <div className="chart-color-item1 new-chart-title">
+          {this.props.element_name}
+        </div>
+        <Select
+          value={this.props.param[this.props.name]}
+          className="chart-color-select new-right-element"
+          onChange={value =>
+            this.props.formValueChange(
+              value,
+              this.props.name,
+              this.props.param_name
+            )
+          }
+          disabled={this.props.disabled}
+        >
+          {this.props.selectArr.map((item, index) => {
+            return (
+              <Option value={item.value ? item.value : item} key={index}>
+                {item.name ? item.name : item}
+              </Option>
+            );
+          })}
+        </Select>
+      </div>
+    );
+  }
+}
+
+class ChartSelectIconPlot extends Component {
+  render() {
+    return (
+      <div className="chart-style cancel-border-bottom">
+        <div className="chart-color-item1 new-chart-title">
+          {this.props.element_name}
+        </div>
+        <Select
+          value={this.props.param[this.props.name]}
+          className="chart-color-select new-right-element"
+          onChange={value =>
+            this.props.formValueChange(
+              value,
+              this.props.name,
+              this.props.param_name
+            )
+          }
+        >
+          {this.props.selectIconList.map((item, index) => {
+            return (
+              <Option key={index} value={item.value}>
+                <span>
+                  <IconFontSymbol
+                    icon={item.icon}
+                    style={{ fontSize: "14px" }}
+                  />
+                </span>
+                <span style={{ marginRight: "10px" }}></span>
+                {item.name}
+              </Option>
+            );
+          })}
+        </Select>
+      </div>
+    );
+  }
+}
+
+class ChartInputPlot extends Component {
+  render() {
+    return (
+      <div className="chart-color cancel-border-bottom">
+        <div className="chart-style-item1 new-chart-title">
+          {this.props.element_name}
+        </div>
+        <Input
+          value={this.props.param[this.props.name]}
+          onChange={e =>
+            this.props.formValueChange(
+              e.target.value,
+              this.props.name,
+              this.props.param_name
+            )
+          }
+          placeholder={this.props.placeholder}
+          className="chart-color-select new-right-element"
+          disabled={this.props.disabled}
+        />
+      </div>
+    );
+  }
+}
+
+class ChartInputNumberPlot extends Component {
+  render() {
+    return (
+      <div className="chart-style cancel-border-bottom">
+        <div className="chart-style-item1 new-chart-title">
+          {this.props.element_name}
+        </div>
+        <div className="chart-style-item2 new-right-element">
+          <InputNumber
+            value={this.props.param[this.props.name]}
+            min={this.props.min}
+            max={this.props.max}
+            step={this.props.step}
+            onChange={e =>
+              this.props.formValueChange(
+                e,
+                this.props.name,
+                this.props.param_name
+              )
+            }
+            placeholder={this.props.placeholder}
+            type="number"
+            className="caption-item2"
+            style={{ width: "230px" }}
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
+class ChartSwitchPlot extends Component {
+  render() {
+    return (
+      <div className="chart-color cancel-border-bottom">
+        <div className="chart-style-item1 new-chart-title">
+          {this.props.element_name}
+        </div>
+        <div className="chart-style-item2">
+          <Switch
+            checked={this.props.param[this.props.name]}
+            onChange={e =>
+              this.props.formValueChange(
+                e,
+                this.props.name,
+                this.props.param_name
+              )
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -3209,5 +3549,15 @@ export {
   SelectPlotType,
   ColorColpickComponent,
   TextStyleComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlotType,
+  ChartRadioComponent,
+  ChartOpacity,
+  ChartCheckComponent,
+  ChartSelectPlot,
+  ChartInputPlot,
+  ChartInputNumberPlot,
+  ChartSwitchPlot,
+  ChartSelectIconPlot
 };

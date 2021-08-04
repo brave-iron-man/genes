@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Select, Menu, Dropdown, Icon, message, Radio } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import FunnelChartMethod from "../../utils/FunelChartMethod";
 import * as d3 from "d3";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -8,12 +8,9 @@ import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
 import {
-  colorRgb,
   debounceOther,
   removeColPickMethod,
   dataReorganization,
-  fontsize_list,
-  font_list,
   getItem,
   setItem,
   removeItem
@@ -21,10 +18,11 @@ import {
 import {
   coloArr,
   valueArr,
-  SelectPlotType,
-  ColorColpickComponent
+  ChartColorSelect,
+  ChartSelectPlotType,
+  ChartRadioComponent,
+  TagStyleComponent
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -38,7 +36,6 @@ import {
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
 
-const { Option } = Select;
 const imageTypeArr = [
   {
     icon: "icon-g_2d_funnel_1",
@@ -715,96 +712,55 @@ class InteFunnelPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.color_name}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_name", "chartParam")
-                      }
-                    >
-                      {coloArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                    <IconFontSymbol
-                      icon={"icon-add_group"}
-                      style={{
-                        marginLeft: "10px",
-                        fontSize: "20px",
-                        cursor: "pointer"
-                      }}
-                      onClick={this.modalContent}
-                    />
-                  </div>
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      formValueChange: this.formValueChange,
+                      modalContent: this.modalContent,
+                      isModal: true,
+                      selectList: coloArr
+                    }}
+                  />
 
-                  <div
-                    className="chart-type cancel-border-bottom"
-                    style={{ paddingBottom: "0" }}
-                  >
-                    <div className="chart-type-item1 new-chart-title">
-                      图表类型
-                    </div>
-                    <SelectPlotType
-                      imageTypeArr={imageTypeArr}
-                      selectIconMethod={value =>
-                        this.formValueChange(value, "style", "chartParam")
-                      }
-                      value={chartParam.style}
-                    />
-                  </div>
+                  <ChartSelectPlotType
+                    {...{
+                      imageTypeArr: imageTypeArr,
+                      name: "style",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      统计方法
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "percentage",
-                            "chartParam"
-                          )
-                        }
-                        value={chartParam.percentage}
-                      >
-                        <Radio value="previous">相对比值</Radio>
-                        <Radio value="first">初始比值</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      name: "percentage",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      element_name: "统计方法",
+                      radioArr: [
+                        { name: "相对比值", value: "previous" },
+                        { name: "初始比值", value: "first" }
+                      ],
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      百分比数值
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "percent",
-                            "chartParam"
-                          )
-                        }
-                        value={chartParam.percent}
-                      >
-                        <Radio value={true}>展示</Radio>
-                        <Radio value={false}>不展示</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      name: "percent",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      element_name: "百分比数值",
+                      radioArr: [
+                        { name: "展示", value: true },
+                        { name: "不展示", value: false }
+                      ],
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <NumberSet
@@ -814,82 +770,31 @@ class InteFunnelPlot extends Component {
                 />
                 <ItemListContainer tips={xaxisState}>
                   <div className="third-title"></div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={xaxisParam.number_font}
-                      onChange={value =>
-                        this.formValueChange(value, "number_font", "xaxisParam")
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
+                  <TagStyleComponent
+                    {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      text_font: "number_font",
+                      text_size: "number_size",
+                      formValueChange: this.formValueChange,
+                      classType: "number-text-color",
+                      color_key: "number_color"
+                    }}
+                  />
 
-                    <Select
-                      value={xaxisParam.number_size}
-                      onChange={value =>
-                        this.formValueChange(value, "number_size", "xaxisParam")
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-
-                  <div className="color-template-box">
-                    <div
-                      className="color-template"
-                      style={{ marginBottom: "15px" }}
-                    >
-                      <div className="color-template-item1 new-chart-title">
-                        颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: xaxisParam.number_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(xaxisParam.number_color)}
-                        </div>
-                        <div className="number-text-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      格式化
-                    </div>
-                    <div className="chart-style-item2">
-                      <Radio.Group
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "format",
-                            "xaxisParam"
-                          )
-                        }
-                        value={xaxisParam.format}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      name: "format",
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      element_name: "格式化",
+                      radioArr: [
+                        { name: "是", value: true },
+                        { name: "否", value: false }
+                      ],
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <TagSet
@@ -899,41 +804,15 @@ class InteFunnelPlot extends Component {
                 />
                 <ItemListContainer tips={tagState}>
                   <div className="third-title"></div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={tagParam.label_font}
-                      onChange={value =>
-                        this.formValueChange(value, "label_font", "tagParam")
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {font_list.map(item => (
-                        <Option key={item.value} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-
-                    <Select
-                      value={tagParam.label_size}
-                      onChange={value =>
-                        this.formValueChange(value, "label_size", "tagParam")
-                      }
-                      className="size-item2 new-size-item2"
-                    >
-                      {fontsize_list.map(val => (
-                        <Option key={val} value={val}>
-                          {val}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-
-                  <ColorColpickComponent
+                  <TagStyleComponent
                     {...{
+                      param: tagParam,
+                      param_name: "tagParam",
+                      text_font: "label_font",
+                      text_size: "label_size",
+                      formValueChange: this.formValueChange,
                       classType: "tag-text-color",
-                      colpick_color: tagParam.label_color
+                      color_key: "label_color"
                     }}
                   />
                 </ItemListContainer>
