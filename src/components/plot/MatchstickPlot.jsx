@@ -520,6 +520,7 @@ export default class MatchstickPlot extends Component {
         mark_group: markGroupOrigin[0]
       };
       this.setState({
+        ...markObj,
         markGroupState: false,
         markGroup: markGroupOrigin
       });
