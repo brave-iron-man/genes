@@ -677,12 +677,12 @@ export default class VerticalLollipop extends Component {
     if (key.includes("markerSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#chartSet-marker-color",
+          "#markerSet-marker-color",
           "markerSet",
           "markercolor"
         );
         this.bindColpickMethods(
-          "#chartSet-markeredge-color",
+          "#markerSet-markeredge-color",
           "markerSet",
           "markeredgecolor"
         );
@@ -691,19 +691,15 @@ export default class VerticalLollipop extends Component {
     if (key.includes("lineSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#chartSet-stems-color",
-          "chartSet",
+          "#lineSet-stems-color",
+          "lineSet",
           "stems_color"
         );
       });
     }
     if (key.includes("baseSet")) {
       this.setState({}, () => {
-        this.bindColpickMethods(
-          "#chartSet-base-color",
-          "chartSet",
-          "base_color"
-        );
+        this.bindColpickMethods("#baseSet-base-color", "baseSet", "base_color");
       });
     }
     if (key.includes("themeSet")) {
@@ -993,7 +989,7 @@ export default class VerticalLollipop extends Component {
                   <CustomColorComponent
                     colorBg={markercolor}
                     labelName="颜色"
-                    colorClass="chartSet-marker-color"
+                    colorClass="markerSet-marker-color"
                     customColorStyle={{
                       paddingLeft: 25
                     }}
@@ -1049,7 +1045,7 @@ export default class VerticalLollipop extends Component {
                   <CustomColorComponent
                     colorBg={markeredgecolor}
                     labelName="边缘颜色"
-                    colorClass="chartSet-markeredge-color"
+                    colorClass="markerSet-markeredge-color"
                     customColorStyle={{
                       paddingLeft: 25
                     }}
@@ -1094,7 +1090,7 @@ export default class VerticalLollipop extends Component {
                   <CustomColorComponent
                     colorBg={stems_color}
                     labelName="颜色"
-                    colorClass="chartSet-stems-color"
+                    colorClass="lineSet-stems-color"
                     customColorStyle={{
                       paddingLeft: 25
                     }}
@@ -1196,7 +1192,7 @@ export default class VerticalLollipop extends Component {
                   <CustomColorComponent
                     colorBg={base_color}
                     labelName="颜色"
-                    colorClass="chartSet-base-color"
+                    colorClass="baseSet-base-color"
                     customColorStyle={{
                       marginTop: 25,
                       paddingLeft: 25

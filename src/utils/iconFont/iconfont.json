@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23342431",
+      "name": "matches",
+      "font_class": "matches",
+      "unicode": "e8bb",
+      "unicode_decimal": 59579
+    },
+    {
+      "icon_id": "23342324",
+      "name": "donut_chart",
+      "font_class": "donut_chart",
+      "unicode": "e8b4",
+      "unicode_decimal": 59572
+    },
+    {
+      "icon_id": "23342325",
+      "name": "g_torus",
+      "font_class": "g_torus",
+      "unicode": "e8b5",
+      "unicode_decimal": 59573
+    },
+    {
+      "icon_id": "23342326",
+      "name": "g_square_circle",
+      "font_class": "g_square_circle",
+      "unicode": "e8b6",
+      "unicode_decimal": 59574
+    },
+    {
+      "icon_id": "23342327",
+      "name": "g_arc ",
+      "font_class": "g_arc",
+      "unicode": "e8b7",
+      "unicode_decimal": 59575
+    },
+    {
+      "icon_id": "23342328",
+      "name": "torus",
+      "font_class": "torus",
+      "unicode": "e8b8",
+      "unicode_decimal": 59576
+    },
+    {
+      "icon_id": "23342329",
+      "name": "arc",
+      "font_class": "arc",
+      "unicode": "e8b9",
+      "unicode_decimal": 59577
+    },
+    {
+      "icon_id": "23342330",
+      "name": "square_circle",
+      "font_class": "square_circle",
+      "unicode": "e8ba",
+      "unicode_decimal": 59578
+    },
+    {
       "icon_id": "23219924",
       "name": "lollipop",
       "font_class": "lollipop",

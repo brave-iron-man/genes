@@ -514,7 +514,9 @@ export const fontTransform = {
   WordCloud: "icon-word_cloud",
   CloudRain: "icon-c_yunyu",
   InteFunnelPlot: "icon-funnel1",
-  VerticalLollipop: "icon-lollipop"
+  VerticalLollipop: "icon-lollipop",
+  InteRingPlot: "icon-donut_chart",
+  MatchstickPlot: "icon-matches"
 };
 
 // 匹配h1、h2标签、属性、内容

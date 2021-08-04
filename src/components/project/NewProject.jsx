@@ -173,9 +173,9 @@ const auditObj = {
     { name: "徐晶晶" },
     { name: "马培培" },
     { name: "陈元美" },
-    {
-      name: "李天然"
-    }
+    { name: "李天然" },
+    { name: "鲁甜" },
+    { name: "陈晓婷" }
   ]
 };
 const NewProject = props => {

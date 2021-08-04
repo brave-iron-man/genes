@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1627551724056') format('woff2'),
-       url('iconfont.woff?t=1627551724056') format('woff'),
-       url('iconfont.ttf?t=1627551724056') format('truetype');
+  src: url('iconfont.woff2?t=1628064268538') format('woff2'),
+       url('iconfont.woff?t=1628064268538') format('woff'),
+       url('iconfont.ttf?t=1628064268538') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,38 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-matches:before {
+  content: "\e8bb";
+}
+
+.icon-donut_chart:before {
+  content: "\e8b4";
+}
+
+.icon-g_torus:before {
+  content: "\e8b5";
+}
+
+.icon-g_square_circle:before {
+  content: "\e8b6";
+}
+
+.icon-g_arc:before {
+  content: "\e8b7";
+}
+
+.icon-torus:before {
+  content: "\e8b8";
+}
+
+.icon-arc:before {
+  content: "\e8b9";
+}
+
+.icon-square_circle:before {
+  content: "\e8ba";
 }
 
 .icon-lollipop:before {

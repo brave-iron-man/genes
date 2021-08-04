@@ -71,8 +71,13 @@ export default {
   cloudrain_sample: "/plottool/cloudrain_sample/", // 云雨图示例数据获取
   cloudrain_preview: "/plottool/cloudrain_preview/", // 云雨图结果预览
 
-  // 垂直棒棒糖图
-  verpop_sample: "/plottool/verpop_sample/", // 垂直棒棒糖图示例数据获取
-  verpop: "/plottool/verpop/", // 垂直棒棒糖图提交绘图、更新绘图
-  verpop_preview: "/plottool/verpop_preview/" // 垂直棒棒糖图结果预览
+  // 棒棒糖图
+  verpop_sample: "/plottool/verpop_sample/", // 棒棒糖图示例数据获取
+  verpop: "/plottool/verpop/", // 棒棒糖图提交绘图、更新绘图
+  verpop_preview: "/plottool/verpop_preview/", // 棒棒糖图结果预览
+
+  // 火柴棒图
+  matchstick_sample: "/plottool/matchstick_sample/", // 火柴棒图示例数据获取
+  matchstick: "/plottool/matchstick/", // 火柴棒图提交绘图、更新绘图
+  matchstick_preview: "/plottool/matchstick_preview/" // 火柴棒图结果预览
 };

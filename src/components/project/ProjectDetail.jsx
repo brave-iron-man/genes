@@ -127,7 +127,8 @@ const plotRoute = [
   "WordCloud",
   "CloudRain",
   "InteFunnelPlot",
-  "VerticalLollipop"
+  "VerticalLollipop",
+  "MatchstickPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

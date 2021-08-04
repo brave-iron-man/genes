@@ -204,6 +204,9 @@ const AsyncVerticalLollipop = asyncComponent(() =>
 const AsyncLineConfidenceInterval = asyncComponent(() =>
   import("../components/plot/LineConfidenceInterval")
 );
+const AsyncMatchstickPlot = asyncComponent(() =>
+  import("../components/plot/MatchstickPlot")
+);
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -370,6 +373,11 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/LineConfidenceInterval"
           component={AsyncLineConfidenceInterval}
+        />
+        <Route
+          exact
+          path="/chart/MatchstickPlot"
+          component={AsyncMatchstickPlot}
         />
       </Switch>
     );
