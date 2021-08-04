@@ -54,8 +54,8 @@ const { Panel } = Collapse;
 
 let timer = null;
 const sizeRe = /^(([0-1](\.?|\.[0-9]?))|2)?$/;
-const middleSizeRe = /^(([0-4](\.?|\.[0-9]?))|5)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,2})?))|1)?$/;
+const middleSizeRe = /^(([0-4](\.?|\.[0-9]?))|5)?$/;
 const bigSizeRe = /^(([1-4]\d{0,2}(\.|(\.\d?))?)|500)?$/;
 
 const downloadArr = [
@@ -245,27 +245,26 @@ export default class MatchstickPlot extends Component {
 
     sort: false,
     ascending: null,
-    marker: "o",
-    marker_alpha: 0.5,
-    linealpha: 1,
 
+    markeralpha: 1,
     markersize: 200,
+    markeredgewidth: 1,
     markercolor: "#E63F3B",
     markeredgecolor: "#423e3c",
-    markeredgewidth: 1,
-    markeralpha: 1,
 
-    stems_linecolor: "#f09841",
-    stems_linestyle: "solid",
+    linealpha: 1,
     linewidth: 1,
+    stems_linestyle: "solid",
+    stems_linecolor: "#f09841",
 
     mark: true,
+    marker: "o",
     mark_group: "",
+    mark_size: 320,
+    mark_linewidth: 2,
+    mark_color: "#33d672",
     mark_linecolor: "#f08269",
     mark_linestyle: "dashdot",
-    mark_linewidth: 2,
-    mark_size: 320,
-    mark_color: "#33d672",
     mark_edgecolor: "#45413f",
 
     loc: "center",
@@ -274,19 +273,19 @@ export default class MatchstickPlot extends Component {
     title_fontsize: 12,
     title_color: "#000000",
 
-    x_title: "X Title",
     x_font: "Arial",
     x_fontsize: 12,
+    x_title: "X Title",
     x_color: "#000000",
 
-    y_title: "Y Title",
     y_font: "Arial",
     y_fontsize: 12,
+    y_title: "Y Title",
     y_color: "#000000",
 
     markGroup: [],
-    markGroupState: false,
-    markGroupOrigin: []
+    markGroupOrigin: [],
+    markGroupState: false
   };
 
   componentDidMount() {
@@ -905,10 +904,8 @@ export default class MatchstickPlot extends Component {
 
       sort,
       ascending,
-      marker,
-      marker_alpha,
-      linealpha,
 
+      marker,
       markersize,
       markercolor,
       markeredgecolor,
@@ -918,6 +915,7 @@ export default class MatchstickPlot extends Component {
       stems_linecolor,
       stems_linestyle,
       linewidth,
+      linealpha,
 
       mark,
       mark_group,
@@ -1055,8 +1053,33 @@ export default class MatchstickPlot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
+                  <RadioWordwrap
+                    value={ascendingKeyBool[ascending]}
+                    labelName="排序方式"
+                    radioArr={ascendingArr}
+                    radioStyle={{
+                      paddingLeft: 25
+                    }}
+                    radioGroupSubStyle={{
+                      marginRight: 0
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value => this.selectChange(value, "ascending")}
+                  />
+                </Panel>
+                <Panel
+                  key="markerSet"
+                  header={
+                    <TooltipComponent content="端点设置" status={updateState} />
+                  }
+                  disabled={storageFn("token") && updateState ? false : true}
+                >
                   <SelectComponent
-                    labelName="端点形状"
+                    labelName="形状"
                     value={marker}
                     selectArr={symbolArr}
                     selectBox={{
@@ -1073,11 +1096,49 @@ export default class MatchstickPlot extends Component {
                     }}
                     selectChange={value => this.selectChange(value, "marker")}
                   />
+                  <InputAddonComponent
+                    labelName="大小"
+                    value={markersize}
+                    inputAddonStyle={{
+                      paddingLeft: 25,
+                      marginTop: 25,
+                      marginBottom: 25
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86
+                    }}
+                    placeholder="取值范围[1-500]，默认值200"
+                    onChange={e =>
+                      this.inputChange(e.target.value, "markersize")
+                    }
+                  />
+                  <CustomColorComponent
+                    colorBg={markercolor}
+                    labelName="颜色"
+                    colorClass="markerSet-marker-color"
+                    customColorStyle={{
+                      paddingLeft: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+
                   <NodeSizeInput
                     endMax={1}
                     step={0.01}
                     sliderMax={1}
-                    labelName="端点透明度"
+                    labelName="透明度"
                     sliderValue={Number(markeralpha)}
                     sliderChange={value =>
                       this.selectChange(value, "markeralpha", "slider")
@@ -1104,106 +1165,13 @@ export default class MatchstickPlot extends Component {
                     }}
                     inputStyle={{ width: 62 }}
                   />
-                  <NodeSizeInput
-                    endMax={1}
-                    step={0.01}
-                    sliderMax={1}
-                    labelName="线条透明度"
-                    sliderValue={Number(linealpha)}
-                    sliderChange={value =>
-                      this.selectChange(value, "linealpha", "slider")
-                    }
-                    inputValue={linealpha.toString()}
-                    inputChange={e =>
-                      this.inputChange(e.target.value, "linealpha", "input")
-                    }
-                    radioStyle={{
-                      display: "none"
-                    }}
-                    iconStyle={{
-                      display: "none"
-                    }}
-                    nodeSizeStyle={{
-                      marginTop: 25,
-                      paddingLeft: 25
-                    }}
-                    nodeSizeWrap={{
-                      marginTop: -7
-                    }}
-                    labelNameStyle={{
-                      marginRight: 9
-                    }}
-                    inputStyle={{ width: 62 }}
-                  />
-                  <RadioWordwrap
-                    value={ascendingKeyBool[ascending]}
-                    labelName="排序方式"
-                    radioArr={ascendingArr}
-                    radioStyle={{
-                      marginTop: 25,
-                      paddingLeft: 25
-                    }}
-                    radioGroupSubStyle={{
-                      marginRight: 0
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10
-                    }}
-                    radioChange={value => this.selectChange(value, "ascending")}
-                  />
-                </Panel>
-                <Panel
-                  key="markerSet"
-                  header={
-                    <TooltipComponent content="端点设置" status={updateState} />
-                  }
-                  disabled={storageFn("token") && updateState ? false : true}
-                >
-                  <CustomColorComponent
-                    colorBg={markercolor}
-                    labelName="颜色"
-                    colorClass="markerSet-marker-color"
-                    customColorStyle={{
-                      paddingLeft: 25
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
 
-                  <InputAddonComponent
-                    labelName="大小"
-                    value={markersize}
-                    inputAddonStyle={{
-                      paddingLeft: 25,
-                      marginTop: 25,
-                      marginBottom: 25
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86
-                    }}
-                    placeholder="取值范围[1-500]，默认值200"
-                    onChange={e =>
-                      this.inputChange(e.target.value, "markersize")
-                    }
-                  />
                   <CustomColorComponent
                     colorBg={markeredgecolor}
                     labelName="边缘颜色"
                     colorClass="markerSet-markeredge-color"
                     customColorStyle={{
+                      marginTop: 25,
                       paddingLeft: 25
                     }}
                     labelNameStyle={{
@@ -1262,7 +1230,37 @@ export default class MatchstickPlot extends Component {
                       background: "#fff"
                     }}
                   />
-
+                  <NodeSizeInput
+                    endMax={1}
+                    step={0.01}
+                    sliderMax={1}
+                    labelName="透明度"
+                    sliderValue={Number(linealpha)}
+                    sliderChange={value =>
+                      this.selectChange(value, "linealpha", "slider")
+                    }
+                    inputValue={linealpha.toString()}
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "linealpha", "input")
+                    }
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7
+                    }}
+                    labelNameStyle={{
+                      marginRight: 9
+                    }}
+                    inputStyle={{ width: 62 }}
+                  />
                   <SelectComponent
                     labelName="样式"
                     value={stems_linestyle}
