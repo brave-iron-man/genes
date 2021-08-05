@@ -1112,7 +1112,7 @@ export default class DumbbellPlot extends Component {
                       marginTop: -7
                     }}
                     labelNameStyle={{
-                      marginRight: 9
+                      marginRight: 0
                     }}
                     inputStyle={{ width: 62 }}
                   />
@@ -1208,7 +1208,7 @@ export default class DumbbellPlot extends Component {
                       marginTop: -7
                     }}
                     labelNameStyle={{
-                      marginRight: 9
+                      marginRight: 0
                     }}
                     inputStyle={{ width: 62 }}
                   />
@@ -1275,7 +1275,7 @@ export default class DumbbellPlot extends Component {
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20
+                      marginRight: 10
                     }}
                     radioChange={value => this.selectChange(value, "mark")}
                   />
