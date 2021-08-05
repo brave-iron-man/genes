@@ -262,6 +262,7 @@ export default class MatchstickPlot extends Component {
     mark_group: "",
     mark_size: 320,
     mark_linewidth: 2,
+    mark_edgewidth: 1,
     mark_color: "#33d672",
     mark_linecolor: "#f08269",
     mark_linestyle: "dashdot",
@@ -638,6 +639,7 @@ export default class MatchstickPlot extends Component {
       markersize,
       markeralpha,
       mark_linewidth,
+      mark_edgewidth,
       markeredgewidth
     } = this.state;
     return {
@@ -647,6 +649,7 @@ export default class MatchstickPlot extends Component {
       markersize: Number(markersize),
       markeralpha: Number(markeralpha),
       mark_linewidth: Number(mark_linewidth),
+      mark_edgewidth: Number(mark_edgewidth),
       markeredgewidth: Number(markeredgewidth)
     };
   };
@@ -659,6 +662,7 @@ export default class MatchstickPlot extends Component {
       markersize,
       markeralpha,
       mark_linewidth,
+      mark_edgewidth,
       markeredgewidth
     } = this.state;
 
@@ -682,6 +686,9 @@ export default class MatchstickPlot extends Component {
       return true;
     } else if (!mark_linewidth) {
       message.warning("请输入标记分组线条粗细！");
+      return true;
+    } else if (!mark_edgewidth) {
+      message.warning("请输入标记分组端点边缘粗细！");
       return true;
     }
   };
@@ -733,7 +740,11 @@ export default class MatchstickPlot extends Component {
   inputChange = (value, name) => {
     if (name === "markersize" || name === "mark_size") {
       if (!bigSizeRe.test(value)) return;
-    } else if (name === "markeredgewidth" || name === "linewidth") {
+    } else if (
+      name === "markeredgewidth" ||
+      name === "linewidth" ||
+      name === "mark_edgewidth"
+    ) {
       if (!sizeRe.test(value)) return;
     } else if (name === "mark_linewidth") {
       if (!middleSizeRe.test(value)) return;
@@ -922,6 +933,7 @@ export default class MatchstickPlot extends Component {
       mark_linecolor,
       mark_linestyle,
       mark_linewidth,
+      mark_edgewidth,
       mark_size,
       mark_color,
       mark_edgecolor,
@@ -1414,6 +1426,26 @@ export default class MatchstickPlot extends Component {
                       placeholder="取值范围[1-500]，默认值320"
                       onChange={e =>
                         this.inputChange(e.target.value, "mark_size")
+                      }
+                    />
+                    <InputAddonComponent
+                      labelName="边缘粗细"
+                      value={mark_edgewidth}
+                      inputAddonStyle={{
+                        paddingLeft: 25,
+                        marginTop: 25,
+                        marginBottom: 25
+                      }}
+                      inputStyle={{
+                        width: 210
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86
+                      }}
+                      placeholder="取值范围[0-2]，默认值1"
+                      onChange={e =>
+                        this.inputChange(e.target.value, "mark_edgewidth")
                       }
                     />
                     <div

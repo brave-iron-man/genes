@@ -74,16 +74,6 @@ const downloadArr = [
 ];
 
 const fontFamilyArr = ["Arial", "Times New Roman", "宋体", "黑体", "simhei"];
-// const ascendingKeyBool = {
-//   true: 2,
-//   false: 1,
-//   null: 0
-// };
-// const ascendingKeyNumber = {
-//   2: true,
-//   1: false,
-//   0: null
-// };
 
 const markArr = [
   {
@@ -95,20 +85,7 @@ const markArr = [
     value: false
   }
 ];
-// const ascendingArr = [
-//   {
-//     name: "升序",
-//     value: 2
-//   },
-//   {
-//     name: "降序",
-//     value: 1
-//   },
-//   {
-//     name: "不排序",
-//     value: 0
-//   }
-// ];
+
 const locArr = [
   {
     name: "左对齐",
@@ -178,16 +155,16 @@ const symbolArr = [
       />
     ),
     value: "D"
-  },
-  {
-    name: (
-      <IconFont
-        icon="icon-triangle3"
-        style={{ color: "#ccc", fontSize: 16, marginLeft: 4 }}
-      />
-    ),
-    value: ">"
   }
+  // {
+  //   name: (
+  //     <IconFont
+  //       icon="icon-triangle3"
+  //       style={{ color: "#ccc", fontSize: 16, marginLeft: 4 }}
+  //     />
+  //   ),
+  //   value: ">"
+  // }
 ];
 
 const lineShapeStatic = [
@@ -243,9 +220,6 @@ export default class DumbbellPlot extends Component {
     plotImg: "",
     downloadUrl: {},
 
-    // sort: false,
-    // ascending: null,
-
     marker: "o",
     markeralpha: 1,
     markersize: 120,
@@ -262,6 +236,7 @@ export default class DumbbellPlot extends Component {
     mark_group: "",
     mark_size: 200,
     mark_linewidth: 2,
+    mark_edgewidth: 1,
     mark_color: "#fc5858",
     mark_linecolor: "#969696",
     mark_linestyle: "dashdot",
@@ -638,6 +613,7 @@ export default class DumbbellPlot extends Component {
       markersize,
       markeralpha,
       mark_linewidth,
+      mark_edgewidth,
       markeredgewidth
     } = this.state;
     return {
@@ -647,6 +623,7 @@ export default class DumbbellPlot extends Component {
       markersize: Number(markersize),
       markeralpha: Number(markeralpha),
       mark_linewidth: Number(mark_linewidth),
+      mark_edgewidth: Number(mark_edgewidth),
       markeredgewidth: Number(markeredgewidth)
     };
   };
@@ -659,6 +636,7 @@ export default class DumbbellPlot extends Component {
       markersize,
       markeralpha,
       mark_linewidth,
+      mark_edgewidth,
       markeredgewidth
     } = this.state;
 
@@ -682,6 +660,9 @@ export default class DumbbellPlot extends Component {
       return true;
     } else if (!mark_linewidth) {
       message.warning("请输入标记分组线条粗细！");
+      return true;
+    } else if (!mark_edgewidth) {
+      message.warning("请输入标记分组端点边缘粗细！");
       return true;
     }
   };
@@ -718,22 +699,19 @@ export default class DumbbellPlot extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    // if (name === "ascending") {
-    //   this.setState({
-    //     sort: !!value,
-    //     ascending: ascendingKeyNumber[value]
-    //   });
-    // } else {
     this.setState({
       [name]: value
     });
-    // }
   };
 
   inputChange = (value, name) => {
     if (name === "markersize" || name === "mark_size") {
       if (!bigSizeRe.test(value)) return;
-    } else if (name === "markeredgewidth" || name === "linewidth") {
+    } else if (
+      name === "markeredgewidth" ||
+      name === "linewidth" ||
+      name === "mark_edgewidth"
+    ) {
       if (!sizeRe.test(value)) return;
     } else if (name === "mark_linewidth") {
       if (!middleSizeRe.test(value)) return;
@@ -902,9 +880,6 @@ export default class DumbbellPlot extends Component {
       columns,
       dataSource,
 
-      // sort,
-      // ascending,
-
       marker,
       markersize,
       markercolor,
@@ -922,6 +897,7 @@ export default class DumbbellPlot extends Component {
       mark_linecolor,
       mark_linestyle,
       mark_linewidth,
+      mark_edgewidth,
       mark_size,
       mark_color,
       mark_edgecolor,
@@ -1046,31 +1022,6 @@ export default class DumbbellPlot extends Component {
                 )}
                 onChange={key => this.collapseChange(key)}
               >
-                {/* <Panel
-                  key="chartSet"
-                  header={
-                    <TooltipComponent content="图表设置" status={updateState} />
-                  }
-                  disabled={storageFn("token") && updateState ? false : true}
-                >
-                  <RadioWordwrap
-                    value={ascendingKeyBool[ascending]}
-                    labelName="排序方式"
-                    radioArr={ascendingArr}
-                    radioStyle={{
-                      paddingLeft: 25
-                    }}
-                    radioGroupSubStyle={{
-                      marginRight: 0
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10
-                    }}
-                    radioChange={value => this.selectChange(value, "ascending")}
-                  />
-                </Panel> */}
                 <Panel
                   key="markerSet"
                   header={
@@ -1414,6 +1365,26 @@ export default class DumbbellPlot extends Component {
                       placeholder="取值范围[1-500]，默认值200"
                       onChange={e =>
                         this.inputChange(e.target.value, "mark_size")
+                      }
+                    />
+                    <InputAddonComponent
+                      labelName="边缘粗细"
+                      value={mark_edgewidth}
+                      inputAddonStyle={{
+                        paddingLeft: 25,
+                        marginTop: 25,
+                        marginBottom: 25
+                      }}
+                      inputStyle={{
+                        width: 210
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86
+                      }}
+                      placeholder="取值范围[0-2]，默认值1"
+                      onChange={e =>
+                        this.inputChange(e.target.value, "mark_edgewidth")
                       }
                     />
                     <div
