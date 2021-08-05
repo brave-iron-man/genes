@@ -185,7 +185,6 @@ export default class Barplot extends Component {
         { name: "Times New Roman", value: "Times New Roman" },
         { name: "Calibri", value: "Calibri" },
         { name: "verdana", value: "verdana" },
-        { name: "微软雅黑", value: "Microsoft Yahei" },
         { name: "宋体", value: "SimSun" },
         { name: "仿宋", value: "FangSong" },
         { name: "楷体", value: "KaiTi" },
@@ -479,7 +478,7 @@ export default class Barplot extends Component {
       y_label_color,
       y_label_fontsize
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       this.chartPlot = "failed";
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -508,8 +507,8 @@ export default class Barplot extends Component {
       }
     });
     this.chartPlot = "successed";
-    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
-      .contextButton.menuItems;
+    var dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
     this.chartInstance = Highcharts.chart("highcharts-box", {
       chart: {
         type: "column",

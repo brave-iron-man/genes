@@ -16,7 +16,6 @@ const maintitleFont = [
   { name: "Times New Roman", value: "Times New Roman" },
   { name: "Calibri", value: "Calibri" },
   { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },

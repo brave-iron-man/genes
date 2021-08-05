@@ -82,7 +82,6 @@ export default class Networkplot extends Component {
         { name: "Times New Roman", value: "Times New Roman" },
         { name: "Calibri", value: "Calibri" },
         { name: "verdana", value: "verdana" },
-        { name: "微软雅黑", value: "Microsoft Yahei" },
         { name: "宋体", value: "SimSun" },
         { name: "仿宋", value: "FangSong" },
         { name: "楷体", value: "KaiTi" },
@@ -173,7 +172,7 @@ export default class Networkplot extends Component {
 
   // 绘图方法
   highchartsFn = () => {
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       this.project_state = "failed";
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -202,8 +201,8 @@ export default class Networkplot extends Component {
       }
     });
     this.project_state = "successed";
-    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
-      .contextButton.menuItems;
+    var dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
     Highcharts.addEvent(
       Highcharts.seriesTypes.networkgraph,
       "afterSetOptions",
@@ -233,7 +232,7 @@ export default class Networkplot extends Component {
             };
           }
         });
-        e.options.nodes = Object.keys(nodes).map(function(id) {
+        e.options.nodes = Object.keys(nodes).map(function (id) {
           return nodes[id];
         });
       }

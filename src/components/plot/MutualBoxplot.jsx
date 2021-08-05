@@ -182,7 +182,6 @@ export default class MutualBoxplot extends Component {
         { name: "Times New Roman", value: "Times New Roman" },
         { name: "Calibri", value: "Calibri" },
         { name: "verdana", value: "verdana" },
-        { name: "微软雅黑", value: "Microsoft Yahei" },
         { name: "宋体", value: "SimSun" },
         { name: "仿宋", value: "FangSong" },
         { name: "楷体", value: "KaiTi" },
@@ -466,7 +465,7 @@ export default class MutualBoxplot extends Component {
           type: "boxplot",
           data: dataEcharts.boxData,
           tooltip: {
-            formatter: function(param) {
+            formatter: function (param) {
               return [
                 "Experiment " + param.name + ": ",
                 "upper: " + param.data[5],

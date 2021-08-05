@@ -222,9 +222,10 @@ export default class DumbbellPlot extends Component {
 
     marker: "o",
     markeralpha: 1,
-    markersize: 120,
+    markersize: 100,
     markeredgewidth: 1,
-    markercolor: "#3da9fc",
+    markercolor1: "#3da9fc",
+    markercolor2: "#ff824d",
     markeredgecolor: "#094067",
 
     linealpha: 1,
@@ -237,10 +238,9 @@ export default class DumbbellPlot extends Component {
     mark_size: 200,
     mark_linewidth: 2,
     mark_edgewidth: 1,
-    mark_color: "#fc5858",
     mark_linecolor: "#969696",
     mark_linestyle: "dashdot",
-    mark_edgecolor: "#781d08",
+    mark_edgecolor: "#2b2b2b",
 
     loc: "center",
     title: "Main Title",
@@ -729,9 +729,14 @@ export default class DumbbellPlot extends Component {
     if (key.includes("markerSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#markerSet-marker-color",
+          "#markerSet-markerleft-color",
           "markerSet",
-          "markercolor"
+          "markercolor1"
+        );
+        this.bindColpickMethods(
+          "#markerSet-markerright-color",
+          "markerSet",
+          "markercolor2"
         );
         this.bindColpickMethods(
           "#markerSet-markeredge-color",
@@ -751,11 +756,6 @@ export default class DumbbellPlot extends Component {
     }
     if (key.includes("markSet")) {
       this.setState({}, () => {
-        this.bindColpickMethods(
-          "#markSet-markSet-color",
-          "markSet",
-          "mark_color"
-        );
         this.bindColpickMethods(
           "#markSet-markedge-color",
           "markSet",
@@ -882,7 +882,9 @@ export default class DumbbellPlot extends Component {
 
       marker,
       markersize,
-      markercolor,
+      // markercolor,
+      markercolor1,
+      markercolor2,
       markeredgecolor,
       markeredgewidth,
       markeralpha,
@@ -899,7 +901,7 @@ export default class DumbbellPlot extends Component {
       mark_linewidth,
       mark_edgewidth,
       mark_size,
-      mark_color,
+      // mark_color,
       mark_edgecolor,
 
       title,
@@ -1068,9 +1070,9 @@ export default class DumbbellPlot extends Component {
                     }
                   />
                   <CustomColorComponent
-                    colorBg={markercolor}
-                    labelName="颜色"
-                    colorClass="markerSet-marker-color"
+                    colorBg={markercolor1}
+                    labelName="左边颜色"
+                    colorClass="markerSet-markerleft-color"
                     customColorStyle={{
                       paddingLeft: 25
                     }}
@@ -1084,37 +1086,23 @@ export default class DumbbellPlot extends Component {
                       background: "#fff"
                     }}
                   />
-
-                  <NodeSizeInput
-                    endMax={1}
-                    step={0.01}
-                    sliderMax={1}
-                    labelName="透明度"
-                    sliderValue={Number(markeralpha)}
-                    sliderChange={value =>
-                      this.selectChange(value, "markeralpha", "slider")
-                    }
-                    inputValue={markeralpha.toString()}
-                    inputChange={e =>
-                      this.inputChange(e.target.value, "markeralpha", "input")
-                    }
-                    radioStyle={{
-                      display: "none"
-                    }}
-                    iconStyle={{
-                      display: "none"
-                    }}
-                    nodeSizeStyle={{
+                  <CustomColorComponent
+                    colorBg={markercolor2}
+                    labelName="右边颜色"
+                    colorClass="markerSet-markerright-color"
+                    customColorStyle={{
                       marginTop: 25,
                       paddingLeft: 25
                     }}
-                    nodeSizeWrap={{
-                      marginTop: -7
-                    }}
                     labelNameStyle={{
-                      marginRight: 0
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
                     }}
-                    inputStyle={{ width: 62 }}
+                    customTemplatStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
                   />
 
                   <CustomColorComponent
@@ -1155,6 +1143,38 @@ export default class DumbbellPlot extends Component {
                     onChange={e =>
                       this.inputChange(e.target.value, "markeredgewidth")
                     }
+                  />
+
+                  <NodeSizeInput
+                    endMax={1}
+                    step={0.01}
+                    sliderMax={1}
+                    labelName="透明度"
+                    sliderValue={Number(markeralpha)}
+                    sliderChange={value =>
+                      this.selectChange(value, "markeralpha", "slider")
+                    }
+                    inputValue={markeralpha.toString()}
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "markeralpha", "input")
+                    }
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7
+                    }}
+                    labelNameStyle={{
+                      marginRight: 0
+                    }}
+                    inputStyle={{ width: 62 }}
                   />
                 </Panel>
                 <Panel
@@ -1311,24 +1331,6 @@ export default class DumbbellPlot extends Component {
                     >
                       端点设置
                     </div>
-                    <CustomColorComponent
-                      colorBg={mark_color}
-                      labelName="颜色"
-                      colorClass="markSet-markSet-color"
-                      customColorStyle={{
-                        marginTop: 25,
-                        paddingLeft: 25
-                      }}
-                      labelNameStyle={{
-                        display: "block",
-                        width: 86,
-                        marginRight: 10
-                      }}
-                      customTemplatStyle={{
-                        width: 210,
-                        background: "#fff"
-                      }}
-                    />
                     <CustomColorComponent
                       colorBg={mark_edgecolor}
                       labelName="边缘颜色"

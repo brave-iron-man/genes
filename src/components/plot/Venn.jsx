@@ -75,7 +75,6 @@ const classFont = [
   { name: "Times New Roman", value: "Times New Roman" },
   { name: "Calibri", value: "Calibri" },
   { name: "verdana", value: "verdana" },
-  { name: "微软雅黑", value: "Microsoft Yahei" },
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
@@ -242,7 +241,7 @@ export default class Venn extends Component {
       colors: this.state.colors,
       series: this.state.series,
       labelColors: this.state.labelColors,
-      fnClickCallback: function() {
+      fnClickCallback: function () {
         var value = "";
         this.list.forEach(val => {
           value += val + "\n";

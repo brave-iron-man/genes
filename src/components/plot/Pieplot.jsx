@@ -96,7 +96,6 @@ export default class Pieplot extends Component {
         { name: "Times New Roman", value: "Times New Roman" },
         { name: "Calibri", value: "Calibri" },
         { name: "verdana", value: "verdana" },
-        { name: "微软雅黑", value: "Microsoft Yahei" },
         { name: "宋体", value: "SimSun" },
         { name: "仿宋", value: "FangSong" },
         { name: "楷体", value: "KaiTi" },
@@ -249,7 +248,7 @@ export default class Pieplot extends Component {
 
   // 绘图方法
   highchartsFn = () => {
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       this.chartPlot = "failed";
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -278,8 +277,8 @@ export default class Pieplot extends Component {
       }
     });
     this.chartPlot = "successed";
-    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
-      .contextButton.menuItems;
+    var dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
     this.chartInstance = Highcharts.chart("highcharts-pie", {
       chart: {
         type: "pie",
