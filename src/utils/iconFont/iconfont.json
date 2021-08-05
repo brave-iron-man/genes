@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23355795",
+      "name": "dumbbel",
+      "font_class": "dumbbel",
+      "unicode": "e8bc",
+      "unicode_decimal": 59580
+    },
+    {
+      "icon_id": "23355796",
+      "name": "confidence_line",
+      "font_class": "confidence_line",
+      "unicode": "e8bd",
+      "unicode_decimal": 59581
+    },
+    {
       "icon_id": "23342431",
       "name": "matches",
       "font_class": "matches",

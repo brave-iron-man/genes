@@ -207,6 +207,9 @@ const AsyncLineConfidenceInterval = asyncComponent(() =>
 const AsyncMatchstickPlot = asyncComponent(() =>
   import("../components/plot/MatchstickPlot")
 );
+const AsyncDumbbellPlot = asyncComponent(() =>
+  import("../components/plot/DumbbellPlot")
+);
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -379,6 +382,7 @@ class ChartRouter extends React.Component {
           path="/chart/MatchstickPlot"
           component={AsyncMatchstickPlot}
         />
+        <Route exact path="/chart/DumbbellPlot" component={AsyncDumbbellPlot} />
       </Switch>
     );
   }

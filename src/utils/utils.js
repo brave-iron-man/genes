@@ -516,7 +516,8 @@ export const fontTransform = {
   InteFunnelPlot: "icon-funnel1",
   VerticalLollipop: "icon-lollipop",
   InteRingPlot: "icon-donut_chart",
-  MatchstickPlot: "icon-matches"
+  MatchstickPlot: "icon-matches",
+  DumbbellPlot: "icon-dumbbel"
 };
 
 // 匹配h1、h2标签、属性、内容

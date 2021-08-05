@@ -79,5 +79,10 @@ export default {
   // 火柴棒图
   matchstick_sample: "/plottool/matchstick_sample/", // 火柴棒图示例数据获取
   matchstick: "/plottool/matchstick/", // 火柴棒图提交绘图、更新绘图
-  matchstick_preview: "/plottool/matchstick_preview/" // 火柴棒图结果预览
+  matchstick_preview: "/plottool/matchstick_preview/", // 火柴棒图结果预览
+
+  // 哑铃图
+  dumbbell_sample: "/plottool/dumbbell_sample/", // 哑铃图示例数据获取
+  dumbbell: "/plottool/dumbbell/", // 哑铃图提交绘图、更新绘图
+  dumbbell_preview: "/plottool/dumbbell_preview/" // 哑铃图结果预览
 };

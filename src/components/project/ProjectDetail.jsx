@@ -129,7 +129,8 @@ const plotRoute = [
   "InteFunnelPlot",
   "VerticalLollipop",
   "MatchstickPlot",
-  "InteConfLine"
+  "InteConfLine",
+  "DumbbellPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
