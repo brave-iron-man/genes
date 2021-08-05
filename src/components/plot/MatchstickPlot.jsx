@@ -56,7 +56,8 @@ let timer = null;
 const sizeRe = /^(([0-1](\.?|\.[0-9]?))|2)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,2})?))|1)?$/;
 const middleSizeRe = /^(([0-4](\.?|\.[0-9]?))|5)?$/;
-const bigSizeRe = /^(([1-4]\d{0,2}(\.|(\.\d?))?)|500)?$/;
+const bigSizeRe =
+  /^(([1-4]\d{0,2}(\.|(\.\d?))?)|([5-9][0-9]?(\.|(\.\d?))?)|500)?$/;
 
 const downloadArr = [
   {
