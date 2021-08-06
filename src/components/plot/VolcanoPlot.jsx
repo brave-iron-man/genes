@@ -1330,7 +1330,7 @@ class VolcanoPlot extends Component {
                     {...{
                       param: chartParam,
                       param_name: "chartParam",
-                      name: "ciicle_size",
+                      name: "circle_size",
                       element_name: "点大小",
                       selectArr: circle_size_arr,
                       formValueChange: this.formValueChange

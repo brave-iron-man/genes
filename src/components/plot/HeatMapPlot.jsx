@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Input, Checkbox, Menu, Dropdown, Icon, message, Slider } from "antd";
+import { Checkbox, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
@@ -36,7 +36,9 @@ import {
   TagStyleComponent,
   ChartColorSelect,
   ChartRadioComponent,
-  ChartSelectPlot
+  ChartSelectPlot,
+  ChartCheckComponent,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
@@ -80,7 +82,7 @@ class HeatMapPlot extends Component {
       chartParam: {
         color_name: "first_color",
         group_color: "first_color",
-        type: "1",
+        type: true,
         rows_name: "1",
         cols_name: "1",
         show_group: "1",
@@ -1012,10 +1014,10 @@ class HeatMapPlot extends Component {
 
   plotStyleFn = (e, name) => {
     const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.checked ? "1" : "0";
+    chartParam[name] = e;
     d3.selectAll(".rect-details-item").style(
       "stroke-width",
-      chartParam.type == "1" ? "0.7px" : "0px"
+      chartParam.type ? "0.7px" : "0px"
     );
     this.setState(
       {
@@ -1422,7 +1424,7 @@ class HeatMapPlot extends Component {
         return colorScale(d.value);
       })
       .style("stroke", "#fefefe")
-      .style("stroke-width", chartParam.type === "1" ? "0.7px" : "0px")
+      .style("stroke-width", chartParam.type ? "0.7px" : "0px")
       .style("opacity", 0.2)
       .transition()
       .duration(1500)
@@ -2562,19 +2564,18 @@ class HeatMapPlot extends Component {
                     </div>
                   ) : null}
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      图表样式
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.type === "1" ? true : false}
-                        onChange={e => this.plotStyleFn(e, "type")}
-                      >
-                        <span className="check-val">添加网格线</span>
-                      </Checkbox>
-                    </div>
-                  </div>
+                  <ChartCheckComponent
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "type",
+                      formValueChange: value => {
+                        this.plotStyleFn(value, "type");
+                      },
+                      element_name: "图表样式",
+                      check_name: "添加网格线"
+                    }}
+                  />
 
                   <ChartRadioComponent
                     {...{
@@ -2592,113 +2593,35 @@ class HeatMapPlot extends Component {
                     }}
                   />
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingBottom: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      单元格宽度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Slider
-                        min={1}
-                        max={10}
-                        step={0.5}
-                        value={chartParam.width_coe}
-                        onChange={value =>
-                          this.transparencyChange(value, "width_coe")
-                        }
-                        style={{
-                          width: 220,
-                          marginLeft: 0,
-                          marginRight: 0,
-                          position: "relative",
-                          top: 0
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <ChartSliderInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "width_coe",
+                      element_name: "单元格宽度",
+                      formValueChange: value => {
+                        this.transparencyChange(value, "width_coe");
+                      },
+                      min: 1,
+                      max: 10,
+                      step: 0.5
+                    }}
+                  />
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <span>1</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "75px",
-                          marginRight: "75px",
-                          textAlign: "center"
-                        }}
-                        disabled={true}
-                        value={chartParam.width_coe}
-                      />
-                      <span>10</span>
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingBottom: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      单元格高度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Slider
-                        min={1}
-                        max={10}
-                        step={0.5}
-                        value={chartParam.height_coe}
-                        onChange={value =>
-                          this.transparencyChange(value, "height_coe")
-                        }
-                        style={{
-                          width: 220,
-                          marginLeft: 0,
-                          marginRight: 0,
-                          position: "relative",
-                          top: 0
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <span>1</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "75px",
-                          marginRight: "75px",
-                          textAlign: "center"
-                        }}
-                        disabled={true}
-                        value={chartParam.height_coe}
-                      />
-                      <span>10</span>
-                    </div>
-                  </div>
+                  <ChartSliderInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "height_coe",
+                      element_name: "单元格高度",
+                      formValueChange: value => {
+                        this.transparencyChange(value, "height_coe");
+                      },
+                      min: 1,
+                      max: 10,
+                      step: 0.5
+                    }}
+                  />
                 </ItemListContainer>
 
                 <ThemeSet

@@ -3271,10 +3271,7 @@ class ChartRadioComponent extends Component {
 class ChartOpacity extends Component {
   render() {
     return (
-      <div
-        className="chart-style cancel-border-bottom"
-        style={{ paddingTop: 0 }}
-      >
+      <div className="chart-style cancel-border-bottom">
         <div className="chart-style-item1 new-chart-title">
           {this.props.element_name ? this.props.element_name : "透明度"}
         </div>
@@ -3282,21 +3279,24 @@ class ChartOpacity extends Component {
           className="chart-style-item2 new-right-element"
           style={{ display: "flex", alignItems: "center" }}
         >
-          <IconFont
-            icon={
-              this.props.prevIcon ? this.props.prevIcon : "icon-transparent"
-            }
-            style={{
-              width: "16px",
-              height: "16px",
-              color: "#cccccc"
-            }}
-          />
+          {this.props.isOther ? null : (
+            <IconFont
+              icon={
+                this.props.prevIcon ? this.props.prevIcon : "icon-transparent"
+              }
+              style={{
+                width: "16px",
+                height: "16px",
+                color: "#cccccc"
+              }}
+            />
+          )}
+
           <Slider
             min={this.props.min}
             max={this.props.max}
             step={this.props.step}
-            value={this.props.param[this.props.name]}
+            value={Number(this.props.param[this.props.name])}
             onChange={value =>
               this.props.formValueChange(
                 value,
@@ -3304,22 +3304,28 @@ class ChartOpacity extends Component {
                 this.props.param_name
               )
             }
-            style={{
-              width: 144,
-              marginLeft: 20,
-              marginRight: 20,
-              position: "relative",
-              top: 2
-            }}
+            style={
+              this.props.isOther
+                ? { width: 230, position: "relative", top: 2 }
+                : {
+                    width: 144,
+                    marginLeft: 20,
+                    marginRight: 20,
+                    position: "relative",
+                    top: 2
+                  }
+            }
           />
-          <IconFont
-            icon={this.props.nextIcon ? this.props.nextIcon : "icon-opaque"}
-            style={{
-              width: "16px",
-              height: "16px",
-              color: "#cccccc"
-            }}
-          />
+          {this.props.isOther ? null : (
+            <IconFont
+              icon={this.props.nextIcon ? this.props.nextIcon : "icon-opaque"}
+              style={{
+                width: "16px",
+                height: "16px",
+                color: "#cccccc"
+              }}
+            />
+          )}
         </div>
       </div>
     );
@@ -3355,7 +3361,10 @@ class ChartCheckComponent extends Component {
 class ChartSelectPlot extends Component {
   render() {
     return (
-      <div className="chart-style cancel-border-bottom">
+      <div
+        className="chart-style cancel-border-bottom"
+        style={this.props.style}
+      >
         <div className="chart-color-item1 new-chart-title">
           {this.props.element_name}
         </div>
@@ -3502,6 +3511,156 @@ class ChartSwitchPlot extends Component {
   }
 }
 
+class ChartSliderInputPlot extends Component {
+  render() {
+    return (
+      <div>
+        <div className="chart-style cancel-border-bottom">
+          <div className="chart-style-item1 new-chart-title">
+            {this.props.element_name}
+          </div>
+          <div
+            className="chart-style-item2 new-right-element"
+            style={{ display: "flex", alignItems: "center" }}
+          >
+            {this.props.prevIcon ? (
+              <IconFont
+                icon={this.props.prevIcon}
+                style={{
+                  width: "16px",
+                  height: "16px",
+                  color: "#cccccc"
+                }}
+              />
+            ) : null}
+            <Slider
+              min={this.props.min}
+              max={this.props.max}
+              step={this.props.step}
+              value={Number(this.props.param[this.props.name])}
+              onChange={value =>
+                this.props.formValueChange(
+                  value,
+                  this.props.name,
+                  this.props.param_name
+                )
+              }
+              style={
+                this.props.prevIcon
+                  ? {
+                      width: 180,
+                      marginLeft: 10,
+                      marginRight: 10,
+                      position: "relative",
+                      top: 2
+                    }
+                  : {
+                      width: 220,
+                      marginLeft: 0,
+                      marginRight: 0,
+                      position: "relative",
+                      top: 0
+                    }
+              }
+            />
+            {this.props.nextIcon ? (
+              <IconFont
+                icon={this.props.nextIcon}
+                style={{
+                  width: "16px",
+                  height: "16px",
+                  color: "#cccccc"
+                }}
+              />
+            ) : null}
+          </div>
+        </div>
+
+        <div
+          className="chart-style cancel-border-bottom"
+          style={{ paddingTop: 0 }}
+        >
+          <div className="chart-style-item1 new-chart-title"></div>
+          <div
+            className="chart-style-item2 new-right-element"
+            style={{ display: "flex", alignItems: "center" }}
+          >
+            {this.props.prevIcon ? (
+              <span style={{ marginLeft: "25px" }}>{this.props.min}</span>
+            ) : (
+              <span>{this.props.min}</span>
+            )}
+            <Input
+              style={
+                this.props.prevIcon
+                  ? {
+                      width: "52px",
+                      marginLeft: "55px",
+                      marginRight: "55px",
+                      textAlign: "center"
+                    }
+                  : {
+                      width: "52px",
+                      marginLeft: "80px",
+                      marginRight: "70px"
+                    }
+              }
+              disabled={true}
+              value={this.props.param[this.props.name]}
+            />
+            <span>{this.props.max}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+class ChartCheckBoxPlot extends Component {
+  render() {
+    return (
+      <div
+        className="chart-style cancel-border-bottom"
+        style={{ alignItems: "baseline" }}
+      >
+        <div className="chart-style-item1 new-chart-title">
+          {this.props.element_name}
+        </div>
+        <div className="chart-style-item2" style={{ width: "230px" }}>
+          {this.props.checkArr.map((item, index) => {
+            return (
+              <Checkbox
+                key={index}
+                checked={
+                  !this.props.isOther
+                    ? this.props.param[item.name]
+                    : this.props.param[item.name] === "1"
+                    ? true
+                    : false
+                }
+                onChange={e =>
+                  this.props.formValueChange(
+                    e.target.checked,
+                    item.name,
+                    this.props.param_name
+                  )
+                }
+                style={{
+                  width: "105px",
+                  marginLeft: 0,
+                  marginBottom: "5px"
+                }}
+              >
+                <span className="check-val">{item.check_name}</span>
+              </Checkbox>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -3559,5 +3718,7 @@ export {
   ChartInputPlot,
   ChartInputNumberPlot,
   ChartSwitchPlot,
-  ChartSelectIconPlot
+  ChartSelectIconPlot,
+  ChartSliderInputPlot,
+  ChartCheckBoxPlot
 };

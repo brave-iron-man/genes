@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
-import { Input, Select, Menu, Dropdown, Icon, message } from "antd";
+import { Input, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -23,7 +23,8 @@ import {
   ChartCheckComponent,
   ChartColorSelect,
   ChartOpacity,
-  ChartRadioComponent
+  ChartRadioComponent,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -43,7 +44,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-const { Option } = Select;
 am4core.useTheme(am4themes_animated);
 
 class BarChartRace extends Component {
@@ -1047,30 +1047,17 @@ class BarChartRace extends Component {
                       color_key: "x_text_color"
                     }}
                   />
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-color-item1 new-chart-title">
-                      角度
-                    </div>
-                    <Select
-                      value={xaxisParam.rotate}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "rotate", "xaxisParam")
-                      }
-                    >
-                      {["0", "30", "45", "60", "90"].map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      name: "rotate",
+                      element_name: "角度",
+                      formValueChange: this.formValueChange,
+                      style: { paddingTop: 0 },
+                      selectArr: ["0", "30", "45", "60", "90"]
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

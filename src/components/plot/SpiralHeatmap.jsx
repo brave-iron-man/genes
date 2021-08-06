@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Menu, Dropdown, Icon, Checkbox, message } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -23,7 +23,8 @@ import {
   heatMapColor,
   TextStyleComponent,
   TagStyleComponent,
-  ChartColorSelect
+  ChartColorSelect,
+  ChartCheckBoxPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   ChartSet,
@@ -1003,38 +1004,18 @@ class SpiralHeatmap extends Component {
                     }}
                   />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      图表样式
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.x_tag}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.checked,
-                            "x_tag",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        <span className="check-val">显示X轴标签</span>
-                      </Checkbox>
-
-                      <Checkbox
-                        checked={chartParam.y_tag}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.checked,
-                            "y_tag",
-                            "chartParam"
-                          )
-                        }
-                      >
-                        <span className="check-val">显示Y轴标签</span>
-                      </Checkbox>
-                    </div>
-                  </div>
+                  <ChartCheckBoxPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      checkArr: [
+                        { name: "x_tag", check_name: "X轴标签" },
+                        { name: "y_tag", check_name: "Y轴标签" }
+                      ],
+                      element_name: "图表样式",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <ThemeSet

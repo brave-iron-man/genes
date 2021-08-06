@@ -5,7 +5,6 @@ import {
   Menu,
   Dropdown,
   Icon,
-  Slider,
   Input,
   Popover,
   Upload,
@@ -25,7 +24,8 @@ import {
   ColorColpickComponent,
   ChartSelectPlot,
   ChartInputNumberPlot,
-  ChartRadioComponent
+  ChartRadioComponent,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
@@ -1017,57 +1017,18 @@ class WordCloudImg extends Component {
                     }}
                   />
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingBottom: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      相对缩放比率
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Slider
-                        min={0}
-                        max={1}
-                        step={0.1}
-                        value={wordParam.relative_scaling}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "relative_scaling",
-                            "wordParam"
-                          )
-                        }
-                        style={{ width: 230 }}
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <span>0</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "80px",
-                          marginRight: "82px",
-                          textAlign: "center"
-                        }}
-                        disabled={true}
-                        value={wordParam.relative_scaling}
-                      />
-                      <span>1</span>
-                    </div>
-                  </div>
+                  <ChartSliderInputPlot
+                    {...{
+                      param: wordParam,
+                      param_name: "wordParam",
+                      name: "relative_scaling",
+                      element_name: "相对缩放比率",
+                      formValueChange: this.formValueChange,
+                      min: 0,
+                      max: 1,
+                      step: 0.1
+                    }}
+                  />
 
                   <div className="chart-style cancel-border-bottom">
                     <div

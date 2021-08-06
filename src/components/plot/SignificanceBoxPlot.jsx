@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Select, message, Menu, Dropdown, Icon } from "antd";
+import { message, Menu, Dropdown, Icon } from "antd";
 import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -13,7 +13,8 @@ import {
   coloArr,
   TextStyleComponent,
   TagStyleComponent,
-  ChartColorSelect
+  ChartColorSelect,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   ChartSet,
@@ -39,7 +40,6 @@ import {
 import $ from "jquery";
 import Zmage from "react-zmage";
 
-const { Option } = Select;
 const colorsList = coloArr;
 
 const color_backup = {
@@ -831,26 +831,17 @@ class SignificanceBoxPlot extends Component {
                       font_list: font_list_image
                     }}
                   />
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">角度</div>
-                    <Select
-                      value={xaxisParam.x_text_rotate}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_rotate",
-                          "xaxisParam"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {["0", "30", "45", "60", "90"].map(item => (
-                        <Option key={item} value={item}>
-                          {item}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      name: "x_text_rotate",
+                      formValueChange: this.formValueChange,
+                      selectArr: ["0", "30", "45", "60", "90"],
+                      element_name: "角度",
+                      style: { paddingTop: 0 }
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet
@@ -871,26 +862,18 @@ class SignificanceBoxPlot extends Component {
                       font_list: font_list_image
                     }}
                   />
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">角度</div>
-                    <Select
-                      value={yaxisParam.y_text_rotate}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "y_text_rotate",
-                          "yaxisParam"
-                        )
-                      }
-                      className="family-item2 new-family-item2"
-                    >
-                      {["0", "30", "45", "60", "90"].map(item => (
-                        <Option key={item} value={item}>
-                          {item}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
+
+                  <ChartSelectPlot
+                    {...{
+                      param: yaxisParam,
+                      param_name: "yaxisParam",
+                      name: "y_text_rotate",
+                      formValueChange: this.formValueChange,
+                      selectArr: ["0", "30", "45", "60", "90"],
+                      element_name: "角度",
+                      style: { paddingTop: 0 }
+                    }}
+                  />
                 </ItemListContainer>
 
                 <LegendSet
