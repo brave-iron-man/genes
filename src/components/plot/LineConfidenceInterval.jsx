@@ -109,7 +109,7 @@ class LineConfidenceInterval extends Component {
         chart_color: "#4682B4",
         line_style: "0",
         line_width: 1.6,
-        ci: "95",
+        ci: 1.96,
         sampling: false,
         add_grid: false,
         opacity: 0.2
@@ -775,7 +775,7 @@ class LineConfidenceInterval extends Component {
       .attr("height", height);
 
     let xScale = d3
-      .scalePoint()
+      .scaleBand()
       .range([margin.left, width - margin.right])
       .domain(new_xDomain);
     let yScale = d3
@@ -897,7 +897,7 @@ class LineConfidenceInterval extends Component {
             d3
               .area()
               .x(d => {
-                return xScale(d.x);
+                return xScale(d.x) + xScale.bandwidth() / 2;
               })
               .y0(d => {
                 return yScale(d.ci_neg);
@@ -920,7 +920,7 @@ class LineConfidenceInterval extends Component {
             d3
               .line()
               .x(d => {
-                return xScale(d.x);
+                return xScale(d.x) + xScale.bandwidth() / 2;
               })
               .y(d => {
                 return yScale(d.y);
@@ -960,7 +960,7 @@ class LineConfidenceInterval extends Component {
           d3
             .area()
             .x(d => {
-              return xScale(d.x);
+              return xScale(d.x) + xScale.bandwidth() / 2;
             })
             .y0(d => {
               return yScale(d.ci_neg);
@@ -982,7 +982,7 @@ class LineConfidenceInterval extends Component {
           d3
             .line()
             .x(d => {
-              return xScale(d.x);
+              return xScale(d.x) + xScale.bandwidth() / 2;
             })
             .y(d => {
               return yScale(d.y);
@@ -1308,9 +1308,9 @@ class LineConfidenceInterval extends Component {
                       element_name: "置信度",
                       formValueChange: this.formValueChange,
                       radioArr: [
-                        { name: "0.99", value: "99" },
-                        { name: "0.95", value: "95" },
-                        { name: "0.9", value: "90" }
+                        { name: "0.95", value: 1.96 },
+                        { name: "0.99", value: 2.58 },
+                        { name: "0.9", value: 1.64 }
                       ]
                     }}
                   />
