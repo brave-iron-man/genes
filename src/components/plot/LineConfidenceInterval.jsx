@@ -1115,11 +1115,11 @@ class LineConfidenceInterval extends Component {
 
   downloadButton = value => {
     const { width, height } = this.state;
-    const svg = document.querySelector("#volcano-chart-second");
+    const svg = document.querySelector("#LineConfidenceInterval");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "volcano",
+      prefix: "交互置信折线图",
       type: value,
       size: [width, height]
     }).then(res => {
