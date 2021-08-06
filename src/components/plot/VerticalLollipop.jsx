@@ -236,6 +236,8 @@ export default class VerticalLollipop extends Component {
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
+    bottomMax: 0,
+    bottomStatus: false,
 
     sort: false,
     ascending: null,
@@ -285,10 +287,10 @@ export default class VerticalLollipop extends Component {
       this.setState({
         project_id: state.project_id
       });
-    } else if (sessionStorage.getItem("LollipopChart")) {
+    } else if (sessionStorage.getItem("VerticalLollipop")) {
       this.setState({
         loading: false,
-        ...JSON.parse(sessionStorage.getItem("LollipopChart"))
+        ...JSON.parse(sessionStorage.getItem("VerticalLollipop"))
       });
     } else {
       this.sampleFn("default");
@@ -312,7 +314,7 @@ export default class VerticalLollipop extends Component {
 
   componentWillUnmount() {
     clearTimeout(timer);
-    sessionStorage.removeItem("LollipopChart");
+    sessionStorage.removeItem("VerticalLollipop");
   }
 
   // 示例接口
@@ -333,6 +335,7 @@ export default class VerticalLollipop extends Component {
               plotImg:
                 data.output_demo.png.preview + "?random=" + new Date().getTime()
             };
+            this.getBottomMax(tableObj.data);
           }
           obj.submitState = 0;
           obj.sample_path = data.input_demo.path;
@@ -361,6 +364,7 @@ export default class VerticalLollipop extends Component {
           stateObj = {
             submitState: 0,
             uploadState: true,
+            bottomStatus: true,
             isFontweight: true,
             error: "文件上传成功！",
             columns: dataObj.columns,
@@ -402,6 +406,7 @@ export default class VerticalLollipop extends Component {
           {
             submitState: 0,
             uploadState: true,
+            bottomStatus: true,
             isFontweight: true,
             error: "文件上传成功！",
             columns: tableObj.columns,
@@ -433,6 +438,7 @@ export default class VerticalLollipop extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
+          this.getBottomMax(dataObj.data);
           this.setState(
             {
               tab: 1,
@@ -451,7 +457,7 @@ export default class VerticalLollipop extends Component {
             },
             () => {
               sessionStorage.setItem(
-                "LollipopChart",
+                "VerticalLollipop",
                 JSON.stringify(this.state)
               );
             }
@@ -467,7 +473,8 @@ export default class VerticalLollipop extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path, loading } = this.state;
+    const { submitState, plot_file_path, loading, dataSource, bottomStatus } =
+      this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -485,6 +492,9 @@ export default class VerticalLollipop extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
+    if (bottomStatus) {
+      this.getBottomMax(dataSource);
+    }
 
     handleFetchPostJson(api.verpop, {
       data_file: plot_file_path,
@@ -500,6 +510,7 @@ export default class VerticalLollipop extends Component {
           obj = {
             tab: 1,
             updateState: 2,
+            bottomStatus: false,
             downloadUrl: {
               ...data.plot_data
             },
@@ -520,7 +531,7 @@ export default class VerticalLollipop extends Component {
           () => {
             if (data.code === 2000) {
               sessionStorage.setItem(
-                "LollipopChart",
+                "VerticalLollipop",
                 JSON.stringify(this.state)
               );
             }
@@ -574,7 +585,7 @@ export default class VerticalLollipop extends Component {
           () => {
             if (data.code === 2000) {
               sessionStorage.setItem(
-                "LollipopChart",
+                "VerticalLollipop",
                 JSON.stringify(this.state)
               );
             }
@@ -614,12 +625,25 @@ export default class VerticalLollipop extends Component {
       message.warning("请输入线条粗细！");
       return true;
     } else if (!bottom && bottom !== 0) {
-      message.warning("请输入基准点！");
+      message.warning("请输入基准线！");
       return true;
     } else if (!base_linewidth) {
       message.warning("请输入基准线粗细！");
       return true;
     }
+  };
+
+  getBottomMax = arr => {
+    if (Object.prototype.toString.call(arr) !== "[object Array]") return 0;
+    let max = 0;
+    arr.forEach(item => {
+      if (item.Values > max) {
+        max = Number(item.Values);
+      }
+    });
+    this.setState({
+      bottomMax: Math.ceil(max)
+    });
   };
 
   // 右侧图表数据、图表调整
@@ -665,7 +689,7 @@ export default class VerticalLollipop extends Component {
     ) {
       if (!sizeRe.test(value)) return;
     } else if (name === "bottom") {
-      if (!bottomRe.test(value)) return;
+      if (!(bottomRe.test(value) && value <= this.state.bottomMax)) return;
     }
     this.setState({
       [name]: value
@@ -767,6 +791,7 @@ export default class VerticalLollipop extends Component {
       loading,
       columns,
       plotImg,
+      bottomMax,
       plot_data,
       cloudFile,
       updateTxt,
@@ -779,6 +804,7 @@ export default class VerticalLollipop extends Component {
       sample_path,
       uploadState,
       isFontweight,
+      bottomStatus,
       plot_file_path,
       downloadUrl,
 
@@ -812,6 +838,7 @@ export default class VerticalLollipop extends Component {
       plotImg,
       columns,
       dataSource,
+      bottomMax,
 
       sort,
       ascending,
@@ -1172,7 +1199,7 @@ export default class VerticalLollipop extends Component {
                     radioChange={value => this.selectChange(value, "direction")}
                   /> */}
                   <InputAddonComponent
-                    labelName="基准点"
+                    labelName="基准线"
                     value={bottom}
                     inputAddonStyle={{
                       paddingLeft: 25,
@@ -1186,7 +1213,7 @@ export default class VerticalLollipop extends Component {
                       display: "block",
                       width: 86
                     }}
-                    placeholder="默认值0"
+                    placeholder={`默认值0，最大值为${bottomMax}`}
                     onChange={e => this.inputChange(e.target.value, "bottom")}
                   />
                   <CustomColorComponent

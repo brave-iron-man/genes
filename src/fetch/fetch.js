@@ -33,7 +33,7 @@ export default {
   sendConfirmEmail: "user/send_confirm_email/", //发送邮箱验证码
   modifyEmail: "user/modify_email/", //验证邮箱验证码并更新邮箱
   safePage: "user/safe_page/", //安全设置
-  uploadlocal: "plot/uploadlocal/", //上传本地文件
+  uploadlocal: "plot/uploadlocal/", //上传本地文件(返回全部数据)
   boxplot: "plot/boxplot/", //提交盒型图
   updateboxplot: "plot/updateboxplot/", //更新盒型图
   samplefile: "plot/samplefile/", //盒型图示例文件
@@ -93,7 +93,7 @@ export default {
   public_data: "plot/public_data/", //云端公共数据目录获取
   project_data: "plot/project_data/", // 项目数据
   show_file: "plot/show_file/", // 云端文件上传
-  select_pdata: "plot/select_pdata/", //选择云端个人数据
+  select_pdata: "plot/select_pdata/", //选择云端个人数据(返回全部数据)
   barplot_yun: "plot/barplot_yun/", //柱状图使用云端数据绘图
   pieplot_yun: "plot/pieplot_yun/", //饼状图使用云端数据绘图
   vennplot_yun: "plot/vennplot_yun/", //韦恩图使用云端文件绘图
