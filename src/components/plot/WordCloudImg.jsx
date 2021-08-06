@@ -95,8 +95,10 @@ class WordCloudImg extends Component {
       wordParam: {
         font_path: "simhei",
         min_font_size: 4,
-        max_font_size: 100,
-        max_words: 200,
+        max_font_size: 80,
+        // max_font_size: 100,
+        max_words: 50,
+        // max_words: 200,
         repeat: false,
         relative_scaling: 0,
         stopwords: []
@@ -433,12 +435,8 @@ class WordCloudImg extends Component {
 
   paramsFn = () => {
     const params = {};
-    const {
-      chartParam,
-      borderLineParam,
-      wordParam,
-      plot_file_path
-    } = this.state;
+    const { chartParam, borderLineParam, wordParam, plot_file_path } =
+      this.state;
     let plot_param = Object.assign({}, chartParam, borderLineParam, wordParam);
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;

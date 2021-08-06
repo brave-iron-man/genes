@@ -247,8 +247,8 @@ export default class DumbbellPlot extends Component {
     plotImg: "",
     downloadUrl: {},
 
-    sort: false,
-    ascending: null,
+    sort: true,
+    ascending: true,
 
     marker: "o",
     markeralpha: 1,
