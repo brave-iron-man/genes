@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Menu, Dropdown, Icon, message, Slider, Input } from "antd";
+import { Menu, Dropdown, Icon, message, Slider, Input, Checkbox } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -22,8 +22,7 @@ import {
   TagStyleComponent,
   ChartColorSelect,
   ChartSelectPlot,
-  ChartRadioComponent,
-  ChartCheckComponent
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -110,9 +109,12 @@ class LineConfidenceInterval extends Component {
         line_style: "0",
         line_width: 1.6,
         ci: 1.96,
-        sampling: false,
+        sampling: true,
         add_grid: false,
-        opacity: 0.2
+        opacity: 0.2,
+        linerCurve: true,
+        point_display: true,
+        border: false
       },
       themeParam: {
         main_title: "",
@@ -156,6 +158,7 @@ class LineConfidenceInterval extends Component {
         bottom: 60
       },
       plot_data: [],
+      max_sample: 0,
       chartOpen: false,
       category_color: [],
       modalVisible: false
@@ -239,7 +242,8 @@ class LineConfidenceInterval extends Component {
             tab: 1,
             chartOpen: true,
             isFontweight: true,
-            plot_data: plot_data
+            plot_data: plot_data,
+            max_sample: res.data.plot_data.max_sample
           },
           () => {
             this.resizeChange("color_name");
@@ -361,7 +365,8 @@ class LineConfidenceInterval extends Component {
               data: dataSource.data,
               error: "",
               submitState: 0,
-              plot_data: plot_data
+              plot_data: plot_data,
+              max_sample: res.data.json.plot_data.max_sample
             },
             () => {
               this.resizeChange("color_name");
@@ -532,6 +537,24 @@ class LineConfidenceInterval extends Component {
           .selectAll("path")
           .attr("stroke-dasharray", chartParam.line_style);
       }
+      if (name == "linerCurve") {
+        this.resizeChange();
+      }
+      if (name == "point_display") {
+        d3.selectAll(".circle-details").attr(
+          "display",
+          chartParam.point_display ? "block" : "none"
+        );
+      }
+      if (name == "add_grid") {
+        d3.selectAll(".xy-grid").attr(
+          "visibility",
+          chartParam.add_grid ? "visible" : "hidden"
+        );
+      }
+      if (name == "border") {
+        this.resizeChange();
+      }
     }
   };
 
@@ -611,7 +634,11 @@ class LineConfidenceInterval extends Component {
             submitTxt: "提交绘图",
             tab: 1,
             project_id: res.data.project_id,
-            plot_data: plot_data
+            max_sample:
+              args[0] == "ci"
+                ? res.data.plot_data.max_sample
+                : this.state.max_sample,
+            plot_data: args[0] == "ci" ? plot_data : this.state.plot_data
           },
           () => {
             this.saveArg();
@@ -672,7 +699,8 @@ class LineConfidenceInterval extends Component {
             tab: 1,
             chartOpen: true,
             project_id: res.data.project_id,
-            plot_data: plot_data
+            plot_data: plot_data,
+            max_sample: res.data.plot_data.max_sample
           },
           () => {
             this.saveArg();
@@ -705,7 +733,8 @@ class LineConfidenceInterval extends Component {
       plot_file_path: stateValue.plot_file_path,
       plot_data: stateValue.plot_data,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      max_sample: stateValue.max_sample
     };
     setItem("LineConfidenceInterval", plotparams);
   };
@@ -716,6 +745,7 @@ class LineConfidenceInterval extends Component {
       width,
       height,
       plot_data,
+      max_sample,
       chartParam,
       themeParam,
       xaxisParam,
@@ -758,9 +788,7 @@ class LineConfidenceInterval extends Component {
       xDomain.push(item.x);
     });
     let new_xDomain = [...new Set(xDomain)];
-    const yMax = d3.max(plot_data, d => {
-      return d.y;
-    });
+    const yMax = max_sample;
     const maxValueY =
       d3.ticks(0, yMax, 10)[d3.ticks(0, yMax, 10).length - 1] +
       d3.tickStep(0, yMax, 10) +
@@ -783,8 +811,16 @@ class LineConfidenceInterval extends Component {
       .range([height - margin.bottom, margin.top])
       .domain([0, maxValueY]);
 
-    let xAxis = d3.axisBottom(xScale);
-    let yAxis = d3.axisLeft(yScale);
+    let xAxis = d3
+      .axisBottom(xScale)
+      .tickSizeOuter(
+        chartParam.border ? -height + margin.top + margin.bottom : 0
+      );
+    let yAxis = d3
+      .axisLeft(yScale)
+      .tickSizeOuter(
+        chartParam.border ? -width + margin.left + margin.right : 0
+      );
 
     svg
       .append("g")
@@ -840,6 +876,7 @@ class LineConfidenceInterval extends Component {
     svg
       .append("g")
       .attr("transform", `translate(0,${height - margin.bottom})`)
+      .attr("class", "xAxis-container")
       .call(xAxis)
       .call(g => {
         g.selectAll("text")
@@ -852,6 +889,7 @@ class LineConfidenceInterval extends Component {
     svg
       .append("g")
       .attr("transform", `translate(${margin.left},0)`)
+      .attr("class", "yAxis-container")
       .call(yAxis)
       .call(g => {
         g.selectAll("text")
@@ -861,7 +899,51 @@ class LineConfidenceInterval extends Component {
           .attr("font-family", yaxisParam.y_text_font);
       });
 
+    let lineTickContainerX = svg
+      .append("g")
+      .attr("classs", "line-tick-container-x");
+    let lineTickContainerY = svg
+      .append("g")
+      .attr("classs", "line-tick-container-y");
+
+    new_xDomain.forEach(item => {
+      lineTickContainerX
+        .append("line")
+        .attr("class", "xy-grid")
+        .attr("x1", xScale(item) + xScale.bandwidth() / 2)
+        .attr("y1", margin.top)
+        .attr("x2", xScale(item) + xScale.bandwidth() / 2)
+        .attr("y2", yScale(0))
+        .attr("stroke", "rgba(0, 0, 0, 0.2)")
+        .attr("stroke-width", 1)
+        .attr("visibility", chartParam.add_grid ? "visible" : "hidden")
+        .style("stroke-dasharray", "5 5");
+    });
+
+    let yTickArr = [];
+    d3.select(".yAxis-container")
+      .selectAll("text")
+      .each(d => {
+        if (d != 0) {
+          yTickArr.push(d);
+        }
+      });
+    yTickArr.forEach(item => {
+      lineTickContainerY
+        .append("line")
+        .attr("class", "xy-grid")
+        .attr("x1", margin.left)
+        .attr("y1", yScale(item))
+        .attr("x2", width - margin.right)
+        .attr("y2", yScale(item))
+        .attr("stroke", "rgba(0, 0, 0, 0.2)")
+        .attr("stroke-width", 1)
+        .attr("visibility", chartParam.add_grid ? "visible" : "hidden")
+        .style("stroke-dasharray", "5 5");
+    });
+
     const lineContainer = svg.append("g").attr("class", "line-container");
+    const pointContainer = svg.append("g").attr("class", "point-container");
 
     if (isGroup) {
       const legend_container = svg
@@ -884,6 +966,22 @@ class LineConfidenceInterval extends Component {
         .attr("font-size", legendParam.legend_title_size);
 
       for (let i = 0; i < new_data.length; i++) {
+        new_data[i].line_data.forEach(item => {
+          item.samples.forEach(data => {
+            pointContainer
+              .append("circle")
+              .attr("class", "circle-details")
+              .attr("display", chartParam.point_display ? "block" : "none")
+              .attr("cx", () => {
+                return xScale(item.x) + xScale.bandwidth() / 2;
+              })
+              .attr("cy", () => {
+                return yScale(data);
+              })
+              .attr("fill", colors[i].color)
+              .attr("r", 3);
+          });
+        });
         lineContainer
           .append("g")
           .attr("class", "area-container")
@@ -905,6 +1003,9 @@ class LineConfidenceInterval extends Component {
               .y1(d => {
                 return yScale(d.ci_pos);
               })
+              .curve(
+                chartParam.linerCurve ? d3.curveCatmullRom : d3.curveLinear
+              )
           );
         lineContainer
           .append("g")
@@ -925,6 +1026,9 @@ class LineConfidenceInterval extends Component {
               .y(d => {
                 return yScale(d.y);
               })
+              .curve(
+                chartParam.linerCurve ? d3.curveCatmullRom : d3.curveLinear
+              )
           );
 
         legend_container
@@ -947,6 +1051,22 @@ class LineConfidenceInterval extends Component {
           .attr("font-size", legendParam.legend_text_size);
       }
     } else {
+      plot_data.forEach(item => {
+        item.samples.forEach(data => {
+          pointContainer
+            .append("circle")
+            .attr("class", "circle-details")
+            .attr("display", chartParam.point_display ? "block" : "none")
+            .attr("cx", () => {
+              return xScale(item.x) + xScale.bandwidth() / 2;
+            })
+            .attr("cy", () => {
+              return yScale(data);
+            })
+            .attr("fill", chartParam.chart_color)
+            .attr("r", 3);
+        });
+      });
       lineContainer
         .append("g")
         .attr("class", "area-container")
@@ -968,6 +1088,7 @@ class LineConfidenceInterval extends Component {
             .y1(d => {
               return yScale(d.ci_pos);
             })
+            .curve(chartParam.linerCurve ? d3.curveCatmullRom : d3.curveLinear)
         );
       lineContainer
         .append("g")
@@ -987,6 +1108,7 @@ class LineConfidenceInterval extends Component {
             .y(d => {
               return yScale(d.y);
             })
+            .curve(chartParam.linerCurve ? d3.curveCatmullRom : d3.curveLinear)
         );
     }
   };
@@ -1293,12 +1415,72 @@ class LineConfidenceInterval extends Component {
                     {...{
                       param_name: "chartParam",
                       param: chartParam,
-                      name: "add_grid",
-                      check_name: "网格线",
+                      name: "point_display",
+                      check_name: "数据点",
                       element_name: "图表样式",
                       formValueChange: this.formValueChange
                     }}
                   /> */}
+
+                  <div className="chart-style cancel-border-bottom">
+                    <div className="chart-style-item1 new-chart-title">
+                      图表样式
+                    </div>
+                    <div className="chart-style-item2">
+                      <Checkbox
+                        checked={chartParam.add_grid}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "add_grid",
+                            "chartParam"
+                          )
+                        }
+                      >
+                        <span className="check-val">网格线</span>
+                      </Checkbox>
+
+                      <Checkbox
+                        checked={chartParam.point_display}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "point_display",
+                            "chartParam"
+                          )
+                        }
+                      >
+                        <span className="check-val">数据点</span>
+                      </Checkbox>
+
+                      <Checkbox
+                        checked={chartParam.border}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.checked,
+                            "border",
+                            "chartParam"
+                          )
+                        }
+                      >
+                        <span className="check-val">边框</span>
+                      </Checkbox>
+                    </div>
+                  </div>
+
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "chartParam",
+                      param: chartParam,
+                      name: "linerCurve",
+                      element_name: "平滑曲线",
+                      formValueChange: this.formValueChange,
+                      radioArr: [
+                        { name: "是", value: true },
+                        { name: "否", value: false }
+                      ]
+                    }}
+                  />
 
                   <ChartRadioComponent
                     {...{
