@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Select, Checkbox, Menu, Dropdown, Icon, message } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
@@ -22,7 +22,10 @@ import {
   valueArr,
   TextStyleComponent,
   TagStyleComponent,
-  ChartColorSelect
+  ChartColorSelect,
+  ChartCheckComponent,
+  ChartRadioComponent,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -39,8 +42,6 @@ import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
 import api from "../../fetch/fetch";
 import "../../style/InteStripBarplot";
-
-const { Option } = Select;
 
 class InteStripBarplot extends Component {
   constructor(...props) {
@@ -67,15 +68,16 @@ class InteStripBarplot extends Component {
       yaxisState: false,
       legendState: false,
       chartParam: {
-        style: "1",
-        type: "1",
-        color_name: "first_color"
+        color_name: "first_color",
+        addTrend: true,
+        padding: 0.3,
+        latin_italics: "normal"
       },
       themeParam: {
-        maintitle: "",
-        maintitle_font: "Arial",
-        maintitle_size: "12",
-        maintitle_color: "#000000"
+        main_title: "",
+        main_title_font: "Arial",
+        main_title_size: "12",
+        main_title_color: "#000000"
       },
       xaxisParam: {
         x_title: "",
@@ -83,9 +85,9 @@ class InteStripBarplot extends Component {
         x_title_size: "12",
         x_title_color: "#000000",
         x_text_font: "Arial",
-        x_text_size: "10",
+        x_text_size: "12",
         x_text_color: "#000000",
-        x_text_rotate: "0"
+        x_text_rotate: 0
       },
       yaxisParam: {
         y_title: "",
@@ -110,7 +112,7 @@ class InteStripBarplot extends Component {
       margin: {
         top: 50,
         right: 90,
-        bottom: 50,
+        bottom: 80,
         left: 70
       },
       columns_chart: [],
@@ -128,19 +130,13 @@ class InteStripBarplot extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    const resize_node = document.getElementById("plot-content-img-box");
-    const { clientWidth, clientHeight } = resize_node;
-    this.setState({
-      width: clientWidth * 0.8,
-      height: clientHeight * 0.87
-    });
     if (getItem("InteStripBarplot")) {
       this.setState(
         {
           ...getItem("InteStripBarplot")
         },
         () => {
-          this.resizeChange();
+          this.resizeChange("color_name");
         }
       );
     } else {
@@ -154,14 +150,22 @@ class InteStripBarplot extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { chartParam, category_color, samples } = this.state;
+    const {
+      chartParam,
+      category_color,
+      samples,
+      margin,
+      columns_chart
+    } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
-      const isTransition = true;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          let color = getRepeatColor(samples, valueArr[chartParam.color_name]);
+          const category_color1 = [];
+          const color = getRepeatColor(
+            samples,
+            valueArr[chartParam.color_name]
+          );
           samples.forEach((item, index) => {
             let obj = {};
             obj["color"] = color[index];
@@ -182,14 +186,49 @@ class InteStripBarplot extends Component {
             }
           );
         }
+
+        const legend_max_length =
+          d3.max(samples, d => {
+            return d.length;
+          }) *
+            10 +
+          20;
+        const groupDetail = getGroupMethod(
+          samples.length,
+          21,
+          legend_max_length,
+          legend_max_length
+        );
+        groupDetail.arr.forEach((item, index) => {
+          if (index == 0) {
+            if (samples.length <= item.all) {
+              margin["right"] = item.marginRight + 15;
+            }
+          } else {
+            if (
+              samples.length > groupDetail.arr[index - 1].all &&
+              samples.length <= item.all
+            ) {
+              margin["right"] = item.marginRight + 15;
+            }
+          }
+        });
+
+        const max_length = d3.max(columns_chart, d => {
+          return d.length;
+        });
+        margin.bottom = max_length * 10 + 20;
         this.setState(
           {
             width: clientWidth * 0.8,
-            height: clientHeight * 0.87,
-            eventsArr: [...this.state.samples]
+            height: clientHeight * 0.95,
+            groupDetail: groupDetail,
+            legend_max_length: legend_max_length,
+            max_length: max_length,
+            margin: margin
           },
           () => {
-            this.drawChart(isTransition);
+            this.drawChart();
           }
         );
       }
@@ -215,49 +254,11 @@ class InteStripBarplot extends Component {
     clearTimeout(this.timeOut);
   }
 
-  sampleFn = index => {
+  sampleFn = isFontweight => {
     handleFetchGet("plot/strip_sample/").then(res => {
       if (res.data.code === 2000) {
-        var data = columnsData(res.data);
-        let dataSource = [...res.data.plot_data.dataSource];
-        dataSource = dataConversion(dataSource);
-
-        const legend_max_length =
-          d3.max(res.data.plot_data.columns, d => {
-            return d.length;
-          }) *
-            7.5 +
-          15;
-        const groupDetail = getGroupMethod(
-          res.data.plot_data.columns.length,
-          21,
-          legend_max_length,
-          legend_max_length
-        );
-        const margin = this.state.margin;
-        const columnLength = res.data.plot_data
-          ? res.data.plot_data.columns.length
-          : 0;
-        groupDetail.arr.forEach((item, index) => {
-          if (index == 0) {
-            if (columnLength <= item.all) {
-              margin["right"] = item.marginRight + 10;
-            }
-          } else {
-            if (
-              columnLength > groupDetail.arr[index - 1].all &&
-              columnLength <= item.all
-            ) {
-              margin["right"] = item.marginRight + 10;
-            }
-          }
-        });
-
-        let samples_arr = res.data.plot_data.samples;
-        let max_length = d3.max(samples_arr, d => {
-          return d.length;
-        });
-
+        const data = columnsData(res.data);
+        const dataSource_chart = dataConversion(res.data.plot_data.dataSource);
         this.setState(
           {
             dataSource: data.data,
@@ -266,25 +267,14 @@ class InteStripBarplot extends Component {
             submitState: 0,
             error: "",
             downloadUrl: res.data.sample_filepath,
-            dataSource_chart: dataSource,
+            isFontweight: isFontweight,
+            dataSource_chart: dataSource_chart,
             columns_chart: res.data.plot_data.samples,
-            samples: [...res.data.plot_data.columns],
-            eventsArr: [...res.data.plot_data.columns],
-            groupDetail: groupDetail,
-            max_length: max_length,
-            legend_max_length: legend_max_length
+            samples: res.data.plot_data.columns,
+            eventsArr: res.data.plot_data.columns
           },
           () => {
-            if (index === 3) {
-              this.setState({
-                isFontweight: true
-              });
-            } else {
-              this.setState({
-                isFontweight: false
-              });
-              this.resizeChange("color_name");
-            }
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -341,27 +331,25 @@ class InteStripBarplot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      params_other
     } = this.state;
     if (param === "chartParam") {
       chartParam[name] = value;
-      if (name == "color_name") {
+      if (name == "color_name" || name == "padding") {
         this.resizeChange("color_name");
+      } else {
+        this.updateMethod(param, name);
       }
     } else if (param === "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
     } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
-      this.updateMethod(param);
-      if (name === "x_title") {
-        if (value !== "") {
-          this.state.eventsArr = [...this.state.samples];
-          this.drawChart(true);
-        } else if (value === "") {
-          this.state.eventsArr = [...this.state.samples];
-          this.drawChart(true);
-        }
+      if (name == "x_text_rotate") {
+        this.rotateMethods(params_other, value);
+      } else {
+        this.updateMethod(param);
       }
       if (types === "tag") {
         this.updateMethodTag(param);
@@ -411,15 +399,22 @@ class InteStripBarplot extends Component {
     }
   };
 
-  updateMethod = type => {
-    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+  updateMethod = (type, name) => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      params_obj
+    } = this.state;
     if (type === "themeParam") {
       d3.selectAll(".main-title-container")
         .selectAll("text")
-        .text(themeParam.maintitle)
-        .attr("fill", themeParam.maintitle_color)
-        .attr("font-size", themeParam.maintitle_size)
-        .attr("font-family", themeParam.maintitle_font);
+        .text(themeParam.main_title)
+        .attr("fill", themeParam.main_title_color)
+        .attr("font-size", themeParam.main_title_size)
+        .attr("font-family", themeParam.main_title_font);
     } else if (type === "xaxisParam") {
       d3.selectAll(".x-title-container")
         .selectAll("text")
@@ -434,42 +429,32 @@ class InteStripBarplot extends Component {
         .attr("fill", yaxisParam.y_title_color)
         .attr("font-size", yaxisParam.y_title_size)
         .attr("font-family", yaxisParam.y_title_font);
-    } else {
+    } else if (type === "legendParam") {
       d3.selectAll(".legend-title")
         .text(legendParam.legend_title)
         .attr("fill", legendParam.legend_title_color)
         .attr("font-size", legendParam.legend_title_size)
         .attr("font-family", legendParam.legend_title_font);
-    }
-  };
-
-  xaxisRotateFn = value => {
-    const xaxisParam = this.state.xaxisParam;
-    xaxisParam["x_text_rotate"] = value;
-    this.setState({
-      xaxisParam: xaxisParam
-    });
-    this.rotateMethods(this.state.params_other, value);
-    this.updateFn(false);
-  };
-
-  plotStyleFn = e => {
-    const chartParam = this.state.chartParam;
-    chartParam["type"] = e.target.checked ? "1" : "0";
-    this.setState({
-      chartParam: chartParam
-    });
-    if (e.target.checked) {
-      this.addTrendline(this.state.params_obj, true);
     } else {
-      this.addTrendline({}, false);
+      if (name == "latin_italics") {
+        d3.selectAll(".legend-text-details").attr(
+          "font-style",
+          chartParam.latin_italics
+        );
+      }
+      if (name == "addTrend") {
+        if (chartParam.addTrend) {
+          this.addTrendline(params_obj, true);
+        } else {
+          this.addTrendline({}, false);
+        }
+      }
     }
-    this.updateFn(false);
   };
 
   colorSelectWrap = () => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    this.colorSelect(themeParam, "maintitle_color", ".theme-color");
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
     this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
     this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
@@ -510,12 +495,15 @@ class InteStripBarplot extends Component {
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return false;
-    } else if (this.state.submitState) {
+    }
+    if (this.state.submitState !== 0) {
       return false;
     }
     this.setState(
       {
-        previewBool: true
+        previewBool: true,
+        submitState: 2,
+        submitTxt: "绘图中..."
       },
       () => {
         this.updateFn(true);
@@ -524,10 +512,11 @@ class InteStripBarplot extends Component {
   };
 
   updateFn = debounce(isRender => {
+    const { project_id } = this.state;
     let params;
-    if (this.state.project_id) {
+    if (project_id) {
       params = Object.assign(this.paramsFn(), {
-        project_id: this.state.project_id
+        project_id: project_id
       });
     } else if (
       !this.state.previewBool &&
@@ -547,8 +536,7 @@ class InteStripBarplot extends Component {
           {
             submitState: 1,
             tab: 1,
-            chartOpen: true,
-            eventsArr: [...this.state.samples]
+            chartOpen: true
           },
           () => {
             this.saveArg();
@@ -597,15 +585,12 @@ class InteStripBarplot extends Component {
       columns: stateValue.columns,
       dataSource_chart: stateValue.dataSource_chart,
       columns_chart: stateValue.columns_chart,
-      samples: [...stateValue.samples],
-      eventsArr: [...stateValue.samples],
+      samples: stateValue.samples,
+      eventsArr: stateValue.eventsArr,
       fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_file_path: stateValue.plot_file_path,
-      groupDetail: stateValue.groupDetail,
-      legend_max_length: stateValue.legend_max_length,
-      max_length: stateValue.max_length,
       margin: stateValue.margin,
       chartOpen: stateValue.chartOpen,
       tab: stateValue.tab
@@ -617,92 +602,59 @@ class InteStripBarplot extends Component {
     handleFetchPostJson("plot/strip_yun/", { yun_data_path: path }).then(
       res => {
         if (res.data.code === 2000) {
-          var data = columnsData(res.data);
-          let dataSource = [...res.data.plot_data.dataSource];
-          dataSource = dataConversion(dataSource);
-          const legend_max_length =
-            d3.max(res.data.plot_data.columns, d => {
-              return d.length;
-            }) *
-              7.5 +
-            15;
-
-          const groupDetail = getGroupMethod(
-            res.data.plot_data.columns.length,
-            21,
-            legend_max_length,
-            legend_max_length
+          const data = columnsData(res.data);
+          const dataSource_chart = dataConversion(
+            res.data.plot_data.dataSource
           );
-          const margin = this.state.margin;
-          const columnLength = res.data.plot_data
-            ? res.data.plot_data.columns.length
-            : 0;
-          groupDetail.arr.forEach((item, index) => {
-            if (index == 0) {
-              if (columnLength <= item.all) {
-                margin["right"] = item.marginRight + 10;
-              }
-            } else {
-              if (
-                columnLength > groupDetail.arr[index - 1].all &&
-                columnLength <= item.all
-              ) {
-                margin["right"] = item.marginRight + 10;
-              }
-            }
-          });
-
-          let samples_arr = res.data.plot_data.samples;
-          let max_length = d3.max(samples_arr, d => {
-            return d.length;
-          });
-
           let params = type
             ? {
                 tab: 1,
                 project_id: "",
-                submitState: 1,
-                dataSource_chart: dataSource,
-                columns_chart: res.data.plot_data.samples,
-                samples: [...res.data.plot_data.columns],
-                eventsArr: [...res.data.plot_data.columns],
-
-                max_length: max_length,
-                legend_max_length: legend_max_length,
-                groupDetail: groupDetail
+                submitState: 1
               }
             : {
                 submitState: 0
               };
-          let param = {
-            chartParam: this.state.chartParam,
-            themeParam: this.state.themeParam,
-            xaxisParam: this.state.xaxisParam,
-            yaxisParam: this.state.yaxisParam,
-            legendParam: this.state.legendParam
+          const {
+            chartParam,
+            themeParam,
+            xaxisParam,
+            yaxisParam,
+            legendParam
+          } = this.state;
+
+          const param = {
+            chartParam: chartParam,
+            themeParam: themeParam,
+            xaxisParam: xaxisParam,
+            yaxisParam: yaxisParam,
+            legendParam: legendParam
           };
-          type &&
+          if (
+            type &&
             this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              if (item.en_name == "color" || item.en_name == "type") {
-                param["chartParam"][item.en_name] = item.value;
+            this.props.location.state.params
+          ) {
+            let param_data = this.props.location.state.params;
+            for (let key in param_data) {
+              let value = param_data[key];
+              if (chartParam.hasOwnProperty(key)) {
+                param["chartParam"][key] = value;
               }
-              if (
-                item.en_name == "maintitle" ||
-                item.en_name.split("_")[0] == "maintitle"
-              ) {
-                param["themeParam"][item.en_name] = item.value;
+              if (themeParam.hasOwnProperty(key)) {
+                param["themeParam"][key] = value;
               }
-              if (item.en_name.split("_")[0] == "x") {
-                param["xaxisParam"][item.en_name] = item.value;
+              if (xaxisParam.hasOwnProperty(key)) {
+                param["xaxisParam"][key] = value;
               }
-              if (item.en_name.split("_")[0] == "y") {
-                param["yaxisParam"][item.en_name] = item.value;
+              if (yaxisParam.hasOwnProperty(key)) {
+                param["yaxisParam"][key] = value;
               }
-              if (item.en_name.split("_")[0] == "legend") {
-                param["legendParam"][item.en_name] = item.value;
+              if (legendParam.hasOwnProperty(key)) {
+                param["legendParam"][key] = value;
               }
-            });
+            }
+          }
           this.setState(
             {
               ...params,
@@ -712,15 +664,11 @@ class InteStripBarplot extends Component {
               columns: data.columns,
               plot_file_path: res.data.yun_data_path,
               isFontweight: true,
-              dataSource_chart: dataSource,
+              dataSource_chart: dataSource_chart,
               columns_chart: res.data.plot_data.samples,
-              samples: [...res.data.plot_data.columns],
-              eventsArr: [...res.data.plot_data.samples],
-              error: "文件上传成功",
-
-              max_length: max_length,
-              legend_max_length: legend_max_length,
-              groupDetail: groupDetail
+              samples: res.data.plot_data.columns,
+              eventsArr: res.data.plot_data.columns,
+              error: "文件上传成功"
             },
             () => {
               this.timeOut = setTimeout(() => {
@@ -733,9 +681,7 @@ class InteStripBarplot extends Component {
                 this.setState({
                   chartOpen: true
                 });
-                this.colorSelectWrap();
                 this.resizeChange("color_name");
-                this.updateFn(true);
               }
             }
           );
@@ -766,34 +712,29 @@ class InteStripBarplot extends Component {
       dataSource_chart,
       samples,
       eventsArr,
-      groupDetail,
       chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
       category_color
     } = this.state;
-    let color = valueArr[chartParam.color_name];
-    let backup_color = [...valueArr[chartParam.color_name]];
-    groupDetail.arr.forEach((item, index) => {
-      if (index >= 2) {
-        color = color.concat(backup_color);
-      }
-    });
-
+    const eventsArrReverse = [...eventsArr];
     d3.select(".bar-container").select("svg").remove();
-
     const svg = d3
       .select(".bar-container")
       .append("svg")
-      .attr("id", "svg")
+      .attr("id", "InteStripBarplot")
       .attr("height", height)
       .attr("width", width + margin.right);
+    const offsetX = 0;
 
-    const x = d3
+    const xScale = d3
       .scaleBand()
       .domain(columns_chart)
       .rangeRound([margin.left, width])
-      .padding(0.5);
+      .padding(Number(chartParam.padding));
 
-    const y = d3
+    const yScale = d3
       .scaleLinear()
       .domain([0, 100])
       .rangeRound([height - margin.bottom, margin.top]);
@@ -802,6 +743,7 @@ class InteStripBarplot extends Component {
       .append("g")
       .attr("class", "main-title-container")
       .append("text")
+      .attr("class", "main-title-text")
       .attr(
         "transform",
         `translate(${(width - margin.left) / 2 + margin.left} ${
@@ -809,15 +751,16 @@ class InteStripBarplot extends Component {
         })`
       )
       .attr("text-anchor", "middle")
-      .text(this.state.themeParam.maintitle)
-      .attr("font-size", this.state.themeParam.maintitle_size)
-      .attr("font-family", this.state.themeParam.maintitle_font)
-      .attr("fill", this.state.themeParam.maintitle_color);
+      .text(themeParam.main_title)
+      .attr("font-size", themeParam.main_title_size)
+      .attr("font-family", themeParam.main_title_font)
+      .attr("fill", themeParam.main_title_color);
 
     svg
       .append("g")
       .attr("class", "y-title-container")
       .append("text")
+      .attr("class", "y-title-text")
       .attr(
         "transform",
         `translate(${margin.left / 2 - 10}, ${
@@ -825,33 +768,35 @@ class InteStripBarplot extends Component {
         }) rotate(-90)`
       )
       .attr("text-anchor", "middle")
-      .text(this.state.yaxisParam.y_title)
-      .attr("font-size", this.state.yaxisParam.y_title_size)
-      .attr("font-family", this.state.yaxisParam.y_title_font)
-      .attr("fill", this.state.yaxisParam.y_title_color);
+      .text(yaxisParam.y_title)
+      .attr("font-size", yaxisParam.y_title_size)
+      .attr("font-family", yaxisParam.y_title_font)
+      .attr("fill", yaxisParam.y_title_color);
 
     svg
       .append("g")
       .attr("class", "x-title-container")
       .append("text")
+      .attr("class", "x-title-text")
       .attr(
         "transform",
-        `translate(${(width - margin.left) / 2 + margin.left} ${height - 30})`
+        `translate(${(width - margin.left) / 2 + margin.left} ${
+          height - margin.bottom + 50
+        })`
       )
       .attr("text-anchor", "middle")
-      .text(this.state.xaxisParam.x_title)
-      .attr("font-size", this.state.xaxisParam.x_title_size)
-      .attr("font-family", this.state.xaxisParam.x_title_font)
-      .attr("fill", this.state.xaxisParam.x_title_color);
+      .text(xaxisParam.x_title)
+      .attr("font-size", xaxisParam.x_title_size)
+      .attr("font-family", xaxisParam.x_title_font)
+      .attr("fill", xaxisParam.x_title_color);
 
     const xLines_path = svg
       .append("g")
       .attr("class", "xaxis-container")
-      .attr("transform", `translate(0, ${y(0)}  )`)
-      .call(d3.axisBottom(x).tickSize(3));
+      .attr("transform", `translate(0, ${height - margin.bottom})`)
+      .call(d3.axisBottom(xScale).tickSize(3));
 
     d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
-
     d3.select(".xaxis-container").selectAll("line").attr("stroke-width", "0");
 
     const params_other = {
@@ -861,8 +806,7 @@ class InteStripBarplot extends Component {
     this.setState({
       params_other: params_other
     });
-
-    this.rotateMethods(params_other, this.state.xaxisParam.x_text_rotate);
+    this.rotateMethods(params_other, xaxisParam.x_text_rotate);
 
     const yLines_path = svg
       .append("g")
@@ -870,43 +814,46 @@ class InteStripBarplot extends Component {
       .attr("transform", "translate(" + margin.left + ",0)")
       .call(
         d3
-          .axisLeft(y)
+          .axisLeft(yScale)
           .tickFormat(d => d)
           .tickSize(3)
       );
     yLines_path
       .selectAll("text")
-      .attr("fill", this.state.yaxisParam.y_text_color)
-      .attr("font-size", this.state.yaxisParam.y_text_size)
-      .attr("font-family", this.state.yaxisParam.y_text_font);
+      .attr("fill", yaxisParam.y_text_color)
+      .attr("font-size", yaxisParam.y_text_size)
+      .attr("font-family", yaxisParam.y_text_font);
     yLines_path.select("path").attr("stroke", "#999999");
     yLines_path.select("line").attr("stroke", "#999999");
 
-    const YSpotArr = [];
-    const colorArr = [];
-    const react_g = svg.append("g");
+    const YSpotArr = [],
+      colorArr = [],
+      react_g = svg.append("g");
+    let react_g_other;
 
     for (let i = 0; i < columns_chart.length; i++) {
-      let sum_backup = 0;
-      let sum = 0;
-      let sum2 = 0;
-      let index = i;
-      let sample = columns_chart[i];
-      let react_g_other = react_g
+      let sum_backup = 0,
+        sum = 0,
+        sum2 = 0,
+        index = i,
+        sample = columns_chart[i];
+      react_g_other = react_g
         .selectAll(".rect")
         .data(dataSource_chart[i])
         .enter()
         .append("rect")
         .attr("x", () => {
-          return x(sample);
+          return xScale(sample);
         })
-        .attr("width", x.bandwidth())
+        .attr("width", xScale.bandwidth())
         .attr("y", () => {
-          return y(0);
+          return yScale(0);
         })
-        .attr("fill", (d, i) => {
-          colorArr.push(category_color[i].color);
-          return category_color[i].color;
+        .attr("fill", (d, index) => {
+          if (i == 0) {
+            colorArr.push(category_color[index].color);
+          }
+          return category_color[index].color;
         })
         .attr("class", (d, i) => {
           return `rect_${stripscript1(samples[i])}`;
@@ -930,7 +877,10 @@ class InteStripBarplot extends Component {
             top_num = id.split("@@")[1];
           d3.select(".tool-tips")
             .style("top", top_num + "px")
-            .style("left", `${parseFloat(left_num) + x.bandwidth()}px`);
+            .style(
+              "left",
+              `${Number(left_num) + xScale.bandwidth() + offsetX}px`
+            );
         })
         .on("mouseout", () => {
           d3.select(".tool-tips").style("visibility", "hidden");
@@ -940,92 +890,97 @@ class InteStripBarplot extends Component {
         react_g_other
           .attr("y", d => {
             sum = sum + d;
-            YSpotArr.push(y(sum));
-            return y(sum);
+            YSpotArr.push(yScale(sum));
+            return yScale(sum);
           })
           .attr("height", (d, i) => {
             sum2 = sum2 + d;
             if (i === 0) {
-              return y(0) - y(d);
+              return yScale(0) - yScale(d);
             } else {
-              return y(sum2 - d) - y(sum2);
+              return yScale(sum2 - d) - yScale(sum2);
             }
           })
           .attr("id", d => {
             sum_backup = sum_backup + d;
-            return `${x(sample)}@@${y(sum_backup)}`;
+            return `${xScale(sample)}@@${yScale(sum_backup)}`;
           });
       } else {
         react_g_other
           .transition()
-          .duration(800)
+          .duration(1000)
           .attr("y", d => {
             sum = sum + d;
-            YSpotArr.push(y(sum));
-            return y(sum);
+            YSpotArr.push(yScale(sum));
+            return yScale(sum);
           })
           .attr("height", (d, i) => {
             sum2 = sum2 + d;
             if (i === 0) {
-              return y(0) - y(d);
+              return yScale(0) - yScale(d);
             } else {
-              return y(sum2 - d) - y(sum2);
+              return yScale(sum2 - d) - yScale(sum2);
             }
           })
           .attr("id", d => {
             sum_backup = sum_backup + d;
-            return `${x(sample)}@@${y(sum_backup)}`;
+            return `${xScale(sample)}@@${yScale(sum_backup)}`;
           });
       }
     }
-
     let params_obj = {
       YSpotArr: YSpotArr,
       samples: samples,
       colorArr: colorArr,
       columns_chart: columns_chart,
-      x: x,
-      y: y,
+      x: xScale,
+      y: yScale,
       svg: svg,
-      eventsArr: eventsArr
+      eventsArrReverse: eventsArrReverse
     };
 
     this.setState({
       params_obj: params_obj
     });
 
-    //添加趋势线
-    if (this.state.chartParam.type === "1") {
+    if (chartParam.addTrend) {
       this.addTrendline(params_obj, true, isTransition);
     } else {
       this.addTrendline(params_obj, false, isTransition);
     }
 
-    //以下是图例的生成
     svg.append("g").attr("class", "legend-container");
-    this.legendMethods(category_color);
+    this.legendMethods();
   };
 
-  legendMethods = category_color => {
+  legendMethods = () => {
     const {
       width,
       samples,
       eventsArr,
+      chartParam,
       groupDetail,
       legend_max_length,
-      legendParam
+      legendParam,
+      category_color,
+      margin
     } = this.state;
 
-    let legend = d3.select(".legend-container");
+    const legend = d3.select(".legend-container");
     d3.select(".legend-container").selectAll("g").remove();
 
-    d3.select(".legend-container")
-      .attr("transform", `translate(${width + 10},50)`)
+    d3.select(".legend-container").attr(
+      "transform",
+      `translate(${width + 10},${margin.top + 10})`
+    );
+
+    legend
+      .append("g")
       .append("text")
+      .attr("transform", `translate(0,-10)`)
       .text(legendParam.legend_title)
       .attr("class", "legend-title")
-      .attr("transform", "translate(0,-10)")
-      .attr("color", legendParam.legend_title_color)
+      .attr("fill", legendParam.legend_title_color)
       .attr("font-size", legendParam.legend_title_size)
       .attr("font-family", legendParam.legend_title_font);
 
@@ -1035,20 +990,19 @@ class InteStripBarplot extends Component {
         .attr("class", "legend-items")
         .attr("id", eventsArr[i])
         .style("cursor", "pointer");
-
       let rect_details = legend_items
         .append("rect")
         .attr("width", 11)
         .attr("height", 11)
         .attr("fill", category_color[i].color);
-
       let text_details = legend_items
         .append("text")
-        .attr("class", "legend-text-details")
         .text(eventsArr[i])
+        .attr("class", "legend-text-details")
         .attr("fill", legendParam.legend_text_color)
         .attr("font-size", legendParam.legend_text_size)
-        .attr("font-family", legendParam.legend_text_font);
+        .attr("font-family", legendParam.legend_text_font)
+        .attr("font-style", chartParam.latin_italics);
 
       if (groupDetail.group == 1) {
         rect_details
@@ -1116,15 +1070,16 @@ class InteStripBarplot extends Component {
       this.timeOut = setTimeout(() => {
         legend_items
           .on("mouseover", function () {
-            const arr = [...samples];
-            const arr_backup = [...samples];
-            const id = d3.select(this).attr("id");
+            const arr = [...samples],
+              arr_backup = [...samples],
+              id = d3.select(this).attr("id");
             arr.splice(arr.indexOf(id), 1);
+            d3.select(this).select("text").attr("font-weight", "bold");
             for (let item of arr) {
               d3.selectAll(`.rect_${stripscript1(item)}`)
                 .transition()
                 .duration(1000)
-                .style("opacity", 0);
+                .style("opacity", 0.2);
             }
             for (let item of arr_backup) {
               d3.selectAll(`.path_${stripscript1(item)}`)
@@ -1135,6 +1090,7 @@ class InteStripBarplot extends Component {
           })
           .on("mouseout", function () {
             const arr = [...samples];
+            d3.select(this).select("text").attr("font-weight", "normal");
             for (let item of arr) {
               d3.selectAll(`.rect_${stripscript1(item)}`)
                 .transition()
@@ -1143,32 +1099,37 @@ class InteStripBarplot extends Component {
               d3.selectAll(`.path_${stripscript1(item)}`)
                 .transition()
                 .duration(1000)
-                .attr("fill-opacity", 0.2);
+                .attr("fill-opacity", 0.3);
             }
           });
       }, 1000);
     }
   };
 
+  group = (array, subGroupLength) => {
+    let index = 0,
+      newArray = [];
+    while (index < array.length) {
+      newArray.push(array.slice(index, (index += subGroupLength)));
+    }
+    return newArray;
+  };
+
   addTrendline = (params, isAdd, isTransition) => {
     if (isAdd) {
-      const leftXArr = [];
-      const rightXArr = [];
-      const newYSpotArr = this.group(params.YSpotArr, params.samples.length);
-      const newYSpotArrBackUp = this.group(
-        params.YSpotArr,
-        params.samples.length
-      );
-      const newColorArr = [...new Set(params.colorArr)].reverse();
-      const trendLine_g = params.svg
-        .append("g")
-        .attr("class", "trend-line-container");
+      const leftXArr = [],
+        rightXArr = [],
+        newYSpotArr = this.group(params.YSpotArr, params.samples.length),
+        newYSpotArrBackUp = this.group(params.YSpotArr, params.samples.length),
+        newColorArr = [...params.colorArr].reverse(),
+        trendLine_g = params.svg
+          .append("g")
+          .attr("class", "trend-line-container");
 
       for (let item of params.columns_chart) {
         leftXArr.push(params.x(item) + params.x.bandwidth());
         rightXArr.push(params.x(item));
       }
-
       leftXArr.pop();
       rightXArr.shift();
       newYSpotArrBackUp.pop();
@@ -1180,15 +1141,19 @@ class InteStripBarplot extends Component {
         });
       });
 
-      const backupArr_beforeflat = newYSpotArrBackUp.flat("Infinity");
+      const backupArr_beforeflat = [];
+      newYSpotArrBackUp.forEach(item => {
+        backupArr_beforeflat.push(...item);
+      });
       const newYSpotOtherArr = this.group(
-        backupArr_beforeflat,
-        params.samples.length
-      );
-      const group_obj = {};
+          backupArr_beforeflat,
+          params.samples.length
+        ),
+        group_obj = {};
 
       newYSpotOtherArr.unshift(newYSpotArr[0]);
       newYSpotOtherArr.push(newYSpotArr[newYSpotArr.length - 1]);
+
       leftXArr.forEach((item, index) => {
         let group_detail = `group${index + 1}`;
         let backup1 = [...newYSpotOtherArr[index * 2]].reverse();
@@ -1235,16 +1200,17 @@ class InteStripBarplot extends Component {
             trendLine_g_other
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr("class", `path_${stripscript1(params.eventsArr[i])}`)
-              .attr("fill-opacity", 0.2);
+              .attr("class", `path_${stripscript1(params.eventsArrReverse[i])}`)
+              .attr("fill-opacity", 0.3);
           } else {
             trendLine_g_other
               .transition()
               .duration(1000)
+              .delay(300)
               .attr("d", `M${x1},${y1}L${x2},${y2}L${x3},${y3}L${x4},${y4}`)
               .attr("fill", newColorArr[i])
-              .attr("class", `path_${stripscript1(params.eventsArr[i])}`)
-              .attr("fill-opacity", 0.2);
+              .attr("class", `path_${stripscript1(params.eventsArrReverse[i])}`)
+              .attr("fill-opacity", 0.3);
           }
         });
       });
@@ -1254,39 +1220,38 @@ class InteStripBarplot extends Component {
   };
 
   rotateMethods = (params, rotate) => {
-    let { xLines_path } = params;
-    let translate_v = 0;
-    let translate_h = 10;
+    const { xaxisParam } = this.state;
+    const { xLines_path } = params;
     xLines_path
       .selectAll("text")
-      .attr("fill", this.state.xaxisParam.x_text_color)
-      .attr("font-size", this.state.xaxisParam.x_text_size)
-      .attr("font-family", this.state.xaxisParam.x_text_font);
-    if (rotate === "45") {
+      .attr("fill", xaxisParam.x_text_color)
+      .attr("font-size", xaxisParam.x_text_size)
+      .attr("font-family", xaxisParam.x_text_font);
+    if (rotate == "45" || rotate == "30") {
       xLines_path
         .selectAll("text")
         .attr("text-anchor", "start")
-        .attr("transform", `rotate(${rotate} ${0} ${0})`);
-    } else if (rotate === "0") {
+        .attr("transform", `rotate(${rotate} 2 2)`);
+    } else if (rotate == "0") {
       xLines_path
         .selectAll("text")
         .attr("text-anchor", "middle")
-        .attr("transform", `rotate(${rotate} ${0} ${0})`);
+        .attr("transform", `rotate(${rotate} 0 0)`);
     } else {
       xLines_path
         .selectAll("text")
         .attr("text-anchor", "start")
-        .attr("transform", `rotate(${rotate} ${translate_v} ${translate_h})`);
+        .attr("transform", `rotate(${rotate} 3 7)`);
     }
   };
 
   downloadButton = value => {
     const { width, height, margin } = this.state;
-    const svg = document.querySelector("#svg");
+    const svg = document.querySelector("#InteStripBarplot");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "带状条形图",
+      prefix: "交互彩带柱状图",
       type: value,
       size: [width + margin.right, height]
     }).then(res => {
@@ -1409,46 +1374,9 @@ class InteStripBarplot extends Component {
                   .then(res => {
                     if (res.data.code === 2000) {
                       var data = columnsData(res.data);
-                      let dataSource = [...res.data.plot_data.dataSource];
-                      dataSource = dataConversion(dataSource);
-
-                      const legend_max_length =
-                        d3.max(res.data.plot_data.columns, d => {
-                          return d.length;
-                        }) *
-                          7.5 +
-                        15;
-
-                      const groupDetail = getGroupMethod(
-                        res.data.plot_data.columns.length,
-                        21,
-                        legend_max_length,
-                        legend_max_length
+                      const dataSource_chart = dataConversion(
+                        res.data.plot_data.dataSource
                       );
-                      const margin = this.state.margin;
-                      const columnLength = res.data.plot_data
-                        ? res.data.plot_data.columns.length
-                        : 0;
-                      groupDetail.arr.forEach((item, index) => {
-                        if (index == 0) {
-                          if (columnLength <= item.all) {
-                            margin["right"] = item.marginRight + 10;
-                          }
-                        } else {
-                          if (
-                            columnLength > groupDetail.arr[index - 1].all &&
-                            columnLength <= item.all
-                          ) {
-                            margin["right"] = item.marginRight + 10;
-                          }
-                        }
-                      });
-
-                      let samples_arr = res.data.plot_data.samples;
-                      let max_length = d3.max(samples_arr, d => {
-                        return d.length;
-                      });
-
                       this.setState(
                         {
                           submitState: 0,
@@ -1458,14 +1386,10 @@ class InteStripBarplot extends Component {
                           plot_file_path: res.data.local_filepath,
                           isFontweight: true,
                           error: "文件上传成功",
-                          dataSource_chart: dataSource,
+                          dataSource_chart: dataSource_chart,
                           columns_chart: res.data.plot_data.samples,
-                          samples: [...res.data.plot_data.columns],
-                          eventsArr: [...res.data.plot_data.columns],
-
-                          max_length: max_length,
-                          legend_max_length: legend_max_length,
-                          groupDetail: groupDetail
+                          samples: res.data.plot_data.columns,
+                          eventsArr: res.data.plot_data.columns
                         },
                         () => {
                           this.timeOut = setTimeout(() => {
@@ -1473,7 +1397,7 @@ class InteStripBarplot extends Component {
                               error: "",
                               uploadState: false
                             });
-                          }, 3000);
+                          }, 2000);
                         }
                       );
                     } else {
@@ -1514,7 +1438,21 @@ class InteStripBarplot extends Component {
           }}
         />
         <div className="plot-content">
-          <div className="plot-content-item1">
+          <div className="plot-content-item1" style={{ position: "relative" }}>
+            <div
+              className="menu-down-container"
+              style={{ right: "60px", top: "100px" }}
+            >
+              <Dropdown overlay={downMenu} placement="bottomCenter">
+                <Icon
+                  type="menu"
+                  style={{
+                    fontSize: "20px",
+                    cursor: "pointer"
+                  }}
+                />
+              </Dropdown>
+            </div>
             <CloudTitleComponent
               helpBool={true}
               title="交互彩带柱状图"
@@ -1523,22 +1461,12 @@ class InteStripBarplot extends Component {
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
-              style={{ position: "relative" }}
+              style={{
+                position: "relative"
+              }}
             >
-              <div className="menu-down-container">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
-              </div>
               <div className="plot-content-img-download">
-                <div className="chart-container">
-                  <div className="bar-container"></div>
+                <div className="bar-container">
                   <div className="tool-tips">
                     <div>
                       <div className="tips-title"></div>
@@ -1556,7 +1484,6 @@ class InteStripBarplot extends Component {
 
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-
             <UploadfileComponent
               tab={tab}
               downloadUrl={downloadUrl}
@@ -1597,20 +1524,40 @@ class InteStripBarplot extends Component {
                       selectList: coloArr
                     }}
                   />
-
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      图表样式
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.type === "1" ? true : false}
-                        onChange={this.plotStyleFn}
-                      >
-                        <span className="check-val">添加趋势线</span>
-                      </Checkbox>
-                    </div>
-                  </div>
+                  <ChartCheckComponent
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "addTrend",
+                      formValueChange: this.formValueChange,
+                      check_name: "添加趋势线",
+                      element_name: "图表样式"
+                    }}
+                  />
+                  <ChartRadioComponent
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "latin_italics",
+                      formValueChange: this.formValueChange,
+                      radioArr: [],
+                      element_name: "物种名斜体",
+                      radioArr: [
+                        { name: "是", value: "italic" },
+                        { name: "否", value: "normal" }
+                      ]
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "padding",
+                      element_name: "条形间距",
+                      selectArr: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
                 <ThemeSet
@@ -1623,12 +1570,12 @@ class InteStripBarplot extends Component {
                     {...{
                       param: themeParam,
                       param_name: "themeParam",
-                      title: "maintitle",
-                      title_font: "maintitle_font",
-                      title_size: "maintitle_size",
+                      title: "main_title",
+                      title_font: "main_title_font",
+                      title_size: "main_title_size",
                       formValueChange: this.formValueChange,
                       classType: "theme-color",
-                      color_key: "maintitle_color"
+                      color_key: "main_title_color"
                     }}
                   />
                 </ItemListContainer>
@@ -1664,24 +1611,17 @@ class InteStripBarplot extends Component {
                     }}
                   />
 
-                  <div className="angle">
-                    <div className="angle-item1 new-chart-title">角度</div>
-                    <Select
-                      value={xaxisParam.x_text_rotate}
-                      onChange={this.xaxisRotateFn}
-                      className="new-right-element"
-                    >
-                      <Option value="0" key="0">
-                        0
-                      </Option>
-                      <Option value="45" key="45">
-                        45
-                      </Option>
-                      <Option value="90" key="90">
-                        90
-                      </Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      name: "x_text_rotate",
+                      element_name: "角度",
+                      selectArr: [0, 45, 90],
+                      formValueChange: this.formValueChange,
+                      style: { paddingTop: 0 }
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet
