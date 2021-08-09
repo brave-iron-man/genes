@@ -536,6 +536,7 @@ class InteStripBarplot extends Component {
           {
             submitState: 1,
             tab: 1,
+            submitTxt: "提交绘图",
             chartOpen: true
           },
           () => {
