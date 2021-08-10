@@ -449,6 +449,9 @@ class LineConfidenceInterval extends Component {
     } else if (param == "legendParam") {
       legendParam[name] = value;
       this.updateMethod(param);
+      if (types == "tag") {
+        this.updateMethodTag(param);
+      }
     } else {
       yaxisParam[name] = value;
       this.updateMethod(param);
@@ -513,9 +516,9 @@ class LineConfidenceInterval extends Component {
     } else if (type == "legendParam") {
       d3.select(".legend-title")
         .text(legendParam.legend_title)
-        .attr("fill", legendParam.legend_text_color)
-        .attr("font-size", legendParam.legend_text_size)
-        .attr("font-family", legendParam.legend_text_font);
+        .attr("fill", legendParam.legend_title_color)
+        .attr("font-size", legendParam.legend_title_size)
+        .attr("font-family", legendParam.legend_title_font);
     } else if (type == "yaxisParam") {
       d3.select(".yAxis-title-text")
         .text(yaxisParam.y_title)
@@ -595,6 +598,8 @@ class LineConfidenceInterval extends Component {
           this.updateMethodTag("legendParam");
         } else if (val == ".yaxis-text-color") {
           this.updateMethodTag("yaxisParam");
+        } else if (val == "legend-title-color") {
+          this.updateMethod("legendParam");
         } else {
           this.createChart();
         }

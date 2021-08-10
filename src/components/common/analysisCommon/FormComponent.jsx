@@ -2993,6 +2993,7 @@ class ColorColpickComponent extends Component {
             ? "color-template-box chart-style cancel-border-bottom"
             : "color-template-box "
         }
+        style={this.props.style}
       >
         <div
           className="color-template"
@@ -3335,7 +3336,10 @@ class ChartOpacity extends Component {
 class ChartCheckComponent extends Component {
   render() {
     return (
-      <div className="chart-color cancel-border-bottom">
+      <div
+        className="chart-color cancel-border-bottom"
+        style={this.props.style}
+      >
         <div className="chart-style-item1 new-chart-title">
           {this.props.element_name}
         </div>

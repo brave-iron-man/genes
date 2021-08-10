@@ -210,6 +210,10 @@ const AsyncMatchstickPlot = asyncComponent(() =>
 const AsyncDumbbellPlot = asyncComponent(() =>
   import("../components/plot/DumbbellPlot")
 );
+const AsyncPyramidPlot = asyncComponent(() =>
+  import("../components/plot/PyramidPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -383,6 +387,7 @@ class ChartRouter extends React.Component {
           component={AsyncMatchstickPlot}
         />
         <Route exact path="/chart/DumbbellPlot" component={AsyncDumbbellPlot} />
+        <Route exact path="/chart/PyramidPlot" component={AsyncPyramidPlot} />
       </Switch>
     );
   }
