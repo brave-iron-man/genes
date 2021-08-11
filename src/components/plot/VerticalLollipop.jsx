@@ -518,6 +518,7 @@ export default class VerticalLollipop extends Component {
             plotImg:
               data.plot_data.png.preview + "?random=" + new Date().getTime()
           };
+          message.success("绘图成功！");
         } else {
           message.error(data.message);
         }
@@ -573,6 +574,7 @@ export default class VerticalLollipop extends Component {
             plotImg:
               data.plot_data.png.preview + "?random=" + new Date().getTime()
           });
+          message.success("更新成功！");
         } else {
           message.error(data.message);
         }
