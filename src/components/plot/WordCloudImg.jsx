@@ -5,7 +5,6 @@ import {
   Menu,
   Dropdown,
   Icon,
-  Slider,
   Input,
   Popover,
   Upload,
@@ -25,7 +24,8 @@ import {
   ColorColpickComponent,
   ChartSelectPlot,
   ChartInputNumberPlot,
-  ChartRadioComponent
+  ChartRadioComponent,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
@@ -96,9 +96,7 @@ class WordCloudImg extends Component {
         font_path: "simhei",
         min_font_size: 4,
         max_font_size: 80,
-        // max_font_size: 100,
         max_words: 50,
-        // max_words: 200,
         repeat: false,
         relative_scaling: 0,
         stopwords: []
@@ -435,8 +433,12 @@ class WordCloudImg extends Component {
 
   paramsFn = () => {
     const params = {};
-    const { chartParam, borderLineParam, wordParam, plot_file_path } =
-      this.state;
+    const {
+      chartParam,
+      borderLineParam,
+      wordParam,
+      plot_file_path
+    } = this.state;
     let plot_param = Object.assign({}, chartParam, borderLineParam, wordParam);
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
@@ -803,7 +805,7 @@ class WordCloudImg extends Component {
                       param_name: "chartParam",
                       element_name: "图表形状",
                       radioArr: [
-                        { name: "摸板", value: "origin" },
+                        { name: "模板", value: "origin" },
                         { name: "自定义", value: "custom" }
                       ],
                       formValueChange: this.formValueChange
@@ -1015,57 +1017,18 @@ class WordCloudImg extends Component {
                     }}
                   />
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingBottom: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      相对缩放比率
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Slider
-                        min={0}
-                        max={1}
-                        step={0.1}
-                        value={wordParam.relative_scaling}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "relative_scaling",
-                            "wordParam"
-                          )
-                        }
-                        style={{ width: 230 }}
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <span>0</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "80px",
-                          marginRight: "82px",
-                          textAlign: "center"
-                        }}
-                        disabled={true}
-                        value={wordParam.relative_scaling}
-                      />
-                      <span>1</span>
-                    </div>
-                  </div>
+                  <ChartSliderInputPlot
+                    {...{
+                      param: wordParam,
+                      param_name: "wordParam",
+                      name: "relative_scaling",
+                      element_name: "相对缩放比率",
+                      formValueChange: this.formValueChange,
+                      min: 0,
+                      max: 1,
+                      step: 0.1
+                    }}
+                  />
 
                   <div className="chart-style cancel-border-bottom">
                     <div

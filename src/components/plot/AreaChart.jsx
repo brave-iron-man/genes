@@ -24,6 +24,7 @@ import {
   ChartColorSelect,
   ChartSelectPlotType,
   ChartRadioComponent,
+  ChartSelectPlot,
   ChartOpacity
 } from "../common/analysisCommon/FormComponent";
 import {
@@ -909,29 +910,17 @@ class AreaChart extends Component {
                     }}
                   />
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-color-item1 new-chart-title">
-                      角度
-                    </div>
-                    <Select
-                      value={xaxisParam.rotate}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "rotate", "xaxisParam")
-                      }
-                    >
-                      {["0", "30", "45", "60", "90"].map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      name: "rotate",
+                      element_name: "角度",
+                      formValueChange: this.formValueChange,
+                      style: { paddingTop: 0 },
+                      selectArr: ["0", "30", "45", "60", "90"]
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet

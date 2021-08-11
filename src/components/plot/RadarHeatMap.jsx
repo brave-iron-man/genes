@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
-import { Input, Radio, Menu, Dropdown, Icon, message, Slider } from "antd";
+import { Radio, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -11,7 +11,8 @@ import {
   TagStyleComponent,
   ChartColorSelect,
   ChartSelectPlotType,
-  ChartSelectPlot
+  ChartSelectPlot,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -1046,76 +1047,18 @@ class RadarHeatMap extends Component {
                     </Radio.Group>
                   </div>
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{
-                      paddingBottom: 0,
-                      paddingTop: "0px"
+                  <ChartSliderInputPlot
+                    {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      name: "legend_width",
+                      element_name: "宽度",
+                      formValueChange: this.formValueChange,
+                      min: 1,
+                      max: 100,
+                      step: 10
                     }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      宽度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        paddingLeft: "10px"
-                      }}
-                    >
-                      <Slider
-                        min={10}
-                        max={100}
-                        step={10}
-                        value={Number(legendParam.legend_width)}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "legend_width",
-                            "legendParam"
-                          )
-                        }
-                        style={{
-                          width: 220,
-                          marginLeft: 0,
-                          marginRight: 0,
-                          position: "relative",
-                          top: 0
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{
-                      paddingTop: 0,
-                      marginBottom: "10px"
-                    }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        paddingLeft: "8px"
-                      }}
-                    >
-                      <span>1</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "80px",
-                          marginRight: "70px"
-                        }}
-                        disabled={true}
-                        value={legendParam.legend_width}
-                      />
-                      <span>100</span>
-                    </div>
-                  </div>
+                  />
 
                   <TagStyleComponent
                     {...{

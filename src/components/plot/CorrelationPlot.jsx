@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Input, Checkbox, Menu, Dropdown, Icon, message, Slider } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -38,7 +38,9 @@ import {
   TagStyleComponent,
   ChartColorSelect,
   ChartRadioComponent,
-  ChartSelectPlot
+  ChartSelectPlot,
+  ChartSliderInputPlot,
+  ChartCheckBoxPlot
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
@@ -978,7 +980,7 @@ class CorrelationPlot extends Component {
 
   plotStyleFn = (e, name) => {
     const chartParam = this.state.chartParam;
-    chartParam[name] = e.target.checked ? "1" : "0";
+    chartParam[name] = e ? "1" : "0";
 
     if (name == "number") {
       this.resizeChange();
@@ -2582,26 +2584,21 @@ class CorrelationPlot extends Component {
                     }}
                   />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      图表样式
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.type === "1" ? true : false}
-                        onChange={e => this.plotStyleFn(e, "type")}
-                      >
-                        <span className="check-val">添加网格线</span>
-                      </Checkbox>
-
-                      <Checkbox
-                        checked={chartParam.number === "1" ? true : false}
-                        onChange={e => this.plotStyleFn(e, "number")}
-                      >
-                        <span className="check-val">显示数值</span>
-                      </Checkbox>
-                    </div>
-                  </div>
+                  <ChartCheckBoxPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      checkArr: [
+                        { name: "type", check_name: "添加网格线" },
+                        { name: "number", check_name: "显示数值" }
+                      ],
+                      element_name: "图表样式",
+                      formValueChange: (value, name) => {
+                        this.plotStyleFn(value, name);
+                      },
+                      isOther: true
+                    }}
+                  />
 
                   <ChartRadioComponent
                     {...{
@@ -2619,113 +2616,31 @@ class CorrelationPlot extends Component {
                     }}
                   />
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingBottom: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      单元格宽度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Slider
-                        min={1}
-                        max={10}
-                        step={0.5}
-                        value={chartParam.width_coe}
-                        onChange={value =>
-                          this.transparencyChange(value, "width_coe")
-                        }
-                        style={{
-                          width: 220,
-                          marginLeft: 0,
-                          marginRight: 0,
-                          position: "relative",
-                          top: 0
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <ChartSliderInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "width_coe",
+                      element_name: "单元格宽度",
+                      formValueChange: this.formValueChange,
+                      min: 1,
+                      max: 10,
+                      step: 0.5
+                    }}
+                  />
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <span>1</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "75px",
-                          marginRight: "75px",
-                          textAlign: "center"
-                        }}
-                        disabled={true}
-                        value={chartParam.width_coe}
-                      />
-                      <span>10</span>
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingBottom: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      单元格高度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Slider
-                        min={1}
-                        max={10}
-                        step={0.5}
-                        value={chartParam.height_coe}
-                        onChange={value =>
-                          this.transparencyChange(value, "height_coe")
-                        }
-                        style={{
-                          width: 220,
-                          marginLeft: 0,
-                          marginRight: 0,
-                          position: "relative",
-                          top: 0
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <span>1</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "75px",
-                          marginRight: "75px",
-                          textAlign: "center"
-                        }}
-                        disabled={true}
-                        value={chartParam.height_coe}
-                      />
-                      <span>10</span>
-                    </div>
-                  </div>
+                  <ChartSliderInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "height_coe",
+                      element_name: "单元格高度",
+                      formValueChange: this.formValueChange,
+                      min: 1,
+                      max: 10,
+                      step: 0.5
+                    }}
+                  />
                 </ItemListContainer>
 
                 <ParameterSet

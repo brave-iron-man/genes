@@ -1,14 +1,5 @@
 import React, { Component } from "react";
-import {
-  Input,
-  Select,
-  message,
-  Menu,
-  Dropdown,
-  Icon,
-  Slider,
-  InputNumber
-} from "antd";
+import { message, Menu, Dropdown, Icon } from "antd";
 import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -26,9 +17,9 @@ import {
   ChartSelectPlot,
   ChartInputNumberPlot,
   ChartRadioComponent,
-  ChartSelectIconPlot
+  ChartSelectIconPlot,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
-import { IconFont } from "../common/IconFontComponent";
 import {
   ChartSet,
   LegendSet,
@@ -51,7 +42,6 @@ import {
 import $ from "jquery";
 import Zmage from "react-zmage";
 
-const { Option } = Select;
 const colorsList = heatMapcoloArr;
 const plot_arr = [
   { name: "circle", value: "circle", icon: "icon-circle1" },
@@ -866,78 +856,20 @@ class CorHeatmap extends Component {
                     />
                   ) : null}
                   {parameterParam.pch_star ? (
-                    <div>
-                      <div className="chart-style cancel-border-bottom">
-                        <div className="chart-style-item1 new-chart-title">
-                          星标大小
-                        </div>
-                        <div
-                          className="chart-style-item2 new-right-element"
-                          style={{ display: "flex", alignItems: "center" }}
-                        >
-                          <IconFont
-                            icon="icon-star_small"
-                            style={{
-                              width: "16px",
-                              height: "16px",
-                              color: "#cccccc"
-                            }}
-                          />
-                          <Slider
-                            min={0}
-                            max={2}
-                            step={0.1}
-                            value={parameterParam.pch_cex}
-                            onChange={value =>
-                              this.formValueChange(
-                                value,
-                                "pch_cex",
-                                "parameterParam"
-                              )
-                            }
-                            style={{
-                              width: 180,
-                              marginLeft: 10,
-                              marginRight: 10,
-                              position: "relative",
-                              top: 2
-                            }}
-                          />
-                          <IconFont
-                            icon="icon-star_big"
-                            style={{
-                              width: "16px",
-                              height: "16px",
-                              color: "#cccccc"
-                            }}
-                          />
-                        </div>
-                      </div>
-
-                      <div
-                        className="chart-style cancel-border-bottom"
-                        style={{ paddingTop: 0 }}
-                      >
-                        <div className="chart-style-item1 new-chart-title"></div>
-                        <div
-                          className="chart-style-item2 new-right-element"
-                          style={{ display: "flex", alignItems: "center" }}
-                        >
-                          <span style={{ marginLeft: "25px" }}>0</span>
-                          <Input
-                            style={{
-                              width: "52px",
-                              marginLeft: "55px",
-                              marginRight: "55px",
-                              textAlign: "center"
-                            }}
-                            disabled={true}
-                            value={parameterParam.pch_cex}
-                          />
-                          <span>2</span>
-                        </div>
-                      </div>
-                    </div>
+                    <ChartSliderInputPlot
+                      {...{
+                        param: parameterParam,
+                        param_name: "parameterParam",
+                        name: "pch_cex",
+                        element_name: "星标大小",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 2,
+                        step: 0.1,
+                        prevIcon: "icon-star_small",
+                        nextIcon: "icon-star_big"
+                      }}
+                    />
                   ) : null}
                   {parameterParam.pch_star ? (
                     <ColorColpickComponent
@@ -1007,26 +939,16 @@ class CorHeatmap extends Component {
                 />
 
                 <ItemListContainer tips={tagState}>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      字号
-                    </div>
-                    <Select
-                      value={tagParam.tl_cex}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "tl_cex", "tagParam")
-                      }
-                    >
-                      {correlation_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: tagParam,
+                      param_name: "tagParam",
+                      name: "tl_cex",
+                      formValueChange: this.formValueChange,
+                      selectArr: correlation_arr,
+                      element_name: "字号"
+                    }}
+                  />
                   <ColorColpickComponent
                     {...{
                       classType: "tag-color",
@@ -1044,64 +966,45 @@ class CorHeatmap extends Component {
                 <ItemListContainer tips={legendState}>
                   <div className="third-title">颜色标签</div>
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      字体
-                    </div>
-                    <Select
-                      value={legendParam.family}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "family", "legendParam")
-                      }
-                    >
-                      <Option value="sans">sans</Option>
-                      <Option value="serif">serif</Option>
-                      <Option value="mono">mono</Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      name: "family",
+                      formValueChange: this.formValueChange,
+                      selectArr: ["sans", "serif", "mono"],
+                      element_name: "字体",
+                      style: { paddingTop: 0 }
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      字号
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <InputNumber
-                        value={legendParam.cl_cex}
-                        min={0}
-                        step={0.1}
-                        max={2}
-                        onChange={e =>
-                          this.formValueChange(e, "cl_cex", "legendParam")
-                        }
-                        placeholder="取值范围[0-1.2]，默认值0.6"
-                        type="number"
-                        className="caption-item2"
-                        style={{ width: "230px" }}
-                      />
-                    </div>
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      name: "cl_cex",
+                      min: 0,
+                      max: 2,
+                      step: 0.1,
+                      element_name: "字号",
+                      formValueChange: this.formValueChange,
+                      placeholder: "取值范围[0-1.2]，默认值0.6"
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      宽度
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <InputNumber
-                        value={legendParam.cl_ratio}
-                        min={0}
-                        step={0.1}
-                        max={1}
-                        onChange={e =>
-                          this.formValueChange(e, "cl_ratio", "legendParam")
-                        }
-                        placeholder="取值范围[0.1-0.4]，默认值0.2"
-                        type="number"
-                        className="caption-item2"
-                        style={{ width: "230px" }}
-                      />
-                    </div>
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      name: "cl_ratio",
+                      min: 0,
+                      max: 1,
+                      step: 0.1,
+                      element_name: "宽度",
+                      formValueChange: this.formValueChange,
+                      placeholder: "取值范围[0.1-0.4]，默认值0.2"
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

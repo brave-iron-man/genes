@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
-import { Select, Menu, Dropdown, Icon, message } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
@@ -35,8 +35,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-
-const { Option } = Select;
 
 let lineShapeArr = [
   {
@@ -936,29 +934,17 @@ class WaterfallChart extends Component {
                     }}
                   />
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-color-item1 new-chart-title">
-                      角度
-                    </div>
-                    <Select
-                      value={xaxisParam.rotate_x}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "rotate_x", "xaxisParam")
-                      }
-                    >
-                      {["0", "30", "45", "60", "90"].map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      name: "rotate_x",
+                      element_name: "连接线样式",
+                      selectArr: ["0", "30", "45", "60", "90"],
+                      formValueChange: this.formValueChange,
+                      style: { paddingTop: 0 }
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Menu, Dropdown, Icon, message, Slider, Input, Checkbox } from "antd";
+import { Menu, Dropdown, Icon, message, Checkbox } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -22,7 +22,8 @@ import {
   TagStyleComponent,
   ChartColorSelect,
   ChartSelectPlot,
-  ChartRadioComponent
+  ChartRadioComponent,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -448,6 +449,9 @@ class LineConfidenceInterval extends Component {
     } else if (param == "legendParam") {
       legendParam[name] = value;
       this.updateMethod(param);
+      if (types == "tag") {
+        this.updateMethodTag(param);
+      }
     } else {
       yaxisParam[name] = value;
       this.updateMethod(param);
@@ -512,9 +516,9 @@ class LineConfidenceInterval extends Component {
     } else if (type == "legendParam") {
       d3.select(".legend-title")
         .text(legendParam.legend_title)
-        .attr("fill", legendParam.legend_text_color)
-        .attr("font-size", legendParam.legend_text_size)
-        .attr("font-family", legendParam.legend_text_font);
+        .attr("fill", legendParam.legend_title_color)
+        .attr("font-size", legendParam.legend_title_size)
+        .attr("font-family", legendParam.legend_title_font);
     } else if (type == "yaxisParam") {
       d3.select(".yAxis-title-text")
         .text(yaxisParam.y_title)
@@ -594,6 +598,8 @@ class LineConfidenceInterval extends Component {
           this.updateMethodTag("legendParam");
         } else if (val == ".yaxis-text-color") {
           this.updateMethodTag("yaxisParam");
+        } else if (val == "legend-title-color") {
+          this.updateMethod("legendParam");
         } else {
           this.createChart();
         }
@@ -1115,11 +1121,11 @@ class LineConfidenceInterval extends Component {
 
   downloadButton = value => {
     const { width, height } = this.state;
-    const svg = document.querySelector("#volcano-chart-second");
+    const svg = document.querySelector("#LineConfidenceInterval");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "volcano",
+      prefix: "交互置信折线图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -1345,82 +1351,18 @@ class LineConfidenceInterval extends Component {
                     </div>
                   )}
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{
-                      paddingBottom: 0,
-                      paddingTop: "0px"
-                    }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      图表透明度
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        paddingLeft: "10px"
-                      }}
-                    >
-                      <Slider
-                        min={0}
-                        max={1}
-                        step={0.1}
-                        value={Number(chartParam.opacity)}
-                        onChange={value =>
-                          this.formValueChange(value, "opacity", "chartParam")
-                        }
-                        style={{
-                          width: 220,
-                          marginLeft: 0,
-                          marginRight: 0,
-                          position: "relative",
-                          top: 0
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{
-                      paddingTop: 0
-                    }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        paddingLeft: "8px"
-                      }}
-                    >
-                      <span>0</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "80px",
-                          marginRight: "70px"
-                        }}
-                        disabled={true}
-                        value={chartParam.opacity}
-                      />
-                      <span>1</span>
-                    </div>
-                  </div>
-
-                  {/* <ChartCheckComponent
+                  <ChartSliderInputPlot
                     {...{
-                      param_name: "chartParam",
                       param: chartParam,
-                      name: "point_display",
-                      check_name: "数据点",
-                      element_name: "图表样式",
-                      formValueChange: this.formValueChange
+                      param_name: "chartParam",
+                      min: 0,
+                      max: 1,
+                      step: 0.1,
+                      name: "opacity",
+                      formValueChange: this.formValueChange,
+                      element_name: "图表透明度"
                     }}
-                  /> */}
+                  />
 
                   <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
@@ -1497,75 +1439,18 @@ class LineConfidenceInterval extends Component {
                     }}
                   />
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{
-                      paddingBottom: 0,
-                      paddingTop: "0px"
+                  <ChartSliderInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      min: 0,
+                      max: 10,
+                      step: 0.1,
+                      name: "line_width",
+                      formValueChange: this.formValueChange,
+                      element_name: "线条粗细"
                     }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      线条粗细
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        paddingLeft: "10px"
-                      }}
-                    >
-                      <Slider
-                        min={0}
-                        max={10}
-                        step={0.1}
-                        value={Number(chartParam.line_width)}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "line_width",
-                            "chartParam"
-                          )
-                        }
-                        style={{
-                          width: 220,
-                          marginLeft: 0,
-                          marginRight: 0,
-                          position: "relative",
-                          top: 0
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{
-                      paddingTop: 0
-                    }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        paddingLeft: "8px"
-                      }}
-                    >
-                      <span>0</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "80px",
-                          marginRight: "70px"
-                        }}
-                        disabled={true}
-                        value={chartParam.line_width}
-                      />
-                      <span>10</span>
-                    </div>
-                  </div>
+                  />
 
                   <ChartSelectPlot
                     {...{

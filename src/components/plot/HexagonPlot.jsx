@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
-import { Select, Menu, Dropdown, Icon, Slider, message } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -21,9 +21,10 @@ import {
   ColorColpickComponent,
   TextStyleComponent,
   TagStyleComponent,
-  ChartColorSelect
+  ChartColorSelect,
+  ChartSelectPlot,
+  ChartOpacity
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -41,8 +42,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-
-const { Option } = Select;
 
 let lineShapeArr = [
   {
@@ -847,127 +846,59 @@ class HexagonPlot extends Component {
                     }}
                   />
 
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      线条样式
-                    </div>
-                    <Select
-                      value={chartParam.border_style}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "border_style",
-                          "chartParam"
-                        )
-                      }
-                    >
-                      {lineShapeArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            {item.name}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "border_style",
+                      formValueChange: this.formValueChange,
+                      element_name: "线条样式",
+                      selectArr: lineShapeArr
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      边框粗细
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <IconFontSymbol
-                        icon="icon-h_fine"
-                        style={{ fontSize: "20px" }}
-                      />
-                      <Slider
-                        min={0}
-                        max={6}
-                        step={1}
-                        value={chartParam.border_width}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "border_width",
-                            "chartParam"
-                          )
-                        }
-                        style={{
-                          width: 155,
-                          marginLeft: 20,
-                          marginRight: 20,
-                          position: "relative",
-                          top: -1
-                        }}
-                      />
-                      <IconFontSymbol
-                        icon="icon-h_crude"
-                        style={{ fontSize: "20px" }}
-                      />
-                    </div>
-                  </div>
+                  <ChartOpacity
+                    {...{
+                      name: "border_width",
+                      param_name: "chartParam",
+                      param: chartParam,
+                      min: 0,
+                      max: 6,
+                      step: 1,
+                      formValueChange: this.formValueChange,
+                      element_name: "边框粗细",
+                      prevIcon: "icon-h_fine",
+                      nextIcon: "icon-h_crude"
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      x轴分箱数目
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Slider
-                        min={5}
-                        max={100}
-                        step={1}
-                        value={chartParam.x_box_number}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "x_box_number",
-                            "chartParam"
-                          )
-                        }
-                        style={{
-                          width: 230,
-                          position: "relative",
-                          top: 2
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <ChartOpacity
+                    {...{
+                      name: "x_box_number",
+                      param_name: "chartParam",
+                      param: chartParam,
+                      min: 5,
+                      max: 100,
+                      step: 1,
+                      formValueChange: this.formValueChange,
+                      element_name: "x轴分箱数目",
+                      isOther: true
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      y轴分箱数目
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Slider
-                        min={5}
-                        max={100}
-                        step={1}
-                        value={chartParam.y_box_number}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "y_box_number",
-                            "chartParam"
-                          )
-                        }
-                        style={{
-                          width: 230,
-                          position: "relative",
-                          top: 2
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <ChartOpacity
+                    {...{
+                      name: "y_box_number",
+                      param_name: "chartParam",
+                      param: chartParam,
+                      min: 5,
+                      max: 100,
+                      step: 1,
+                      formValueChange: this.formValueChange,
+                      element_name: "y轴分箱数目",
+                      isOther: true
+                    }}
+                  />
                 </ItemListContainer>
 
                 <XaxisSet

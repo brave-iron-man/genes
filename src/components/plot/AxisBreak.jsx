@@ -3,16 +3,7 @@ import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
-import {
-  Input,
-  Select,
-  Menu,
-  Dropdown,
-  Icon,
-  Slider,
-  Button,
-  message
-} from "antd";
+import { Input, Menu, Dropdown, Icon, Button, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -31,7 +22,9 @@ import {
   TextStyleComponent,
   TagStyleComponent,
   ChartColorSelect,
-  ChartRadioComponent
+  ChartRadioComponent,
+  ChartSliderInputPlot,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -50,7 +43,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-const { Option } = Select;
 am4core.useTheme(am4themes_animated);
 
 class AxisBreak extends Component {
@@ -914,62 +906,18 @@ class AxisBreak extends Component {
                     </div>
                   </div>
 
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingBottom: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title">
-                      断轴间距
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Slider
-                        min={0}
-                        max={0.1}
-                        step={0.01}
-                        value={chartParam.breakSizeSign}
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "breakSizeSign",
-                            "chartParam"
-                          )
-                        }
-                        style={{
-                          width: 220,
-                          marginLeft: 0,
-                          marginRight: 0,
-                          position: "relative",
-                          top: 0
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <span>0</span>
-                      <Input
-                        style={{
-                          width: "52px",
-                          marginLeft: "80px",
-                          marginRight: "70px"
-                        }}
-                        disabled={true}
-                        value={chartParam.breakSizeSign}
-                      />
-                      <span>0.1</span>
-                    </div>
-                  </div>
+                  <ChartSliderInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "breakSizeSign",
+                      element_name: "断轴间距",
+                      formValueChange: this.formValueChange,
+                      min: 0,
+                      max: 0.1,
+                      step: 0.01
+                    }}
+                  />
                 </ItemListContainer>
 
                 <XaxisSet
@@ -1001,29 +949,17 @@ class AxisBreak extends Component {
                       color_key: "x_text_color"
                     }}
                   />
-                  <div
-                    className="cancel-border-bottom chart-style"
-                    style={{ paddingTop: 0 }}
-                  >
-                    <div className="chart-color-item1 new-chart-title">
-                      角度
-                    </div>
-                    <Select
-                      value={xaxisParam.rotate}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "rotate", "xaxisParam")
-                      }
-                    >
-                      {["0", "30", "45", "60", "90"].map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: xaxisParam,
+                      param_name: "xaxisParam",
+                      name: "rotate",
+                      element_name: "角度",
+                      formValueChange: this.formValueChange,
+                      style: { paddingTop: 0 },
+                      selectArr: ["0", "30", "45", "60", "90"]
+                    }}
+                  />
                 </ItemListContainer>
 
                 <YaxisSet
