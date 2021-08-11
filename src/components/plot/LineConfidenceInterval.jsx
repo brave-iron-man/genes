@@ -190,13 +190,8 @@ class LineConfidenceInterval extends Component {
   }
 
   previewData = project_id => {
-    let {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
+    let { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
+      this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
@@ -423,13 +418,8 @@ class LineConfidenceInterval extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
+      this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       if (name == "color_name") {
@@ -494,13 +484,8 @@ class LineConfidenceInterval extends Component {
   };
 
   updateMethod = (type, name) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
+      this.state;
     if (type == "themeParam") {
       d3.select(".main-title-text")
         .text(themeParam.main_title)
@@ -563,13 +548,8 @@ class LineConfidenceInterval extends Component {
   };
 
   colorSelectWrap = () => {
-    const {
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      chartParam
-    } = this.state;
+    const { themeParam, xaxisParam, yaxisParam, legendParam, chartParam } =
+      this.state;
     this.colorSelect(chartParam, "chart_color", ".chartParam-color");
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");

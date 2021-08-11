@@ -7,6 +7,7 @@ import * as d3 from "d3";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 
 import {
   handleFetchGet,
@@ -40,6 +41,7 @@ import {
   MultiCheckedIconComponent
 } from "../common/plotCommon/PlotComponent";
 import {
+  valueArr,
   SlideSwitch,
   RadioWordwrap,
   InputAddonComponent,
@@ -55,6 +57,7 @@ import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 import { src } from "./../../utils/src";
+import { object } from "@amcharts/amcharts4/core";
 const { Panel } = Collapse;
 
 let timer = null;
@@ -168,54 +171,48 @@ export default class RingChart extends Component {
     submitTxt: "提交绘图",
     project_id: "",
 
-    keys: [
-      "Arizona",
-      "California",
-      "Colorado",
-      "Illinois",
-      "Michigan",
-      "New York",
-      "Oregon",
-      "Texas",
-      "Washington"
-    ],
+    keys: [],
     columns: [],
-    plot_data: src,
+    plot_data: [],
     dataSource: [],
 
     width: 0,
     outer: 0,
     height: 0,
     inner: 50,
-    name: "Date",
+    name: "name",
     isArc: false,
     isSeq: false,
 
-    percent: 1,
+    palette: [],
+    percent: 0,
     showLine: false,
     stickyNode: false,
-    nodeStyle: "circle",
+    nodeStyle: "arc",
     nodeStyleArr: [
       {
-        checked: true,
+        type: "circle",
+        checked: false,
         title: "圆形图",
         icon: "icon-torus",
         iconActive: "icon-g_torus"
       },
       {
+        type: "square",
         checked: false,
         title: "正方形图",
         icon: "icon-g_square_circle",
         iconActive: "icon-square_circle"
       },
       {
-        checked: false,
+        type: "arc",
+        checked: true,
         title: "圆弧图",
         icon: "icon-g_arc",
         iconActive: "icon-arc"
       }
     ],
-    palette: d3.schemeTableau10,
+    nodeColor: "first_color",
 
     sort: "desc",
     reverse: false,
@@ -262,28 +259,23 @@ export default class RingChart extends Component {
   componentDidMount() {
     this.container = document.getElementById("pc-img-box-svg");
     const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("ringChart")) {
-    //   this.setState(
-    //     {
-    //       ...JSON.parse(sessionStorage.getItem("ringChart"))
-    //     },
-    //     () => {
-    //       this.drawPCA();
-    //       this.chartUpdate();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn("default");
-    // }
-    this.setState(this._stateParams(), () => {
-      this._render();
-    });
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+    } else if (sessionStorage.getItem("ringChart")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("ringChart"))
+        },
+        () => {
+          // this.drawPCA();
+          // this.chartUpdate();
+          this._render();
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
   }
 
   componentDidUpdate() {
@@ -311,72 +303,39 @@ export default class RingChart extends Component {
 
   // 获取示例
   sampleFn = type => {
-    handleFetchGet(api.ipca_sample)
+    handleFetchGet(api.common_sample + "?plot_type=InteRingPlot")
       .then(({ data }) => {
-        let stateObj = {};
         if (data.code === 2000) {
-          const dataObj = columnsData(data.data);
-          const groupObj = columnsData({ show_data: data.group.show_group });
-          if (type === "preview") {
-            this.setState({
-              downloadUrl: data.data.data_path,
-              downloadUrl2: data.group.group_path
-            });
-            return;
-          } else if (type === "data") {
-            stateObj = {
-              columns: dataObj.columns,
-              dataSource: dataObj.data,
+          let obj = {};
+          if (type === "default") {
+            let keys = Object.keys(data.json.plot_data[0]);
+            keys = keys.filter(item => item !== "name");
+            const tableObj = columnsData(data.data);
+            obj = {
+              keys,
+              columns: tableObj.columns,
+              dataSource: tableObj.data,
+              plot_data: data.json.plot_data,
               plot_file_path: data.data.data_path
             };
-          } else if (type === "group") {
-            stateObj = {
-              columns2: groupObj.columns,
-              dataSource2: groupObj.data,
-              plot_file_path2: data.group.group_path
-            };
-          } else {
-            stateObj = {
-              ...this.plotData(data.json),
-              columns: dataObj.columns,
-              dataSource: dataObj.data,
-              columns2: groupObj.columns,
-              dataSource2: groupObj.data,
-              plot_file_path: data.data.data_path,
-              plot_file_path2: data.group.group_path
-            };
           }
-          stateObj.error = "";
-          stateObj.error2 = "";
-          stateObj.submitState = 0;
-          stateObj.downloadUrl = data.data.data_path;
-          stateObj.downloadUrl2 = data.group.group_path;
-        } else {
-          if (type === "preview") {
-            message.error(data.message);
-            return;
-          }
-          stateObj = {
-            downloadUrl: "",
-            downloadUrl2: "",
-            error: data.message || "示例文件出错啦",
-            error2: data.message || "示例文件出错啦"
-          };
-        }
-        stateObj.width = this.container.clientWidth;
-        stateObj.height = this.container.clientHeight - 20;
-        this.setState(stateObj, () => {
-          if (type === "default") {
-            if (!data.json.list || !data.json.list.length) {
-              message.error("暂无数据！");
-              return;
-            } else if (d3.select(".svg-pca").empty()) {
-              this.drawPCA();
-            } else {
-              this.chartUpdate();
+          obj.submitState = 0;
+          obj.sample_path = data.data.data_path;
+          this.setState(obj, () => {
+            if (type === "default") {
+              this.setState(
+                {
+                  ...this._stateParams()
+                },
+                () => {
+                  this._render();
+                }
+              );
             }
-          }
-        });
+          });
+        } else {
+          message.error(data.message);
+        }
       })
       .catch(err => {
         message.error("获取示例数据失败！");
@@ -427,24 +386,40 @@ export default class RingChart extends Component {
 
   // 结果预览
   resultPreview = id => {
+    let { nodeStyleArr } = this.state;
     handleFetchPostJson(api.common_result, {
       project_id: id
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          nodeStyleArr = nodeStyleArr.map(item =>
+            item.type === data.param_data.nodeStyle ? true : false
+          );
+          let keys = Object.keys(data.plot_data.plot_data[0]);
+          keys = keys.filter(item => item !== "name");
           const dataObj = columnsData(data.data_file);
           this.setState(
             {
+              keys,
               tab: 1,
               submitState: 2,
+              project_id: id,
               ...data.param_data,
+              nodeStyleArr,
               columns: dataObj.columns,
               dataSource: dataObj.data,
-              plot_data: data.plot_data,
+              plot_data: data.plot_data.plot_data,
               plot_file_path: data.data_file.path
             },
             () => {
-              this.draw();
+              this.setState(
+                {
+                  ...this._stateParams()
+                },
+                () => {
+                  this._render();
+                }
+              );
             }
           );
         } else {
@@ -457,18 +432,11 @@ export default class RingChart extends Component {
   };
   // 提交分析
   submitImg = () => {
-    return;
-    const { submitState, plot_file_path, plot_file_path2 } = this.state;
+    const { submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
     } else if (submitState) {
-      return;
-    } else if (!plot_file_path) {
-      message.warning("请上传数据文件！");
-      return;
-    } else if (!plot_file_path2) {
-      message.warning("请上传分组文件！");
       return;
     }
     this.setState({
@@ -476,21 +444,31 @@ export default class RingChart extends Component {
       submitTxt: "绘图中..."
     });
     handleFetchPostJson(api.common_plot, {
-      plot_name: "CylinderPlot",
+      plot_name: "InteRingPlot",
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
+          let keys = Object.keys(data.plot_data.plot_data[0]);
+          keys = keys.filter(item => item !== "name");
           this.setState(
             {
+              keys,
               tab: 1,
-              plot_data: data.plot_data,
-              project_id: data.project_id
+              project_id: data.project_id,
+              plot_data: data.plot_data.plot_data
             },
             () => {
-              this.draw();
+              this.setState(
+                {
+                  ...this._stateParams()
+                },
+                () => {
+                  this._render();
+                }
+              );
             }
           );
         } else {
@@ -518,8 +496,7 @@ export default class RingChart extends Component {
 
   // 更新
   updateFn = () => {
-    return;
-    const { project_id } = this.state;
+    const { project_id, plot_data } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
       project_id: project_id,
@@ -527,10 +504,17 @@ export default class RingChart extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          if (!plot_data.data.length) return;
-          this.draw();
+          if (!plot_data.length) return;
           history.replace(location.pathname);
           sessionStorage.setItem("ringChart", JSON.stringify(this.state));
+          this.setState(
+            {
+              ...this._stateParams()
+            },
+            () => {
+              this._render();
+            }
+          );
         } else {
           message.error(data.message);
         }
@@ -545,28 +529,36 @@ export default class RingChart extends Component {
     const {
       tab,
       error,
-      error2,
-      select,
-      select2,
-      columns,
-      columns2,
-      submitTxt,
-      fileState,
       cloudFile,
-      fileState2,
+      submitTxt,
       project_id,
-      cloudFile2,
-      dataSource,
       submitState,
+      sample_path,
       uploadState,
-      dataSource2,
-      downloadUrl,
-      downloadUrl2,
-      uploadState2,
       isFontweight,
-      isFontweight2,
       plot_file_path,
-      plot_file_path2,
+
+      keys,
+      columns,
+      plot_data,
+      dataSource,
+
+      width,
+      outer,
+      height,
+      inner,
+      name,
+      isArc,
+      isSeq,
+      nodeStyleArr,
+
+      tick_color,
+      tick_fontSize,
+
+      fixedNodeRadius,
+      chartType,
+      clickAction,
+
       ...other
     } = this.state;
     return other;
@@ -574,7 +566,8 @@ export default class RingChart extends Component {
 
   // 绘图
   _render = () => {
-    let { width, height } = this.state;
+    let { width, height, plot_data } = this.state;
+    if (!plot_data.length) return;
     !d3.select(".ring-chart-svg").empty() &&
       d3.select(".ring-chart-svg").remove();
     this.svg = d3
@@ -590,11 +583,19 @@ export default class RingChart extends Component {
   };
 
   _stateParams = () => {
-    let { keys, percent, nodeStyle, chartType, legend_text_location } =
-      this.state;
+    let {
+      keys,
+      percent,
+      nodeColor,
+      nodeStyle,
+      chartType,
+      legend_text_size,
+      legend_text_location
+    } = this.state;
     let height = 0,
       scale = 0,
       inner = 0,
+      palette = [],
       legendWidth = 0,
       legendTotalW = 0,
       legendTotalH = 0,
@@ -603,10 +604,10 @@ export default class RingChart extends Component {
       boxW = this.container.offsetWidth,
       boxH = this.container.offsetHeight,
       width = (height = boxW > boxH ? boxH : boxW),
-      legendH = getElBox(13, keys[0]).height;
+      legendH = getElBox(legend_text_size, keys[0]).height;
 
     keys.forEach((item, index) => {
-      let width = getElBox(13, item).width;
+      let width = getElBox(legend_text_size, item).width;
       if ((index + 1) % 8 === 0 && index !== item.length - 1) {
         legendWidthArr.push(legendMaxWidth);
         legendMaxWidth = 0;
@@ -630,7 +631,7 @@ export default class RingChart extends Component {
 
     if (legend_text_location === "center") {
       if (width > (legendWidth + 100) * 4) {
-        inner = Math.floor(width / 3);
+        inner = Math.floor(width / 4);
         scale = inner - legendWidth;
       } else {
         scale = 100;
@@ -641,7 +642,7 @@ export default class RingChart extends Component {
       }
     } else {
       if (width > (legendWidth + 100) * 4 + legendWidth + 20) {
-        inner = Math.floor((width - legendWidth - 20) / 3);
+        inner = Math.floor((width - legendWidth - 20) / 4);
       } else {
         inner = legendWidth + 100;
         width = (legendWidth + 100) * 4 + legendWidth + 20;
@@ -652,16 +653,20 @@ export default class RingChart extends Component {
       scale = inner - 50;
     }
 
-    inner = inner - (1 - percent) * scale;
+    inner = inner - (1 - percent) * scale - 50;
+    keys.forEach((item, index) => {
+      palette.push(valueArr[nodeColor][index % (keys.length - 1)]);
+    });
     return {
       inner,
       // scale,
       width,
       height,
+      palette,
       // keys: legendArr,
       isArc: nodeStyle === "arc",
       isSeq: chartType === "heatmap",
-      outer: Math.min(height, height) - (getElBox(13).height + 10)
+      outer: Math.min(height, height) - (getElBox(legend_text_size).height + 10)
     };
   };
 
@@ -1260,14 +1265,15 @@ export default class RingChart extends Component {
           nodeStyle: nodeStyleObj[value]
         },
         () => {
-          this.setState(
-            {
-              ...this._stateParams()
-            },
-            () => {
-              this._render();
-            }
-          );
+          this.updateFn();
+          // this.setState(
+          //   {
+          //     ...this._stateParams()
+          //   },
+          //   () => {
+          //     this._render();
+          //   }
+          // );
         }
       );
     } else {
@@ -1275,6 +1281,7 @@ export default class RingChart extends Component {
         plot_data.reverse();
         keys.reverse();
       }
+      console.log(type);
       this.setState(
         {
           keys,
@@ -1282,14 +1289,15 @@ export default class RingChart extends Component {
           [type]: value
         },
         () => {
-          this.setState(
-            {
-              ...this._stateParams()
-            },
-            () => {
-              this._render();
-            }
-          );
+          this.updateFn();
+          // this.setState(
+          //   {
+          //     ...this._stateParams()
+          //   },
+          //   () => {
+          //     this._render();
+          //   }
+          // );
         }
       );
     }
@@ -1304,18 +1312,18 @@ export default class RingChart extends Component {
         [type]: value
       },
       () => {
-        this.setState(
-          {
-            ...this._stateParams()
-          },
-          () => {
-            clearTimeout(timerInput);
-            timerInput = setTimeout(() => {
-              // this.updateFn();
-              this._render();
-            }, 1000);
-          }
-        );
+        // this.setState(
+        //   {
+        //     ...this._stateParams()
+        //   },
+        //   () => {
+        clearTimeout(timerInput);
+        timerInput = setTimeout(() => {
+          this.updateFn();
+          // this._render();
+        }, 1000);
+        //   }
+        // );
       }
     );
   };
@@ -1360,8 +1368,8 @@ export default class RingChart extends Component {
             [name]: "#" + hex
           },
           () => {
-            this._render();
-            // this.updateFn();
+            // this._render();
+            this.updateFn();
           }
         );
         $(el).colpickHide();
@@ -1403,6 +1411,7 @@ export default class RingChart extends Component {
       reverse,
       showZero,
       showLine,
+      nodeColor,
       stickyNode,
       nodeStyleArr,
 
@@ -1488,13 +1497,13 @@ export default class RingChart extends Component {
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
-                    // selectValue={chartColor}
-                    // colorArrIcon={discreteColorsArr}
-                    // selectChange={value =>
-                    //   this.selectChange(value, "chartColor", "chartSet")
-                    // }
+                    selectValue={nodeColor}
+                    selectChange={value =>
+                      this.selectChange(value, "nodeColor")
+                    }
                     selectStyle={{
-                      width: 210
+                      width: 210,
+                      background: "#fff"
                     }}
                     labelNameStyle={{
                       display: "block",
@@ -1502,8 +1511,7 @@ export default class RingChart extends Component {
                       marginRight: 10
                     }}
                     chartColorsBox={{
-                      paddingLeft: 25,
-                      background: "#fff"
+                      paddingLeft: 25
                     }}
                   />
                   <ChartTypeComponent
@@ -1562,10 +1570,10 @@ export default class RingChart extends Component {
                     radioChange={value => this.selectChange(value, "showLine")}
                   />
                   <NodeSizeInput
-                    endMax={100}
+                    endMax={1}
                     step={0.01}
                     sliderMax={1}
-                    labelName="透明度"
+                    labelName="内圆半径"
                     sliderValue={Number(percent)}
                     sliderChange={value =>
                       this.inputChange(value, "percent", "slider")

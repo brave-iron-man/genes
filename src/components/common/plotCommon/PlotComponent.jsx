@@ -1947,13 +1947,15 @@ class ChartColorsComponent extends Component {
     const {
       disabled,
       labelName,
+      customColor,
       selectStyle,
       colorArrIcon,
       selectValue,
       selectChange,
       chartColorsBox,
       labelNameStyle,
-      defaultValueBool
+      defaultValueBool,
+      customColorChange
     } = this.props;
     const valueObj = defaultValueBool
       ? {
@@ -1998,6 +2000,17 @@ class ChartColorsComponent extends Component {
             </Select.Option>
           ))}
         </Select>
+        {customColor ? (
+          <IconFontSymbol
+            icon="icon-add_group"
+            style={{
+              marginLeft: "10px",
+              fontSize: "20px",
+              cursor: "pointer"
+            }}
+            onClick={customColorChange && customColorChange}
+          />
+        ) : null}
       </div>
     );
   }
