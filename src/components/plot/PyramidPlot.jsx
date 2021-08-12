@@ -2,7 +2,6 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
@@ -15,12 +14,12 @@ import {
   removeItem
 } from "../../utils/tableMethods";
 import {
-  valueArr,
-  coloArr,
   TextStyleComponent,
-  ChartColorSelect,
   TagStyleComponent,
-  ChartCheckComponent
+  ChartCheckComponent,
+  ChartSelectPlot,
+  ColorColpickComponent,
+  ChartOpacity
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -61,9 +60,12 @@ class PyramidPlot extends Component {
       themeState: false,
       legendState: false,
       chartParam: {
-        color_name: "first_color",
+        left_color: "#98CB7E",
+        right_color: "#FFAD56",
         text_color: "#ffffff",
-        number: false
+        number: false,
+        padding: 0.3,
+        opacity: 1
       },
       themeParam: {
         main_title: "",
@@ -88,31 +90,8 @@ class PyramidPlot extends Component {
         top: 80,
         bottom: 30
       },
-      plot_data: [
-        { x: "0-9", y: 70, group: "sample1" },
-        { x: "10-19", y: 138, group: "sample1" },
-        { x: "20-29", y: 140, group: "sample1" },
-        { x: "30-39", y: 90, group: "sample1" },
-        { x: "40-49", y: 150, group: "sample1" },
-        { x: "50-59", y: 160, group: "sample1" },
-        { x: "60-69", y: 240, group: "sample1" },
-        { x: "70-79", y: 200, group: "sample1" },
-        { x: "80-89", y: 50, group: "sample1" },
-        { x: "90-99", y: 60, group: "sample1" },
-        { x: "0-9", y: 160, group: "sample2" },
-        { x: "10-19", y: 98, group: "sample2" },
-        { x: "20-29", y: 140, group: "sample2" },
-        { x: "30-39", y: 190, group: "sample2" },
-        { x: "40-49", y: 250, group: "sample2" },
-        { x: "50-59", y: 160, group: "sample2" },
-        { x: "60-69", y: 140, group: "sample2" },
-        { x: "70-79", y: 120, group: "sample2" },
-        { x: "80-89", y: 150, group: "sample2" },
-        { x: "90-99", y: 90, group: "sample2" }
-      ],
-      chartOpen: true,
-      category_color: [],
-      modalVisible: false
+      plot_data: [],
+      chartOpen: false
     };
     this.timeOut = null;
   }
@@ -162,9 +141,6 @@ class PyramidPlot extends Component {
           if (themeParam.hasOwnProperty(key)) {
             param["themeParam"][key] = value;
           }
-          if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
-          }
           if (legendParam.hasOwnProperty(key)) {
             param["legendParam"][key] = value;
           }
@@ -185,7 +161,7 @@ class PyramidPlot extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange("color_name");
+            this.resizeChange();
           }
         );
       } else {
@@ -194,37 +170,11 @@ class PyramidPlot extends Component {
     });
   };
 
-  resizeChange = name => {
-    const { plot_data, chartParam, category_color } = this.state;
+  resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
-        if (category_color.length == 0 || name == "color_name") {
-          const group = [];
-          plot_data.forEach(item => {
-            group.push(item.group);
-          });
-          const new_group = [...new Set(group)];
-          new_group.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
-            obj["name"] = item;
-            obj["selected"] = index == 0 ? true : false;
-            category_color1.push(obj);
-          });
-          this.setState(
-            {
-              category_color: category_color1,
-              resetColor: true
-            },
-            () => {
-              this.state.resetColor = false;
-            }
-          );
-        }
-
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -279,7 +229,7 @@ class PyramidPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=InteConfLine").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=PyramidDiagram").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -288,7 +238,7 @@ class PyramidPlot extends Component {
               ? data.show_data.slice(0, 51)
               : data.show_data
           );
-          const plot_data = res.data.json.plot_data.plot_data;
+          const plot_data = res.data.json.plot_data;
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -297,11 +247,11 @@ class PyramidPlot extends Component {
               columns: dataSource.columns,
               data: dataSource.data,
               error: "",
-              submitState: 0
-              // plot_data: plot_data
+              submitState: 0,
+              plot_data: plot_data
             },
             () => {
-              this.resizeChange("color_name");
+              this.resizeChange();
             }
           );
         } else {
@@ -357,11 +307,7 @@ class PyramidPlot extends Component {
     const { chartParam, themeParam, legendParam } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
-      if (name == "color_name") {
-        this.resizeChange("color_name");
-      } else {
-        this.updateMethod(param, name);
-      }
+      this.updateMethod(param, name);
     } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
@@ -428,14 +374,24 @@ class PyramidPlot extends Component {
           chartParam.number ? "visible" : "hidden"
         );
       }
+      if (name == "opacity") {
+        d3.selectAll(".rect-container")
+          .selectAll("rect")
+          .attr("opacity", chartParam.opacity);
+      }
+      if (name == "padding") {
+        this.createChart();
+      }
     }
   };
 
   colorSelectWrap = () => {
-    const { themeParam, legendParam } = this.state;
+    const { themeParam, legendParam, chartParam } = this.state;
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
     this.colorSelect(legendParam, "legend_title_color", ".legend-title-color");
     this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(chartParam, "left_color", ".chartParam-left-color");
+    this.colorSelect(chartParam, "right_color", ".chartParam-right-color");
   };
 
   colorSelect = (param, key, val) => {
@@ -450,6 +406,11 @@ class PyramidPlot extends Component {
           this.updateMethod("legendParam");
         } else if (val == ".legend-text-color") {
           this.updateMethodTag("legendParam");
+        } else if (
+          val == ".chartParam-left-color" ||
+          val == ".chartParam-right-color"
+        ) {
+          this.createChart();
         }
         this.forceUpdate();
         this.updateFn();
@@ -459,29 +420,28 @@ class PyramidPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // const { chartParam, themeParam, project_id } = this.state;
-    // let params = {};
-    // params["project_id"] = project_id;
-    // let plot_param = Object.assign({}, chartParam, themeParam);
-    // params["plot_param"] = plot_param;
-    // params["replot"] = "InteConfLine";
-    // handleFetchPut("/plottool/common_plot/", params).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    const { chartParam, themeParam, legendParam, project_id } = this.state;
+    let params = {};
+    params["project_id"] = project_id;
+    let plot_param = Object.assign({}, chartParam, themeParam, legendParam);
+    params["plot_param"] = plot_param;
+    handleFetchPut("/plottool/common_plot/", params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   paramsFn = () => {
@@ -490,6 +450,7 @@ class PyramidPlot extends Component {
     const plot_param = Object.assign({}, chartParam, themeParam, legendParam);
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
+    params["plot_name"] = "PyramidDiagram";
     return params;
   };
 
@@ -519,7 +480,7 @@ class PyramidPlot extends Component {
           },
           () => {
             this.saveArg();
-            this.resizeChange("color_name");
+            this.resizeChange();
           }
         );
       } else {
@@ -557,7 +518,6 @@ class PyramidPlot extends Component {
       width,
       height,
       plot_data,
-      category_color,
       chartParam,
       themeParam,
       legendParam
@@ -589,10 +549,18 @@ class PyramidPlot extends Component {
     chart_data[0].data.forEach(item => {
       x_lines.push(item.x);
     });
+
+    const max_label = d3.max(x_lines, d => {
+      return d.length;
+    });
     const max_xLabel_length =
-      d3.max(x_lines, d => {
-        return d.length;
-      }) * 12;
+      max_label == 1
+        ? max_label * 25
+        : max_label == 2
+        ? max_label * 15
+        : max_label == 3
+        ? max_label * 13
+        : max_label * 13;
 
     d3.selectAll(".PyramidPlot").select("svg").remove();
     const svg = d3
@@ -624,7 +592,7 @@ class PyramidPlot extends Component {
       .scaleBand()
       .range([height - margin.bottom, margin.top])
       .domain(x_lines)
-      .padding(0.2);
+      .padding(chartParam.padding);
 
     let yScale_left = d3
       .scaleLinear()
@@ -706,6 +674,7 @@ class PyramidPlot extends Component {
       .attr("class", "xAxis-text")
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
+      .attr("font-size", 14)
       .attr("x", (width - margin.right + margin.left) / 2)
       .attr("y", d => {
         return d.value;
@@ -721,13 +690,15 @@ class PyramidPlot extends Component {
       .data(chart_data[0].data)
       .enter()
       .append("rect")
+      .attr("class", "left-rect")
       .attr("y", d => {
         return xScale(d.x);
       })
       .attr("x", yScale_left(0))
       .attr("width", 0)
       .attr("height", xScale.bandwidth())
-      .attr("fill", category_color[0].color)
+      .attr("fill", chartParam.left_color)
+      .attr("opacity", chartParam.opacity)
       .on("mouseover", function (e) {
         d3.select(".tips-container").attr("visibility", "visible");
 
@@ -743,7 +714,7 @@ class PyramidPlot extends Component {
         let y_offset = d3.mouse(this)[1];
         d3.select(".tips-container").attr(
           "transform",
-          `translate(${x_offset + 15},${y_offset})`
+          `translate(${x_offset + 15},${y_offset - 20})`
         );
       })
       .on("mouseout", () => {
@@ -765,13 +736,15 @@ class PyramidPlot extends Component {
       .data(chart_data[1].data)
       .enter()
       .append("rect")
+      .attr("class", "right-rect")
       .attr("y", d => {
         return xScale(d.x);
       })
-      .attr("x", yScale_right(0))
+      .attr("x", yScale_right(0) + 1.8)
       .attr("width", 0)
       .attr("height", xScale.bandwidth())
-      .attr("fill", category_color[1].color)
+      .attr("fill", chartParam.right_color)
+      .attr("opacity", chartParam.opacity)
       .on("mouseover", function (e) {
         d3.select(".tips-container").attr("visibility", "visible");
         d3.select(".x-value").text(e.x);
@@ -786,7 +759,7 @@ class PyramidPlot extends Component {
         let y_offset = d3.mouse(this)[1];
         d3.select(".tips-container").attr(
           "transform",
-          `translate(${x_offset + 15},${y_offset})`
+          `translate(${x_offset + 15},${y_offset - 20})`
         );
       })
       .on("mouseout", () => {
@@ -926,7 +899,10 @@ class PyramidPlot extends Component {
         .attr("height", 15)
         .attr("x", 0)
         .attr("y", 30 * index + 20)
-        .attr("fill", category_color[index].color);
+        .attr(
+          "fill",
+          index == 0 ? chartParam.left_color : chartParam.right_color
+        );
 
       legend_container
         .append("text")
@@ -985,31 +961,6 @@ class PyramidPlot extends Component {
     }
   };
 
-  modalContent = () => {
-    this.setState({
-      modalVisible: true
-    });
-  };
-
-  handleCancel = category_color => {
-    this.setState({
-      modalVisible: false,
-      category_color: category_color
-    });
-  };
-
-  handleOk = category_color => {
-    this.setState(
-      {
-        modalVisible: false,
-        category_color: category_color
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
-  };
-
   render() {
     const {
       tab,
@@ -1030,10 +981,7 @@ class PyramidPlot extends Component {
       graphState,
       themeState,
       legendState,
-      downloadUrl,
-      category_color,
-      modalVisible,
-      resetColor
+      downloadUrl
     } = this.state;
 
     const downMenu = (
@@ -1055,19 +1003,6 @@ class PyramidPlot extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
-          {...{
-            modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
-            handleOk: this.handleOk,
-            category_color: category_color,
-            coloArr: coloArr,
-            valueArr: valueArr,
-            color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            reset: resetColor
-          }}
-        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -1133,15 +1068,31 @@ class PyramidPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <ChartColorSelect
+                  <ColorColpickComponent
                     {...{
-                      param: chartParam,
+                      classType: "chartParam-left-color",
+                      colpick_color: chartParam.left_color,
+                      isChart: true,
+                      title: "左边颜色"
+                    }}
+                  />
+                  <ColorColpickComponent
+                    {...{
+                      classType: "chartParam-right-color",
+                      colpick_color: chartParam.right_color,
+                      isChart: true,
+                      title: "右边颜色"
+                    }}
+                  />
+                  <ChartOpacity
+                    {...{
+                      name: "opacity",
                       param_name: "chartParam",
-                      name: "color_name",
-                      formValueChange: this.formValueChange,
-                      selectList: coloArr,
-                      isModal: true,
-                      modalContent: this.modalContent
+                      param: chartParam,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                      formValueChange: this.formValueChange
                     }}
                   />
 
@@ -1154,6 +1105,16 @@ class PyramidPlot extends Component {
                       check_name: "显示数值",
                       formValueChange: this.formValueChange,
                       style: { marginTop: "15px" }
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "padding",
+                      element_name: "条形间距",
+                      selectArr: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+                      formValueChange: this.formValueChange
                     }}
                   />
                 </ItemListContainer>

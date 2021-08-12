@@ -7,7 +7,6 @@ import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
 import {
-  colorRgb,
   debounceOther,
   removeColPickMethod,
   dataReorganization,
@@ -23,7 +22,8 @@ import {
   ChartColorSelect,
   ChartSelectPlot,
   ChartRadioComponent,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -1330,25 +1330,13 @@ class LineConfidenceInterval extends Component {
                       }}
                     />
                   ) : (
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        图表颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.chart_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.chart_color)}
-                        </div>
-                        <div className="chartParam-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "chartParam-color",
+                        colpick_color: chartParam.chart_color,
+                        isChart: true
+                      }}
+                    />
                   )}
 
                   <ChartSliderInputPlot

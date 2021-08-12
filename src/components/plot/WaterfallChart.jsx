@@ -5,7 +5,6 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
 import {
-  colorRgb,
   removeColPickMethod,
   dataReorganization,
   debounceOther,
@@ -21,7 +20,8 @@ import {
   TextStyleComponent,
   TagStyleComponent,
   ChartRadioComponent,
-  ChartSelectPlot
+  ChartSelectPlot,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   ChartSet,
@@ -802,80 +802,32 @@ class WaterfallChart extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div
-                    className="color-template-box"
-                    style={{ marginTop: "20px" }}
-                  >
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        正值颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.chart_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.chart_color)}
-                        </div>
-                        <div className="chart-all-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "chart-all-color",
+                      colpick_color: chartParam.chart_color,
+                      title: "正值颜色",
+                      isChart: true
+                    }}
+                  />
 
-                  <div
-                    className="color-template-box"
-                    style={{ marginTop: "20px" }}
-                  >
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        负值颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.other_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.other_color)}
-                        </div>
-                        <div className="other-all-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "other-all-color",
+                      colpick_color: chartParam.other_color,
+                      title: "负值颜色",
+                      isChart: true
+                    }}
+                  />
 
-                  <div
-                    className="color-template-box"
-                    style={{ marginTop: "20px" }}
-                  >
-                    <div className="color-template">
-                      <div className="color-template-item1 new-chart-title">
-                        汇总颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.total_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.total_color)}
-                        </div>
-                        <div className="total-all-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "total-all-color",
+                      colpick_color: chartParam.total_color,
+                      title: "汇总颜色",
+                      isChart: true
+                    }}
+                  />
 
                   <ChartRadioComponent
                     {...{

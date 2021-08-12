@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
-import { Radio, Menu, Dropdown, Icon, message } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -12,7 +12,8 @@ import {
   ChartColorSelect,
   ChartSelectPlotType,
   ChartSelectPlot,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -1030,22 +1031,19 @@ class RadarHeatMap extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={legendState}>
-                  <div className="family" style={{ marginTop: "20px" }}>
-                    <div className="family-item1 new-chart-title">位置</div>
-                    <Radio.Group
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "legend_position",
-                          "legendParam"
-                        )
-                      }
-                      value={legendParam.legend_position}
-                    >
-                      <Radio value="bottom">水平</Radio>
-                      <Radio value="right">垂直</Radio>
-                    </Radio.Group>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "legendParam",
+                      param: legendParam,
+                      name: "legend_position",
+                      element_name: "位置",
+                      formValueChange: this.formValueChange,
+                      radioArr: [
+                        { name: "水平", value: "bottom" },
+                        { name: "垂直", value: "right" }
+                      ]
+                    }}
+                  />
 
                   <ChartSliderInputPlot
                     {...{

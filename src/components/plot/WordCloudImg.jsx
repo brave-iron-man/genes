@@ -189,7 +189,8 @@ class WordCloudImg extends Component {
             updateState: 2,
             tab: 1,
             chartOpen: true,
-            project_id: project_id
+            project_id: project_id,
+            imgData: resource.param_data.mask
           },
           () => {
             this.saveArg();

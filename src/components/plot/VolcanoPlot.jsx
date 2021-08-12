@@ -6,7 +6,6 @@ import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
 import {
-  colorRgb,
   debounceOther,
   removeColPickMethod,
   stripscript,
@@ -32,7 +31,8 @@ import {
   TagStyleComponent,
   ChartCheckComponent,
   ChartSelectPlot,
-  ChartInputPlot
+  ChartInputPlot,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -1265,55 +1265,32 @@ class VolcanoPlot extends Component {
                   chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      Down
-                    </div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{ background: chartParam.down_color }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(chartParam.down_color)}
-                      </div>
-                      <div className="chartparamcolor-down color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      Nodiff
-                    </div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{ background: chartParam.nodiff_color }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(chartParam.nodiff_color)}
-                      </div>
-                      <div className="chartparamcolor-nodiff color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">Up</div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{ background: chartParam.up_color }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(chartParam.up_color)}
-                      </div>
-                      <div className="chartparamcolor-up color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "chartparamcolor-down",
+                      colpick_color: chartParam.down_color,
+                      title: "Down",
+                      isChart: true
+                    }}
+                  />
+
+                  <ColorColpickComponent
+                    {...{
+                      classType: "chartparamcolor-nodiff",
+                      colpick_color: chartParam.nodiff_color,
+                      title: "Nodiff",
+                      isChart: true
+                    }}
+                  />
+
+                  <ColorColpickComponent
+                    {...{
+                      classType: "chartparamcolor-up",
+                      colpick_color: chartParam.up_color,
+                      title: "Up",
+                      isChart: true
+                    }}
+                  />
 
                   <ChartCheckComponent
                     {...{
