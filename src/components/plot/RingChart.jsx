@@ -1,201 +1,718 @@
 import React, { Component } from "react";
+import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+
+import $ from "jquery";
 import * as d3 from "d3";
-import { src } from "./../../utils/src";
 
-var options = {
-  innerRadius: 183,
-  legend: "outside",
-  nodestyle: "square",
-  qtr: 4,
-  showZeros: true,
-  sort: "asc",
-  stickyNodes: true,
-  theme: "light"
+import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+
+import {
+  handleFetchGet,
+  handleFetchPut,
+  handleFetchPostJson
+} from "../../request/request";
+import {
+  storageFn,
+  columnsData,
+  familyStaticArr,
+  fontSizeStaticArr
+} from "../../utils/utils";
+import {
+  TableModal,
+  NodeSizeInput,
+  SelectComponent,
+  TooltipComponent,
+  ThemeSetComponent,
+  CloudTitleComponent,
+  ChartTypeComponent,
+  FileUploadComponent,
+  CustomColorComponent,
+  SelectInputComponent,
+  TableSubmitComponent,
+  ChartColorsComponent,
+  DownloadMenuComponent,
+  ThemeSetRotateComponent,
+  PureFileUploadComponent,
+  discreteColorsCollection,
+  DiscreteGradientComponent,
+  MultiCheckedIconComponent
+} from "../common/plotCommon/PlotComponent";
+import {
+  valueArr,
+  SlideSwitch,
+  RadioWordwrap,
+  InputAddonComponent,
+  SelectIconColumnStyle
+} from "../common/analysisCommon/FormComponent";
+
+import {
+  ItemListContainer,
+  AdjustmentContainer
+} from "../common/plotCommon/AdjustmentContainer";
+
+import api from "../../fetch/cloudPlot";
+import fetch from "../../fetch/fetch";
+import { history } from "../../App";
+const { Panel } = Collapse;
+
+let timer = null;
+let timerResize = null;
+let timerInput = null;
+const percentRe = /^((0(\.|(\.\d{0,2})?))|1)?$/;
+
+const ringFormat = ".2s";
+const nodeStyleObj = {
+  0: "circle",
+  1: "square",
+  2: "arc"
 };
+const stickyNodeArr = [
+  {
+    name: "紧凑",
+    value: true
+  },
+  {
+    name: "稀疏",
+    value: false
+  }
+];
+const lineLink = [
+  {
+    name: "添加",
+    value: true
+  },
+  {
+    name: "不添加",
+    value: false
+  }
+];
+const reverseZero = [
+  {
+    name: "是",
+    value: true
+  },
+  {
+    name: "否",
+    value: false
+  }
+];
+const sortArr = [
+  {
+    name: "升序",
+    value: "asc"
+  },
+  {
+    name: "降序",
+    value: "desc"
+  }
+];
+const legendLocation = [
+  {
+    name: "圆内",
+    value: "center"
+  },
+  {
+    name: "圆外",
+    value: "outside"
+  }
+];
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件"
+  }
+];
+function seq(start, length) {
+  return Array.from({ length: length }).map((d, i) => start + i);
+}
+function getElBox(fontSize, text) {
+  var text;
+  try {
+    text = d3
+      .select("body")
+      .append("svg")
+      .attr("class", "get-fontsize-wh")
+      .append("text")
+      .attr("font-size", fontSize)
+      .text(text || "M");
+    return text.node().getBBox();
+  } finally {
+    if (text) d3.select(".get-fontsize-wh").remove();
+  }
+}
+let uniqueId = new String(Date.now() * Math.random()).replace(".", "");
+export default class RingChart extends Component {
+  state = {
+    tab: 0,
+    error: "",
+    submitState: 0,
+    sample_path: "",
+    cloudFile: false,
+    uploadState: false,
+    plot_file_path: "",
+    isFontweight: false,
+    submitTxt: "提交绘图",
+    project_id: "",
 
-var salesData = src.filter(d => {
-  const q = (options.qtr - 1) * 3;
-  const month = new Date(d.Date).getMonth();
-  return month >= q && month < q + 3;
-});
+    keys: [],
+    columns: [],
+    plot_data: [],
+    dataSource: [],
 
-var diameter = Math.min(screen.width, screen.height) * 0.8;
+    width: 0,
+    outer: 0,
+    height: 0,
+    inner: 50,
+    name: "name",
+    isArc: false,
+    isSeq: false,
 
-var d = diameter,
-  dark = options.theme === "dark";
-var width = 954;
-const fs = d3.scaleLinear().domain([300, 768]).range([6, 9]);
+    palette: [],
+    percent: 0.64,
+    showLine: false,
+    stickyNode: true,
+    nodeStyle: "circle",
+    nodeStyleArr: [
+      {
+        type: "circle",
+        checked: true,
+        title: "圆形图",
+        icon: "icon-torus",
+        iconActive: "icon-g_torus"
+      },
+      {
+        type: "square",
+        checked: false,
+        title: "正方形图",
+        icon: "icon-g_square_circle",
+        iconActive: "icon-square_circle"
+      },
+      {
+        type: "arc",
+        checked: false,
+        title: "圆弧图",
+        icon: "icon-g_arc",
+        iconActive: "icon-arc"
+      }
+    ],
+    nodeColor: "second_color",
 
-class RingChartClass {
-  constructor(container) {
-    this._container = container;
+    sort: "desc",
+    reverse: false,
+    showZero: false,
 
-    this._width = 0;
-    this._height = 0;
-    this._diameter = 0;
-    this._radius = {
-      inner: 50,
-      outer: 0,
-      node: 0,
-      max: 0
-    };
+    legend_text_size: 13,
+    legend_text_font: "Arial",
+    legend_text_color: "#666666",
+    legend_text_location: "center",
 
-    this._palette = d3.schemeTableau10;
+    tick_fontSize: 13,
+    tick_color: "#666666",
 
-    // options
-    this._options = {
-      order: "asc",
-      nodeStyle: "arc",
-      chartType: "rankmap",
-      clickAction: "highlight",
-      stickyNodes: true,
-      showZeros: true,
-      alwaysShowLines: false,
-      fixedNodeRadius: 0
-    };
+    fixedNodeRadius: 0,
+    chartType: "rankmap",
+    clickAction: "highlight"
 
-    this._legend = {
-      enabled: true,
-      centered: true,
-      fontSize: "9pt",
-      format: ".2s",
-      labelColor: "#666",
-      num: 7
-    };
+    // qtr: 1,
+    // enabled: true,
+  };
 
-    // elements
-    this._g = null;
-    this._lines = null;
-    this._dots = null;
-    this._yTicks = null;
-    this._legendBox = null;
-    this._legendItems = null;
+  _min = 0;
+  _max = 0;
+  max = 0;
+  node = 0;
+  _ranks = null;
+  _chartData = null;
+  _sortedKeys = null;
 
-    // data
-    this._tick = {
-      name: "",
-      isDate: false,
-      format: "",
-      fontSize: "9pt",
-      color: "#666"
-    };
-    this._data = null;
-    this._chartData = null;
-    this._min = 0;
-    this._max = 0;
-    this._keys = null;
-    this._sortedKeys = null;
-    this._ranks = null;
+  _g = null;
+  _dots = null;
+  _lines = null;
+  _yTicks = null;
+  _legendBox = null;
+  _legendItems = null;
 
-    // scales
-    this._xl = null;
-    this._xb = null;
-    this._y = null;
-    this._color = null;
-    this._bandwidth = { x: 0, y: 0 };
+  _y = null;
+  _xl = null;
+  _xb = null;
+  _color = null;
+  _focus = null;
+  _bandwidth = { x: 0, y: 0 };
 
-    this._isArc = false;
-    this._isSeq = false;
-
-    this._focus = null;
-    this._uniqueId = new String(Date.now() * Math.random()).replace(".", "");
-
-    // events
-    this._onhover = null;
-    this._onclick = null;
-    this._oncancel = null;
+  componentDidMount() {
+    this.container = document.getElementById("pci-img-svg");
+    const { state } = this.props.location;
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+    } else if (sessionStorage.getItem("ringChart")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("ringChart"))
+        },
+        () => {
+          this.setState(
+            {
+              ...this._stateParams()
+            },
+            () => {
+              this._render();
+            }
+          );
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
   }
 
-  size(_) {
-    return arguments.length
-      ? ((this._width = _[0]), (this._height = _[1]), this)
-      : [this._width, this._height];
+  componentDidUpdate() {
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          submitState: 0,
+          cloudFile: false,
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.cloudFileFn(this.props.args.path);
+        }
+      );
+    }
   }
 
-  innerRadius(_) {
-    return arguments.length
-      ? ((this._radius.inner = _), this)
-      : this._radius.inner;
+  componentWillUnmount() {
+    clearTimeout(timer);
+    clearTimeout(timerInput);
+    clearTimeout(timerResize);
+    $(window).unbind("resize", this.resizeFn);
+    sessionStorage.removeItem("ringChart");
   }
 
-  palette(_) {
-    return arguments.length ? ((this._palette = _), this) : this._palette;
-  }
+  // 获取示例
+  sampleFn = type => {
+    handleFetchGet(api.common_sample + "?plot_type=InteRingPlot")
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let obj = {};
+          if (type === "default") {
+            let keys = Object.keys(data.json.plot_data[0]);
+            keys = keys.filter(item => item !== "name");
+            const tableObj = columnsData(data.data);
+            obj = {
+              keys,
+              columns: tableObj.columns,
+              dataSource: tableObj.data,
+              plot_data: data.json.plot_data,
+              plot_file_path: data.data.data_path
+            };
+          }
+          obj.submitState = 0;
+          obj.sample_path = data.data.data_path;
+          this.setState(obj, () => {
+            if (type === "default") {
+              this.setState(
+                {
+                  ...this._stateParams()
+                },
+                () => {
+                  this._render();
+                }
+              );
+            }
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取示例数据失败！");
+      });
+  };
 
-  options(_) {
-    return arguments.length
-      ? ((this._options = Object.assign(this._options, _)), this)
-      : this._options;
-  }
+  // 云端接口
+  cloudFileFn = path => {
+    handleFetchPostJson(fetch.select_pdata, {
+      select_path: path
+    })
+      .then(({ data }) => {
+        let stateObj = {};
+        let disappear = {};
+        if (data.code === 2000) {
+          let dataObj = columnsData({
+            show_data: data.show_data
+          });
+          stateObj = {
+            uploadState: true,
+            isFontweight: true,
+            error: "文件上传成功！",
+            columns: dataObj.columns,
+            dataSource: dataObj.data,
+            plot_file_path: data.data_path
+          };
+          disappear = {
+            error: "",
+            uploadState: false
+          };
+        } else {
+          stateObj = {
+            uploadState: false,
+            error: data.message
+          };
+        }
+        this.setState(stateObj, () => {
+          if (data.code !== 2000) return;
+          timer = setTimeout(() => {
+            this.setState(disappear);
+          }, 3000);
+        });
+      })
+      .catch(err => {
+        message.error("获取失败！");
+      });
+  };
 
-  legend(_) {
-    return arguments.length
-      ? ((this._legend = Object.assign(this._legend, _)), this)
-      : this._legend;
-  }
+  // 结果预览
+  resultPreview = id => {
+    let { nodeStyleArr } = this.state;
+    handleFetchPostJson(api.common_result, {
+      project_id: id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          nodeStyleArr = nodeStyleArr.map(item =>
+            item.type === data.param_data.nodeStyle ? true : false
+          );
+          let keys = Object.keys(data.plot_data.plot_data[0]);
+          keys = keys.filter(item => item !== "name");
+          const dataObj = columnsData(data.data_file);
+          this.setState(
+            {
+              keys,
+              tab: 1,
+              submitState: 2,
+              project_id: id,
+              ...data.param_data,
+              nodeStyleArr,
+              columns: dataObj.columns,
+              dataSource: dataObj.data,
+              plot_data: data.plot_data.plot_data,
+              plot_file_path: data.data_file.path
+            },
+            () => {
+              this.setState(
+                {
+                  ...this._stateParams()
+                },
+                () => {
+                  this._render();
+                }
+              );
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {
+        message.error("获取失败！");
+      });
+  };
+  // 提交分析
+  submitImg = () => {
+    const { submitState, plot_file_path } = this.state;
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return;
+    } else if (submitState) {
+      return;
+    }
+    this.setState({
+      submitState: 1,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson(api.common_plot, {
+      plot_name: "InteRingPlot",
+      data_file: plot_file_path,
+      plot_param: this.saveArg()
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+          let keys = Object.keys(data.plot_data.plot_data[0]);
+          keys = keys.filter(item => item !== "name");
+          this.setState(
+            {
+              keys,
+              tab: 1,
+              project_id: data.project_id,
+              plot_data: data.plot_data.plot_data
+            },
+            () => {
+              this.setState(
+                {
+                  ...this._stateParams()
+                },
+                () => {
+                  this._render();
+                }
+              );
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            submitTxt: "提交绘图",
+            submitState: data.code === 2000 ? 2 : 0
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem("ringChart", JSON.stringify(this.state));
+            }
+          }
+        );
+      })
+      .catch(err => {
+        message.error("提交失败！");
+        this.setState({
+          submitState: 0
+        });
+      });
+  };
 
-  tick(_) {
-    return arguments.length
-      ? ((this._tick = Object.assign(this._tick, _)), this)
-      : this._tick;
-  }
+  // 更新
+  updateFn = () => {
+    const { project_id, plot_data } = this.state;
+    if (!project_id) return;
+    handleFetchPut(api.common_plot, {
+      project_id: project_id,
+      plot_param: this.saveArg()
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          if (!plot_data.length) return;
+          history.replace(location.pathname);
+          sessionStorage.setItem("ringChart", JSON.stringify(this.state));
+          this.setState(
+            {
+              ...this._stateParams()
+            },
+            () => {
+              this._render();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(err => {
+        message.error("更新失败！");
+      });
+  };
 
-  data(_) {
-    return arguments.length ? ((this._data = _), this) : this._data;
-  }
+  // 保存参数
+  saveArg = () => {
+    const {
+      tab,
+      error,
+      cloudFile,
+      submitTxt,
+      project_id,
+      submitState,
+      sample_path,
+      uploadState,
+      isFontweight,
+      plot_file_path,
 
-  onhover(_) {
-    return arguments.length ? ((this._onhover = _), this) : this._onhover;
-  }
+      keys,
+      columns,
+      plot_data,
+      dataSource,
 
-  onclick(_) {
-    return arguments.length ? ((this._onclick = _), this) : this._onclick;
-  }
+      width,
+      outer,
+      height,
+      inner,
+      name,
+      isArc,
+      isSeq,
+      nodeStyleArr,
 
-  oncancel(_) {
-    return arguments.length ? ((this._oncancel = _), this) : this._oncancel;
-  }
+      tick_color,
+      tick_fontSize,
 
-  render() {
-    this._init();
+      fixedNodeRadius,
+      chartType,
+      clickAction,
+
+      ...other
+    } = this.state;
+    return other;
+  };
+
+  // 绘图
+  _render = () => {
+    let { width, height, plot_data } = this.state;
+
+    if (!plot_data.length) return;
+    let tWidth = 0;
+    let tHeight = 0;
+    if (this.container.offsetWidth > width) {
+      tWidth = (this.container.offsetWidth - width) / 2;
+    }
+    if (this.container.offsetHeight > height) {
+      tHeight = (this.container.offsetHeight - height) / 2;
+    }
+    !d3.select(".ring-chart-svg").empty() &&
+      d3.select(".ring-chart-svg").remove();
+    this.svg = d3
+      .select(".pci-img-svg")
+      .append("svg")
+      .attr("class", "ring-chart-svg")
+      .attr("width", width)
+      .attr("height", height)
+      .attr("transform", `translate(${tWidth}, ${tHeight})`);
+    // .style("position", "absolute")
+    // .style("top", "50%")
+    // .style("left", "50%")
+    // .style("transform", "translate(-50%, -50%)");
+
     this._process();
     this._initScales();
     this._renderChart();
-    if (this._legend.enabled) this._renderLegend();
-    return this;
-  }
+    this._renderLegend();
+  };
 
-  _init() {
-    this._isArc = this._options.nodeStyle === "arc";
-    this._isSeq = this._options.chartType === "heatmap";
+  _stateParams = () => {
+    let {
+      keys,
+      percent,
+      nodeColor,
+      nodeStyle,
+      chartType,
+      legend_text_size,
+      legend_text_location
+    } = this.state;
+    let height = 0,
+      scale = 0,
+      inner = 0,
+      palette = [],
+      legendNum = 0,
+      legendWidth = 0,
+      legendTotalW = 0,
+      legendTotalH = 0,
+      legendMaxWidth = 0,
+      legendWidthArr = [],
+      boxW = this.container.offsetWidth,
+      boxH = this.container.offsetHeight,
+      width = (height = boxW > boxH ? boxH : boxW),
+      legendH = getElBox(legend_text_size, keys[0]).height;
 
-    const cb = this._getCharBox(this._tick.fontSize);
-    this._radius.outer = Math.min(this._width, this._height) - (cb.height + 10); // dy of ticks = 10
-  }
+    keys.forEach((item, index) => {
+      let width = getElBox(legend_text_size, item).width;
+      if ((index + 1) % 8 === 0 && index !== item.length - 1) {
+        legendWidthArr.push(legendMaxWidth);
+        legendMaxWidth = 0;
+      } else {
+        if (width >= legendMaxWidth) {
+          legendMaxWidth = width;
+        }
+        if (index === keys.length - 1) {
+          legendWidthArr.push(legendMaxWidth);
+        }
+      }
+    });
 
-  _process() {
-    const op = this._options,
-      ascending = op.order === "asc";
+    legendNum = keys.length > 8 ? 8 : keys.length;
+    legendTotalH = legendH * legendNum + (legendNum - 1) * 5;
+    legendWidthArr.forEach((item, index) => {
+      let step = index ? 1 : 0;
+      legendTotalW += item + legendH + 5 + 10 * step;
+    });
 
-    this._processKeys();
-    const cd = this._data.map(d => {
-      const tick = d[this._tick.name];
+    legendWidth = legendTotalW > legendTotalH ? legendTotalW : legendTotalH;
+
+    if (legend_text_location === "center") {
+      if (width > (legendWidth + 100) * 3) {
+        inner = Math.floor(width / 3);
+        scale = inner - legendWidth;
+      } else {
+        scale = 100;
+        inner = legendWidth + 100;
+        width = height = (legendWidth + 100) * 3;
+        boxW = width > boxW ? width : boxW;
+        boxH = width > boxH ? width : boxH;
+      }
+    } else {
+      if (width > (legendWidth + 100) * 3 + legendWidth + 20) {
+        inner = Math.floor((width - legendWidth - 20) / 3);
+      } else {
+        inner = legendWidth + 100;
+        width = (legendWidth + 100) * 3 + legendWidth + 20;
+        height = (legendWidth + 100) * 3;
+        boxW = width > boxW ? width : boxW;
+        boxH = width > boxH ? width : boxH;
+      }
+      scale = inner - 50;
+    }
+
+    inner = inner - (1 - percent) * scale - 50;
+    keys.forEach((item, index) => {
+      palette.push(valueArr[nodeColor][index % (keys.length - 1)]);
+    });
+    return {
+      inner,
+      // scale,
+      width,
+      height,
+      palette,
+      // keys: legendArr,
+      isArc: nodeStyle === "arc",
+      isSeq: chartType === "heatmap",
+      outer: Math.min(height, height) - (getElBox(legend_text_size).height + 10)
+    };
+  };
+
+  _process = () => {
+    let { sort, name, keys, plot_data, chartType, showZero } = this.state;
+    const ascending = sort === "asc";
+    const cd = plot_data.map(d => {
+      const tick = d[name];
       const row = {
         tick: tick,
-        values: this._keys.map(key => {
+        values: keys.map(key => {
           const value = +d[key];
 
-          if (value < this._min) this._min = value;
-          else if (value > this._max) this._max = value;
+          if (value < this._min) {
+            this._min = value;
+          } else if (value > this._max) {
+            this._max = value;
+          }
 
           return { tick, key, value };
         })
       };
 
       const sorting =
-        op.chartType === "rankmap" ? row.values : row.values.map(r => r);
-      if (ascending) sorting.sort((a, b) => a.value - b.value);
-      else sorting.sort((a, b) => b.value - a.value);
+        chartType === "rankmap" ? row.values : row.values.map(r => r);
+      if (ascending) {
+        sorting.sort((a, b) => a.value - b.value);
+      } else {
+        sorting.sort((a, b) => b.value - a.value);
+      }
 
       const len = sorting.length;
       sorting.forEach((d, i) => (d.rank = ascending ? len - i : i + 1));
@@ -203,13 +720,13 @@ class RingChartClass {
       return row;
     });
 
-    if (op.chartType === "rankmap") {
+    if (chartType === "rankmap") {
       this._sortedKeys = cd[0].values.map(d => d.key);
       this._ranks = this._sortedKeys.map(key => ({
         key: key,
         series: cd.map(row => {
           var index = row.values.findIndex(_ => _.key === key);
-          if (!op.showZeros && row.values[index].value === 0) index = -1;
+          if (!showZero && row.values[index].value === 0) index = -1;
           return {
             tick: row.tick,
             index: index
@@ -219,88 +736,81 @@ class RingChartClass {
     }
 
     this._chartData = cd;
-  }
+  };
 
-  _processKeys() {
-    const keys = Object.keys(this._data[0]);
-
-    if (this._tick.name === "") {
-      this._tick.name = keys[0];
-      this._keys = keys.slice(1);
+  _initScales = () => {
+    let {
+      keys,
+      inner,
+      outer,
+      isArc,
+      palette,
+      chartType,
+      showZero,
+      stickyNode,
+      fixedNodeRadius
+    } = this.state;
+    if (fixedNodeRadius) {
+      this.node = fixedNodeRadius;
     } else {
-      const index = keys.indexOf(this._tick.name);
-      if (index > -1) {
-        keys.splice(index, 1);
-        this._keys = keys;
-      } else throw "Invalid tick field.";
+      const r1 = (2 * Math.PI * inner) / this._chartData.length / 2,
+        r2 = (outer / 2 - inner) / (keys.length * 2);
+      this.node = Math.min(r1, r2);
     }
-  }
-
-  _initScales() {
-    const op = this._options,
-      radius = this._calculateRadius();
 
     this._xl = d3
       .scaleLinear()
       .domain([0, this._chartData.length])
       .range([0, 360]);
+
     this._xb = d3
       .scaleBand()
-      .domain(this._seq(0, this._chartData.length))
+      .domain(seq(0, this._chartData.length))
       .range([0, 2 * Math.PI]);
 
-    radius.max =
-      this._isArc || !op.stickyNodes
-        ? radius.outer / 2
-        : radius.inner + radius.node * 2 * this._keys.length;
-    if (op.showZeros) {
+    this.max =
+      isArc || !stickyNode ? outer / 2 : inner + this.node * 2 * keys.length;
+
+    if (showZero) {
       this._y = d3
         .scaleBand()
-        .domain(this._seq(0, this._keys.length))
-        .range([radius.inner, radius.max]);
+        .domain(seq(0, keys.length))
+        .range([inner, this.max]);
     } else {
-      // y scale is from -1 to keys.length, -1 is for zero nodes
-      const u = (radius.max - radius.inner) / (this._keys.length + 1);
+      const u = (this.max - inner) / (keys.length + 1);
+
       this._y = d3
         .scaleBand()
-        .domain(this._seq(-1, this._keys.length + 1))
-        .range([radius.inner - u, radius.max]);
+        .domain(seq(-1, keys.length + 1))
+        .range([inner - u, this.max]);
     }
 
-    if (op.chartType === "rankmap")
-      this._color = d3.scaleOrdinal().domain(this._keys).range(this._palette);
-    else
+    if (chartType === "rankmap") {
+      this._color = d3.scaleOrdinal().domain(keys).range(palette);
+    } else {
       this._color = d3
-        .scaleSequential(this._palette)
+        .scaleSequential(palette)
         .domain([this._min, this._max])
         .nice();
+    }
 
     this._bandwidth.x = this._xb.bandwidth();
     this._bandwidth.y = this._y.bandwidth();
-  }
+  };
 
-  _calculateRadius() {
-    const radius = this._radius;
-    if (this._options.fixedNodeRadius)
-      radius.node = this._options.fixedNodeRadius;
-    else {
-      const r1 = (2 * Math.PI * radius.inner) / this._chartData.length / 2,
-        r2 = (radius.outer / 2 - radius.inner) / (this._keys.length * 2);
-      radius.node = Math.min(r1, r2);
-    }
-    return radius;
-  }
-
-  _renderChart() {
-    const op = this._options;
-
-    this._g = this._container
+  _renderChart = () => {
+    let { isArc, height, chartType } = this.state;
+    this._g = this.svg
       .append("g")
-      .attr("transform", `translate(${this._width / 2},${this._height / 2})`);
+      .attr("class", "ring-chart")
+      .attr("transform", `translate(${height / 2},${height / 2})`);
 
-    if (op.chartType === "rankmap") this._renderLines();
-    if (this._isArc) this._renderArcs();
-    else this._renderDots();
+    if (chartType === "rankmap") this._renderLines();
+    if (isArc) {
+      this._renderArcs();
+    } else {
+      this._renderDots();
+    }
 
     this._dots
       .append("title")
@@ -309,13 +819,14 @@ class RingChartClass {
     this._attachEvents(this._dots);
 
     this._renderAxis();
-    if (op.chartType === "heatmap") this._renderAxisY();
-  }
+    if (chartType === "heatmap") this._renderAxisY();
+  };
 
-  _renderLines() {
+  _renderLines = () => {
+    let { isArc, showLine } = this.state;
     var a = 0,
       r = 0;
-    if (this._isArc) {
+    if (isArc) {
       a = this._bandwidth.x / 2;
       r = this._bandwidth.y / 2;
     }
@@ -326,7 +837,7 @@ class RingChartClass {
       .angle((d, i) => this._xb(i) + a)
       .radius(d => this._y(d.index) + r);
 
-    const opacity = this._options.alwaysShowLines ? 1 : 0;
+    const opacity = showLine ? 1 : 0;
     this._lines = this._g
       .selectAll(".line")
       .data(this._ranks)
@@ -337,12 +848,14 @@ class RingChartClass {
       .attr("stroke", (d, i) => this._color(this._sortedKeys[i]))
       .attr("stroke-width", 2)
       .attr("d", d => line(d.series));
-  }
+  };
 
-  _renderArcs() {
+  _renderArcs = () => {
     const arc = d3
       .arc()
-      .innerRadius((d, i) => this._y(i))
+      .innerRadius((d, i) => {
+        return this._y(i);
+      })
       .outerRadius((d, i) => this._y(i) + this._bandwidth.y)
       .startAngle(d => this._xb(d.index))
       .endAngle(d => this._xb(d.index) + this._bandwidth.x);
@@ -357,12 +870,11 @@ class RingChartClass {
       .join("path")
       .attr("fill", d => this._getColor(d))
       .attr("d", arc);
-  }
+  };
 
-  _renderDots() {
-    const op = this._options,
-      radius = this._radius,
-      x = 2 * radius.node;
+  _renderDots = () => {
+    let { inner, nodeStyle, stickyNode } = this.state;
+    const x = 2 * this.node;
 
     const g = this._g
       .append("g")
@@ -371,18 +883,16 @@ class RingChartClass {
       .join("g")
       .attr("transform", (d, i) => `rotate(${this._xl(i) - 90})`);
 
-    if (op.nodeStyle === "circle") {
+    if (nodeStyle === "circle") {
       this._dots = g
         .selectAll("circle")
         .data(d => d.values)
         .join("circle")
         .attr("fill", d => this._getColor(d))
-        .attr("cx", (d, i) =>
-          op.stickyNodes ? i * x + radius.inner : this._y(i)
-        )
-        .attr("r", radius.node);
+        .attr("cx", (d, i) => (stickyNode ? i * x + inner : this._y(i)))
+        .attr("r", this.node);
     } else {
-      const w = radius.node * 2,
+      const w = this.node * 2,
         hb = this._bandwidth.y / 2;
 
       this._dots = g
@@ -390,63 +900,58 @@ class RingChartClass {
         .data(d => d.values)
         .join("rect")
         .attr("fill", d => this._getColor(d))
-        .attr(
-          "x",
-          (d, i) => (op.stickyNodes ? i * x + radius.inner : this._y(i)) - hb
-        )
-        .attr("y", op.stickyNodes ? -radius.node : -hb)
+        .attr("x", (d, i) => (stickyNode ? i * x + inner : this._y(i)) - hb)
+        .attr("y", stickyNode ? -this.node : -hb)
         .attr("width", w)
         .attr("height", w);
     }
-  }
+  };
 
-  _renderAxis() {
-    const radius = this._radius,
-      id = "axis_" + this._uniqueId,
+  _renderAxis = () => {
+    let { inner, tick_color, tick_fontSize } = this.state;
+    const id = "axis_" + uniqueId,
       scale = d3
         .scaleLinear()
         .domain([0, this._chartData.length - 1])
         .range([0, 100 - 100 / this._chartData.length]);
 
-    this._drawCircle(id, radius.max);
+    this._drawCircle(id, this.max);
     const ticks = scale.ticks();
     this._g
       .selectAll(".tick")
       .data(ticks)
       .join("g")
-      .style("font-size", this._tick.fontSize)
+      .style("font-size", tick_fontSize + "px")
       .attr("class", "tick")
       .attr("transform", "rotate(90)")
       .call(g =>
         g
           .append("line")
-          .attr("stroke", this._tick.color)
+          .attr("stroke", tick_color)
           .attr("stroke-dasharray", "1,2")
-          .attr("x1", -radius.inner)
-          .attr("x2", -radius.max - 10)
+          .attr("x1", -inner)
+          .attr("x2", -this.max)
+          // .attr("x2", -radius.max - 10)
           .attr("transform", d => `rotate(${(360 * scale(d)) / 100})`)
       )
       .call(g =>
         g
           .append("text")
           .attr("dx", 3)
-          .attr("dy", -5)
-          .attr("fill", this._tick.color)
+          .attr("dy", -2)
+          // .attr("dy", -5)
+          .attr("fill", tick_color)
           .append("textPath")
           .attr("xlink:href", "#" + id)
           .attr("startOffset", d => scale(d) + "%")
           .text((d, i) => {
             const s = this._chartData[d].tick;
-            if (this._tick.isDate) {
-              const date =
-                this._tick.format !== "" ? d3.timeParse(s) : new Date(s);
-              return date.toLocaleDateString();
-            } else return s;
+            return s;
           })
       );
-  }
+  };
 
-  _drawCircle(id, radius) {
+  _drawCircle = (id, radius) => {
     this._g
       .append("path")
       .attr("id", id)
@@ -473,20 +978,21 @@ class RingChartClass {
           -radius * 2 +
           ",0 "
       );
-  }
+  };
 
-  _renderAxisY() {
-    this._keys.forEach((d, i) => {
-      const id = `axisY${i}_${this._uniqueId}`;
+  _renderAxisY = () => {
+    let { keys, tick_color, tick_fontSize } = this.state;
+    keys.forEach((d, i) => {
+      const id = `axisY${i}_${uniqueId}`;
       this._drawCircle(id, this._y(i));
     });
 
     this._yTicks = this._g
       .append("g")
-      .style("font-size", this._tick.fontSize)
+      .style("font-size", tick_fontSize)
       .attr("transform", "rotate(90)")
       .selectAll("text")
-      .data(this._keys)
+      .data(keys)
       .join("g")
       .style("visibility", "hidden")
       .call(g => {
@@ -497,133 +1003,165 @@ class RingChartClass {
           .attr("fill", "none")
           .call(t => {
             t.append("textPath")
-              .attr("xlink:href", (d, i) => `#axisY${i}_${this._uniqueId}`)
+              .attr("xlink:href", (d, i) => `#axisY${i}_${uniqueId}`)
               .text(d => d);
           })
           .clone(true)
           .attr("stroke", "none")
-          .attr("fill", this._tick.color);
+          .attr("fill", tick_color);
       });
-  }
+  };
 
-  _renderLegend() {
+  _renderLegend = () => {
+    let {
+      keys,
+      sSeq,
+      height,
+      legend_text_color,
+      legend_text_font,
+      legend_text_size,
+      legend_text_location
+    } = this.state;
     const w = 15,
-      spacing = 2.5,
-      format = d3.format(this._legend.format),
-      h = this._getCharBox(this._legend.fontSize).height;
+      spacing = 5,
+      format = d3.format(ringFormat),
+      h = getElBox(legend_text_size).height;
 
-    this._legendBox = this._container
+    this._legendBox = this.svg
       .append("g")
-      .style("font-size", this._legend.fontSize);
+      .attr("class", "ring-legend")
+      .attr("fill", legend_text_color)
+      .style("font-family", legend_text_font)
+      .style("font-size", legend_text_size + "px");
 
-    const items = this._processLegend();
-    const legend = (this._legendItems = this._legendBox
+    let lArr = [];
+    let maxWidth = 0;
+    const items = keys.map(d => ({ key: d }));
+
+    items.forEach((item, index) => {
+      let width = getElBox(legend_text_size, item.key).width;
+      if ((index + 1) % 8 === 0 && index !== items.length - 1) {
+        lArr.push(maxWidth);
+        maxWidth = 0;
+      } else {
+        if (width >= maxWidth) {
+          maxWidth = width;
+        }
+        if (index === items.length - 1) {
+          lArr.push(maxWidth);
+        }
+      }
+    });
+
+    const legendContainer = (this._legendItems = this._legendBox
       .selectAll("g")
       .data(items)
       .join("g")
-      .attr("transform", (d, i) => `translate(0,${i * (h + spacing)})`)
+      .attr("class", "ring-sublegend")
+      .style("cursor", "pointer")
+      .attr("transform", (d, i) => {
+        let spaceX = 0;
+        let step = Math.floor(i / 8);
+        let arr = lArr.slice(0, step);
+        arr.forEach(item => {
+          spaceX += item + h + spacing + 10;
+        });
+        // return `translate(${0}, ${i * (h + spacing)})`;
+        return `translate(${spaceX}, ${(i % 8) * (h + spacing)})`;
+      })
       .call(g =>
         g
           .append("rect")
-          .attr("fill", d =>
-            this._isSeq ? this._color(d.f) : this._color(d.key)
-          )
+          .attr("fill", d => (sSeq ? this._color(d.f) : this._color(d.key)))
           .attr("rx", 4)
           .attr("ry", 4)
-          .attr("width", w)
+          .attr("width", h)
           .attr("height", h)
       )
       .call(g =>
         g
           .append("text")
-          .attr("dy", "1em")
-          .attr("fill", this._legend.labelColor)
-          .attr("transform", `translate(${w + spacing},0)`)
+          // .attr("dy", "1em")
+          .style("dominant-baseline", "text-before-edge")
+          .attr("transform", `translate(${h + spacing}, 0)`)
           .text((d, i) => {
-            if (this._isSeq)
+            if (sSeq) {
               return i < items.length - 1
                 ? `${format(d.f)} - ${format(d.c)}`
                 : `> ${format(d.f)}`;
-            else return d.key;
+            } else {
+              return d.key;
+            }
           })
       ));
 
-    this._attachEvents(legend);
+    // d3.select(".ring-legend")
+    //   .insert("g")
+    //   .attr("class", "kkkk")
+    //   .attr("transform", "translate(0, 0)")
+    //   .append("text")
+    //   .text("DddDddDddDdd")
+    //   .style("font-size", "20px");
 
-    var centered = this._legend.centered;
-    const box = this._legendBox.node().getBBox(),
-      threshold = this._radius.inner - this._radius.node;
+    this._attachEvents(legendContainer);
 
-    if (box.width / 2 >= threshold || box.height / 2 >= threshold)
-      centered = false;
-    if (centered)
+    // var centered = this._legend.centered;
+    const box = this._legendBox.node().getBBox();
+    // threshold = options.inner - this.node;
+
+    // if (box.width / 2 >= threshold || box.height / 2 >= threshold)
+    //   centered = false;
+    // if (centered) {
+
+    if (legend_text_location === "center") {
       this._legendBox.attr(
         "transform",
-        `translate(${(this._width - box.width) / 2},${
-          (this._height - box.height) / 2
-        })`
+        `translate(${(height - box.width) / 2},${(height - box.height) / 2})`
       );
-    else {
-      const left = this._width / 2 + this._y.range()[1] + h + 15,
-        top = this._height / 2 - this._y.range()[1];
+    } else {
+      const left = height / 2 + this._y.range()[1] + h + 15,
+        top = height / 2 - this._y.range()[1] + 13;
 
       this._legendBox.attr("transform", `translate(${left},${top})`);
     }
-  }
+  };
 
-  _processLegend() {
-    if (this._options.chartType === "rankmap")
-      return this._keys.map(d => ({ key: d }));
-    else {
-      const ranges = [],
-        ticks = this._color.ticks(this._legend.num);
-
-      for (let i = 0; i < ticks.length - 1; i++) {
-        ranges.push({ f: ticks[i], c: ticks[i + 1] });
-      }
-      return ranges;
-    }
-  }
-
-  _attachEvents(selections) {
-    const op = this._options;
+  _attachEvents = selections => {
+    let { clickAction } = this.state;
     selections
       .attr("opacity", 1)
       .on("click", (e, d) => {
-        if (op.clickAction === "none") return;
+        if (clickAction === "none") return;
 
         const f = this._focus;
         if (f && (f === e || (f.key && f.key === e.key))) {
           this._focus = null;
           this._cancel();
-          if (this._oncancel) this._oncancel(e);
         } else {
           this._focus = e;
           this._highlight(e);
-          if (this._onclick) this._onclick(e);
         }
-        // e.stopPropagation();
         d3.event.stopPropagation();
       })
       .on("mouseenter", (e, d) => {
         if (!this._focus) {
           this._highlight(e);
-          if (this._onhover) this._onhover(e);
         }
       })
       .on("mouseleave", (e, d) => {
         if (!this._focus) this._cancel();
       });
 
-    this._container.on("click.eric.ringchart." + this._uniqueId, () => {
-      if (op.clickAction === "none") return;
+    this.svg.on("click.eric.ringchart." + uniqueId, () => {
+      if (clickAction === "none") return;
       this._focus = null;
       this._cancel();
     });
-  }
+  };
 
-  _highlight(d) {
-    if (this._isSeq) {
+  _highlight = d => {
+    let { sSeq, showLine } = this.state;
+    if (sSeq) {
       const t = this._dots.transition().duration(500);
       if (d.key) {
         t.attr("opacity", _ => (_.key === d.key ? 1 : 0.2));
@@ -638,7 +1176,7 @@ class RingChartClass {
         .duration(500)
         .attr("opacity", _ => (_.key === d.key ? 1 : 0.2));
       if (this._lines) {
-        const opacity = this._options.alwaysShowLines ? 0.2 : 0;
+        const opacity = showLine ? 0.2 : 0;
         this._lines
           .transition()
           .duration(250)
@@ -648,95 +1186,556 @@ class RingChartClass {
         this._yTicks.style("visibility", _ =>
           _ === d.key ? "visible" : "hidden"
         );
-      if (this._legendItems)
-        this._legendItems.style("font-weight", _ =>
-          _.key === d.key ? "bold" : ""
-        );
+      if (this._legendItems) {
+        this._legendItems
+          .select("text")
+          .attr("fill", _ => (_.key === d.key ? "#222" : "#666"));
+      }
     }
-  }
+  };
 
-  _cancel() {
+  _cancel = () => {
+    let { showLine } = this.state;
     this._dots.transition().duration(500).attr("opacity", 1);
     if (this._lines) {
-      const opacity = this._options.alwaysShowLines ? 1 : 0;
+      const opacity = showLine ? 1 : 0;
       this._lines.transition().duration(250).attr("opacity", opacity);
     }
     if (this._yTicks) this._yTicks.style("visibility", "hidden");
-    if (this._legendItems) this._legendItems.style("font-weight", "");
-  }
+    if (this._legendItems)
+      this._legendItems.select("text").attr("fill", "#666");
+  };
 
-  _getColor(d) {
-    return !this._options.showZeros && d.value === 0
+  _getColor = d => {
+    let { sSeq, showZero } = this.state;
+    return !showZero && d.value === 0
       ? "none"
-      : this._color(this._isSeq ? d.value : d.key);
-  }
+      : this._color(sSeq ? d.value : d.key);
+  };
 
-  _getCharBox(fontSize) {
-    var text;
-    try {
-      text = this._container
-        .append("text")
-        .attr("font-size", fontSize)
-        .text("M");
-      return text.node().getBBox();
-    } finally {
-      if (text) text.remove();
+  // 右侧图表数据、图表调整
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  // 本地上传
+  localUpload = (type, data) => {
+    if (type === "error") {
+      this.setState({
+        error: data
+      });
+    } else {
+      if (data.code === 2000) {
+        const tableObj = columnsData(data);
+        this.setState(
+          {
+            submitState: 0,
+            uploadState: true,
+            isFontweight: true,
+            error: "文件上传成功！",
+            columns: tableObj.columns,
+            dataSource: tableObj.data,
+            plot_file_path: data.file_save_path
+          },
+          () => {
+            timer = setTimeout(() => {
+              this.setState({
+                error: "",
+                uploadState: false
+              });
+            }, 3000);
+          }
+        );
+      } else {
+        this.setState({
+          error: data.message
+        });
+      }
     }
-  }
+  };
 
-  _seq(start, length) {
-    return Array.from({ length: length }).map((d, i) => start + i);
-  }
-}
+  // 文件上传选择
+  fileTab = index => {
+    if (index === 2) {
+      this.setState({
+        cloudFile: true
+      });
+      this.props.args.cloudFile(1);
+    } else if (index === 3) {
+      this.sampleFn("default");
+    }
+  };
 
-export default class RingChart extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {};
-  }
+  selectChange = (value, type) => {
+    let { keys, plot_data, nodeStyleArr } = this.state;
+    if (type === "chartType") {
+      nodeStyleArr.forEach(item => {
+        item.checked = false;
+      });
+      nodeStyleArr[value].checked = true;
+      this.setState(
+        {
+          nodeStyleArr,
+          nodeStyle: nodeStyleObj[value]
+        },
+        () => {
+          this.updateFn();
+        }
+      );
+    } else {
+      if (type === "reverse") {
+        plot_data.reverse();
+        keys.reverse();
+      }
+      this.setState(
+        {
+          keys,
+          plot_data,
+          [type]: value
+        },
+        () => {
+          this.updateFn();
+        }
+      );
+    }
+  };
 
-  componentDidMount() {
-    const svg = d3
-      .select(".ringChart")
-      .append("svg")
-      .style("background", dark ? "#2e2e2e" : "white")
-      .attr("cursor", "default")
-      .attr("width", width)
-      .attr("height", diameter);
-    // yield svg.node();
-    const chart = new RingChartClass(svg)
-      .tick({
-        name: "Date",
-        isDate: true,
-        fontSize: `${fs(d)}pt`,
-        color: dark ? "white" : "#666"
-      })
-      .size([diameter, diameter])
-      .innerRadius(+options.innerRadius)
-      .options({
-        order: options.sort,
-        nodeStyle: options.nodestyle,
-        showZeros: options.showZeros,
-        stickyNodes: options.stickyNodes
-      })
-      .legend({
-        centered: options.legend === "center",
-        labelColor: dark ? "white" : "#666",
-        fontSize: `${fs(d)}pt`
-      })
-      .data(salesData)
-      .render();
-  }
+  inputChange = (value, type, subType) => {
+    if (subType === "input") {
+      if (!percentRe.test(value)) return;
+    }
+    this.setState(
+      {
+        [type]: value
+      },
+      () => {
+        clearTimeout(timerInput);
+        timerInput = setTimeout(() => {
+          this.updateFn();
+          // this._render();
+        }, 1000);
+      }
+    );
+  };
+
+  // 图表展开折叠
+  collapseChange = key => {
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#legendSet-text-color",
+          "legendSet",
+          "legend_text_color"
+        );
+      });
+    }
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (obj_name === "themeSet") {
+          d3.select(".t-title-pca text").attr("fill", `#${hex}`);
+        } else if (obj_name === "xAxisSet") {
+          if (name === "x_title_color") {
+            d3.select(".x-title-pca text").attr("fill", `#${hex}`);
+          } else {
+            d3.selectAll(".xAxis-pca text").attr("fill", `#${hex}`);
+          }
+        } else if (obj_name === "yAxisSet") {
+          if (name === "y_title_color") {
+            d3.select(".y-title-pca text").attr("fill", `#${hex}`);
+          } else {
+            d3.selectAll(".yAxis-pca text").attr("fill", `#${hex}`);
+          }
+        }
+        this.setState(
+          {
+            [name]: "#" + hex
+          },
+          () => {
+            // this._render();
+            this.updateFn();
+          }
+        );
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  downloadButton = type => {
+    const { plot_data } = this.state;
+    if (!plot_data.length) return;
+    let svg = document.querySelector(".ring-chart-svg");
+    downloadImg(
+      svg,
+      "交互环形图",
+      type,
+      svg.clientWidth,
+      svg.clientHeight,
+      handleFetchPostJson,
+      message
+    );
+  };
 
   render() {
+    const {
+      tab,
+      error,
+      submitTxt,
+      uploadState,
+      submitState,
+      sample_path,
+      isFontweight,
+      plot_file_path,
+
+      columns,
+      dataSource,
+
+      sort,
+      percent,
+      reverse,
+      showZero,
+      showLine,
+      nodeColor,
+      stickyNode,
+      nodeStyleArr,
+
+      legend_text_font,
+      legend_text_color,
+      legend_text_size,
+      legend_text_location
+    } = this.state;
+
     return (
-      <div
-        style={{
-          paddingTop: 64,
-          paddingLeft: 224
-        }}
-        className="ringChart"
-      ></div>
+      <div className="plot">
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            {/* 绘图标题 */}
+            <CloudTitleComponent
+              title="交互环形图"
+              helpTitle="查看帮助"
+              helpBool={true}
+            />
+            {/* 表格数据 */}
+            <div className="pc-item1-img">
+              <DownloadMenuComponent
+                downloadStyle={{
+                  top: 10,
+                  right: 15
+                }}
+                downloadArr={downloadArr}
+                downloadButton={this.downloadButton}
+              />
+              <div
+                id="pci-img-svg"
+                className="pci-img-svg"
+                style={{
+                  position: "absolute",
+                  // top: 40,
+                  width: "100%",
+                  // minHeight: 480,
+                  height: "100%"
+                  // padding: 20
+                  // height: "calc(100% - 40px)"
+                }}
+              ></div>
+            </div>
+          </div>
+          <div className="plot-content-item2">
+            {/* 图表数据、图表调整头 */}
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            {/* 上传+表格+提交按钮 */}
+            <FileUploadComponent
+              tab={tab}
+              error={error}
+              columns={columns}
+              textareaHide={true}
+              submitTxt={submitTxt}
+              tooltipVisible={true}
+              fileTab={this.fileTab}
+              dataSource={dataSource}
+              uploadState={uploadState}
+              sample_path={sample_path}
+              submitState={submitState}
+              dataSourceTitle="数据预览"
+              submitImg={this.submitImg}
+              isFontweight={isFontweight}
+              plot_file_path={plot_file_path}
+              uploadCallback={this.localUpload}
+              tooltipTxt="下框仅展示部分上传数据"
+            />
+
+            {/* 图表调整 */}
+            <AdjustmentContainer tab={tab}>
+              <Collapse
+                onChange={this.collapseChange}
+                className="chart-adjust-collapse-style"
+                expandIcon={({ isActive }) => (
+                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                )}
+              >
+                <Panel
+                  key="chartSet"
+                  header={
+                    <TooltipComponent content="图表设置" status={submitState} />
+                  }
+                  // disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <ChartColorsComponent
+                    labelName="图表颜色"
+                    selectValue={nodeColor}
+                    selectChange={value =>
+                      this.selectChange(value, "nodeColor")
+                    }
+                    selectStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    chartColorsBox={{
+                      paddingLeft: 25
+                    }}
+                  />
+                  <ChartTypeComponent
+                    iconArr={nodeStyleArr}
+                    chartTypeBox={{
+                      alignItems: "center",
+                      paddingLeft: 25,
+                      marginTop: 25
+                    }}
+                    labelNameStyle={{
+                      diplay: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    iconWrapStyle={{
+                      marginBottom: 0
+                    }}
+                    selectChart={index => this.selectChange(index, "chartType")}
+                  />
+                  <RadioWordwrap
+                    value={stickyNode}
+                    labelName="节点距离"
+                    radioArr={stickyNodeArr}
+                    radioStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    radioGroupSubStyle={{
+                      marginRight: 10
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value =>
+                      this.selectChange(value, "stickyNode")
+                    }
+                  />
+                  <RadioWordwrap
+                    value={showLine}
+                    labelName="连接线"
+                    radioArr={lineLink}
+                    radioStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    radioGroupSubStyle={{
+                      marginRight: 10
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value => this.selectChange(value, "showLine")}
+                  />
+                  <NodeSizeInput
+                    endMax={1}
+                    step={0.01}
+                    sliderMax={1}
+                    labelName="内圆半径"
+                    sliderValue={Number(percent)}
+                    sliderChange={value =>
+                      this.inputChange(value, "percent", "slider")
+                    }
+                    inputValue={percent.toString()}
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "percent", "input")
+                    }
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7
+                    }}
+                    labelNameStyle={{
+                      marginRight: 0
+                    }}
+                    inputStyle={{ width: 62 }}
+                  />
+                </Panel>
+
+                <Panel
+                  key="numberSet"
+                  header={
+                    <TooltipComponent content="数值设置" status={submitState} />
+                  }
+                  // disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <RadioWordwrap
+                    value={sort}
+                    labelName="排序方式"
+                    radioArr={sortArr}
+                    radioStyle={{
+                      paddingLeft: 25
+                    }}
+                    radioGroupSubStyle={{
+                      marginRight: 10
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value => this.selectChange(value, "sort")}
+                  />
+                  <RadioWordwrap
+                    value={reverse}
+                    labelName="数据反转"
+                    radioArr={reverseZero}
+                    radioStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    radioGroupSubStyle={{
+                      marginRight: 10
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value => this.selectChange(value, "reverse")}
+                  />
+                  <RadioWordwrap
+                    value={showZero}
+                    labelName="显示空值"
+                    radioArr={reverseZero}
+                    radioStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    radioGroupSubStyle={{
+                      marginRight: 10
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value => this.selectChange(value, "showZero")}
+                  />
+                </Panel>
+                <Panel
+                  key="legendSet"
+                  header={
+                    <TooltipComponent content="图例设置" status={submitState} />
+                  }
+                  // disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    colorBg={legend_text_color}
+                    sizeValue={legend_text_size}
+                    familyValue={legend_text_font}
+                    colorClass="legendSet-text-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "legend_text_size"
+                          : "legend_text_font";
+                      this.selectChange(value, font, "legendSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    colorWrapStyle={{
+                      paddingLeft: 10
+                    }}
+                    colorTemplateStyle={{
+                      width: 210
+                    }}
+                    themeBox={{
+                      marginTop: 20
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10
+                    }}
+                  />
+                  <div
+                    style={{
+                      marginLeft: 25,
+                      paddingTop: 25
+                    }}
+                  >
+                    图例位置
+                  </div>
+                  <RadioWordwrap
+                    value={legend_text_location}
+                    labelName="位置"
+                    radioArr={legendLocation}
+                    radioStyle={{
+                      marginTop: 25,
+                      paddingLeft: 35
+                    }}
+                    radioGroupSubStyle={{
+                      marginRight: 10
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value =>
+                      this.selectChange(value, "legend_text_location")
+                    }
+                  />
+                </Panel>
+              </Collapse>
+            </AdjustmentContainer>
+          </div>
+        </div>
+      </div>
     );
   }
 }

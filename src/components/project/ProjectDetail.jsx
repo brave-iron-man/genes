@@ -130,7 +130,8 @@ const plotRoute = [
   "VerticalLollipop",
   "MatchstickPlot",
   "InteConfLine",
-  "DumbbellPlot"
+  "DumbbellPlot",
+  "InteRingPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

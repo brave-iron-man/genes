@@ -12,7 +12,11 @@ import { showPlotTool } from "../redux/actions/ShowPlotTool";
 import { bindActionCreators } from "redux";
 import { storageFn } from "../utils/utils";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
-import { handleFetchGet, handleFetchPut } from "../request/request";
+import {
+  handleFetchGet,
+  handleFetchPut,
+  handleFetchPostJson
+} from "../request/request";
 import "../style/colpick.less";
 import "jquery-colpick";
 import api from "../fetch/fetch";
@@ -81,7 +85,7 @@ class ChartOverviewContainer extends Component {
   };
 
   // 绘图工具总览 + 筛选 + 搜索
-  dashboardFn = (params, type) => {
+  dashboardFn = (params, type, searchValue) => {
     handleFetchGet(`${api.dashboard}?${params}`)
       .then(res => {
         let obj = {};
@@ -96,6 +100,13 @@ class ChartOverviewContainer extends Component {
               plotData: res.data,
               dataVisible: !!res.data.length
             };
+          }
+          if (type === "search") {
+            handleFetchPostJson(api.plot_words, {
+              words: searchValue
+            })
+              .then(({ data }) => {})
+              .catch(err => {});
           }
         } else {
           if (type === "time") {
