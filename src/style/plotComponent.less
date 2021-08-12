@@ -338,6 +338,7 @@
   }
   .ct-component-style-icon {
     display: flex;
+    align-items: center;
   }
 
   .ctc-style-icon-result,
@@ -345,7 +346,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 42px;
     height: 32px;
     margin-left: 20px;
     cursor: pointer;
@@ -355,8 +355,33 @@
       color: #53a9ff;
     }
   }
-  .ctc-style-icon-result {
+
+  .ctc-style-icon-help {
+    padding: 0 10px;
     color: #53a9ff;
+    background-color: #eaf4fc;
+  }
+  .ctc-style-icon-result {
+    width: 42px;
+    color: #53a9ff;
+  }
+
+  .icon-view_help {
+    margin-right: 5px;
+  }
+
+  .ctc-style-icon-download,
+  .ctc-style-icon-fullscreen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    margin-left: 20px;
+    font-size: 20px;
+    cursor: pointer;
+    border-radius: 2px;
+    background: #f0f0f0;
   }
 }
 
@@ -910,4 +935,29 @@
   .dg-style-select {
     width: 210px;
   }
+}
+
+// 云图汇下载下拉全局样式
+.ctcs-icon-download-drop {
+  .ant-dropdown-menu-root {
+    margin-top: 20px;
+  }
+}
+
+// 退出全屏样式
+.zoom-out-component {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  top: 10px;
+  right: 55px;
+  width: 32px;
+  height: 32px;
+  color: #53a9ff;
+  font-size: 20px;
+  cursor: pointer;
+  border-radius: 4px;
+  z-index: 99999999;
+  background: #fff;
 }
