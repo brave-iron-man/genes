@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
-import { Radio, Menu, Dropdown, Icon, message } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -12,7 +12,8 @@ import {
   ChartColorSelect,
   ChartSelectPlotType,
   ChartSelectPlot,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -26,12 +27,7 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import {
-  ChartSet,
-  XaxisSet,
-  YaxisSet,
-  LegendSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -948,10 +944,15 @@ class RadarHeatMap extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <ChartColorSelect
@@ -976,10 +977,15 @@ class RadarHeatMap extends Component {
                   />
                 </ItemListContainer>
 
-                <XaxisSet
-                  xaxisState={xaxisState}
-                  diagramFn={() => this.diagramFn("xaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisState}>
                   <TagStyleComponent
@@ -1005,10 +1011,15 @@ class RadarHeatMap extends Component {
                   />
                 </ItemListContainer>
 
-                <YaxisSet
-                  yaxisState={yaxisState}
-                  diagramFn={() => this.diagramFn("yaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisState}>
                   <TagStyleComponent
@@ -1024,28 +1035,30 @@ class RadarHeatMap extends Component {
                   />
                 </ItemListContainer>
 
-                <LegendSet
-                  legendState={legendState}
-                  diagramFn={() => this.diagramFn("legendState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: legendState,
+                    diagramFn: () => {
+                      this.diagramFn("legendState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图例设置"
+                  }}
                 />
                 <ItemListContainer tips={legendState}>
-                  <div className="family" style={{ marginTop: "20px" }}>
-                    <div className="family-item1 new-chart-title">位置</div>
-                    <Radio.Group
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "legend_position",
-                          "legendParam"
-                        )
-                      }
-                      value={legendParam.legend_position}
-                    >
-                      <Radio value="bottom">水平</Radio>
-                      <Radio value="right">垂直</Radio>
-                    </Radio.Group>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "legendParam",
+                      param: legendParam,
+                      name: "legend_position",
+                      element_name: "位置",
+                      formValueChange: this.formValueChange,
+                      radioArr: [
+                        { name: "水平", value: "bottom" },
+                        { name: "垂直", value: "right" }
+                      ]
+                    }}
+                  />
 
                   <ChartSliderInputPlot
                     {...{

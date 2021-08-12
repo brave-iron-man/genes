@@ -27,17 +27,7 @@ import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { dispersedColor, gradualColor } from "../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import { SelectPlotType } from "../common/analysisCommon/FormComponent";
-import {
-  ChartSet,
-  ParameterSet,
-  ThemeMainSet,
-  BorderSet,
-  XaxisMainSet,
-  YaxisMainSet,
-  XaxisBorderSet,
-  YaxisBorderSet,
-  LegendSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   colorRgb,
   removeColPickMethod,
@@ -1665,11 +1655,15 @@ class DensityMap extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  isDensity={true}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <div
@@ -1765,10 +1759,15 @@ class DensityMap extends Component {
                   </div>
                 </ItemListContainer>
 
-                <ParameterSet
-                  parameterState={parameterState}
-                  diagramFn={() => this.diagramFn("parameterState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: parameterState,
+                    diagramFn: () => {
+                      this.diagramFn("parameterState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "参数调整"
+                  }}
                 />
                 <ItemListContainer tips={parameterState}>
                   <div className="chart-color cancel-border-bottom">
@@ -1831,10 +1830,15 @@ class DensityMap extends Component {
                   )}
                 </ItemListContainer>
 
-                <ThemeMainSet
-                  themeMainState={themeMainState}
-                  diagramFn={() => this.diagramFn("themeMainState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: themeMainState,
+                    diagramFn: () => {
+                      this.diagramFn("themeMainState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主图设置"
+                  }}
                 />
                 <ItemListContainer tips={themeMainState}>
                   {chartParam.kind == "scatter" && (
@@ -2640,11 +2644,15 @@ class DensityMap extends Component {
                     </div>
                   </div>
                 </ItemListContainer>
-
-                <BorderSet
-                  borderState={borderState}
-                  diagramFn={() => this.diagramFn("borderState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: borderState,
+                    diagramFn: () => {
+                      this.diagramFn("borderState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "边图设置"
+                  }}
                 />
                 <ItemListContainer tips={borderState}>
                   {chartParam.kind == "scatter" && (
@@ -3338,11 +3346,15 @@ class DensityMap extends Component {
                     </div>
                   </div>
                 </ItemListContainer>
-
-                <XaxisMainSet
-                  xaxisMainState={xaxisMainState}
-                  diagramFn={() => this.diagramFn("xaxisMainState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisMainState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisMainState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主图X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisMainState}>
                   <div className="third-title">标题样式</div>
@@ -3543,11 +3555,15 @@ class DensityMap extends Component {
                     </Select>
                   </div>
                 </ItemListContainer>
-
-                <YaxisMainSet
-                  yaxisMainState={yaxisMainState}
-                  diagramFn={() => this.diagramFn("yaxisMainState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisMainState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisMainState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主图Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisMainState}>
                   <div className="third-title">标题样式</div>
@@ -3749,10 +3765,15 @@ class DensityMap extends Component {
                   </div>
                 </ItemListContainer>
 
-                <XaxisBorderSet
-                  xaxisBorderState={xaxisBorderState}
-                  diagramFn={() => this.diagramFn("xaxisBorderState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisBorderState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisBorderState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "边图X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisBorderState}>
                   <div className="third-title">标签样式</div>
@@ -3862,11 +3883,15 @@ class DensityMap extends Component {
                     </Select>
                   </div>
                 </ItemListContainer>
-
-                <YaxisBorderSet
-                  yaxisBorderState={yaxisBorderState}
-                  diagramFn={() => this.diagramFn("yaxisBorderState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisBorderState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisBorderState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "边图Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisBorderState}>
                   <div className="third-title">标签样式</div>
@@ -3982,10 +4007,15 @@ class DensityMap extends Component {
                   chartParam.kind == "hist") &&
                 group == "true" ? (
                   <div>
-                    <LegendSet
-                      legendState={legendState}
-                      diagramFn={() => this.diagramFn("legendState")}
-                      chartOpen={chartOpen}
+                    <CommonSet
+                      {...{
+                        commonState: legendState,
+                        diagramFn: () => {
+                          this.diagramFn("legendState");
+                        },
+                        chartOpen: chartOpen,
+                        name: "图例设置"
+                      }}
                     />
 
                     <ItemListContainer tips={legendState}>

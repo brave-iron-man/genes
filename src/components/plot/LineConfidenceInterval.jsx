@@ -1,13 +1,20 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Menu, Dropdown, Icon, message, Checkbox } from "antd";
+import {
+  Menu,
+  Dropdown,
+  Icon,
+  message,
+  Checkbox,
+  InputNumber,
+  Button
+} from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
 import {
-  colorRgb,
   debounceOther,
   removeColPickMethod,
   dataReorganization,
@@ -23,7 +30,8 @@ import {
   ChartColorSelect,
   ChartSelectPlot,
   ChartRadioComponent,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -115,7 +123,9 @@ class LineConfidenceInterval extends Component {
         opacity: 0.2,
         linerCurve: true,
         point_display: true,
-        border: false
+        border: false,
+        y_min: 0,
+        y_max: 0
       },
       themeParam: {
         main_title: "",
@@ -190,8 +200,13 @@ class LineConfidenceInterval extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
-      this.state;
+    let {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
@@ -352,6 +367,7 @@ class LineConfidenceInterval extends Component {
               : data.show_data
           );
           const plot_data = res.data.json.plot_data.plot_data;
+          this.state.chartParam.y_max = res.data.json.plot_data.max_sample;
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -418,8 +434,13 @@ class LineConfidenceInterval extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
-      this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       if (name == "color_name") {
@@ -484,8 +505,13 @@ class LineConfidenceInterval extends Component {
   };
 
   updateMethod = (type, name) => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
-      this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     if (type == "themeParam") {
       d3.select(".main-title-text")
         .text(themeParam.main_title)
@@ -548,8 +574,13 @@ class LineConfidenceInterval extends Component {
   };
 
   colorSelectWrap = () => {
-    const { themeParam, xaxisParam, yaxisParam, legendParam, chartParam } =
-      this.state;
+    const {
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      chartParam
+    } = this.state;
     this.colorSelect(chartParam, "chart_color", ".chartParam-color");
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
@@ -614,6 +645,10 @@ class LineConfidenceInterval extends Component {
     handleFetchPut("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data.plot_data;
+        this.state.chartParam.y_max =
+          args[0] == "ci"
+            ? res.data.plot_data.max_sample
+            : this.state.max_sample;
         this.setState(
           {
             submitState: 1,
@@ -678,6 +713,7 @@ class LineConfidenceInterval extends Component {
     handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data.plot_data;
+        this.state.chartParam.y_max = res.data.plot_data.max_sample;
         this.setState(
           {
             submitState: 1,
@@ -774,11 +810,11 @@ class LineConfidenceInterval extends Component {
       xDomain.push(item.x);
     });
     let new_xDomain = [...new Set(xDomain)];
-    const yMax = max_sample;
-    const maxValueY =
-      d3.ticks(0, yMax, 10)[d3.ticks(0, yMax, 10).length - 1] +
-      d3.tickStep(0, yMax, 10) +
-      d3.tickStep(0, yMax, 10) * 3;
+    // const yMax = max_sample;
+    const maxValueY = chartParam.y_max;
+    // d3.ticks(0, yMax, 10)[d3.ticks(0, yMax, 10).length - 1] +
+    // d3.tickStep(0, yMax, 10) +
+    // d3.tickStep(0, yMax, 10) * 3;
 
     d3.selectAll(".LineConfidenceInterval").select("svg").remove();
     const svg = d3
@@ -795,7 +831,7 @@ class LineConfidenceInterval extends Component {
     let yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, maxValueY]);
+      .domain([chartParam.y_min, maxValueY]);
 
     let xAxis = d3
       .axisBottom(xScale)
@@ -1169,6 +1205,15 @@ class LineConfidenceInterval extends Component {
     );
   };
 
+  submitClick = () => {
+    const chartParam = this.state.chartParam;
+    if (chartParam.y_max <= chartParam.y_min) {
+      message.warning("最大值必须大于最小值");
+      return false;
+    }
+    this.createChart();
+  };
+
   render() {
     const {
       tab,
@@ -1310,25 +1355,13 @@ class LineConfidenceInterval extends Component {
                       }}
                     />
                   ) : (
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        图表颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.chart_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.chart_color)}
-                        </div>
-                        <div className="chartParam-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "chartParam-color",
+                        colpick_color: chartParam.chart_color,
+                        isChart: true
+                      }}
+                    />
                   )}
 
                   <ChartSliderInputPlot
@@ -1442,6 +1475,45 @@ class LineConfidenceInterval extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
+
+                  <div className="chart-color cancel-border-bottom">
+                    <div className="chart-style-item1 new-chart-title">
+                      Y轴范围
+                    </div>
+                    <div className="chart-style-item2">
+                      <InputNumber
+                        value={Number(chartParam.y_min)}
+                        onChange={e =>
+                          this.formValueChange(e, "y_min", "chartParam")
+                        }
+                        style={{ width: "75px", fontSize: "12px" }}
+                        className="caption-item2"
+                        type="number"
+                      />
+                      <span style={{ marginRight: "10px", marginLeft: "10px" }}>
+                        —
+                      </span>
+                      <InputNumber
+                        value={Number(chartParam.y_max)}
+                        onChange={e =>
+                          this.formValueChange(e, "y_max", "chartParam")
+                        }
+                        type="number"
+                        style={{ width: "75px", fontSize: "12px" }}
+                        className="caption-item2"
+                      />
+
+                      <Button
+                        style={{
+                          marginLeft: "5px",
+                          height: "35px"
+                        }}
+                        onClick={this.submitClick}
+                      >
+                        确定
+                      </Button>
+                    </div>
+                  </div>
                 </ItemListContainer>
 
                 <ThemeSet

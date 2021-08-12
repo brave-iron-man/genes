@@ -131,7 +131,8 @@ const plotRoute = [
   "MatchstickPlot",
   "InteConfLine",
   "DumbbellPlot",
-  "InteRingPlot"
+  "InteRingPlot",
+  "PyramidDiagram"
 ];
 // 绘图、云分析回退
 const goObj = {

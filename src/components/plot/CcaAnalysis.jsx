@@ -19,14 +19,7 @@ import {
   ChartRadioComponent,
   ChartInputPlot
 } from "../common/analysisCommon/FormComponent";
-import {
-  ChartSet,
-  ThemeSet,
-  XaxisSet,
-  YaxisSet,
-  LegendSet,
-  ParameterSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -1170,10 +1163,15 @@ class CcaAnalysis extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <ChartColorSelect
@@ -1196,11 +1194,15 @@ class CcaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <ParameterSet
-                  parameterState={parameterState}
-                  diagramFn={() => this.diagramFn("parameterState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: parameterState,
+                    diagramFn: () => {
+                      this.diagramFn("parameterState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "参数调整"
+                  }}
                 />
                 <ItemListContainer tips={parameterState}>
                   <ChartSelectPlot
@@ -1360,11 +1362,15 @@ class CcaAnalysis extends Component {
                     />
                   </div>
                 </ItemListContainer>
-
-                <ThemeSet
-                  themeState={themeState}
-                  diagramFn={() => this.diagramFn("themeState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: themeState,
+                    diagramFn: () => {
+                      this.diagramFn("themeState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主标题设置"
+                  }}
                 />
                 <ItemListContainer tips={themeState}>
                   <TextStyleComponent
@@ -1381,11 +1387,15 @@ class CcaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <XaxisSet
-                  xaxisState={xaxisState}
-                  diagramFn={() => this.diagramFn("xaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisState}>
                   <TextStyleComponent
@@ -1415,11 +1425,15 @@ class CcaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <YaxisSet
-                  yaxisState={yaxisState}
-                  diagramFn={() => this.diagramFn("yaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisState}>
                   <TextStyleComponent
@@ -1448,11 +1462,15 @@ class CcaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <LegendSet
-                  legendState={legendState}
-                  diagramFn={() => this.diagramFn("legendState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: legendState,
+                    diagramFn: () => {
+                      this.diagramFn("legendState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图例设置"
+                  }}
                 />
                 <ItemListContainer tips={legendState}>
                   <TextStyleComponent

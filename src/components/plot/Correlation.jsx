@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Select, message, Menu, Dropdown, Icon, Tooltip } from "antd";
+import { Select, message, Menu, Dropdown, Icon, Tooltip } from "antd";
 import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -20,13 +20,7 @@ import {
   ChartSwitchPlot
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
-import {
-  ChartSet,
-  ThemeSet,
-  ParameterSet,
-  TagSet,
-  LegendSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -804,10 +798,15 @@ class Correlation extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color cancel-border-bottom">
@@ -967,11 +966,15 @@ class Correlation extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <ParameterSet
-                  parameterState={parameterState}
-                  diagramFn={() => this.diagramFn("parameterState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: parameterState,
+                    diagramFn: () => {
+                      this.diagramFn("parameterState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "参数调整"
+                  }}
                 />
                 <ItemListContainer tips={parameterState}>
                   <ChartRadioComponent
@@ -1164,38 +1167,35 @@ class Correlation extends Component {
                     />
                   </div>
                 </ItemListContainer>
-
-                <ThemeSet
-                  themeState={themeState}
-                  diagramFn={() => this.diagramFn("themeState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: themeState,
+                    diagramFn: () => {
+                      this.diagramFn("themeState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主标题设置"
+                  }}
                 />
                 <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
-                  <div className="caption">
-                    <div className="caption-item1 new-chart-title">标题</div>
-                    <Input
-                      value={themeParam.main_title}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "main_title",
-                          "themeParam"
-                        )
-                      }
-                      className="caption-item2 new-right-element"
-                    />
-                  </div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">字体</div>
-                    <Select
-                      value={themeParam.main_cex}
-                      onChange={value =>
-                        this.formValueChange(value, "main_cex", "themeParam")
-                      }
-                      style={{ width: "230px" }}
-                    >
-                      {[
+
+                  <ChartInputPlot
+                    {...{
+                      param: themeParam,
+                      param_name: "themeParam",
+                      name: "main_title",
+                      formValueChange: this.formValueChange,
+                      element_name: "标题"
+                    }}
+                  />
+
+                  <ChartSelectPlot
+                    {...{
+                      param: themeParam,
+                      param_name: "themeParam",
+                      name: "main_cex",
+                      selectArr: [
                         "0.2",
                         "0.5",
                         "0.8",
@@ -1206,25 +1206,28 @@ class Correlation extends Component {
                         "2",
                         "2.5",
                         "3"
-                      ].map((item, index) => (
-                        <Option key={index} value={item}>
-                          {item}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
+                      ],
+                      element_name: "字体",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                   <ColorColpickComponent
                     {...{
                       classType: "theme-color",
-                      colpick_color: themeParam.main_col
+                      colpick_color: themeParam.main_col,
+                      style: { paddingTop: 15 }
                     }}
                   />
                 </ItemListContainer>
-
-                <TagSet
-                  tagState={tagState}
-                  diagramFn={() => this.diagramFn("tagState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: tagState,
+                    diagramFn: () => {
+                      this.diagramFn("tagState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "标签设置"
+                  }}
                 />
                 <ItemListContainer tips={tagState}>
                   <div className="chart-style cancel-border-bottom">
@@ -1265,55 +1268,37 @@ class Correlation extends Component {
                     }}
                   />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      大小
-                    </div>
-                    <Select
-                      value={tagParam.tl_cex}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "tl_cex", "tagParam")
-                      }
-                    >
-                      {correlation_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: tagParam,
+                      param_name: "tagParam",
+                      name: "tl_cex",
+                      selectArr: correlation_arr,
+                      element_name: "大小",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      标签角度
-                    </div>
-                    <Select
-                      value={tagParam.tl_srt}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "tl_srt", "tagParam")
-                      }
-                    >
-                      {["0", "30", "45", "60", "90", "270"].map(
-                        (item, index) => {
-                          return (
-                            <Option key={index} value={item}>
-                              {item}
-                            </Option>
-                          );
-                        }
-                      )}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: tagParam,
+                      param_name: "tagParam",
+                      name: "tl_srt",
+                      selectArr: [0, 30, 45, 60, 270],
+                      element_name: "标签角度",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
-
-                <LegendSet
-                  legendState={legendState}
-                  diagramFn={() => this.diagramFn("legendState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: legendState,
+                    diagramFn: () => {
+                      this.diagramFn("legendState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图例设置"
+                  }}
                 />
                 <ItemListContainer tips={legendState}>
                   <div className="chart-style cancel-border-bottom">
@@ -1347,46 +1332,27 @@ class Correlation extends Component {
                     </Select>
                   </div>
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      标签数目
-                    </div>
-                    <Select
-                      value={legendParam.cl_length}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "cl_length", "legendParam")
-                      }
-                    >
-                      {sign_number.map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      大小
-                    </div>
-                    <Select
-                      value={legendParam.cl_cex}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "cl_cex", "legendParam")
-                      }
-                    >
-                      {correlation_arr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item}>
-                            {item}
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      name: "cl_length",
+                      selectArr: sign_number,
+                      element_name: "标签数目",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+
+                  <ChartSelectPlot
+                    {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      name: "cl_cex",
+                      selectArr: correlation_arr,
+                      element_name: "大小",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

@@ -26,12 +26,7 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import {
-  ChartSet,
-  ThemeSet,
-  XaxisSet,
-  YaxisSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   heatMapcoloArr,
   coloArr,
@@ -2268,10 +2263,15 @@ class GoEnrichmentPlot extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 {imageType ? (
                   <ItemListContainer tips={graphState}>
@@ -2428,10 +2428,15 @@ class GoEnrichmentPlot extends Component {
                   </ItemListContainer>
                 )}
 
-                <ThemeSet
-                  themeState={themeState}
-                  diagramFn={() => this.diagramFn("themeState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: themeState,
+                    diagramFn: () => {
+                      this.diagramFn("themeState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主标题设置"
+                  }}
                 />
                 <ItemListContainer tips={themeState}>
                   <TextStyleComponent
@@ -2462,10 +2467,15 @@ class GoEnrichmentPlot extends Component {
                   />
                 </ItemListContainer>
 
-                <XaxisSet
-                  xaxisState={xaxisState}
-                  diagramFn={() => this.diagramFn("xaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisState}>
                   <TextStyleComponent
@@ -2508,11 +2518,15 @@ class GoEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <YaxisSet
-                  yaxisState={yaxisState}
-                  diagramFn={() => this.diagramFn("yaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisState}>
                   <TextStyleComponent

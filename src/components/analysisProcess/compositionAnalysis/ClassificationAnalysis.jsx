@@ -384,7 +384,7 @@ class ClassificationAnalysis extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
       d3.selectAll(".x-title-text").text(value);
-    } else if (obj_name === "legednSet") {
+    } else if (obj_name === "yAxisSet") {
       yAxisSet[name] = value;
       d3.selectAll(".y-title-text").text(value);
     } else {
