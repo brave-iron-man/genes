@@ -645,10 +645,6 @@ class LineConfidenceInterval extends Component {
     handleFetchPut("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data.plot_data;
-        this.state.chartParam.y_max =
-          args[0] == "ci"
-            ? res.data.plot_data.max_sample
-            : this.state.max_sample;
         this.setState(
           {
             submitState: 1,
