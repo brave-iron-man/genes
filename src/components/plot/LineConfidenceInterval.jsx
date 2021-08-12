@@ -1,6 +1,14 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Menu, Dropdown, Icon, message, Checkbox, Input, Button } from "antd";
+import {
+  Menu,
+  Dropdown,
+  Icon,
+  message,
+  Checkbox,
+  InputNumber,
+  Button
+} from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -802,11 +810,11 @@ class LineConfidenceInterval extends Component {
       xDomain.push(item.x);
     });
     let new_xDomain = [...new Set(xDomain)];
-    const yMax = max_sample;
-    const maxValueY =
-      d3.ticks(0, yMax, 10)[d3.ticks(0, yMax, 10).length - 1] +
-      d3.tickStep(0, yMax, 10) +
-      d3.tickStep(0, yMax, 10) * 3;
+    // const yMax = max_sample;
+    const maxValueY = chartParam.y_max;
+    // d3.ticks(0, yMax, 10)[d3.ticks(0, yMax, 10).length - 1] +
+    // d3.tickStep(0, yMax, 10) +
+    // d3.tickStep(0, yMax, 10) * 3;
 
     d3.selectAll(".LineConfidenceInterval").select("svg").remove();
     const svg = d3
@@ -823,7 +831,7 @@ class LineConfidenceInterval extends Component {
     let yScale = d3
       .scaleLinear()
       .range([height - margin.bottom, margin.top])
-      .domain([0, maxValueY]);
+      .domain([chartParam.y_min, maxValueY]);
 
     let xAxis = d3
       .axisBottom(xScale)
@@ -1197,7 +1205,14 @@ class LineConfidenceInterval extends Component {
     );
   };
 
-  submitClick = () => {};
+  submitClick = () => {
+    const chartParam = this.state.chartParam;
+    if (chartParam.y_max <= chartParam.y_min) {
+      message.warning("最大值必须大于最小值");
+      return false;
+    }
+    this.createChart();
+  };
 
   render() {
     const {
@@ -1466,36 +1481,33 @@ class LineConfidenceInterval extends Component {
                       Y轴范围
                     </div>
                     <div className="chart-style-item2">
-                      <Input
-                        value={chartParam.y_min}
+                      <InputNumber
+                        value={Number(chartParam.y_min)}
                         onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "y_min",
-                            "chartParam"
-                          )
+                          this.formValueChange(e, "y_min", "chartParam")
                         }
-                        style={{ width: "65px", fontSize: "12px" }}
+                        style={{ width: "75px", fontSize: "12px" }}
                         className="caption-item2"
+                        type="number"
                       />
                       <span style={{ marginRight: "10px", marginLeft: "10px" }}>
                         —
                       </span>
-                      <Input
-                        value={chartParam.y_max}
+                      <InputNumber
+                        value={Number(chartParam.y_max)}
                         onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "y_max",
-                            "chartParam"
-                          )
+                          this.formValueChange(e, "y_max", "chartParam")
                         }
-                        style={{ width: "65px", fontSize: "12px" }}
+                        type="number"
+                        style={{ width: "75px", fontSize: "12px" }}
                         className="caption-item2"
                       />
 
                       <Button
-                        style={{ marginLeft: "5px", height: "35px" }}
+                        style={{
+                          marginLeft: "5px",
+                          height: "35px"
+                        }}
                         onClick={this.submitClick}
                       >
                         确定

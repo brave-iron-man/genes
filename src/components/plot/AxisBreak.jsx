@@ -30,11 +30,7 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import {
-  ChartSet,
-  XaxisSet,
-  YaxisSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -831,10 +827,15 @@ class AxisBreak extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <ChartColorSelect
@@ -919,11 +920,15 @@ class AxisBreak extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <XaxisSet
-                  xaxisState={xaxisState}
-                  diagramFn={() => this.diagramFn("xaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisState}>
                   <TextStyleComponent
@@ -961,11 +966,15 @@ class AxisBreak extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <YaxisSet
-                  yaxisState={yaxisState}
-                  diagramFn={() => this.diagramFn("yaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisState}>
                   <TextStyleComponent

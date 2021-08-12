@@ -20,12 +20,7 @@ import {
   ChartSelectIconPlot,
   ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
-import {
-  ChartSet,
-  LegendSet,
-  TagSet,
-  ParameterSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -790,11 +785,17 @@ class CorHeatmap extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
+
                 <ItemListContainer tips={graphState}>
                   <ChartColorSelect
                     {...{
@@ -816,11 +817,15 @@ class CorHeatmap extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <ParameterSet
-                  parameterState={parameterState}
-                  diagramFn={() => this.diagramFn("parameterState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: parameterState,
+                    diagramFn: () => {
+                      this.diagramFn("parameterState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "参数调整"
+                  }}
                 />
 
                 <ItemListContainer tips={parameterState}>
@@ -931,11 +936,15 @@ class CorHeatmap extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <TagSet
-                  tagState={tagState}
-                  diagramFn={() => this.diagramFn("tagState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: tagState,
+                    diagramFn: () => {
+                      this.diagramFn("tagState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "标签设置"
+                  }}
                 />
 
                 <ItemListContainer tips={tagState}>
@@ -958,10 +967,15 @@ class CorHeatmap extends Component {
                   />
                 </ItemListContainer>
 
-                <LegendSet
-                  legendState={legendState}
-                  diagramFn={() => this.diagramFn("legendState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: legendState,
+                    diagramFn: () => {
+                      this.diagramFn("legendState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图例设置"
+                  }}
                 />
                 <ItemListContainer tips={legendState}>
                   <div className="third-title">颜色标签</div>

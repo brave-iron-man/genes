@@ -20,13 +20,7 @@ import {
   ChartSwitchPlot
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
-import {
-  ChartSet,
-  ThemeSet,
-  ParameterSet,
-  TagSet,
-  LegendSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -804,10 +798,15 @@ class Correlation extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color cancel-border-bottom">
@@ -967,11 +966,15 @@ class Correlation extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <ParameterSet
-                  parameterState={parameterState}
-                  diagramFn={() => this.diagramFn("parameterState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: parameterState,
+                    diagramFn: () => {
+                      this.diagramFn("parameterState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "参数调整"
+                  }}
                 />
                 <ItemListContainer tips={parameterState}>
                   <ChartRadioComponent
@@ -1164,11 +1167,15 @@ class Correlation extends Component {
                     />
                   </div>
                 </ItemListContainer>
-
-                <ThemeSet
-                  themeState={themeState}
-                  diagramFn={() => this.diagramFn("themeState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: themeState,
+                    diagramFn: () => {
+                      this.diagramFn("themeState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主标题设置"
+                  }}
                 />
                 <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
@@ -1212,11 +1219,15 @@ class Correlation extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <TagSet
-                  tagState={tagState}
-                  diagramFn={() => this.diagramFn("tagState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: tagState,
+                    diagramFn: () => {
+                      this.diagramFn("tagState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "标签设置"
+                  }}
                 />
                 <ItemListContainer tips={tagState}>
                   <div className="chart-style cancel-border-bottom">
@@ -1279,11 +1290,15 @@ class Correlation extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <LegendSet
-                  legendState={legendState}
-                  diagramFn={() => this.diagramFn("legendState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: legendState,
+                    diagramFn: () => {
+                      this.diagramFn("legendState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图例设置"
+                  }}
                 />
                 <ItemListContainer tips={legendState}>
                   <div className="chart-style cancel-border-bottom">
