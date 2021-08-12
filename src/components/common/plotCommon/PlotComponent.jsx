@@ -35,6 +35,21 @@ import "../../../style/plotComponent";
 
 const { Option, OptGroup } = Select;
 
+const downloadDefault = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件"
+  }
+];
+
 // 热图离散色
 const heatMapColors = {
   first_color: ["#8C510A", "#F5F1E7", "#01665E"],
@@ -1373,12 +1388,19 @@ const CloudTitleComponent = props => {
   const {
     type,
     title,
+    zoomIn,
     helpBool,
     helpRoute,
     helpTitle,
     resultBool,
     resultRoute,
-    resultTitle
+    resultTitle,
+    downloadArr,
+    downloadClass,
+    downloadStyle,
+    downloadState,
+    downloadButton,
+    fullscreenState
   } = props;
   let [link, setLink] = useState(null);
   useEffect(() => {
@@ -1392,6 +1414,16 @@ const CloudTitleComponent = props => {
       })
       .catch(err => {});
   }, []);
+
+  const downMenu = (
+    <Menu>
+      {(downloadArr || downloadDefault).map((item, index) => (
+        <Menu.Item key={item.type}>
+          <a onClick={() => downloadButton(item.type)}>{item.txt}</a>
+        </Menu.Item>
+      ))}
+    </Menu>
+  );
 
   return (
     <section className="cloud-title-component-style">
@@ -1423,10 +1455,37 @@ const CloudTitleComponent = props => {
             <Tooltip placement="bottom" title={helpTitle}>
               <div className="ctc-style-icon-help">
                 <IconFont icon="icon-view_help" />
+                绘图指南
               </div>
             </Tooltip>
           </Link>
         )}
+
+        {downloadState ? (
+          <div
+            style={{ ...downloadStyle }}
+            className={`ctc-style-icon-download ${
+              downloadClass ? downloadClass : ""
+            }`}
+          >
+            <Dropdown
+              overlay={downMenu}
+              placement="bottomCenter"
+              overlayClassName="ctcs-icon-download-drop"
+            >
+              <Icon type="menu" />
+            </Dropdown>
+          </div>
+        ) : null}
+        {fullscreenState ? (
+          <div className="ctc-style-icon-fullscreen">
+            <Icon
+              onClick={zoomIn}
+              type="fullscreen"
+              className="ctcs-icon-fullscreen-icon"
+            />
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -3002,6 +3061,21 @@ class DiscreteGradientComponent extends Component {
     );
   }
 }
+
+// 退出放大
+class ZoomOutComponent extends Component {
+  render() {
+    let { zoomOut, zoomOutFn } = this.props;
+    return (
+      <div
+        onClick={zoomOutFn}
+        className={`zoom-out-component ${zoomOut ? "" : " hide"}`}
+      >
+        <Icon type="fullscreen-exit" className="zo-component-icon" />
+      </div>
+    );
+  }
+}
 export {
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,
@@ -3031,6 +3105,7 @@ export {
   gradientColorsArr,
   TooltipComponent,
   heatMapColorsArr,
+  ZoomOutComponent,
   SelectComponent,
   SliderComponent,
   disGraColorsArr,

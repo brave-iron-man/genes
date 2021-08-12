@@ -17,6 +17,7 @@ import {
 import {
   storageFn,
   columnsData,
+  downloadImg,
   familyStaticArr,
   fontSizeStaticArr
 } from "../../utils/utils";
@@ -25,6 +26,7 @@ import {
   NodeSizeInput,
   SelectComponent,
   TooltipComponent,
+  ZoomOutComponent,
   ThemeSetComponent,
   CloudTitleComponent,
   ChartTypeComponent,
@@ -119,20 +121,6 @@ const legendLocation = [
     value: "outside"
   }
 ];
-const downloadArr = [
-  {
-    type: "png",
-    txt: "下载 PNG 图片"
-  },
-  {
-    type: "pdf",
-    txt: "下载 PDF 文件"
-  },
-  {
-    type: "svg",
-    txt: "下载 SVG 文件"
-  }
-];
 function seq(start, length) {
   return Array.from({ length: length }).map((d, i) => start + i);
 }
@@ -156,6 +144,8 @@ export default class RingChart extends Component {
   state = {
     tab: 0,
     error: "",
+    zoomIn: false,
+    update: false,
     submitState: 0,
     sample_path: "",
     cloudFile: false,
@@ -275,6 +265,8 @@ export default class RingChart extends Component {
     } else {
       this.sampleFn("default");
     }
+
+    $(window).bind("resize", this.resizeFn);
   }
 
   componentDidUpdate() {
@@ -528,6 +520,8 @@ export default class RingChart extends Component {
     const {
       tab,
       error,
+      zoomIn,
+      update,
       cloudFile,
       submitTxt,
       project_id,
@@ -563,6 +557,29 @@ export default class RingChart extends Component {
     return other;
   };
 
+  resizeFn = () => {
+    this.setState({
+      update: true
+    });
+    clearTimeout(timerResize);
+    timerResize = setTimeout(() => {
+      clearTimeout(timerResize);
+      if (this.state.update) {
+        this.setState(
+          {
+            ...this._stateParams()
+          },
+          () => {
+            this._render();
+          }
+        );
+      }
+      this.setState({
+        update: false
+      });
+    }, 1000);
+  };
+
   // 绘图
   _render = () => {
     let { width, height, plot_data } = this.state;
@@ -584,12 +601,11 @@ export default class RingChart extends Component {
       .attr("class", "ring-chart-svg")
       .attr("width", width)
       .attr("height", height)
-      .attr("transform", `translate(${tWidth}, ${tHeight})`);
-    // .style("position", "absolute")
-    // .style("top", "50%")
-    // .style("left", "50%")
-    // .style("transform", "translate(-50%, -50%)");
-
+      .style("background", "#fff")
+      .attr("transform", `translate(${tWidth}, ${tHeight})`)
+      .on("click", () => {
+        d3.event.stopPropagation();
+      });
     this._process();
     this._initScales();
     this._renderChart();
@@ -653,18 +669,19 @@ export default class RingChart extends Component {
         scale = 100;
         inner = legendWidth + 100;
         width = height = (legendWidth + 100) * 3;
-        boxW = width > boxW ? width : boxW;
-        boxH = width > boxH ? width : boxH;
+        // boxW = width > boxW ? width : boxW;
+        // boxH = width > boxH ? width : boxH;
       }
     } else {
       if (width > (legendWidth + 100) * 3 + legendWidth + 20) {
         inner = Math.floor((width - legendWidth - 20) / 3);
+        height = inner * 3;
       } else {
         inner = legendWidth + 100;
         width = (legendWidth + 100) * 3 + legendWidth + 20;
         height = (legendWidth + 100) * 3;
-        boxW = width > boxW ? width : boxW;
-        boxH = width > boxH ? width : boxH;
+        // boxW = width > boxW ? width : boxW;
+        // boxH = width > boxH ? width : boxH;
       }
       scale = inner - 50;
     }
@@ -1268,6 +1285,7 @@ export default class RingChart extends Component {
     }
   };
 
+  // 选择框类
   selectChange = (value, type) => {
     let { keys, plot_data, nodeStyleArr } = this.state;
     if (type === "chartType") {
@@ -1302,6 +1320,7 @@ export default class RingChart extends Component {
     }
   };
 
+  // 输入框类
   inputChange = (value, type, subType) => {
     if (subType === "input") {
       if (!percentRe.test(value)) return;
@@ -1369,6 +1388,7 @@ export default class RingChart extends Component {
     });
   };
 
+  // 下载
   downloadButton = type => {
     const { plot_data } = this.state;
     if (!plot_data.length) return;
@@ -1384,6 +1404,45 @@ export default class RingChart extends Component {
     );
   };
 
+  // 绘图放大
+  zoomInFn = () => {
+    let { zoomIn } = this.state;
+    this.setState(
+      {
+        zoomIn: !zoomIn
+      },
+      () => {
+        this.setState(
+          {
+            ...this._stateParams()
+          },
+          () => {
+            this._render();
+          }
+        );
+      }
+    );
+  };
+
+  // 退出放大
+  zoomOutFn = () => {
+    this.setState(
+      {
+        zoomIn: false
+      },
+      () => {
+        this.setState(
+          {
+            ...this._stateParams()
+          },
+          () => {
+            this._render();
+          }
+        );
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -1395,6 +1454,7 @@ export default class RingChart extends Component {
       isFontweight,
       plot_file_path,
 
+      zoomIn,
       columns,
       dataSource,
 
@@ -1416,35 +1476,29 @@ export default class RingChart extends Component {
     return (
       <div className="plot">
         <div className="plot-content">
+          <ZoomOutComponent zoomOut={zoomIn} zoomOutFn={this.zoomInFn} />
           <div className="plot-content-item1">
             {/* 绘图标题 */}
             <CloudTitleComponent
               title="交互环形图"
               helpTitle="查看帮助"
               helpBool={true}
+              downloadState={true}
+              zoomIn={this.zoomInFn}
+              fullscreenState={true}
+              downloadButton={this.downloadButton}
             />
             {/* 表格数据 */}
             <div className="pc-item1-img">
-              <DownloadMenuComponent
-                downloadStyle={{
-                  top: 10,
-                  right: 15
-                }}
-                downloadArr={downloadArr}
-                downloadButton={this.downloadButton}
-              />
               <div
                 id="pci-img-svg"
-                className="pci-img-svg"
+                onClick={this.zoomOutFn}
                 style={{
                   position: "absolute",
-                  // top: 40,
                   width: "100%",
-                  // minHeight: 480,
                   height: "100%"
-                  // padding: 20
-                  // height: "calc(100% - 40px)"
                 }}
+                className={`pci-img-svg ${zoomIn ? " pci-img-svg--zoom" : ""}`}
               ></div>
             </div>
           </div>
@@ -1487,7 +1541,7 @@ export default class RingChart extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -1601,7 +1655,7 @@ export default class RingChart extends Component {
                   header={
                     <TooltipComponent content="数值设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <RadioWordwrap
                     value={sort}
@@ -1662,7 +1716,7 @@ export default class RingChart extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}
