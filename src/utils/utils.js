@@ -433,7 +433,8 @@ export const fontIconSymbolArr = [
   "CylinderPlot",
   "ridgeline_Plot",
   "InteFunnelPlot",
-  "InteConfLine"
+  "InteConfLine",
+  "PyramidDiagram"
 ];
 
 // 字体库名转换
@@ -514,7 +515,8 @@ export const fontTransform = {
   InteRingPlot: "icon-donut_chart",
   MatchstickPlot: "icon-matches",
   DumbbellPlot: "icon-dumbbel",
-  InteConfLine: "icon-confidence_line"
+  InteConfLine: "icon-confidence_line",
+  PyramidDiagram: "icon-pyramid"
 };
 
 // 匹配h1、h2标签、属性、内容

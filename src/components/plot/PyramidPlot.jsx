@@ -19,7 +19,8 @@ import {
   ChartCheckComponent,
   ChartSelectPlot,
   ColorColpickComponent,
-  ChartOpacity
+  ChartOpacity,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
@@ -28,7 +29,8 @@ import {
 import {
   ChartSet,
   ThemeSet,
-  LegendSet
+  LegendSet,
+  CommonSet
 } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -59,11 +61,11 @@ class PyramidPlot extends Component {
       graphState: false,
       themeState: false,
       legendState: false,
+      numberTagState: false,
       chartParam: {
         left_color: "#98CB7E",
         right_color: "#FFAD56",
-        text_color: "#ffffff",
-        number: false,
+        image: false,
         padding: 0.3,
         opacity: 1
       },
@@ -72,6 +74,13 @@ class PyramidPlot extends Component {
         main_title_font: "Arial",
         main_title_size: "14",
         main_title_color: "#000000"
+      },
+      numberParam: {
+        number: false,
+        pos: false,
+        number_font: "Arial",
+        number_size: "14",
+        number_color: "#000000"
       },
       legendParam: {
         legend_title: "",
@@ -119,10 +128,11 @@ class PyramidPlot extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, themeParam, legendParam } = this.state;
+    let { chartParam, themeParam, legendParam, numberParam } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
+      numberParam: numberParam,
       legendParam: legendParam
     };
 
@@ -143,6 +153,9 @@ class PyramidPlot extends Component {
           }
           if (legendParam.hasOwnProperty(key)) {
             param["legendParam"][key] = value;
+          }
+          if (numberParam.hasOwnProperty(key)) {
+            param["numberParam"][key] = value;
           }
         }
 
@@ -304,13 +317,19 @@ class PyramidPlot extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const { chartParam, themeParam, legendParam } = this.state;
+    const { chartParam, themeParam, legendParam, numberParam } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       this.updateMethod(param, name);
     } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
+      if (types == "tag") {
+        this.updateMethodTag(param);
+      }
+    } else if (param == "numberParam") {
+      numberParam[name] = value;
+      this.updateMethod(param, name);
       if (types == "tag") {
         this.updateMethodTag(param);
       }
@@ -325,16 +344,20 @@ class PyramidPlot extends Component {
       {
         chartParam: chartParam,
         themeParam: themeParam,
-        legendParam: legendParam
+        legendParam: legendParam,
+        numberParam: numberParam
       },
       () => {
+        if (name == "number") {
+          this.colorSelectWrap();
+        }
         this.updateFn();
       }
     );
   };
 
   updateMethodTag = type => {
-    const { xaxisParam, yaxisParam, legendParam } = this.state;
+    const { xaxisParam, yaxisParam, legendParam, numberParam } = this.state;
     if (type == "xaxisParam") {
       d3.selectAll(".xAxis-text")
         .attr("fill", xaxisParam.x_text_color)
@@ -345,6 +368,11 @@ class PyramidPlot extends Component {
         .attr("fill", legendParam.legend_text_color)
         .attr("font-size", legendParam.legend_text_size)
         .attr("font-family", legendParam.legend_text_font);
+    } else if (type == "numberParam") {
+      d3.selectAll(".bar-text")
+        .attr("fill", numberParam.number_color)
+        .attr("font-size", numberParam.number_size)
+        .attr("font-family", numberParam.number_font);
     } else {
       d3.selectAll(".yAxis-text")
         .attr("fill", yaxisParam.y_text_color)
@@ -354,7 +382,7 @@ class PyramidPlot extends Component {
   };
 
   updateMethod = (type, name) => {
-    const { chartParam, themeParam, legendParam } = this.state;
+    const { chartParam, themeParam, legendParam, numberParam } = this.state;
     if (type == "themeParam") {
       d3.select(".main-title-text")
         .text(themeParam.main_title)
@@ -367,12 +395,19 @@ class PyramidPlot extends Component {
         .attr("fill", legendParam.legend_title_color)
         .attr("font-size", legendParam.legend_title_size)
         .attr("font-family", legendParam.legend_title_font);
-    } else {
+    } else if (type == "numberParam") {
       if (name == "number") {
         d3.selectAll(".bar-text").attr(
           "visibility",
-          chartParam.number ? "visible" : "hidden"
+          numberParam.number ? "visible" : "hidden"
         );
+      }
+      if (name == "pos") {
+        this.createChart();
+      }
+    } else {
+      if (name == "image") {
+        this.createChart();
       }
       if (name == "opacity") {
         d3.selectAll(".rect-container")
@@ -386,12 +421,13 @@ class PyramidPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    const { themeParam, legendParam, chartParam } = this.state;
+    const { themeParam, legendParam, chartParam, numberParam } = this.state;
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
     this.colorSelect(legendParam, "legend_title_color", ".legend-title-color");
     this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
     this.colorSelect(chartParam, "left_color", ".chartParam-left-color");
     this.colorSelect(chartParam, "right_color", ".chartParam-right-color");
+    this.colorSelect(numberParam, "number_color", ".number-text-color");
   };
 
   colorSelect = (param, key, val) => {
@@ -406,6 +442,8 @@ class PyramidPlot extends Component {
           this.updateMethod("legendParam");
         } else if (val == ".legend-text-color") {
           this.updateMethodTag("legendParam");
+        } else if (val == ".number-text-color") {
+          this.updateMethodTag("numberParam");
         } else if (
           val == ".chartParam-left-color" ||
           val == ".chartParam-right-color"
@@ -420,10 +458,22 @@ class PyramidPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const { chartParam, themeParam, legendParam, project_id } = this.state;
+    const {
+      chartParam,
+      themeParam,
+      legendParam,
+      numberParam,
+      project_id
+    } = this.state;
     let params = {};
     params["project_id"] = project_id;
-    let plot_param = Object.assign({}, chartParam, themeParam, legendParam);
+    let plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      numberParam,
+      legendParam
+    );
     params["plot_param"] = plot_param;
     handleFetchPut("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
@@ -445,9 +495,21 @@ class PyramidPlot extends Component {
   });
 
   paramsFn = () => {
-    const { chartParam, themeParam, legendParam, plot_file_path } = this.state;
+    const {
+      chartParam,
+      themeParam,
+      numberParam,
+      legendParam,
+      plot_file_path
+    } = this.state;
     let params = {};
-    const plot_param = Object.assign({}, chartParam, themeParam, legendParam);
+    const plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      numberParam,
+      legendParam
+    );
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
     params["plot_name"] = "PyramidDiagram";
@@ -498,6 +560,7 @@ class PyramidPlot extends Component {
     const plotparams = {
       chartParam: stateValue.chartParam,
       themeParam: stateValue.themeParam,
+      numberParam: stateValue.numberParam,
       legendParam: stateValue.legendParam,
       data: stateValue.data,
       columns: stateValue.columns,
@@ -520,6 +583,7 @@ class PyramidPlot extends Component {
       plot_data,
       chartParam,
       themeParam,
+      numberParam,
       legendParam
     } = this.state;
     const y_max = d3.max(plot_data, d => {
@@ -561,6 +625,20 @@ class PyramidPlot extends Component {
         : max_label == 3
         ? max_label * 13
         : max_label * 13;
+
+    const backUp_data = [],
+      backUp_group = [];
+    chart_data.forEach(item => {
+      let obj = {};
+      obj.group = item.group;
+      obj.data = item.data;
+      backUp_data.push(obj);
+    });
+    new_group.forEach(item => {
+      backUp_group.push(item);
+    });
+    backUp_data.reverse();
+    backUp_group.reverse();
 
     d3.selectAll(".PyramidPlot").select("svg").remove();
     const svg = d3
@@ -687,7 +765,7 @@ class PyramidPlot extends Component {
       .append("g")
       .attr("class", "rect-container")
       .selectAll("rect-details")
-      .data(chart_data[0].data)
+      .data(chartParam.image ? backUp_data[0].data : chart_data[0].data)
       .enter()
       .append("rect")
       .attr("class", "left-rect")
@@ -733,7 +811,7 @@ class PyramidPlot extends Component {
       .append("g")
       .attr("class", "rect-container")
       .selectAll("rect-details")
-      .data(chart_data[1].data)
+      .data(chartParam.image ? backUp_data[1].data : chart_data[1].data)
       .enter()
       .append("rect")
       .attr("class", "right-rect")
@@ -832,45 +910,45 @@ class PyramidPlot extends Component {
       .append("g")
       .attr("class", "bar-text-left")
       .selectAll("bar-text-left")
-      .data(chart_data[0].data)
+      .data(chartParam.image ? backUp_data[0].data : chart_data[0].data)
       .enter()
       .append("text")
       .attr("class", "bar-text")
       .attr("x", d => {
-        return yScale_left(d.y) + 5;
+        return numberParam.pos ? yScale_left(d.y) - 5 : yScale_left(d.y) + 5;
       })
       .attr("y", d => {
         return xScale(d.x) + xScale.bandwidth() / 2 + 2;
       })
       .text(d => d.y)
-      .attr("text-anchor", "start")
+      .attr("text-anchor", numberParam.pos ? "end" : "start")
       .attr("dominant-baseline", "middle")
-      .attr("fill", chartParam.text_color)
-      .attr("font-family", "Arial")
-      .attr("font-size", "12")
-      .attr("visibility", chartParam.number ? "visible" : "hidden");
+      .attr("fill", numberParam.number_color)
+      .attr("font-family", numberParam.number_font)
+      .attr("font-size", numberParam.number_size)
+      .attr("visibility", numberParam.number ? "visible" : "hidden");
 
     svg
       .append("g")
       .attr("class", "bar-text-right")
       .selectAll("bar-text-right")
-      .data(chart_data[1].data)
+      .data(chartParam.image ? backUp_data[1].data : chart_data[1].data)
       .enter()
       .append("text")
       .attr("class", "bar-text")
       .attr("x", d => {
-        return yScale_right(d.y) - 5;
+        return numberParam.pos ? yScale_right(d.y) + 5 : yScale_right(d.y) - 5;
       })
       .attr("y", d => {
         return xScale(d.x) + xScale.bandwidth() / 2 + 2;
       })
       .text(d => d.y)
-      .attr("text-anchor", "end")
+      .attr("text-anchor", numberParam.pos ? "start" : "end")
       .attr("dominant-baseline", "middle")
-      .attr("fill", chartParam.text_color)
-      .attr("font-family", "Arial")
-      .attr("font-size", "12")
-      .attr("visibility", chartParam.number ? "visible" : "hidden");
+      .attr("fill", numberParam.number_color)
+      .attr("font-family", numberParam.number_font)
+      .attr("font-size", numberParam.number_size)
+      .attr("visibility", numberParam.number ? "visible" : "hidden");
 
     const legend_container = svg
       .append("g")
@@ -891,7 +969,7 @@ class PyramidPlot extends Component {
       .attr("font-family", legendParam.legend_title_font)
       .attr("font-size", legendParam.legend_title_size);
 
-    new_group.forEach((item, index) => {
+    (chartParam.image ? backUp_group : new_group).forEach((item, index) => {
       legend_container
         .append("rect")
         .attr("class", "legend-rect-detail")
@@ -976,10 +1054,12 @@ class PyramidPlot extends Component {
       isFontweight,
       chartParam,
       themeParam,
+      numberParam,
       legendParam,
       chartOpen,
       graphState,
       themeState,
+      numberTagState,
       legendState,
       downloadUrl
     } = this.state;
@@ -1100,9 +1180,9 @@ class PyramidPlot extends Component {
                     {...{
                       param: chartParam,
                       param_name: "chartParam",
-                      name: "number",
-                      element_name: "图标样式",
-                      check_name: "显示数值",
+                      name: "image",
+                      element_name: "显示样式",
+                      check_name: "图表镜像",
                       formValueChange: this.formValueChange,
                       style: { marginTop: "15px" }
                     }}
@@ -1138,6 +1218,69 @@ class PyramidPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+                <CommonSet
+                  {...{
+                    commonState: numberTagState,
+                    diagramFn: () => {
+                      this.diagramFn("numberTagState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "数值标签设置"
+                  }}
+                />
+                <ItemListContainer tips={numberTagState}>
+                  <ChartCheckComponent
+                    {...{
+                      param: numberParam,
+                      param_name: "numberParam",
+                      name: "number",
+                      element_name: "数值标签",
+                      check_name: "显示",
+                      formValueChange: this.formValueChange,
+                      style: { marginTop: "15px" }
+                    }}
+                  />
+                  {numberParam.number ? (
+                    <div>
+                      <ChartRadioComponent
+                        {...{
+                          param_name: "numberParam",
+                          param: numberParam,
+                          name: "pos",
+                          element_name: "位置",
+                          formValueChange: this.formValueChange,
+                          radioArr: [
+                            { name: "外部", value: true },
+                            { name: "内部", value: false }
+                          ]
+                        }}
+                      />
+
+                      <TagStyleComponent
+                        {...{
+                          param: numberParam,
+                          param_name: "numberParam",
+                          text_font: "number_font",
+                          text_size: "number_size",
+                          formValueChange: (value, name, param_name) => {
+                            this.formValueChange(
+                              value,
+                              name,
+                              param_name,
+                              "tag"
+                            );
+                          },
+                          classType: "number-text-color",
+                          color_key: "number_color",
+                          isTag: true,
+                          style: { display: "none" },
+                          styleOther: { paddingTop: "15px" }
+                        }}
+                      />
+                    </div>
+                  ) : null}
+                </ItemListContainer>
+
                 <LegendSet
                   legendState={legendState}
                   diagramFn={() => this.diagramFn("legendState")}

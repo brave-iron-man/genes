@@ -3100,8 +3100,10 @@ class TagStyleComponent extends Component {
       : fontsize_list;
     return (
       <div>
-        <div className="third-title">标签样式</div>
-        <div className="family">
+        <div className="third-title" style={this.props.style}>
+          标签样式
+        </div>
+        <div className="family" style={this.props.styleOther}>
           <div className="family-item1 new-chart-title">字体</div>
           <Select
             value={this.props.param[this.props.text_font]}

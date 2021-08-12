@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Menu, Dropdown, Icon, message, Checkbox } from "antd";
+import { Menu, Dropdown, Icon, message, Checkbox, Input, Button } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -115,7 +115,9 @@ class LineConfidenceInterval extends Component {
         opacity: 0.2,
         linerCurve: true,
         point_display: true,
-        border: false
+        border: false,
+        y_min: 0,
+        y_max: 0
       },
       themeParam: {
         main_title: "",
@@ -190,8 +192,13 @@ class LineConfidenceInterval extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
-      this.state;
+    let {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
@@ -352,6 +359,7 @@ class LineConfidenceInterval extends Component {
               : data.show_data
           );
           const plot_data = res.data.json.plot_data.plot_data;
+          this.state.chartParam.y_max = res.data.json.plot_data.max_sample;
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -418,8 +426,13 @@ class LineConfidenceInterval extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
-      this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       if (name == "color_name") {
@@ -484,8 +497,13 @@ class LineConfidenceInterval extends Component {
   };
 
   updateMethod = (type, name) => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
-      this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     if (type == "themeParam") {
       d3.select(".main-title-text")
         .text(themeParam.main_title)
@@ -548,8 +566,13 @@ class LineConfidenceInterval extends Component {
   };
 
   colorSelectWrap = () => {
-    const { themeParam, xaxisParam, yaxisParam, legendParam, chartParam } =
-      this.state;
+    const {
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      chartParam
+    } = this.state;
     this.colorSelect(chartParam, "chart_color", ".chartParam-color");
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
@@ -614,6 +637,10 @@ class LineConfidenceInterval extends Component {
     handleFetchPut("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data.plot_data;
+        this.state.chartParam.y_max =
+          args[0] == "ci"
+            ? res.data.plot_data.max_sample
+            : this.state.max_sample;
         this.setState(
           {
             submitState: 1,
@@ -678,6 +705,7 @@ class LineConfidenceInterval extends Component {
     handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data.plot_data;
+        this.state.chartParam.y_max = res.data.plot_data.max_sample;
         this.setState(
           {
             submitState: 1,
@@ -1169,6 +1197,8 @@ class LineConfidenceInterval extends Component {
     );
   };
 
+  submitClick = () => {};
+
   render() {
     const {
       tab,
@@ -1430,6 +1460,48 @@ class LineConfidenceInterval extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
+
+                  <div className="chart-color cancel-border-bottom">
+                    <div className="chart-style-item1 new-chart-title">
+                      Y轴范围
+                    </div>
+                    <div className="chart-style-item2">
+                      <Input
+                        value={chartParam.y_min}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "y_min",
+                            "chartParam"
+                          )
+                        }
+                        style={{ width: "65px", fontSize: "12px" }}
+                        className="caption-item2"
+                      />
+                      <span style={{ marginRight: "10px", marginLeft: "10px" }}>
+                        —
+                      </span>
+                      <Input
+                        value={chartParam.y_max}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "y_max",
+                            "chartParam"
+                          )
+                        }
+                        style={{ width: "65px", fontSize: "12px" }}
+                        className="caption-item2"
+                      />
+
+                      <Button
+                        style={{ marginLeft: "5px", height: "35px" }}
+                        onClick={this.submitClick}
+                      >
+                        确定
+                      </Button>
+                    </div>
+                  </div>
                 </ItemListContainer>
 
                 <ThemeSet

@@ -387,7 +387,11 @@ class ChartRouter extends React.Component {
           component={AsyncMatchstickPlot}
         />
         <Route exact path="/chart/DumbbellPlot" component={AsyncDumbbellPlot} />
-        <Route exact path="/chart/PyramidPlot" component={AsyncPyramidPlot} />
+        <Route
+          exact
+          path="/chart/PyramidDiagram"
+          component={AsyncPyramidPlot}
+        />
       </Switch>
     );
   }
