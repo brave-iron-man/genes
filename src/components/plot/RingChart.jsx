@@ -56,8 +56,6 @@ import {
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
-import { src } from "./../../utils/src";
-import { object } from "@amcharts/amcharts4/core";
 const { Panel } = Collapse;
 
 let timer = null;
@@ -110,14 +108,10 @@ const sortArr = [
     name: "降序",
     value: "desc"
   }
-  // {
-  //   name: "不排序",
-  //   value: "no"
-  // }
 ];
 const legendLocation = [
   {
-    name: "园内",
+    name: "圆内",
     value: "center"
   },
   {
@@ -185,14 +179,14 @@ export default class RingChart extends Component {
     isSeq: false,
 
     palette: [],
-    percent: 0,
+    percent: 0.64,
     showLine: false,
-    stickyNode: false,
-    nodeStyle: "arc",
+    stickyNode: true,
+    nodeStyle: "circle",
     nodeStyleArr: [
       {
         type: "circle",
-        checked: false,
+        checked: true,
         title: "圆形图",
         icon: "icon-torus",
         iconActive: "icon-g_torus"
@@ -206,13 +200,13 @@ export default class RingChart extends Component {
       },
       {
         type: "arc",
-        checked: true,
+        checked: false,
         title: "圆弧图",
         icon: "icon-g_arc",
         iconActive: "icon-arc"
       }
     ],
-    nodeColor: "first_color",
+    nodeColor: "second_color",
 
     sort: "desc",
     reverse: false,
@@ -257,7 +251,7 @@ export default class RingChart extends Component {
   _bandwidth = { x: 0, y: 0 };
 
   componentDidMount() {
-    this.container = document.getElementById("pc-img-box-svg");
+    this.container = document.getElementById("pci-img-svg");
     const { state } = this.props.location;
     if (state && state.project_id) {
       this.sampleFn("preview");
@@ -268,9 +262,14 @@ export default class RingChart extends Component {
           ...JSON.parse(sessionStorage.getItem("ringChart"))
         },
         () => {
-          // this.drawPCA();
-          // this.chartUpdate();
-          this._render();
+          this.setState(
+            {
+              ...this._stateParams()
+            },
+            () => {
+              this._render();
+            }
+          );
         }
       );
     } else {
@@ -567,15 +566,30 @@ export default class RingChart extends Component {
   // 绘图
   _render = () => {
     let { width, height, plot_data } = this.state;
+
     if (!plot_data.length) return;
+    let tWidth = 0;
+    let tHeight = 0;
+    if (this.container.offsetWidth > width) {
+      tWidth = (this.container.offsetWidth - width) / 2;
+    }
+    if (this.container.offsetHeight > height) {
+      tHeight = (this.container.offsetHeight - height) / 2;
+    }
     !d3.select(".ring-chart-svg").empty() &&
       d3.select(".ring-chart-svg").remove();
     this.svg = d3
-      .select(".pc-img-box-svg")
+      .select(".pci-img-svg")
       .append("svg")
       .attr("class", "ring-chart-svg")
       .attr("width", width)
-      .attr("height", height);
+      .attr("height", height)
+      .attr("transform", `translate(${tWidth}, ${tHeight})`);
+    // .style("position", "absolute")
+    // .style("top", "50%")
+    // .style("left", "50%")
+    // .style("transform", "translate(-50%, -50%)");
+
     this._process();
     this._initScales();
     this._renderChart();
@@ -596,6 +610,7 @@ export default class RingChart extends Component {
       scale = 0,
       inner = 0,
       palette = [],
+      legendNum = 0,
       legendWidth = 0,
       legendTotalW = 0,
       legendTotalH = 0,
@@ -621,7 +636,8 @@ export default class RingChart extends Component {
       }
     });
 
-    legendTotalH = legendH * 8 + 7 * 5;
+    legendNum = keys.length > 8 ? 8 : keys.length;
+    legendTotalH = legendH * legendNum + (legendNum - 1) * 5;
     legendWidthArr.forEach((item, index) => {
       let step = index ? 1 : 0;
       legendTotalW += item + legendH + 5 + 10 * step;
@@ -630,23 +646,23 @@ export default class RingChart extends Component {
     legendWidth = legendTotalW > legendTotalH ? legendTotalW : legendTotalH;
 
     if (legend_text_location === "center") {
-      if (width > (legendWidth + 100) * 4) {
-        inner = Math.floor(width / 4);
+      if (width > (legendWidth + 100) * 3) {
+        inner = Math.floor(width / 3);
         scale = inner - legendWidth;
       } else {
         scale = 100;
         inner = legendWidth + 100;
-        width = height = (legendWidth + 100) * 4;
+        width = height = (legendWidth + 100) * 3;
         boxW = width > boxW ? width : boxW;
         boxH = width > boxH ? width : boxH;
       }
     } else {
-      if (width > (legendWidth + 100) * 4 + legendWidth + 20) {
-        inner = Math.floor((width - legendWidth - 20) / 4);
+      if (width > (legendWidth + 100) * 3 + legendWidth + 20) {
+        inner = Math.floor((width - legendWidth - 20) / 3);
       } else {
         inner = legendWidth + 100;
-        width = (legendWidth + 100) * 4 + legendWidth + 20;
-        height = (legendWidth + 100) * 4;
+        width = (legendWidth + 100) * 3 + legendWidth + 20;
+        height = (legendWidth + 100) * 3;
         boxW = width > boxW ? width : boxW;
         boxH = width > boxH ? width : boxH;
       }
@@ -1266,14 +1282,6 @@ export default class RingChart extends Component {
         },
         () => {
           this.updateFn();
-          // this.setState(
-          //   {
-          //     ...this._stateParams()
-          //   },
-          //   () => {
-          //     this._render();
-          //   }
-          // );
         }
       );
     } else {
@@ -1281,7 +1289,6 @@ export default class RingChart extends Component {
         plot_data.reverse();
         keys.reverse();
       }
-      console.log(type);
       this.setState(
         {
           keys,
@@ -1290,14 +1297,6 @@ export default class RingChart extends Component {
         },
         () => {
           this.updateFn();
-          // this.setState(
-          //   {
-          //     ...this._stateParams()
-          //   },
-          //   () => {
-          //     this._render();
-          //   }
-          // );
         }
       );
     }
@@ -1312,18 +1311,11 @@ export default class RingChart extends Component {
         [type]: value
       },
       () => {
-        // this.setState(
-        //   {
-        //     ...this._stateParams()
-        //   },
-        //   () => {
         clearTimeout(timerInput);
         timerInput = setTimeout(() => {
           this.updateFn();
           // this._render();
         }, 1000);
-        //   }
-        // );
       }
     );
   };
@@ -1432,7 +1424,7 @@ export default class RingChart extends Component {
               helpBool={true}
             />
             {/* 表格数据 */}
-            <div className="plot-content-img-box">
+            <div className="pc-item1-img">
               <DownloadMenuComponent
                 downloadStyle={{
                   top: 10,
@@ -1442,14 +1434,16 @@ export default class RingChart extends Component {
                 downloadButton={this.downloadButton}
               />
               <div
-                id="pc-img-box-svg"
-                className="pc-img-box-svg"
+                id="pci-img-svg"
+                className="pci-img-svg"
                 style={{
                   position: "absolute",
-                  top: 40,
+                  // top: 40,
                   width: "100%",
-                  minHeight: 480,
-                  height: "calc(100% - 40px)"
+                  // minHeight: 480,
+                  height: "100%"
+                  // padding: 20
+                  // height: "calc(100% - 40px)"
                 }}
               ></div>
             </div>
@@ -1540,7 +1534,7 @@ export default class RingChart extends Component {
                       paddingLeft: 25
                     }}
                     radioGroupSubStyle={{
-                      marginRight: 0
+                      marginRight: 10
                     }}
                     labelNameStyle={{
                       display: "block",
@@ -1560,7 +1554,7 @@ export default class RingChart extends Component {
                       paddingLeft: 25
                     }}
                     radioGroupSubStyle={{
-                      marginRight: 0
+                      marginRight: 10
                     }}
                     labelNameStyle={{
                       display: "block",
@@ -1617,7 +1611,7 @@ export default class RingChart extends Component {
                       paddingLeft: 25
                     }}
                     radioGroupSubStyle={{
-                      marginRight: 0
+                      marginRight: 10
                     }}
                     labelNameStyle={{
                       display: "block",
@@ -1635,7 +1629,7 @@ export default class RingChart extends Component {
                       paddingLeft: 25
                     }}
                     radioGroupSubStyle={{
-                      marginRight: 0
+                      marginRight: 10
                     }}
                     labelNameStyle={{
                       display: "block",
@@ -1653,7 +1647,7 @@ export default class RingChart extends Component {
                       paddingLeft: 25
                     }}
                     radioGroupSubStyle={{
-                      marginRight: 0
+                      marginRight: 10
                     }}
                     labelNameStyle={{
                       display: "block",
@@ -1725,7 +1719,7 @@ export default class RingChart extends Component {
                       paddingLeft: 35
                     }}
                     radioGroupSubStyle={{
-                      marginRight: 0
+                      marginRight: 10
                     }}
                     labelNameStyle={{
                       display: "block",

@@ -182,5 +182,6 @@ export default {
   tool_link: "doc/tool_link/", // 根据绘图工具名称获取帮助文档链接
   doc: "doc/", // 创建文档时生成doc_id
   alter_proname: "imdiv/alter_proname/", // 云分析项目名称修改
-  carmap: "/banner/carmap/" // 获取banner
+  carmap: "/banner/carmap/", // 获取banner
+  plot_words: "/plottool/plot_words/" // 搜索关键词记录
 };

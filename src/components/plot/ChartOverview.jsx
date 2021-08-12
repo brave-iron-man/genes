@@ -7,9 +7,9 @@ import {
 } from "../common/VideosComponent";
 import { SelectOwnComponent } from "../common/analysisCommon/FormComponent";
 import { IconFont } from "../common/IconFontComponent";
+import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
-import { handleFetchGet } from "../../request/request";
 import "../../style/chartOverview";
 
 const productArr = [
@@ -165,7 +165,7 @@ class ChartOverview extends Component {
           interactValue: "全部",
           funClassValue: "全部"
         });
-        dashboard(`name=${value}&order=${hotRecenValue}`);
+        dashboard(`name=${value}&order=${hotRecenValue}`, "search", value);
       } else {
         dashboard(`func=&mode=&product=&order=${hotRecenValue}`);
       }
