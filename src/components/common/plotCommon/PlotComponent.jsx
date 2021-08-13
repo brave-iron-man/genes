@@ -1452,12 +1452,12 @@ const CloudTitleComponent = props => {
               hash: type || (link && "#cloudplot") || "#key"
             }}
           >
-            <Tooltip placement="bottom" title={helpTitle}>
-              <div className="ctc-style-icon-help">
-                <IconFont icon="icon-view_help" />
-                绘图指南
-              </div>
-            </Tooltip>
+            {/* <Tooltip placement="bottom" title={helpTitle}> */}
+            <div className="ctc-style-icon-help">
+              <IconFont icon="icon-view_help" />
+              绘图指南
+            </div>
+            {/* </Tooltip> */}
           </Link>
         )}
 
