@@ -28,11 +28,7 @@ import {
   ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
-import {
-  ChartSet,
-  BorderLineSet,
-  WordSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   setItem,
@@ -763,10 +759,15 @@ class WordCloudImg extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color cancel-border-bottom">
@@ -920,11 +921,15 @@ class WordCloudImg extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <BorderLineSet
-                  borderLineState={borderLineState}
-                  diagramFn={() => this.diagramFn("borderLineState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: borderLineState,
+                    diagramFn: () => {
+                      this.diagramFn("borderLineState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "边界线设置"
+                  }}
                 />
                 <ItemListContainer tips={borderLineState}>
                   <ChartInputNumberPlot
@@ -948,11 +953,15 @@ class WordCloudImg extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <WordSet
-                  wordState={wordState}
-                  diagramFn={() => this.diagramFn("wordState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: wordState,
+                    diagramFn: () => {
+                      this.diagramFn("wordState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "词汇设置"
+                  }}
                 />
                 <ItemListContainer tips={wordState}>
                   <ChartSelectPlot

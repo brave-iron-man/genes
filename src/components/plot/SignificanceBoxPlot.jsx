@@ -16,13 +16,7 @@ import {
   ChartColorSelect,
   ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
-import {
-  ChartSet,
-  XaxisSet,
-  YaxisSet,
-  LegendSet,
-  PanelSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -796,10 +790,15 @@ class SignificanceBoxPlot extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <ChartColorSelect
@@ -812,11 +811,15 @@ class SignificanceBoxPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <XaxisSet
-                  xaxisState={xaxisState}
-                  diagramFn={() => this.diagramFn("xaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisState}>
                   <TagStyleComponent
@@ -843,11 +846,15 @@ class SignificanceBoxPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <YaxisSet
-                  yaxisState={yaxisState}
-                  diagramFn={() => this.diagramFn("yaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisState}>
                   <TagStyleComponent
@@ -875,11 +882,15 @@ class SignificanceBoxPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <LegendSet
-                  legendState={legendState}
-                  diagramFn={() => this.diagramFn("legendState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: legendState,
+                    diagramFn: () => {
+                      this.diagramFn("legendState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图例设置"
+                  }}
                 />
                 <ItemListContainer tips={legendState}>
                   <TextStyleComponent
@@ -908,11 +919,15 @@ class SignificanceBoxPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
-                <PanelSet
-                  panelState={panelState}
-                  diagramFn={() => this.diagramFn("panelState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: panelState,
+                    diagramFn: () => {
+                      this.diagramFn("panelState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "面板设置"
+                  }}
                 />
                 <ItemListContainer tips={panelState}>
                   <TagStyleComponent

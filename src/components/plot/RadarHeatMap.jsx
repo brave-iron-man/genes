@@ -976,7 +976,6 @@ class RadarHeatMap extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1010,7 +1009,6 @@ class RadarHeatMap extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1034,7 +1032,6 @@ class RadarHeatMap extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: legendState,

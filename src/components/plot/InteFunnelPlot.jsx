@@ -767,7 +767,6 @@ class InteFunnelPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -806,7 +805,6 @@ class InteFunnelPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: tagState,

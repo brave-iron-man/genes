@@ -1559,7 +1559,6 @@ class InteStripBarplot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1584,7 +1583,6 @@ class InteStripBarplot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1633,7 +1631,6 @@ class InteStripBarplot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1670,7 +1667,6 @@ class InteStripBarplot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: legendState,

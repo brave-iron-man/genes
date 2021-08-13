@@ -1758,7 +1758,6 @@ class DensityMap extends Component {
                     />
                   </div>
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -1829,7 +1828,6 @@ class DensityMap extends Component {
                     </div>
                   )}
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: themeMainState,

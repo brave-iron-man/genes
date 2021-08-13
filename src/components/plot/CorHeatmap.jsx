@@ -795,7 +795,6 @@ class CorHeatmap extends Component {
                     name: "图表设置"
                   }}
                 />
-
                 <ItemListContainer tips={graphState}>
                   <ChartColorSelect
                     {...{
@@ -827,7 +826,6 @@ class CorHeatmap extends Component {
                     name: "参数调整"
                   }}
                 />
-
                 <ItemListContainer tips={parameterState}>
                   <ChartSelectPlot
                     {...{
@@ -946,7 +944,6 @@ class CorHeatmap extends Component {
                     name: "标签设置"
                   }}
                 />
-
                 <ItemListContainer tips={tagState}>
                   <ChartSelectPlot
                     {...{
@@ -966,7 +963,6 @@ class CorHeatmap extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: legendState,

@@ -2427,7 +2427,6 @@ class GoEnrichmentPlot extends Component {
                     />
                   </ItemListContainer>
                 )}
-
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -2466,7 +2465,6 @@ class GoEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: xaxisState,

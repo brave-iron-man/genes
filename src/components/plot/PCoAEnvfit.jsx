@@ -1372,7 +1372,6 @@ class PCoAEnvfit extends Component {
                     />
                   </div>
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1436,7 +1435,6 @@ class PCoAEnvfit extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1474,7 +1472,6 @@ class PCoAEnvfit extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: legendState,

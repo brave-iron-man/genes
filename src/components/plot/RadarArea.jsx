@@ -895,7 +895,6 @@ class RadarArea extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -919,7 +918,6 @@ class RadarArea extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: yaxisState,

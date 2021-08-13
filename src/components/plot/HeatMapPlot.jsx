@@ -2646,7 +2646,6 @@ class HeatMapPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -2684,7 +2683,6 @@ class HeatMapPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -2695,7 +2693,6 @@ class HeatMapPlot extends Component {
                     name: "Y轴设置"
                   }}
                 />
-
                 <ItemListContainer tips={yaxisState}>
                   <TextStyleComponent
                     {...{
@@ -2722,7 +2719,6 @@ class HeatMapPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: legendState,
@@ -2733,7 +2729,6 @@ class HeatMapPlot extends Component {
                     name: "图例设置"
                   }}
                 />
-
                 <ItemListContainer tips={legendState}>
                   <TextStyleComponent
                     {...{

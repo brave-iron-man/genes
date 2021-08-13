@@ -6,7 +6,6 @@ import am4themes_amcharts from "@amcharts/amcharts4/themes/amcharts";
 import am4themes_material from "@amcharts/amcharts4/themes/material";
 import am4themes_spiritedaway from "@amcharts/amcharts4/themes/spiritedaway";
 import am4themes_moonrisekingdom from "@amcharts/amcharts4/themes/moonrisekingdom";
-
 import { Input, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -27,7 +26,7 @@ import {
   ChartInputPlot,
   ChartInputNumberPlot
 } from "../common/analysisCommon/FormComponent";
-import { ChartSet, TagSet } from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -559,10 +558,15 @@ class WordCloud extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <ChartColorSelect
@@ -575,10 +579,15 @@ class WordCloud extends Component {
                     }}
                   />
                 </ItemListContainer>
-                <TagSet
-                  tagState={tagState}
-                  diagramFn={() => this.diagramFn("tagState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: tagState,
+                    diagramFn: () => {
+                      this.diagramFn("tagState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "标签设置"
+                  }}
                 />
                 <ItemListContainer tips={tagState}>
                   <div className="chart-color cancel-border-bottom">

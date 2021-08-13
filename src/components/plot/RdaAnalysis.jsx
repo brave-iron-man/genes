@@ -1203,7 +1203,6 @@ class RdaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -1373,7 +1372,6 @@ class RdaAnalysis extends Component {
                     />
                   </div>
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1399,7 +1397,6 @@ class RdaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1438,7 +1435,6 @@ class RdaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1476,7 +1472,6 @@ class RdaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: legendState,

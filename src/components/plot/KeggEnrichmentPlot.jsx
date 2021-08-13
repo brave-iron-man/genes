@@ -2498,7 +2498,6 @@ class KeggEnrichmentPlot extends Component {
                     />
                   </ItemListContainer>
                 )}
-
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -2532,7 +2531,6 @@ class KeggEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -2571,7 +2569,6 @@ class KeggEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -2623,7 +2620,6 @@ class KeggEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
-
                 <CommonSet
                   {...{
                     commonState: yaxisState,

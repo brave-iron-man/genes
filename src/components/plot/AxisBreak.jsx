@@ -849,7 +849,6 @@ class AxisBreak extends Component {
                       selectList: coloArr
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       name: "sortType",
@@ -864,7 +863,6 @@ class AxisBreak extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       间断值范围
@@ -897,7 +895,6 @@ class AxisBreak extends Component {
                         style={{ width: "70px", fontSize: "12px" }}
                         className="caption-item2"
                       />
-
                       <Button
                         style={{ marginLeft: "5px", height: "35px" }}
                         onClick={this.submitClick}
@@ -906,7 +903,6 @@ class AxisBreak extends Component {
                       </Button>
                     </div>
                   </div>
-
                   <ChartSliderInputPlot
                     {...{
                       param: chartParam,
@@ -920,6 +916,7 @@ class AxisBreak extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -966,6 +963,7 @@ class AxisBreak extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
