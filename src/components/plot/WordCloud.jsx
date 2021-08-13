@@ -18,15 +18,14 @@ import {
   removeItem
 } from "../../utils/tableMethods";
 import {
-  AdjustmentContainer,
-  ItemListContainer
+  AdjustmentListContainer,
+  CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   ChartColorSelect,
   ChartInputPlot,
   ChartInputNumberPlot
 } from "../common/analysisCommon/FormComponent";
-import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -556,82 +555,78 @@ class WordCloud extends Component {
               show_data={show_data}
             />
 
-            <AdjustmentContainer tab={tab}>
-              <ul className="tab-right-ul">
-                <CommonSet
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: graphState,
+                  diagramFn: () => {
+                    this.diagramFn("graphState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <ChartColorSelect
                   {...{
-                    commonState: graphState,
-                    diagramFn: () => {
-                      this.diagramFn("graphState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图表设置"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "color_name",
+                    formValueChange: this.formValueChange,
+                    selectList: colorArr
                   }}
                 />
-                <ItemListContainer tips={graphState}>
-                  <ChartColorSelect
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "color_name",
-                      formValueChange: this.formValueChange,
-                      selectList: colorArr
-                    }}
-                  />
-                </ItemListContainer>
+              </CommonSetList>
 
-                <CommonSet
+              <CommonSetList
+                {...{
+                  commonState: tagState,
+                  diagramFn: () => {
+                    this.diagramFn("tagState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "标签设置"
+                }}
+              >
+                <div className="chart-color cancel-border-bottom">
+                  <div className="chart-style-item1 new-chart-title">
+                    最大单词数
+                  </div>
+                  <div className="chart-style-item2 new-right-element">
+                    <Input
+                      addonBefore="TOP"
+                      value={chartParam.word_number}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "word_number",
+                          "chartParam"
+                        )
+                      }
+                      style={{ width: "242px" }}
+                    />
+                  </div>
+                </div>
+                <ChartInputPlot
                   {...{
-                    commonState: tagState,
-                    diagramFn: () => {
-                      this.diagramFn("tagState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "标签设置"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "word_length",
+                    element_name: "最小字符长度",
+                    formValueChange: this.formValueChange,
+                    placeholder: "请输入1—10的数字"
                   }}
                 />
-                <ItemListContainer tips={tagState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      最大单词数
-                    </div>
-                    <div className="chart-style-item2 new-right-element">
-                      <Input
-                        addonBefore="TOP"
-                        value={chartParam.word_number}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "word_number",
-                            "chartParam"
-                          )
-                        }
-                        style={{ width: "242px" }}
-                      />
-                    </div>
-                  </div>
-                  <ChartInputPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "word_length",
-                      element_name: "最小字符长度",
-                      formValueChange: this.formValueChange,
-                      placeholder: "请输入1—10的数字"
-                    }}
-                  />
-                  <ChartInputNumberPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "word_size",
-                      element_name: "最大字号",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                </ItemListContainer>
-              </ul>
-            </AdjustmentContainer>
+                <ChartInputNumberPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "word_size",
+                    element_name: "最大字号",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+              </CommonSetList>
+            </AdjustmentListContainer>
           </div>
         </div>
       </div>

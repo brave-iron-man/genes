@@ -26,10 +26,9 @@ import {
   ChartOpacity
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentContainer,
-  ItemListContainer
+  AdjustmentListContainer,
+  CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -812,187 +811,181 @@ class HexagonPlot extends Component {
               isFontweight={isFontweight}
             />
 
-            <AdjustmentContainer tab={tab}>
-              <ul className="tab-right-ul">
-                <CommonSet
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: graphState,
+                  diagramFn: () => {
+                    this.diagramFn("graphState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <ChartColorSelect
                   {...{
-                    commonState: graphState,
-                    diagramFn: () => {
-                      this.diagramFn("graphState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图表设置"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "color_name",
+                    formValueChange: this.formValueChange,
+                    modalContent: this.modalContent,
+                    isModal: true,
+                    selectList: heatMapcoloArr
                   }}
                 />
-                <ItemListContainer tips={graphState}>
-                  <ChartColorSelect
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "color_name",
-                      formValueChange: this.formValueChange,
-                      modalContent: this.modalContent,
-                      isModal: true,
-                      selectList: heatMapcoloArr
-                    }}
-                  />
-                  <ColorColpickComponent
-                    {...{
-                      classType: "chartparamcolor-down",
-                      colpick_color: chartParam.border_color,
-                      isChart: true,
-                      title: "边框颜色"
-                    }}
-                  />
-                  <ChartSelectPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "border_style",
-                      formValueChange: this.formValueChange,
-                      element_name: "线条样式",
-                      selectArr: lineShapeArr
-                    }}
-                  />
-                  <ChartOpacity
-                    {...{
-                      name: "border_width",
-                      param_name: "chartParam",
-                      param: chartParam,
-                      min: 0,
-                      max: 6,
-                      step: 1,
-                      formValueChange: this.formValueChange,
-                      element_name: "边框粗细",
-                      prevIcon: "icon-h_fine",
-                      nextIcon: "icon-h_crude"
-                    }}
-                  />
-                  <ChartOpacity
-                    {...{
-                      name: "x_box_number",
-                      param_name: "chartParam",
-                      param: chartParam,
-                      min: 5,
-                      max: 100,
-                      step: 1,
-                      formValueChange: this.formValueChange,
-                      element_name: "x轴分箱数目",
-                      isOther: true
-                    }}
-                  />
-                  <ChartOpacity
-                    {...{
-                      name: "y_box_number",
-                      param_name: "chartParam",
-                      param: chartParam,
-                      min: 5,
-                      max: 100,
-                      step: 1,
-                      formValueChange: this.formValueChange,
-                      element_name: "y轴分箱数目",
-                      isOther: true
-                    }}
-                  />
-                </ItemListContainer>
+                <ColorColpickComponent
+                  {...{
+                    classType: "chartparamcolor-down",
+                    colpick_color: chartParam.border_color,
+                    isChart: true,
+                    title: "边框颜色"
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "border_style",
+                    formValueChange: this.formValueChange,
+                    element_name: "线条样式",
+                    selectArr: lineShapeArr
+                  }}
+                />
+                <ChartOpacity
+                  {...{
+                    name: "border_width",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    min: 0,
+                    max: 6,
+                    step: 1,
+                    formValueChange: this.formValueChange,
+                    element_name: "边框粗细",
+                    prevIcon: "icon-h_fine",
+                    nextIcon: "icon-h_crude"
+                  }}
+                />
+                <ChartOpacity
+                  {...{
+                    name: "x_box_number",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    min: 5,
+                    max: 100,
+                    step: 1,
+                    formValueChange: this.formValueChange,
+                    element_name: "x轴分箱数目",
+                    isOther: true
+                  }}
+                />
+                <ChartOpacity
+                  {...{
+                    name: "y_box_number",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    min: 5,
+                    max: 100,
+                    step: 1,
+                    formValueChange: this.formValueChange,
+                    element_name: "y轴分箱数目",
+                    isOther: true
+                  }}
+                />
+              </CommonSetList>
 
-                <CommonSet
+              <CommonSetList
+                {...{
+                  commonState: xaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("xaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "X轴设置"
+                }}
+              >
+                <TextStyleComponent
                   {...{
-                    commonState: xaxisState,
-                    diagramFn: () => {
-                      this.diagramFn("xaxisState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "X轴设置"
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    title: "x_title",
+                    title_font: "x_title_font",
+                    title_size: "x_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "xaxis-color",
+                    color_key: "x_title_color"
                   }}
                 />
-                <ItemListContainer tips={xaxisState}>
-                  <TextStyleComponent
-                    {...{
-                      param: xaxisParam,
-                      param_name: "xaxisParam",
-                      title: "x_title",
-                      title_font: "x_title_font",
-                      title_size: "x_title_size",
-                      formValueChange: this.formValueChange,
-                      classType: "xaxis-color",
-                      color_key: "x_title_color"
-                    }}
-                  />
-                  <TagStyleComponent
-                    {...{
-                      param: xaxisParam,
-                      param_name: "xaxisParam",
-                      text_font: "x_text_font",
-                      text_size: "x_text_size",
-                      formValueChange: this.formValueChange,
-                      classType: "xaxis-text-color",
-                      color_key: "x_text_color"
-                    }}
-                  />
-                </ItemListContainer>
+                <TagStyleComponent
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    text_font: "x_text_font",
+                    text_size: "x_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "xaxis-text-color",
+                    color_key: "x_text_color"
+                  }}
+                />
+              </CommonSetList>
 
-                <CommonSet
+              <CommonSetList
+                {...{
+                  commonState: yaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("yaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "Y轴设置"
+                }}
+              >
+                <TextStyleComponent
                   {...{
-                    commonState: yaxisState,
-                    diagramFn: () => {
-                      this.diagramFn("yaxisState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "Y轴设置"
+                    param: yaxisParam,
+                    param_name: "yaxisParam",
+                    title: "y_title",
+                    title_font: "y_title_font",
+                    title_size: "y_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "yaxis-color",
+                    color_key: "y_title_color"
                   }}
                 />
-                <ItemListContainer tips={yaxisState}>
-                  <TextStyleComponent
-                    {...{
-                      param: yaxisParam,
-                      param_name: "yaxisParam",
-                      title: "y_title",
-                      title_font: "y_title_font",
-                      title_size: "y_title_size",
-                      formValueChange: this.formValueChange,
-                      classType: "yaxis-color",
-                      color_key: "y_title_color"
-                    }}
-                  />
-                  <TagStyleComponent
-                    {...{
-                      param: yaxisParam,
-                      param_name: "yaxisParam",
-                      text_font: "y_text_font",
-                      text_size: "y_text_size",
-                      formValueChange: this.formValueChange,
-                      classType: "yaxis-text-color",
-                      color_key: "y_text_color"
-                    }}
-                  />
-                </ItemListContainer>
+                <TagStyleComponent
+                  {...{
+                    param: yaxisParam,
+                    param_name: "yaxisParam",
+                    text_font: "y_text_font",
+                    text_size: "y_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "yaxis-text-color",
+                    color_key: "y_text_color"
+                  }}
+                />
+              </CommonSetList>
 
-                <CommonSet
+              <CommonSetList
+                {...{
+                  commonState: legendState,
+                  diagramFn: () => {
+                    this.diagramFn("legendState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图例设置"
+                }}
+              >
+                <TagStyleComponent
                   {...{
-                    commonState: legendState,
-                    diagramFn: () => {
-                      this.diagramFn("legendState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图例设置"
+                    param: legendParam,
+                    param_name: "legendParam",
+                    text_font: "legend_text_font",
+                    text_size: "legend_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "legend-text-color",
+                    color_key: "legend_text_color"
                   }}
                 />
-                <ItemListContainer tips={legendState}>
-                  <TagStyleComponent
-                    {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      text_font: "legend_text_font",
-                      text_size: "legend_text_size",
-                      formValueChange: this.formValueChange,
-                      classType: "legend-text-color",
-                      color_key: "legend_text_color"
-                    }}
-                  />
-                </ItemListContainer>
-              </ul>
-            </AdjustmentContainer>
+              </CommonSetList>
+            </AdjustmentListContainer>
           </div>
         </div>
       </div>

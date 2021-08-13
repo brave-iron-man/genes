@@ -15,8 +15,8 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentWordImg from "../common/plotCommon/UploadfileComponentWordImg";
 import {
-  AdjustmentContainer,
-  ItemListContainer
+  AdjustmentListContainer,
+  CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -28,7 +28,6 @@ import {
   ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
-import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   setItem,
@@ -757,346 +756,341 @@ class WordCloudImg extends Component {
               show_data={show_data}
             />
 
-            <AdjustmentContainer tab={tab}>
-              <ul className="tab-right-ul">
-                <CommonSet
-                  {...{
-                    commonState: graphState,
-                    diagramFn: () => {
-                      this.diagramFn("graphState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图表设置"
-                  }}
-                />
-                <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={chartParam.colormap}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "colormap", "chartParam")
-                      }
-                    >
-                      {WordCloudColorArr.map(item => {
-                        return (
-                          <OptGroup label={item.name} key={item.group}>
-                            {item.children.map(data => {
-                              return (
-                                <Option key={data.value} value={data.value}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={data.icon} />
-                                    <span>{data.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                        );
-                      })}
-                    </Select>
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: graphState,
+                  diagramFn: () => {
+                    this.diagramFn("graphState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <div className="chart-color cancel-border-bottom">
+                  <div className="chart-color-item1 new-chart-title">
+                    图表颜色
                   </div>
-                  <ChartRadioComponent
-                    {...{
-                      name: "mask_type",
-                      param: chartParam,
-                      param_name: "chartParam",
-                      element_name: "图表形状",
-                      radioArr: [
-                        { name: "模板", value: "origin" },
-                        { name: "自定义", value: "custom" }
-                      ],
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <div
-                    className="chart-color cancel-border-bottom"
-                    style={{ marginTop: 0 }}
+                  <Select
+                    value={chartParam.colormap}
+                    className="chart-color-select new-right-element"
+                    onChange={value =>
+                      this.formValueChange(value, "colormap", "chartParam")
+                    }
                   >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div className="chart-style-item2">
-                      {chartParam.mask_type == "origin" ? (
-                        <div className="select-new-container">
-                          {this.state.new_origin_mask.map(item => {
+                    {WordCloudColorArr.map(item => {
+                      return (
+                        <OptGroup label={item.name} key={item.group}>
+                          {item.children.map(data => {
                             return (
-                              <Popover
-                                content={
-                                  <div>
-                                    <p>{item.name}</p>
-                                  </div>
-                                }
-                                key={item.name}
-                                placement="bottom"
-                                overlayClassName="selectedIcon-popover"
-                              >
-                                <span
-                                  className="img-container"
-                                  style={{
-                                    borderColor: item.selected
-                                      ? "rgba(83,169,255)"
-                                      : "rgba(0, 0, 0, 0.2)"
-                                  }}
-                                  onClick={() => this.selectClick(item.name)}
-                                >
-                                  <img src={item.value} />
-                                </span>
-                              </Popover>
+                              <Option key={data.value} value={data.value}>
+                                <div className="select-icon-column">
+                                  <IconFontSymbol icon={data.icon} />
+                                  <span>{data.name}</span>
+                                </div>
+                              </Option>
                             );
                           })}
-                        </div>
-                      ) : (
-                        <div>
-                          {this.state.imgData == "" ? (
-                            <Upload className="add-button" {...props}>
-                              <div className="upload-new-container">
-                                <div className="button-container">
-                                  <IconFont
-                                    icon="icon-g_upload"
-                                    style={{
-                                      width: "16px",
-                                      height: "16px",
-                                      color: "#53A9FF"
-                                    }}
-                                  />
-                                  <div className="middle-text">
-                                    点击上传本地图片
-                                  </div>
-                                  <div className="bottom-text">
-                                    支持 jpg、png ；纯色背景 效果更佳！
-                                  </div>
-                                </div>
-                              </div>
-                            </Upload>
-                          ) : (
-                            <div className="image-new-container">
-                              <img src={this.state.imgData} />
-                              <div
-                                className="mask-new-container"
-                                onClick={this.deleteIcon}
-                              >
+                        </OptGroup>
+                      );
+                    })}
+                  </Select>
+                </div>
+                <ChartRadioComponent
+                  {...{
+                    name: "mask_type",
+                    param: chartParam,
+                    param_name: "chartParam",
+                    element_name: "图表形状",
+                    radioArr: [
+                      { name: "模板", value: "origin" },
+                      { name: "自定义", value: "custom" }
+                    ],
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <div
+                  className="chart-color cancel-border-bottom"
+                  style={{ marginTop: 0 }}
+                >
+                  <div className="chart-style-item1 new-chart-title"></div>
+                  <div className="chart-style-item2">
+                    {chartParam.mask_type == "origin" ? (
+                      <div className="select-new-container">
+                        {this.state.new_origin_mask.map(item => {
+                          return (
+                            <Popover
+                              content={
                                 <div>
-                                  <IconFont
-                                    icon="icon-cut"
-                                    style={{
-                                      width: "16px",
-                                      height: "16px",
-                                      color: "#ffffff",
-                                      marginRight: "5px"
-                                    }}
-                                  />
-                                  移除图片
+                                  <p>{item.name}</p>
+                                </div>
+                              }
+                              key={item.name}
+                              placement="bottom"
+                              overlayClassName="selectedIcon-popover"
+                            >
+                              <span
+                                className="img-container"
+                                style={{
+                                  borderColor: item.selected
+                                    ? "rgba(83,169,255)"
+                                    : "rgba(0, 0, 0, 0.2)"
+                                }}
+                                onClick={() => this.selectClick(item.name)}
+                              >
+                                <img src={item.value} />
+                              </span>
+                            </Popover>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div>
+                        {this.state.imgData == "" ? (
+                          <Upload className="add-button" {...props}>
+                            <div className="upload-new-container">
+                              <div className="button-container">
+                                <IconFont
+                                  icon="icon-g_upload"
+                                  style={{
+                                    width: "16px",
+                                    height: "16px",
+                                    color: "#53A9FF"
+                                  }}
+                                />
+                                <div className="middle-text">
+                                  点击上传本地图片
+                                </div>
+                                <div className="bottom-text">
+                                  支持 jpg、png ；纯色背景 效果更佳！
                                 </div>
                               </div>
                             </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                          </Upload>
+                        ) : (
+                          <div className="image-new-container">
+                            <img src={this.state.imgData} />
+                            <div
+                              className="mask-new-container"
+                              onClick={this.deleteIcon}
+                            >
+                              <div>
+                                <IconFont
+                                  icon="icon-cut"
+                                  style={{
+                                    width: "16px",
+                                    height: "16px",
+                                    color: "#ffffff",
+                                    marginRight: "5px"
+                                  }}
+                                />
+                                移除图片
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <ColorColpickComponent
-                    {...{
-                      classType: "background-color",
-                      colpick_color: chartParam.background_color,
-                      isChart: true,
-                      title: "背景颜色"
-                    }}
-                  />
-                  <ChartInputNumberPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "scale",
-                      min: 0.2,
-                      max: 5,
-                      step: 0.1,
-                      element_name: "清晰度",
-                      placeholder: "取值范围[0.2-5]，默认值1",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                </ItemListContainer>
-
-                <CommonSet
+                </div>
+                <ColorColpickComponent
                   {...{
-                    commonState: borderLineState,
-                    diagramFn: () => {
-                      this.diagramFn("borderLineState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "边界线设置"
+                    classType: "background-color",
+                    colpick_color: chartParam.background_color,
+                    isChart: true,
+                    title: "背景颜色"
                   }}
                 />
-                <ItemListContainer tips={borderLineState}>
-                  <ChartInputNumberPlot
-                    {...{
-                      param: borderLineParam,
-                      param_name: "borderLineParam",
-                      name: "contour_width",
-                      min: 0,
-                      max: 100,
-                      step: 1,
-                      element_name: "粗细",
-                      placeholder: "取值范围[0-100]，默认值0",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ColorColpickComponent
-                    {...{
-                      classType: "border-color",
-                      colpick_color: borderLineParam.contour_color,
-                      isChart: true
-                    }}
-                  />
-                </ItemListContainer>
-
-                <CommonSet
+                <ChartInputNumberPlot
                   {...{
-                    commonState: wordState,
-                    diagramFn: () => {
-                      this.diagramFn("wordState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "词汇设置"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "scale",
+                    min: 0.2,
+                    max: 5,
+                    step: 0.1,
+                    element_name: "清晰度",
+                    placeholder: "取值范围[0.2-5]，默认值1",
+                    formValueChange: this.formValueChange
                   }}
                 />
-                <ItemListContainer tips={wordState}>
-                  <ChartSelectPlot
-                    {...{
-                      param: wordParam,
-                      param_name: "wordParam",
-                      name: "font_path",
-                      element_name: "字体",
-                      selectArr: font_list,
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ChartInputNumberPlot
-                    {...{
-                      param: wordParam,
-                      param_name: "wordParam",
-                      name: "min_font_size",
-                      min: 0,
-                      max: 20,
-                      step: 1,
-                      element_name: "最小词字号",
-                      placeholder: "取值范围[1-20]，默认值4",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ChartInputNumberPlot
-                    {...{
-                      param: wordParam,
-                      param_name: "wordParam",
-                      name: "max_font_size",
-                      min: 60,
-                      step: 1,
-                      element_name: "最大词字号",
-                      placeholder: "取值范围[60,+∞)，默认值100",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ChartInputNumberPlot
-                    {...{
-                      param: wordParam,
-                      param_name: "wordParam",
-                      name: "max_words",
-                      element_name: "词语个数",
-                      placeholder: "取值范围无限制",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ChartRadioComponent
-                    {...{
-                      name: "repeat",
-                      param: wordParam,
-                      param_name: "wordParam",
-                      element_name: "重复词",
-                      radioArr: [
-                        { name: "允许", value: true },
-                        { name: "不允许", value: false }
-                      ],
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ChartSliderInputPlot
-                    {...{
-                      param: wordParam,
-                      param_name: "wordParam",
-                      name: "relative_scaling",
-                      element_name: "相对缩放比率",
-                      formValueChange: this.formValueChange,
-                      min: 0,
-                      max: 1,
-                      step: 0.1
-                    }}
-                  />
-                  <div className="chart-style cancel-border-bottom">
-                    <div
-                      className="chart-style-item1 new-chart-title"
-                      style={{ position: "relative" }}
-                    >
-                      添加屏蔽词
-                      <Tooltip title="所添加词在图形中不显示">
-                        <span
-                          style={{
-                            cursor: "pointer",
-                            color: "#cccccc",
-                            position: "absolute",
-                            right: "0px"
-                          }}
-                        >
-                          <IconFont icon="icon-doubt" />
-                        </span>
-                      </Tooltip>
-                    </div>
-                    <div
-                      className="chart-style-item2 new-right-element"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <Input
-                        value={this.state.stopWord}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "stopWord",
-                            "wordParam"
-                          )
-                        }
-                        className="caption-item2"
-                        style={{ width: "200px" }}
-                      />
-                      <IconFontSymbol
-                        icon={"icon-add_group"}
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: borderLineState,
+                  diagramFn: () => {
+                    this.diagramFn("borderLineState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "边界线设置"
+                }}
+              >
+                <ChartInputNumberPlot
+                  {...{
+                    param: borderLineParam,
+                    param_name: "borderLineParam",
+                    name: "contour_width",
+                    min: 0,
+                    max: 100,
+                    step: 1,
+                    element_name: "粗细",
+                    placeholder: "取值范围[0-100]，默认值0",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ColorColpickComponent
+                  {...{
+                    classType: "border-color",
+                    colpick_color: borderLineParam.contour_color,
+                    isChart: true
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: wordState,
+                  diagramFn: () => {
+                    this.diagramFn("wordState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "词汇设置"
+                }}
+              >
+                <ChartSelectPlot
+                  {...{
+                    param: wordParam,
+                    param_name: "wordParam",
+                    name: "font_path",
+                    element_name: "字体",
+                    selectArr: font_list,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartInputNumberPlot
+                  {...{
+                    param: wordParam,
+                    param_name: "wordParam",
+                    name: "min_font_size",
+                    min: 0,
+                    max: 20,
+                    step: 1,
+                    element_name: "最小词字号",
+                    placeholder: "取值范围[1-20]，默认值4",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartInputNumberPlot
+                  {...{
+                    param: wordParam,
+                    param_name: "wordParam",
+                    name: "max_font_size",
+                    min: 60,
+                    step: 1,
+                    element_name: "最大词字号",
+                    placeholder: "取值范围[60,+∞)，默认值100",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartInputNumberPlot
+                  {...{
+                    param: wordParam,
+                    param_name: "wordParam",
+                    name: "max_words",
+                    element_name: "词语个数",
+                    placeholder: "取值范围无限制",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    name: "repeat",
+                    param: wordParam,
+                    param_name: "wordParam",
+                    element_name: "重复词",
+                    radioArr: [
+                      { name: "允许", value: true },
+                      { name: "不允许", value: false }
+                    ],
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: wordParam,
+                    param_name: "wordParam",
+                    name: "relative_scaling",
+                    element_name: "相对缩放比率",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 1,
+                    step: 0.1
+                  }}
+                />
+                <div className="chart-style cancel-border-bottom">
+                  <div
+                    className="chart-style-item1 new-chart-title"
+                    style={{ position: "relative" }}
+                  >
+                    添加屏蔽词
+                    <Tooltip title="所添加词在图形中不显示">
+                      <span
                         style={{
-                          marginLeft: "10px",
-                          fontSize: "20px",
-                          cursor: "pointer"
+                          cursor: "pointer",
+                          color: "#cccccc",
+                          position: "absolute",
+                          right: "0px"
                         }}
-                        onClick={this.addWord}
-                      />
-                    </div>
+                      >
+                        <IconFont icon="icon-doubt" />
+                      </span>
+                    </Tooltip>
                   </div>
-                  <div className="key-words-container">
-                    {wordParam.stopwords.map(item => {
-                      return (
-                        <span className="word-detail" key={item}>
-                          {item}
-                          <span
-                            className="close-button"
-                            onClick={() => this.deleteButton(item)}
-                          >
-                            <Icon type="close-circle" theme="filled" />
-                          </span>
+                  <div
+                    className="chart-style-item2 new-right-element"
+                    style={{ display: "flex", alignItems: "center" }}
+                  >
+                    <Input
+                      value={this.state.stopWord}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "stopWord",
+                          "wordParam"
+                        )
+                      }
+                      className="caption-item2"
+                      style={{ width: "200px" }}
+                    />
+                    <IconFontSymbol
+                      icon={"icon-add_group"}
+                      style={{
+                        marginLeft: "10px",
+                        fontSize: "20px",
+                        cursor: "pointer"
+                      }}
+                      onClick={this.addWord}
+                    />
+                  </div>
+                </div>
+                <div className="key-words-container">
+                  {wordParam.stopwords.map(item => {
+                    return (
+                      <span className="word-detail" key={item}>
+                        {item}
+                        <span
+                          className="close-button"
+                          onClick={() => this.deleteButton(item)}
+                        >
+                          <Icon type="close-circle" theme="filled" />
                         </span>
-                      );
-                    })}
-                  </div>
-                </ItemListContainer>
-              </ul>
-            </AdjustmentContainer>
+                      </span>
+                    );
+                  })}
+                </div>
+              </CommonSetList>
+            </AdjustmentListContainer>
             {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}

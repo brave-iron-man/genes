@@ -5,8 +5,8 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
 import {
-  AdjustmentContainer,
-  ItemListContainer
+  AdjustmentListContainer,
+  CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -20,7 +20,6 @@ import {
   ChartSelectIconPlot,
   ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
-import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -783,240 +782,234 @@ class CorHeatmap extends Component {
               isNotGroup={true}
             />
 
-            <AdjustmentContainer tab={tab}>
-              <ul className="tab-right-ul">
-                <CommonSet
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: graphState,
+                  diagramFn: () => {
+                    this.diagramFn("graphState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <ChartColorSelect
                   {...{
-                    commonState: graphState,
-                    diagramFn: () => {
-                      this.diagramFn("graphState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图表设置"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "color_tip",
+                    formValueChange: this.formValueChange,
+                    selectList: colorsList
                   }}
                 />
-                <ItemListContainer tips={graphState}>
-                  <ChartColorSelect
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "color_tip",
-                      formValueChange: this.formValueChange,
-                      selectList: colorsList
-                    }}
-                  />
-                  <ChartSelectIconPlot
-                    {...{
-                      param_name: "chartParam",
-                      name: "visualization_method",
-                      param: chartParam,
-                      element_name: "图形样式",
-                      selectIconList: plot_arr,
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                </ItemListContainer>
+                <ChartSelectIconPlot
+                  {...{
+                    param_name: "chartParam",
+                    name: "visualization_method",
+                    param: chartParam,
+                    element_name: "图形样式",
+                    selectIconList: plot_arr,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+              </CommonSetList>
 
-                <CommonSet
+              <CommonSetList
+                {...{
+                  commonState: parameterState,
+                  diagramFn: () => {
+                    this.diagramFn("parameterState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "参数调整"
+                }}
+              >
+                <ChartSelectPlot
                   {...{
-                    commonState: parameterState,
-                    diagramFn: () => {
-                      this.diagramFn("parameterState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "参数调整"
+                    param_name: "parameterParam",
+                    param: parameterParam,
+                    name: "cor_method",
+                    formValueChange: this.formValueChange,
+                    element_name: "相关性算法",
+                    selectArr: ["pearson", "kendall", "spearman"]
                   }}
                 />
-                <ItemListContainer tips={parameterState}>
-                  <ChartSelectPlot
-                    {...{
-                      param_name: "parameterParam",
-                      param: parameterParam,
-                      name: "cor_method",
-                      formValueChange: this.formValueChange,
-                      element_name: "相关性算法",
-                      selectArr: ["pearson", "kendall", "spearman"]
-                    }}
-                  />
-                  <ChartSwitchPlot
-                    {...{
-                      param_name: "parameterParam",
-                      param: parameterParam,
-                      name: "pch_star",
-                      formValueChange: this.formValueChange,
-                      element_name: "显示星标"
-                    }}
-                  />
-                  {parameterParam.pch_star ? (
-                    <ChartSelectPlot
-                      {...{
-                        param: parameterParam,
-                        param_name: "parameterParam",
-                        name: "sig_level",
-                        formValueChange: this.formValueChange,
-                        selectArr: [0.001, 0.01, 0.05],
-                        element_name: "星标水平"
-                      }}
-                    />
-                  ) : null}
-                  {parameterParam.pch_star ? (
-                    <ChartSliderInputPlot
-                      {...{
-                        param: parameterParam,
-                        param_name: "parameterParam",
-                        name: "pch_cex",
-                        element_name: "星标大小",
-                        formValueChange: this.formValueChange,
-                        min: 0,
-                        max: 2,
-                        step: 0.1,
-                        prevIcon: "icon-star_small",
-                        nextIcon: "icon-star_big"
-                      }}
-                    />
-                  ) : null}
-                  {parameterParam.pch_star ? (
-                    <ColorColpickComponent
-                      {...{
-                        classType: "sign-color",
-                        colpick_color: parameterParam.pch_col,
-                        isChart: true,
-                        title: "星标颜色"
-                      }}
-                    />
-                  ) : null}
-                  <ChartSelectPlot
-                    {...{
-                      param: parameterParam,
-                      param_name: "parameterParam",
-                      name: "p_m",
-                      formValueChange: this.formValueChange,
-                      selectArr: [1, 0.05, 0.01, 0.001],
-                      element_name: "p值筛选"
-                    }}
-                  />
-                  <ChartInputNumberPlot
-                    {...{
-                      name: "r_m",
-                      param_name: "parameterParam",
-                      param: parameterParam,
-                      element_name: "R值筛选",
-                      min: 0,
-                      max: 1,
-                      step: 0.1,
-                      formValueChange: this.formValueChange,
-                      placeholder: "取值范围[0-1]，默认值0.6"
-                    }}
-                  />
-                  <ChartInputNumberPlot
-                    {...{
-                      name: "num_taxa",
-                      param_name: "parameterParam",
-                      param: parameterParam,
-                      element_name: "物种数目",
-                      min: 3,
-                      step: 1,
-                      formValueChange: this.formValueChange,
-                      placeholder: "取值范围≥3，默认值50，整数"
-                    }}
-                  />
-                  <ChartRadioComponent
-                    {...{
-                      param_name: "parameterParam",
-                      param: parameterParam,
-                      name: "rm_sp",
-                      element_name: "未鉴定物种",
-                      formValueChange: this.formValueChange,
-                      radioArr: [
-                        { name: "删除", value: true },
-                        { name: "不删除", value: false }
-                      ]
-                    }}
-                  />
-                </ItemListContainer>
-
-                <CommonSet
+                <ChartSwitchPlot
                   {...{
-                    commonState: tagState,
-                    diagramFn: () => {
-                      this.diagramFn("tagState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "标签设置"
+                    param_name: "parameterParam",
+                    param: parameterParam,
+                    name: "pch_star",
+                    formValueChange: this.formValueChange,
+                    element_name: "显示星标"
                   }}
                 />
-                <ItemListContainer tips={tagState}>
+                {parameterParam.pch_star ? (
                   <ChartSelectPlot
                     {...{
-                      param: tagParam,
-                      param_name: "tagParam",
-                      name: "tl_cex",
+                      param: parameterParam,
+                      param_name: "parameterParam",
+                      name: "sig_level",
                       formValueChange: this.formValueChange,
-                      selectArr: correlation_arr,
-                      element_name: "字号"
+                      selectArr: [0.001, 0.01, 0.05],
+                      element_name: "星标水平"
                     }}
                   />
-                  <ColorColpickComponent
+                ) : null}
+                {parameterParam.pch_star ? (
+                  <ChartSliderInputPlot
                     {...{
-                      classType: "tag-color",
-                      colpick_color: tagParam.tl_col,
-                      isChart: true
-                    }}
-                  />
-                </ItemListContainer>
-
-                <CommonSet
-                  {...{
-                    commonState: legendState,
-                    diagramFn: () => {
-                      this.diagramFn("legendState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图例设置"
-                  }}
-                />
-                <ItemListContainer tips={legendState}>
-                  <div className="third-title">颜色标签</div>
-                  <ChartSelectPlot
-                    {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      name: "family",
+                      param: parameterParam,
+                      param_name: "parameterParam",
+                      name: "pch_cex",
+                      element_name: "星标大小",
                       formValueChange: this.formValueChange,
-                      selectArr: ["sans", "serif", "mono"],
-                      element_name: "字体",
-                      style: { paddingTop: 0 }
-                    }}
-                  />
-                  <ChartInputNumberPlot
-                    {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      name: "cl_cex",
                       min: 0,
                       max: 2,
                       step: 0.1,
-                      element_name: "字号",
-                      formValueChange: this.formValueChange,
-                      placeholder: "取值范围[0-1.2]，默认值0.6"
+                      prevIcon: "icon-star_small",
+                      nextIcon: "icon-star_big"
                     }}
                   />
-                  <ChartInputNumberPlot
+                ) : null}
+                {parameterParam.pch_star ? (
+                  <ColorColpickComponent
                     {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      name: "cl_ratio",
-                      min: 0,
-                      max: 1,
-                      step: 0.1,
-                      element_name: "宽度",
-                      formValueChange: this.formValueChange,
-                      placeholder: "取值范围[0.1-0.4]，默认值0.2"
+                      classType: "sign-color",
+                      colpick_color: parameterParam.pch_col,
+                      isChart: true,
+                      title: "星标颜色"
                     }}
                   />
-                </ItemListContainer>
-              </ul>
-            </AdjustmentContainer>
+                ) : null}
+                <ChartSelectPlot
+                  {...{
+                    param: parameterParam,
+                    param_name: "parameterParam",
+                    name: "p_m",
+                    formValueChange: this.formValueChange,
+                    selectArr: [1, 0.05, 0.01, 0.001],
+                    element_name: "p值筛选"
+                  }}
+                />
+                <ChartInputNumberPlot
+                  {...{
+                    name: "r_m",
+                    param_name: "parameterParam",
+                    param: parameterParam,
+                    element_name: "R值筛选",
+                    min: 0,
+                    max: 1,
+                    step: 0.1,
+                    formValueChange: this.formValueChange,
+                    placeholder: "取值范围[0-1]，默认值0.6"
+                  }}
+                />
+                <ChartInputNumberPlot
+                  {...{
+                    name: "num_taxa",
+                    param_name: "parameterParam",
+                    param: parameterParam,
+                    element_name: "物种数目",
+                    min: 3,
+                    step: 1,
+                    formValueChange: this.formValueChange,
+                    placeholder: "取值范围≥3，默认值50，整数"
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    param_name: "parameterParam",
+                    param: parameterParam,
+                    name: "rm_sp",
+                    element_name: "未鉴定物种",
+                    formValueChange: this.formValueChange,
+                    radioArr: [
+                      { name: "删除", value: true },
+                      { name: "不删除", value: false }
+                    ]
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: tagState,
+                  diagramFn: () => {
+                    this.diagramFn("tagState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "标签设置"
+                }}
+              >
+                <ChartSelectPlot
+                  {...{
+                    param: tagParam,
+                    param_name: "tagParam",
+                    name: "tl_cex",
+                    formValueChange: this.formValueChange,
+                    selectArr: correlation_arr,
+                    element_name: "字号"
+                  }}
+                />
+                <ColorColpickComponent
+                  {...{
+                    classType: "tag-color",
+                    colpick_color: tagParam.tl_col,
+                    isChart: true
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: legendState,
+                  diagramFn: () => {
+                    this.diagramFn("legendState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图例设置"
+                }}
+              >
+                <div className="third-title">颜色标签</div>
+                <ChartSelectPlot
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    name: "family",
+                    formValueChange: this.formValueChange,
+                    selectArr: ["sans", "serif", "mono"],
+                    element_name: "字体",
+                    style: { paddingTop: 0 }
+                  }}
+                />
+                <ChartInputNumberPlot
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    name: "cl_cex",
+                    min: 0,
+                    max: 2,
+                    step: 0.1,
+                    element_name: "字号",
+                    formValueChange: this.formValueChange,
+                    placeholder: "取值范围[0-1.2]，默认值0.6"
+                  }}
+                />
+                <ChartInputNumberPlot
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    name: "cl_ratio",
+                    min: 0,
+                    max: 1,
+                    step: 0.1,
+                    element_name: "宽度",
+                    formValueChange: this.formValueChange,
+                    placeholder: "取值范围[0.1-0.4]，默认值0.2"
+                  }}
+                />
+              </CommonSetList>
+            </AdjustmentListContainer>
             {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
