@@ -1620,7 +1620,6 @@ class InteStripBarplot extends Component {
                       isTag: true
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: xaxisParam,

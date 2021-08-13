@@ -1158,6 +1158,7 @@ class RadialBarChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1230,6 +1231,7 @@ class RadialBarChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,

@@ -1194,6 +1194,7 @@ class CcaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -1220,7 +1221,6 @@ class CcaAnalysis extends Component {
                       ]
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param_name: "parameterParam",
@@ -1231,7 +1231,6 @@ class CcaAnalysis extends Component {
                       selectArr: standArr
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param_name: "parameterParam",
@@ -1242,7 +1241,6 @@ class CcaAnalysis extends Component {
                       selectArr: ["none", "sites", "species", "symmetric"]
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "parameterParam",
@@ -1258,7 +1256,6 @@ class CcaAnalysis extends Component {
                       ]
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "parameterParam",
@@ -1274,7 +1271,6 @@ class CcaAnalysis extends Component {
                       ]
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param_name: "parameterParam",
@@ -1286,7 +1282,6 @@ class CcaAnalysis extends Component {
                       disabled: !is_show_species
                     }}
                   />
-
                   <ChartInputPlot
                     {...{
                       param_name: "parameterParam",
@@ -1362,6 +1357,7 @@ class CcaAnalysis extends Component {
                     />
                   </div>
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1387,6 +1383,7 @@ class CcaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1411,7 +1408,6 @@ class CcaAnalysis extends Component {
                       font_list: font_list_image
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1425,6 +1421,7 @@ class CcaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1462,6 +1459,7 @@ class CcaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,

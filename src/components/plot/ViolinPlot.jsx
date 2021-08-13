@@ -28,11 +28,7 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import {
-  ChartSet,
-  XaxisSet,
-  YaxisSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
@@ -954,10 +950,15 @@ class ViolinPlot extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <ChartColorSelect
@@ -971,7 +972,6 @@ class ViolinPlot extends Component {
                       modalContent: this.modalContent
                     }}
                   />
-
                   <ChartCheckComponent
                     {...{
                       param: chartParam,
@@ -982,7 +982,6 @@ class ViolinPlot extends Component {
                       check_name: "添加盒型图"
                     }}
                   />
-
                   <ChartOpacity
                     {...{
                       name: "opacity_scale",
@@ -994,7 +993,6 @@ class ViolinPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartOpacity
                     {...{
                       name: "banwidth_scale",
@@ -1011,10 +1009,15 @@ class ViolinPlot extends Component {
                   />
                 </ItemListContainer>
 
-                <XaxisSet
-                  xaxisState={xaxisState}
-                  diagramFn={() => this.diagramFn("xaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisState}>
                   <TextStyleComponent
@@ -1029,7 +1032,6 @@ class ViolinPlot extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1043,10 +1045,15 @@ class ViolinPlot extends Component {
                   />
                 </ItemListContainer>
 
-                <YaxisSet
-                  yaxisState={yaxisState}
-                  diagramFn={() => this.diagramFn("yaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisState}>
                   <TextStyleComponent
@@ -1072,9 +1079,7 @@ class ViolinPlot extends Component {
                       color_key: "y_text_color"
                     }}
                   />
-
                   <div className="third-title">Y轴</div>
-
                   <div className="family">
                     <div className="family-item1 new-chart-title">取值范围</div>
                     <InputNumber

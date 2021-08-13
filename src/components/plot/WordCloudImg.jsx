@@ -28,11 +28,7 @@ import {
   ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
-import {
-  ChartSet,
-  BorderLineSet,
-  WordSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   setItem,
@@ -763,10 +759,15 @@ class WordCloudImg extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <div className="chart-color cancel-border-bottom">
@@ -798,7 +799,6 @@ class WordCloudImg extends Component {
                       })}
                     </Select>
                   </div>
-
                   <ChartRadioComponent
                     {...{
                       name: "mask_type",
@@ -812,7 +812,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <div
                     className="chart-color cancel-border-bottom"
                     style={{ marginTop: 0 }}
@@ -905,7 +904,6 @@ class WordCloudImg extends Component {
                       title: "背景颜色"
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: chartParam,
@@ -921,10 +919,15 @@ class WordCloudImg extends Component {
                   />
                 </ItemListContainer>
 
-                <BorderLineSet
-                  borderLineState={borderLineState}
-                  diagramFn={() => this.diagramFn("borderLineState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: borderLineState,
+                    diagramFn: () => {
+                      this.diagramFn("borderLineState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "边界线设置"
+                  }}
                 />
                 <ItemListContainer tips={borderLineState}>
                   <ChartInputNumberPlot
@@ -949,10 +952,15 @@ class WordCloudImg extends Component {
                   />
                 </ItemListContainer>
 
-                <WordSet
-                  wordState={wordState}
-                  diagramFn={() => this.diagramFn("wordState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: wordState,
+                    diagramFn: () => {
+                      this.diagramFn("wordState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "词汇设置"
+                  }}
                 />
                 <ItemListContainer tips={wordState}>
                   <ChartSelectPlot
@@ -965,7 +973,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: wordParam,
@@ -979,7 +986,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: wordParam,
@@ -992,7 +998,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: wordParam,
@@ -1003,7 +1008,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       name: "repeat",
@@ -1017,7 +1021,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSliderInputPlot
                     {...{
                       param: wordParam,
@@ -1030,7 +1033,6 @@ class WordCloudImg extends Component {
                       step: 0.1
                     }}
                   />
-
                   <div className="chart-style cancel-border-bottom">
                     <div
                       className="chart-style-item1 new-chart-title"
@@ -1077,7 +1079,6 @@ class WordCloudImg extends Component {
                       />
                     </div>
                   </div>
-
                   <div className="key-words-container">
                     {wordParam.stopwords.map(item => {
                       return (

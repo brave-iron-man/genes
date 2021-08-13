@@ -836,7 +836,6 @@ class HexagonPlot extends Component {
                       selectList: heatMapcoloArr
                     }}
                   />
-
                   <ColorColpickComponent
                     {...{
                       classType: "chartparamcolor-down",
@@ -845,7 +844,6 @@ class HexagonPlot extends Component {
                       title: "边框颜色"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -856,7 +854,6 @@ class HexagonPlot extends Component {
                       selectArr: lineShapeArr
                     }}
                   />
-
                   <ChartOpacity
                     {...{
                       name: "border_width",
@@ -871,7 +868,6 @@ class HexagonPlot extends Component {
                       nextIcon: "icon-h_crude"
                     }}
                   />
-
                   <ChartOpacity
                     {...{
                       name: "x_box_number",
@@ -885,7 +881,6 @@ class HexagonPlot extends Component {
                       isOther: true
                     }}
                   />
-
                   <ChartOpacity
                     {...{
                       name: "y_box_number",
@@ -900,6 +895,7 @@ class HexagonPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -971,6 +967,7 @@ class HexagonPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,

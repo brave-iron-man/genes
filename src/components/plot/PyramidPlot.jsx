@@ -94,7 +94,7 @@ class PyramidPlot extends Component {
       width: 0,
       height: 0,
       margin: {
-        left: 10,
+        left: 50,
         right: 120,
         top: 80,
         bottom: 30
@@ -1101,7 +1101,7 @@ class PyramidPlot extends Component {
             </div>
             <CloudTitleComponent
               helpBool={true}
-              title="金字塔图"
+              title="交互金字塔图"
               helpTitle="查看帮助"
             />
 

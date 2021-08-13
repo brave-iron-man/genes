@@ -37,13 +37,7 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import {
-  ChartSet,
-  ThemeSet,
-  XaxisSet,
-  YaxisSet,
-  LegendSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -366,8 +360,8 @@ class LineConfidenceInterval extends Component {
               ? data.show_data.slice(0, 51)
               : data.show_data
           );
-          const plot_data = res.data.json.plot_data.plot_data;
-          this.state.chartParam.y_max = res.data.json.plot_data.max_sample;
+          const plot_data = res.data.json.plot_data;
+          this.state.chartParam.y_max = res.data.json.max_sample;
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -378,7 +372,7 @@ class LineConfidenceInterval extends Component {
               error: "",
               submitState: 0,
               plot_data: plot_data,
-              max_sample: res.data.json.plot_data.max_sample
+              max_sample: res.data.json.max_sample
             },
             () => {
               this.resizeChange("color_name");
@@ -645,10 +639,6 @@ class LineConfidenceInterval extends Component {
     handleFetchPut("/plottool/common_plot/", params).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data.plot_data;
-        this.state.chartParam.y_max =
-          args[0] == "ci"
-            ? res.data.plot_data.max_sample
-            : this.state.max_sample;
         this.setState(
           {
             submitState: 1,
@@ -1336,10 +1326,15 @@ class LineConfidenceInterval extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   {isGroup ? (
@@ -1363,7 +1358,6 @@ class LineConfidenceInterval extends Component {
                       }}
                     />
                   )}
-
                   <ChartSliderInputPlot
                     {...{
                       param: chartParam,
@@ -1376,7 +1370,6 @@ class LineConfidenceInterval extends Component {
                       element_name: "图表透明度"
                     }}
                   />
-
                   <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表样式
@@ -1394,7 +1387,6 @@ class LineConfidenceInterval extends Component {
                       >
                         <span className="check-val">网格线</span>
                       </Checkbox>
-
                       <Checkbox
                         checked={chartParam.point_display}
                         onChange={e =>
@@ -1422,7 +1414,6 @@ class LineConfidenceInterval extends Component {
                       </Checkbox>
                     </div>
                   </div>
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -1436,7 +1427,6 @@ class LineConfidenceInterval extends Component {
                       ]
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -1451,7 +1441,6 @@ class LineConfidenceInterval extends Component {
                       ]
                     }}
                   />
-
                   <ChartSliderInputPlot
                     {...{
                       param: chartParam,
@@ -1464,7 +1453,6 @@ class LineConfidenceInterval extends Component {
                       element_name: "线条粗细"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -1475,7 +1463,6 @@ class LineConfidenceInterval extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       Y轴范围
@@ -1516,10 +1503,15 @@ class LineConfidenceInterval extends Component {
                   </div>
                 </ItemListContainer>
 
-                <ThemeSet
-                  themeState={themeState}
-                  diagramFn={() => this.diagramFn("themeState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: themeState,
+                    diagramFn: () => {
+                      this.diagramFn("themeState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主标题设置"
+                  }}
                 />
                 <ItemListContainer tips={themeState}>
                   <TextStyleComponent
@@ -1536,10 +1528,15 @@ class LineConfidenceInterval extends Component {
                   />
                 </ItemListContainer>
 
-                <XaxisSet
-                  xaxisState={xaxisState}
-                  diagramFn={() => this.diagramFn("xaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisState}>
                   <TextStyleComponent
@@ -1554,7 +1551,6 @@ class LineConfidenceInterval extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1571,10 +1567,15 @@ class LineConfidenceInterval extends Component {
                   />
                 </ItemListContainer>
 
-                <YaxisSet
-                  yaxisState={yaxisState}
-                  diagramFn={() => this.diagramFn("yaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisState}>
                   <TextStyleComponent
@@ -1605,10 +1606,15 @@ class LineConfidenceInterval extends Component {
                   />
                 </ItemListContainer>
                 {isGroup ? (
-                  <LegendSet
-                    legendState={legendState}
-                    diagramFn={() => this.diagramFn("legendState")}
-                    chartOpen={chartOpen}
+                  <CommonSet
+                    {...{
+                      commonState: legendState,
+                      diagramFn: () => {
+                        this.diagramFn("legendState");
+                      },
+                      chartOpen: chartOpen,
+                      name: "图例设置"
+                    }}
                   />
                 ) : null}
 

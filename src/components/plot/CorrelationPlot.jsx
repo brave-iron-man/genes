@@ -2499,7 +2499,6 @@ class CorrelationPlot extends Component {
                       selectList: heatMapcoloArr
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -2516,7 +2515,6 @@ class CorrelationPlot extends Component {
                       disabled: this.state.is_group
                     }}
                   />
-
                   <ChartColorSelect
                     {...{
                       param: chartParam,
@@ -2530,7 +2528,6 @@ class CorrelationPlot extends Component {
                       disabled: chartParam.show_group == "1" ? false : true
                     }}
                   />
-
                   <ColorColpickComponent
                     {...{
                       classType: "chartparam-color",
@@ -2539,7 +2536,6 @@ class CorrelationPlot extends Component {
                       title: "数值颜色"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -2550,7 +2546,6 @@ class CorrelationPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -2566,7 +2561,6 @@ class CorrelationPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -2582,7 +2576,6 @@ class CorrelationPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartCheckBoxPlot
                     {...{
                       param: chartParam,
@@ -2598,7 +2591,6 @@ class CorrelationPlot extends Component {
                       isOther: true
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -2614,7 +2606,6 @@ class CorrelationPlot extends Component {
                       ]
                     }}
                   />
-
                   <ChartSliderInputPlot
                     {...{
                       param: chartParam,
@@ -2627,7 +2618,6 @@ class CorrelationPlot extends Component {
                       step: 0.5
                     }}
                   />
-
                   <ChartSliderInputPlot
                     {...{
                       param: chartParam,
@@ -2641,6 +2631,7 @@ class CorrelationPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -2662,7 +2653,6 @@ class CorrelationPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: parameterParam,
@@ -2673,7 +2663,6 @@ class CorrelationPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: parameterParam,
@@ -2684,7 +2673,6 @@ class CorrelationPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "parameterParam",
@@ -2701,6 +2689,7 @@ class CorrelationPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -2761,6 +2750,7 @@ class CorrelationPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,

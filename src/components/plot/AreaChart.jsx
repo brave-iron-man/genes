@@ -851,7 +851,6 @@ class AreaChart extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartOpacity
                     {...{
                       name: "opacity",
@@ -863,7 +862,6 @@ class AreaChart extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       name: "orderBy",
@@ -879,6 +877,7 @@ class AreaChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -913,7 +912,6 @@ class AreaChart extends Component {
                       color_key: "x_text_color"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: xaxisParam,
@@ -926,6 +924,7 @@ class AreaChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,

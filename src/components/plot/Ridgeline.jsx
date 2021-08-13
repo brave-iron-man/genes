@@ -7,7 +7,6 @@ import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOt
 import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
 import { storageFn } from "../../utils/utils";
 import {
-  colorRgb,
   debounceOther,
   removeColPickMethod,
   dataReorganization,
@@ -27,14 +26,10 @@ import {
   ChartColorSelect,
   ChartSelectPlot,
   ChartRadioComponent,
-  ChartOpacity
+  ChartOpacity,
+  ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
-import {
-  ChartSet,
-  ThemeSet,
-  XaxisSet,
-  YaxisSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -569,9 +564,6 @@ class Ridgeline extends Component {
       if (name == "color_name") {
         this.resizeChange("color_name");
       } else {
-        if (name == "color_type") {
-          this.colorSelectWrap();
-        }
         this.createChart();
       }
     } else if (param == "themeParam") {
@@ -609,6 +601,9 @@ class Ridgeline extends Component {
         yaxisParam: yaxisParam
       },
       () => {
+        if (name == "color_type") {
+          this.colorSelectWrap();
+        }
         this.updateFn();
       }
     );
@@ -998,10 +993,15 @@ class Ridgeline extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <ChartRadioComponent
@@ -1031,35 +1031,15 @@ class Ridgeline extends Component {
                       }}
                     />
                   ) : (
-                    <div
-                      className="color-template-box"
-                      style={{ marginTop: "20px" }}
-                    >
-                      <div
-                        className="color-template"
-                        style={{ marginBottom: "15px" }}
-                      >
-                        <div className="color-template-item1 new-chart-title">
-                          图表颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
-                          <div
-                            style={{ background: chartParam.chart_sign_color }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(chartParam.chart_sign_color)}
-                          </div>
-                          <div className="chartParam-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "chartParam-color",
+                        colpick_color: chartParam.chart_sign_color,
+                        isChart: true,
+                        title: "图表颜色"
+                      }}
+                    />
                   )}
-
                   <ChartOpacity
                     {...{
                       name: "opacity",
@@ -1071,7 +1051,6 @@ class Ridgeline extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param_name: "chartParam",
@@ -1082,40 +1061,25 @@ class Ridgeline extends Component {
                       selectArr: lineShapeArr
                     }}
                   />
-
-                  <div
-                    className="color-template-box"
-                    style={{ marginTop: "20px" }}
-                  >
-                    <div
-                      className="color-template"
-                      style={{ marginBottom: "15px" }}
-                    >
-                      <div className="color-template-item1 new-chart-title">
-                        线条颜色
-                      </div>
-                      <div className="color-template-item2 new-right-element-color">
-                        <div
-                          style={{ background: chartParam.line_style_color }}
-                          className="color-template-bg"
-                        ></div>
-                        <div className="color-template-val">
-                          {colorRgb(chartParam.line_style_color)}
-                        </div>
-                        <div className="line-style-color color-template-icon">
-                          <img
-                            src={require("../../image/color_template.png")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "line-style-color",
+                      colpick_color: chartParam.line_style_color,
+                      isChart: true,
+                      title: "线条颜色"
+                    }}
+                  />
                 </ItemListContainer>
 
-                <ThemeSet
-                  themeState={themeState}
-                  diagramFn={() => this.diagramFn("themeState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: themeState,
+                    diagramFn: () => {
+                      this.diagramFn("themeState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主标题设置"
+                  }}
                 />
                 <ItemListContainer tips={themeState}>
                   <TextStyleComponent
@@ -1132,10 +1096,15 @@ class Ridgeline extends Component {
                   />
                 </ItemListContainer>
 
-                <XaxisSet
-                  xaxisState={xaxisState}
-                  diagramFn={() => this.diagramFn("xaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisState}>
                   <TextStyleComponent
@@ -1150,7 +1119,6 @@ class Ridgeline extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1163,42 +1131,28 @@ class Ridgeline extends Component {
                       isTag: true
                     }}
                   />
-                  <div className="angle">
-                    <div className="angle-item1 new-chart-title">角度</div>
-                    <Select
-                      value={xaxisParam.x_text_rotate}
-                      onChange={value =>
-                        this.formValueChange(
-                          value,
-                          "x_text_rotate",
-                          "xaxisParam"
-                        )
-                      }
-                      className="new-right-element"
-                    >
-                      <Option value="0" key="0">
-                        0
-                      </Option>
-                      <Option value="30" key="30">
-                        30
-                      </Option>
-                      <Option value="45" key="45">
-                        45
-                      </Option>
-                      <Option value="60" key="60">
-                        60
-                      </Option>
-                      <Option value="90" key="90">
-                        90
-                      </Option>
-                    </Select>
-                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "xaxisParam",
+                      param: xaxisParam,
+                      name: "x_text_rotate",
+                      formValueChange: this.formValueChange,
+                      element_name: "角度",
+                      selectArr: [0, 30, 45, 60, 90],
+                      style: { paddingTop: 0 }
+                    }}
+                  />
                 </ItemListContainer>
 
-                <YaxisSet
-                  yaxisState={yaxisState}
-                  diagramFn={() => this.diagramFn("yaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisState}>
                   <TextStyleComponent

@@ -2655,7 +2655,6 @@ class KeggEnrichmentPlot extends Component {
                       color_key: imageType ? "y_title_color" : "y_title_color2"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: yaxisParam,

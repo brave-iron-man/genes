@@ -18,21 +18,15 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import {
-  ChartSet,
-  ThemeSet,
-  XaxisSet,
-  YaxisSet,
-  LegendSet,
-  ParameterSet
-} from "../common/plotCommon/SetComponent";
+import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   TextStyleComponent,
   TagStyleComponent,
   ChartCheckComponent,
   ChartSelectPlot,
   ChartInputPlot,
-  ColorColpickComponent
+  ColorColpickComponent,
+  ChartInputNumberPlot
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -585,7 +579,7 @@ class VolcanoPlot extends Component {
       parameterParam
     );
     plot_param["ylimit"] =
-      parameterParam.ylimit.trim() === "" ? "None" : parameterParam.ylimit;
+      parameterParam.ylimit === "" ? "None" : parameterParam.ylimit;
     params["plot_param"] = plot_param;
     handleFetchPut("/plottool/volcano/", params).then(res => {
       if (res.data.code === 2000) {
@@ -632,7 +626,7 @@ class VolcanoPlot extends Component {
       legendParam
     );
     plot_param["ylimit"] =
-      parameterParam.ylimit.trim() === "" ? "None" : parameterParam.ylimit;
+      parameterParam.ylimit === "" ? "None" : parameterParam.ylimit;
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
     return params;
@@ -1259,10 +1253,15 @@ class VolcanoPlot extends Component {
 
             <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: graphState,
+                    diagramFn: () => {
+                      this.diagramFn("graphState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图表设置"
+                  }}
                 />
                 <ItemListContainer tips={graphState}>
                   <ColorColpickComponent
@@ -1273,7 +1272,6 @@ class VolcanoPlot extends Component {
                       isChart: true
                     }}
                   />
-
                   <ColorColpickComponent
                     {...{
                       classType: "chartparamcolor-nodiff",
@@ -1282,7 +1280,6 @@ class VolcanoPlot extends Component {
                       isChart: true
                     }}
                   />
-
                   <ColorColpickComponent
                     {...{
                       classType: "chartparamcolor-up",
@@ -1291,7 +1288,6 @@ class VolcanoPlot extends Component {
                       isChart: true
                     }}
                   />
-
                   <ChartCheckComponent
                     {...{
                       param: chartParam,
@@ -1302,7 +1298,6 @@ class VolcanoPlot extends Component {
                       check_name: "添加边框"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -1315,10 +1310,15 @@ class VolcanoPlot extends Component {
                   />
                 </ItemListContainer>
 
-                <ParameterSet
-                  parameterState={parameterState}
-                  diagramFn={() => this.diagramFn("parameterState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: parameterState,
+                    diagramFn: () => {
+                      this.diagramFn("parameterState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "参数调整"
+                  }}
                 />
                 <ItemListContainer tips={parameterState}>
                   <ChartInputPlot
@@ -1331,7 +1331,6 @@ class VolcanoPlot extends Component {
                       placeholder: "处理组/对照组的表达差异倍数[1,100]"
                     }}
                   />
-
                   <ChartInputPlot
                     {...{
                       param: parameterParam,
@@ -1342,31 +1341,27 @@ class VolcanoPlot extends Component {
                       placeholder: "[0,1] 最多三位小数"
                     }}
                   />
-
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      y轴限度
-                    </div>
-                    <Input
-                      value={parameterParam.ylimit}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "ylimit",
-                          "parameterParam"
-                        )
-                      }
-                      placeholder="整数值或不填"
-                      className="caption-item2 new-right-element"
-                      type="number"
-                    />
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: parameterParam,
+                      param_name: "parameterParam",
+                      name: "ylimit",
+                      element_name: "Y轴限度",
+                      placeholder: "整数值或不填",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
 
-                <ThemeSet
-                  themeState={themeState}
-                  diagramFn={() => this.diagramFn("themeState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: themeState,
+                    diagramFn: () => {
+                      this.diagramFn("themeState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "主标题设置"
+                  }}
                 />
                 <ItemListContainer tips={themeState}>
                   <TextStyleComponent
@@ -1383,10 +1378,15 @@ class VolcanoPlot extends Component {
                   />
                 </ItemListContainer>
 
-                <XaxisSet
-                  xaxisState={xaxisState}
-                  diagramFn={() => this.diagramFn("xaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: xaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("xaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "X轴设置"
+                  }}
                 />
                 <ItemListContainer tips={xaxisState}>
                   <TextStyleComponent
@@ -1401,7 +1401,6 @@ class VolcanoPlot extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1416,10 +1415,15 @@ class VolcanoPlot extends Component {
                   />
                 </ItemListContainer>
 
-                <YaxisSet
-                  yaxisState={yaxisState}
-                  diagramFn={() => this.diagramFn("yaxisState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: yaxisState,
+                    diagramFn: () => {
+                      this.diagramFn("yaxisState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "Y轴设置"
+                  }}
                 />
                 <ItemListContainer tips={yaxisState}>
                   <TextStyleComponent
@@ -1448,10 +1452,15 @@ class VolcanoPlot extends Component {
                   />
                 </ItemListContainer>
 
-                <LegendSet
-                  legendState={legendState}
-                  diagramFn={() => this.diagramFn("legendState")}
-                  chartOpen={chartOpen}
+                <CommonSet
+                  {...{
+                    commonState: legendState,
+                    diagramFn: () => {
+                      this.diagramFn("legendState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图例设置"
+                  }}
                 />
                 <ItemListContainer tips={legendState}>
                   <TagStyleComponent
