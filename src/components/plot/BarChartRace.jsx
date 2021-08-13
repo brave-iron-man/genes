@@ -353,7 +353,7 @@ class BarChartRace extends Component {
     if (param == "xaxisParam") {
       this.labels_template_x.fill = xaxisParam.x_text_color;
       this.labels_template_x.fontSize = xaxisParam.x_text_size;
-      this.labels_template_x.fontFamily = xaxisParam.x_title_font;
+      this.labels_template_x.fontFamily = xaxisParam.x_text_font;
       this.labels_template_x.rotation = xaxisParam.rotate;
 
       this.xTitle.text = xaxisParam.x_title;
@@ -367,7 +367,7 @@ class BarChartRace extends Component {
     } else {
       this.labels_template_y.fill = yaxisParam.y_text_color;
       this.labels_template_y.fontSize = yaxisParam.y_text_size;
-      this.labels_template_y.fontFamily = yaxisParam.y_title_font;
+      this.labels_template_y.fontFamily = yaxisParam.y_text_font;
 
       this.yTitle.text = yaxisParam.y_title;
       this.yTitle.fill = yaxisParam.y_title_color;
