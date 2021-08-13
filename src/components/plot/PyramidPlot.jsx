@@ -57,8 +57,8 @@ class PyramidPlot extends Component {
       legendState: false,
       numberTagState: false,
       chartParam: {
-        left_color: "#98CB7E",
-        right_color: "#FFAD56",
+        left_color: "#fa863e",
+        right_color: "#2d8dfa",
         image: false,
         padding: 0.3,
         opacity: 1
