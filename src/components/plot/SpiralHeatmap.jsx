@@ -1040,6 +1040,7 @@ class SpiralHeatmap extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1064,6 +1065,7 @@ class SpiralHeatmap extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1088,6 +1090,7 @@ class SpiralHeatmap extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,

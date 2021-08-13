@@ -2470,7 +2470,6 @@ class HeatMapPlot extends Component {
                       selectList: heatMapcoloArr
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -2487,7 +2486,6 @@ class HeatMapPlot extends Component {
                       disabled: is_group
                     }}
                   />
-
                   <ChartColorSelect
                     {...{
                       param: chartParam,
@@ -2501,7 +2499,6 @@ class HeatMapPlot extends Component {
                       disabled: chartParam.show_group == "1" ? false : true
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -2517,7 +2514,6 @@ class HeatMapPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -2533,7 +2529,6 @@ class HeatMapPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   {chartParam.show_name == "cols_rows" ||
                   chartParam.show_name == "rows" ? (
                     <div>
@@ -2562,7 +2557,6 @@ class HeatMapPlot extends Component {
                       </div>
                     </div>
                   ) : null}
-
                   <ChartCheckComponent
                     {...{
                       param: chartParam,
@@ -2575,7 +2569,6 @@ class HeatMapPlot extends Component {
                       check_name: "添加网格线"
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -2591,7 +2584,6 @@ class HeatMapPlot extends Component {
                       ]
                     }}
                   />
-
                   <ChartSliderInputPlot
                     {...{
                       param: chartParam,
@@ -2606,7 +2598,6 @@ class HeatMapPlot extends Component {
                       step: 0.5
                     }}
                   />
-
                   <ChartSliderInputPlot
                     {...{
                       param: chartParam,
@@ -2622,6 +2613,7 @@ class HeatMapPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -2646,6 +2638,7 @@ class HeatMapPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -2669,7 +2662,6 @@ class HeatMapPlot extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -2683,6 +2675,7 @@ class HeatMapPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -2719,6 +2712,7 @@ class HeatMapPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,
@@ -2754,9 +2748,6 @@ class HeatMapPlot extends Component {
                       isTag: true
                     }}
                   />
-
-                  {/* 这是分隔符 */}
-
                   <TextStyleComponent
                     {...{
                       param: legendParam,

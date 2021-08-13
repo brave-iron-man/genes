@@ -976,6 +976,7 @@ class RadarHeatMap extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -998,7 +999,6 @@ class RadarHeatMap extends Component {
                       color_key: "x_text_color"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: xaxisParam,
@@ -1009,6 +1009,7 @@ class RadarHeatMap extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1032,6 +1033,7 @@ class RadarHeatMap extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,
@@ -1056,7 +1058,6 @@ class RadarHeatMap extends Component {
                       ]
                     }}
                   />
-
                   <ChartSliderInputPlot
                     {...{
                       param: legendParam,
@@ -1069,7 +1070,6 @@ class RadarHeatMap extends Component {
                       step: 10
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: legendParam,

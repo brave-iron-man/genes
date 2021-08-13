@@ -1040,7 +1040,6 @@ class Ridgeline extends Component {
                       }}
                     />
                   )}
-
                   <ChartOpacity
                     {...{
                       name: "opacity",
@@ -1052,7 +1051,6 @@ class Ridgeline extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param_name: "chartParam",
@@ -1063,7 +1061,6 @@ class Ridgeline extends Component {
                       selectArr: lineShapeArr
                     }}
                   />
-
                   <ColorColpickComponent
                     {...{
                       classType: "line-style-color",
@@ -1073,6 +1070,7 @@ class Ridgeline extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1097,6 +1095,7 @@ class Ridgeline extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1144,6 +1143,7 @@ class Ridgeline extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,

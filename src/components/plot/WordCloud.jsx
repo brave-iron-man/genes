@@ -579,6 +579,7 @@ class WordCloud extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: tagState,
@@ -609,7 +610,6 @@ class WordCloud extends Component {
                       />
                     </div>
                   </div>
-
                   <ChartInputPlot
                     {...{
                       param: chartParam,
@@ -620,7 +620,6 @@ class WordCloud extends Component {
                       placeholder: "请输入1—10的数字"
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: chartParam,

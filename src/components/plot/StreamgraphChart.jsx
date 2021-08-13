@@ -1336,6 +1336,7 @@ class StreamgraphChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1360,6 +1361,7 @@ class StreamgraphChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1383,7 +1385,6 @@ class StreamgraphChart extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1397,6 +1398,7 @@ class StreamgraphChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1433,6 +1435,7 @@ class StreamgraphChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,

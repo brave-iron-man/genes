@@ -728,7 +728,6 @@ class InteFunnelPlot extends Component {
                       selectList: coloArr
                     }}
                   />
-
                   <ChartSelectPlotType
                     {...{
                       imageTypeArr: imageTypeArr,
@@ -738,7 +737,6 @@ class InteFunnelPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       name: "percentage",
@@ -752,7 +750,6 @@ class InteFunnelPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       name: "percent",
@@ -767,6 +764,7 @@ class InteFunnelPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -790,7 +788,6 @@ class InteFunnelPlot extends Component {
                       color_key: "number_color"
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       name: "format",
@@ -805,6 +802,7 @@ class InteFunnelPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: tagState,

@@ -816,6 +816,7 @@ class CorHeatmap extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -919,7 +920,6 @@ class CorHeatmap extends Component {
                       placeholder: "取值范围≥3，默认值50，整数"
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "parameterParam",
@@ -934,6 +934,7 @@ class CorHeatmap extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: tagState,
@@ -963,6 +964,7 @@ class CorHeatmap extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,
@@ -975,7 +977,6 @@ class CorHeatmap extends Component {
                 />
                 <ItemListContainer tips={legendState}>
                   <div className="third-title">颜色标签</div>
-
                   <ChartSelectPlot
                     {...{
                       param: legendParam,
@@ -987,7 +988,6 @@ class CorHeatmap extends Component {
                       style: { paddingTop: 0 }
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: legendParam,
@@ -1001,7 +1001,6 @@ class CorHeatmap extends Component {
                       placeholder: "取值范围[0-1.2]，默认值0.6"
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: legendParam,

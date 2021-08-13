@@ -23,7 +23,8 @@ import {
   TextStyleComponent,
   TagStyleComponent,
   ChartSelectPlotType,
-  ChartColorSelect
+  ChartColorSelect,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
@@ -1032,22 +1033,20 @@ class CalendarHeatmap extends Component {
                       color_key: "legend_text_color"
                     }}
                   />
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">图例位置</div>
-                    <Radio.Group
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "legend_position",
-                          "legendParam"
-                        )
-                      }
-                      value={legendParam.legend_position}
-                    >
-                      <Radio value="top">上</Radio>
-                      <Radio value="right">右</Radio>
-                    </Radio.Group>
-                  </div>
+                  <ChartRadioComponent
+                    {...{
+                      name: "legend_position",
+                      param: legendParam,
+                      param_name: "legendParam",
+                      element_name: "图例位置",
+                      radioArr: [
+                        { name: "上", value: "top" },
+                        { name: "右", value: "right" }
+                      ],
+                      formValueChange: this.formValueChange,
+                      style: { paddingTop: 0 }
+                    }}
+                  />
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>

@@ -811,6 +811,7 @@ class SignificanceBoxPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -846,6 +847,7 @@ class SignificanceBoxPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -869,7 +871,6 @@ class SignificanceBoxPlot extends Component {
                       font_list: font_list_image
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: yaxisParam,
@@ -882,6 +883,7 @@ class SignificanceBoxPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,
@@ -919,6 +921,7 @@ class SignificanceBoxPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: panelState,

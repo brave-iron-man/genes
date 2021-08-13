@@ -799,7 +799,6 @@ class WordCloudImg extends Component {
                       })}
                     </Select>
                   </div>
-
                   <ChartRadioComponent
                     {...{
                       name: "mask_type",
@@ -813,7 +812,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <div
                     className="chart-color cancel-border-bottom"
                     style={{ marginTop: 0 }}
@@ -906,7 +904,6 @@ class WordCloudImg extends Component {
                       title: "背景颜色"
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: chartParam,
@@ -921,6 +918,7 @@ class WordCloudImg extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: borderLineState,
@@ -953,6 +951,7 @@ class WordCloudImg extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: wordState,
@@ -974,7 +973,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: wordParam,
@@ -988,7 +986,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: wordParam,
@@ -1001,7 +998,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartInputNumberPlot
                     {...{
                       param: wordParam,
@@ -1012,7 +1008,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       name: "repeat",
@@ -1026,7 +1021,6 @@ class WordCloudImg extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSliderInputPlot
                     {...{
                       param: wordParam,
@@ -1039,7 +1033,6 @@ class WordCloudImg extends Component {
                       step: 0.1
                     }}
                   />
-
                   <div className="chart-style cancel-border-bottom">
                     <div
                       className="chart-style-item1 new-chart-title"
@@ -1086,7 +1079,6 @@ class WordCloudImg extends Component {
                       />
                     </div>
                   </div>
-
                   <div className="key-words-container">
                     {wordParam.stopwords.map(item => {
                       return (

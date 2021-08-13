@@ -1188,6 +1188,7 @@ class PCoAEnvfit extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -1229,7 +1230,6 @@ class PCoAEnvfit extends Component {
                       selectArr: p_adjust_arr
                     }}
                   />
-
                   <div
                     className="chart-style cancel-border-bottom"
                     style={{ paddingBottom: 0 }}
@@ -1238,7 +1238,6 @@ class PCoAEnvfit extends Component {
                       长度缩放
                     </div>
                   </div>
-
                   <div
                     className="chart-color cancel-border-bottom"
                     style={{ paddingBottom: 0 }}
@@ -1266,7 +1265,6 @@ class PCoAEnvfit extends Component {
                       style={{ width: "206px", background: "#f5f5f5" }}
                     />
                   </div>
-
                   <div className="chart-color cancel-border-bottom">
                     <div
                       className="chart-style-item1"
@@ -1291,7 +1289,6 @@ class PCoAEnvfit extends Component {
                       style={{ width: "206px", background: "#f5f5f5" }}
                     />
                   </div>
-
                   <ChartRadioComponent
                     {...{
                       param_name: "parameterParam",
@@ -1307,7 +1304,6 @@ class PCoAEnvfit extends Component {
                       ]
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "parameterParam",
@@ -1323,7 +1319,6 @@ class PCoAEnvfit extends Component {
                       ]
                     }}
                   />
-
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       对应因子
@@ -1348,7 +1343,6 @@ class PCoAEnvfit extends Component {
                       disabled={this.state.isFactor}
                     />
                   </div>
-
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       对应分组
@@ -1372,6 +1366,7 @@ class PCoAEnvfit extends Component {
                     />
                   </div>
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1421,7 +1416,6 @@ class PCoAEnvfit extends Component {
                       font_list: font_list_image
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1435,6 +1429,7 @@ class PCoAEnvfit extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1472,6 +1467,7 @@ class PCoAEnvfit extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,

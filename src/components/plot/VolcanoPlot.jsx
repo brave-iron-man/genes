@@ -25,7 +25,8 @@ import {
   ChartCheckComponent,
   ChartSelectPlot,
   ChartInputPlot,
-  ColorColpickComponent
+  ColorColpickComponent,
+  ChartInputNumberPlot
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -578,7 +579,7 @@ class VolcanoPlot extends Component {
       parameterParam
     );
     plot_param["ylimit"] =
-      parameterParam.ylimit.trim() === "" ? "None" : parameterParam.ylimit;
+      parameterParam.ylimit === "" ? "None" : parameterParam.ylimit;
     params["plot_param"] = plot_param;
     handleFetchPut("/plottool/volcano/", params).then(res => {
       if (res.data.code === 2000) {
@@ -625,7 +626,7 @@ class VolcanoPlot extends Component {
       legendParam
     );
     plot_param["ylimit"] =
-      parameterParam.ylimit.trim() === "" ? "None" : parameterParam.ylimit;
+      parameterParam.ylimit === "" ? "None" : parameterParam.ylimit;
     params["data_file"] = plot_file_path;
     params["plot_param"] = plot_param;
     return params;
@@ -1271,7 +1272,6 @@ class VolcanoPlot extends Component {
                       isChart: true
                     }}
                   />
-
                   <ColorColpickComponent
                     {...{
                       classType: "chartparamcolor-nodiff",
@@ -1280,7 +1280,6 @@ class VolcanoPlot extends Component {
                       isChart: true
                     }}
                   />
-
                   <ColorColpickComponent
                     {...{
                       classType: "chartparamcolor-up",
@@ -1289,7 +1288,6 @@ class VolcanoPlot extends Component {
                       isChart: true
                     }}
                   />
-
                   <ChartCheckComponent
                     {...{
                       param: chartParam,
@@ -1300,7 +1298,6 @@ class VolcanoPlot extends Component {
                       check_name: "添加边框"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -1312,6 +1309,7 @@ class VolcanoPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -1333,7 +1331,6 @@ class VolcanoPlot extends Component {
                       placeholder: "处理组/对照组的表达差异倍数[1,100]"
                     }}
                   />
-
                   <ChartInputPlot
                     {...{
                       param: parameterParam,
@@ -1344,26 +1341,18 @@ class VolcanoPlot extends Component {
                       placeholder: "[0,1] 最多三位小数"
                     }}
                   />
-
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      y轴限度
-                    </div>
-                    <Input
-                      value={parameterParam.ylimit}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "ylimit",
-                          "parameterParam"
-                        )
-                      }
-                      placeholder="整数值或不填"
-                      className="caption-item2 new-right-element"
-                      type="number"
-                    />
-                  </div>
+                  <ChartInputNumberPlot
+                    {...{
+                      param: parameterParam,
+                      param_name: "parameterParam",
+                      name: "ylimit",
+                      element_name: "Y轴限度",
+                      placeholder: "整数值或不填",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1388,6 +1377,7 @@ class VolcanoPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1411,7 +1401,6 @@ class VolcanoPlot extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1425,6 +1414,7 @@ class VolcanoPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1461,6 +1451,7 @@ class VolcanoPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,

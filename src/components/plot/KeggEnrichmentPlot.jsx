@@ -2498,6 +2498,7 @@ class KeggEnrichmentPlot extends Component {
                     />
                   </ItemListContainer>
                 )}
+
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -2531,6 +2532,7 @@ class KeggEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -2569,6 +2571,7 @@ class KeggEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -2620,6 +2623,7 @@ class KeggEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -2651,7 +2655,6 @@ class KeggEnrichmentPlot extends Component {
                       color_key: imageType ? "y_title_color" : "y_title_color2"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: yaxisParam,

@@ -1358,7 +1358,6 @@ class LineConfidenceInterval extends Component {
                       }}
                     />
                   )}
-
                   <ChartSliderInputPlot
                     {...{
                       param: chartParam,
@@ -1371,7 +1370,6 @@ class LineConfidenceInterval extends Component {
                       element_name: "图表透明度"
                     }}
                   />
-
                   <div className="chart-style cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       图表样式
@@ -1389,7 +1387,6 @@ class LineConfidenceInterval extends Component {
                       >
                         <span className="check-val">网格线</span>
                       </Checkbox>
-
                       <Checkbox
                         checked={chartParam.point_display}
                         onChange={e =>
@@ -1417,7 +1414,6 @@ class LineConfidenceInterval extends Component {
                       </Checkbox>
                     </div>
                   </div>
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -1431,7 +1427,6 @@ class LineConfidenceInterval extends Component {
                       ]
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -1446,7 +1441,6 @@ class LineConfidenceInterval extends Component {
                       ]
                     }}
                   />
-
                   <ChartSliderInputPlot
                     {...{
                       param: chartParam,
@@ -1459,7 +1453,6 @@ class LineConfidenceInterval extends Component {
                       element_name: "线条粗细"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -1470,7 +1463,6 @@ class LineConfidenceInterval extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       Y轴范围
@@ -1510,6 +1502,7 @@ class LineConfidenceInterval extends Component {
                     </div>
                   </div>
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1534,6 +1527,7 @@ class LineConfidenceInterval extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1557,7 +1551,6 @@ class LineConfidenceInterval extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1573,6 +1566,7 @@ class LineConfidenceInterval extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,

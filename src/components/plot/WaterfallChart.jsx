@@ -811,7 +811,6 @@ class WaterfallChart extends Component {
                       isChart: true
                     }}
                   />
-
                   <ColorColpickComponent
                     {...{
                       classType: "other-all-color",
@@ -820,7 +819,6 @@ class WaterfallChart extends Component {
                       isChart: true
                     }}
                   />
-
                   <ColorColpickComponent
                     {...{
                       classType: "total-all-color",
@@ -829,7 +827,6 @@ class WaterfallChart extends Component {
                       isChart: true
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       name: "line",
@@ -843,7 +840,6 @@ class WaterfallChart extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -855,6 +851,7 @@ class WaterfallChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -878,7 +875,6 @@ class WaterfallChart extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -890,7 +886,6 @@ class WaterfallChart extends Component {
                       color_key: "x_text_color"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: xaxisParam,
@@ -903,6 +898,7 @@ class WaterfallChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,

@@ -993,7 +993,6 @@ class RadarChart extends Component {
                       element_name: "水平线数目"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -1004,7 +1003,6 @@ class RadarChart extends Component {
                       element_name: "线条样式"
                     }}
                   />
-
                   <ChartOpacity
                     {...{
                       name: "opacity_scale",
@@ -1019,6 +1017,7 @@ class RadarChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1043,6 +1042,7 @@ class RadarChart extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,

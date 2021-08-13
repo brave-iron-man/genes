@@ -879,7 +879,6 @@ class RadarArea extends Component {
                       modalContent: this.modalContent
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -895,6 +894,7 @@ class RadarArea extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -918,6 +918,7 @@ class RadarArea extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -941,6 +942,7 @@ class RadarArea extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,

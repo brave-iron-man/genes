@@ -2294,7 +2294,6 @@ class GoEnrichmentPlot extends Component {
                         modalContent: this.modalContent
                       }}
                     />
-
                     <ChartSelectPlotType
                       {...{
                         imageTypeArr: imageTypeArr,
@@ -2312,7 +2311,6 @@ class GoEnrichmentPlot extends Component {
                         }
                       }}
                     />
-
                     <ChartCheckComponent
                       {...{
                         param: chartParam,
@@ -2325,7 +2323,6 @@ class GoEnrichmentPlot extends Component {
                         check_name: "显示数值"
                       }}
                     />
-
                     <ChartSelectPlot
                       {...{
                         param_name: "chartParam",
@@ -2344,7 +2341,6 @@ class GoEnrichmentPlot extends Component {
                         selectArr: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
                       }}
                     />
-
                     <div
                       className="chart-style cancel-border-bottom"
                       style={{ paddingTop: "0px" }}
@@ -2367,7 +2363,6 @@ class GoEnrichmentPlot extends Component {
                         />
                       </div>
                     </div>
-
                     <div
                       className="chart-style cancel-border-bottom"
                       style={{ paddingTop: "0px" }}
@@ -2427,6 +2422,7 @@ class GoEnrichmentPlot extends Component {
                     />
                   </ItemListContainer>
                 )}
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -2465,6 +2461,7 @@ class GoEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -2516,6 +2513,7 @@ class GoEnrichmentPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -2547,7 +2545,6 @@ class GoEnrichmentPlot extends Component {
                       color_key: imageType ? "y_title_color" : "y_title_color2"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: yaxisParam,

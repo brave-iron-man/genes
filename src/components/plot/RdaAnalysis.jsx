@@ -1192,7 +1192,6 @@ class RdaAnalysis extends Component {
                       selectList: colorsList
                     }}
                   />
-
                   <ChartSelectPlotType
                     {...{
                       imageTypeArr: imageTypeArr,
@@ -1203,6 +1202,7 @@ class RdaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -1229,7 +1229,6 @@ class RdaAnalysis extends Component {
                       ]
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param_name: "parameterParam",
@@ -1240,7 +1239,6 @@ class RdaAnalysis extends Component {
                       selectArr: standArr
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param_name: "parameterParam",
@@ -1251,7 +1249,6 @@ class RdaAnalysis extends Component {
                       selectArr: ["none", "sites", "species", "symmetric"]
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "parameterParam",
@@ -1267,7 +1264,6 @@ class RdaAnalysis extends Component {
                       ]
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "parameterParam",
@@ -1283,7 +1279,6 @@ class RdaAnalysis extends Component {
                       ]
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param_name: "parameterParam",
@@ -1295,7 +1290,6 @@ class RdaAnalysis extends Component {
                       disabled: !is_show_species
                     }}
                   />
-
                   <ChartInputPlot
                     {...{
                       param_name: "parameterParam",
@@ -1307,7 +1301,6 @@ class RdaAnalysis extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartRadioComponent
                     {...{
                       param_name: "parameterParam",
@@ -1323,7 +1316,6 @@ class RdaAnalysis extends Component {
                       ]
                     }}
                   />
-
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       对应因子
@@ -1348,7 +1340,6 @@ class RdaAnalysis extends Component {
                       disabled={this.state.isFactor}
                     />
                   </div>
-
                   <div className="chart-color cancel-border-bottom">
                     <div className="chart-style-item1 new-chart-title">
                       对应分组
@@ -1372,6 +1363,7 @@ class RdaAnalysis extends Component {
                     />
                   </div>
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1421,7 +1413,6 @@ class RdaAnalysis extends Component {
                       font_list: font_list_image
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1435,6 +1426,7 @@ class RdaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1472,6 +1464,7 @@ class RdaAnalysis extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,

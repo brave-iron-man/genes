@@ -832,7 +832,6 @@ class Correlation extends Component {
                       })}
                     </Select>
                   </div>
-
                   <ChartSelectPlotType
                     {...{
                       imageTypeArr: imageTypeArr,
@@ -842,7 +841,6 @@ class Correlation extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <div
                     style={{
                       display: chartParam.type == "combine" ? "none" : "block"
@@ -864,7 +862,6 @@ class Correlation extends Component {
                       }}
                     />
                   </div>
-
                   <div
                     style={{
                       display:
@@ -886,7 +883,6 @@ class Correlation extends Component {
                       }}
                     />
                   </div>
-
                   <div
                     style={{
                       display: chartParam.type == "combine" ? "block" : "none"
@@ -902,7 +898,6 @@ class Correlation extends Component {
                         formValueChange: this.formValueChange
                       }}
                     />
-
                     <ChartSelectIconPlot
                       {...{
                         param_name: "chartParam",
@@ -914,7 +909,6 @@ class Correlation extends Component {
                       }}
                     />
                   </div>
-
                   <div
                     style={{
                       display: chartParam.style == "shade" ? "block" : "none"
@@ -930,7 +924,6 @@ class Correlation extends Component {
                         formValueChange: this.formValueChange
                       }}
                     />
-
                     <ColorColpickComponent
                       {...{
                         classType: "shadow-color",
@@ -940,7 +933,6 @@ class Correlation extends Component {
                       }}
                     />
                   </div>
-
                   <ChartRadioComponent
                     {...{
                       param_name: "chartParam",
@@ -954,7 +946,6 @@ class Correlation extends Component {
                       ]
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -966,6 +957,7 @@ class Correlation extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: parameterState,
@@ -990,7 +982,6 @@ class Correlation extends Component {
                       ]
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -1001,7 +992,6 @@ class Correlation extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: chartParam,
@@ -1012,7 +1002,6 @@ class Correlation extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <div
                     style={{
                       display:
@@ -1029,13 +1018,11 @@ class Correlation extends Component {
                         formValueChange: this.formValueChange
                       }}
                     />
-
                     <div className="chart-style cancel-border-bottom">
                       <div className="chart-color-item1 new-chart-title">
                         聚类矩形
                       </div>
                     </div>
-
                     <ChartInputPlot
                       {...{
                         param: chartParam,
@@ -1045,7 +1032,6 @@ class Correlation extends Component {
                         formValueChange: this.formValueChange
                       }}
                     />
-
                     <ColorColpickComponent
                       {...{
                         classType: "rect-color",
@@ -1053,7 +1039,6 @@ class Correlation extends Component {
                         isChart: true
                       }}
                     />
-
                     <ChartInputPlot
                       {...{
                         param: chartParam,
@@ -1065,7 +1050,6 @@ class Correlation extends Component {
                       }}
                     />
                   </div>
-
                   <ChartSwitchPlot
                     {...{
                       param_name: "chartParam",
@@ -1075,7 +1059,6 @@ class Correlation extends Component {
                       element_name: "系数值"
                     }}
                   />
-
                   <div
                     style={{ display: chartParam.addCoef ? "block" : "none" }}
                   >
@@ -1087,7 +1070,6 @@ class Correlation extends Component {
                         title: "系数值颜色"
                       }}
                     />
-
                     <ChartSelectPlot
                       {...{
                         param: chartParam,
@@ -1098,7 +1080,6 @@ class Correlation extends Component {
                         formValueChange: this.formValueChange
                       }}
                     />
-
                     <ChartSelectPlot
                       {...{
                         param: chartParam,
@@ -1110,7 +1091,6 @@ class Correlation extends Component {
                       }}
                     />
                   </div>
-
                   <ChartSwitchPlot
                     {...{
                       param_name: "chartParam",
@@ -1120,7 +1100,6 @@ class Correlation extends Component {
                       element_name: "显著性标识"
                     }}
                   />
-
                   <div
                     style={{ display: chartParam.add_insig ? "block" : "none" }}
                   >
@@ -1134,7 +1113,6 @@ class Correlation extends Component {
                         formValueChange: this.formValueChange
                       }}
                     />
-
                     <ChartSelectPlot
                       {...{
                         param: chartParam,
@@ -1145,7 +1123,6 @@ class Correlation extends Component {
                         formValueChange: this.formValueChange
                       }}
                     />
-
                     <ColorColpickComponent
                       {...{
                         classType: "sign-color",
@@ -1154,7 +1131,6 @@ class Correlation extends Component {
                         title: "标识颜色"
                       }}
                     />
-
                     <ChartSelectPlot
                       {...{
                         param: chartParam,
@@ -1167,6 +1143,7 @@ class Correlation extends Component {
                     />
                   </div>
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: themeState,
@@ -1179,7 +1156,6 @@ class Correlation extends Component {
                 />
                 <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
-
                   <ChartInputPlot
                     {...{
                       param: themeParam,
@@ -1189,7 +1165,6 @@ class Correlation extends Component {
                       element_name: "标题"
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: themeParam,
@@ -1219,6 +1194,7 @@ class Correlation extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: tagState,
@@ -1267,7 +1243,6 @@ class Correlation extends Component {
                       isChart: true
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: tagParam,
@@ -1278,7 +1253,6 @@ class Correlation extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: tagParam,
@@ -1290,6 +1264,7 @@ class Correlation extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: legendState,
@@ -1331,7 +1306,6 @@ class Correlation extends Component {
                       <Option value="n">none</Option>
                     </Select>
                   </div>
-
                   <ChartSelectPlot
                     {...{
                       param: legendParam,
@@ -1342,7 +1316,6 @@ class Correlation extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartSelectPlot
                     {...{
                       param: legendParam,

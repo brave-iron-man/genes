@@ -3241,7 +3241,10 @@ class ChartSelectPlotType extends Component {
 class ChartRadioComponent extends Component {
   render() {
     return (
-      <div className="chart-style cancel-border-bottom">
+      <div
+        className="chart-style cancel-border-bottom"
+        style={this.props.style}
+      >
         <div className="chart-style-item1 new-chart-title">
           {this.props.element_name}
         </div>

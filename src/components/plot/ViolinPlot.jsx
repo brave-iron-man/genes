@@ -972,7 +972,6 @@ class ViolinPlot extends Component {
                       modalContent: this.modalContent
                     }}
                   />
-
                   <ChartCheckComponent
                     {...{
                       param: chartParam,
@@ -983,7 +982,6 @@ class ViolinPlot extends Component {
                       check_name: "添加盒型图"
                     }}
                   />
-
                   <ChartOpacity
                     {...{
                       name: "opacity_scale",
@@ -995,7 +993,6 @@ class ViolinPlot extends Component {
                       formValueChange: this.formValueChange
                     }}
                   />
-
                   <ChartOpacity
                     {...{
                       name: "banwidth_scale",
@@ -1011,6 +1008,7 @@ class ViolinPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: xaxisState,
@@ -1034,7 +1032,6 @@ class ViolinPlot extends Component {
                       color_key: "x_title_color"
                     }}
                   />
-
                   <TagStyleComponent
                     {...{
                       param: xaxisParam,
@@ -1047,6 +1044,7 @@ class ViolinPlot extends Component {
                     }}
                   />
                 </ItemListContainer>
+
                 <CommonSet
                   {...{
                     commonState: yaxisState,
@@ -1081,9 +1079,7 @@ class ViolinPlot extends Component {
                       color_key: "y_text_color"
                     }}
                   />
-
                   <div className="third-title">Y轴</div>
-
                   <div className="family">
                     <div className="family-item1 new-chart-title">取值范围</div>
                     <InputNumber
