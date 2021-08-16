@@ -241,7 +241,8 @@ export default class RingChart extends Component {
   _bandwidth = { x: 0, y: 0 };
 
   componentDidMount() {
-    this.container = document.getElementById("pci-img-svg");
+    this.container = document.querySelector(".pci-img-svg");
+    // this.container = document.getElementById("pci-img-svg");
     const { state } = this.props.location;
     if (state && state.project_id) {
       this.sampleFn("preview");
@@ -1445,15 +1446,28 @@ export default class RingChart extends Component {
     const { plot_data } = this.state;
     if (!plot_data.length) return;
     let svg = document.querySelector(".ring-chart-svg");
-    downloadImg(
-      svg,
-      "交互环形图",
-      type,
-      svg.clientWidth,
-      svg.clientHeight,
-      handleFetchPostJson,
-      message
-    );
+    // console.log(typeof svg);
+    let xml = new XMLSerializer().serializeToString(svg);
+    // console.log(xml);
+
+    xml = xml.replace(/transform/, "data");
+
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "交互环形图",
+      type: type,
+      size: [svg.clientWidth, svg.clientHeight]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(err => {
+        message.error("下载失败！");
+      });
   };
 
   // 绘图放大
@@ -1560,6 +1574,7 @@ export default class RingChart extends Component {
                 }}
                 className={`pci-img-svg ${zoomIn ? " pci-img-svg--zoom" : ""}`}
               >
+                {/* <Icon type="drag" className="pciis-svg-drag" /> */}
                 {/* <div className="pcii-svg-drag">
                   <Icon type="drag" className="pciis-drag-icon" />
                 </div> */}
