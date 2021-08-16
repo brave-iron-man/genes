@@ -26,10 +26,9 @@ import {
   ChartOpacity
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentContainer,
-  ItemListContainer
+  AdjustmentListContainer,
+  CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -896,178 +895,167 @@ class RadarChart extends Component {
               isFontweight={isFontweight}
             />
 
-            <AdjustmentContainer tab={tab}>
-              <ul className="tab-right-ul">
-                <CommonSet
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: graphState,
+                  diagramFn: () => {
+                    this.diagramFn("graphState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <ChartColorSelect
                   {...{
-                    commonState: graphState,
-                    diagramFn: () => {
-                      this.diagramFn("graphState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图表设置"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "color_name",
+                    selectList: coloArr,
+                    formValueChange: this.formValueChange,
+                    isModal: true,
+                    modalContent: this.modalContent
                   }}
                 />
-                <ItemListContainer tips={graphState}>
-                  <ChartColorSelect
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "color_name",
-                      selectList: coloArr,
-                      formValueChange: this.formValueChange,
-                      isModal: true,
-                      modalContent: this.modalContent
-                    }}
-                  />
 
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      图表样式
-                    </div>
-                    <div
-                      className="chart-style-item2"
-                      style={{ width: "100px" }}
-                    >
-                      <Checkbox
-                        checked={chartParam.add_top}
-                        onChange={e =>
-                          this.plotStyleFn(e.target.checked, "add_top")
-                        }
-                      >
-                        <span className="check-val">顶点</span>
-                      </Checkbox>
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.add_legend}
-                        onChange={e =>
-                          this.plotStyleFn(e.target.checked, "add_legend")
-                        }
-                      >
-                        <span className="check-val">图例</span>
-                      </Checkbox>
-                    </div>
+                <div className="chart-style cancel-border-bottom">
+                  <div className="chart-style-item1 new-chart-title">
+                    图表样式
                   </div>
-
-                  <div
-                    className="chart-style cancel-border-bottom"
-                    style={{
-                      position: "relative",
-                      top: "-15px"
-                    }}
-                  >
-                    <div className="chart-style-item1 new-chart-title"></div>
-                    <div
-                      className="chart-style-item2"
-                      style={{ width: "100px" }}
-                    >
-                      <Checkbox
-                        checked={chartParam.x_label}
-                        onChange={e =>
-                          this.plotStyleFn(e.target.checked, "x_label")
-                        }
-                      >
-                        <span className="check-val">水平标签</span>
-                      </Checkbox>
-                    </div>
-                    <div className="chart-style-item2">
-                      <Checkbox
-                        checked={chartParam.area_color}
-                        onChange={e =>
-                          this.plotStyleFn(e.target.checked, "area_color")
-                        }
-                      >
-                        <span className="check-val">区域着色</span>
-                      </Checkbox>
-                    </div>
-                  </div>
-
-                  <ChartInputNumberPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "amount_number",
-                      min: 2,
-                      formValueChange: this.formValueChange,
-                      element_name: "水平线数目"
-                    }}
-                  />
-                  <ChartSelectPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "line_style",
-                      formValueChange: this.formValueChange,
-                      selectArr: lineShapeArr,
-                      element_name: "线条样式"
-                    }}
-                  />
-                  <ChartOpacity
-                    {...{
-                      name: "opacity_scale",
-                      param_name: "chartParam",
-                      param: chartParam,
-                      min: 0,
-                      max: 1,
-                      step: 0.1,
-                      formValueChange: value => {
-                        this.transparencyChange(value, "opacity_scale");
+                  <div className="chart-style-item2" style={{ width: "100px" }}>
+                    <Checkbox
+                      checked={chartParam.add_top}
+                      onChange={e =>
+                        this.plotStyleFn(e.target.checked, "add_top")
                       }
-                    }}
-                  />
-                </ItemListContainer>
+                    >
+                      <span className="check-val">顶点</span>
+                    </Checkbox>
+                  </div>
+                  <div className="chart-style-item2">
+                    <Checkbox
+                      checked={chartParam.add_legend}
+                      onChange={e =>
+                        this.plotStyleFn(e.target.checked, "add_legend")
+                      }
+                    >
+                      <span className="check-val">图例</span>
+                    </Checkbox>
+                  </div>
+                </div>
 
-                <CommonSet
+                <div
+                  className="chart-style cancel-border-bottom"
+                  style={{
+                    position: "relative",
+                    top: "-15px"
+                  }}
+                >
+                  <div className="chart-style-item1 new-chart-title"></div>
+                  <div className="chart-style-item2" style={{ width: "100px" }}>
+                    <Checkbox
+                      checked={chartParam.x_label}
+                      onChange={e =>
+                        this.plotStyleFn(e.target.checked, "x_label")
+                      }
+                    >
+                      <span className="check-val">水平标签</span>
+                    </Checkbox>
+                  </div>
+                  <div className="chart-style-item2">
+                    <Checkbox
+                      checked={chartParam.area_color}
+                      onChange={e =>
+                        this.plotStyleFn(e.target.checked, "area_color")
+                      }
+                    >
+                      <span className="check-val">区域着色</span>
+                    </Checkbox>
+                  </div>
+                </div>
+
+                <ChartInputNumberPlot
                   {...{
-                    commonState: themeState,
-                    diagramFn: () => {
-                      this.diagramFn("themeState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "主标题设置"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "amount_number",
+                    min: 2,
+                    formValueChange: this.formValueChange,
+                    element_name: "水平线数目"
                   }}
                 />
-                <ItemListContainer tips={themeState}>
-                  <TextStyleComponent
-                    {...{
-                      param: themeParam,
-                      param_name: "themeParam",
-                      title: "main_title",
-                      title_font: "main_title_font",
-                      title_size: "main_title_size",
-                      formValueChange: this.formValueChange,
-                      classType: "theme-color",
-                      color_key: "main_title_color"
-                    }}
-                  />
-                </ItemListContainer>
-
-                <CommonSet
+                <ChartSelectPlot
                   {...{
-                    commonState: xaxisState,
-                    diagramFn: () => {
-                      this.diagramFn("xaxisState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "标签设置"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "line_style",
+                    formValueChange: this.formValueChange,
+                    selectArr: lineShapeArr,
+                    element_name: "线条样式"
                   }}
                 />
-                <ItemListContainer tips={xaxisState}>
-                  <TagStyleComponent
-                    {...{
-                      param: xaxisParam,
-                      param_name: "xaxisParam",
-                      text_font: "x_text_font",
-                      text_size: "x_text_size",
-                      formValueChange: this.formValueChange,
-                      classType: "xaxis-text-color",
-                      color_key: "x_text_color"
-                    }}
-                  />
-                </ItemListContainer>
-              </ul>
-            </AdjustmentContainer>
+                <ChartOpacity
+                  {...{
+                    name: "opacity_scale",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    min: 0,
+                    max: 1,
+                    step: 0.1,
+                    formValueChange: value => {
+                      this.transparencyChange(value, "opacity_scale");
+                    }
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: themeState,
+                  diagramFn: () => {
+                    this.diagramFn("themeState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "主标题设置"
+                }}
+              >
+                <TextStyleComponent
+                  {...{
+                    param: themeParam,
+                    param_name: "themeParam",
+                    title: "main_title",
+                    title_font: "main_title_font",
+                    title_size: "main_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "theme-color",
+                    color_key: "main_title_color"
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: xaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("xaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "标签设置"
+                }}
+              >
+                <TagStyleComponent
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    text_font: "x_text_font",
+                    text_size: "x_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "xaxis-text-color",
+                    color_key: "x_text_color"
+                  }}
+                />
+              </CommonSetList>
+            </AdjustmentListContainer>
           </div>
         </div>
       </div>

@@ -23,15 +23,9 @@ import {
   ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentContainer,
-  ItemListContainer
+  AdjustmentListContainer,
+  CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import {
-  ChartSet,
-  ThemeSet,
-  LegendSet,
-  CommonSet
-} from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -63,8 +57,8 @@ class PyramidPlot extends Component {
       legendState: false,
       numberTagState: false,
       chartParam: {
-        left_color: "#98CB7E",
-        right_color: "#FFAD56",
+        left_color: "#fa863e",
+        right_color: "#2d8dfa",
         image: false,
         padding: 0.3,
         opacity: 1
@@ -82,6 +76,12 @@ class PyramidPlot extends Component {
         number_size: "14",
         number_color: "#000000"
       },
+      xaxisParam: {
+        x_text_font: "Arial",
+        x_text_color: "#000000",
+        x_text_size: "12",
+        x_text_rotate: "0"
+      },
       legendParam: {
         legend_title: "",
         legend_title_color: "#000000",
@@ -97,7 +97,7 @@ class PyramidPlot extends Component {
         left: 50,
         right: 120,
         top: 80,
-        bottom: 30
+        bottom: 80
       },
       plot_data: [],
       chartOpen: false
@@ -128,11 +128,18 @@ class PyramidPlot extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, themeParam, legendParam, numberParam } = this.state;
+    let {
+      chartParam,
+      themeParam,
+      legendParam,
+      numberParam,
+      xaxisParam
+    } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
       numberParam: numberParam,
+      xaxisParam: xaxisParam,
       legendParam: legendParam
     };
 
@@ -156,6 +163,9 @@ class PyramidPlot extends Component {
           }
           if (numberParam.hasOwnProperty(key)) {
             param["numberParam"][key] = value;
+          }
+          if (xaxisParam.hasOwnProperty(key)) {
+            param["xaxisParam"][key] = value;
           }
         }
 
@@ -317,7 +327,13 @@ class PyramidPlot extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const { chartParam, themeParam, legendParam, numberParam } = this.state;
+    const {
+      chartParam,
+      themeParam,
+      legendParam,
+      numberParam,
+      xaxisParam
+    } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       this.updateMethod(param, name);
@@ -333,6 +349,20 @@ class PyramidPlot extends Component {
       if (types == "tag") {
         this.updateMethodTag(param);
       }
+    } else if (param == "xaxisParam") {
+      xaxisParam[name] = value;
+      if (name == "x_text_rotate") {
+        d3.selectAll(".xAxis-text-y")
+          .attr(
+            "transform",
+            `rotate(${value} ${value == "90" ? 1 : value == "60" ? 2 : 0} ${
+              value == "90" ? 13 : value == "60" ? 10 : 0
+            })`
+          )
+          .style("text-anchor", value == "0" ? "middle" : "start");
+      } else {
+        this.updateMethodTag(param);
+      }
     } else {
       legendParam[name] = value;
       this.updateMethod(param);
@@ -345,7 +375,8 @@ class PyramidPlot extends Component {
         chartParam: chartParam,
         themeParam: themeParam,
         legendParam: legendParam,
-        numberParam: numberParam
+        numberParam: numberParam,
+        xaxisParam: xaxisParam
       },
       () => {
         if (name == "number") {
@@ -358,12 +389,7 @@ class PyramidPlot extends Component {
 
   updateMethodTag = type => {
     const { xaxisParam, yaxisParam, legendParam, numberParam } = this.state;
-    if (type == "xaxisParam") {
-      d3.selectAll(".xAxis-text")
-        .attr("fill", xaxisParam.x_text_color)
-        .attr("font-size", xaxisParam.x_text_size)
-        .attr("font-family", xaxisParam.x_text_font);
-    } else if (type == "legendParam") {
+    if (type == "legendParam") {
       d3.selectAll(".legend-text-detail")
         .attr("fill", legendParam.legend_text_color)
         .attr("font-size", legendParam.legend_text_size)
@@ -373,6 +399,11 @@ class PyramidPlot extends Component {
         .attr("fill", numberParam.number_color)
         .attr("font-size", numberParam.number_size)
         .attr("font-family", numberParam.number_font);
+    } else if (type == "xaxisParam") {
+      d3.selectAll(".xAxis-text-y")
+        .attr("font-size", xaxisParam.x_text_size)
+        .attr("font-family", xaxisParam.x_text_font)
+        .attr("fill", xaxisParam.x_text_color);
     } else {
       d3.selectAll(".yAxis-text")
         .attr("fill", yaxisParam.y_text_color)
@@ -421,12 +452,19 @@ class PyramidPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    const { themeParam, legendParam, chartParam, numberParam } = this.state;
+    const {
+      themeParam,
+      legendParam,
+      chartParam,
+      numberParam,
+      xaxisParam
+    } = this.state;
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
     this.colorSelect(legendParam, "legend_title_color", ".legend-title-color");
     this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
     this.colorSelect(chartParam, "left_color", ".chartParam-left-color");
     this.colorSelect(chartParam, "right_color", ".chartParam-right-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
     this.colorSelect(numberParam, "number_color", ".number-text-color");
   };
 
@@ -444,6 +482,8 @@ class PyramidPlot extends Component {
           this.updateMethodTag("legendParam");
         } else if (val == ".number-text-color") {
           this.updateMethodTag("numberParam");
+        } else if (val == ".xaxis-text-color") {
+          this.updateMethodTag("xaxisParam");
         } else if (
           val == ".chartParam-left-color" ||
           val == ".chartParam-right-color"
@@ -463,6 +503,7 @@ class PyramidPlot extends Component {
       themeParam,
       legendParam,
       numberParam,
+      xaxisParam,
       project_id
     } = this.state;
     let params = {};
@@ -472,6 +513,7 @@ class PyramidPlot extends Component {
       chartParam,
       themeParam,
       numberParam,
+      xaxisParam,
       legendParam
     );
     params["plot_param"] = plot_param;
@@ -500,6 +542,7 @@ class PyramidPlot extends Component {
       themeParam,
       numberParam,
       legendParam,
+      xaxisParam,
       plot_file_path
     } = this.state;
     let params = {};
@@ -508,6 +551,7 @@ class PyramidPlot extends Component {
       chartParam,
       themeParam,
       numberParam,
+      xaxisParam,
       legendParam
     );
     params["data_file"] = plot_file_path;
@@ -561,6 +605,7 @@ class PyramidPlot extends Component {
       chartParam: stateValue.chartParam,
       themeParam: stateValue.themeParam,
       numberParam: stateValue.numberParam,
+      xaxisParam: stateValue.xaxisParam,
       legendParam: stateValue.legendParam,
       data: stateValue.data,
       columns: stateValue.columns,
@@ -584,7 +629,8 @@ class PyramidPlot extends Component {
       chartParam,
       themeParam,
       numberParam,
-      legendParam
+      legendParam,
+      xaxisParam
     } = this.state;
     const y_max = d3.max(plot_data, d => {
       return d.y;
@@ -678,7 +724,11 @@ class PyramidPlot extends Component {
         (width - margin.right + margin.left - max_xLabel_length) / 2,
         margin.left
       ])
-      .domain([0, y_max]);
+      .domain([
+        0,
+        d3.ticks(0, y_max, 10)[d3.ticks(0, y_max, 10).length - 1] +
+          d3.tickStep(0, y_max, 10)
+      ]);
 
     let yScale_right = d3
       .scaleLinear()
@@ -686,18 +736,76 @@ class PyramidPlot extends Component {
         (width - margin.right + margin.left + max_xLabel_length) / 2,
         width - margin.right
       ])
-      .domain([0, y_max]);
+      .domain([
+        0,
+        d3.ticks(0, y_max, 10)[d3.ticks(0, y_max, 10).length - 1] +
+          d3.tickStep(0, y_max, 10)
+      ]);
 
     let yAxis = d3.axisBottom(yScale_left);
     let yAxis_other = d3.axisBottom(yScale_right);
     svg
       .append("g")
       .attr("transform", `translate(0,${height - margin.bottom})`)
-      .call(yAxis);
+      .call(yAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "xAxis-text-y")
+          .attr(
+            "transform",
+            `rotate(${xaxisParam.x_text_rotate} ${
+              xaxisParam.x_text_rotate == "90"
+                ? 1
+                : xaxisParam.x_text_rotate == "60"
+                ? 2
+                : 0
+            } ${
+              xaxisParam.x_text_rotate == "90"
+                ? 13
+                : xaxisParam.x_text_rotate == "60"
+                ? 10
+                : 0
+            })`
+          )
+          .style(
+            "text-anchor",
+            xaxisParam.x_text_rotate == "0" ? "middle" : "start"
+          )
+          .attr("fill", xaxisParam.x_text_color)
+          .attr("font-size", xaxisParam.x_text_size)
+          .attr("font-family", xaxisParam.x_text_font);
+      });
     svg
       .append("g")
       .attr("transform", `translate(0,${height - margin.bottom})`)
-      .call(yAxis_other);
+      .call(yAxis_other)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "xAxis-text-y")
+          .attr(
+            "transform",
+            `rotate(${xaxisParam.x_text_rotate} ${
+              xaxisParam.x_text_rotate == "90"
+                ? 1
+                : xaxisParam.x_text_rotate == "60"
+                ? 2
+                : 0
+            } ${
+              xaxisParam.x_text_rotate == "90"
+                ? 13
+                : xaxisParam.x_text_rotate == "60"
+                ? 10
+                : 0
+            })`
+          )
+          .style(
+            "text-anchor",
+            xaxisParam.x_text_rotate == "0" ? "middle" : "start"
+          )
+          .attr("fill", xaxisParam.x_text_color)
+          .attr("font-size", xaxisParam.x_text_size)
+          .attr("font-family", xaxisParam.x_text_font);
+      });
 
     let xAxis = d3.axisRight(xScale);
     let xAxis_other = d3.axisLeft(xScale);
@@ -818,7 +926,7 @@ class PyramidPlot extends Component {
       .attr("y", d => {
         return xScale(d.x);
       })
-      .attr("x", yScale_right(0) + 1.8)
+      .attr("x", yScale_right(0) + 1.2)
       .attr("width", 0)
       .attr("height", xScale.bandwidth())
       .attr("fill", chartParam.right_color)
@@ -1055,10 +1163,12 @@ class PyramidPlot extends Component {
       chartParam,
       themeParam,
       numberParam,
+      xaxisParam,
       legendParam,
       chartOpen,
       graphState,
       themeState,
+      xaxisState,
       numberTagState,
       legendState,
       downloadUrl
@@ -1140,182 +1250,231 @@ class PyramidPlot extends Component {
               isFontweight={isFontweight}
             />
 
-            <AdjustmentContainer tab={tab}>
-              <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={graphState}
-                  diagramFn={() => this.diagramFn("graphState")}
-                  chartOpen={chartOpen}
-                />
-                <ItemListContainer tips={graphState}>
-                  <ColorColpickComponent
-                    {...{
-                      classType: "chartParam-left-color",
-                      colpick_color: chartParam.left_color,
-                      isChart: true,
-                      title: "左边颜色"
-                    }}
-                  />
-                  <ColorColpickComponent
-                    {...{
-                      classType: "chartParam-right-color",
-                      colpick_color: chartParam.right_color,
-                      isChart: true,
-                      title: "右边颜色"
-                    }}
-                  />
-                  <ChartOpacity
-                    {...{
-                      name: "opacity",
-                      param_name: "chartParam",
-                      param: chartParam,
-                      min: 0,
-                      max: 1,
-                      step: 0.01,
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-
-                  <ChartCheckComponent
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "image",
-                      element_name: "显示样式",
-                      check_name: "图表镜像",
-                      formValueChange: this.formValueChange,
-                      style: { marginTop: "15px" }
-                    }}
-                  />
-                  <ChartSelectPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "padding",
-                      element_name: "条形间距",
-                      selectArr: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                </ItemListContainer>
-
-                <ThemeSet
-                  themeState={themeState}
-                  diagramFn={() => this.diagramFn("themeState")}
-                  chartOpen={chartOpen}
-                />
-                <ItemListContainer tips={themeState}>
-                  <TextStyleComponent
-                    {...{
-                      param: themeParam,
-                      param_name: "themeParam",
-                      title: "main_title",
-                      title_font: "main_title_font",
-                      title_size: "main_title_size",
-                      formValueChange: this.formValueChange,
-                      classType: "theme-color",
-                      color_key: "main_title_color"
-                    }}
-                  />
-                </ItemListContainer>
-                <CommonSet
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: graphState,
+                  diagramFn: () => {
+                    this.diagramFn("graphState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <ColorColpickComponent
                   {...{
-                    commonState: numberTagState,
-                    diagramFn: () => {
-                      this.diagramFn("numberTagState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "数值标签设置"
+                    classType: "chartParam-left-color",
+                    colpick_color: chartParam.left_color,
+                    isChart: true,
+                    title: "左边颜色"
                   }}
                 />
-                <ItemListContainer tips={numberTagState}>
-                  <ChartCheckComponent
-                    {...{
-                      param: numberParam,
-                      param_name: "numberParam",
-                      name: "number",
-                      element_name: "数值标签",
-                      check_name: "显示",
-                      formValueChange: this.formValueChange,
-                      style: { marginTop: "15px" }
-                    }}
-                  />
-                  {numberParam.number ? (
-                    <div>
-                      <ChartRadioComponent
-                        {...{
-                          param_name: "numberParam",
-                          param: numberParam,
-                          name: "pos",
-                          element_name: "位置",
-                          formValueChange: this.formValueChange,
-                          radioArr: [
-                            { name: "外部", value: true },
-                            { name: "内部", value: false }
-                          ]
-                        }}
-                      />
-
-                      <TagStyleComponent
-                        {...{
-                          param: numberParam,
-                          param_name: "numberParam",
-                          text_font: "number_font",
-                          text_size: "number_size",
-                          formValueChange: (value, name, param_name) => {
-                            this.formValueChange(
-                              value,
-                              name,
-                              param_name,
-                              "tag"
-                            );
-                          },
-                          classType: "number-text-color",
-                          color_key: "number_color",
-                          isTag: true,
-                          style: { display: "none" },
-                          styleOther: { paddingTop: "15px" }
-                        }}
-                      />
-                    </div>
-                  ) : null}
-                </ItemListContainer>
-
-                <LegendSet
-                  legendState={legendState}
-                  diagramFn={() => this.diagramFn("legendState")}
-                  chartOpen={chartOpen}
+                <ColorColpickComponent
+                  {...{
+                    classType: "chartParam-right-color",
+                    colpick_color: chartParam.right_color,
+                    isChart: true,
+                    title: "右边颜色"
+                  }}
                 />
-                <ItemListContainer tips={legendState}>
-                  <TextStyleComponent
-                    {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      title: "legend_title",
-                      title_font: "legend_title_font",
-                      title_size: "legend_title_size",
-                      formValueChange: this.formValueChange,
-                      classType: "legend-title-color",
-                      color_key: "legend_title_color"
-                    }}
-                  />
-                  <TagStyleComponent
-                    {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      text_font: "legend_text_font",
-                      text_size: "legend_text_size",
-                      formValueChange: (value, name, param_name) => {
-                        this.formValueChange(value, name, param_name, "tag");
-                      },
-                      classType: "legend-text-color",
-                      color_key: "legend_text_color",
-                      isTag: true
-                    }}
-                  />
-                </ItemListContainer>
-              </ul>
-            </AdjustmentContainer>
+                <ChartOpacity
+                  {...{
+                    name: "opacity",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    min: 0,
+                    max: 1,
+                    step: 0.01,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+
+                <ChartCheckComponent
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "image",
+                    element_name: "显示样式",
+                    check_name: "图表镜像",
+                    formValueChange: this.formValueChange,
+                    style: { marginTop: "15px" }
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "padding",
+                    element_name: "条形间距",
+                    selectArr: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+                    formValueChange: this.formValueChange
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: themeState,
+                  diagramFn: () => {
+                    this.diagramFn("themeState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "主标题设置"
+                }}
+              >
+                <TextStyleComponent
+                  {...{
+                    param: themeParam,
+                    param_name: "themeParam",
+                    title: "main_title",
+                    title_font: "main_title_font",
+                    title_size: "main_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "theme-color",
+                    color_key: "main_title_color"
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: numberTagState,
+                  diagramFn: () => {
+                    this.diagramFn("numberTagState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "数值标签设置"
+                }}
+              >
+                <ChartCheckComponent
+                  {...{
+                    param: numberParam,
+                    param_name: "numberParam",
+                    name: "number",
+                    element_name: "数值标签",
+                    check_name: "显示",
+                    formValueChange: this.formValueChange,
+                    style: { marginTop: "15px" }
+                  }}
+                />
+                {numberParam.number ? (
+                  <div>
+                    <ChartRadioComponent
+                      {...{
+                        param_name: "numberParam",
+                        param: numberParam,
+                        name: "pos",
+                        element_name: "位置",
+                        formValueChange: this.formValueChange,
+                        radioArr: [
+                          { name: "外部", value: true },
+                          { name: "内部", value: false }
+                        ]
+                      }}
+                    />
+
+                    <TagStyleComponent
+                      {...{
+                        param: numberParam,
+                        param_name: "numberParam",
+                        text_font: "number_font",
+                        text_size: "number_size",
+                        formValueChange: (value, name, param_name) => {
+                          this.formValueChange(value, name, param_name, "tag");
+                        },
+                        classType: "number-text-color",
+                        color_key: "number_color",
+                        isTag: true,
+                        style: { display: "none" },
+                        styleOther: { paddingTop: "15px" }
+                      }}
+                    />
+                  </div>
+                ) : null}
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: xaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("xaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "X轴设置"
+                }}
+              >
+                <TagStyleComponent
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    text_font: "x_text_font",
+                    text_size: "x_text_size",
+                    formValueChange: (value, name, param_name) => {
+                      this.formValueChange(value, name, param_name, "tag");
+                    },
+                    classType: "xaxis-text-color",
+                    color_key: "x_text_color",
+                    isTag: true
+                  }}
+                />
+
+                <ChartSelectPlot
+                  {...{
+                    param_name: "xaxisParam",
+                    param: xaxisParam,
+                    name: "x_text_rotate",
+                    formValueChange: value => {
+                      this.formValueChange(
+                        value,
+                        "x_text_rotate",
+                        "xaxisParam"
+                      );
+                    },
+                    element_name: "旋转角度",
+                    selectArr: [0, 60, 90],
+                    style: { paddingTop: 0 }
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: legendState,
+                  diagramFn: () => {
+                    this.diagramFn("legendState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图例设置"
+                }}
+              >
+                <TextStyleComponent
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    title: "legend_title",
+                    title_font: "legend_title_font",
+                    title_size: "legend_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "legend-title-color",
+                    color_key: "legend_title_color"
+                  }}
+                />
+                <TagStyleComponent
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    text_font: "legend_text_font",
+                    text_size: "legend_text_size",
+                    formValueChange: (value, name, param_name) => {
+                      this.formValueChange(value, name, param_name, "tag");
+                    },
+                    classType: "legend-text-color",
+                    color_key: "legend_text_color",
+                    isTag: true
+                  }}
+                />
+              </CommonSetList>
+            </AdjustmentListContainer>
           </div>
         </div>
       </div>

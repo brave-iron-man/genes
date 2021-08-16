@@ -25,10 +25,9 @@ import {
   ChartCheckComponent
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentContainer,
-  ItemListContainer
+  AdjustmentListContainer,
+  CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
@@ -948,165 +947,160 @@ class ViolinPlot extends Component {
               groupValue={this.state.group}
             />
 
-            <AdjustmentContainer tab={tab}>
-              <ul className="tab-right-ul">
-                <CommonSet
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: graphState,
+                  diagramFn: () => {
+                    this.diagramFn("graphState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <ChartColorSelect
                   {...{
-                    commonState: graphState,
-                    diagramFn: () => {
-                      this.diagramFn("graphState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图表设置"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "color_name",
+                    formValueChange: this.formValueChange,
+                    selectList: coloArr,
+                    isModal: true,
+                    modalContent: this.modalContent
                   }}
                 />
-                <ItemListContainer tips={graphState}>
-                  <ChartColorSelect
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "color_name",
-                      formValueChange: this.formValueChange,
-                      selectList: coloArr,
-                      isModal: true,
-                      modalContent: this.modalContent
-                    }}
-                  />
-                  <ChartCheckComponent
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "add_box",
-                      formValueChange: this.formValueChange,
-                      element_name: "图表样式",
-                      check_name: "添加盒型图"
-                    }}
-                  />
-                  <ChartOpacity
-                    {...{
-                      name: "opacity_scale",
-                      param_name: "chartParam",
-                      param: chartParam,
-                      min: 0,
-                      max: 1,
-                      step: 0.1,
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ChartOpacity
-                    {...{
-                      name: "banwidth_scale",
-                      param_name: "chartParam",
-                      param: chartParam,
-                      min: 0.04,
-                      max: 0.3,
-                      step: 0.005,
-                      formValueChange: this.formValueChange,
-                      element_name: "核函数带宽",
-                      prevIcon: "icon-sharp1",
-                      nextIcon: "icon-smooth"
-                    }}
-                  />
-                </ItemListContainer>
+                <ChartCheckComponent
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "add_box",
+                    formValueChange: this.formValueChange,
+                    element_name: "图表样式",
+                    check_name: "添加盒型图"
+                  }}
+                />
+                <ChartOpacity
+                  {...{
+                    name: "opacity_scale",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    min: 0,
+                    max: 1,
+                    step: 0.1,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartOpacity
+                  {...{
+                    name: "banwidth_scale",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    min: 0.04,
+                    max: 0.3,
+                    step: 0.005,
+                    formValueChange: this.formValueChange,
+                    element_name: "核函数带宽",
+                    prevIcon: "icon-sharp1",
+                    nextIcon: "icon-smooth"
+                  }}
+                />
+              </CommonSetList>
 
-                <CommonSet
+              <CommonSetList
+                {...{
+                  commonState: xaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("xaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "X轴设置"
+                }}
+              >
+                <TextStyleComponent
                   {...{
-                    commonState: xaxisState,
-                    diagramFn: () => {
-                      this.diagramFn("xaxisState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "X轴设置"
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    title: "x_title",
+                    title_font: "x_title_font",
+                    title_size: "x_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "xaxis-color",
+                    color_key: "x_title_color"
                   }}
                 />
-                <ItemListContainer tips={xaxisState}>
-                  <TextStyleComponent
-                    {...{
-                      param: xaxisParam,
-                      param_name: "xaxisParam",
-                      title: "x_title",
-                      title_font: "x_title_font",
-                      title_size: "x_title_size",
-                      formValueChange: this.formValueChange,
-                      classType: "xaxis-color",
-                      color_key: "x_title_color"
-                    }}
-                  />
-                  <TagStyleComponent
-                    {...{
-                      param: xaxisParam,
-                      param_name: "xaxisParam",
-                      text_font: "x_text_font",
-                      text_size: "x_text_size",
-                      formValueChange: this.formValueChange,
-                      classType: "xaxis-text-color",
-                      color_key: "x_text_color"
-                    }}
-                  />
-                </ItemListContainer>
+                <TagStyleComponent
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    text_font: "x_text_font",
+                    text_size: "x_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "xaxis-text-color",
+                    color_key: "x_text_color"
+                  }}
+                />
+              </CommonSetList>
 
-                <CommonSet
+              <CommonSetList
+                {...{
+                  commonState: yaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("yaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "Y轴设置"
+                }}
+              >
+                <TextStyleComponent
                   {...{
-                    commonState: yaxisState,
-                    diagramFn: () => {
-                      this.diagramFn("yaxisState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "Y轴设置"
+                    param: yaxisParam,
+                    param_name: "yaxisParam",
+                    title: "y_title",
+                    title_font: "y_title_font",
+                    title_size: "y_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "yaxis-color",
+                    color_key: "y_title_color"
                   }}
                 />
-                <ItemListContainer tips={yaxisState}>
-                  <TextStyleComponent
-                    {...{
-                      param: yaxisParam,
-                      param_name: "yaxisParam",
-                      title: "y_title",
-                      title_font: "y_title_font",
-                      title_size: "y_title_size",
-                      formValueChange: this.formValueChange,
-                      classType: "yaxis-color",
-                      color_key: "y_title_color"
-                    }}
+                <TagStyleComponent
+                  {...{
+                    param: yaxisParam,
+                    param_name: "yaxisParam",
+                    text_font: "y_text_font",
+                    text_size: "y_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "yaxis-text-color",
+                    color_key: "y_text_color"
+                  }}
+                />
+                <div className="third-title">Y轴</div>
+                <div className="family">
+                  <div className="family-item1 new-chart-title">取值范围</div>
+                  <InputNumber
+                    value={yaxisParam.y_range_min}
+                    onChange={e =>
+                      this.formValueChange(e, "y_range_min", "yaxisParam")
+                    }
+                    type="number"
+                    className="caption-item2"
+                    style={{ width: "85px", marginRight: "15px" }}
+                    max={yaxisParam.y_range_max - 1}
                   />
-                  <TagStyleComponent
-                    {...{
-                      param: yaxisParam,
-                      param_name: "yaxisParam",
-                      text_font: "y_text_font",
-                      text_size: "y_text_size",
-                      formValueChange: this.formValueChange,
-                      classType: "yaxis-text-color",
-                      color_key: "y_text_color"
-                    }}
+                  to
+                  <InputNumber
+                    value={yaxisParam.y_range_max}
+                    min={yaxisParam.y_range_min + 1}
+                    onChange={e =>
+                      this.formValueChange(e, "y_range_max", "yaxisParam")
+                    }
+                    type="number"
+                    className="caption-item2"
+                    style={{ width: "85px", marginLeft: "15px" }}
                   />
-                  <div className="third-title">Y轴</div>
-                  <div className="family">
-                    <div className="family-item1 new-chart-title">取值范围</div>
-                    <InputNumber
-                      value={yaxisParam.y_range_min}
-                      onChange={e =>
-                        this.formValueChange(e, "y_range_min", "yaxisParam")
-                      }
-                      type="number"
-                      className="caption-item2"
-                      style={{ width: "85px", marginRight: "15px" }}
-                      max={yaxisParam.y_range_max - 1}
-                    />
-                    to
-                    <InputNumber
-                      value={yaxisParam.y_range_max}
-                      min={yaxisParam.y_range_min + 1}
-                      onChange={e =>
-                        this.formValueChange(e, "y_range_max", "yaxisParam")
-                      }
-                      type="number"
-                      className="caption-item2"
-                      style={{ width: "85px", marginLeft: "15px" }}
-                    />
-                  </div>
-                </ItemListContainer>
-              </ul>
-            </AdjustmentContainer>
+                </div>
+              </CommonSetList>
+            </AdjustmentListContainer>
           </div>
         </div>
       </div>

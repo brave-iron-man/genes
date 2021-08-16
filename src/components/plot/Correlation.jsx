@@ -5,8 +5,8 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import {
-  AdjustmentContainer,
-  ItemListContainer
+  AdjustmentListContainer,
+  CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -20,7 +20,6 @@ import {
   ChartSwitchPlot
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
-import { CommonSet } from "../common/plotCommon/SetComponent";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -796,539 +795,527 @@ class Correlation extends Component {
               isCorrelation={true}
             />
 
-            <AdjustmentContainer tab={tab}>
-              <ul className="tab-right-ul">
-                <CommonSet
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: graphState,
+                  diagramFn: () => {
+                    this.diagramFn("graphState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <div className="chart-color cancel-border-bottom">
+                  <div className="chart-color-item1 new-chart-title">
+                    图表颜色
+                  </div>
+                  <Select
+                    value={this.state.color_tip}
+                    className="chart-color-select new-right-element"
+                    onChange={value =>
+                      this.formValueChange(value, "color_tip", "chartParam")
+                    }
+                  >
+                    {heatMapcoloArr.map((item, index) => {
+                      return (
+                        <Option key={index} value={item.value}>
+                          <div className="select-icon-column">
+                            <IconFontSymbol icon={item.icon} />
+                            <span>{item.name}</span>
+                          </div>
+                        </Option>
+                      );
+                    })}
+                  </Select>
+                </div>
+                <ChartSelectPlotType
                   {...{
-                    commonState: graphState,
-                    diagramFn: () => {
-                      this.diagramFn("graphState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图表设置"
+                    imageTypeArr: imageTypeArr,
+                    name: "type",
+                    param: chartParam,
+                    param_name: "chartParam",
+                    formValueChange: this.formValueChange
                   }}
                 />
-                <ItemListContainer tips={graphState}>
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      图表颜色
-                    </div>
-                    <Select
-                      value={this.state.color_tip}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "color_tip", "chartParam")
-                      }
-                    >
-                      {heatMapcoloArr.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.value}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </Select>
-                  </div>
-                  <ChartSelectPlotType
+                <div
+                  style={{
+                    display: chartParam.type == "combine" ? "none" : "block"
+                  }}
+                >
+                  <ChartSelectIconPlot
                     {...{
-                      imageTypeArr: imageTypeArr,
-                      name: "type",
-                      param: chartParam,
                       param_name: "chartParam",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <div
-                    style={{
-                      display: chartParam.type == "combine" ? "none" : "block"
-                    }}
-                  >
-                    <ChartSelectIconPlot
-                      {...{
-                        param_name: "chartParam",
-                        name: "style",
-                        param: chartParam,
-                        element_name: "图形样式",
-                        selectIconList:
-                          chartParam.type == "gfull" ||
-                          chartParam.type == "gupper" ||
-                          chartParam.type == "glower"
-                            ? plot_arr_other
-                            : plot_arr,
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                  </div>
-                  <div
-                    style={{
-                      display:
+                      name: "style",
+                      param: chartParam,
+                      element_name: "图形样式",
+                      selectIconList:
                         chartParam.type == "gfull" ||
                         chartParam.type == "gupper" ||
                         chartParam.type == "glower"
-                          ? "block"
-                          : "none"
-                    }}
-                  >
-                    <ChartSelectPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "gg_theme",
-                        selectArr: theme_arr,
-                        element_name: "主题样式",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                  </div>
-                  <div
-                    style={{
-                      display: chartParam.type == "combine" ? "block" : "none"
-                    }}
-                  >
-                    <ChartSelectIconPlot
-                      {...{
-                        param_name: "chartParam",
-                        name: "upper_style",
-                        param: chartParam,
-                        element_name: "上三角样式",
-                        selectIconList: plot_arr,
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                    <ChartSelectIconPlot
-                      {...{
-                        param_name: "chartParam",
-                        name: "lower_style",
-                        param: chartParam,
-                        element_name: "下三角样式",
-                        selectIconList: plot_arr,
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                  </div>
-                  <div
-                    style={{
-                      display: chartParam.style == "shade" ? "block" : "none"
-                    }}
-                  >
-                    <ChartSelectPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "addshade",
-                        selectArr: shadow_arr,
-                        element_name: "添加阴影",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                    <ColorColpickComponent
-                      {...{
-                        classType: "shadow-color",
-                        colpick_color: chartParam.shade_col,
-                        isChart: true,
-                        title: "阴影颜色"
-                      }}
-                    />
-                  </div>
-                  <ChartRadioComponent
-                    {...{
-                      param_name: "chartParam",
-                      param: chartParam,
-                      name: "diag",
-                      element_name: "显示对角",
-                      formValueChange: this.formValueChange,
-                      radioArr: [
-                        { name: "显示", value: true },
-                        { name: "隐藏", value: false }
-                      ]
-                    }}
-                  />
-                  <ChartSelectPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "family",
-                      selectArr: ["sans", "serif", "mono"],
-                      element_name: "全局字体",
+                          ? plot_arr_other
+                          : plot_arr,
                       formValueChange: this.formValueChange
                     }}
                   />
-                </ItemListContainer>
-
-                <CommonSet
-                  {...{
-                    commonState: parameterState,
-                    diagramFn: () => {
-                      this.diagramFn("parameterState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "参数调整"
-                  }}
-                />
-                <ItemListContainer tips={parameterState}>
-                  <ChartRadioComponent
-                    {...{
-                      param_name: "chartParam",
-                      param: chartParam,
-                      name: "scale",
-                      element_name: "数据处理",
-                      formValueChange: this.formValueChange,
-                      radioArr: [
-                        { name: "无", value: "none" },
-                        { name: "log10", value: "log10" }
-                      ]
-                    }}
-                  />
-                  <ChartSelectPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "cor_method",
-                      selectArr: ["pearson", "kendall", "spearman"],
-                      element_name: "相关性算法",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ChartSelectPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "order_cor",
-                      selectArr: sort_arr,
-                      element_name: "排序方式",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <div
-                    style={{
-                      display:
-                        chartParam.order_cor == "hclust" ? "block" : "none"
-                    }}
-                  >
-                    <ChartSelectPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "hclust_method",
-                        selectArr: clustering_arr,
-                        element_name: "聚类方式",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        聚类矩形
-                      </div>
-                    </div>
-                    <ChartInputPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "rect_num",
-                        element_name: "数目",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                    <ColorColpickComponent
-                      {...{
-                        classType: "rect-color",
-                        colpick_color: chartParam.rect_col,
-                        isChart: true
-                      }}
-                    />
-                    <ChartInputPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "rect_lwd",
-                        element_name: "宽度",
-                        placeholder: "整数[1,5]",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                  </div>
-                  <ChartSwitchPlot
-                    {...{
-                      param_name: "chartParam",
-                      param: chartParam,
-                      name: "addCoef",
-                      formValueChange: this.formValueChange,
-                      element_name: "系数值"
-                    }}
-                  />
-                  <div
-                    style={{ display: chartParam.addCoef ? "block" : "none" }}
-                  >
-                    <ColorColpickComponent
-                      {...{
-                        classType: "correlation-color",
-                        colpick_color: chartParam.number_col,
-                        isChart: true,
-                        title: "系数值颜色"
-                      }}
-                    />
-                    <ChartSelectPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "number_cex",
-                        selectArr: correlation_arr,
-                        element_name: "系数值大小",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                    <ChartSelectPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "number_digits",
-                        selectArr: number_arr,
-                        element_name: "小数位数",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                  </div>
-                  <ChartSwitchPlot
-                    {...{
-                      param_name: "chartParam",
-                      param: chartParam,
-                      name: "add_insig",
-                      formValueChange: this.formValueChange,
-                      element_name: "显著性标识"
-                    }}
-                  />
-                  <div
-                    style={{ display: chartParam.add_insig ? "block" : "none" }}
-                  >
-                    <ChartSelectPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "sig_level",
-                        selectArr: [0.01, 0.05],
-                        element_name: "显著水平",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                    <ChartSelectPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "insig",
-                        selectArr: sign_arr,
-                        element_name: "标识类型",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                    <ColorColpickComponent
-                      {...{
-                        classType: "sign-color",
-                        colpick_color: chartParam.pch_col,
-                        isChart: true,
-                        title: "标识颜色"
-                      }}
-                    />
-                    <ChartSelectPlot
-                      {...{
-                        param: chartParam,
-                        param_name: "chartParam",
-                        name: "pch_cex",
-                        selectArr: correlation_arr,
-                        element_name: "标识大小",
-                        formValueChange: this.formValueChange
-                      }}
-                    />
-                  </div>
-                </ItemListContainer>
-
-                <CommonSet
-                  {...{
-                    commonState: themeState,
-                    diagramFn: () => {
-                      this.diagramFn("themeState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "主标题设置"
-                  }}
-                />
-                <ItemListContainer tips={themeState}>
-                  <div className="third-title">文本样式</div>
-                  <ChartInputPlot
-                    {...{
-                      param: themeParam,
-                      param_name: "themeParam",
-                      name: "main_title",
-                      formValueChange: this.formValueChange,
-                      element_name: "标题"
-                    }}
-                  />
-                  <ChartSelectPlot
-                    {...{
-                      param: themeParam,
-                      param_name: "themeParam",
-                      name: "main_cex",
-                      selectArr: [
-                        "0.2",
-                        "0.5",
-                        "0.8",
-                        "1",
-                        "1.2",
-                        "1.5",
-                        "1.8",
-                        "2",
-                        "2.5",
-                        "3"
-                      ],
-                      element_name: "字体",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ColorColpickComponent
-                    {...{
-                      classType: "theme-color",
-                      colpick_color: themeParam.main_col,
-                      style: { paddingTop: 15 }
-                    }}
-                  />
-                </ItemListContainer>
-
-                <CommonSet
-                  {...{
-                    commonState: tagState,
-                    diagramFn: () => {
-                      this.diagramFn("tagState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "标签设置"
-                  }}
-                />
-                <ItemListContainer tips={tagState}>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      位置
-                    </div>
-                    <Select
-                      value={tagParam.tl_pos}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "tl_pos", "tagParam")
-                      }
-                      disabled={
-                        chartParam.type == "gfull" ||
-                        chartParam.type == "gupper" ||
-                        chartParam.type == "glower"
-                          ? true
-                          : false
-                      }
-                    >
-                      {(chartParam.type == "gfull" ||
+                </div>
+                <div
+                  style={{
+                    display:
+                      chartParam.type == "gfull" ||
                       chartParam.type == "gupper" ||
                       chartParam.type == "glower"
-                        ? tag_obj["full"]
-                        : tag_obj[chartParam.type]
-                      ).map((item, index) => (
-                        <Option key={index} value={item.value}>
-                          {item.name}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
+                        ? "block"
+                        : "none"
+                  }}
+                >
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "gg_theme",
+                      selectArr: theme_arr,
+                      element_name: "主题样式",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                </div>
+                <div
+                  style={{
+                    display: chartParam.type == "combine" ? "block" : "none"
+                  }}
+                >
+                  <ChartSelectIconPlot
+                    {...{
+                      param_name: "chartParam",
+                      name: "upper_style",
+                      param: chartParam,
+                      element_name: "上三角样式",
+                      selectIconList: plot_arr,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <ChartSelectIconPlot
+                    {...{
+                      param_name: "chartParam",
+                      name: "lower_style",
+                      param: chartParam,
+                      element_name: "下三角样式",
+                      selectIconList: plot_arr,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                </div>
+                <div
+                  style={{
+                    display: chartParam.style == "shade" ? "block" : "none"
+                  }}
+                >
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "addshade",
+                      selectArr: shadow_arr,
+                      element_name: "添加阴影",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
                   <ColorColpickComponent
                     {...{
-                      classType: "tag-color",
-                      colpick_color: tagParam.tl_col,
+                      classType: "shadow-color",
+                      colpick_color: chartParam.shade_col,
+                      isChart: true,
+                      title: "阴影颜色"
+                    }}
+                  />
+                </div>
+                <ChartRadioComponent
+                  {...{
+                    param_name: "chartParam",
+                    param: chartParam,
+                    name: "diag",
+                    element_name: "显示对角",
+                    formValueChange: this.formValueChange,
+                    radioArr: [
+                      { name: "显示", value: true },
+                      { name: "隐藏", value: false }
+                    ]
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "family",
+                    selectArr: ["sans", "serif", "mono"],
+                    element_name: "全局字体",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: parameterState,
+                  diagramFn: () => {
+                    this.diagramFn("parameterState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "参数调整"
+                }}
+              >
+                <ChartRadioComponent
+                  {...{
+                    param_name: "chartParam",
+                    param: chartParam,
+                    name: "scale",
+                    element_name: "数据处理",
+                    formValueChange: this.formValueChange,
+                    radioArr: [
+                      { name: "无", value: "none" },
+                      { name: "log10", value: "log10" }
+                    ]
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "cor_method",
+                    selectArr: ["pearson", "kendall", "spearman"],
+                    element_name: "相关性算法",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "order_cor",
+                    selectArr: sort_arr,
+                    element_name: "排序方式",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <div
+                  style={{
+                    display: chartParam.order_cor == "hclust" ? "block" : "none"
+                  }}
+                >
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "hclust_method",
+                      selectArr: clustering_arr,
+                      element_name: "聚类方式",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <div className="chart-style cancel-border-bottom">
+                    <div className="chart-color-item1 new-chart-title">
+                      聚类矩形
+                    </div>
+                  </div>
+                  <ChartInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "rect_num",
+                      element_name: "数目",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <ColorColpickComponent
+                    {...{
+                      classType: "rect-color",
+                      colpick_color: chartParam.rect_col,
                       isChart: true
                     }}
                   />
-                  <ChartSelectPlot
+                  <ChartInputPlot
                     {...{
-                      param: tagParam,
-                      param_name: "tagParam",
-                      name: "tl_cex",
-                      selectArr: correlation_arr,
-                      element_name: "大小",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "rect_lwd",
+                      element_name: "宽度",
+                      placeholder: "整数[1,5]",
                       formValueChange: this.formValueChange
                     }}
                   />
-                  <ChartSelectPlot
-                    {...{
-                      param: tagParam,
-                      param_name: "tagParam",
-                      name: "tl_srt",
-                      selectArr: [0, 30, 45, 60, 270],
-                      element_name: "标签角度",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                </ItemListContainer>
-
-                <CommonSet
+                </div>
+                <ChartSwitchPlot
                   {...{
-                    commonState: legendState,
-                    diagramFn: () => {
-                      this.diagramFn("legendState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "图例设置"
+                    param_name: "chartParam",
+                    param: chartParam,
+                    name: "addCoef",
+                    formValueChange: this.formValueChange,
+                    element_name: "系数值"
                   }}
                 />
-                <ItemListContainer tips={legendState}>
-                  <div className="chart-style cancel-border-bottom">
-                    <div className="chart-color-item1 new-chart-title">
-                      位置
-                      <Tooltip
-                        placement="top"
-                        title="该参数只有当“图形类型”选择“full”时候生效"
-                      >
-                        <Icon
-                          type="question-circle"
-                          style={{
-                            marginLeft: "5px",
-                            fontSize: "14px",
-                            cursor: "pointer",
-                            color: "rgba(0, 0, 0, 0.4)"
-                          }}
-                        />
-                      </Tooltip>
-                    </div>
-                    <Select
-                      value={legendParam.cl_pos}
-                      className="chart-color-select new-right-element"
-                      onChange={value =>
-                        this.formValueChange(value, "cl_pos", "legendParam")
-                      }
-                    >
-                      <Option value="r">right</Option>
-                      <Option value="b">bottom</Option>
-                      <Option value="n">none</Option>
-                    </Select>
-                  </div>
-                  <ChartSelectPlot
+                <div style={{ display: chartParam.addCoef ? "block" : "none" }}>
+                  <ColorColpickComponent
                     {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      name: "cl_length",
-                      selectArr: sign_number,
-                      element_name: "标签数目",
-                      formValueChange: this.formValueChange
+                      classType: "correlation-color",
+                      colpick_color: chartParam.number_col,
+                      isChart: true,
+                      title: "系数值颜色"
                     }}
                   />
                   <ChartSelectPlot
                     {...{
-                      param: legendParam,
-                      param_name: "legendParam",
-                      name: "cl_cex",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "number_cex",
                       selectArr: correlation_arr,
-                      element_name: "大小",
+                      element_name: "系数值大小",
                       formValueChange: this.formValueChange
                     }}
                   />
-                </ItemListContainer>
-              </ul>
-            </AdjustmentContainer>
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "number_digits",
+                      selectArr: number_arr,
+                      element_name: "小数位数",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                </div>
+                <ChartSwitchPlot
+                  {...{
+                    param_name: "chartParam",
+                    param: chartParam,
+                    name: "add_insig",
+                    formValueChange: this.formValueChange,
+                    element_name: "显著性标识"
+                  }}
+                />
+                <div
+                  style={{ display: chartParam.add_insig ? "block" : "none" }}
+                >
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "sig_level",
+                      selectArr: [0.01, 0.05],
+                      element_name: "显著水平",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "insig",
+                      selectArr: sign_arr,
+                      element_name: "标识类型",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <ColorColpickComponent
+                    {...{
+                      classType: "sign-color",
+                      colpick_color: chartParam.pch_col,
+                      isChart: true,
+                      title: "标识颜色"
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "pch_cex",
+                      selectArr: correlation_arr,
+                      element_name: "标识大小",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                </div>
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: themeState,
+                  diagramFn: () => {
+                    this.diagramFn("themeState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "主标题设置"
+                }}
+              >
+                <div className="third-title">文本样式</div>
+                <ChartInputPlot
+                  {...{
+                    param: themeParam,
+                    param_name: "themeParam",
+                    name: "main_title",
+                    formValueChange: this.formValueChange,
+                    element_name: "标题"
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: themeParam,
+                    param_name: "themeParam",
+                    name: "main_cex",
+                    selectArr: [
+                      "0.2",
+                      "0.5",
+                      "0.8",
+                      "1",
+                      "1.2",
+                      "1.5",
+                      "1.8",
+                      "2",
+                      "2.5",
+                      "3"
+                    ],
+                    element_name: "字体",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ColorColpickComponent
+                  {...{
+                    classType: "theme-color",
+                    colpick_color: themeParam.main_col,
+                    style: { paddingTop: 15 }
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: tagState,
+                  diagramFn: () => {
+                    this.diagramFn("tagState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "标签设置"
+                }}
+              >
+                <div className="chart-style cancel-border-bottom">
+                  <div className="chart-color-item1 new-chart-title">位置</div>
+                  <Select
+                    value={tagParam.tl_pos}
+                    className="chart-color-select new-right-element"
+                    onChange={value =>
+                      this.formValueChange(value, "tl_pos", "tagParam")
+                    }
+                    disabled={
+                      chartParam.type == "gfull" ||
+                      chartParam.type == "gupper" ||
+                      chartParam.type == "glower"
+                        ? true
+                        : false
+                    }
+                  >
+                    {(chartParam.type == "gfull" ||
+                    chartParam.type == "gupper" ||
+                    chartParam.type == "glower"
+                      ? tag_obj["full"]
+                      : tag_obj[chartParam.type]
+                    ).map((item, index) => (
+                      <Option key={index} value={item.value}>
+                        {item.name}
+                      </Option>
+                    ))}
+                  </Select>
+                </div>
+                <ColorColpickComponent
+                  {...{
+                    classType: "tag-color",
+                    colpick_color: tagParam.tl_col,
+                    isChart: true
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: tagParam,
+                    param_name: "tagParam",
+                    name: "tl_cex",
+                    selectArr: correlation_arr,
+                    element_name: "大小",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: tagParam,
+                    param_name: "tagParam",
+                    name: "tl_srt",
+                    selectArr: [0, 30, 45, 60, 270],
+                    element_name: "标签角度",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: legendState,
+                  diagramFn: () => {
+                    this.diagramFn("legendState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图例设置"
+                }}
+              >
+                <div className="chart-style cancel-border-bottom">
+                  <div className="chart-color-item1 new-chart-title">
+                    位置
+                    <Tooltip
+                      placement="top"
+                      title="该参数只有当“图形类型”选择“full”时候生效"
+                    >
+                      <Icon
+                        type="question-circle"
+                        style={{
+                          marginLeft: "5px",
+                          fontSize: "14px",
+                          cursor: "pointer",
+                          color: "rgba(0, 0, 0, 0.4)"
+                        }}
+                      />
+                    </Tooltip>
+                  </div>
+                  <Select
+                    value={legendParam.cl_pos}
+                    className="chart-color-select new-right-element"
+                    onChange={value =>
+                      this.formValueChange(value, "cl_pos", "legendParam")
+                    }
+                  >
+                    <Option value="r">right</Option>
+                    <Option value="b">bottom</Option>
+                    <Option value="n">none</Option>
+                  </Select>
+                </div>
+                <ChartSelectPlot
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    name: "cl_length",
+                    selectArr: sign_number,
+                    element_name: "标签数目",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    name: "cl_cex",
+                    selectArr: correlation_arr,
+                    element_name: "大小",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+              </CommonSetList>
+            </AdjustmentListContainer>
             {this.state.tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
