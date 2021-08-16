@@ -724,7 +724,11 @@ class PyramidPlot extends Component {
         (width - margin.right + margin.left - max_xLabel_length) / 2,
         margin.left
       ])
-      .domain([0, y_max]);
+      .domain([
+        0,
+        d3.ticks(0, y_max, 10)[d3.ticks(0, y_max, 10).length - 1] +
+          d3.tickStep(0, y_max, 10)
+      ]);
 
     let yScale_right = d3
       .scaleLinear()
@@ -732,7 +736,11 @@ class PyramidPlot extends Component {
         (width - margin.right + margin.left + max_xLabel_length) / 2,
         width - margin.right
       ])
-      .domain([0, y_max]);
+      .domain([
+        0,
+        d3.ticks(0, y_max, 10)[d3.ticks(0, y_max, 10).length - 1] +
+          d3.tickStep(0, y_max, 10)
+      ]);
 
     let yAxis = d3.axisBottom(yScale_left);
     let yAxis_other = d3.axisBottom(yScale_right);
@@ -918,7 +926,7 @@ class PyramidPlot extends Component {
       .attr("y", d => {
         return xScale(d.x);
       })
-      .attr("x", yScale_right(0) + 1.8)
+      .attr("x", yScale_right(0) + 1.2)
       .attr("width", 0)
       .attr("height", xScale.bandwidth())
       .attr("fill", chartParam.right_color)
