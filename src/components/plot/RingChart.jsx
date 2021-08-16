@@ -580,6 +580,58 @@ export default class RingChart extends Component {
     }, 1000);
   };
 
+  // 拖拽
+  dragFn = () => {
+    let countX = 0;
+    let countY = 0;
+    var drag = document.querySelector("#dragIcon");
+    var dragBox = document.querySelector("#panel");
+    drag.onmousedown = function (ev) {
+      let lastX = null;
+      let lastY = null;
+      document.onmousemove = function (ev) {
+        let e = ev || window.event;
+
+        if (lastX === null || lastY === null) {
+          lastX = e.clientX;
+          lastY = e.clientY;
+          return;
+        }
+
+        if ($(document).width() > document.documentElement.clientWidth) {
+          if (lastX > e.clientX) {
+            countX = 0;
+          } else {
+            countX += 10;
+          }
+        } else {
+          countX = 0;
+        }
+
+        if ($(document).height() > document.documentElement.clientHeight) {
+          if (lastY > e.clientY) {
+            countY = 0;
+          } else {
+            countY += 10;
+          }
+        } else {
+          countY = 0;
+        }
+
+        dragBox.style.width = e.clientX + countX + 5 + "px";
+        dragBox.style.height = e.clientY + countY + 5 + "px";
+        $(document).scrollLeft($(document).width());
+        $(document).scrollTop($(document).height());
+        lastX = e.clientX;
+        lastY = e.clientY;
+      };
+
+      document.onmouseup = function () {
+        document.onmousemove = document.onmouseup = null;
+      };
+    };
+  };
+
   // 绘图
   _render = () => {
     let { width, height, plot_data } = this.state;
@@ -1098,8 +1150,8 @@ export default class RingChart extends Component {
       .call(g =>
         g
           .append("text")
-          // .attr("dy", "1em")
-          .style("dominant-baseline", "text-before-edge")
+          .attr("dy", "1em")
+          // .style("dominant-baseline", "text-before-edge")
           .attr("transform", `translate(${h + spacing}, 0)`)
           .text((d, i) => {
             if (sSeq) {
@@ -1454,6 +1506,7 @@ export default class RingChart extends Component {
       isFontweight,
       plot_file_path,
 
+      height,
       zoomIn,
       columns,
       dataSource,
@@ -1477,7 +1530,12 @@ export default class RingChart extends Component {
       <div className="plot">
         <div className="plot-content">
           <ZoomOutComponent zoomOut={zoomIn} zoomOutFn={this.zoomInFn} />
-          <div className="plot-content-item1">
+          <div
+            className="plot-content-item1"
+            style={{
+              paddingBottom: 0
+            }}
+          >
             {/* 绘图标题 */}
             <CloudTitleComponent
               title="交互环形图"
@@ -1495,11 +1553,17 @@ export default class RingChart extends Component {
                 onClick={this.zoomOutFn}
                 style={{
                   position: "absolute",
+                  // position: "static",
                   width: "100%",
                   height: "100%"
+                  // overflow: "auto"
                 }}
                 className={`pci-img-svg ${zoomIn ? " pci-img-svg--zoom" : ""}`}
-              ></div>
+              >
+                {/* <div className="pcii-svg-drag">
+                  <Icon type="drag" className="pciis-drag-icon" />
+                </div> */}
+              </div>
             </div>
           </div>
           <div className="plot-content-item2">
