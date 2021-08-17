@@ -427,17 +427,26 @@ class WordCloudImg extends Component {
     });
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
       borderLineParam,
       wordParam,
-      plot_file_path
+      plot_file_path,
+      project_id
     } = this.state;
-    let plot_param = Object.assign({}, chartParam, borderLineParam, wordParam);
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      borderLineParam,
+      wordParam
+    );
+    if (submit) {
+      params.data_file = plot_file_path;
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -472,7 +481,7 @@ class WordCloudImg extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
+    let params = this.paramsFn(true);
     if (
       params.plot_param.mask_type == "custom" &&
       params.plot_param.mask == ""
@@ -529,7 +538,6 @@ class WordCloudImg extends Component {
   };
 
   updateImg = () => {
-    const { project_id, chartParam, borderLineParam, wordParam } = this.state;
     if (!this.state.updateState) {
       return false;
     }
@@ -537,15 +545,7 @@ class WordCloudImg extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    const plot_param = Object.assign(
-      {},
-      chartParam,
-      borderLineParam,
-      wordParam
-    );
-    const params = {};
-    params["project_id"] = project_id;
-    params["plot_param"] = plot_param;
+    let params = this.paramsFn(false);
     if (
       params.plot_param.mask_type == "custom" &&
       params.plot_param.mask == ""

@@ -402,7 +402,7 @@ class ViolinPlot extends Component {
     if (this.state.submitState !== 0) {
       return false;
     }
-    let params = this.paramsFn();
+    let params = this.paramsFn(true);
     if (params.group == "none") {
       message.warning("请选择分组信息！");
       return false;
@@ -438,19 +438,25 @@ class ViolinPlot extends Component {
     });
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
       xaxisParam,
       yaxisParam,
       plot_file_path,
-      group
+      group,
+      project_id
     } = this.state;
-    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
-    params["group"] = group == "none" ? "none" : group == "true" ? true : false;
+    params.plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    if (submit) {
+      params["data_file"] = plot_file_path;
+      params["group"] =
+        group == "none" ? "none" : group == "true" ? true : false;
+    } else {
+      params.project_id = project_id;
+    }
+
     return params;
   };
 
@@ -474,27 +480,24 @@ class ViolinPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
-    let params = {};
-    params["project_id"] = project_id;
-    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
-    params["plot_param"] = plot_param;
-    handleFetchPostJson("/plottool/violin_update/", params).then(res => {
-      if (res.data.code === 2000) {
-        this.setState(
-          {
-            project_id: res.data.project_id,
-            submitState: 1,
-            tab: 1
-          },
-          () => {
-            this.saveArg();
-          }
-        );
-      } else {
-        message.error(res.data.message);
+    handleFetchPostJson("/plottool/violin_update/", this.paramsFn(false)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.setState(
+            {
+              project_id: res.data.project_id,
+              submitState: 1,
+              tab: 1
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+        } else {
+          message.error(res.data.message);
+        }
       }
-    });
+    );
   });
 
   downloadButton = () => {

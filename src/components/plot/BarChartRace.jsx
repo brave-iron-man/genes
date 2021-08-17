@@ -596,63 +596,30 @@ class BarChartRace extends Component {
     });
   };
 
-  submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
-    this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
-    });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
-      if (res.data.code === 2000) {
-        this.setState(
-          {
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            chartOpen: true,
-            project_id: res.data.project_id,
-            chartData: res.data.plot_data.plot_data || []
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange();
-          }
-        );
-      } else {
-        this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
-        });
-        message.error(res.data.message);
-      }
-    });
-  };
-
-  paramsFn = () => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
       xaxisParam,
       yaxisParam,
       tagParam,
-      plot_file_path
+      plot_file_path,
+      project_id
     } = this.state;
-    let plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       chartParam,
       xaxisParam,
       tagParam,
       yaxisParam
     );
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
-    params["plot_name"] = "RaceBarplot";
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.plot_name = "RaceBarplot";
+    } else {
+      params.project_id = project_id;
+    }
+
     return params;
   };
 
@@ -676,25 +643,48 @@ class BarChartRace extends Component {
     setItem("BarChartRace", plotparams);
   };
 
-  updateFn = debounceOther(() => {
-    const {
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      tagParam,
-      project_id
-    } = this.state;
-    let params = {};
-    params["project_id"] = project_id;
-    let plot_param = Object.assign(
-      {},
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      tagParam
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              chartData: res.data.plot_data.plot_data || []
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.error(res.data.message);
+        }
+      }
     );
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/common_plot/", params).then(res => {
+  };
+
+  updateFn = debounceOther(() => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {

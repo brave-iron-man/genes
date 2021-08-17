@@ -639,18 +639,18 @@ class CalendarHeatmap extends Component {
     });
   };
 
-  updateFn = debounceOther(() => {
+  paramsFn = submit => {
     const {
       chartParam,
       themeParam,
       xaxisParam,
       yaxisParam,
       legendParam,
+      plot_file_path,
       project_id
     } = this.state;
     let params = {};
-    params["project_id"] = project_id;
-    let plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       chartParam,
       themeParam,
@@ -658,78 +658,13 @@ class CalendarHeatmap extends Component {
       yaxisParam,
       legendParam
     );
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/common_plot/", params).then(res => {
-      if (res.data.code === 2000) {
-        this.saveArg();
-        this.resizeChange();
-      } else {
-        message.error(res.data.message);
-      }
-    });
-  });
-
-  paramsFn = () => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      plot_file_path
-    } = this.state;
-    let params = {};
-    const plot_param = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    );
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
-    params["plot_name"] = "CalendarPlot";
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.plot_name = "CalendarPlot";
+    } else {
+      params.project_id = project_id;
+    }
     return params;
-  };
-
-  submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
-    this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
-    });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
-      if (res.data.code === 2000) {
-        let chartData = res.data.plot_data.plot_data;
-        this.setState(
-          {
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            chartOpen: true,
-            project_id: res.data.project_id,
-            chartData: chartData
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange();
-          }
-        );
-      } else {
-        this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
-        });
-        message.error(res.data.message);
-      }
-    });
   };
 
   saveArg = () => {
@@ -752,6 +687,58 @@ class CalendarHeatmap extends Component {
     };
     setItem("CalendarHeatmap", plotparams);
   };
+
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          let chartData = res.data.plot_data.plot_data;
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              chartData: chartData
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.error(res.data.message);
+        }
+      }
+    );
+  };
+
+  updateFn = debounceOther(() => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.saveArg();
+        this.resizeChange();
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
 
   downloadButton = value => {
     const { width, height } = this.state;

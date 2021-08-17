@@ -437,7 +437,7 @@ class CorHeatmap extends Component {
     });
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
@@ -445,18 +445,22 @@ class CorHeatmap extends Component {
       parameterParam,
       tagParam,
       plot_file_path,
-      plot_file_path2
+      plot_file_path2,
+      project_id
     } = this.state;
-    let plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       chartParam,
       parameterParam,
       legendParam,
       tagParam
     );
-    params["data_file"] = plot_file_path;
-    params["factor_file"] = plot_file_path2;
-    params["plot_param"] = plot_param;
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.factor_file = plot_file_path2;
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -497,7 +501,7 @@ class CorHeatmap extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/corheat/", this.paramsFn())
+    handleFetchPostJson("/plottool/corheat/", this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -542,13 +546,6 @@ class CorHeatmap extends Component {
   };
 
   updateImg = () => {
-    const {
-      project_id,
-      chartParam,
-      parameterParam,
-      legendParam,
-      tagParam
-    } = this.state;
     if (!this.state.updateState) {
       return false;
     }
@@ -556,17 +553,7 @@ class CorHeatmap extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    const plot_param = Object.assign(
-      {},
-      chartParam,
-      parameterParam,
-      legendParam,
-      tagParam
-    );
-    const params = {};
-    params["project_id"] = project_id;
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/corheat/", params).then(res => {
+    handleFetchPut("/plottool/corheat/", this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"
@@ -577,7 +564,6 @@ class CorHeatmap extends Component {
         download_obj["pdf"] = res.data.plot_data.pdf.down_url;
         download_obj["png"] = res.data.plot_data.png.down_url;
         download_obj["table"] = res.data.plot_data.table;
-
         this.setState(
           {
             project_path:

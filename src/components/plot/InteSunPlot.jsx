@@ -381,12 +381,7 @@ class InteSunPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const { chartParam, themeParam, tagParam, project_id } = this.state;
-    let params = {};
-    params["project_id"] = project_id;
-    let plot_param = Object.assign({}, chartParam, themeParam, tagParam);
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/common_plot/", params).then(res => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -405,13 +400,22 @@ class InteSunPlot extends Component {
     });
   });
 
-  paramsFn = () => {
-    const { chartParam, themeParam, tagParam, plot_file_path } = this.state;
+  paramsFn = submit => {
+    const {
+      chartParam,
+      themeParam,
+      tagParam,
+      plot_file_path,
+      project_id
+    } = this.state;
     let params = {};
-    const plot_param = Object.assign({}, chartParam, themeParam, tagParam);
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
-    params["plot_name"] = "InteSunPlot";
+    params.plot_param = Object.assign({}, chartParam, themeParam, tagParam);
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.plot_name = "InteSunPlot";
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -427,32 +431,33 @@ class InteSunPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
-      if (res.data.code === 2000) {
-        console.log(res.data);
-        const plot_data = res.data.plot_data.plot_data;
-        this.setState(
-          {
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            chartOpen: true,
-            project_id: res.data.project_id,
-            plot_data: plot_data
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange();
-          }
-        );
-      } else {
-        this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
-        });
-        message.error(res.data.message);
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          const plot_data = res.data.plot_data.plot_data;
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              plot_data: plot_data
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.error(res.data.message);
+        }
       }
-    });
+    );
   };
 
   saveArg = () => {

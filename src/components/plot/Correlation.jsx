@@ -518,24 +518,28 @@ class Correlation extends Component {
     });
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
       themeParam,
       tagParam,
       legendParam,
-      plot_file_path
+      plot_file_path,
+      project_id
     } = this.state;
-    let plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       tagParam,
       chartParam,
       themeParam,
       legendParam
     );
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
+    if (submit) {
+      params.data_file = plot_file_path;
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -573,7 +577,7 @@ class Correlation extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/cor/", this.paramsFn())
+    handleFetchPostJson("/plottool/cor/", this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -618,13 +622,6 @@ class Correlation extends Component {
   };
 
   updateImg = () => {
-    const {
-      project_id,
-      chartParam,
-      themeParam,
-      tagParam,
-      legendParam
-    } = this.state;
     if (!this.state.updateState) {
       return false;
     }
@@ -632,17 +629,7 @@ class Correlation extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    const plot_param = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      tagParam,
-      legendParam
-    );
-    const params = {};
-    params["project_id"] = project_id;
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/cor/", params).then(res => {
+    handleFetchPut("/plottool/cor/", this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"

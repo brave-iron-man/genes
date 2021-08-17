@@ -740,7 +740,7 @@ class PCoAEnvfit extends Component {
     });
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
@@ -751,9 +751,10 @@ class PCoAEnvfit extends Component {
       legendParam,
       plot_file_path,
       plot_file_path2,
-      plot_file_path3
+      plot_file_path3,
+      project_id
     } = this.state;
-    let plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       chartParam,
       themeParam,
@@ -762,10 +763,13 @@ class PCoAEnvfit extends Component {
       yaxisParam,
       legendParam
     );
-    params["data_file"] = plot_file_path;
-    params["factor_file"] = plot_file_path2;
-    params["group_file"] = plot_file_path3;
-    params["plot_param"] = plot_param;
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.factor_file = plot_file_path2;
+      params.group_file = plot_file_path3;
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -816,7 +820,7 @@ class PCoAEnvfit extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/pcoa/", this.paramsFn())
+    handleFetchPostJson("/plottool/pcoa/", this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -861,15 +865,6 @@ class PCoAEnvfit extends Component {
   };
 
   updateImg = () => {
-    const {
-      project_id,
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      parameterParam
-    } = this.state;
     if (!this.state.updateState) {
       return false;
     }
@@ -877,19 +872,7 @@ class PCoAEnvfit extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    const plot_param = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      parameterParam
-    );
-    const params = {};
-    params["project_id"] = project_id;
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/pcoa/", params).then(res => {
+    handleFetchPut("/plottool/pcoa/", this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"

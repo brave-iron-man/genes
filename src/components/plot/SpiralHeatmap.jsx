@@ -660,28 +660,8 @@ class SpiralHeatmap extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      project_id
-    } = this.state;
-    let params = {};
-    params["project_id"] = project_id;
-    let plot_param = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    );
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/common_plot/", params).then(res => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
-        this.chartOpen = true;
         this.saveArg();
         this.resizeChange();
       } else {
@@ -690,17 +670,18 @@ class SpiralHeatmap extends Component {
     });
   });
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const {
       chartParam,
       themeParam,
       xaxisParam,
       yaxisParam,
       legendParam,
-      plot_file_path
+      plot_file_path,
+      project_id
     } = this.state;
     let params = {};
-    const plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       chartParam,
       themeParam,
@@ -708,9 +689,12 @@ class SpiralHeatmap extends Component {
       yaxisParam,
       legendParam
     );
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
-    params["plot_name"] = "SpiralHeatmap";
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.plot_name = "SpiralHeatmap";
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -726,31 +710,33 @@ class SpiralHeatmap extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
-      if (res.data.code === 2000) {
-        let chartData = res.data.plot_data.plot_data;
-        this.setState(
-          {
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            chartOpen: true,
-            project_id: res.data.project_id,
-            chartData: chartData
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange("color_name");
-          }
-        );
-      } else {
-        this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
-        });
-        message.error(res.data.message);
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          let chartData = res.data.plot_data.plot_data;
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              chartData: chartData
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.error(res.data.message);
+        }
       }
-    });
+    );
   };
 
   saveArg = () => {
