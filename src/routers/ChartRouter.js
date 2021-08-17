@@ -213,6 +213,9 @@ const AsyncDumbbellPlot = asyncComponent(() =>
 const AsyncPyramidPlot = asyncComponent(() =>
   import("../components/plot/PyramidPlot")
 );
+const AsyncInteSunPlot = asyncComponent(() =>
+  import("../components/plot/InteSunPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -392,6 +395,7 @@ class ChartRouter extends React.Component {
           path="/chart/PyramidDiagram"
           component={AsyncPyramidPlot}
         />
+        <Route exact path="/chart/InteSunPlot" component={AsyncInteSunPlot} />
       </Switch>
     );
   }

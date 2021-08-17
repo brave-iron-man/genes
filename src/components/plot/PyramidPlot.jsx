@@ -726,8 +726,8 @@ class PyramidPlot extends Component {
       ])
       .domain([
         0,
-        d3.ticks(0, y_max, 10)[d3.ticks(0, y_max, 10).length - 1] +
-          d3.tickStep(0, y_max, 10)
+        d3.ticks(0, y_max, 5)[d3.ticks(0, y_max, 5).length - 1] +
+          d3.tickStep(0, y_max, 5)
       ]);
 
     let yScale_right = d3
@@ -738,12 +738,12 @@ class PyramidPlot extends Component {
       ])
       .domain([
         0,
-        d3.ticks(0, y_max, 10)[d3.ticks(0, y_max, 10).length - 1] +
-          d3.tickStep(0, y_max, 10)
+        d3.ticks(0, y_max, 5)[d3.ticks(0, y_max, 5).length - 1] +
+          d3.tickStep(0, y_max, 5)
       ]);
 
-    let yAxis = d3.axisBottom(yScale_left);
-    let yAxis_other = d3.axisBottom(yScale_right);
+    let yAxis = d3.axisBottom(yScale_left).ticks(5);
+    let yAxis_other = d3.axisBottom(yScale_right).ticks(5);
     svg
       .append("g")
       .attr("transform", `translate(0,${height - margin.bottom})`)
