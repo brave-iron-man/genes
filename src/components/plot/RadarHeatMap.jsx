@@ -659,51 +659,57 @@ class RadarHeatMap extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
-      if (res.data.code === 2000) {
-        this.setState(
-          {
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            chartOpen: true,
-            project_id: res.data.project_id,
-            chartData: res.data.plot_data.plot_data || []
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange("color_name");
-          }
-        );
-      } else {
-        this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
-        });
-        message.error(res.data.message);
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              chartData: res.data.plot_data.plot_data || []
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.error(res.data.message);
+        }
       }
-    });
+    );
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
       xaxisParam,
       yaxisParam,
       legendParam,
-      plot_file_path
+      plot_file_path,
+      project_id
     } = this.state;
-    let plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       chartParam,
       xaxisParam,
       yaxisParam,
       legendParam
     );
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
-    params["plot_name"] = "InteOriHeatmap";
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.plot_name = "InteOriHeatmap";
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -728,12 +734,7 @@ class RadarHeatMap extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
-    let params = {};
-    params["project_id"] = project_id;
-    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/common_plot/", params).then(res => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {

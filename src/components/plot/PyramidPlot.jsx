@@ -498,26 +498,7 @@ class PyramidPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const {
-      chartParam,
-      themeParam,
-      legendParam,
-      numberParam,
-      xaxisParam,
-      project_id
-    } = this.state;
-    let params = {};
-    params["project_id"] = project_id;
-    let plot_param = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      numberParam,
-      xaxisParam,
-      legendParam
-    );
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/common_plot/", params).then(res => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -536,17 +517,18 @@ class PyramidPlot extends Component {
     });
   });
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const {
       chartParam,
       themeParam,
       numberParam,
       legendParam,
       xaxisParam,
-      plot_file_path
+      plot_file_path,
+      project_id
     } = this.state;
     let params = {};
-    const plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       chartParam,
       themeParam,
@@ -554,9 +536,12 @@ class PyramidPlot extends Component {
       xaxisParam,
       legendParam
     );
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
-    params["plot_name"] = "PyramidDiagram";
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.plot_name = "PyramidDiagram";
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -572,31 +557,33 @@ class PyramidPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
-      if (res.data.code === 2000) {
-        const plot_data = res.data.plot_data.plot_data;
-        this.setState(
-          {
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            chartOpen: true,
-            project_id: res.data.project_id,
-            plot_data: plot_data
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange();
-          }
-        );
-      } else {
-        this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
-        });
-        message.error(res.data.message);
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          const plot_data = res.data.plot_data.plot_data;
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              plot_data: plot_data
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.error(res.data.message);
+        }
       }
-    });
+    );
   };
 
   saveArg = () => {
@@ -726,8 +713,8 @@ class PyramidPlot extends Component {
       ])
       .domain([
         0,
-        d3.ticks(0, y_max, 10)[d3.ticks(0, y_max, 10).length - 1] +
-          d3.tickStep(0, y_max, 10)
+        d3.ticks(0, y_max, 5)[d3.ticks(0, y_max, 5).length - 1] +
+          d3.tickStep(0, y_max, 5)
       ]);
 
     let yScale_right = d3
@@ -738,12 +725,12 @@ class PyramidPlot extends Component {
       ])
       .domain([
         0,
-        d3.ticks(0, y_max, 10)[d3.ticks(0, y_max, 10).length - 1] +
-          d3.tickStep(0, y_max, 10)
+        d3.ticks(0, y_max, 5)[d3.ticks(0, y_max, 5).length - 1] +
+          d3.tickStep(0, y_max, 5)
       ]);
 
-    let yAxis = d3.axisBottom(yScale_left);
-    let yAxis_other = d3.axisBottom(yScale_right);
+    let yAxis = d3.axisBottom(yScale_left).ticks(5);
+    let yAxis_other = d3.axisBottom(yScale_right).ticks(5);
     svg
       .append("g")
       .attr("transform", `translate(0,${height - margin.bottom})`)

@@ -545,54 +545,6 @@ class AxisBreak extends Component {
     });
   };
 
-  submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
-    this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
-    });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn()).then(res => {
-      if (res.data.code === 2000) {
-        this.setState(
-          {
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            chartOpen: true,
-            project_id: res.data.project_id,
-            chartData: res.data.plot_data.plot_data || []
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange("color_name");
-          }
-        );
-      } else {
-        this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
-        });
-        message.error(res.data.message);
-      }
-    });
-  };
-
-  paramsFn = () => {
-    const params = {};
-    const { chartParam, xaxisParam, yaxisParam, plot_file_path } = this.state;
-    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
-    params["plot_name"] = "InteBreakBarplot";
-    return params;
-  };
-
   saveArg = () => {
     const stateValue = this.state;
     const plotparams = {
@@ -612,13 +564,67 @@ class AxisBreak extends Component {
     setItem("AxisBreak", plotparams);
   };
 
+  paramsFn = submit => {
+    const params = {};
+    const {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      plot_file_path,
+      project_id
+    } = this.state;
+    params.plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.plot_name = "InteBreakBarplot";
+    } else {
+      params.project_id = project_id;
+    }
+    return params;
+  };
+
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              chartData: res.data.plot_data.plot_data || []
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.error(res.data.message);
+        }
+      }
+    );
+  };
+
   updateFn = debounceOther(() => {
-    const { chartParam, xaxisParam, yaxisParam, project_id } = this.state;
-    let params = {};
-    params["project_id"] = project_id;
-    let plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/common_plot/", params).then(res => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {

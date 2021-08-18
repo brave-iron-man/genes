@@ -1,0 +1,807 @@
+import React, { Component } from "react";
+import Highcharts from "highcharts";
+import sunburst from "highcharts/modules/sunburst";
+import { Menu, Dropdown, Icon, message } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import { storageFn } from "../../utils/utils";
+import {
+  debounceOther,
+  removeColPickMethod,
+  dataReorganization,
+  setItem,
+  getItem,
+  removeItem
+} from "../../utils/tableMethods";
+import {
+  TagStyleComponent,
+  TextStyleComponent,
+  valueArr,
+  coloArr,
+  ChartColorSelect,
+  ChartCheckComponent
+} from "../common/analysisCommon/FormComponent";
+import {
+  AdjustmentListContainer,
+  CommonSetList
+} from "../common/plotCommon/AdjustmentContainer";
+import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import $ from "jquery";
+sunburst(Highcharts);
+
+class InteSunPlot extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      downloadUrl: "",
+      project_id: "",
+      tab: 0,
+      plot_file_path: "",
+      select: false,
+      error: "",
+      cloudFile: false,
+      fileState: 0,
+      submitState: 0,
+      uploadState: false,
+      columns: [],
+      data: [],
+      submitTxt: "提交绘图",
+      isFontweight: false,
+      graphState: false,
+      themeState: false,
+      chartParam: {
+        color_name: "first_color"
+      },
+      themeParam: {
+        main_title: "",
+        main_title_font: "Arial",
+        main_title_size: "14",
+        main_title_color: "#000000"
+      },
+      tagParam: {
+        tag_font: "Arial",
+        tag_color: "#ffffff",
+        tag_size: "14",
+        tag_enabled: true
+      },
+      width: 0,
+      height: 0,
+      plot_data: [],
+      chartOpen: false
+    };
+    this.timeOut = null;
+  }
+
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    if (getItem("InteSunPlot")) {
+      var plot = getItem("InteSunPlot");
+      this.setState(
+        {
+          ...plot
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    let { chartParam, themeParam, tagParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      tagParam: tagParam
+    };
+    handleFetchPostJson("/plottool/common_result/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          plot_data = res.data.plot_data.plot_data,
+          param_data = res.data.param_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (chartParam.hasOwnProperty(key)) {
+            param["chartParam"][key] = value;
+          }
+          if (themeParam.hasOwnProperty(key)) {
+            param["themeParam"][key] = value;
+          }
+          if (tagParam.hasOwnProperty(key)) {
+            param["tagParam"][key] = value;
+          }
+        }
+        let data = dataReorganization(data_file.show_data);
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            chartOpen: true,
+            isFontweight: true,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("plot-content-img-box");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.95
+          },
+          () => {
+            this.createChart();
+          }
+        );
+      }
+    }
+  };
+
+  componentDidUpdate() {
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false,
+          submitState: 0,
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.getCloudData(this.props.args.path);
+        }
+      );
+    }
+  }
+
+  getCloudData = path => {
+    getShowTableResponse(path).then(res => {
+      let obj = getShowTable(res);
+      this.setState(
+        {
+          ...obj
+        },
+        () => {
+          this.timeOut = setTimeout(() => {
+            this.setState({
+              uploadState: false,
+              error: ""
+            });
+          }, 3000);
+        }
+      );
+    });
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    removeItem("InteSunPlot");
+    clearTimeout(this.timeOut);
+  }
+
+  sampleFn = isFontweight => {
+    handleFetchGet("/plottool/common_sample/?plot_type=InteSunPlot").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          const plot_data = res.data.json.plot_data;
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              plot_data: plot_data
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
+      }
+    );
+  };
+
+  showUpload = () => {
+    this.setState({
+      select: !this.state.select,
+      error: ""
+    });
+  };
+
+  fileTab = index => {
+    if (!storageFn("token") && index !== 3) {
+      return false;
+    } else if (index === 3) {
+      this.sampleFn(true);
+    }
+    if (index === 2) {
+      this.props.args.cloudFile(1);
+      this.setState({
+        cloudFile: true
+      });
+    }
+    this.setState({
+      fileState: index,
+      select: false
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  diagramFn = name => {
+    if (!storageFn("token") || !this.state.chartOpen) return;
+    this.colorSelectWrap();
+    this.setState({
+      [name]: !this.state[name]
+    });
+  };
+
+  formValueChange = (value, name, param) => {
+    const { chartParam, themeParam, tagParam } = this.state;
+    if (param == "chartParam") {
+      chartParam[name] = value;
+      this.updateMethod(param, name);
+    } else if (param == "themeParam") {
+      themeParam[name] = value;
+      this.updateMethod(param);
+    } else {
+      tagParam[name] = value;
+      this.updateMethod(param, name);
+    }
+    this.setState(
+      {
+        chartParam: chartParam,
+        themeParam: themeParam,
+        tagParam: tagParam
+      },
+      () => {
+        if (name == "tag_enabled") {
+          this.colorSelectWrap();
+        }
+        this.updateFn();
+      }
+    );
+  };
+
+  updateMethod = (type, name) => {
+    const { chartParam, themeParam, tagParam } = this.state;
+    if (type == "chartParam") {
+      if (name == "color_name") {
+        this.createChart();
+      }
+    } else if (type == "themeParam") {
+      this.InteSunPlot.update({
+        title: {
+          text: themeParam.main_title,
+          style: {
+            color: themeParam.main_title_color,
+            fontSize: themeParam.main_title_size,
+            fontFamily: themeParam.main_title_font
+          }
+        }
+      });
+    } else {
+      if (name == "tag_enabled") {
+        this.InteSunPlot.update({
+          series: [
+            {
+              dataLabels: {
+                enabled: tagParam.tag_enabled
+              }
+            }
+          ]
+        });
+      } else {
+        this.InteSunPlot.update({
+          series: [
+            {
+              dataLabels: {
+                style: {
+                  color: tagParam.tag_color,
+                  fontFamily: tagParam.tag_font,
+                  fontSize: tagParam.tag_size
+                }
+              }
+            }
+          ]
+        });
+      }
+    }
+  };
+
+  colorSelectWrap = () => {
+    const { themeParam, tagParam } = this.state;
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(tagParam, "tag_color", ".tag-text-color");
+  };
+
+  colorSelect = (param, key, val) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: param[key],
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        if (val == ".theme-color") {
+          this.updateMethod("themeParam");
+        } else {
+          this.updateMethod("tagParam");
+        }
+        this.forceUpdate();
+        this.updateFn();
+        $(val).colpickHide();
+      }
+    });
+  };
+
+  updateFn = debounceOther(() => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
+
+  paramsFn = submit => {
+    const {
+      chartParam,
+      themeParam,
+      tagParam,
+      plot_file_path,
+      project_id
+    } = this.state;
+    let params = {};
+    params.plot_param = Object.assign({}, chartParam, themeParam, tagParam);
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.plot_name = "InteSunPlot";
+    } else {
+      params.project_id = project_id;
+    }
+    return params;
+  };
+
+  submitImg = () => {
+    if (!storageFn("token")) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          const plot_data = res.data.plot_data.plot_data;
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              plot_data: plot_data
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.error(res.data.message);
+        }
+      }
+    );
+  };
+
+  saveArg = () => {
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      tagParam: stateValue.tagParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      plot_file_path: stateValue.plot_file_path,
+      plot_data: stateValue.plot_data,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
+    };
+    setItem("InteSunPlot", plotparams);
+  };
+
+  createChart = () => {
+    const { plot_data, chartParam, themeParam, tagParam } = this.state;
+    const color = valueArr[chartParam.color_name];
+    const new_color = [];
+    color.forEach(item => {
+      new_color.push(item);
+    });
+    new_color.unshift("transparent");
+    this.InteSunPlot = Highcharts.chart("InteSunPlot", {
+      title: {
+        text: themeParam.main_title,
+        style: {
+          color: themeParam.main_title_color,
+          fontSize: themeParam.main_title_size,
+          fontFamily: themeParam.main_title_font
+        }
+      },
+      colors: new_color,
+      credits: { enabled: false },
+      exporting: {
+        enabled: false
+      },
+      series: [
+        {
+          type: "sunburst",
+          data: plot_data,
+          allowDrillToNode: true,
+          cursor: "pointer",
+          dataLabels: {
+            formatter: function () {
+              var shape = this.point.node.shapeArgs;
+              var innerArcFraction = (shape.end - shape.start) / (2 * Math.PI);
+              var perimeter = 2 * Math.PI * shape.innerR;
+              var innerArcPixels = innerArcFraction * perimeter;
+              if (innerArcPixels > 16) {
+                return this.point.name;
+              }
+            },
+            enabled: tagParam.tag_enabled,
+            style: {
+              color: tagParam.tag_color,
+              fontFamily: tagParam.tag_font,
+              fontSize: tagParam.tag_size
+            }
+          },
+          levels: [
+            {
+              level: 2,
+              colorByPoint: true,
+              dataLabels: {
+                rotationMode: "parallel"
+              }
+            },
+            {
+              level: 3,
+              colorVariation: {
+                key: "brightness",
+                to: -0.5
+              }
+            },
+            {
+              level: 4,
+              colorVariation: {
+                key: "brightness",
+                to: 0.5
+              }
+            }
+          ]
+        }
+      ],
+      tooltip: {
+        headerFormat: "",
+        pointFormat: "<b>{point.name}</b>的值是：<b>{point.value}</b>"
+      }
+    });
+  };
+
+  downloadButton = value => {
+    const svg = document.querySelector(".highcharts-root");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "旭日图",
+      type: value,
+      size: [width, height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  callBackFile = (obj, success) => {
+    if (success) {
+      const dataSource = dataReorganization(
+        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
+      );
+      this.setState(
+        {
+          submitState: 0,
+          data: dataSource.data,
+          uploadState: true,
+          columns: dataSource.columns,
+          plot_file_path: obj.file_save_path,
+          isFontweight: true,
+          error: "文件上传成功"
+        },
+        () => {
+          this.timeOut = setTimeout(() => {
+            this.setState({
+              error: "",
+              uploadState: false
+            });
+          }, 3000);
+        }
+      );
+    } else {
+      this.setState({
+        error: obj.error
+      });
+    }
+  };
+
+  render() {
+    const {
+      width,
+      height,
+      tab,
+      plot_file_path,
+      select,
+      error,
+      fileState,
+      uploadState,
+      columns,
+      data,
+      submitState,
+      submitTxt,
+      isFontweight,
+      chartParam,
+      themeParam,
+      tagParam,
+      chartOpen,
+      graphState,
+      themeState,
+      tagState,
+      downloadUrl
+    } = this.state;
+
+    const downMenu = (
+      <Menu>
+        <Menu.Item key="png">
+          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
+        </Menu.Item>
+        <Menu.Item key="jpg">
+          <a onClick={() => this.downloadButton("jpg")}>下载 JPEG 图片</a>
+        </Menu.Item>
+        <Menu.Item key="pdf">
+          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
+        </Menu.Item>
+        <Menu.Item key="svg">
+          <a onClick={() => this.downloadButton("svg")}>下载 SVG 文件</a>
+        </Menu.Item>
+      </Menu>
+    );
+
+    return (
+      <div className="plot bar-plot">
+        <div className="plot-content">
+          <div className="plot-content-item1" style={{ position: "relative" }}>
+            <div
+              className="menu-down-container"
+              style={{ right: "60px", top: "100px" }}
+            >
+              <Dropdown overlay={downMenu} placement="bottomCenter">
+                <Icon
+                  type="menu"
+                  style={{
+                    fontSize: "20px",
+                    cursor: "pointer"
+                  }}
+                />
+              </Dropdown>
+            </div>
+            <CloudTitleComponent
+              helpBool={true}
+              title="交互旭日图"
+              helpTitle="查看帮助"
+            />
+
+            <div
+              className="plot-content-img-box"
+              id="plot-content-img-box"
+              style={{
+                position: "relative"
+              }}
+            >
+              <div className="plot-content-img-download">
+                <div
+                  className="InteSunPlot"
+                  id="InteSunPlot"
+                  style={{ width: width, height: height, marginTop: "20px" }}
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <UploadfileComponentOther
+              tab={tab}
+              downloadUrl={downloadUrl}
+              plot_file_path={plot_file_path}
+              showUpload={this.showUpload}
+              select={select}
+              fileTab={this.fileTab}
+              callBackFile={this.callBackFile}
+              fileState={fileState}
+              uploadState={uploadState}
+              error={error}
+              columns={columns}
+              data={data}
+              submitState={submitState}
+              submitTxt={submitTxt}
+              submitImg={this.submitImg}
+              isFontweight={isFontweight}
+            />
+
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: graphState,
+                  diagramFn: () => {
+                    this.diagramFn("graphState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <ChartColorSelect
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "color_name",
+                    selectList: coloArr,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: themeState,
+                  diagramFn: () => {
+                    this.diagramFn("themeState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "主标题设置"
+                }}
+              >
+                <TextStyleComponent
+                  {...{
+                    param: themeParam,
+                    param_name: "themeParam",
+                    title: "main_title",
+                    title_font: "main_title_font",
+                    title_size: "main_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "theme-color",
+                    color_key: "main_title_color"
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: tagState,
+                  diagramFn: () => {
+                    this.diagramFn("tagState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "标签设置"
+                }}
+              >
+                <ChartCheckComponent
+                  {...{
+                    param: tagParam,
+                    param_name: "tagParam",
+                    name: "tag_enabled",
+                    element_name: "标签",
+                    check_name: "显示",
+                    formValueChange: this.formValueChange,
+                    style: { marginTop: "15px" }
+                  }}
+                />
+                {tagParam.tag_enabled && (
+                  <TagStyleComponent
+                    {...{
+                      param: tagParam,
+                      param_name: "tagParam",
+                      text_font: "tag_font",
+                      text_size: "tag_size",
+                      formValueChange: this.formValueChange,
+                      classType: "tag-text-color",
+                      color_key: "tag_color",
+                      style: { display: "none" },
+                      styleOther: { marginTop: "15px" }
+                    }}
+                  />
+                )}
+              </CommonSetList>
+            </AdjustmentListContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default InteSunPlot;

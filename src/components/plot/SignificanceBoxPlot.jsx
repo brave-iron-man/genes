@@ -447,7 +447,7 @@ class SignificanceBoxPlot extends Component {
     });
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
@@ -456,9 +456,10 @@ class SignificanceBoxPlot extends Component {
       legendParam,
       panelParam,
       plot_file_path,
-      plot_file_path3
+      plot_file_path3,
+      project_id
     } = this.state;
-    let plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       chartParam,
       xaxisParam,
@@ -466,9 +467,12 @@ class SignificanceBoxPlot extends Component {
       legendParam,
       panelParam
     );
-    params["data_file"] = plot_file_path;
-    params["group_file"] = plot_file_path3;
-    params["plot_param"] = plot_param;
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.group_file = plot_file_path3;
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -510,7 +514,7 @@ class SignificanceBoxPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/sigbox/", this.paramsFn())
+    handleFetchPostJson("/plottool/sigbox/", this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -555,14 +559,6 @@ class SignificanceBoxPlot extends Component {
   };
 
   updateImg = () => {
-    const {
-      project_id,
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      panelParam
-    } = this.state;
     if (!this.state.updateState) {
       return false;
     }
@@ -570,18 +566,7 @@ class SignificanceBoxPlot extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    const plot_param = Object.assign(
-      {},
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      panelParam
-    );
-    const params = {};
-    params["project_id"] = project_id;
-    params["plot_param"] = plot_param;
-    handleFetchPut("/plottool/sigbox/", params).then(res => {
+    handleFetchPut("/plottool/sigbox/", this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"
@@ -592,7 +577,6 @@ class SignificanceBoxPlot extends Component {
         download_obj["pdf"] = res.data.plot_data.pdf.down_url;
         download_obj["png"] = res.data.plot_data.png.down_url;
         download_obj["table"] = res.data.plot_data.table;
-
         this.setState(
           {
             project_path:

@@ -617,7 +617,7 @@ class CorrelationPlot extends Component {
     });
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const {
       chartParam,
       themeParam,
@@ -625,10 +625,11 @@ class CorrelationPlot extends Component {
       yaxisParam,
       parameterParam,
       plot_file_path,
-      plot_file_path2
+      plot_file_path2,
+      project_id
     } = this.state;
     let params = {};
-    let plot_param = Object.assign(
+    params.plot_param = Object.assign(
       {},
       chartParam,
       themeParam,
@@ -636,9 +637,12 @@ class CorrelationPlot extends Component {
       yaxisParam,
       parameterParam
     );
-    params["data_file"] = plot_file_path;
-    params["group_file"] = plot_file_path2;
-    params["plot_param"] = plot_param;
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.group_file = plot_file_path2;
+    } else {
+      params.project_id = project_id;
+    }
     return params;
   };
 
@@ -647,7 +651,7 @@ class CorrelationPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/icormap/", this.paramsFn()).then(res => {
+    handleFetchPostJson("/plottool/icormap/", this.paramsFn(true)).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
         let dataJson = res.data.plot_data || {};
@@ -719,91 +723,73 @@ class CorrelationPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      project_id,
-      parameterParam,
-      isParameter,
-      margin
-    } = this.state;
-    let params = {};
-    params["project_id"] = project_id;
-    let plot_param = Object.assign(
-      {},
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      parameterParam
-    );
-    params["plot_param"] = plot_param;
-    handleFetchPostJson("/plottool/icormap_update/", params).then(res => {
-      if (res.data.code === 2000) {
-        this.state.project_id = res.data.project_id;
-        let dataJson = res.data.plot_data || {};
-        let data;
-        if (dataJson.grouporder) {
-          data = dataJsonMethod(dataJson, dataJson.grouporder);
-        } else {
-          data = dataJsonMethod(dataJson);
-        }
-
-        let yLabel_length = [],
-          xLabel_length = [];
-        data.yLabel.forEach(item => {
-          yLabel_length.push(item.length);
-        });
-        data.xLabel.forEach(item => {
-          xLabel_length.push(item.length);
-        });
-        let max_length = d3.max(yLabel_length, d => {
-          return d;
-        });
-        let max_x_length = d3.max(xLabel_length, d => {
-          return d;
-        });
-        let group_max_length = d3.max(data.groupArr, d => {
-          return d.group.length;
-        });
-        margin.right = max_length * 10 + group_max_length * 16 + 100;
-        margin.bottom = max_x_length * 10 + 80;
-        let chartParam = this.state.chartParam;
-        if (isParameter) {
-          chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
-        }
-        this.setState(
-          {
-            yLines: data.yLabel,
-            xLines: data.xLabel,
-            heatMapData: data.heatMapData,
-            colJSON: data.colJSON,
-            rowJSON: data.rowJSON,
-            groupArr: data.groupArr,
-            uniqueArr: data.uniqueArr,
-            max_length: max_length,
-            max_x_length: max_x_length,
-            group_max_length: group_max_length,
-            renameArr: data.xLabel,
-            chartParam: chartParam,
-            is_group: dataJson.group.length == 0 ? true : false,
-            groupHeight: dataJson.group.length == 0 ? -2 : 20,
-            submitState: 1,
-            tab: 1
-          },
-          () => {
-            this.saveArg();
-            if (isParameter) {
-              this.resizeChange("color_name");
-            }
+    const { isParameter, margin } = this.state;
+    handleFetchPostJson("/plottool/icormap_update/", this.paramsFn(false)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.state.project_id = res.data.project_id;
+          let dataJson = res.data.plot_data || {};
+          let data;
+          if (dataJson.grouporder) {
+            data = dataJsonMethod(dataJson, dataJson.grouporder);
+          } else {
+            data = dataJsonMethod(dataJson);
           }
-        );
-      } else {
-        message.error(res.data.message);
+
+          let yLabel_length = [],
+            xLabel_length = [];
+          data.yLabel.forEach(item => {
+            yLabel_length.push(item.length);
+          });
+          data.xLabel.forEach(item => {
+            xLabel_length.push(item.length);
+          });
+          let max_length = d3.max(yLabel_length, d => {
+            return d;
+          });
+          let max_x_length = d3.max(xLabel_length, d => {
+            return d;
+          });
+          let group_max_length = d3.max(data.groupArr, d => {
+            return d.group.length;
+          });
+          margin.right = max_length * 10 + group_max_length * 16 + 100;
+          margin.bottom = max_x_length * 10 + 80;
+          let chartParam = this.state.chartParam;
+          if (isParameter) {
+            chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+          }
+          this.setState(
+            {
+              yLines: data.yLabel,
+              xLines: data.xLabel,
+              heatMapData: data.heatMapData,
+              colJSON: data.colJSON,
+              rowJSON: data.rowJSON,
+              groupArr: data.groupArr,
+              uniqueArr: data.uniqueArr,
+              max_length: max_length,
+              max_x_length: max_x_length,
+              group_max_length: group_max_length,
+              renameArr: data.xLabel,
+              chartParam: chartParam,
+              is_group: dataJson.group.length == 0 ? true : false,
+              groupHeight: dataJson.group.length == 0 ? -2 : 20,
+              submitState: 1,
+              tab: 1
+            },
+            () => {
+              this.saveArg();
+              if (isParameter) {
+                this.resizeChange("color_name");
+              }
+            }
+          );
+        } else {
+          message.error(res.data.message);
+        }
       }
-    });
+    );
   });
 
   saveArg = () => {
