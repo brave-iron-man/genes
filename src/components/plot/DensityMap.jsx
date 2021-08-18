@@ -549,7 +549,6 @@ class DensityMap extends Component {
             group: resource.param_data.group == true ? "true" : "false",
             columns: table.columns,
             project_path: project_path + "?random=" + new Date().toUTCString(),
-            selected: selected,
             download_obj: download_obj,
             submitState: 2,
             updateState: 2,
