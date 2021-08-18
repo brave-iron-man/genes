@@ -741,7 +741,7 @@ export default class RingChart extends Component {
 
     inner = inner - (1 - percent) * scale - 50;
     keys.forEach((item, index) => {
-      palette.push(valueArr[nodeColor][index % (keys.length - 1)]);
+      palette.push(valueArr[nodeColor][index % keys.length]);
     });
     return {
       inner,
