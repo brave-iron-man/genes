@@ -1028,6 +1028,7 @@ export default class CloudRain extends Component {
                       this.selectChange(value, "color_name")
                     }
                     selectBoxStyle={{
+                      marginTop: 0,
                       paddingLeft: 25
                     }}
                     selectStyle={{

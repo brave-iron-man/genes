@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1628754035775') format('woff2'),
-       url('iconfont.woff?t=1628754035775') format('woff'),
-       url('iconfont.ttf?t=1628754035775') format('truetype');
+  src: url('iconfont.woff2?t=1629250604248') format('woff2'),
+       url('iconfont.woff?t=1629250604248') format('woff'),
+       url('iconfont.ttf?t=1629250604248') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,106 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-Advanced_box_plot:before {
+  content: "\e8d7";
+}
+
+.icon-bg_network:before {
+  content: "\e8cb";
+}
+
+.icon-g_bg_network:before {
+  content: "\e8cc";
+}
+
+.icon-a-bottomborder:before {
+  content: "\e8cd";
+}
+
+.icon-full_border:before {
+  content: "\e8ce";
+}
+
+.icon-g_full_border:before {
+  content: "\e8cf";
+}
+
+.icon-g_rimless:before {
+  content: "\e8d0";
+}
+
+.icon-g_bottom_border:before {
+  content: "\e8d1";
+}
+
+.icon-g_Network_border:before {
+  content: "\e8d2";
+}
+
+.icon-Rimless:before {
+  content: "\e8d3";
+}
+
+.icon-left_border:before {
+  content: "\e8d4";
+}
+
+.icon-g_left_border:before {
+  content: "\e8d5";
+}
+
+.icon-Network_border:before {
+  content: "\e8d6";
+}
+
+.icon-Box_line:before {
+  content: "\e8bf";
+}
+
+.icon-g_Box_line:before {
+  content: "\e8c0";
+}
+
+.icon-g_violin:before {
+  content: "\e8c1";
+}
+
+.icon-g_Violin_box_line:before {
+  content: "\e8c2";
+}
+
+.icon-violin:before {
+  content: "\e8c3";
+}
+
+.icon-Violin_box_line:before {
+  content: "\e8c4";
+}
+
+.icon-g_Violin_Scatter:before {
+  content: "\e8c5";
+}
+
+.icon-Box_line_scatter:before {
+  content: "\e8c6";
+}
+
+.icon-Violin_Scatter:before {
+  content: "\e8c7";
+}
+
+.icon-g_box_line_scatter:before {
+  content: "\e8c8";
+}
+
+.icon-g_scatter1:before {
+  content: "\e8c9";
+}
+
+.icon-Scatter:before {
+  content: "\e8ca";
 }
 
 .icon-pyramid:before {

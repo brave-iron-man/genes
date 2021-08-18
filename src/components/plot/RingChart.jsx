@@ -242,7 +242,7 @@ export default class RingChart extends Component {
 
   componentDidMount() {
     this.container = document.querySelector(".pci-img-svg");
-    // this.container = document.getElementById("pci-img-svg");
+    this.maxContainer = document.querySelector(".pc-item1-img");
     const { state } = this.props.location;
     if (state && state.project_id) {
       this.sampleFn("preview");
@@ -1579,6 +1579,14 @@ export default class RingChart extends Component {
                   <Icon type="drag" className="pciis-drag-icon" />
                 </div> */}
               </div>
+              {/* <Icon
+                type="drag"
+                style={{
+                  position: "absolute",
+                  right: 0,
+                  bottom: 0
+                }}
+              /> */}
             </div>
           </div>
           <div className="plot-content-item2">

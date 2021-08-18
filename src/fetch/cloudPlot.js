@@ -84,5 +84,10 @@ export default {
   // 哑铃图
   dumbbell_sample: "/plottool/dumbbell_sample/", // 哑铃图示例数据获取
   dumbbell: "/plottool/dumbbell/", // 哑铃图提交绘图、更新绘图
-  dumbbell_preview: "/plottool/dumbbell_preview/" // 哑铃图结果预览
+  dumbbell_preview: "/plottool/dumbbell_preview/", // 哑铃图结果预览
+
+  // 高级盒形图
+  highbox: "/plottool/highbox/", // 高级盒形图提交绘图、更新绘图
+  highbox_preview: "/plottool/highbox_preview/", // 高级盒形图结果预览
+  highbox_sample: "/plottool/highbox_sample/" // 高级盒形图示例数据获取
 };

@@ -214,6 +214,10 @@ const AsyncPyramidPlot = asyncComponent(() =>
   import("../components/plot/PyramidPlot")
 );
 
+const AsyncHighBoxplot = asyncComponent(() =>
+  import("../components/plot/HighBoxplot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -392,6 +396,7 @@ class ChartRouter extends React.Component {
           path="/chart/PyramidDiagram"
           component={AsyncPyramidPlot}
         />
+        <Route exact path="/chart/HighBoxplot" component={AsyncHighBoxplot} />
       </Switch>
     );
   }

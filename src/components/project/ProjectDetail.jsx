@@ -132,7 +132,8 @@ const plotRoute = [
   "InteConfLine",
   "DumbbellPlot",
   "InteRingPlot",
-  "PyramidDiagram"
+  "PyramidDiagram",
+  "HighBoxplot"
 ];
 // 绘图、云分析回退
 const goObj = {

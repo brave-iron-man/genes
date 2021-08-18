@@ -2266,6 +2266,7 @@ class MultiCheckedIconComponent extends Component {
     const {
       iconArr,
       iconType,
+      iconStyle,
       labelName,
       multiChange,
       labelNameStyle,
@@ -2296,14 +2297,16 @@ class MultiCheckedIconComponent extends Component {
                   <IconFont
                     icon={item.icon}
                     style={{
-                      fontSize: 30
+                      fontSize: 30,
+                      ...iconStyle
                     }}
                   />
                 ) : (
                   <IconFontSymbol
                     icon={item.checked ? item.iconActive : item.icon}
                     style={{
-                      fontSize: 30
+                      fontSize: 30,
+                      ...iconStyle
                     }}
                   />
                 )}
