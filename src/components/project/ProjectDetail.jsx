@@ -133,6 +133,7 @@ const plotRoute = [
   "DumbbellPlot",
   "InteRingPlot",
   "PyramidDiagram",
+  "HighBoxplot",
   "InteSunPlot"
 ];
 // 绘图、云分析回退

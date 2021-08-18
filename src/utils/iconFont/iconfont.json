@@ -6,6 +6,181 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23667316",
+      "name": "Advanced_box_plot",
+      "font_class": "Advanced_box_plot",
+      "unicode": "e8d7",
+      "unicode_decimal": 59607
+    },
+    {
+      "icon_id": "23659086",
+      "name": "bg_network",
+      "font_class": "bg_network",
+      "unicode": "e8cb",
+      "unicode_decimal": 59595
+    },
+    {
+      "icon_id": "23659087",
+      "name": "g_bg_network",
+      "font_class": "g_bg_network",
+      "unicode": "e8cc",
+      "unicode_decimal": 59596
+    },
+    {
+      "icon_id": "23659088",
+      "name": "bottom border",
+      "font_class": "a-bottomborder",
+      "unicode": "e8cd",
+      "unicode_decimal": 59597
+    },
+    {
+      "icon_id": "23659089",
+      "name": "full_border",
+      "font_class": "full_border",
+      "unicode": "e8ce",
+      "unicode_decimal": 59598
+    },
+    {
+      "icon_id": "23659090",
+      "name": "g_full_border",
+      "font_class": "g_full_border",
+      "unicode": "e8cf",
+      "unicode_decimal": 59599
+    },
+    {
+      "icon_id": "23659091",
+      "name": "g_rimless",
+      "font_class": "g_rimless",
+      "unicode": "e8d0",
+      "unicode_decimal": 59600
+    },
+    {
+      "icon_id": "23659092",
+      "name": "g_bottom_border",
+      "font_class": "g_bottom_border",
+      "unicode": "e8d1",
+      "unicode_decimal": 59601
+    },
+    {
+      "icon_id": "23659093",
+      "name": "g_Network_border",
+      "font_class": "g_Network_border",
+      "unicode": "e8d2",
+      "unicode_decimal": 59602
+    },
+    {
+      "icon_id": "23659094",
+      "name": "Rimless",
+      "font_class": "Rimless",
+      "unicode": "e8d3",
+      "unicode_decimal": 59603
+    },
+    {
+      "icon_id": "23659095",
+      "name": "left_border",
+      "font_class": "left_border",
+      "unicode": "e8d4",
+      "unicode_decimal": 59604
+    },
+    {
+      "icon_id": "23659096",
+      "name": "g_left_border",
+      "font_class": "g_left_border",
+      "unicode": "e8d5",
+      "unicode_decimal": 59605
+    },
+    {
+      "icon_id": "23659097",
+      "name": "Network_border",
+      "font_class": "Network_border",
+      "unicode": "e8d6",
+      "unicode_decimal": 59606
+    },
+    {
+      "icon_id": "23658080",
+      "name": "Box_line",
+      "font_class": "Box_line",
+      "unicode": "e8bf",
+      "unicode_decimal": 59583
+    },
+    {
+      "icon_id": "23658081",
+      "name": "g_Box_line",
+      "font_class": "g_Box_line",
+      "unicode": "e8c0",
+      "unicode_decimal": 59584
+    },
+    {
+      "icon_id": "23658082",
+      "name": "g_violin",
+      "font_class": "g_violin",
+      "unicode": "e8c1",
+      "unicode_decimal": 59585
+    },
+    {
+      "icon_id": "23658083",
+      "name": "g_Violin_box_line",
+      "font_class": "g_Violin_box_line",
+      "unicode": "e8c2",
+      "unicode_decimal": 59586
+    },
+    {
+      "icon_id": "23658084",
+      "name": "violin",
+      "font_class": "violin",
+      "unicode": "e8c3",
+      "unicode_decimal": 59587
+    },
+    {
+      "icon_id": "23658085",
+      "name": "Violin_box_line",
+      "font_class": "Violin_box_line",
+      "unicode": "e8c4",
+      "unicode_decimal": 59588
+    },
+    {
+      "icon_id": "23658086",
+      "name": "g_Violin_Scatter",
+      "font_class": "g_Violin_Scatter",
+      "unicode": "e8c5",
+      "unicode_decimal": 59589
+    },
+    {
+      "icon_id": "23658087",
+      "name": "Box_line_scatter",
+      "font_class": "Box_line_scatter",
+      "unicode": "e8c6",
+      "unicode_decimal": 59590
+    },
+    {
+      "icon_id": "23658088",
+      "name": "Violin_Scatter",
+      "font_class": "Violin_Scatter",
+      "unicode": "e8c7",
+      "unicode_decimal": 59591
+    },
+    {
+      "icon_id": "23658089",
+      "name": "g_box_line_scatter",
+      "font_class": "g_box_line_scatter",
+      "unicode": "e8c8",
+      "unicode_decimal": 59592
+    },
+    {
+      "icon_id": "23658090",
+      "name": "g_scatter",
+      "font_class": "g_scatter1",
+      "unicode": "e8c9",
+      "unicode_decimal": 59593
+    },
+    {
+      "icon_id": "23658091",
+      "name": "Scatter",
+      "font_class": "Scatter",
+      "unicode": "e8ca",
+      "unicode_decimal": 59594
+    },
+    {
       "icon_id": "23516535",
       "name": "pyramid",
       "font_class": "pyramid",
