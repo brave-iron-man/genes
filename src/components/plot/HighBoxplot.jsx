@@ -268,7 +268,7 @@ export default class HighBoxplot extends Component {
 
     color_name: "NPG",
     type: "A",
-    direction: "h",
+    direction: "v",
     gg_theme: "theme_grid",
 
     violinChecked: false,
