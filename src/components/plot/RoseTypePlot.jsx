@@ -317,6 +317,7 @@ class RoseTypePlot extends Component {
       this.updateMethod(param, name);
     } else {
       legendParam[name] = value;
+      this.updateMethod(param);
     }
     this.setState(
       {
@@ -341,42 +342,53 @@ class RoseTypePlot extends Component {
         this.createChart();
       }
     } else if (type == "themeParam") {
-      // this.RoseTypePlot.update({
-      //   title: {
-      //     text: themeParam.main_title,
-      //     style: {
-      //       color: themeParam.main_title_color,
-      //       fontSize: themeParam.main_title_size,
-      //       fontFamily: themeParam.main_title_font
-      //     }
-      //   }
-      // });
-    } else {
+      this.myChart.setOption({
+        title: {
+          text: themeParam.main_title,
+          textStyle: {
+            fontSize: themeParam.main_title_size,
+            fontFamily: themeParam.main_title_font,
+            color: themeParam.main_title_color
+          }
+        }
+      });
+    } else if (type == "tagParam") {
       if (name == "tag_enabled") {
-        // this.RoseTypePlot.update({
-        //   series: [
-        //     {
-        //       dataLabels: {
-        //         enabled: tagParam.tag_enabled
-        //       }
-        //     }
-        //   ]
-        // });
+        this.myChart.setOption({
+          series: [
+            {
+              label: {
+                show: tagParam.tag_enabled
+              },
+              labelLine: {
+                show: tagParam.tag_enabled
+              }
+            }
+          ]
+        });
       } else {
-        // this.RoseTypePlot.update({
-        //   series: [
-        //     {
-        //       dataLabels: {
-        //         style: {
-        //           color: tagParam.tag_color,
-        //           fontFamily: tagParam.tag_font,
-        //           fontSize: tagParam.tag_size
-        //         }
-        //       }
-        //     }
-        //   ]
-        // });
+        this.myChart.setOption({
+          series: [
+            {
+              label: {
+                color: tagParam.tag_color,
+                fontFamily: tagParam.tag_font,
+                fontSize: tagParam.tag_size
+              }
+            }
+          ]
+        });
       }
+    } else {
+      this.myChart.setOption({
+        legend: {
+          textStyle: {
+            fontSize: legendParam.legend_text_size,
+            fontFamily: legendParam.legend_text_font,
+            color: legendParam.legend_text_color
+          }
+        }
+      });
     }
   };
 
@@ -393,11 +405,13 @@ class RoseTypePlot extends Component {
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        // if (val == ".theme-color") {
-        //   this.updateMethod("themeParam");
-        // } else {
-        //   this.updateMethod("tagParam");
-        // }
+        if (val == ".theme-color") {
+          this.updateMethod("themeParam");
+        } else if (val == ".tag-text-color") {
+          this.updateMethod("tagParam");
+        } else {
+          this.updateMethod("legendParam");
+        }
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();
@@ -564,6 +578,9 @@ class RoseTypePlot extends Component {
             fontFamily: tagParam.tag_font,
             fontSize: tagParam.tag_size,
             formatter: "{b}的值：{c}"
+          },
+          labelLine: {
+            show: tagParam.tag_enabled
           }
         }
       ]
