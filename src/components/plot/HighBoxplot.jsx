@@ -283,7 +283,7 @@ export default class HighBoxplot extends Component {
     boxplot_fill: "color",
     boxplot_alpha: 0.5,
     boxplot_colour: "#000000",
-    boxplot_width: 10,
+    boxplot_width: 15,
     outlier_shape: false,
 
     point_fill: "color",
@@ -297,7 +297,7 @@ export default class HighBoxplot extends Component {
     main_title_size: 16,
     main_title_color: "#000000",
 
-    x_title: "Value",
+    x_title: "Variable",
     x_title_font: "sans",
     x_title_size: 14,
     x_title_color: "#000000",
@@ -306,7 +306,7 @@ export default class HighBoxplot extends Component {
     x_label_color: "#000000",
     x_label_rotation: 0,
 
-    y_title: "Variable",
+    y_title: "Value",
     y_title_font: "sans",
     y_title_size: 14,
     y_title_color: "#000000",
@@ -1095,8 +1095,8 @@ export default class HighBoxplot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="哑铃图"
               helpBool={true}
+              title="高级盒形图"
               helpTitle="查看帮助"
               downloadState={true}
               downloadButton={this.downloadButton}
@@ -1633,7 +1633,7 @@ export default class HighBoxplot extends Component {
                       />
                       <InputAddonComponent
                         value={point_width}
-                        labelName="带宽矫正"
+                        labelName="图形宽度"
                         placeholder="取值范围[0,20]"
                         inputAddonStyle={{
                           paddingLeft: 35,

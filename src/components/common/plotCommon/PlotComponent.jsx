@@ -1473,7 +1473,8 @@ const CloudTitleComponent = props => {
               placement="bottomCenter"
               overlayClassName="ctcs-icon-download-drop"
             >
-              <Icon type="menu" />
+              {/* <Icon type="menu" /> */}
+              <Icon type="cloud-download" />
             </Dropdown>
           </div>
         ) : null}
