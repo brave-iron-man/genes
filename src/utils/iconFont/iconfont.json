@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23698846",
+      "name": "Sunburst",
+      "font_class": "Sunburst1",
+      "unicode": "e8d8",
+      "unicode_decimal": 59608
+    },
+    {
       "icon_id": "23667316",
       "name": "Advanced_box_plot",
       "font_class": "Advanced_box_plot",

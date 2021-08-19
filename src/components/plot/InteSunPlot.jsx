@@ -53,8 +53,9 @@ class InteSunPlot extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       themeState: false,
+      tagState: false,
       chartParam: {
         color_name: "first_color"
       },
@@ -627,7 +628,7 @@ class InteSunPlot extends Component {
       themeParam,
       tagParam,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       tagState,
       downloadUrl
@@ -716,9 +717,9 @@ class InteSunPlot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

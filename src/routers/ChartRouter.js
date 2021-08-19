@@ -220,6 +220,9 @@ const AsyncInteSunPlot = asyncComponent(() =>
 const AsyncHighBoxplot = asyncComponent(() =>
   import("../components/plot/HighBoxplot")
 );
+const AsyncRoseTypePlot = asyncComponent(() =>
+  import("../components/plot/RoseTypePlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -401,6 +404,7 @@ class ChartRouter extends React.Component {
         />
         <Route exact path="/chart/HighBoxplot" component={AsyncHighBoxplot} />
         <Route exact path="/chart/InteSunPlot" component={AsyncInteSunPlot} />
+        <Route exact path="/chart/RoseTypePlot" component={AsyncRoseTypePlot} />
       </Switch>
     );
   }
