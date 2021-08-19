@@ -1267,7 +1267,7 @@ export default class HighBoxplot extends Component {
                       paddingLeft: 25
                     }}
                     radioGroupSubStyle={{
-                      marginRight: 0
+                      marginRight: 10
                     }}
                     labelNameStyle={{
                       display: "block",
@@ -1292,7 +1292,7 @@ export default class HighBoxplot extends Component {
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 20
+                        marginRight: 10
                       }}
                       switchChange={value =>
                         this.selectChange(value, "violinChecked")
@@ -1308,12 +1308,12 @@ export default class HighBoxplot extends Component {
                           paddingLeft: 35
                         }}
                         radioGroupSubStyle={{
-                          marginRight: 0
+                          marginRight: 10
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 10
+                          marginRight: 0
                         }}
                         radioChange={value =>
                           this.selectChange(value, "violin_fill")
@@ -1347,7 +1347,8 @@ export default class HighBoxplot extends Component {
                           paddingLeft: 35
                         }}
                         nodeSizeWrap={{
-                          marginTop: -7
+                          marginTop: -7,
+                          marginLeft: -10
                         }}
                         labelNameStyle={{
                           marginRight: 0
@@ -1369,12 +1370,12 @@ export default class HighBoxplot extends Component {
                           paddingLeft: 35
                         }}
                         radioGroupSubStyle={{
-                          marginRight: 0
+                          marginRight: 10
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 10
+                          marginRight: 0
                         }}
                         radioChange={value =>
                           this.selectChange(value, "violin_trim")
@@ -1390,7 +1391,8 @@ export default class HighBoxplot extends Component {
                           marginBottom: 25
                         }}
                         inputStyle={{
-                          width: 210
+                          width: 210,
+                          marginLeft: 0
                         }}
                         labelNameStyle={{
                           display: "block",
@@ -1418,7 +1420,7 @@ export default class HighBoxplot extends Component {
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 20
+                        marginRight: 10
                       }}
                       switchChange={value =>
                         this.selectChange(value, "boxplotChecked")
@@ -1434,12 +1436,12 @@ export default class HighBoxplot extends Component {
                           paddingLeft: 35
                         }}
                         radioGroupSubStyle={{
-                          marginRight: 0
+                          marginRight: 10
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 10
+                          marginRight: 0
                         }}
                         radioChange={value =>
                           this.selectChange(value, "boxplot_fill")
@@ -1473,7 +1475,8 @@ export default class HighBoxplot extends Component {
                           paddingLeft: 35
                         }}
                         nodeSizeWrap={{
-                          marginTop: -7
+                          marginTop: -7,
+                          marginLeft: -10
                         }}
                         labelNameStyle={{
                           marginRight: 0
@@ -1498,7 +1501,7 @@ export default class HighBoxplot extends Component {
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 10
+                          marginRight: 0
                         }}
                         customTemplatStyle={{
                           width: 210,
@@ -1515,7 +1518,8 @@ export default class HighBoxplot extends Component {
                           marginBottom: 25
                         }}
                         inputStyle={{
-                          width: 210
+                          width: 210,
+                          marginLeft: 0
                         }}
                         labelNameStyle={{
                           display: "block",
@@ -1534,12 +1538,12 @@ export default class HighBoxplot extends Component {
                           paddingLeft: 35
                         }}
                         radioGroupSubStyle={{
-                          marginRight: 0
+                          marginRight: 10
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 10
+                          marginRight: 0
                         }}
                         radioChange={value =>
                           this.selectChange(value, "outlier_shape")
@@ -1563,7 +1567,7 @@ export default class HighBoxplot extends Component {
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 20
+                        marginRight: 10
                       }}
                       switchChange={value =>
                         this.selectChange(value, "pointChecked")
@@ -1579,12 +1583,12 @@ export default class HighBoxplot extends Component {
                           paddingLeft: 35
                         }}
                         radioGroupSubStyle={{
-                          marginRight: 0
+                          marginRight: 10
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 10
+                          marginRight: 0
                         }}
                         radioChange={value =>
                           this.selectChange(value, "point_fill")
@@ -1618,7 +1622,8 @@ export default class HighBoxplot extends Component {
                           paddingLeft: 35
                         }}
                         nodeSizeWrap={{
-                          marginTop: -7
+                          marginTop: -7,
+                          marginLeft: -10
                         }}
                         labelNameStyle={{
                           marginRight: 0
@@ -1641,7 +1646,8 @@ export default class HighBoxplot extends Component {
                           marginBottom: 25
                         }}
                         inputStyle={{
-                          width: 210
+                          width: 210,
+                          marginLeft: 0
                         }}
                         labelNameStyle={{
                           display: "block",
@@ -1661,7 +1667,7 @@ export default class HighBoxplot extends Component {
                           paddingLeft: 35
                         }}
                         labelNameStyle={{
-                          marginRight: 11
+                          marginRight: 0
                         }}
                         selectStyle={{
                           width: 80
