@@ -5,6 +5,7 @@ import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
@@ -20,7 +21,8 @@ import {
   valueArr,
   coloArr,
   ChartColorSelect,
-  ChartCheckComponent
+  ChartCheckComponent,
+  ChartOpacity
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -57,7 +59,8 @@ class InteSunPlot extends Component {
       themeState: false,
       tagState: false,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        opacity: 1
       },
       themeParam: {
         main_title: "",
@@ -74,7 +77,9 @@ class InteSunPlot extends Component {
       width: 0,
       height: 0,
       plot_data: [],
-      chartOpen: false
+      chartOpen: false,
+      category_color: [],
+      modalVisible: false
     };
     this.timeOut = null;
   }
@@ -142,7 +147,7 @@ class InteSunPlot extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -151,11 +156,38 @@ class InteSunPlot extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { plot_data, chartParam, category_color } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        let new_arr = [];
+        if (category_color.length == 0 || name == "color_name") {
+          plot_data.forEach(item => {
+            if (item.value == undefined && item.parent !== "") {
+              new_arr.push(item);
+            }
+          });
+          new_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item.name;
+            obj["selected"] = index == 0 ? true : false;
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -232,7 +264,7 @@ class InteSunPlot extends Component {
               plot_data: plot_data
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -315,7 +347,15 @@ class InteSunPlot extends Component {
     const { chartParam, themeParam, tagParam } = this.state;
     if (type == "chartParam") {
       if (name == "color_name") {
-        this.createChart();
+        this.resizeChange("color_name");
+      } else {
+        this.InteSunPlot.update({
+          series: [
+            {
+              opacity: chartParam.opacity
+            }
+          ]
+        });
       }
     } else if (type == "themeParam") {
       this.InteSunPlot.update({
@@ -447,7 +487,7 @@ class InteSunPlot extends Component {
             },
             () => {
               this.saveArg();
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -481,11 +521,16 @@ class InteSunPlot extends Component {
   };
 
   createChart = () => {
-    const { plot_data, chartParam, themeParam, tagParam } = this.state;
-    const color = valueArr[chartParam.color_name];
+    const {
+      plot_data,
+      chartParam,
+      themeParam,
+      tagParam,
+      category_color
+    } = this.state;
     const new_color = [];
-    color.forEach(item => {
-      new_color.push(item);
+    category_color.forEach(item => {
+      new_color.push(item.color);
     });
     new_color.unshift("transparent");
     this.InteSunPlot = Highcharts.chart("InteSunPlot", {
@@ -508,6 +553,7 @@ class InteSunPlot extends Component {
           data: plot_data,
           allowDrillToNode: true,
           cursor: "pointer",
+          opacity: chartParam.opacity,
           dataLabels: {
             formatter: function () {
               var shape = this.point.node.shapeArgs;
@@ -609,6 +655,31 @@ class InteSunPlot extends Component {
     }
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -631,7 +702,10 @@ class InteSunPlot extends Component {
       chartState,
       themeState,
       tagState,
-      downloadUrl
+      downloadUrl,
+      category_color,
+      modalVisible,
+      resetColor
     } = this.state;
 
     const downMenu = (
@@ -653,6 +727,19 @@ class InteSunPlot extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange,
+            reset: resetColor
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -731,6 +818,19 @@ class InteSunPlot extends Component {
                     param_name: "chartParam",
                     name: "color_name",
                     selectList: coloArr,
+                    formValueChange: this.formValueChange,
+                    modalContent: this.modalContent,
+                    isModal: true
+                  }}
+                />
+                <ChartOpacity
+                  {...{
+                    name: "opacity",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    min: 0,
+                    max: 1,
+                    step: 0.01,
                     formValueChange: this.formValueChange
                   }}
                 />
