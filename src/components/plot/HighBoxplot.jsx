@@ -244,6 +244,16 @@ const symbolArr = [
   }
 ];
 
+const blurObj = {
+  violin_alpha: 0.5,
+  violin_adjust: 0.8,
+  boxplot_alpha: 0.5,
+  boxplot_width: 15,
+  point_width: 10,
+  point_size: 2,
+  point_alpha: 0.5
+};
+
 export default class HighBoxplot extends Component {
   state = {
     tab: 0,
@@ -829,10 +839,17 @@ export default class HighBoxplot extends Component {
     } else if (name === "point_size") {
       if (!middleSizeRe.test(value)) return;
     }
-
     this.setState({
       [name]: value
     });
+  };
+
+  inputBlur = (value, type) => {
+    if (!this.state[type]) {
+      this.setState({
+        [type]: blurObj[type]
+      });
+    }
   };
 
   selectChartChange = (name, check, index) => {
@@ -1329,6 +1346,9 @@ export default class HighBoxplot extends Component {
                           this.selectChange(value, "violin_alpha", "slider")
                         }
                         inputValue={violin_alpha.toString()}
+                        inputBlur={e =>
+                          this.inputBlur(e.target.value, "violin_alpha")
+                        }
                         inputChange={e =>
                           this.inputChange(
                             e.target.value,
@@ -1398,6 +1418,9 @@ export default class HighBoxplot extends Component {
                           display: "block",
                           width: 86
                         }}
+                        onBlur={e => {
+                          this.inputBlur(e.target.value, "violin_adjust");
+                        }}
                         onChange={e =>
                           this.inputChange(e.target.value, "violin_adjust")
                         }
@@ -1457,6 +1480,9 @@ export default class HighBoxplot extends Component {
                           this.selectChange(value, "boxplot_alpha", "slider")
                         }
                         inputValue={boxplot_alpha.toString()}
+                        inputBlur={e => {
+                          this.inputBlur(e.target.value, "boxplot_alpha");
+                        }}
                         inputChange={e =>
                           this.inputChange(
                             e.target.value,
@@ -1525,6 +1551,9 @@ export default class HighBoxplot extends Component {
                           display: "block",
                           width: 86
                         }}
+                        onBlur={e =>
+                          this.inputBlur(e.target.value, "boxplot_width")
+                        }
                         onChange={e =>
                           this.inputChange(e.target.value, "boxplot_width")
                         }
@@ -1603,7 +1632,10 @@ export default class HighBoxplot extends Component {
                         sliderChange={value =>
                           this.selectChange(value, "point_alpha", "slider")
                         }
-                        inputValue={violin_alpha.toString()}
+                        inputValue={point_alpha.toString()}
+                        inputBlur={e =>
+                          this.inputBlur(e.target.value, "point_alpha")
+                        }
                         inputChange={e =>
                           this.inputChange(
                             e.target.value,
@@ -1653,6 +1685,9 @@ export default class HighBoxplot extends Component {
                           display: "block",
                           width: 86
                         }}
+                        onBlur={e =>
+                          this.inputBlur(e.target.value, "point_width")
+                        }
                         onChange={e =>
                           this.inputChange(e.target.value, "point_width")
                         }
@@ -1677,6 +1712,9 @@ export default class HighBoxplot extends Component {
                         }}
                         selectChange={value =>
                           this.selectChange(value, "point_shape")
+                        }
+                        onBlur={e =>
+                          this.inputBlur(e.target.value, "point_size")
                         }
                         inputChange={e =>
                           this.inputChange(e.target.value, "point_size")

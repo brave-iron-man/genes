@@ -2556,6 +2556,7 @@ class NodeSizeInput extends Component {
       inputValue,
       inputChange,
       inputDisabled,
+      inputBlur,
 
       inputStyle,
       radioStyle,
@@ -2663,6 +2664,7 @@ class NodeSizeInput extends Component {
             <span className="nsis-wrap-input-item1">{startMin || 0}</span>
             <Input
               {...inputObj}
+              onBlur={inputBlur}
               onChange={inputChange}
               disabled={inputDisabled}
               style={{ ...inputStyle }}
