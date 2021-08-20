@@ -1,6 +1,6 @@
 import React, { Component } from "react";
-import * as echarts from "echarts";
 import { Menu, Dropdown, Icon, message } from "antd";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -19,7 +19,10 @@ import {
   valueArr,
   coloArr,
   ChartColorSelect,
-  ChartCheckComponent
+  ChartCheckComponent,
+  ChartOpacity,
+  ChartSliderInputPlot,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -32,8 +35,9 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
+const echarts5 = require("../../utils/echarts.min.js");
 
-class RoseTypePlot extends Component {
+class NtgaleRosePlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -56,7 +60,10 @@ class RoseTypePlot extends Component {
       tagState: false,
       legendState: false,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        borderRadius: 10,
+        decal: false,
+        opacity: 1
       },
       themeParam: {
         main_title: "",
@@ -73,21 +80,15 @@ class RoseTypePlot extends Component {
       legendParam: {
         legend_text_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "14"
+        legend_text_size: "14",
+        legend_pos: "right"
       },
       width: 0,
       height: 0,
-      plot_data: [
-        { value: 40, name: "rose 1" },
-        { value: 38, name: "rose 2" },
-        { value: 32, name: "rose 3" },
-        { value: 30, name: "rose 4" },
-        { value: 28, name: "rose 5" },
-        { value: 26, name: "rose 6" },
-        { value: 22, name: "rose 7" },
-        { value: 18, name: "rose 8" }
-      ],
-      chartOpen: true
+      plot_data: [],
+      chartOpen: false,
+      category_color: [],
+      modalVisible: false
     };
     this.timeOut = null;
     this.myChart = null;
@@ -95,8 +96,8 @@ class RoseTypePlot extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("RoseTypePlot")) {
-      var plot = getItem("RoseTypePlot");
+    if (getItem("NtgaleRosePlot")) {
+      var plot = getItem("NtgaleRosePlot");
       this.setState(
         {
           ...plot
@@ -160,7 +161,7 @@ class RoseTypePlot extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -169,11 +170,32 @@ class RoseTypePlot extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
+    const { plot_data, category_color, chartParam } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          plot_data.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item.name;
+            obj["selected"] = index == 0 ? true : false;
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -223,46 +245,44 @@ class RoseTypePlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("RoseTypePlot");
+    removeItem("NtgaleRosePlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    this.resizeChange();
-
-    // handleFetchGet("/plottool/common_sample/?plot_type=RoseTypePlot").then(
-    //   res => {
-    //     if (res.data.code === 2000) {
-    //       const data = res.data.data;
-    //       const dataSource = dataReorganization(
-    //         data.show_data.length > 51
-    //           ? data.show_data.slice(0, 51)
-    //           : data.show_data
-    //       );
-    //       const plot_data = res.data.json.plot_data;
-    //       this.setState(
-    //         {
-    //           plot_file_path: data.data_path,
-    //           downloadUrl: data.data_path,
-    //           isFontweight: isFontweight,
-    //           columns: dataSource.columns,
-    //           data: dataSource.data,
-    //           error: "",
-    //           submitState: 0,
-    //           plot_data: plot_data
-    //         },
-    //         () => {
-    //           this.resizeChange();
-    //         }
-    //       );
-    //     } else {
-    //       this.setState({
-    //         downloadUrl: "",
-    //         error: (res && res.data && res.data.message) || "示例文件出错啦"
-    //       });
-    //     }
-    //   }
-    // );
+    handleFetchGet("/plottool/common_sample/?plot_type=NtgaleRosePlot").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          const plot_data = res.data.json.plot_data;
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              plot_data: plot_data
+            },
+            () => {
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
+      }
+    );
   };
 
   showUpload = () => {
@@ -317,7 +337,7 @@ class RoseTypePlot extends Component {
       this.updateMethod(param, name);
     } else {
       legendParam[name] = value;
-      this.updateMethod(param);
+      this.updateMethod(param, name);
     }
     this.setState(
       {
@@ -339,7 +359,39 @@ class RoseTypePlot extends Component {
     const { chartParam, themeParam, tagParam, legendParam } = this.state;
     if (type == "chartParam") {
       if (name == "color_name") {
-        this.createChart();
+        this.resizeChange("color_name");
+      }
+      if (name == "opacity") {
+        this.myChart.setOption({
+          series: [
+            {
+              itemStyle: {
+                opacity: chartParam.opacity
+              }
+            }
+          ]
+        });
+      }
+      if (name == "borderRadius") {
+        this.myChart.setOption({
+          series: [
+            {
+              itemStyle: {
+                borderRadius: chartParam.borderRadius + "%"
+              }
+            }
+          ]
+        });
+      }
+      if (name == "decal") {
+        this.myChart.setOption({
+          aria: {
+            enabled: chartParam.decal,
+            decal: {
+              show: chartParam.decal
+            }
+          }
+        });
       }
     } else if (type == "themeParam") {
       this.myChart.setOption({
@@ -380,15 +432,19 @@ class RoseTypePlot extends Component {
         });
       }
     } else {
-      this.myChart.setOption({
-        legend: {
-          textStyle: {
-            fontSize: legendParam.legend_text_size,
-            fontFamily: legendParam.legend_text_font,
-            color: legendParam.legend_text_color
+      if (name == "legend_pos") {
+        this.createChart();
+      } else {
+        this.myChart.setOption({
+          legend: {
+            textStyle: {
+              fontSize: legendParam.legend_text_size,
+              fontFamily: legendParam.legend_text_font,
+              color: legendParam.legend_text_color
+            }
           }
-        }
-      });
+        });
+      }
     }
   };
 
@@ -438,7 +494,7 @@ class RoseTypePlot extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "RoseTypePlot";
+      params.plot_name = "NtgaleRosePlot";
     } else {
       params.project_id = project_id;
     }
@@ -472,7 +528,7 @@ class RoseTypePlot extends Component {
             },
             () => {
               this.saveArg();
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -487,23 +543,23 @@ class RoseTypePlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   saveArg = () => {
@@ -523,7 +579,7 @@ class RoseTypePlot extends Component {
       chartOpen: stateValue.chartOpen,
       tab: stateValue.tab
     };
-    setItem("RoseTypePlot", plotparams);
+    setItem("NtgaleRosePlot", plotparams);
   };
 
   createChart = () => {
@@ -532,11 +588,20 @@ class RoseTypePlot extends Component {
       chartParam,
       themeParam,
       tagParam,
-      legendParam
+      legendParam,
+      category_color
     } = this.state;
-    const color = valueArr[chartParam.color_name];
-    const chartDom = document.getElementById("RoseTypePlot");
-    this.myChart = echarts.init(chartDom, null, { renderer: "svg" });
+    const textStyle = {
+      fontSize: themeParam.main_title_size,
+      fontFamily: themeParam.main_title_font,
+      color: themeParam.main_title_color
+    };
+    const color = [];
+    category_color.forEach(item => {
+      color.push(item.color);
+    });
+    const chartDom = document.getElementById("NtgaleRosePlot");
+    this.myChart = echarts5.init(chartDom, null, { renderer: "svg" });
     let option = {
       color: color,
       title: {
@@ -549,28 +614,56 @@ class RoseTypePlot extends Component {
           color: themeParam.main_title_color
         }
       },
-      legend: {
-        top: "middle",
-        right: "0",
-        orient: "vertical",
-        textStyle: {
-          fontSize: legendParam.legend_text_size,
-          fontFamily: legendParam.legend_text_font,
-          color: legendParam.legend_text_color
-        }
-      },
+      legend:
+        legendParam.legend_pos == "right"
+          ? {
+              top: "middle",
+              right: "0",
+              orient: "vertical",
+              textStyle: textStyle
+            }
+          : legendParam.legend_pos == "bottom"
+          ? {
+              bottom: "0",
+              left: "center",
+              orient: "horizontal",
+              textStyle: textStyle
+            }
+          : legendParam.legend_pos == "top"
+          ? {
+              top: "40",
+              left: "center",
+              orient: "horizontal",
+              textStyle: textStyle
+            }
+          : {
+              top: "middle",
+              left: "0",
+              orient: "vertical",
+              textStyle: textStyle
+            },
       tooltip: {
         show: true
+      },
+      aria: {
+        enabled: chartParam.decal,
+        decal: {
+          show: chartParam.decal
+        }
       },
       series: [
         {
           data: plot_data,
           type: "pie",
           radius: ["20%", "75%"],
-          center: ["45%", "50%"],
+          center: [
+            legendParam.legend_pos == "left" ? "50%" : "45%",
+            legendParam.legend_pos == "top" ? "55%" : "50%"
+          ],
           roseType: "area",
           itemStyle: {
-            borderRadius: 8
+            borderRadius: chartParam.borderRadius + "%",
+            opacity: chartParam.opacity
           },
           label: {
             show: tagParam.tag_enabled,
@@ -589,7 +682,7 @@ class RoseTypePlot extends Component {
   };
 
   downloadButton = value => {
-    const svg = document.querySelector("#RoseTypePlot").querySelector("svg");
+    const svg = document.querySelector("#NtgaleRosePlot").querySelector("svg");
     svg.removeAttribute("style");
     const width = svg.clientWidth;
     const height = svg.clientHeight;
@@ -639,6 +732,31 @@ class RoseTypePlot extends Component {
     }
   };
 
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
+
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -663,7 +781,10 @@ class RoseTypePlot extends Component {
       themeState,
       tagState,
       legendState,
-      downloadUrl
+      downloadUrl,
+      modalVisible,
+      resetColor,
+      category_color
     } = this.state;
 
     const downMenu = (
@@ -685,6 +806,19 @@ class RoseTypePlot extends Component {
 
     return (
       <div className="plot bar-plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange,
+            reset: resetColor
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -716,8 +850,8 @@ class RoseTypePlot extends Component {
             >
               <div className="plot-content-img-download">
                 <div
-                  className="RoseTypePlot"
-                  id="RoseTypePlot"
+                  className="NtgaleRosePlot"
+                  id="NtgaleRosePlot"
                   style={{ width: width, height: height, marginTop: "20px" }}
                 ></div>
               </div>
@@ -763,7 +897,43 @@ class RoseTypePlot extends Component {
                     param_name: "chartParam",
                     name: "color_name",
                     selectList: coloArr,
+                    formValueChange: this.formValueChange,
+                    modalContent: this.modalContent,
+                    isModal: true
+                  }}
+                />
+                <ChartCheckComponent
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "decal",
+                    element_name: "图形样式",
+                    check_name: "纹理",
                     formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartOpacity
+                  {...{
+                    name: "opacity",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    min: 0,
+                    max: 1,
+                    step: 0.01,
+                    formValueChange: this.formValueChange,
+                    style: { paddingTop: "10px" }
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "borderRadius",
+                    element_name: "扇形圆角",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 100,
+                    step: 1
                   }}
                 />
               </CommonSetList>
@@ -853,6 +1023,22 @@ class RoseTypePlot extends Component {
                     styleOther: { marginTop: "15px" }
                   }}
                 />
+                <ChartRadioComponent
+                  {...{
+                    name: "legend_pos",
+                    param: legendParam,
+                    param_name: "legendParam",
+                    element_name: "位置",
+                    radioArr: [
+                      { name: "上", value: "top" },
+                      { name: "下", value: "bottom" },
+                      { name: "左", value: "left" },
+                      { name: "右", value: "right" }
+                    ],
+                    formValueChange: this.formValueChange,
+                    style: { paddingTop: 0 }
+                  }}
+                />
               </CommonSetList>
             </AdjustmentListContainer>
           </div>
@@ -862,4 +1048,4 @@ class RoseTypePlot extends Component {
   }
 }
 
-export default RoseTypePlot;
+export default NtgaleRosePlot;

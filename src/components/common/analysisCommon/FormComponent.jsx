@@ -3277,7 +3277,10 @@ class ChartRadioComponent extends Component {
 class ChartOpacity extends Component {
   render() {
     return (
-      <div className="chart-style cancel-border-bottom">
+      <div
+        className="chart-style cancel-border-bottom"
+        style={this.props.style}
+      >
         <div className="chart-style-item1 new-chart-title">
           {this.props.element_name ? this.props.element_name : "透明度"}
         </div>
