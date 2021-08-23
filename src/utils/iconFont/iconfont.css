@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1629363929296') format('woff2'),
-       url('iconfont.woff?t=1629363929296') format('woff'),
-       url('iconfont.ttf?t=1629363929296') format('truetype');
+  src: url('iconfont.woff2?t=1629697326649') format('woff2'),
+       url('iconfont.woff?t=1629697326649') format('woff'),
+       url('iconfont.ttf?t=1629697326649') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,18 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-Scalloped_rounded_corners:before {
+  content: "\e8da";
+}
+
+.icon-Sector_right_angle:before {
+  content: "\e8db";
+}
+
+.icon-a-Rosediagram:before {
+  content: "\e8d9";
 }
 
 .icon-Sunburst1:before {

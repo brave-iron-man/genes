@@ -793,7 +793,7 @@ class Correlation extends Component {
                   name: "图表设置"
                 }}
               >
-                <div className="chart-color cancel-border-bottom">
+                <div className="chart-color cancel-border-bottom chart-common-plot">
                   <div className="chart-color-item1 new-chart-title">
                     图表颜色
                   </div>
@@ -842,7 +842,8 @@ class Correlation extends Component {
                         chartParam.type == "glower"
                           ? plot_arr_other
                           : plot_arr,
-                      formValueChange: this.formValueChange
+                      formValueChange: this.formValueChange,
+                      style: { marginTop: 10 }
                     }}
                   />
                 </div>
@@ -912,7 +913,6 @@ class Correlation extends Component {
                     {...{
                       classType: "shadow-color",
                       colpick_color: chartParam.shade_col,
-                      isChart: true,
                       title: "阴影颜色"
                     }}
                   />
@@ -1017,8 +1017,7 @@ class Correlation extends Component {
                   <ColorColpickComponent
                     {...{
                       classType: "rect-color",
-                      colpick_color: chartParam.rect_col,
-                      isChart: true
+                      colpick_color: chartParam.rect_col
                     }}
                   />
                   <ChartInputPlot
@@ -1046,7 +1045,6 @@ class Correlation extends Component {
                     {...{
                       classType: "correlation-color",
                       colpick_color: chartParam.number_col,
-                      isChart: true,
                       title: "系数值颜色"
                     }}
                   />
@@ -1107,7 +1105,6 @@ class Correlation extends Component {
                     {...{
                       classType: "sign-color",
                       colpick_color: chartParam.pch_col,
-                      isChart: true,
                       title: "标识颜色"
                     }}
                   />
@@ -1184,7 +1181,7 @@ class Correlation extends Component {
                   name: "标签设置"
                 }}
               >
-                <div className="chart-style cancel-border-bottom">
+                <div className="chart-style cancel-border-bottom chart-common-plot">
                   <div className="chart-color-item1 new-chart-title">位置</div>
                   <Select
                     value={tagParam.tl_pos}
@@ -1215,8 +1212,7 @@ class Correlation extends Component {
                 <ColorColpickComponent
                   {...{
                     classType: "tag-color",
-                    colpick_color: tagParam.tl_col,
-                    isChart: true
+                    colpick_color: tagParam.tl_col
                   }}
                 />
                 <ChartSelectPlot
@@ -1251,7 +1247,7 @@ class Correlation extends Component {
                   name: "图例设置"
                 }}
               >
-                <div className="chart-style cancel-border-bottom">
+                <div className="chart-style cancel-border-bottom chart-common-plot">
                   <div className="chart-color-item1 new-chart-title">
                     位置
                     <Tooltip

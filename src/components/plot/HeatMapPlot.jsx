@@ -2531,7 +2531,7 @@ class HeatMapPlot extends Component {
                   <div>
                     <div
                       className="chart-color cancel-border-bottom"
-                      style={{ marginTop: "10px" }}
+                      style={{ marginTop: "20px" }}
                     >
                       <div className="chart-style-item1 new-chart-title"></div>
                       <Checkbox

@@ -20,7 +20,6 @@ import {
   coloArr,
   ChartColorSelect,
   ChartCheckComponent,
-  ChartOpacity,
   ChartSliderInputPlot,
   ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
@@ -657,7 +656,11 @@ class NtgaleRosePlot extends Component {
           type: "pie",
           radius: ["20%", "75%"],
           center: [
-            legendParam.legend_pos == "left" ? "50%" : "45%",
+            legendParam.legend_pos == "left" ||
+            legendParam.legend_pos == "bottom" ||
+            legendParam.legend_pos == "top"
+              ? "50%"
+              : "45%",
             legendParam.legend_pos == "top" ? "55%" : "50%"
           ],
           roseType: "area",
@@ -670,7 +673,7 @@ class NtgaleRosePlot extends Component {
             color: tagParam.tag_color,
             fontFamily: tagParam.tag_font,
             fontSize: tagParam.tag_size,
-            formatter: "{b}的值：{c}"
+            formatter: "{b}值：{c}"
           },
           labelLine: {
             show: tagParam.tag_enabled
@@ -902,26 +905,26 @@ class NtgaleRosePlot extends Component {
                     isModal: true
                   }}
                 />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 1,
+                    step: 0.01
+                  }}
+                />
                 <ChartCheckComponent
                   {...{
                     param: chartParam,
                     param_name: "chartParam",
                     name: "decal",
-                    element_name: "图形样式",
-                    check_name: "纹理",
+                    element_name: "纹理填充",
+                    check_name: "显示",
                     formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartOpacity
-                  {...{
-                    name: "opacity",
-                    param_name: "chartParam",
-                    param: chartParam,
-                    min: 0,
-                    max: 1,
-                    step: 0.01,
-                    formValueChange: this.formValueChange,
-                    style: { paddingTop: "10px" }
                   }}
                 />
                 <ChartSliderInputPlot
@@ -933,7 +936,9 @@ class NtgaleRosePlot extends Component {
                     formValueChange: this.formValueChange,
                     min: 0,
                     max: 100,
-                    step: 1
+                    step: 1,
+                    prevIcon: "icon-Sector_right_angle",
+                    nextIcon: "icon-Scalloped_rounded_corners"
                   }}
                 />
               </CommonSetList>
@@ -980,7 +985,7 @@ class NtgaleRosePlot extends Component {
                     element_name: "标签",
                     check_name: "显示",
                     formValueChange: this.formValueChange,
-                    style: { marginTop: "15px" }
+                    style: { marginBottom: "30px" }
                   }}
                 />
                 {tagParam.tag_enabled && (

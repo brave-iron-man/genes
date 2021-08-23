@@ -22,7 +22,8 @@ import {
   coloArr,
   ChartColorSelect,
   ChartCheckComponent,
-  ChartOpacity
+  ChartOpacity,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -823,15 +824,16 @@ class InteSunPlot extends Component {
                     isModal: true
                   }}
                 />
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "opacity",
-                    param_name: "chartParam",
                     param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
                     min: 0,
                     max: 1,
-                    step: 0.01,
-                    formValueChange: this.formValueChange
+                    step: 0.01
                   }}
                 />
               </CommonSetList>
@@ -877,8 +879,7 @@ class InteSunPlot extends Component {
                     name: "tag_enabled",
                     element_name: "标签",
                     check_name: "显示",
-                    formValueChange: this.formValueChange,
-                    style: { marginTop: "15px" }
+                    formValueChange: this.formValueChange
                   }}
                 />
                 {tagParam.tag_enabled && (
@@ -892,7 +893,7 @@ class InteSunPlot extends Component {
                       classType: "tag-text-color",
                       color_key: "tag_color",
                       style: { display: "none" },
-                      styleOther: { marginTop: "15px" }
+                      styleOther: { marginTop: "30px" }
                     }}
                   />
                 )}

@@ -2515,7 +2515,6 @@ class CorrelationPlot extends Component {
                   {...{
                     classType: "chartparam-color",
                     colpick_color: chartParam.text_color,
-                    isChart: true,
                     title: "数值颜色"
                   }}
                 />

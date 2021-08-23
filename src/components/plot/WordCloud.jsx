@@ -587,7 +587,7 @@ class WordCloud extends Component {
                   name: "标签设置"
                 }}
               >
-                <div className="chart-color cancel-border-bottom">
+                <div className="chart-color cancel-border-bottom chart-common-plot">
                   <div className="chart-style-item1 new-chart-title">
                     最大单词数
                   </div>

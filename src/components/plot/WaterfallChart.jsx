@@ -810,24 +810,21 @@ class WaterfallChart extends Component {
                   {...{
                     classType: "chart-all-color",
                     colpick_color: chartParam.chart_color,
-                    title: "正值颜色",
-                    isChart: true
+                    title: "正值颜色"
                   }}
                 />
                 <ColorColpickComponent
                   {...{
                     classType: "other-all-color",
                     colpick_color: chartParam.other_color,
-                    title: "负值颜色",
-                    isChart: true
+                    title: "负值颜色"
                   }}
                 />
                 <ColorColpickComponent
                   {...{
                     classType: "total-all-color",
                     colpick_color: chartParam.total_color,
-                    title: "汇总颜色",
-                    isChart: true
+                    title: "汇总颜色"
                   }}
                 />
                 <ChartRadioComponent

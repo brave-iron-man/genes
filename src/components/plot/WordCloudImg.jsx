@@ -767,7 +767,7 @@ class WordCloudImg extends Component {
                   name: "图表设置"
                 }}
               >
-                <div className="chart-color cancel-border-bottom">
+                <div className="chart-color cancel-border-bottom chart-common-plot">
                   <div className="chart-color-item1 new-chart-title">
                     图表颜色
                   </div>
@@ -811,7 +811,7 @@ class WordCloudImg extends Component {
                 />
                 <div
                   className="chart-color cancel-border-bottom"
-                  style={{ marginTop: 0 }}
+                  style={{ marginTop: 20 }}
                 >
                   <div className="chart-style-item1 new-chart-title"></div>
                   <div className="chart-style-item2">
@@ -897,8 +897,8 @@ class WordCloudImg extends Component {
                   {...{
                     classType: "background-color",
                     colpick_color: chartParam.background_color,
-                    isChart: true,
-                    title: "背景颜色"
+                    title: "背景颜色",
+                    style: { marginTop: 0 }
                   }}
                 />
                 <ChartInputNumberPlot
@@ -1028,7 +1028,7 @@ class WordCloudImg extends Component {
                     step: 0.1
                   }}
                 />
-                <div className="chart-style cancel-border-bottom">
+                <div className="chart-style cancel-border-bottom chart-common-plot">
                   <div
                     className="chart-style-item1 new-chart-title"
                     style={{ position: "relative" }}

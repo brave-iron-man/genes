@@ -436,7 +436,8 @@ export const fontIconSymbolArr = [
   "InteConfLine",
   "PyramidDiagram",
   "HighBoxplot",
-  "InteSunPlot"
+  "InteSunPlot",
+  "NtgaleRosePlot"
 ];
 
 // 字体库名转换
@@ -520,7 +521,8 @@ export const fontTransform = {
   InteConfLine: "icon-confidence_line",
   PyramidDiagram: "icon-pyramid",
   HighBoxplot: "icon-Advanced_box_plot",
-  InteSunPlot: "icon-Sunburst1"
+  InteSunPlot: "icon-Sunburst1",
+  NtgaleRosePlot: "icon-a-Rosediagram"
 };
 
 // 匹配h1、h2标签、属性、内容

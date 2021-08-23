@@ -1354,7 +1354,7 @@ class LineConfidenceInterval extends Component {
                     element_name: "图表透明度"
                   }}
                 />
-                <div className="chart-style cancel-border-bottom">
+                <div className="chart-style cancel-border-bottom chart-common-plot">
                   <div className="chart-style-item1 new-chart-title">
                     图表样式
                   </div>
@@ -1447,7 +1447,7 @@ class LineConfidenceInterval extends Component {
                     formValueChange: this.formValueChange
                   }}
                 />
-                <div className="chart-color cancel-border-bottom">
+                <div className="chart-color cancel-border-bottom chart-common-plot">
                   <div className="chart-style-item1 new-chart-title">
                     Y轴范围
                   </div>

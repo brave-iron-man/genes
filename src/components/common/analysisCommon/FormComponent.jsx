@@ -2988,17 +2988,10 @@ class ColorColpickComponent extends Component {
   render() {
     return (
       <div
-        className={
-          this.props.isChart
-            ? "color-template-box chart-style cancel-border-bottom"
-            : "color-template-box "
-        }
+        className="color-template-box chart-common-plot"
         style={this.props.style}
       >
-        <div
-          className="color-template"
-          style={this.props.isChart ? { marginBottom: 0 } : {}}
-        >
+        <div className="color-template" style={{ marginBottom: 0 }}>
           <div className="color-template-item1 new-chart-title">
             {this.props.title ? this.props.title : "颜色"}
           </div>
@@ -3028,7 +3021,7 @@ class TextStyleComponent extends Component {
       : fontsize_list;
     return (
       <div>
-        <div className="third-title">文本样式</div>
+        <div className="third-title tag-common-plot">文本样式</div>
         <div className="caption">
           <div className="caption-item1 new-chart-title">标题</div>
           <Input
@@ -3100,7 +3093,7 @@ class TagStyleComponent extends Component {
       : fontsize_list;
     return (
       <div>
-        <div className="third-title" style={this.props.style}>
+        <div className="third-title tag-common-plot" style={this.props.style}>
           标签样式
         </div>
         <div className="family" style={this.props.styleOther}>
@@ -3170,7 +3163,7 @@ class ChartColorSelect extends Component {
   render() {
     return (
       <div>
-        <div className="chart-color">
+        <div className="chart-color chart-common-plot">
           <div className="chart-color-item1 new-chart-title">
             {this.props.element_name ? this.props.element_name : "图表颜色"}
           </div>
@@ -3218,7 +3211,7 @@ class ChartSelectPlotType extends Component {
   render() {
     return (
       <div
-        className="chart-type cancel-border-bottom"
+        className="chart-type cancel-border-bottom chart-common-plot"
         style={{ paddingBottom: "0" }}
       >
         <div className="chart-type-item1 new-chart-title">图表类型</div>
@@ -3242,7 +3235,7 @@ class ChartRadioComponent extends Component {
   render() {
     return (
       <div
-        className="chart-style cancel-border-bottom"
+        className="chart-style cancel-border-bottom chart-common-plot"
         style={this.props.style}
       >
         <div className="chart-style-item1 new-chart-title">
@@ -3278,7 +3271,7 @@ class ChartOpacity extends Component {
   render() {
     return (
       <div
-        className="chart-style cancel-border-bottom"
+        className="chart-style cancel-border-bottom chart-common-plot"
         style={this.props.style}
       >
         <div className="chart-style-item1 new-chart-title">
@@ -3345,7 +3338,7 @@ class ChartCheckComponent extends Component {
   render() {
     return (
       <div
-        className="chart-color cancel-border-bottom"
+        className="chart-color cancel-border-bottom chart-common-plot"
         style={this.props.style}
       >
         <div className="chart-style-item1 new-chart-title">
@@ -3374,7 +3367,7 @@ class ChartSelectPlot extends Component {
   render() {
     return (
       <div
-        className="chart-style cancel-border-bottom"
+        className="chart-style cancel-border-bottom chart-common-plot"
         style={this.props.style}
       >
         <div className="chart-color-item1 new-chart-title">
@@ -3408,7 +3401,10 @@ class ChartSelectPlot extends Component {
 class ChartSelectIconPlot extends Component {
   render() {
     return (
-      <div className="chart-style cancel-border-bottom">
+      <div
+        className="chart-style cancel-border-bottom chart-common-plot"
+        style={this.props.style}
+      >
         <div className="chart-color-item1 new-chart-title">
           {this.props.element_name}
         </div>
@@ -3446,7 +3442,7 @@ class ChartSelectIconPlot extends Component {
 class ChartInputPlot extends Component {
   render() {
     return (
-      <div className="chart-color cancel-border-bottom">
+      <div className="chart-color cancel-border-bottom chart-common-plot">
         <div className="chart-style-item1 new-chart-title">
           {this.props.element_name}
         </div>
@@ -3471,7 +3467,10 @@ class ChartInputPlot extends Component {
 class ChartInputNumberPlot extends Component {
   render() {
     return (
-      <div className="chart-style cancel-border-bottom">
+      <div
+        className="chart-style cancel-border-bottom chart-common-plot"
+        style={this.props.style}
+      >
         <div className="chart-style-item1 new-chart-title">
           {this.props.element_name}
         </div>
@@ -3502,7 +3501,7 @@ class ChartInputNumberPlot extends Component {
 class ChartSwitchPlot extends Component {
   render() {
     return (
-      <div className="chart-color cancel-border-bottom">
+      <div className="chart-color cancel-border-bottom chart-common-plot">
         <div className="chart-style-item1 new-chart-title">
           {this.props.element_name}
         </div>
@@ -3527,7 +3526,10 @@ class ChartSliderInputPlot extends Component {
   render() {
     return (
       <div>
-        <div className="chart-style cancel-border-bottom">
+        <div
+          className="chart-style cancel-border-bottom chart-common-plot"
+          style={this.props.style}
+        >
           <div className="chart-style-item1 new-chart-title">
             {this.props.element_name}
           </div>
@@ -3590,7 +3592,7 @@ class ChartSliderInputPlot extends Component {
 
         <div
           className="chart-style cancel-border-bottom"
-          style={{ paddingTop: 0 }}
+          style={{ paddingTop: 0, paddingBottom: 0 }}
         >
           <div className="chart-style-item1 new-chart-title"></div>
           <div
@@ -3632,7 +3634,7 @@ class ChartCheckBoxPlot extends Component {
   render() {
     return (
       <div
-        className="chart-style cancel-border-bottom"
+        className="chart-style cancel-border-bottom chart-common-plot"
         style={{ alignItems: "baseline" }}
       >
         <div className="chart-style-item1 new-chart-title">

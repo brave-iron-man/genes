@@ -1083,7 +1083,7 @@ class RadialBarChart extends Component {
                   }}
                 />
 
-                <div className="chart-style cancel-border-bottom">
+                <div className="chart-style cancel-border-bottom chart-common-plot">
                   <div className="chart-style-item1 new-chart-title">
                     图表样式
                   </div>
@@ -1123,7 +1123,8 @@ class RadialBarChart extends Component {
                     name: "isScale",
                     element_name: "",
                     check_name: "显示刻度",
-                    formValueChange: this.formValueChange
+                    formValueChange: this.formValueChange,
+                    style: { marginTop: "10px" }
                   }}
                 />
 

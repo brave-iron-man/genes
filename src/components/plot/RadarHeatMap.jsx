@@ -1002,6 +1002,7 @@ class RadarHeatMap extends Component {
                     param_name: "xaxisParam",
                     name: "rotate",
                     formValueChange: this.formValueChange,
+                    element_name: "角度",
                     selectArr: [0, 30, 45, 60, 90]
                   }}
                 />

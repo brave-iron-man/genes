@@ -482,7 +482,7 @@ class InteFunnelPlot extends Component {
     );
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const {
       chartParam,
       xaxisParam,
@@ -490,8 +490,8 @@ class InteFunnelPlot extends Component {
       plot_file_path,
       project_id
     } = this.state;
-    params.plot_param = Object.assign({}, chartParam, xaxisParam, tagParam);
     let params = {};
+    params.plot_param = Object.assign({}, chartParam, xaxisParam, tagParam);
     if (submit) {
       params.data_file = plot_file_path;
       params.plot_name = "InteFunnelPlot";
@@ -750,7 +750,8 @@ class InteFunnelPlot extends Component {
                       { name: "相对比值", value: "previous" },
                       { name: "初始比值", value: "first" }
                     ],
-                    formValueChange: this.formValueChange
+                    formValueChange: this.formValueChange,
+                    style: { marginTop: "10px" }
                   }}
                 />
                 <ChartRadioComponent
