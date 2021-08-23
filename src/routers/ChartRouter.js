@@ -223,7 +223,9 @@ const AsyncHighBoxplot = asyncComponent(() =>
 const AsyncNtgaleRosePlot = asyncComponent(() =>
   import("../components/plot/NtgaleRosePlot")
 );
-
+const AsyncRadialBarPlot = asyncComponent(() =>
+  import("../components/plot/RadialBarPlot")
+);
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -408,6 +410,11 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/NtgaleRosePlot"
           component={AsyncNtgaleRosePlot}
+        />
+        <Route
+          exact
+          path="/chart/RadialBarPlot"
+          component={AsyncRadialBarPlot}
         />
       </Switch>
     );

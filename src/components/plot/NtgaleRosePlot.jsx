@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Menu, Dropdown, Icon, message } from "antd";
+import { message } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -21,7 +21,8 @@ import {
   ChartColorSelect,
   ChartCheckComponent,
   ChartSliderInputPlot,
-  ChartRadioComponent
+  ChartRadioComponent,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -77,6 +78,7 @@ class NtgaleRosePlot extends Component {
         tag_enabled: true
       },
       legendParam: {
+        legend_enabled: true,
         legend_text_color: "#000000",
         legend_text_font: "Arial",
         legend_text_size: "14",
@@ -346,7 +348,7 @@ class NtgaleRosePlot extends Component {
         legendParam: legendParam
       },
       () => {
-        if (name == "tag_enabled") {
+        if (name == "tag_enabled" || name == "legend_enabled") {
           this.colorSelectWrap();
         }
         this.updateFn();
@@ -432,6 +434,8 @@ class NtgaleRosePlot extends Component {
       }
     } else {
       if (name == "legend_pos") {
+        this.createChart();
+      } else if (name == "legend_enabled") {
         this.createChart();
       } else {
         this.myChart.setOption({
@@ -591,9 +595,9 @@ class NtgaleRosePlot extends Component {
       category_color
     } = this.state;
     const textStyle = {
-      fontSize: themeParam.main_title_size,
-      fontFamily: themeParam.main_title_font,
-      color: themeParam.main_title_color
+      fontSize: legendParam.legend_text_size,
+      fontFamily: legendParam.legend_text_font,
+      color: legendParam.legend_text_color
     };
     const color = [];
     category_color.forEach(item => {
@@ -619,27 +623,31 @@ class NtgaleRosePlot extends Component {
               top: "middle",
               right: "0",
               orient: "vertical",
-              textStyle: textStyle
+              textStyle: textStyle,
+              show: legendParam.legend_enabled
             }
           : legendParam.legend_pos == "bottom"
           ? {
               bottom: "0",
               left: "center",
               orient: "horizontal",
-              textStyle: textStyle
+              textStyle: textStyle,
+              show: legendParam.legend_enabled
             }
           : legendParam.legend_pos == "top"
           ? {
               top: "40",
               left: "center",
               orient: "horizontal",
-              textStyle: textStyle
+              textStyle: textStyle,
+              show: legendParam.legend_enabled
             }
           : {
               top: "middle",
               left: "0",
               orient: "vertical",
-              textStyle: textStyle
+              textStyle: textStyle,
+              show: legendParam.legend_enabled
             },
       tooltip: {
         show: true
@@ -654,15 +662,17 @@ class NtgaleRosePlot extends Component {
         {
           data: plot_data,
           type: "pie",
-          radius: ["20%", "75%"],
-          center: [
-            legendParam.legend_pos == "left" ||
-            legendParam.legend_pos == "bottom" ||
-            legendParam.legend_pos == "top"
-              ? "50%"
-              : "45%",
-            legendParam.legend_pos == "top" ? "55%" : "50%"
-          ],
+          radius: legendParam.legend_enabled ? ["10%", "70%"] : ["10%", "75%"],
+          center: legendParam.legend_enabled
+            ? [
+                legendParam.legend_pos == "left" ||
+                legendParam.legend_pos == "bottom" ||
+                legendParam.legend_pos == "top"
+                  ? "50%"
+                  : "45%",
+                legendParam.legend_pos == "top" ? "55%" : "50%"
+              ]
+            : ["50%", "50%"],
           roseType: "area",
           itemStyle: {
             borderRadius: chartParam.borderRadius + "%",
@@ -673,7 +683,7 @@ class NtgaleRosePlot extends Component {
             color: tagParam.tag_color,
             fontFamily: tagParam.tag_font,
             fontSize: tagParam.tag_size,
-            formatter: "{b}值：{c}"
+            formatter: "{b}：{c}"
           },
           labelLine: {
             show: tagParam.tag_enabled
@@ -685,23 +695,24 @@ class NtgaleRosePlot extends Component {
   };
 
   downloadButton = value => {
-    const svg = document.querySelector("#NtgaleRosePlot").querySelector("svg");
-    svg.removeAttribute("style");
-    const width = svg.clientWidth;
-    const height = svg.clientHeight;
-    if (svg == null) {
-      message.info("绘图失败，暂不支持下载！");
-      return;
-    }
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "南丁格尔玫瑰图",
-      type: value,
-      size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    console.log(value);
+    // const svg = document.querySelector("#NtgaleRosePlot").querySelector("svg");
+    // svg.removeAttribute("style");
+    // const width = svg.clientWidth;
+    // const height = svg.clientHeight;
+    // if (svg == null) {
+    //   message.info("绘图失败，暂不支持下载！");
+    //   return;
+    // }
+    // const xml = new XMLSerializer().serializeToString(svg);
+    // handleFetchPostJson("transformer/svg", {
+    //   source: xml,
+    //   prefix: "南丁格尔玫瑰图",
+    //   type: value,
+    //   size: [width, height]
+    // }).then(res => {
+    //   window.location.href = res.data.file_url;
+    // });
   };
 
   callBackFile = (obj, success) => {
@@ -790,23 +801,6 @@ class NtgaleRosePlot extends Component {
       category_color
     } = this.state;
 
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="jpg">
-          <a onClick={() => this.downloadButton("jpg")}>下载 JPEG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="svg">
-          <a onClick={() => this.downloadButton("svg")}>下载 SVG 文件</a>
-        </Menu.Item>
-      </Menu>
-    );
-
     return (
       <div className="plot bar-plot">
         <ColorModalComponent
@@ -824,24 +818,13 @@ class NtgaleRosePlot extends Component {
         />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
-            <div
-              className="menu-down-container"
-              style={{ right: "60px", top: "100px" }}
-            >
-              <Dropdown overlay={downMenu} placement="bottomCenter">
-                <Icon
-                  type="menu"
-                  style={{
-                    fontSize: "20px",
-                    cursor: "pointer"
-                  }}
-                />
-              </Dropdown>
-            </div>
             <CloudTitleComponent
               helpBool={true}
               title="南丁格尔玫瑰图"
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
 
             <div
@@ -1015,35 +998,50 @@ class NtgaleRosePlot extends Component {
                   name: "图例设置"
                 }}
               >
-                <TagStyleComponent
+                <ChartCheckComponent
                   {...{
                     param: legendParam,
                     param_name: "legendParam",
-                    text_font: "legend_text_font",
-                    text_size: "legend_text_size",
+                    name: "legend_enabled",
+                    element_name: "图例",
+                    check_name: "显示",
                     formValueChange: this.formValueChange,
-                    classType: "legend-text-color",
-                    color_key: "legend_text_color",
-                    style: { display: "none" },
-                    styleOther: { marginTop: "15px" }
+                    style: { marginBottom: "30px" }
                   }}
                 />
-                <ChartRadioComponent
-                  {...{
-                    name: "legend_pos",
-                    param: legendParam,
-                    param_name: "legendParam",
-                    element_name: "位置",
-                    radioArr: [
-                      { name: "上", value: "top" },
-                      { name: "下", value: "bottom" },
-                      { name: "左", value: "left" },
-                      { name: "右", value: "right" }
-                    ],
-                    formValueChange: this.formValueChange,
-                    style: { paddingTop: 0 }
-                  }}
-                />
+                {legendParam.legend_enabled && (
+                  <div>
+                    <TagStyleComponent
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        text_font: "legend_text_font",
+                        text_size: "legend_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "legend-text-color",
+                        color_key: "legend_text_color",
+                        style: { display: "none" },
+                        styleOther: { marginTop: "15px" }
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        name: "legend_pos",
+                        param: legendParam,
+                        param_name: "legendParam",
+                        element_name: "位置",
+                        radioArr: [
+                          { name: "上", value: "top" },
+                          { name: "下", value: "bottom" },
+                          { name: "左", value: "left" },
+                          { name: "右", value: "right" }
+                        ],
+                        formValueChange: this.formValueChange,
+                        style: { paddingTop: 0 }
+                      }}
+                    />
+                  </div>
+                )}
               </CommonSetList>
             </AdjustmentListContainer>
           </div>

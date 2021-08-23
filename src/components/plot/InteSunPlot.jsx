@@ -22,7 +22,6 @@ import {
   coloArr,
   ChartColorSelect,
   ChartCheckComponent,
-  ChartOpacity,
   ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {

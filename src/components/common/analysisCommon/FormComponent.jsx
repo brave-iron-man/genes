@@ -3675,6 +3675,25 @@ class ChartCheckBoxPlot extends Component {
   }
 }
 
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "jpg",
+    txt: "下载 JPG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件"
+  }
+];
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -3734,5 +3753,6 @@ export {
   ChartSwitchPlot,
   ChartSelectIconPlot,
   ChartSliderInputPlot,
-  ChartCheckBoxPlot
+  ChartCheckBoxPlot,
+  downloadArr
 };
