@@ -23,7 +23,7 @@ import {
   ChartColorSelect,
   ChartSelectPlot,
   ChartInputNumberPlot,
-  ChartOpacity
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -662,7 +662,7 @@ class RadarChart extends Component {
     });
   };
 
-  paramsFn = () => {
+  paramsFn = submit => {
     const {
       chartParam,
       themeParam,
@@ -670,8 +670,8 @@ class RadarChart extends Component {
       plot_file_path,
       project_id
     } = this.state;
-    params.plot_param = Object.assign({}, chartParam, themeParam, xaxisParam);
     const params = {};
+    params.plot_param = Object.assign({}, chartParam, themeParam, xaxisParam);
     if (submit) {
       params.data_file = plot_file_path;
       params.plot_name = "InteRadar";
@@ -924,7 +924,7 @@ class RadarChart extends Component {
                   }}
                 />
 
-                <div className="chart-style cancel-border-bottom">
+                <div className="chart-style cancel-border-bottom chart-common-plot">
                   <div className="chart-style-item1 new-chart-title">
                     图表样式
                   </div>
@@ -954,7 +954,7 @@ class RadarChart extends Component {
                   className="chart-style cancel-border-bottom"
                   style={{
                     position: "relative",
-                    top: "-15px"
+                    top: "-10px"
                   }}
                 >
                   <div className="chart-style-item1 new-chart-title"></div>
@@ -987,7 +987,8 @@ class RadarChart extends Component {
                     name: "amount_number",
                     min: 2,
                     formValueChange: this.formValueChange,
-                    element_name: "水平线数目"
+                    element_name: "水平线数目",
+                    style: { marginTop: 0 }
                   }}
                 />
                 <ChartSelectPlot
@@ -1000,17 +1001,18 @@ class RadarChart extends Component {
                     element_name: "线条样式"
                   }}
                 />
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "opacity_scale",
-                    param_name: "chartParam",
                     param: chartParam,
-                    min: 0,
-                    max: 1,
-                    step: 0.1,
+                    param_name: "chartParam",
+                    name: "opacity_scale",
+                    element_name: "透明度",
                     formValueChange: value => {
                       this.transparencyChange(value, "opacity_scale");
-                    }
+                    },
+                    min: 0,
+                    max: 1,
+                    step: 0.1
                   }}
                 />
               </CommonSetList>

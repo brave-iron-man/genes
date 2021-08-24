@@ -220,8 +220,11 @@ const AsyncInteSunPlot = asyncComponent(() =>
 const AsyncHighBoxplot = asyncComponent(() =>
   import("../components/plot/HighBoxplot")
 );
-const AsyncRoseTypePlot = asyncComponent(() =>
-  import("../components/plot/RoseTypePlot")
+const AsyncNtgaleRosePlot = asyncComponent(() =>
+  import("../components/plot/NtgaleRosePlot")
+);
+const AsyncRadialBarPlot = asyncComponent(() =>
+  import("../components/plot/RadialBarPlot")
 );
 const AsyncBubblePlot = asyncComponent(() =>
   import("../components/plot/BubblePlot")
@@ -407,8 +410,18 @@ class ChartRouter extends React.Component {
         />
         <Route exact path="/chart/HighBoxplot" component={AsyncHighBoxplot} />
         <Route exact path="/chart/InteSunPlot" component={AsyncInteSunPlot} />
-        <Route exact path="/chart/RoseTypePlot" component={AsyncRoseTypePlot} />
+        {/* <Route exact path="/chart/RoseTypePlot" component={AsyncRoseTypePlot} /> */}
         <Route exact path="/chart/BubblePlot" component={AsyncBubblePlot} />
+        <Route
+          exact
+          path="/chart/NtgaleRosePlot"
+          component={AsyncNtgaleRosePlot}
+        />
+        <Route
+          exact
+          path="/chart/RadialBarPlot"
+          component={AsyncRadialBarPlot}
+        />
       </Switch>
     );
   }

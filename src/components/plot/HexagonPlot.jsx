@@ -844,7 +844,6 @@ class HexagonPlot extends Component {
                   {...{
                     classType: "chartparamcolor-down",
                     colpick_color: chartParam.border_color,
-                    isChart: true,
                     title: "边框颜色"
                   }}
                 />

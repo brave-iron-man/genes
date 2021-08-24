@@ -2318,7 +2318,8 @@ class GoEnrichmentPlot extends Component {
                         formValueChange: value => {
                           this.plotStyleFn(value, "number");
                         },
-                        check_name: "显示数值"
+                        check_name: "显示数值",
+                        style: { marginTop: "5px" }
                       }}
                     />
                     <ChartSelectPlot
@@ -2340,7 +2341,7 @@ class GoEnrichmentPlot extends Component {
                       }}
                     />
                     <div
-                      className="chart-style cancel-border-bottom"
+                      className="chart-style cancel-border-bottom chart-common-plot"
                       style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">
@@ -2362,7 +2363,7 @@ class GoEnrichmentPlot extends Component {
                       </div>
                     </div>
                     <div
-                      className="chart-style cancel-border-bottom"
+                      className="chart-style cancel-border-bottom chart-common-plot"
                       style={{ paddingTop: "0px" }}
                     >
                       <div className="chart-style-item1 new-chart-title">

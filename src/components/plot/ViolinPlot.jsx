@@ -22,7 +22,8 @@ import {
   TagStyleComponent,
   ChartColorSelect,
   ChartOpacity,
-  ChartCheckComponent
+  ChartCheckComponent,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -982,15 +983,16 @@ class ViolinPlot extends Component {
                     check_name: "添加盒型图"
                   }}
                 />
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "opacity_scale",
-                    param_name: "chartParam",
                     param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity_scale",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
                     min: 0,
                     max: 1,
-                    step: 0.1,
-                    formValueChange: this.formValueChange
+                    step: 0.1
                   }}
                 />
                 <ChartOpacity

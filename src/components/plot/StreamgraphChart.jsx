@@ -27,7 +27,7 @@ import {
   TagStyleComponent,
   ChartColorSelect,
   ChartCheckComponent,
-  ChartOpacity
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -1296,15 +1296,16 @@ class StreamgraphChart extends Component {
                     modalContent: this.modalContent
                   }}
                 />
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "opacity_scale",
-                    param_name: "chartParam",
                     param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity_scale",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
                     min: 0,
                     max: 1,
-                    step: 0.1,
-                    formValueChange: this.formValueChange
+                    step: 0.1
                   }}
                 />
                 <ChartCheckComponent

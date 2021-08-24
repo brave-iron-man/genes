@@ -19,8 +19,8 @@ import {
   ChartCheckComponent,
   ChartSelectPlot,
   ColorColpickComponent,
-  ChartOpacity,
-  ChartRadioComponent
+  ChartRadioComponent,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -1252,7 +1252,6 @@ class PyramidPlot extends Component {
                   {...{
                     classType: "chartParam-left-color",
                     colpick_color: chartParam.left_color,
-                    isChart: true,
                     title: "左边颜色"
                   }}
                 />
@@ -1260,22 +1259,21 @@ class PyramidPlot extends Component {
                   {...{
                     classType: "chartParam-right-color",
                     colpick_color: chartParam.right_color,
-                    isChart: true,
                     title: "右边颜色"
                   }}
                 />
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "opacity",
-                    param_name: "chartParam",
                     param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
                     min: 0,
                     max: 1,
-                    step: 0.01,
-                    formValueChange: this.formValueChange
+                    step: 0.01
                   }}
                 />
-
                 <ChartCheckComponent
                   {...{
                     param: chartParam,
@@ -1283,8 +1281,7 @@ class PyramidPlot extends Component {
                     name: "image",
                     element_name: "显示样式",
                     check_name: "图表镜像",
-                    formValueChange: this.formValueChange,
-                    style: { marginTop: "15px" }
+                    formValueChange: this.formValueChange
                   }}
                 />
                 <ChartSelectPlot
@@ -1340,8 +1337,7 @@ class PyramidPlot extends Component {
                     name: "number",
                     element_name: "数值标签",
                     check_name: "显示",
-                    formValueChange: this.formValueChange,
-                    style: { marginTop: "15px" }
+                    formValueChange: this.formValueChange
                   }}
                 />
                 {numberParam.number ? (
@@ -1356,7 +1352,8 @@ class PyramidPlot extends Component {
                         radioArr: [
                           { name: "外部", value: true },
                           { name: "内部", value: false }
-                        ]
+                        ],
+                        style: { marginBottom: "15px" }
                       }}
                     />
 

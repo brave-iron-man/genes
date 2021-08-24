@@ -1,9 +1,11 @@
 import React, { Component } from "react";
-import * as echarts from "echarts";
+import Highcharts from "highcharts";
+import highchartsMore from "highcharts/highcharts-more";
 import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
@@ -19,7 +21,8 @@ import {
   valueArr,
   coloArr,
   ChartColorSelect,
-  ChartCheckComponent
+  ChartCheckComponent,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -32,8 +35,9 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
+highchartsMore(Highcharts);
 
-class RoseTypePlot extends Component {
+class RadialBarPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -53,10 +57,14 @@ class RoseTypePlot extends Component {
       isFontweight: false,
       chartState: false,
       themeState: false,
-      tagState: false,
+      xaxisState: false,
+      yaxisState: false,
       legendState: false,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        opacity: 1,
+        grid_line: true,
+        end_angle: 270
       },
       themeParam: {
         main_title: "",
@@ -64,39 +72,39 @@ class RoseTypePlot extends Component {
         main_title_size: "14",
         main_title_color: "#000000"
       },
-      tagParam: {
-        tag_font: "Arial",
-        tag_color: "#000000",
-        tag_size: "14",
-        tag_enabled: true
+      xaxisParam: {
+        x_text_color: "#000000",
+        x_text_font: "Arial",
+        x_text_size: 12
+      },
+      yaxisParam: {
+        y_text_color: "#000000",
+        y_text_font: "Arial",
+        y_text_size: 12
       },
       legendParam: {
+        legend_title: "",
+        legend_title_color: "#000000",
+        legend_title_font: "Arial",
+        legend_title_size: 12,
         legend_text_color: "#000000",
-        legend_text_font: "Arial",
-        legend_text_size: "14"
+        legend_text_size: 12,
+        legend_text_font: "Arial"
       },
       width: 0,
       height: 0,
-      plot_data: [
-        { value: 40, name: "rose 1" },
-        { value: 38, name: "rose 2" },
-        { value: 32, name: "rose 3" },
-        { value: 30, name: "rose 4" },
-        { value: 28, name: "rose 5" },
-        { value: 26, name: "rose 6" },
-        { value: 22, name: "rose 7" },
-        { value: 18, name: "rose 8" }
-      ],
-      chartOpen: true
+      plot_data: [],
+      chartOpen: true,
+      category_color: [],
+      modalVisible: false
     };
     this.timeOut = null;
-    this.myChart = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("RoseTypePlot")) {
-      var plot = getItem("RoseTypePlot");
+    if (getItem("RadialBarPlot")) {
+      var plot = getItem("RadialBarPlot");
       this.setState(
         {
           ...plot
@@ -116,11 +124,18 @@ class RoseTypePlot extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, themeParam, tagParam, legendParam } = this.state;
+    let {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
-      tagParam: tagParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
       legendParam: legendParam
     };
     handleFetchPostJson("/plottool/common_result/", {
@@ -138,8 +153,11 @@ class RoseTypePlot extends Component {
           if (themeParam.hasOwnProperty(key)) {
             param["themeParam"][key] = value;
           }
-          if (tagParam.hasOwnProperty(key)) {
-            param["tagParam"][key] = value;
+          if (xaxisParam.hasOwnProperty(key)) {
+            param["xaxisParam"][key] = value;
+          }
+          if (yaxisParam.hasOwnProperty(key)) {
+            param["yaxisParam"][key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
             param["legendParam"][key] = value;
@@ -160,7 +178,7 @@ class RoseTypePlot extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -169,11 +187,38 @@ class RoseTypePlot extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { plot_data, chartParam, category_color } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        // let category_color1 = [];
+        // let new_arr = [];
+        // if (category_color.length == 0 || name == "color_name") {
+        //   plot_data.forEach(item => {
+        //     if (item.value == undefined && item.parent !== "") {
+        //       new_arr.push(item);
+        //     }
+        //   });
+        //   new_arr.forEach((item, index) => {
+        //     let obj = {};
+        //     obj["color"] = valueArr[chartParam.color_name][index];
+        //     obj["name"] = item.name;
+        //     obj["selected"] = index == 0 ? true : false;
+        //     category_color1.push(obj);
+        //   });
+        //   this.setState(
+        //     {
+        //       category_color: category_color1,
+        //       resetColor: true
+        //     },
+        //     () => {
+        //       this.state.resetColor = false;
+        //     }
+        //   );
+        // }
+
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -223,46 +268,45 @@ class RoseTypePlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("RoseTypePlot");
+    removeItem("RadialBarPlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    this.resizeChange();
-
-    // handleFetchGet("/plottool/common_sample/?plot_type=RoseTypePlot").then(
-    //   res => {
-    //     if (res.data.code === 2000) {
-    //       const data = res.data.data;
-    //       const dataSource = dataReorganization(
-    //         data.show_data.length > 51
-    //           ? data.show_data.slice(0, 51)
-    //           : data.show_data
-    //       );
-    //       const plot_data = res.data.json.plot_data;
-    //       this.setState(
-    //         {
-    //           plot_file_path: data.data_path,
-    //           downloadUrl: data.data_path,
-    //           isFontweight: isFontweight,
-    //           columns: dataSource.columns,
-    //           data: dataSource.data,
-    //           error: "",
-    //           submitState: 0,
-    //           plot_data: plot_data
-    //         },
-    //         () => {
-    //           this.resizeChange();
-    //         }
-    //       );
-    //     } else {
-    //       this.setState({
-    //         downloadUrl: "",
-    //         error: (res && res.data && res.data.message) || "示例文件出错啦"
-    //       });
-    //     }
-    //   }
-    // );
+    handleFetchGet("/plottool/common_sample/?plot_type=RadialBarPlot").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          const plot_data = res.data.json;
+          console.log(plot_data);
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              plot_data: plot_data
+            },
+            () => {
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
+      }
+    );
   };
 
   showUpload = () => {
@@ -304,98 +348,152 @@ class RoseTypePlot extends Component {
     });
   };
 
-  formValueChange = (value, name, param) => {
-    const { chartParam, themeParam, tagParam, legendParam } = this.state;
+  formValueChange = (value, name, param, types) => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       this.updateMethod(param, name);
     } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
-    } else if (param == "tagParam") {
-      tagParam[name] = value;
-      this.updateMethod(param, name);
+    } else if (param == "xaxisParam") {
+      xaxisParam[name] = value;
+      this.updateMethod(param);
+    } else if (param == "yaxisParam") {
+      yaxisParam[name] = value;
+      this.updateMethod(param);
     } else {
       legendParam[name] = value;
-      this.updateMethod(param);
+      if (types == "tag") {
+        this.updateMethod(param, name, "tag");
+      } else {
+        this.updateMethod(param, name, "other");
+      }
     }
     this.setState(
       {
         chartParam: chartParam,
         themeParam: themeParam,
-        tagParam: tagParam,
+        xaxisParam: xaxisParam,
+        yaxisParam: yaxisParam,
         legendParam: legendParam
       },
       () => {
-        if (name == "tag_enabled") {
-          this.colorSelectWrap();
-        }
         this.updateFn();
       }
     );
   };
 
-  updateMethod = (type, name) => {
-    const { chartParam, themeParam, tagParam, legendParam } = this.state;
+  updateMethod = (type, name, tag) => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     if (type == "chartParam") {
       if (name == "color_name") {
-        this.createChart();
-      }
-    } else if (type == "themeParam") {
-      this.myChart.setOption({
-        title: {
-          text: themeParam.main_title,
-          textStyle: {
-            fontSize: themeParam.main_title_size,
-            fontFamily: themeParam.main_title_font,
-            color: themeParam.main_title_color
-          }
-        }
-      });
-    } else if (type == "tagParam") {
-      if (name == "tag_enabled") {
-        this.myChart.setOption({
-          series: [
-            {
-              label: {
-                show: tagParam.tag_enabled
-              },
-              labelLine: {
-                show: tagParam.tag_enabled
-              }
+        this.resizeChange("color_name");
+      } else if (name == "opacity") {
+        this.RadialBarPlot.update({
+          plotOptions: {
+            column: {
+              opacity: chartParam.opacity
             }
-          ]
+          }
+        });
+      } else if (name == "grid_line") {
+        this.RadialBarPlot.update({
+          xAxis: {
+            gridLineWidth: chartParam.grid_line ? 1 : 0
+          },
+          yAxis: {
+            gridLineWidth: chartParam.grid_line ? 1 : 0
+          }
         });
       } else {
-        this.myChart.setOption({
-          series: [
-            {
-              label: {
-                color: tagParam.tag_color,
-                fontFamily: tagParam.tag_font,
-                fontSize: tagParam.tag_size
-              }
-            }
-          ]
+        this.RadialBarPlot.update({
+          pane: {
+            endAngle: chartParam.end_angle
+          }
         });
       }
-    } else {
-      this.myChart.setOption({
-        legend: {
-          textStyle: {
-            fontSize: legendParam.legend_text_size,
-            fontFamily: legendParam.legend_text_font,
-            color: legendParam.legend_text_color
+    } else if (type == "themeParam") {
+      this.RadialBarPlot.update({
+        title: {
+          text: themeParam.main_title,
+          style: {
+            color: themeParam.main_title_color,
+            fontFamily: themeParam.main_title_font,
+            fontSize: themeParam.main_title_size
           }
         }
       });
+    } else if (type == "xaxisParam") {
+      this.RadialBarPlot.update({
+        xAxis: {
+          labels: {
+            style: {
+              fontSize: xaxisParam.x_text_size,
+              fontFamily: xaxisParam.x_text_font,
+              color: xaxisParam.x_text_color
+            }
+          }
+        }
+      });
+    } else if (type == "yaxisParam") {
+      this.RadialBarPlot.update({
+        yAxis: {
+          labels: {
+            style: {
+              fontSize: yaxisParam.y_text_size,
+              fontFamily: yaxisParam.y_text_font,
+              color: yaxisParam.y_text_color
+            }
+          }
+        }
+      });
+    } else {
+      if (tag == "tag") {
+        this.RadialBarPlot.update({
+          legend: {
+            itemStyle: {
+              color: legendParam.legend_text_color,
+              fontFamily: legendParam.legend_text_font,
+              fontSize: legendParam.legend_text_size
+            }
+          }
+        });
+      } else {
+        this.RadialBarPlot.update({
+          legend: {
+            title: {
+              text: legendParam.legend_title,
+              style: {
+                fontFamily: legendParam.legend_title_font,
+                fontSize: legendParam.legend_title_size,
+                color: legendParam.legend_title_color
+              }
+            }
+          }
+        });
+      }
     }
   };
 
   colorSelectWrap = () => {
-    const { themeParam, tagParam, legendParam } = this.state;
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(tagParam, "tag_color", ".tag-text-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(legendParam, "legend_title_color", ".legend-color");
     this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
   };
 
@@ -407,10 +505,14 @@ class RoseTypePlot extends Component {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {
           this.updateMethod("themeParam");
-        } else if (val == ".tag-text-color") {
-          this.updateMethod("tagParam");
+        } else if (val == ".xaxis-text-color") {
+          this.updateMethod("xaxisParam");
+        } else if (val == ".yaxis-text-color") {
+          this.updateMethod("yaxisParam");
+        } else if (val == ".legend-color") {
+          this.updateMethod("legendParam", key, "other");
         } else {
-          this.updateMethod("legendParam");
+          this.updateMethod("legendParam", key, "tag");
         }
         this.forceUpdate();
         this.updateFn();
@@ -419,11 +521,32 @@ class RoseTypePlot extends Component {
     });
   };
 
+  updateFn = debounceOther(() => {
+    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    //   if (res.data.code === 2000) {
+    //     this.setState(
+    //       {
+    //         submitState: 1,
+    //         submitTxt: "提交绘图",
+    //         tab: 1,
+    //         project_id: res.data.project_id
+    //       },
+    //       () => {
+    //         this.saveArg();
+    //       }
+    //     );
+    //   } else {
+    //     message.error(res.data.message);
+    //   }
+    // });
+  });
+
   paramsFn = submit => {
     const {
       chartParam,
       themeParam,
-      tagParam,
+      xaxisParam,
+      yaxisParam,
       legendParam,
       plot_file_path,
       project_id
@@ -433,12 +556,13 @@ class RoseTypePlot extends Component {
       {},
       chartParam,
       themeParam,
-      tagParam,
+      xaxisParam,
+      yaxisParam,
       legendParam
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "RoseTypePlot";
+      params.plot_name = "RadialBarPlot";
     } else {
       params.project_id = project_id;
     }
@@ -472,7 +596,7 @@ class RoseTypePlot extends Component {
             },
             () => {
               this.saveArg();
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -486,32 +610,13 @@ class RoseTypePlot extends Component {
     );
   };
 
-  updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
-  });
-
   saveArg = () => {
     const stateValue = this.state;
     const plotparams = {
       chartParam: stateValue.chartParam,
       themeParam: stateValue.themeParam,
-      tagParam: stateValue.tagParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
       legendParam: stateValue.legendParam,
       data: stateValue.data,
       columns: stateValue.columns,
@@ -523,7 +628,7 @@ class RoseTypePlot extends Component {
       chartOpen: stateValue.chartOpen,
       tab: stateValue.tab
     };
-    setItem("RoseTypePlot", plotparams);
+    setItem("RadialBarPlot", plotparams);
   };
 
   createChart = () => {
@@ -531,66 +636,110 @@ class RoseTypePlot extends Component {
       plot_data,
       chartParam,
       themeParam,
-      tagParam,
-      legendParam
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      category_color
     } = this.state;
-    const color = valueArr[chartParam.color_name];
-    const chartDom = document.getElementById("RoseTypePlot");
-    this.myChart = echarts.init(chartDom, null, { renderer: "svg" });
-    let option = {
-      color: color,
+
+    this.RadialBarPlot = Highcharts.chart("RadialBarPlot", {
+      colors: valueArr[chartParam.color_name],
+      chart: {
+        type: "column",
+        inverted: true,
+        polar: true
+      },
+      exporting: {
+        enabled: false
+      },
+      credits: { enabled: false },
       title: {
         text: themeParam.main_title,
-        left: "center",
-        top: "10",
-        textStyle: {
-          fontSize: themeParam.main_title_size,
+        style: {
+          color: themeParam.main_title_color,
           fontFamily: themeParam.main_title_font,
-          color: themeParam.main_title_color
-        }
-      },
-      legend: {
-        top: "middle",
-        right: "0",
-        orient: "vertical",
-        textStyle: {
-          fontSize: legendParam.legend_text_size,
-          fontFamily: legendParam.legend_text_font,
-          color: legendParam.legend_text_color
+          fontSize: themeParam.main_title_size
         }
       },
       tooltip: {
-        show: true
+        outside: true
       },
-      series: [
-        {
-          data: plot_data,
-          type: "pie",
-          radius: ["20%", "75%"],
-          center: ["45%", "50%"],
-          roseType: "area",
-          itemStyle: {
-            borderRadius: 8
-          },
-          label: {
-            show: tagParam.tag_enabled,
-            color: tagParam.tag_color,
-            fontFamily: tagParam.tag_font,
-            fontSize: tagParam.tag_size,
-            formatter: "{b}的值：{c}"
-          },
-          labelLine: {
-            show: tagParam.tag_enabled
+      pane: {
+        size: "90%",
+        endAngle: 270
+      },
+      xAxis: {
+        tickInterval: 1,
+        gridLineWidth: chartParam.grid_line ? 1 : 0,
+        labels: {
+          align: "right",
+          useHTML: true,
+          allowOverlap: true,
+          step: 1,
+          y: 4,
+          style: {
+            fontSize: xaxisParam.x_text_size,
+            fontFamily: xaxisParam.x_text_font,
+            color: xaxisParam.x_text_color
+          }
+        },
+        lineWidth: 0,
+        categories: plot_data.categories
+      },
+      yAxis: {
+        lineWidth: 0,
+        tickInterval: 25,
+        reversedStacks: false,
+        endOnTick: true,
+        showLastLabel: true,
+        gridLineWidth: chartParam.grid_line ? 1 : 0,
+        labels: {
+          enabled: true,
+          style: {
+            color: yaxisParam.y_text_color,
+            fontFamily: yaxisParam.y_text_font,
+            fontSize: yaxisParam.y_text_size
           }
         }
-      ]
-    };
-    this.myChart.setOption(option);
+      },
+      legend: {
+        title: {
+          text: legendParam.legend_title,
+          style: {
+            fontFamily: legendParam.legend_title_font,
+            fontSize: legendParam.legend_title_size,
+            color: legendParam.legend_title_color
+          }
+        },
+        itemStyle: {
+          color: legendParam.legend_text_color,
+          fontFamily: legendParam.legend_text_font,
+          fontSize: legendParam.legend_text_size
+        },
+        itemMarginTop: 10,
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "top",
+        x: -10,
+        y: 100
+      },
+      plotOptions: {
+        column: {
+          stacking: "normal",
+          borderWidth: 0,
+          pointPadding: 0,
+          groupPadding: 0.15,
+          opacity: chartParam.opacity
+        }
+      },
+      series: plot_data.series
+    });
   };
 
   downloadButton = value => {
-    const svg = document.querySelector("#RoseTypePlot").querySelector("svg");
+    const svg = document.querySelector(".highcharts-root");
     svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
     const width = svg.clientWidth;
     const height = svg.clientHeight;
     if (svg == null) {
@@ -600,7 +749,7 @@ class RoseTypePlot extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "南丁格尔玫瑰图",
+      prefix: "玉珏图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -639,6 +788,31 @@ class RoseTypePlot extends Component {
     }
   };
 
+  // modalContent = () => {
+  //   this.setState({
+  //     modalVisible: true
+  //   });
+  // };
+
+  // handleCancel = category_color => {
+  //   this.setState({
+  //     modalVisible: false,
+  //     category_color: category_color
+  //   });
+  // };
+
+  // handleOk = category_color => {
+  //   this.setState(
+  //     {
+  //       modalVisible: false,
+  //       category_color: category_color
+  //     },
+  //     () => {
+  //       this.resizeChange();
+  //     }
+  //   );
+  // };
+
   render() {
     const {
       width,
@@ -656,14 +830,19 @@ class RoseTypePlot extends Component {
       isFontweight,
       chartParam,
       themeParam,
-      tagParam,
+      xaxisParam,
+      yaxisParam,
       legendParam,
       chartOpen,
       chartState,
       themeState,
-      tagState,
+      xaxisState,
+      yaxisState,
       legendState,
-      downloadUrl
+      downloadUrl,
+      category_color,
+      modalVisible,
+      resetColor
     } = this.state;
 
     const downMenu = (
@@ -685,6 +864,19 @@ class RoseTypePlot extends Component {
 
     return (
       <div className="plot bar-plot">
+        {/* <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            formValueChange: this.formValueChange,
+            reset: resetColor
+          }}
+        /> */}
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             <div
@@ -703,7 +895,7 @@ class RoseTypePlot extends Component {
             </div>
             <CloudTitleComponent
               helpBool={true}
-              title="南丁格尔玫瑰图"
+              title="交互玉珏图"
               helpTitle="查看帮助"
             />
 
@@ -716,8 +908,8 @@ class RoseTypePlot extends Component {
             >
               <div className="plot-content-img-download">
                 <div
-                  className="RoseTypePlot"
-                  id="RoseTypePlot"
+                  className="RadialBarPlot"
+                  id="RadialBarPlot"
                   style={{ width: width, height: height, marginTop: "20px" }}
                 ></div>
               </div>
@@ -764,6 +956,43 @@ class RoseTypePlot extends Component {
                     name: "color_name",
                     selectList: coloArr,
                     formValueChange: this.formValueChange
+                    // modalContent: this.modalContent,
+                    // isModal: true
+                  }}
+                />
+                <ChartCheckComponent
+                  {...{
+                    param_name: "chartParam",
+                    name: "grid_line",
+                    param: chartParam,
+                    element_name: "图形样式",
+                    check_name: "网格线",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 1,
+                    step: 0.01
+                  }}
+                />
+
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "end_angle",
+                    element_name: "扇形角度",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 360,
+                    step: 10
                   }}
                 />
               </CommonSetList>
@@ -794,40 +1023,48 @@ class RoseTypePlot extends Component {
 
               <CommonSetList
                 {...{
-                  commonState: tagState,
+                  commonState: xaxisState,
                   diagramFn: () => {
-                    this.diagramFn("tagState");
+                    this.diagramFn("xaxisState");
                   },
                   chartOpen: chartOpen,
-                  name: "标签设置"
+                  name: "X轴设置"
                 }}
               >
-                <ChartCheckComponent
+                <TagStyleComponent
                   {...{
-                    param: tagParam,
-                    param_name: "tagParam",
-                    name: "tag_enabled",
-                    element_name: "标签",
-                    check_name: "显示",
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    text_font: "x_text_font",
+                    text_size: "x_text_size",
                     formValueChange: this.formValueChange,
-                    style: { marginTop: "15px" }
+                    classType: "xaxis-text-color",
+                    color_key: "x_text_color"
                   }}
                 />
-                {tagParam.tag_enabled && (
-                  <TagStyleComponent
-                    {...{
-                      param: tagParam,
-                      param_name: "tagParam",
-                      text_font: "tag_font",
-                      text_size: "tag_size",
-                      formValueChange: this.formValueChange,
-                      classType: "tag-text-color",
-                      color_key: "tag_color",
-                      style: { display: "none" },
-                      styleOther: { marginTop: "15px" }
-                    }}
-                  />
-                )}
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: yaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("yaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "Y轴设置"
+                }}
+              >
+                <TagStyleComponent
+                  {...{
+                    param: yaxisParam,
+                    param_name: "yaxisParam",
+                    text_font: "y_text_font",
+                    text_size: "y_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "yaxis-text-color",
+                    color_key: "y_text_color"
+                  }}
+                />
               </CommonSetList>
 
               <CommonSetList
@@ -840,6 +1077,18 @@ class RoseTypePlot extends Component {
                   name: "图例设置"
                 }}
               >
+                <TextStyleComponent
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    title: "legend_title",
+                    title_font: "legend_title_font",
+                    title_size: "legend_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "legend-color",
+                    color_key: "legend_title_color"
+                  }}
+                />
                 <TagStyleComponent
                   {...{
                     param: legendParam,
@@ -849,8 +1098,7 @@ class RoseTypePlot extends Component {
                     formValueChange: this.formValueChange,
                     classType: "legend-text-color",
                     color_key: "legend_text_color",
-                    style: { display: "none" },
-                    styleOther: { marginTop: "15px" }
+                    isTag: true
                   }}
                 />
               </CommonSetList>
@@ -862,4 +1110,4 @@ class RoseTypePlot extends Component {
   }
 }
 
-export default RoseTypePlot;
+export default RadialBarPlot;

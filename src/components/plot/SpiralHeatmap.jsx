@@ -985,7 +985,6 @@ class SpiralHeatmap extends Component {
                     modalContent: this.modalContent
                   }}
                 />
-
                 <ChartCheckBoxPlot
                   {...{
                     param: chartParam,

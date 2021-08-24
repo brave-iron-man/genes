@@ -1210,7 +1210,7 @@ class PCoAEnvfit extends Component {
                   }}
                 />
                 <div
-                  className="chart-style cancel-border-bottom"
+                  className="chart-style cancel-border-bottom chart-common-plot"
                   style={{ paddingBottom: 0 }}
                 >
                   <div className="chart-color-item1 new-chart-title">
@@ -1298,7 +1298,7 @@ class PCoAEnvfit extends Component {
                     ]
                   }}
                 />
-                <div className="chart-color cancel-border-bottom">
+                <div className="chart-color cancel-border-bottom chart-common-plot">
                   <div className="chart-style-item1 new-chart-title">
                     对应因子
                   </div>
@@ -1313,7 +1313,7 @@ class PCoAEnvfit extends Component {
                 </div>
                 <div
                   className="chart-style-item2-container"
-                  style={{ marginLeft: "130px" }}
+                  style={{ marginLeft: "120px", marginTop: "15px" }}
                 >
                   <CheckboxGroup
                     options={this.state.plainOptions}
@@ -1322,7 +1322,7 @@ class PCoAEnvfit extends Component {
                     disabled={this.state.isFactor}
                   />
                 </div>
-                <div className="chart-color cancel-border-bottom">
+                <div className="chart-color cancel-border-bottom chart-common-plot">
                   <div className="chart-style-item1 new-chart-title">
                     对应分组
                   </div>
@@ -1336,7 +1336,7 @@ class PCoAEnvfit extends Component {
                 </div>
                 <div
                   className="chart-style-item2-container"
-                  style={{ marginLeft: "130px" }}
+                  style={{ marginLeft: "120px", marginTop: "15px" }}
                 >
                   <CheckboxGroup
                     options={this.state.plainOptions2}

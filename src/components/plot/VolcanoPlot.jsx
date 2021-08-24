@@ -1265,24 +1265,21 @@ class VolcanoPlot extends Component {
                   {...{
                     classType: "chartparamcolor-down",
                     colpick_color: chartParam.down_color,
-                    title: "Down",
-                    isChart: true
+                    title: "Down"
                   }}
                 />
                 <ColorColpickComponent
                   {...{
                     classType: "chartparamcolor-nodiff",
                     colpick_color: chartParam.nodiff_color,
-                    title: "Nodiff",
-                    isChart: true
+                    title: "Nodiff"
                   }}
                 />
                 <ColorColpickComponent
                   {...{
                     classType: "chartparamcolor-up",
                     colpick_color: chartParam.up_color,
-                    title: "Up",
-                    isChart: true
+                    title: "Up"
                   }}
                 />
                 <ChartCheckComponent

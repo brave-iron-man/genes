@@ -441,7 +441,8 @@ export const fontIconSymbolArr = [
   "PyramidDiagram",
   "HighBoxplot",
   "InteSunPlot",
-  "BubblePlot"
+  "BubblePlot",
+  "NtgaleRosePlot"
 ];
 
 // 字体库名转换
@@ -526,7 +527,8 @@ export const fontTransform = {
   PyramidDiagram: "icon-pyramid",
   HighBoxplot: "icon-Advanced_box_plot",
   InteSunPlot: "icon-Sunburst1",
-  BubblePlot: "icon-Bubble_chart"
+  BubblePlot: "icon-Bubble_chart",
+  NtgaleRosePlot: "icon-a-Rosediagram"
 };
 
 // 匹配h1、h2标签、属性、内容

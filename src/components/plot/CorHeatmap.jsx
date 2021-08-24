@@ -862,7 +862,6 @@ class CorHeatmap extends Component {
                     {...{
                       classType: "sign-color",
                       colpick_color: parameterParam.pch_col,
-                      isChart: true,
                       title: "星标颜色"
                     }}
                   />

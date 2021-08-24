@@ -26,7 +26,7 @@ import {
   ChartColorSelect,
   ChartSelectPlot,
   ChartRadioComponent,
-  ChartOpacity,
+  ChartSliderInputPlot,
   ColorColpickComponent
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
@@ -1021,20 +1021,20 @@ class Ridgeline extends Component {
                     {...{
                       classType: "chartParam-color",
                       colpick_color: chartParam.chart_sign_color,
-                      isChart: true,
                       title: "图表颜色"
                     }}
                   />
                 )}
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "opacity",
-                    param_name: "chartParam",
                     param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
                     min: 0,
                     max: 1,
-                    step: 0.1,
-                    formValueChange: this.formValueChange
+                    step: 0.1
                   }}
                 />
                 <ChartSelectPlot

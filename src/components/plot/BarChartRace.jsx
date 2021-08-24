@@ -22,17 +22,14 @@ import {
   TagStyleComponent,
   ChartCheckComponent,
   ChartColorSelect,
-  ChartOpacity,
+  ChartSliderInputPlot,
   ChartRadioComponent,
   ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentContainer,
   AdjustmentListContainer,
-  ItemListContainer,
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { CommonSet } from "../common/plotCommon/SetComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
@@ -870,19 +867,22 @@ class BarChartRace extends Component {
                     selectList: coloArr
                   }}
                 />
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "opacity",
-                    param_name: "chartParam",
                     param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
                     min: 0,
                     max: 1,
-                    step: 0.01,
-                    formValueChange: this.formValueChange
+                    step: 0.01
                   }}
                 />
-
-                <div className="chart-color cancel-border-bottom">
+                <div
+                  className="chart-color cancel-border-bottom"
+                  style={{ marginTop: "30px", paddingBottom: 0 }}
+                >
                   <div className="chart-style-item1 new-chart-title">
                     动画速率
                   </div>

@@ -25,7 +25,7 @@ import {
   ChartSelectPlotType,
   ChartRadioComponent,
   ChartSelectPlot,
-  ChartOpacity
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -854,15 +854,17 @@ class AreaChart extends Component {
                     formValueChange: this.formValueChange
                   }}
                 />
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "opacity",
-                    param_name: "chartParam",
                     param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
                     min: 0,
                     max: 1,
-                    step: 0.01,
-                    formValueChange: this.formValueChange
+                    step: 0.1,
+                    style: { marginTop: 0 }
                   }}
                 />
                 <ChartRadioComponent
