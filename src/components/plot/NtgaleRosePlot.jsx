@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import * as d3 from "d3";
 import { message } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -18,6 +19,8 @@ import {
   TextStyleComponent,
   valueArr,
   coloArr,
+  heatMapcoloArr,
+  heatMapColor,
   ChartColorSelect,
   ChartCheckComponent,
   ChartSliderInputPlot,
@@ -60,7 +63,9 @@ class NtgaleRosePlot extends Component {
       tagState: false,
       legendState: false,
       chartParam: {
+        color_type: "other",
         color_name: "first_color",
+        color_name_gradient: "first_color",
         borderRadius: 10,
         decal: false,
         opacity: 1
@@ -89,7 +94,8 @@ class NtgaleRosePlot extends Component {
       plot_data: [],
       chartOpen: false,
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      new_color: []
     };
     this.timeOut = null;
     this.myChart = null;
@@ -177,26 +183,43 @@ class NtgaleRosePlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
-        if (category_color.length == 0 || name == "color_name") {
-          plot_data.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
-            obj["name"] = item.name;
-            obj["selected"] = index == 0 ? true : false;
-            category_color1.push(obj);
+        if (chartParam.color_type == "other") {
+          let category_color1 = [];
+          if (category_color.length == 0 || name == "color_name") {
+            plot_data.forEach((item, index) => {
+              let obj = {};
+              obj["color"] = valueArr[chartParam.color_name][index];
+              obj["name"] = item.name;
+              obj["selected"] = index == 0 ? true : false;
+              category_color1.push(obj);
+            });
+            this.setState(
+              {
+                category_color: category_color1,
+                resetColor: true
+              },
+              () => {
+                this.state.resetColor = false;
+              }
+            );
+          }
+        } else {
+          let groupArr = [],
+            new_color = [];
+          for (let i = 0; i < plot_data.length; i++) {
+            groupArr.push(i);
+          }
+          const color = d3
+            .scaleLinear()
+            .domain([0, (groupArr.length - 1) / 2, groupArr.length - 1])
+            .range(heatMapColor[chartParam.color_name_gradient]);
+          groupArr.forEach((item, index) => {
+            new_color.push(color(index));
           });
-          this.setState(
-            {
-              category_color: category_color1,
-              resetColor: true
-            },
-            () => {
-              this.state.resetColor = false;
-            }
-          );
+          this.setState({
+            new_color: new_color
+          });
         }
-
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -359,7 +382,11 @@ class NtgaleRosePlot extends Component {
   updateMethod = (type, name) => {
     const { chartParam, themeParam, tagParam, legendParam } = this.state;
     if (type == "chartParam") {
-      if (name == "color_name") {
+      if (
+        name == "color_name" ||
+        name == "color_name_gradient" ||
+        name == "color_type"
+      ) {
         this.resizeChange("color_name");
       }
       if (name == "opacity") {
@@ -592,7 +619,8 @@ class NtgaleRosePlot extends Component {
       themeParam,
       tagParam,
       legendParam,
-      category_color
+      category_color,
+      new_color
     } = this.state;
     const textStyle = {
       fontSize: legendParam.legend_text_size,
@@ -606,7 +634,7 @@ class NtgaleRosePlot extends Component {
     const chartDom = document.getElementById("NtgaleRosePlot");
     this.myChart = echarts5.init(chartDom, null, { renderer: "svg" });
     let option = {
-      color: color,
+      color: chartParam.color_type == "other" ? color : new_color,
       title: {
         text: themeParam.main_title,
         left: "center",
@@ -695,24 +723,23 @@ class NtgaleRosePlot extends Component {
   };
 
   downloadButton = value => {
-    console.log(value);
-    // const svg = document.querySelector("#NtgaleRosePlot").querySelector("svg");
-    // svg.removeAttribute("style");
-    // const width = svg.clientWidth;
-    // const height = svg.clientHeight;
-    // if (svg == null) {
-    //   message.info("绘图失败，暂不支持下载！");
-    //   return;
-    // }
-    // const xml = new XMLSerializer().serializeToString(svg);
-    // handleFetchPostJson("transformer/svg", {
-    //   source: xml,
-    //   prefix: "南丁格尔玫瑰图",
-    //   type: value,
-    //   size: [width, height]
-    // }).then(res => {
-    //   window.location.href = res.data.file_url;
-    // });
+    const svg = document.querySelector("#NtgaleRosePlot").querySelector("svg");
+    svg.removeAttribute("style");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "南丁格尔玫瑰图",
+      type: value,
+      size: [width, height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
   };
 
   callBackFile = (obj, success) => {
@@ -877,17 +904,42 @@ class NtgaleRosePlot extends Component {
                   name: "图表设置"
                 }}
               >
-                <ChartColorSelect
+                <ChartRadioComponent
                   {...{
+                    name: "color_type",
                     param: chartParam,
                     param_name: "chartParam",
-                    name: "color_name",
-                    selectList: coloArr,
-                    formValueChange: this.formValueChange,
-                    modalContent: this.modalContent,
-                    isModal: true
+                    element_name: "颜色模式",
+                    radioArr: [
+                      { name: "非渐变色", value: "other" },
+                      { name: "渐变色", value: "gradient" }
+                    ],
+                    formValueChange: this.formValueChange
                   }}
                 />
+                {chartParam.color_type == "other" ? (
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name",
+                      selectList: coloArr,
+                      formValueChange: this.formValueChange,
+                      modalContent: this.modalContent,
+                      isModal: true
+                    }}
+                  />
+                ) : (
+                  <ChartColorSelect
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "color_name_gradient",
+                      formValueChange: this.formValueChange,
+                      selectList: heatMapcoloArr
+                    }}
+                  />
+                )}
                 <ChartSliderInputPlot
                   {...{
                     param: chartParam,

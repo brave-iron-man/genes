@@ -3616,7 +3616,8 @@ class ChartSliderInputPlot extends Component {
                   : {
                       width: "52px",
                       marginLeft: "80px",
-                      marginRight: "70px"
+                      marginRight: "70px",
+                      textAlign: "center"
                     }
               }
               disabled={true}

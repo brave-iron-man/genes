@@ -273,7 +273,7 @@ class RadialBarPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=InteSunPlot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=RadialBarPlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -282,7 +282,8 @@ class RadialBarPlot extends Component {
               ? data.show_data.slice(0, 51)
               : data.show_data
           );
-          const plot_data = res.data.json.plot_data;
+          const plot_data = res.data.json;
+          console.log(plot_data);
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -291,8 +292,8 @@ class RadialBarPlot extends Component {
               columns: dataSource.columns,
               data: dataSource.data,
               error: "",
-              submitState: 0
-              // plot_data: plot_data
+              submitState: 0,
+              plot_data: plot_data
             },
             () => {
               this.resizeChange("color_name");
@@ -683,7 +684,7 @@ class RadialBarPlot extends Component {
           }
         },
         lineWidth: 0,
-        categories: ["Norway", "United States", "Germany"]
+        categories: plot_data.categories
       },
       yAxis: {
         lineWidth: 0,
@@ -731,20 +732,7 @@ class RadialBarPlot extends Component {
           opacity: chartParam.opacity
         }
       },
-      series: [
-        {
-          name: "金牌",
-          data: [132, 105, 92]
-        },
-        {
-          name: "银牌",
-          data: [125, 110, 86]
-        },
-        {
-          name: "铜牌",
-          data: [111, 90, 60]
-        }
-      ]
+      series: plot_data.series
     });
   };
 
