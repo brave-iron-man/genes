@@ -5893,10 +5893,10 @@
   "resolved" "https://registry.npmjs.org/hex-color-regex/-/hex-color-regex-1.1.0.tgz"
   "version" "1.1.0"
 
-"highcharts@^8.2.0":
-  "integrity" "sha512-s3R7UEaMWUDJNxFfdjuiOtI8rnSvhEZUNN4TA7LiDRc9Tw7DUKvTv5WXSTYzxojokLbybwwlf9t3jg/meAUTnQ=="
-  "resolved" "https://registry.npmjs.org/highcharts/-/highcharts-8.2.0.tgz"
-  "version" "8.2.0"
+"highcharts@8.2":
+  "integrity" "sha512-F63TXO7RxsvTcpO/KOubQZWualYpCMyCTuKtoWbt7KCsfQ3Kl7Fr6HEyyJdjkYl+XlnmnKlSRi9d3HjLK9Q0wg=="
+  "resolved" "https://registry.npmjs.org/highcharts/-/highcharts-8.2.2.tgz"
+  "version" "8.2.2"
 
 "history@^4.10.1", "history@^4.9.0":
   "integrity" "sha512-36nwAD620w12kuzPAsyINPWJqlNbij+hpK1k9XRloDtym8mxzGYl2c17LnV6IAGB2Dmg4tEa7G7DlawS0+qjew=="

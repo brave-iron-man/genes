@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23808302",
+      "name": "Bubble_chart",
+      "font_class": "Bubble_chart",
+      "unicode": "e8dc",
+      "unicode_decimal": 59612
+    },
+    {
+      "icon_id": "23759671",
+      "name": "Scalloped_rounded_corners",
+      "font_class": "Scalloped_rounded_corners",
+      "unicode": "e8da",
+      "unicode_decimal": 59610
+    },
+    {
+      "icon_id": "23759672",
+      "name": "Sector_right_angle",
+      "font_class": "Sector_right_angle",
+      "unicode": "e8db",
+      "unicode_decimal": 59611
+    },
+    {
+      "icon_id": "23759252",
+      "name": "Rose diagram",
+      "font_class": "a-Rosediagram",
+      "unicode": "e8d9",
+      "unicode_decimal": 59609
+    },
+    {
       "icon_id": "23698846",
       "name": "Sunburst",
       "font_class": "Sunburst1",

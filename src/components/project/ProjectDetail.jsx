@@ -134,7 +134,8 @@ const plotRoute = [
   "InteRingPlot",
   "PyramidDiagram",
   "HighBoxplot",
-  "InteSunPlot"
+  "InteSunPlot",
+  "BubblePlot"
 ];
 // 绘图、云分析回退
 const goObj = {

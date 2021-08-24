@@ -2950,7 +2950,7 @@ class SelectInputComponent extends Component {
 // 表格弹框示例图
 class TableModal extends Component {
   render() {
-    const { title, visible, onCancel, modalStyle } = this.props;
+    const { img, title, visible, onCancel, modalStyle } = this.props;
     return (
       <Modal
         title={title}
@@ -2960,7 +2960,12 @@ class TableModal extends Component {
         onCancel={onCancel}
         className="table-modal-style"
       >
-        <img src={require("./../../../image/error_barplot.svg")} />
+        <img
+          src={img || require("./../../../image/error_barplot.svg")}
+          style={{
+            width: "100%"
+          }}
+        />
       </Modal>
     );
   }
