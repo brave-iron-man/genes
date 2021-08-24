@@ -528,8 +528,30 @@ export default class BubblePlot extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
+    let { plot_data } = this.state;
+    if (name === "color_name") {
+      plot_data.forEach((item, index) => {
+        item.marker = {
+          fillColor: {
+            radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
+            stops: [
+              [0, "rgba(255,255,255,0.5)"],
+              [
+                1,
+                Highcharts.Color(
+                  valueArr[value][index % valueArr[value].length]
+                )
+                  .setOpacity(0.5)
+                  .get("rgba")
+              ]
+            ]
+          }
+        };
+      });
+    }
     this.setState(
       {
+        plot_data,
         [name]: value
       },
       () => {
@@ -850,13 +872,6 @@ export default class BubblePlot extends Component {
         }
       },
       series: plot_data,
-      // series: legend_enable
-      //   ? plot_data
-      //   : [
-      //       {
-      //         data: plot_data
-      //       }
-      //     ],
       noData: {
         style: {
           fontWeight: "bold",
