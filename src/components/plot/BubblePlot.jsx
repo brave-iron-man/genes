@@ -418,6 +418,25 @@ export default class BubblePlot extends Component {
       });
   };
 
+  markerFn = (name, len) => {
+    return {
+      marker: {
+        fillColor: {
+          radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
+          stops: [
+            [0, "rgba(255,255,255,0.5)"],
+            [
+              1,
+              Highcharts.Color(valueArr[name][len % valueArr[name].length])
+                .setOpacity(0.5)
+                .get("rgba")
+            ]
+          ]
+        }
+      }
+    };
+  };
+
   dataFn = arr => {
     let { color_name } = this.state;
     if (!arr.length || Object.prototype.toString.call(arr) !== "[object Array]")
@@ -434,48 +453,50 @@ export default class BubblePlot extends Component {
             plot_data.push({
               name: item.type,
               data: [item],
-              marker: {
-                fillColor: {
-                  radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
-                  stops: [
-                    [0, "rgba(255,255,255,0.5)"],
-                    [
-                      1,
-                      Highcharts.Color(
-                        valueArr[color_name][
-                          plot_data.length % valueArr[color_name].length
-                        ]
-                      )
-                        .setOpacity(0.5)
-                        .get("rgba")
-                    ]
-                  ]
-                }
-              }
+              ...this.markerFn(color_name, plot_data.length)
+              // marker: {
+              //   fillColor: {
+              //     radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
+              //     stops: [
+              //       [0, "rgba(255,255,255,0.5)"],
+              //       [
+              //         1,
+              //         Highcharts.Color(
+              //           valueArr[color_name][
+              //             plot_data.length % valueArr[color_name].length
+              //           ]
+              //         )
+              //           .setOpacity(0.5)
+              //           .get("rgba")
+              //       ]
+              //     ]
+              //   }
+              // }
             });
           }
         } else {
           plot_data.push({
             name: item.type,
             data: [item],
-            marker: {
-              fillColor: {
-                radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
-                stops: [
-                  [0, "rgba(255,255,255,0.5)"],
-                  [
-                    1,
-                    Highcharts.Color(
-                      valueArr[color_name][
-                        plot_data.length % valueArr[color_name].length
-                      ]
-                    )
-                      .setOpacity(0.5)
-                      .get("rgba")
-                  ]
-                ]
-              }
-            }
+            ...this.markerFn(color_name, plot_data.length)
+            // marker: {
+            //   fillColor: {
+            //     radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
+            //     stops: [
+            //       [0, "rgba(255,255,255,0.5)"],
+            //       [
+            //         1,
+            //         Highcharts.Color(
+            //           valueArr[color_name][
+            //             plot_data.length % valueArr[color_name].length
+            //           ]
+            //         )
+            //           .setOpacity(0.5)
+            //           .get("rgba")
+            //       ]
+            //     ]
+            //   }
+            // }
           });
         }
       });
@@ -532,20 +553,21 @@ export default class BubblePlot extends Component {
     if (name === "color_name") {
       plot_data.forEach((item, index) => {
         item.marker = {
-          fillColor: {
-            radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
-            stops: [
-              [0, "rgba(255,255,255,0.5)"],
-              [
-                1,
-                Highcharts.Color(
-                  valueArr[value][index % valueArr[value].length]
-                )
-                  .setOpacity(0.5)
-                  .get("rgba")
-              ]
-            ]
-          }
+          ...this.markerFn(value, index).marker
+          // fillColor: {
+          //   radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
+          //   stops: [
+          //     [0, "rgba(255,255,255,0.5)"],
+          //     [
+          //       1,
+          //       Highcharts.Color(
+          //         valueArr[value][index % valueArr[value].length]
+          //       )
+          //         .setOpacity(0.5)
+          //         .get("rgba")
+          //     ]
+          //   ]
+          // }
         };
       });
     }
