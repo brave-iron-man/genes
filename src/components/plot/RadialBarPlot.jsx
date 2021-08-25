@@ -669,7 +669,7 @@ class RadialBarPlot extends Component {
       },
       pane: {
         size: "90%",
-        endAngle: 270
+        endAngle: chartParam.end_angle
       },
       xAxis: {
         tickInterval: 1,
