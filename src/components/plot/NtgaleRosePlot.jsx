@@ -844,7 +844,7 @@ class NtgaleRosePlot extends Component {
           }}
         />
         <div className="plot-content">
-          <div className="plot-content-item1" style={{ position: "relative" }}>
+          <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
               title="南丁格尔玫瑰图"

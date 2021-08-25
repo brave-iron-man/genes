@@ -767,7 +767,7 @@ class RadialBarPlot extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "玉珏图",
+      prefix: "玉玦图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -879,10 +879,10 @@ class RadialBarPlot extends Component {
           }}
         />
         <div className="plot-content">
-          <div className="plot-content-item1" style={{ position: "relative" }}>
+          <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="交互玉珏图"
+              title="交互玉玦图"
               helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}

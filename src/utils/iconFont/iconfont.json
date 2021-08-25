@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23859633",
+      "name": "yu_jue",
+      "font_class": "yu_jue",
+      "unicode": "e8dd",
+      "unicode_decimal": 59613
+    },
+    {
       "icon_id": "23808302",
       "name": "Bubble_chart",
       "font_class": "Bubble_chart",

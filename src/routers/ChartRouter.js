@@ -229,6 +229,9 @@ const AsyncRadialBarPlot = asyncComponent(() =>
 const AsyncBubblePlot = asyncComponent(() =>
   import("../components/plot/BubblePlot")
 );
+const AsyncTreeMapPlot = asyncComponent(() =>
+  import("../components/plot/TreeMapPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -410,7 +413,6 @@ class ChartRouter extends React.Component {
         />
         <Route exact path="/chart/HighBoxplot" component={AsyncHighBoxplot} />
         <Route exact path="/chart/InteSunPlot" component={AsyncInteSunPlot} />
-        {/* <Route exact path="/chart/RoseTypePlot" component={AsyncRoseTypePlot} /> */}
         <Route exact path="/chart/BubblePlot" component={AsyncBubblePlot} />
         <Route
           exact
@@ -422,6 +424,7 @@ class ChartRouter extends React.Component {
           path="/chart/RadialBarPlot"
           component={AsyncRadialBarPlot}
         />
+        <Route exact path="/chart/TreeMapPlot" component={AsyncTreeMapPlot} />
       </Switch>
     );
   }
