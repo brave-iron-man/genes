@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import Highcharts from "highcharts";
 import highchartsMore from "highcharts/highcharts-more";
-import { Menu, Dropdown, Icon, message } from "antd";
+import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -22,7 +22,9 @@ import {
   coloArr,
   ChartColorSelect,
   ChartCheckComponent,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  ChartRadioComponent,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -83,6 +85,7 @@ class RadialBarPlot extends Component {
         y_text_size: 12
       },
       legendParam: {
+        legend_pos: "right",
         legend_title: "",
         legend_title_color: "#000000",
         legend_title_font: "Arial",
@@ -94,7 +97,7 @@ class RadialBarPlot extends Component {
       width: 0,
       height: 0,
       plot_data: [],
-      chartOpen: true,
+      chartOpen: false,
       category_color: [],
       modalVisible: false
     };
@@ -143,7 +146,7 @@ class RadialBarPlot extends Component {
     }).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
-          plot_data = res.data.plot_data.plot_data,
+          plot_data = res.data.plot_data,
           param_data = res.data.param_data;
         for (let key in param_data) {
           let value = param_data[key];
@@ -193,31 +196,25 @@ class RadialBarPlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        // let category_color1 = [];
-        // let new_arr = [];
-        // if (category_color.length == 0 || name == "color_name") {
-        //   plot_data.forEach(item => {
-        //     if (item.value == undefined && item.parent !== "") {
-        //       new_arr.push(item);
-        //     }
-        //   });
-        //   new_arr.forEach((item, index) => {
-        //     let obj = {};
-        //     obj["color"] = valueArr[chartParam.color_name][index];
-        //     obj["name"] = item.name;
-        //     obj["selected"] = index == 0 ? true : false;
-        //     category_color1.push(obj);
-        //   });
-        //   this.setState(
-        //     {
-        //       category_color: category_color1,
-        //       resetColor: true
-        //     },
-        //     () => {
-        //       this.state.resetColor = false;
-        //     }
-        //   );
-        // }
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          plot_data.series.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item.name;
+            obj["selected"] = index == 0 ? true : false;
+            category_color1.push(obj);
+          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
+        }
 
         this.setState(
           {
@@ -283,7 +280,6 @@ class RadialBarPlot extends Component {
               : data.show_data
           );
           const plot_data = res.data.json;
-          console.log(plot_data);
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -472,18 +468,22 @@ class RadialBarPlot extends Component {
           }
         });
       } else {
-        this.RadialBarPlot.update({
-          legend: {
-            title: {
-              text: legendParam.legend_title,
-              style: {
-                fontFamily: legendParam.legend_title_font,
-                fontSize: legendParam.legend_title_size,
-                color: legendParam.legend_title_color
+        if (name == "legend_pos") {
+          this.createChart();
+        } else {
+          this.RadialBarPlot.update({
+            legend: {
+              title: {
+                text: legendParam.legend_title,
+                style: {
+                  fontFamily: legendParam.legend_title_font,
+                  fontSize: legendParam.legend_title_size,
+                  color: legendParam.legend_title_color
+                }
               }
             }
-          }
-        });
+          });
+        }
       }
     }
   };
@@ -522,23 +522,23 @@ class RadialBarPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   paramsFn = submit => {
@@ -584,7 +584,7 @@ class RadialBarPlot extends Component {
     handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
-          const plot_data = res.data.plot_data.plot_data;
+          const plot_data = res.data.plot_data;
           this.setState(
             {
               submitState: 1,
@@ -641,9 +641,12 @@ class RadialBarPlot extends Component {
       legendParam,
       category_color
     } = this.state;
-
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
     this.RadialBarPlot = Highcharts.chart("RadialBarPlot", {
-      colors: valueArr[chartParam.color_name],
+      colors: colors,
       chart: {
         type: "column",
         inverted: true,
@@ -716,12 +719,27 @@ class RadialBarPlot extends Component {
           fontFamily: legendParam.legend_text_font,
           fontSize: legendParam.legend_text_size
         },
-        itemMarginTop: 10,
-        layout: "vertical",
-        align: "right",
-        verticalAlign: "top",
-        x: -10,
-        y: 100
+        itemMarginTop: 5,
+        layout:
+          legendParam.legend_pos == "left" || legendParam.legend_pos == "right"
+            ? "vertical"
+            : "horizontal",
+        align:
+          legendParam.legend_pos == "top"
+            ? "center"
+            : legendParam.legend_pos == "left"
+            ? "left"
+            : legendParam.legend_pos == "bottom"
+            ? "center"
+            : "right",
+        verticalAlign:
+          legendParam.legend_pos == "top"
+            ? "top"
+            : legendParam.legend_pos == "left"
+            ? "middle"
+            : legendParam.legend_pos == "bottom"
+            ? "bottom"
+            : "middle"
       },
       plotOptions: {
         column: {
@@ -788,30 +806,30 @@ class RadialBarPlot extends Component {
     }
   };
 
-  // modalContent = () => {
-  //   this.setState({
-  //     modalVisible: true
-  //   });
-  // };
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
 
-  // handleCancel = category_color => {
-  //   this.setState({
-  //     modalVisible: false,
-  //     category_color: category_color
-  //   });
-  // };
+  handleCancel = category_color => {
+    this.setState({
+      modalVisible: false,
+      category_color: category_color
+    });
+  };
 
-  // handleOk = category_color => {
-  //   this.setState(
-  //     {
-  //       modalVisible: false,
-  //       category_color: category_color
-  //     },
-  //     () => {
-  //       this.resizeChange();
-  //     }
-  //   );
-  // };
+  handleOk = category_color => {
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
 
   render() {
     const {
@@ -845,26 +863,9 @@ class RadialBarPlot extends Component {
       resetColor
     } = this.state;
 
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="jpg">
-          <a onClick={() => this.downloadButton("jpg")}>下载 JPEG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="svg">
-          <a onClick={() => this.downloadButton("svg")}>下载 SVG 文件</a>
-        </Menu.Item>
-      </Menu>
-    );
-
     return (
       <div className="plot bar-plot">
-        {/* <ColorModalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -876,27 +877,16 @@ class RadialBarPlot extends Component {
             formValueChange: this.formValueChange,
             reset: resetColor
           }}
-        /> */}
+        />
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
-            <div
-              className="menu-down-container"
-              style={{ right: "60px", top: "100px" }}
-            >
-              <Dropdown overlay={downMenu} placement="bottomCenter">
-                <Icon
-                  type="menu"
-                  style={{
-                    fontSize: "20px",
-                    cursor: "pointer"
-                  }}
-                />
-              </Dropdown>
-            </div>
             <CloudTitleComponent
               helpBool={true}
               title="交互玉珏图"
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
 
             <div
@@ -955,9 +945,9 @@ class RadialBarPlot extends Component {
                     param_name: "chartParam",
                     name: "color_name",
                     selectList: coloArr,
-                    formValueChange: this.formValueChange
-                    // modalContent: this.modalContent,
-                    // isModal: true
+                    formValueChange: this.formValueChange,
+                    modalContent: this.modalContent,
+                    isModal: true
                   }}
                 />
                 <ChartCheckComponent
@@ -1099,6 +1089,22 @@ class RadialBarPlot extends Component {
                     classType: "legend-text-color",
                     color_key: "legend_text_color",
                     isTag: true
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    name: "legend_pos",
+                    param: legendParam,
+                    param_name: "legendParam",
+                    element_name: "位置",
+                    radioArr: [
+                      { name: "上", value: "top" },
+                      { name: "下", value: "bottom" },
+                      { name: "左", value: "left" },
+                      { name: "右", value: "right" }
+                    ],
+                    formValueChange: this.formValueChange,
+                    style: { paddingTop: 0 }
                   }}
                 />
               </CommonSetList>
