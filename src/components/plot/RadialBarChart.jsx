@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
 import { Menu, Dropdown, Icon, Checkbox, message } from "antd";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
@@ -976,7 +976,7 @@ class RadialBarChart extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,

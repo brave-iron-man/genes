@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
 import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -773,7 +773,7 @@ class RadarArea extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,

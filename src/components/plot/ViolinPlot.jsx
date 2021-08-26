@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
 import { Menu, Dropdown, Icon, message, InputNumber } from "antd";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileViolin from "../common/plotCommon/UploadfileViolin";
@@ -882,7 +882,7 @@ class ViolinPlot extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,

@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
 import { storageFn } from "../../utils/utils";
@@ -2349,7 +2349,7 @@ class CorrelationPlot extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -2363,7 +2363,7 @@ class CorrelationPlot extends Component {
           }}
         />
 
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible_group,
             handleCancel: this.handleCancel_group,

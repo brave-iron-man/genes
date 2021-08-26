@@ -3,7 +3,7 @@ import { Menu, Dropdown, Icon, message } from "antd";
 import FunnelChartMethod from "../../utils/FunelChartMethod";
 import * as d3 from "d3";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import { storageFn } from "../../utils/utils";
@@ -635,7 +635,7 @@ class InteFunnelPlot extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,

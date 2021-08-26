@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import { Checkbox, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { columnsData, storageFn } from "../../utils/utils";
@@ -2335,7 +2335,7 @@ class HeatMapPlot extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -2349,7 +2349,7 @@ class HeatMapPlot extends Component {
           }}
         />
 
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible_group,
             handleCancel: this.handleCancel_group,

@@ -97,7 +97,8 @@ class NtgaleRosePlot extends Component {
       chartOpen: false,
       category_color: [],
       modalVisible: false,
-      new_color: []
+      category_color_gradient: [],
+      modalVisible_gradient: false
     };
     this.timeOut = null;
     this.myChart = null;
@@ -170,7 +171,11 @@ class NtgaleRosePlot extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange("color_name");
+            this.resizeChange(
+              chartParam.color_type == "other"
+                ? "color_name"
+                : "color_name_gradient"
+            );
           }
         );
       } else {
@@ -180,48 +185,61 @@ class NtgaleRosePlot extends Component {
   };
 
   resizeChange = name => {
-    const { plot_data, category_color, chartParam } = this.state;
+    const {
+      plot_data,
+      category_color,
+      chartParam,
+      category_color_gradient
+    } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        if (chartParam.color_type == "other") {
-          let category_color1 = [];
-          if (category_color.length == 0 || name == "color_name") {
-            plot_data.forEach((item, index) => {
-              let obj = {};
-              obj["color"] = valueArr[chartParam.color_name][index];
-              obj["name"] = item.name;
-              obj["selected"] = index == 0 ? true : false;
-              category_color1.push(obj);
-            });
-            this.setState(
-              {
-                category_color: category_color1,
-                resetColor: true
-              },
-              () => {
-                this.state.resetColor = false;
-              }
-            );
-          }
-        } else {
-          let groupArr = [],
-            new_color = [];
-          for (let i = 0; i < plot_data.length; i++) {
-            groupArr.push(i);
-          }
-          const color = d3
-            .scaleLinear()
-            .domain([0, (groupArr.length - 1) / 2, groupArr.length - 1])
-            .range(heatMapColor[chartParam.color_name_gradient]);
-          groupArr.forEach((item, index) => {
-            new_color.push(color(index));
+        let category_color1 = [];
+
+        if (category_color.length == 0 || name == "color_name") {
+          plot_data.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item.name;
+            obj["selected"] = index == 0 ? true : false;
+            category_color1.push(obj);
           });
-          this.setState({
-            new_color: new_color
-          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
         }
+
+        if (
+          category_color_gradient.length == 0 ||
+          name == "color_name_gradient"
+        ) {
+          let category_color_gradient1 = [
+            { name: "lower", color: "", selected: true },
+            { name: "middle", color: "", selected: false },
+            { name: "high", color: "", selected: false }
+          ];
+          const backup_data = [...heatMapColor[chartParam.color_name_gradient]];
+          category_color_gradient1.forEach((item, index) => {
+            item.color = backup_data[index];
+          });
+          this.setState(
+            {
+              category_color_gradient: category_color_gradient1,
+              resetColor_gradient: true
+            },
+            () => {
+              this.state.resetColor_gradient = false;
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * chartParam.width_coe,
@@ -298,7 +316,11 @@ class NtgaleRosePlot extends Component {
               plot_data: plot_data
             },
             () => {
-              this.resizeChange("color_name");
+              this.resizeChange(
+                this.state.chartParam.color_type == "other"
+                  ? "color_name"
+                  : "color_name_gradient"
+              );
             }
           );
         } else {
@@ -389,7 +411,11 @@ class NtgaleRosePlot extends Component {
         name == "color_name_gradient" ||
         name == "color_type"
       ) {
-        this.resizeChange("color_name");
+        this.resizeChange(
+          chartParam.color_type == "other"
+            ? "color_name"
+            : "color_name_gradient"
+        );
       }
       if (name == "opacity") {
         this.myChart.setOption({
@@ -564,7 +590,11 @@ class NtgaleRosePlot extends Component {
             },
             () => {
               this.saveArg();
-              this.resizeChange("color_name");
+              this.resizeChange(
+                this.state.chartParam.color_type == "other"
+                  ? "color_name"
+                  : "color_name_gradient"
+              );
             }
           );
         } else {
@@ -626,7 +656,7 @@ class NtgaleRosePlot extends Component {
       tagParam,
       legendParam,
       category_color,
-      new_color
+      category_color_gradient
     } = this.state;
     const textStyle = {
       fontSize: legendParam.legend_text_size,
@@ -637,6 +667,24 @@ class NtgaleRosePlot extends Component {
     category_color.forEach(item => {
       color.push(item.color);
     });
+
+    let gradient_color = [],
+      groupArr = [],
+      new_color = [];
+    category_color_gradient.forEach(item => {
+      gradient_color.push(item.color);
+    });
+    for (let i = 0; i < plot_data.length; i++) {
+      groupArr.push(i);
+    }
+    const colorMethod = d3
+      .scaleLinear()
+      .domain([0, (groupArr.length - 1) / 2, groupArr.length - 1])
+      .range(gradient_color);
+    groupArr.forEach((item, index) => {
+      new_color.push(colorMethod(index));
+    });
+
     const chartDom = document.getElementById("NtgaleRosePlot");
     this.myChart = echarts5.init(chartDom, null, { renderer: "svg" });
     this.myChart.clear();
@@ -810,6 +858,35 @@ class NtgaleRosePlot extends Component {
     );
   };
 
+  formValueChangeGradient = value => {
+    this.formValueChange(value, "color_name_gradient", "chartParam");
+  };
+
+  modalContentGradient = () => {
+    this.setState({
+      modalVisible_gradient: true
+    });
+  };
+
+  handleCancel_gradient = category_color => {
+    this.setState({
+      modalVisible_gradient: false,
+      category_color_gradient: category_color
+    });
+  };
+
+  handleOk_gradient = category_color => {
+    this.setState(
+      {
+        modalVisible_gradient: false,
+        category_color_gradient: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -837,7 +914,10 @@ class NtgaleRosePlot extends Component {
       downloadUrl,
       modalVisible,
       resetColor,
-      category_color
+      category_color,
+      modalVisible_gradient,
+      resetColor_gradient,
+      category_color_gradient
     } = this.state;
 
     return (
@@ -853,6 +933,20 @@ class NtgaleRosePlot extends Component {
             color_name: chartParam.color_name,
             formValueChange: this.formValueChange,
             reset: resetColor
+          }}
+        />
+
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible_gradient,
+            handleCancel: this.handleCancel_gradient,
+            handleOk: this.handleOk_gradient,
+            category_color: category_color_gradient,
+            coloArr: heatMapcoloArr,
+            valueArr: heatMapColor,
+            color_name: chartParam.color_name_gradient,
+            formValueChange: this.formValueChangeGradient,
+            reset: resetColor_gradient
           }}
         />
         <div className="plot-content">
@@ -947,8 +1041,10 @@ class NtgaleRosePlot extends Component {
                       param: chartParam,
                       param_name: "chartParam",
                       name: "color_name_gradient",
-                      formValueChange: this.formValueChange,
-                      selectList: heatMapcoloArr
+                      formValueChange: this.formValueChangeGradient,
+                      selectList: heatMapcoloArr,
+                      modalContent: this.modalContentGradient,
+                      isModal: true
                     }}
                   />
                 )}
