@@ -68,7 +68,9 @@ class NtgaleRosePlot extends Component {
         color_name_gradient: "first_color",
         borderRadius: 10,
         decal: false,
-        opacity: 1
+        opacity: 1,
+        width_coe: 0.95,
+        height_coe: 0.95
       },
       themeParam: {
         main_title: "",
@@ -222,8 +224,8 @@ class NtgaleRosePlot extends Component {
         }
         this.setState(
           {
-            width: clientWidth * 0.95,
-            height: clientHeight * 0.95
+            width: clientWidth * chartParam.width_coe,
+            height: clientHeight * chartParam.height_coe
           },
           () => {
             this.createChart();
@@ -420,6 +422,10 @@ class NtgaleRosePlot extends Component {
             }
           }
         });
+      }
+      if (name == "width_coe" || name == "height_coe") {
+        this.resizeChange();
+        this.myChart.resize();
       }
     } else if (type == "themeParam") {
       this.myChart.setOption({
@@ -633,6 +639,7 @@ class NtgaleRosePlot extends Component {
     });
     const chartDom = document.getElementById("NtgaleRosePlot");
     this.myChart = echarts5.init(chartDom, null, { renderer: "svg" });
+    this.myChart.clear();
     let option = {
       color: chartParam.color_type == "other" ? color : new_color,
       title: {
@@ -690,15 +697,19 @@ class NtgaleRosePlot extends Component {
         {
           data: plot_data,
           type: "pie",
-          radius: legendParam.legend_enabled ? ["10%", "70%"] : ["10%", "75%"],
+          radius: legendParam.legend_enabled ? ["15%", "80%"] : ["15%", "90%"],
           center: legendParam.legend_enabled
             ? [
-                legendParam.legend_pos == "left" ||
-                legendParam.legend_pos == "bottom" ||
+                legendParam.legend_pos == "left"
+                  ? "60%"
+                  : legendParam.legend_pos == "right"
+                  ? "40%"
+                  : "50%",
                 legendParam.legend_pos == "top"
-                  ? "50%"
-                  : "45%",
-                legendParam.legend_pos == "top" ? "55%" : "50%"
+                  ? "60%"
+                  : legendParam.legend_pos == "bottom"
+                  ? "40%"
+                  : "50%"
               ]
             : ["50%", "50%"],
           roseType: "area",
@@ -714,12 +725,13 @@ class NtgaleRosePlot extends Component {
             formatter: "{b}：{c}"
           },
           labelLine: {
-            show: tagParam.tag_enabled
+            show: tagParam.tag_enabled,
+            smooth: true
           }
         }
       ]
     };
-    this.myChart.setOption(option);
+    this.myChart.setOption(option, true);
   };
 
   downloadButton = value => {
@@ -911,7 +923,7 @@ class NtgaleRosePlot extends Component {
                     param_name: "chartParam",
                     element_name: "颜色模式",
                     radioArr: [
-                      { name: "非渐变色", value: "other" },
+                      { name: "离散色", value: "other" },
                       { name: "渐变色", value: "gradient" }
                     ],
                     formValueChange: this.formValueChange
@@ -974,6 +986,30 @@ class NtgaleRosePlot extends Component {
                     step: 1,
                     prevIcon: "icon-Sector_right_angle",
                     nextIcon: "icon-Scalloped_rounded_corners"
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "width_coe",
+                    element_name: "宽度",
+                    formValueChange: this.formValueChange,
+                    min: 0.7,
+                    max: 1.5,
+                    step: 0.01
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "height_coe",
+                    element_name: "高度",
+                    formValueChange: this.formValueChange,
+                    min: 0.7,
+                    max: 1.5,
+                    step: 0.01
                   }}
                 />
               </CommonSetList>

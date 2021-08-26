@@ -33,6 +33,7 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 const plot_data = require("./TreeMap.json");
+const echarts5 = require("../../utils/echarts.min.js");
 
 class TreeMapPlot extends Component {
   constructor(...props) {
@@ -468,7 +469,7 @@ class TreeMapPlot extends Component {
       {
         itemStyle: {
           borderWidth: 0,
-          gapWidth: 5
+          gapWidth: 3
         }
       },
       {
