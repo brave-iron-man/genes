@@ -982,7 +982,9 @@ class RadialBarPlot extends Component {
                     formValueChange: this.formValueChange,
                     min: 0,
                     max: 360,
-                    step: 10
+                    step: 10,
+                    prevIcon: "icon-small_angle",
+                    nextIcon: "icon-large_angle"
                   }}
                 />
               </CommonSetList>

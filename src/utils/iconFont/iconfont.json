@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23875635",
+      "name": "large_angle",
+      "font_class": "large_angle",
+      "unicode": "e8de",
+      "unicode_decimal": 59614
+    },
+    {
+      "icon_id": "23875636",
+      "name": "small_angle",
+      "font_class": "small_angle",
+      "unicode": "e8df",
+      "unicode_decimal": 59615
+    },
+    {
       "icon_id": "23859633",
       "name": "yu_jue",
       "font_class": "yu_jue",
