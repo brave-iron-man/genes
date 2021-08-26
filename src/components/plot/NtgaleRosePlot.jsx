@@ -196,7 +196,6 @@ class NtgaleRosePlot extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         let category_color1 = [];
-
         if (category_color.length == 0 || name == "color_name") {
           plot_data.forEach((item, index) => {
             let obj = {};
@@ -935,7 +934,6 @@ class NtgaleRosePlot extends Component {
             reset: resetColor
           }}
         />
-
         <ColorModalComponent
           {...{
             modalVisible: modalVisible_gradient,

@@ -71,7 +71,7 @@ class RadialBarPlot extends Component {
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "14",
+        main_title_size: 14,
         main_title_color: "#000000"
       },
       xaxisParam: {
@@ -972,7 +972,6 @@ class RadialBarPlot extends Component {
                     step: 0.01
                   }}
                 />
-
                 <ChartSliderInputPlot
                   {...{
                     param: chartParam,
