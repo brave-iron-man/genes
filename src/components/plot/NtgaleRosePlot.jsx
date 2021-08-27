@@ -220,9 +220,9 @@ class NtgaleRosePlot extends Component {
           name == "color_name_gradient"
         ) {
           let category_color_gradient1 = [
-            { name: "lower", color: "", selected: true },
+            { name: "high", color: "", selected: true },
             { name: "middle", color: "", selected: false },
-            { name: "high", color: "", selected: false }
+            { name: "lower", color: "", selected: false }
           ];
           const backup_data = [...heatMapColor[chartParam.color_name_gradient]];
           category_color_gradient1.forEach((item, index) => {

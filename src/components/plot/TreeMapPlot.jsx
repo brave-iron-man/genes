@@ -311,9 +311,6 @@ class TreeMapPlot extends Component {
   updateMethod = (type, name) => {
     const { chartParam, themeParam, tagParam } = this.state;
     if (type == "chartParam") {
-      // this.myChart.setOption({
-      //   color: valueArr[chartParam.color_name]
-      // });
       this.createChart();
     } else if (type == "themeParam") {
       this.myChart.setOption({
