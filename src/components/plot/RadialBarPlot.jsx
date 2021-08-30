@@ -716,7 +716,6 @@ class RadialBarPlot extends Component {
         gridLineWidth: chartParam.grid_line ? 1 : 0,
         labels: {
           align: "right",
-          useHTML: true,
           allowOverlap: true,
           step: 1,
           y: 4,
