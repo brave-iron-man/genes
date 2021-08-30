@@ -6,14 +6,14 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   TagStyleComponent,
   ChartColorSelect,
   ChartSelectPlotType,
   ChartSelectPlot,
   ChartSliderInputPlot,
-  ChartRadioComponent
+  ChartRadioComponent,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -109,7 +109,7 @@ class RadarHeatMap extends Component {
       chartData: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       xaxisState: false,
       yaxisState: false,
       legendState: false,
@@ -340,7 +340,7 @@ class RadarHeatMap extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -364,7 +364,7 @@ class RadarHeatMap extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -648,7 +648,7 @@ class RadarHeatMap extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -754,8 +754,7 @@ class RadarHeatMap extends Component {
 
   downloadButton = value => {
     const { width, height } = this.state;
-    const svg_container = document.querySelector("#chartdiv");
-    const svg = svg_container.querySelector("svg");
+    const svg = document.querySelector("#chartdiv").querySelector("svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
@@ -845,7 +844,7 @@ class RadarHeatMap extends Component {
       category_color,
       modalVisible,
       chartOpen,
-      graphState,
+      chartState,
       xaxisState,
       yaxisState,
       legendState,
@@ -945,9 +944,9 @@ class RadarHeatMap extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

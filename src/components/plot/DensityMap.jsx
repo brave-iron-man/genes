@@ -13,7 +13,6 @@ import {
   Spin,
   Modal
 } from "antd";
-import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -26,7 +25,10 @@ import arrayMove from "array-move";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { dispersedColor, gradualColor } from "../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
-import { SelectPlotType } from "../common/analysisCommon/FormComponent";
+import {
+  SelectPlotType,
+  getTokenFn
+} from "../common/analysisCommon/FormComponent";
 import {
   colorRgb,
   removeColPickMethod,
@@ -179,8 +181,7 @@ class DensityMap extends Component {
       select: false,
       isDownload: true,
       tableVisible: false,
-
-      graphState: false,
+      chartState: false,
       parameterState: false,
       themeMainState: false,
       borderState: false,
@@ -189,7 +190,6 @@ class DensityMap extends Component {
       xaxisBorderState: false,
       yaxisBorderState: false,
       legendState: false,
-
       chartParam: {
         kind: "kde",
         style: "ticks",
@@ -740,7 +740,7 @@ class DensityMap extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -765,7 +765,7 @@ class DensityMap extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return false;
+    if (!getTokenFn() || !this.state.chartOpen) return false;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -1327,7 +1327,7 @@ class DensityMap extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -1557,7 +1557,7 @@ class DensityMap extends Component {
       group,
       isSpin,
       chartOpen,
-      graphState,
+      chartState,
       parameterState,
       themeMainState,
       borderState,
@@ -1654,9 +1654,9 @@ class DensityMap extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

@@ -1,10 +1,9 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Input, Menu, Dropdown, Icon, message } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -25,7 +24,8 @@ import {
   ChartSelectPlot,
   ChartInputPlot,
   ColorColpickComponent,
-  ChartInputNumberPlot
+  ChartInputNumberPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -35,17 +35,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 import "../../style/InteStripBarplot";
-
-const circle_size_arr = [
-  "0.4",
-  "0.8",
-  "1.2",
-  "1.6",
-  "2.0",
-  "2.4",
-  "2.8",
-  "3.2"
-];
 
 class VolcanoPlot extends Component {
   constructor(...props) {
@@ -65,7 +54,7 @@ class VolcanoPlot extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       parameterState: false,
       themeState: false,
       xaxisState: false,
@@ -113,7 +102,6 @@ class VolcanoPlot extends Component {
         legend_text_size: "12",
         legend_text_color: "#000000"
       },
-
       container_width: 0,
       width: 0,
       height: 0,
@@ -133,7 +121,7 @@ class VolcanoPlot extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("VolcanoPlot")) {
-      var plot = getItem("VolcanoPlot");
+      const plot = getItem("VolcanoPlot");
       plot.parameterParam["ylimit"] =
         plot.parameterParam["ylimit"] == "None"
           ? ""
@@ -329,7 +317,7 @@ class VolcanoPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -364,7 +352,7 @@ class VolcanoPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -540,7 +528,6 @@ class VolcanoPlot extends Component {
         } else {
           this.createVolcanoChart();
         }
-
         this.forceUpdate();
         this.setState(
           {
@@ -632,7 +619,7 @@ class VolcanoPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -1147,7 +1134,7 @@ class VolcanoPlot extends Component {
       legendParam,
       parameterParam,
       chartOpen,
-      graphState,
+      chartState,
       parameterState,
       themeState,
       xaxisState,
@@ -1253,9 +1240,9 @@ class VolcanoPlot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"
@@ -1298,7 +1285,16 @@ class VolcanoPlot extends Component {
                     param_name: "chartParam",
                     name: "circle_size",
                     element_name: "点大小",
-                    selectArr: circle_size_arr,
+                    selectArr: [
+                      "0.4",
+                      "0.8",
+                      "1.2",
+                      "1.6",
+                      "2.0",
+                      "2.4",
+                      "2.8",
+                      "3.2"
+                    ],
                     formValueChange: this.formValueChange
                   }}
                 />

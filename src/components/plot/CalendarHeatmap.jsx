@@ -3,7 +3,6 @@ import * as echarts from "echarts";
 import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -24,7 +23,8 @@ import {
   TagStyleComponent,
   ChartSelectPlotType,
   ChartColorSelect,
-  ChartRadioComponent
+  ChartRadioComponent,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -68,7 +68,7 @@ class CalendarHeatmap extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       yaxisState: false,
@@ -458,7 +458,7 @@ class CalendarHeatmap extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -482,7 +482,7 @@ class CalendarHeatmap extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -689,7 +689,7 @@ class CalendarHeatmap extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -742,8 +742,9 @@ class CalendarHeatmap extends Component {
 
   downloadButton = value => {
     const { width, height } = this.state;
-    const svg_container = document.querySelector("#calendarHeatmap-charts");
-    const svg = svg_container.querySelector("svg");
+    const svg = document
+      .querySelector("#calendarHeatmap-charts")
+      .querySelector("svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
@@ -808,7 +809,7 @@ class CalendarHeatmap extends Component {
       height,
       width,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       yaxisState,
@@ -894,9 +895,9 @@ class CalendarHeatmap extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

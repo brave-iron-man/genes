@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { Select, message, Menu, Dropdown, Icon, Tooltip } from "antd";
-import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -17,7 +16,8 @@ import {
   ChartSelectPlot,
   ChartRadioComponent,
   ChartInputPlot,
-  ChartSwitchPlot
+  ChartSwitchPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -209,13 +209,11 @@ class Correlation extends Component {
       downloadUrl: "",
       fileState: 0,
       select: false,
-
-      graphState: false,
+      chartState: false,
       parameterState: false,
       themeState: false,
       tagState: false,
       legendState: false,
-
       color_tip: "first_color",
       chartParam: {
         color: "BrBG",
@@ -418,7 +416,7 @@ class Correlation extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -443,7 +441,7 @@ class Correlation extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return false;
+    if (!getTokenFn() || !this.state.chartOpen) return false;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -566,7 +564,7 @@ class Correlation extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -712,7 +710,7 @@ class Correlation extends Component {
       tagParam,
       legendParam,
       chartOpen,
-      graphState,
+      chartState,
       parameterState,
       themeState,
       tagState,
@@ -785,9 +783,9 @@ class Correlation extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

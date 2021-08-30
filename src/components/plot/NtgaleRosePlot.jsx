@@ -5,7 +5,6 @@ import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -25,7 +24,8 @@ import {
   ChartCheckComponent,
   ChartSliderInputPlot,
   ChartRadioComponent,
-  downloadArr
+  downloadArr,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -107,10 +107,9 @@ class NtgaleRosePlot extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("NtgaleRosePlot")) {
-      var plot = getItem("NtgaleRosePlot");
       this.setState(
         {
-          ...plot
+          ...getItem("NtgaleRosePlot")
         },
         () => {
           this.resizeChange();
@@ -340,7 +339,7 @@ class NtgaleRosePlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -364,7 +363,7 @@ class NtgaleRosePlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -563,7 +562,7 @@ class NtgaleRosePlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -769,7 +768,7 @@ class NtgaleRosePlot extends Component {
             color: tagParam.tag_color,
             fontFamily: tagParam.tag_font,
             fontSize: tagParam.tag_size,
-            formatter: "{b}：{c}"
+            formatter: "{b}: {c}"
           },
           labelLine: {
             show: tagParam.tag_enabled,

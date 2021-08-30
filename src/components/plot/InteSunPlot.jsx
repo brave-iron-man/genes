@@ -6,7 +6,6 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -22,7 +21,8 @@ import {
   coloArr,
   ChartColorSelect,
   ChartCheckComponent,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -87,10 +87,9 @@ class InteSunPlot extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("InteSunPlot")) {
-      var plot = getItem("InteSunPlot");
       this.setState(
         {
-          ...plot
+          ...getItem("InteSunPlot")
         },
         () => {
           this.resizeChange();
@@ -285,7 +284,7 @@ class InteSunPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -309,7 +308,7 @@ class InteSunPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -461,7 +460,7 @@ class InteSunPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }

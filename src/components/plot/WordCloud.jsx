@@ -10,7 +10,6 @@ import { Input, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentWord from "../common/plotCommon/UploadfileComponentWord";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   setItem,
@@ -24,7 +23,8 @@ import {
 import {
   ChartColorSelect,
   ChartInputPlot,
-  ChartInputNumberPlot
+  ChartInputNumberPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse } from "../../utils/getShowTable";
 import {
@@ -86,7 +86,7 @@ class WordCloud extends Component {
       chartData: "",
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       tagState: false,
       chartParam: {
         color_name: "amcharts",
@@ -262,7 +262,7 @@ class WordCloud extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -286,7 +286,7 @@ class WordCloud extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.setState({
       [name]: !this.state[name]
     });
@@ -331,7 +331,7 @@ class WordCloud extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -420,8 +420,7 @@ class WordCloud extends Component {
 
   downloadButton = value => {
     const { width, height } = this.state;
-    const svg_container = document.querySelector("#chartdiv");
-    const svg = svg_container.querySelector("svg");
+    const svg = document.querySelector("#chartdiv").querySelector("svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
@@ -459,6 +458,7 @@ class WordCloud extends Component {
       });
     }
   };
+
   render() {
     const {
       height,
@@ -475,7 +475,7 @@ class WordCloud extends Component {
       chartParam,
       show_data,
       chartOpen,
-      graphState,
+      chartState,
       tagState,
       downloadUrl
     } = this.state;
@@ -558,9 +558,9 @@ class WordCloud extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

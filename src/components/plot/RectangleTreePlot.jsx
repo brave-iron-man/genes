@@ -4,7 +4,6 @@ import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -19,7 +18,9 @@ import {
   valueArr,
   coloArr,
   ChartColorSelect,
-  downloadArr
+  downloadArr,
+  ChartSliderInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -32,10 +33,8 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
-const plot_data = require("./TreeMap.json");
-const echarts5 = require("../../utils/echarts.min.js");
 
-class TreeMapPlot extends Component {
+class RectangleTreePlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -57,23 +56,24 @@ class TreeMapPlot extends Component {
       themeState: false,
       tagState: false,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        gapWidth: 3
       },
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "14",
+        main_title_size: 14,
         main_title_color: "#000000"
       },
       tagParam: {
         tag_font: "Arial",
         tag_color: "#ffffff",
-        tag_size: "14"
+        tag_size: 14
       },
       width: 0,
       height: 0,
       plot_data: [],
-      chartOpen: true
+      chartOpen: false
     };
     this.timeOut = null;
     this.myChart = null;
@@ -81,11 +81,10 @@ class TreeMapPlot extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("TreeMapPlot")) {
-      var plot = getItem("TreeMapPlot");
+    if (getItem("RectangleTreePlot")) {
       this.setState(
         {
-          ...plot
+          ...getItem("RectangleTreePlot")
         },
         () => {
           this.resizeChange();
@@ -113,7 +112,7 @@ class TreeMapPlot extends Component {
     }).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
-          plot_data = res.data.plot_data.plot_data,
+          plot_data = res.data.plot_data,
           param_data = res.data.param_data;
         for (let key in param_data) {
           let value = param_data[key];
@@ -205,12 +204,12 @@ class TreeMapPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("TreeMapPlot");
+    removeItem("RectangleTreePlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=NtgaleRosePlot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=RectangleTreePlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -253,7 +252,7 @@ class TreeMapPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -277,7 +276,7 @@ class TreeMapPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -311,7 +310,23 @@ class TreeMapPlot extends Component {
   updateMethod = (type, name) => {
     const { chartParam, themeParam, tagParam } = this.state;
     if (type == "chartParam") {
-      this.createChart();
+      if (name == "color_name") {
+        this.createChart();
+      } else {
+        this.myChart.setOption({
+          series: [
+            {
+              levels: [
+                {
+                  itemStyle: {
+                    gapWidth: chartParam.gapWidth
+                  }
+                }
+              ]
+            }
+          ]
+        });
+      }
     } else if (type == "themeParam") {
       this.myChart.setOption({
         title: {
@@ -374,7 +389,7 @@ class TreeMapPlot extends Component {
     params.plot_param = Object.assign({}, chartParam, themeParam, tagParam);
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "TreeMapPlot";
+      params.plot_name = "RectangleTreePlot";
     } else {
       params.project_id = project_id;
     }
@@ -382,7 +397,7 @@ class TreeMapPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -396,7 +411,7 @@ class TreeMapPlot extends Component {
     handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
-          const plot_data = res.data.plot_data.plot_data;
+          const plot_data = res.data.plot_data;
           this.setState(
             {
               submitState: 1,
@@ -423,23 +438,23 @@ class TreeMapPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   saveArg = () => {
@@ -458,36 +473,13 @@ class TreeMapPlot extends Component {
       chartOpen: stateValue.chartOpen,
       tab: stateValue.tab
     };
-    setItem("TreeMapPlot", plotparams);
-  };
-
-  getLevelOption = () => {
-    return [
-      {
-        itemStyle: {
-          borderWidth: 0,
-          gapWidth: 3
-        }
-      },
-      {
-        itemStyle: {
-          gapWidth: 1
-        }
-      },
-      {
-        colorSaturation: [0.35, 0.5],
-        itemStyle: {
-          gapWidth: 1,
-          borderColorSaturation: 0.6
-        }
-      }
-    ];
+    setItem("RectangleTreePlot", plotparams);
   };
 
   createChart = () => {
-    const { chartParam, themeParam, tagParam } = this.state;
+    const { chartParam, themeParam, tagParam, plot_data } = this.state;
     const formatUtil = echarts.format;
-    const chartDom = document.getElementById("TreeMapPlot");
+    const chartDom = document.getElementById("RectangleTreePlot");
     this.myChart = echarts.init(chartDom, null, { renderer: "svg" });
     let option = {
       color: valueArr[chartParam.color_name],
@@ -531,7 +523,26 @@ class TreeMapPlot extends Component {
           itemStyle: {
             borderColor: "#ffffff"
           },
-          levels: this.getLevelOption(),
+          levels: [
+            {
+              itemStyle: {
+                borderWidth: 0,
+                gapWidth: chartParam.gapWidth
+              }
+            },
+            {
+              itemStyle: {
+                gapWidth: 1
+              }
+            },
+            {
+              colorSaturation: [0.35, 0.5],
+              itemStyle: {
+                gapWidth: 1,
+                borderColorSaturation: 0.6
+              }
+            }
+          ],
           data: plot_data
         }
       ]
@@ -540,7 +551,9 @@ class TreeMapPlot extends Component {
   };
 
   downloadButton = value => {
-    const svg = document.querySelector("#TreeMapPlot").querySelector("svg");
+    const svg = document
+      .querySelector("#RectangleTreePlot")
+      .querySelector("svg");
     svg.removeAttribute("style");
     const width = svg.clientWidth;
     const height = svg.clientHeight;
@@ -637,8 +650,8 @@ class TreeMapPlot extends Component {
             >
               <div className="plot-content-img-download">
                 <div
-                  className="TreeMapPlot"
-                  id="TreeMapPlot"
+                  className="RectangleTreePlot"
+                  id="RectangleTreePlot"
                   style={{ width: width, height: height, marginTop: "20px" }}
                 ></div>
               </div>
@@ -687,6 +700,18 @@ class TreeMapPlot extends Component {
                     formValueChange: this.formValueChange
                   }}
                 />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "gapWidth",
+                    element_name: "矩形间隙",
+                    formValueChange: this.formValueChange,
+                    min: 1,
+                    max: 20,
+                    step: 0.1
+                  }}
+                />
               </CommonSetList>
 
               <CommonSetList
@@ -712,6 +737,7 @@ class TreeMapPlot extends Component {
                   }}
                 />
               </CommonSetList>
+
               <CommonSetList
                 {...{
                   commonState: tagState,
@@ -744,4 +770,4 @@ class TreeMapPlot extends Component {
   }
 }
 
-export default TreeMapPlot;
+export default RectangleTreePlot;

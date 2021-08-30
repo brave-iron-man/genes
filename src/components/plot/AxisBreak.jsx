@@ -7,7 +7,6 @@ import { Input, Menu, Dropdown, Icon, Button, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -24,7 +23,8 @@ import {
   ChartColorSelect,
   ChartRadioComponent,
   ChartSliderInputPlot,
-  ChartSelectPlot
+  ChartSelectPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -59,7 +59,7 @@ class AxisBreak extends Component {
       chartData: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       xaxisState: false,
       yaxisState: false,
       chartParam: {
@@ -193,7 +193,6 @@ class AxisBreak extends Component {
             }
           );
         }
-
         this.setState(
           {
             width: clientWidth,
@@ -293,7 +292,7 @@ class AxisBreak extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -317,7 +316,7 @@ class AxisBreak extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -584,7 +583,7 @@ class AxisBreak extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -644,8 +643,7 @@ class AxisBreak extends Component {
 
   downloadButton = value => {
     const { width, height } = this.state;
-    const svg_container = document.querySelector("#chartdiv");
-    const svg = svg_container.querySelector("svg");
+    const svg = document.querySelector("#chartdiv").querySelector("svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
@@ -736,7 +734,7 @@ class AxisBreak extends Component {
       resetColor,
       category_color,
       chartOpen,
-      graphState,
+      chartState,
       xaxisState,
       yaxisState
     } = this.state;
@@ -833,9 +831,9 @@ class AxisBreak extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

@@ -4,7 +4,7 @@ import { Menu, Dropdown, Icon, message } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
-import { columnsData, storageFn } from "../../utils/utils";
+import { columnsData } from "../../utils/utils";
 import {
   dataConversion,
   getGroupMethod,
@@ -25,7 +25,8 @@ import {
   ChartColorSelect,
   ChartCheckComponent,
   ChartRadioComponent,
-  ChartSelectPlot
+  ChartSelectPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -55,7 +56,7 @@ class InteStripBarplot extends Component {
       dataSource: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       yaxisState: false,
@@ -287,7 +288,7 @@ class InteStripBarplot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(index);
@@ -311,7 +312,7 @@ class InteStripBarplot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -485,7 +486,7 @@ class InteStripBarplot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -1303,7 +1304,7 @@ class InteStripBarplot extends Component {
       colorCycle,
       colorOrigin,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       yaxisState,
@@ -1501,9 +1502,9 @@ class InteStripBarplot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

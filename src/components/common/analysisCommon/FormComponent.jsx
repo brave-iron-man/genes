@@ -15,6 +15,7 @@ import {
   InputNumber
 } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
+import { storageFn } from "../../../utils/utils";
 import { font_list, fontsize_list } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import $ from "jquery";
@@ -3693,6 +3694,10 @@ const downloadArr = [
   }
 ];
 
+const getTokenFn = () => {
+  return storageFn("token");
+};
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -3753,5 +3758,6 @@ export {
   ChartSelectIconPlot,
   ChartSliderInputPlot,
   ChartCheckBoxPlot,
-  downloadArr
+  downloadArr,
+  getTokenFn
 };

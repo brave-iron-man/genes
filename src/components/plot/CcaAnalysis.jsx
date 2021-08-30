@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { Checkbox, message, Menu, Dropdown, Icon } from "antd";
-import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -17,7 +16,8 @@ import {
   ChartSelectPlotType,
   ChartSelectPlot,
   ChartRadioComponent,
-  ChartInputPlot
+  ChartInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -120,14 +120,12 @@ class CcaAnalysis extends Component {
       downloadUrl3: "",
       fileState3: 0,
       select3: false,
-
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       yaxisState: false,
       legendState: false,
       parameterState: false,
-
       chartParam: {
         color_tip: "seventh_color",
         color: "NPG",
@@ -541,7 +539,7 @@ class CcaAnalysis extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -559,7 +557,7 @@ class CcaAnalysis extends Component {
   };
 
   fileTab2 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -577,7 +575,7 @@ class CcaAnalysis extends Component {
   };
 
   fileTab3 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -616,7 +614,7 @@ class CcaAnalysis extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return false;
+    if (!getTokenFn() || !this.state.chartOpen) return false;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -812,7 +810,7 @@ class CcaAnalysis extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -1048,7 +1046,7 @@ class CcaAnalysis extends Component {
       legendParam,
       parameterParam,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       yaxisState,
@@ -1148,9 +1146,9 @@ class CcaAnalysis extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

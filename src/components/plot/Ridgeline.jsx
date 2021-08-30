@@ -1,11 +1,10 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Select, Menu, Dropdown, Icon, message } from "antd";
+import { Menu, Dropdown, Icon, message } from "antd";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -27,7 +26,8 @@ import {
   ChartSelectPlot,
   ChartRadioComponent,
   ChartSliderInputPlot,
-  ColorColpickComponent
+  ColorColpickComponent,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -37,7 +37,7 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-let lineShapeArr = [
+const lineShapeArr = [
   {
     value: "0",
     name: (
@@ -74,7 +74,6 @@ let lineShapeArr = [
   }
 ];
 
-const { Option } = Select;
 class Ridgeline extends Component {
   constructor(...props) {
     super(...props);
@@ -93,7 +92,7 @@ class Ridgeline extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       yaxisState: false,
@@ -525,7 +524,7 @@ class Ridgeline extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -549,7 +548,7 @@ class Ridgeline extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -735,7 +734,7 @@ class Ridgeline extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -885,7 +884,7 @@ class Ridgeline extends Component {
       modalVisible,
       category_color,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       yaxisState,
@@ -982,9 +981,9 @@ class Ridgeline extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

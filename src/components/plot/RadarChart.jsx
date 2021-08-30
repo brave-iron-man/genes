@@ -6,7 +6,6 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -23,7 +22,8 @@ import {
   ChartColorSelect,
   ChartSelectPlot,
   ChartInputNumberPlot,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -38,7 +38,8 @@ import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
 
 highchartsMore(Highcharts);
-let lineShapeArr = [
+
+const lineShapeArr = [
   {
     value: "Solid",
     name: (
@@ -93,7 +94,7 @@ class RadarChart extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       chartParam: {
@@ -369,7 +370,7 @@ class RadarChart extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -393,7 +394,7 @@ class RadarChart extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -569,7 +570,7 @@ class RadarChart extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -804,7 +805,7 @@ class RadarChart extends Component {
       category_color,
       modalVisible,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       resetColor,
@@ -904,9 +905,9 @@ class RadarChart extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

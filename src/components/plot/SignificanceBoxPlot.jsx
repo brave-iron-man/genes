@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { message, Menu, Dropdown, Icon } from "antd";
-import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -14,7 +13,8 @@ import {
   TextStyleComponent,
   TagStyleComponent,
   ChartColorSelect,
-  ChartSelectPlot
+  ChartSelectPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -34,7 +34,6 @@ import $ from "jquery";
 import Zmage from "react-zmage";
 
 const colorsList = coloArr;
-
 const color_backup = {
   first_color: "AAAS",
   second_color: "Lancet",
@@ -76,13 +75,11 @@ class SignificanceBoxPlot extends Component {
       downloadUrl3: "",
       fileState3: 0,
       select3: false,
-
-      graphState: false,
+      chartState: false,
       xaxisState: false,
       yaxisState: false,
       legendState: false,
       panelState: false,
-
       chartParam: {
         color_tip: "seventh_color",
         color: "NPG"
@@ -338,7 +335,7 @@ class SignificanceBoxPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -356,7 +353,7 @@ class SignificanceBoxPlot extends Component {
   };
 
   fileTab3 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -388,7 +385,7 @@ class SignificanceBoxPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return false;
+    if (!getTokenFn() || !this.state.chartOpen) return false;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -503,7 +500,7 @@ class SignificanceBoxPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -686,7 +683,7 @@ class SignificanceBoxPlot extends Component {
       legendParam,
       panelParam,
       chartOpen,
-      graphState,
+      chartState,
       xaxisState,
       yaxisState,
       legendState,
@@ -742,13 +739,11 @@ class SignificanceBoxPlot extends Component {
               tab={tab}
               submitState={submitState}
               submitTxt={submitTxt}
-              /**/
               showUpload={this.showUpload}
               fileTab={this.fileTab}
               showUpload3={this.showUpload3}
               fileTab3={this.fileTab3}
               submitImg={this.submitImg}
-              /**/
               plot_file_path={plot_file_path}
               downloadUrl={downloadUrl}
               select={select}
@@ -774,9 +769,9 @@ class SignificanceBoxPlot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"
