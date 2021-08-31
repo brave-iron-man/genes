@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1629797154832') format('woff2'),
-       url('iconfont.woff?t=1629797154832') format('woff'),
-       url('iconfont.ttf?t=1629797154832') format('truetype');
+  src: url('iconfont.woff2?t=1630375023795') format('woff2'),
+       url('iconfont.woff?t=1630375023795') format('woff'),
+       url('iconfont.ttf?t=1630375023795') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,38 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-paixu:before {
+  content: "\ec1f";
+}
+
+.icon-g_normal:before {
+  content: "\e8e0";
+}
+
+.icon-g_stacking:before {
+  content: "\e8e1";
+}
+
+.icon-stacking:before {
+  content: "\e8e2";
+}
+
+.icon-normal:before {
+  content: "\e8e3";
+}
+
+.icon-large_angle:before {
+  content: "\e8de";
+}
+
+.icon-small_angle:before {
+  content: "\e8df";
+}
+
+.icon-yu_jue:before {
+  content: "\e8dd";
 }
 
 .icon-Bubble_chart:before {

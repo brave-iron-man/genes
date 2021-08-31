@@ -49,27 +49,27 @@
                                         <tspan x="7" y="14">X</tspan>
                                     </text>
                                 </g>
-                                <g id="值" transform="translate(330.000000, 1.000000)">
+                                <g id="值" transform="translate(334.000000, 1.000000)">
                                     <text id="13" font-family="Helvetica" font-weight="normal">
-                                        <tspan x="11" y="63">13</tspan>
+                                        <tspan x="7" y="63">13</tspan>
                                     </text>
                                     <text id="14" font-family="Helvetica" font-weight="normal">
-                                        <tspan x="11" y="160">14</tspan>
+                                        <tspan x="7" y="160">14</tspan>
                                     </text>
                                     <text id="16" font-family="Helvetica" font-weight="normal">
-                                        <tspan x="11" y="209">16</tspan>
+                                        <tspan x="7" y="209">16</tspan>
                                     </text>
                                     <text id="12" font-family="Helvetica" font-weight="normal">
-                                        <tspan x="11" y="258">12</tspan>
+                                        <tspan x="7" y="258">12</tspan>
                                     </text>
                                     <text id="12" font-family="Helvetica" font-weight="normal">
-                                        <tspan x="11" y="307">12</tspan>
+                                        <tspan x="7" y="307">12</tspan>
                                     </text>
                                     <text id="20" font-family="Helvetica" font-weight="normal">
-                                        <tspan x="11" y="113">20</tspan>
+                                        <tspan x="7" y="113">20</tspan>
                                     </text>
-                                    <text id="Value" font-family="Helvetica-Bold, Helvetica" font-weight="bold">
-                                        <tspan x="0" y="14">Value</tspan>
+                                    <text id="Size" font-family="Helvetica-Bold, Helvetica" font-weight="bold">
+                                        <tspan x="0" y="14">Size</tspan>
                                     </text>
                                 </g>
                                 <g id="名字" transform="translate(89.000000, 1.000000)">
@@ -189,27 +189,27 @@
                                     <tspan x="7" y="14">X</tspan>
                                 </text>
                             </g>
-                            <g id="值" transform="translate(269.000000, 16.000000)" fill="#000000" fill-opacity="0.6" font-size="14">
+                            <g id="值" transform="translate(273.000000, 15.000000)" fill="#000000" fill-opacity="0.6" font-size="14">
                                 <text id="13" font-family="Helvetica" font-weight="normal">
-                                    <tspan x="11" y="63">13</tspan>
+                                    <tspan x="7" y="64">13</tspan>
                                 </text>
                                 <text id="14" font-family="Helvetica" font-weight="normal">
-                                    <tspan x="11" y="160">14</tspan>
+                                    <tspan x="7" y="161">14</tspan>
                                 </text>
                                 <text id="16" font-family="Helvetica" font-weight="normal">
-                                    <tspan x="11" y="209">16</tspan>
+                                    <tspan x="7" y="210">16</tspan>
                                 </text>
                                 <text id="12" font-family="Helvetica" font-weight="normal">
-                                    <tspan x="11" y="258">12</tspan>
+                                    <tspan x="7" y="259">12</tspan>
                                 </text>
                                 <text id="12" font-family="Helvetica" font-weight="normal">
-                                    <tspan x="11" y="307">12</tspan>
+                                    <tspan x="7" y="308">12</tspan>
                                 </text>
                                 <text id="20" font-family="Helvetica" font-weight="normal">
-                                    <tspan x="11" y="113">20</tspan>
+                                    <tspan x="7" y="114">20</tspan>
                                 </text>
-                                <text id="Value" font-family="Helvetica-Bold, Helvetica" font-weight="bold">
-                                    <tspan x="0" y="14">Value</tspan>
+                                <text id="Size" font-family="Helvetica-Bold, Helvetica" font-weight="bold">
+                                    <tspan x="0" y="14">Size</tspan>
                                 </text>
                             </g>
                             <g id="名字" transform="translate(25.000000, 16.000000)" fill="#000000" fill-opacity="0.6" font-size="14">

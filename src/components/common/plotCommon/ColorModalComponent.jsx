@@ -146,12 +146,8 @@ class ColorModalComponent extends Component {
   };
 
   render() {
-    const {
-      modalVisible,
-      column_color,
-      color_name,
-      category_color
-    } = this.state;
+    const { modalVisible, column_color, color_name, category_color } =
+      this.state;
     return (
       <Modal
         title="颜色编辑"

@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "23946574",
+      "name": "排序",
+      "font_class": "paixu",
+      "unicode": "ec1f",
+      "unicode_decimal": 60447
+    },
+    {
+      "icon_id": "23928213",
+      "name": "g_normal",
+      "font_class": "g_normal",
+      "unicode": "e8e0",
+      "unicode_decimal": 59616
+    },
+    {
+      "icon_id": "23928214",
+      "name": "g_stacking",
+      "font_class": "g_stacking",
+      "unicode": "e8e1",
+      "unicode_decimal": 59617
+    },
+    {
+      "icon_id": "23928215",
+      "name": "stacking",
+      "font_class": "stacking",
+      "unicode": "e8e2",
+      "unicode_decimal": 59618
+    },
+    {
+      "icon_id": "23928216",
+      "name": "normal",
+      "font_class": "normal",
+      "unicode": "e8e3",
+      "unicode_decimal": 59619
+    },
+    {
+      "icon_id": "23875635",
+      "name": "large_angle",
+      "font_class": "large_angle",
+      "unicode": "e8de",
+      "unicode_decimal": 59614
+    },
+    {
+      "icon_id": "23875636",
+      "name": "small_angle",
+      "font_class": "small_angle",
+      "unicode": "e8df",
+      "unicode_decimal": 59615
+    },
+    {
+      "icon_id": "23859633",
+      "name": "yu_jue",
+      "font_class": "yu_jue",
+      "unicode": "e8dd",
+      "unicode_decimal": 59613
+    },
+    {
       "icon_id": "23808302",
       "name": "Bubble_chart",
       "font_class": "Bubble_chart",

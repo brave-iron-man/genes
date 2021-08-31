@@ -8,6 +8,7 @@ import HighchartsMore from "highcharts/highcharts-more";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
 
 import {
   handleFetchGet,
@@ -28,6 +29,7 @@ import {
   SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
+  discreteColorsArr,
   ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
@@ -36,6 +38,7 @@ import {
   TableSubmitComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent,
+  discreteColorsCollection,
   PureFileUploadComponent,
   DiscreteGradientComponent,
   MultiCheckedIconComponent
@@ -63,6 +66,17 @@ let timer = null;
 let timerSelect = null;
 const rotateArr = [0, 30, 45, 60, 90, 270];
 const bubbleImg = require("./../../image/bubble.svg");
+const shadingModel = [
+  {
+    name: "按分组",
+    value: "group"
+  },
+  {
+    name: "按样品",
+    value: "sample"
+  }
+];
+
 const legendArr = [
   {
     name: "上",
@@ -113,8 +127,14 @@ export default class BubblePlot extends Component {
     columns: [],
     dataSource: [],
     plot_data: [],
+    category_color: [],
+    modalVisible: false,
+    plot_data_origin: [],
+    colorArr: discreteColorsCollection["NPG"],
 
-    color_name: "seventh_color",
+    shading_model: "group",
+    color_name: "NPG",
+    // color_name: "seventh_color",
     grid_line: false,
     data_enable: true,
 
@@ -197,6 +217,7 @@ export default class BubblePlot extends Component {
 
   // 示例接口
   sampleFn = type => {
+    let { colorArr, shading_model } = this.state;
     handleFetchGet(api.common_sample + "?plot_type=BubblePlot")
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -207,7 +228,8 @@ export default class BubblePlot extends Component {
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path,
-              ...this.dataFn(data.json.plot_data)
+              plot_data_origin: data.json.plot_data,
+              ...this.dataFn(data.json.plot_data, colorArr, shading_model)
             };
           }
           obj.submitState = 0;
@@ -305,22 +327,26 @@ export default class BubblePlot extends Component {
 
   // 结果预览
   resultPreview = id => {
+    let { shading_model } = this.state;
     handleFetchPostJson(api.common_result, {
       project_id: id
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
+          let colorArr = discreteColorsCollection[data.param_data.color_name];
           this.setState(
             {
               tab: 1,
               project_id: id,
               submitState: 2,
               ...data.param_data,
+              colorArr: colorArr,
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
-              ...this.dataFn(data.plot_data.plot_data)
+              plot_data_origin: data.plot_data.plot_data,
+              ...this.dataFn(data.plot_data.plot_data, colorArr, shading_model)
             },
             () => {
               this.highchartsFn();
@@ -338,7 +364,7 @@ export default class BubblePlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
+    const { colorArr, shading_model, submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -367,7 +393,8 @@ export default class BubblePlot extends Component {
           obj = {
             tab: 1,
             project_id: data.project_id,
-            ...this.dataFn(data.plot_data.plot_data)
+            plot_data_origin: data.plot_data.plot_data,
+            ...this.dataFn(data.plot_data.plot_data, colorArr, shading_model)
           };
           message.success("绘图成功！");
         } else {
@@ -418,7 +445,7 @@ export default class BubblePlot extends Component {
       });
   };
 
-  markerFn = (name, len) => {
+  markerFn = (colorArr, len) => {
     return {
       marker: {
         fillColor: {
@@ -427,7 +454,7 @@ export default class BubblePlot extends Component {
             [0, "rgba(255,255,255,0.5)"],
             [
               1,
-              Highcharts.Color(valueArr[name][len % valueArr[name].length])
+              Highcharts.Color(colorArr[len % colorArr.length])
                 .setOpacity(0.5)
                 .get("rgba")
             ]
@@ -437,94 +464,86 @@ export default class BubblePlot extends Component {
     };
   };
 
-  dataFn = arr => {
-    let { color_name } = this.state;
+  dataFn = (arr, colorArr, model) => {
     if (!arr.length || Object.prototype.toString.call(arr) !== "[object Array]")
       return [];
     let plot_data = [];
+    let category_color = [];
     let legend_enable = false;
-    if (arr[0].type) {
-      arr.forEach(item => {
-        if (plot_data.length) {
-          let index = plot_data.findIndex(val => val.name === item.type);
-          if (index !== -1) {
-            plot_data[index].data.push(item);
+    if (model === "group") {
+      if (arr[0].type) {
+        arr.forEach(item => {
+          if (plot_data.length) {
+            let index = plot_data.findIndex(val => val.name === item.type);
+            if (index !== -1) {
+              plot_data[index].data.push(item);
+            } else {
+              category_color.push({
+                name: item.type,
+                selected: false
+              });
+              plot_data.push({
+                data: [item],
+                name: item.type,
+                ...this.markerFn(colorArr, plot_data.length)
+              });
+            }
           } else {
+            category_color.push({
+              name: item.type,
+              selected: false
+            });
             plot_data.push({
               name: item.type,
               data: [item],
-              ...this.markerFn(color_name, plot_data.length)
-              // marker: {
-              //   fillColor: {
-              //     radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
-              //     stops: [
-              //       [0, "rgba(255,255,255,0.5)"],
-              //       [
-              //         1,
-              //         Highcharts.Color(
-              //           valueArr[color_name][
-              //             plot_data.length % valueArr[color_name].length
-              //           ]
-              //         )
-              //           .setOpacity(0.5)
-              //           .get("rgba")
-              //       ]
-              //     ]
-              //   }
-              // }
+              ...this.markerFn(colorArr, plot_data.length)
             });
           }
-        } else {
-          plot_data.push({
-            name: item.type,
-            data: [item],
-            ...this.markerFn(color_name, plot_data.length)
-            // marker: {
-            //   fillColor: {
-            //     radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
-            //     stops: [
-            //       [0, "rgba(255,255,255,0.5)"],
-            //       [
-            //         1,
-            //         Highcharts.Color(
-            //           valueArr[color_name][
-            //             plot_data.length % valueArr[color_name].length
-            //           ]
-            //         )
-            //           .setOpacity(0.5)
-            //           .get("rgba")
-            //       ]
-            //     ]
-            //   }
-            // }
-          });
-        }
-      });
-      legend_enable = true;
-    } else {
-      plot_data = [
-        {
-          data: arr,
-          marker: {
-            fillColor: {
-              radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
-              stops: [
-                [0, "rgba(255,255,255,0.5)"],
-                [
-                  1,
-                  Highcharts.Color(valueArr[color_name][0])
-                    .setOpacity(0.5)
-                    .get("rgba")
+        });
+        legend_enable = true;
+      } else {
+        category_color.push({
+          selected: true,
+          name: "color"
+        });
+        plot_data = [
+          {
+            data: arr,
+            marker: {
+              fillColor: {
+                radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
+                stops: [
+                  [0, "rgba(255,255,255,0.5)"],
+                  [1, Highcharts.Color(colorArr[0]).setOpacity(0.5).get("rgba")]
                 ]
-              ]
+              }
             }
           }
-        }
-      ];
+        ];
+        legend_enable = false;
+      }
+    } else {
+      arr.forEach((item, index) => {
+        plot_data.push({
+          name: item.name,
+          data: [item],
+          ...this.markerFn(colorArr, index)
+        });
+        category_color.push({
+          selected: !index,
+          name: item.name
+        });
+      });
+      legend_enable = true;
     }
+    category_color.forEach((item, index) => {
+      item.selected = !index;
+      item.color = colorArr[index % colorArr.length];
+    });
     return {
       plot_data,
-      legend_enable
+      legend_enable,
+      category_color
     };
   };
 
@@ -549,31 +568,37 @@ export default class BubblePlot extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    let { plot_data } = this.state;
-    if (name === "color_name") {
-      plot_data.forEach((item, index) => {
-        item.marker = {
-          ...this.markerFn(value, index).marker
-          // fillColor: {
-          //   radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
-          //   stops: [
-          //     [0, "rgba(255,255,255,0.5)"],
-          //     [
-          //       1,
-          //       Highcharts.Color(
-          //         valueArr[value][index % valueArr[value].length]
-          //       )
-          //         .setOpacity(0.5)
-          //         .get("rgba")
-          //     ]
-          //   ]
-          // }
-        };
-      });
+    let obj = {};
+    let { plot_data, colorArr, shading_model, plot_data_origin } = this.state;
+    if (name === "shading_model") {
+      obj = {
+        ...this.dataFn(plot_data_origin, colorArr, value)
+      };
+    } else if (name === "color_name") {
+      obj = {
+        colorArr: discreteColorsCollection[value],
+        ...this.dataFn(
+          plot_data_origin,
+          discreteColorsCollection[value],
+          shading_model
+        )
+      };
     }
+    // else if (name === "color_name") {
+    //   let category_color = [];
+    //   plot_data.forEach((item, index) => {
+    //     item.marker = {
+    //       ...this.markerFn(discreteColorsCollection[value], index).marker
+    //     };
+    //   });
+    //   obj = {
+    //     plot_data,
+    //     colorArr: discreteColorsCollection[value]
+    //   };
+    // }
     this.setState(
       {
-        plot_data,
+        ...obj,
         [name]: value
       },
       () => {
@@ -679,18 +704,6 @@ export default class BubblePlot extends Component {
     );
   };
 
-  // 退出放大
-  zoomOutFn = () => {
-    this.setState(
-      {
-        zoomIn: false
-      },
-      () => {
-        this.highchartsFn();
-      }
-    );
-  };
-
   // 下载
   downloadButton = type => {
     const { plot_data } = this.state;
@@ -707,6 +720,52 @@ export default class BubblePlot extends Component {
     );
   };
 
+  customColorChange = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  selectColorCallback = (type, category_color, color_name) => {
+    let { shading_model, plot_data_origin } = this.state;
+    let obj = {};
+    if (type === "ok") {
+      let colorArr = [];
+      if (
+        category_color.length >= discreteColorsCollection[color_name].length
+      ) {
+        category_color.forEach(item => {
+          colorArr.push(item);
+        });
+      } else {
+        discreteColorsCollection[color_name].forEach((item, index) => {
+          colorArr.push(
+            category_color.length - 1 >= index
+              ? category_color[index].color
+              : item
+          );
+        });
+      }
+      obj = {
+        colorArr,
+        color_name,
+        ...this.dataFn(plot_data_origin, colorArr, shading_model)
+      };
+    }
+    this.setState(
+      {
+        ...obj,
+        modalVisible: false
+      },
+      () => {
+        if (type === "ok") {
+          this.highchartsFn();
+          this.updateFn();
+        }
+      }
+    );
+  };
+
   // 保存参数
   saveArg = () => {
     const {
@@ -714,18 +773,22 @@ export default class BubblePlot extends Component {
       error,
       zoomIn,
       columns,
+      colorArr,
       plot_data,
       cloudFile,
       submitTxt,
       project_id,
       dataSource,
       submitState,
+      modalVisible,
       tableVisible,
       sample_path,
       uploadState,
       isFontweight,
+      category_color,
       plot_file_path,
       legend_location,
+      plot_data_origin,
 
       ...other
     } = this.state;
@@ -737,6 +800,7 @@ export default class BubblePlot extends Component {
   // 绘图方法
   highchartsFn = () => {
     const {
+      colorArr,
       plot_data,
 
       color_name,
@@ -803,7 +867,10 @@ export default class BubblePlot extends Component {
       credits: {
         enabled: false
       },
-      colors: valueArr[color_name],
+      colors: colorArr,
+      exporting: {
+        enabled: false
+      },
       legend: {
         enabled: legend_enable,
         ...legendObj[legend_location],
@@ -920,6 +987,7 @@ export default class BubblePlot extends Component {
       columns,
       dataSource,
 
+      shading_model,
       color_name,
       grid_line,
       data_enable,
@@ -953,11 +1021,20 @@ export default class BubblePlot extends Component {
       legend_label_font,
       legend_label_size,
       legend_location,
-      legend_enable
+      legend_enable,
+
+      modalVisible,
+      category_color
     } = this.state;
     return (
       <div className="plot">
         <div className="plot-content">
+          <ColorModalOtherComponent
+            color_name={color_name}
+            modalVisible={modalVisible}
+            category_color={category_color}
+            selectColorCallback={this.selectColorCallback}
+          />
           <ZoomOutComponent zoomOut={zoomIn} zoomOutFn={this.zoomInFn} />
           <div
             className="plot-content-item1"
@@ -1054,12 +1131,32 @@ export default class BubblePlot extends Component {
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
+                  <RadioWordwrap
+                    value={shading_model}
+                    labelName="着色模式"
+                    radioArr={shadingModel}
+                    radioStyle={{
+                      paddingLeft: 25,
+                      marginBottom: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value =>
+                      this.selectChange(value, "shading_model")
+                    }
+                  />
                   <ChartColorsComponent
                     labelName="图表颜色"
+                    customColor={true}
                     selectValue={color_name}
+                    colorArrIcon={discreteColorsArr}
                     selectChange={value =>
                       this.selectChange(value, "color_name")
                     }
+                    customColorChange={this.customColorChange}
                     selectStyle={{
                       width: 210,
                       background: "#fff"
