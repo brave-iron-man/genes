@@ -83,7 +83,8 @@ class RadialBarPlot extends Component {
         type: "first",
         opacity: 1,
         grid_line: true,
-        end_angle: 270
+        end_angle: 270,
+        orderBy: "none"
       },
       themeParam: {
         main_title: "",
@@ -208,13 +209,62 @@ class RadialBarPlot extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { chartParam, category_color, plot_data } = this.state;
+    let { chartParam, category_color, plot_data } = this.state;
+    let single_plot_data = {};
+    if (plot_data.categories.length == 1) {
+      let backup_plot_data = { categories: [], series: [] };
+      plot_data.categories.forEach(item => {
+        backup_plot_data.categories.push(item);
+      });
+      plot_data.series.forEach(item => {
+        let obj = {};
+        obj.data = [];
+        obj.name = item.name;
+        obj.data[0] = item.data[0];
+        backup_plot_data.series.push(obj);
+      });
+
+      if (chartParam.orderBy == "none") {
+        single_plot_data = plot_data;
+      } else if (chartParam.orderBy == "number") {
+        backup_plot_data.series.sort((a, b) => {
+          return b.data[0] - a.data[0];
+        });
+        single_plot_data = backup_plot_data;
+      } else {
+        let new_plot_data = { categories: [], series: [] };
+        let arr = [];
+        plot_data.series.forEach(item => {
+          arr.push(item.name);
+        });
+        arr.sort();
+        new_plot_data.categories = arr;
+        arr.forEach(item => {
+          let obj = {};
+          obj.data = [];
+          obj.name = item;
+          plot_data.series.forEach(data => {
+            if (data.name == item) {
+              obj.data[0] = data.data[0];
+            }
+          });
+          new_plot_data.series.push(obj);
+        });
+        single_plot_data = new_plot_data;
+      }
+      this.setState({
+        single_plot_data: single_plot_data
+      });
+    }
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          plot_data.series.forEach((item, index) => {
+          (plot_data.categories.length == 1
+            ? single_plot_data
+            : plot_data
+          ).series.forEach((item, index) => {
             let obj = {};
             obj["color"] = valueArr[chartParam.color_name][index];
             obj["name"] = item.name;
@@ -436,6 +486,8 @@ class RadialBarPlot extends Component {
             type: chartParam.type == "first" ? "column" : "bar"
           }
         });
+      } else if (name == "orderBy") {
+        this.resizeChange("color_name");
       } else {
         this.RadialBarPlot.update({
           pane: {
@@ -654,7 +706,7 @@ class RadialBarPlot extends Component {
   };
 
   createChart = () => {
-    const {
+    let {
       plot_data,
       chartParam,
       themeParam,
@@ -672,9 +724,11 @@ class RadialBarPlot extends Component {
       categories: [],
       series: [{ data: [], name: "value" }]
     };
+
+    let chart_data = { categories: [], series: [] };
     if (plot_data.categories.length == 1) {
       single = true;
-      plot_data.series.forEach((item, index) => {
+      this.state.single_plot_data.series.forEach((item, index) => {
         new_plot_data.categories.push(item.name);
         let obj = {};
         obj.color = category_color[index].color;
@@ -683,6 +737,94 @@ class RadialBarPlot extends Component {
       });
     } else {
       single = false;
+      let other_data = [];
+      plot_data.categories.forEach((item, index) => {
+        plot_data.series.forEach(data => {
+          let obj = {};
+          obj.sample = item;
+          obj.type = data.name;
+          obj.value = data.data[index];
+          other_data.push(obj);
+        });
+      });
+
+      let number_data = [];
+      for (let i = 0; i < plot_data.series.length; i++) {
+        number_data[i] = [];
+      }
+      plot_data.series.forEach(item => {
+        item.data.forEach((data, index) => {
+          number_data[index].push(data);
+        });
+      });
+      let total_arr = [];
+      number_data.forEach(item => {
+        let total = item.reduce((prev, curr) => {
+          return prev + curr;
+        });
+        total_arr.push(total);
+      });
+      let name_value_arr = [];
+      plot_data.categories.forEach((item, index) => {
+        let obj = {};
+        obj.name = item;
+        obj.value = total_arr[index];
+        name_value_arr.push(obj);
+      });
+      plot_data.series.forEach(item => {
+        let obj = {};
+        obj.name = item.name;
+        obj.data = [];
+        chart_data.series.push(obj);
+      });
+
+      if (chartParam.orderBy == "number") {
+        name_value_arr.sort((a, b) => {
+          return b.value - a.value;
+        });
+        name_value_arr.forEach(item => {
+          chart_data.categories.push(item.name);
+        });
+        chart_data.categories.forEach((item, index) => {
+          other_data.forEach(data => {
+            if (item == data.sample) {
+              data.index = index;
+            }
+          });
+        });
+        chart_data.series.forEach(item => {
+          other_data.forEach(data => {
+            if (item.name == data.type) {
+              item.data[data.index] = data.value;
+            }
+          });
+        });
+      } else if (chartParam.orderBy == "name") {
+        let arr = [];
+        plot_data.categories.forEach(item => {
+          arr.push(item);
+        });
+        arr.sort();
+        arr.forEach(item => {
+          chart_data.categories.push(item);
+        });
+        chart_data.categories.forEach((item, index) => {
+          other_data.forEach(data => {
+            if (item == data.sample) {
+              data.index = index;
+            }
+          });
+        });
+        chart_data.series.forEach(item => {
+          other_data.forEach(data => {
+            if (item.name == data.type) {
+              item.data[data.index] = data.value;
+            }
+          });
+        });
+      } else {
+        chart_data = plot_data;
+      }
     }
 
     this.RadialBarPlot = Highcharts.chart("RadialBarPlot", {
@@ -726,7 +868,7 @@ class RadialBarPlot extends Component {
           }
         },
         lineWidth: 0,
-        categories: single ? new_plot_data.categories : plot_data.categories
+        categories: single ? new_plot_data.categories : chart_data.categories
       },
       yAxis: {
         tickAmount: 6,
@@ -790,7 +932,7 @@ class RadialBarPlot extends Component {
           opacity: chartParam.opacity
         }
       },
-      series: single ? new_plot_data.series : plot_data.series
+      series: single ? new_plot_data.series : chart_data.series
     });
   };
 
@@ -1041,6 +1183,20 @@ class RadialBarPlot extends Component {
                     step: 10,
                     prevIcon: "icon-small_angle",
                     nextIcon: "icon-large_angle"
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    name: "orderBy",
+                    param: chartParam,
+                    param_name: "chartParam",
+                    element_name: "排序方式",
+                    radioArr: [
+                      { name: "不排序", value: "none" },
+                      { name: "按数值", value: "number" },
+                      { name: "按名称", value: "name" }
+                    ],
+                    formValueChange: this.formValueChange
                   }}
                 />
               </CommonSetList>
