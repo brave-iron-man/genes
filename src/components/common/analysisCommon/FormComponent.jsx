@@ -15,6 +15,7 @@ import {
   InputNumber
 } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
+import { storageFn } from "../../../utils/utils";
 import { font_list, fontsize_list } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import $ from "jquery";
@@ -3538,12 +3539,11 @@ class ChartSliderInputPlot extends Component {
             style={{ display: "flex", alignItems: "center" }}
           >
             {this.props.prevIcon ? (
-              <IconFont
+              <IconFontSymbol
                 icon={this.props.prevIcon}
                 style={{
                   width: "16px",
-                  height: "16px",
-                  color: "#cccccc"
+                  height: "16px"
                 }}
               />
             ) : null}
@@ -3566,7 +3566,7 @@ class ChartSliderInputPlot extends Component {
                       marginLeft: 10,
                       marginRight: 10,
                       position: "relative",
-                      top: 2
+                      top: "-1px"
                     }
                   : {
                       width: 220,
@@ -3578,12 +3578,11 @@ class ChartSliderInputPlot extends Component {
               }
             />
             {this.props.nextIcon ? (
-              <IconFont
+              <IconFontSymbol
                 icon={this.props.nextIcon}
                 style={{
                   width: "16px",
-                  height: "16px",
-                  color: "#cccccc"
+                  height: "16px"
                 }}
               />
             ) : null}
@@ -3695,6 +3694,10 @@ const downloadArr = [
   }
 ];
 
+const getTokenFn = () => {
+  return storageFn("token");
+};
+
 export {
   SelectIconComponent,
   SelectComponent,
@@ -3755,5 +3758,6 @@ export {
   ChartSelectIconPlot,
   ChartSliderInputPlot,
   ChartCheckBoxPlot,
-  downloadArr
+  downloadArr,
+  getTokenFn
 };

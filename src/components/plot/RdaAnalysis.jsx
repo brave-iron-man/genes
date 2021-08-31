@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { Checkbox, message, Menu, Dropdown, Icon } from "antd";
-import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -17,7 +16,8 @@ import {
   ChartSelectPlotType,
   ChartSelectPlot,
   ChartRadioComponent,
-  ChartInputPlot
+  ChartInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -88,7 +88,6 @@ class RdaAnalysis extends Component {
       submitState: 0,
       updateState: 0,
       project_path: "",
-
       cloudFile: false,
       error: "",
       columns: [],
@@ -99,7 +98,6 @@ class RdaAnalysis extends Component {
       downloadUrl: "",
       fileState: 0,
       select: false,
-
       cloudFile2: false,
       error2: "",
       columns2: [],
@@ -110,7 +108,6 @@ class RdaAnalysis extends Component {
       downloadUrl2: "",
       fileState2: 0,
       select2: false,
-
       cloudFile3: false,
       error3: "",
       columns3: [],
@@ -121,14 +118,12 @@ class RdaAnalysis extends Component {
       downloadUrl3: "",
       fileState3: 0,
       select3: false,
-
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       yaxisState: false,
       legendState: false,
       parameterState: false,
-
       chartParam: {
         color_tip: "seventh_color",
         color: "NPG",
@@ -182,14 +177,11 @@ class RdaAnalysis extends Component {
       checkedList: [],
       indeterminate: false,
       checkAll: true,
-
       checkedList2: [],
       indeterminate2: false,
       checkAll2: true,
-
       plainOptions: [],
       plainOptions2: [],
-
       is_show_species: false,
       chartOpen: false
     };
@@ -541,16 +533,14 @@ class RdaAnalysis extends Component {
     });
   };
 
-  // 图标数据
   tabFn = index => {
     this.setState({
       tab: index
     });
   };
 
-  //选择上传方式
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -568,7 +558,7 @@ class RdaAnalysis extends Component {
   };
 
   fileTab2 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -586,7 +576,7 @@ class RdaAnalysis extends Component {
   };
 
   fileTab3 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -625,7 +615,7 @@ class RdaAnalysis extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return false;
+    if (!getTokenFn() || !this.state.chartOpen) return false;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -822,7 +812,7 @@ class RdaAnalysis extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -897,7 +887,6 @@ class RdaAnalysis extends Component {
           download_obj["pdf"] = res.data.plot_data.pdf.down_url;
           download_obj["png"] = res.data.plot_data.png.down_url;
           download_obj["table"] = res.data.plot_data.table;
-
           this.setState(
             {
               project_path:
@@ -1061,7 +1050,7 @@ class RdaAnalysis extends Component {
       legendParam,
       parameterParam,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       yaxisState,
@@ -1158,9 +1147,9 @@ class RdaAnalysis extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"
@@ -1370,6 +1359,7 @@ class RdaAnalysis extends Component {
                   }}
                 />
               </CommonSetList>
+
               <CommonSetList
                 {...{
                   commonState: xaxisState,

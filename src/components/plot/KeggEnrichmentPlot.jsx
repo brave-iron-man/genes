@@ -12,7 +12,7 @@ import {
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
-import { storageFn, colorPrefix } from "../../utils/utils";
+import { colorPrefix } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -39,7 +39,8 @@ import {
   ChartCheckComponent,
   ChartSelectPlot,
   ChartRadioComponent,
-  ChartInputPlot
+  ChartInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -96,12 +97,11 @@ class KeggEnrichmentPlot extends Component {
       dataSource2: [],
       isFontweight: false,
       isFontweight2: false,
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       yaxisState: false,
       parameterState: false,
-
       pathway: "ko",
       chartParam: {
         color_name: "first_color",
@@ -169,7 +169,6 @@ class KeggEnrichmentPlot extends Component {
         legend_text_size2: "12",
         legend_text_color2: "#000000"
       },
-
       bar_width: 0,
       bar_height: 0,
       bar_margin: {
@@ -178,7 +177,6 @@ class KeggEnrichmentPlot extends Component {
         bottom: 0,
         left: 0
       },
-
       container_width: 500,
       widthSecond: 0,
       middleRect: 220,
@@ -580,7 +578,7 @@ class KeggEnrichmentPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -601,7 +599,7 @@ class KeggEnrichmentPlot extends Component {
   };
 
   fileTab2 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -648,7 +646,7 @@ class KeggEnrichmentPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     } else if (this.state.submitState) {
@@ -784,7 +782,7 @@ class KeggEnrichmentPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -2088,7 +2086,7 @@ class KeggEnrichmentPlot extends Component {
       isModalVisible,
       pick_color,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       yaxisState,
@@ -2333,9 +2331,9 @@ class KeggEnrichmentPlot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

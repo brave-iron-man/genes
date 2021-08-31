@@ -1,12 +1,11 @@
 import React, { Component } from "react";
+import * as d3 from "d3";
 import { Menu, Dropdown, Icon, message } from "antd";
 import FunnelChartMethod from "../../utils/FunelChartMethod";
-import * as d3 from "d3";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -21,7 +20,8 @@ import {
   ChartColorSelect,
   ChartSelectPlotType,
   ChartRadioComponent,
-  TagStyleComponent
+  TagStyleComponent,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -74,7 +74,7 @@ class InteFunnelPlot extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       xaxisState: false,
       tagState: false,
       chartParam: {
@@ -311,7 +311,7 @@ class InteFunnelPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -335,7 +335,7 @@ class InteFunnelPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -387,7 +387,7 @@ class InteFunnelPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -611,7 +611,7 @@ class InteFunnelPlot extends Component {
       modalVisible,
       resetColor,
       chartOpen,
-      graphState,
+      chartState,
       xaxisState,
       tagState
     } = this.state;
@@ -635,7 +635,7 @@ class InteFunnelPlot extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -712,9 +712,9 @@ class InteFunnelPlot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

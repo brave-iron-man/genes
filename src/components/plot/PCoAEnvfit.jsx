@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { Input, Checkbox, message, Menu, Dropdown, Icon } from "antd";
-import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -24,7 +23,8 @@ import {
   ChartColorSelect,
   ChartSelectPlotType,
   ChartSelectPlot,
-  ChartRadioComponent
+  ChartRadioComponent,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -110,7 +110,6 @@ class PCoAEnvfit extends Component {
       downloadUrl2: "",
       fileState2: 0,
       select2: false,
-
       cloudFile3: false,
       error3: "",
       columns3: [],
@@ -121,14 +120,12 @@ class PCoAEnvfit extends Component {
       downloadUrl3: "",
       fileState3: 0,
       select3: false,
-
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       yaxisState: false,
       legendState: false,
       parameterState: false,
-
       chartParam: {
         color_tip: "seventh_color",
         color: "NPG",
@@ -181,11 +178,9 @@ class PCoAEnvfit extends Component {
       checkedList: [],
       indeterminate: false,
       checkAll: true,
-
       checkedList2: [],
       indeterminate2: false,
       checkAll2: true,
-
       plainOptions: [],
       plainOptions2: [],
       chartOpen: false
@@ -543,7 +538,7 @@ class PCoAEnvfit extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -561,7 +556,7 @@ class PCoAEnvfit extends Component {
   };
 
   fileTab2 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -579,7 +574,7 @@ class PCoAEnvfit extends Component {
   };
 
   fileTab3 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -618,7 +613,7 @@ class PCoAEnvfit extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return false;
+    if (!getTokenFn() || !this.state.chartOpen) return false;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -809,7 +804,7 @@ class PCoAEnvfit extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -1043,7 +1038,7 @@ class PCoAEnvfit extends Component {
       legendParam,
       parameterParam,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       yaxisState,
@@ -1141,9 +1136,9 @@ class PCoAEnvfit extends Component {
             <AdjustmentListContainer tab={this.state.tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

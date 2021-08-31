@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { message, Menu, Dropdown, Icon } from "antd";
-import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -18,7 +17,8 @@ import {
   ChartInputNumberPlot,
   ChartRadioComponent,
   ChartSelectIconPlot,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -89,12 +89,10 @@ class CorHeatmap extends Component {
       downloadUrl2: "",
       fileState2: 0,
       select2: false,
-
-      graphState: false,
+      chartState: false,
       parameterState: false,
       tagState: false,
       legendState: false,
-
       chartParam: {
         color_tip: "eighth_color",
         color: "Bwr",
@@ -333,7 +331,7 @@ class CorHeatmap extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -351,7 +349,7 @@ class CorHeatmap extends Component {
   };
 
   fileTab2 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -383,7 +381,7 @@ class CorHeatmap extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return false;
+    if (!getTokenFn() || !this.state.chartOpen) return false;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -490,7 +488,7 @@ class CorHeatmap extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -672,7 +670,7 @@ class CorHeatmap extends Component {
       tagParam,
       legendParam,
       chartOpen,
-      graphState,
+      chartState,
       parameterState,
       tagState,
       legendState,
@@ -771,9 +769,9 @@ class CorHeatmap extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

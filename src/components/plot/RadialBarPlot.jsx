@@ -6,7 +6,6 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -24,7 +23,9 @@ import {
   ChartCheckComponent,
   ChartSliderInputPlot,
   ChartRadioComponent,
-  downloadArr
+  downloadArr,
+  ChartSelectPlotType,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -38,6 +39,21 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 highchartsMore(Highcharts);
+
+const imageTypeArr = [
+  {
+    icon: "icon-g_stacking",
+    selectIcon: "icon-stacking",
+    name: "堆叠",
+    value: "first"
+  },
+  {
+    icon: "icon-g_normal",
+    selectIcon: "icon-normal",
+    name: "平铺",
+    value: "second"
+  }
+];
 
 class RadialBarPlot extends Component {
   constructor(...props) {
@@ -64,34 +80,36 @@ class RadialBarPlot extends Component {
       legendState: false,
       chartParam: {
         color_name: "first_color",
+        type: "first",
         opacity: 1,
         grid_line: true,
-        end_angle: 270
+        end_angle: 270,
+        orderBy: "none"
       },
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "14",
+        main_title_size: 14,
         main_title_color: "#000000"
       },
       xaxisParam: {
         x_text_color: "#000000",
         x_text_font: "Arial",
-        x_text_size: 12
+        x_text_size: 14
       },
       yaxisParam: {
         y_text_color: "#000000",
         y_text_font: "Arial",
-        y_text_size: 12
+        y_text_size: 14
       },
       legendParam: {
         legend_pos: "right",
         legend_title: "",
         legend_title_color: "#000000",
         legend_title_font: "Arial",
-        legend_title_size: 12,
+        legend_title_size: 14,
         legend_text_color: "#000000",
-        legend_text_size: 12,
+        legend_text_size: 14,
         legend_text_font: "Arial"
       },
       width: 0,
@@ -107,10 +125,9 @@ class RadialBarPlot extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("RadialBarPlot")) {
-      var plot = getItem("RadialBarPlot");
       this.setState(
         {
-          ...plot
+          ...getItem("RadialBarPlot")
         },
         () => {
           this.resizeChange();
@@ -192,13 +209,62 @@ class RadialBarPlot extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { plot_data, chartParam, category_color } = this.state;
+    let { chartParam, category_color, plot_data } = this.state;
+    let single_plot_data = {};
+    if (plot_data.categories.length == 1) {
+      let backup_plot_data = { categories: [], series: [] };
+      plot_data.categories.forEach(item => {
+        backup_plot_data.categories.push(item);
+      });
+      plot_data.series.forEach(item => {
+        let obj = {};
+        obj.data = [];
+        obj.name = item.name;
+        obj.data[0] = item.data[0];
+        backup_plot_data.series.push(obj);
+      });
+
+      if (chartParam.orderBy == "none") {
+        single_plot_data = plot_data;
+      } else if (chartParam.orderBy == "number") {
+        backup_plot_data.series.sort((a, b) => {
+          return b.data[0] - a.data[0];
+        });
+        single_plot_data = backup_plot_data;
+      } else {
+        let new_plot_data = { categories: [], series: [] };
+        let arr = [];
+        plot_data.series.forEach(item => {
+          arr.push(item.name);
+        });
+        arr.sort();
+        new_plot_data.categories = arr;
+        arr.forEach(item => {
+          let obj = {};
+          obj.data = [];
+          obj.name = item;
+          plot_data.series.forEach(data => {
+            if (data.name == item) {
+              obj.data[0] = data.data[0];
+            }
+          });
+          new_plot_data.series.push(obj);
+        });
+        single_plot_data = new_plot_data;
+      }
+      this.setState({
+        single_plot_data: single_plot_data
+      });
+    }
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          plot_data.series.forEach((item, index) => {
+          (plot_data.categories.length == 1
+            ? single_plot_data
+            : plot_data
+          ).series.forEach((item, index) => {
             let obj = {};
             obj["color"] = valueArr[chartParam.color_name][index];
             obj["name"] = item.name;
@@ -313,7 +379,7 @@ class RadialBarPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -337,7 +403,7 @@ class RadialBarPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -414,6 +480,14 @@ class RadialBarPlot extends Component {
             gridLineWidth: chartParam.grid_line ? 1 : 0
           }
         });
+      } else if (name == "type") {
+        this.RadialBarPlot.update({
+          chart: {
+            type: chartParam.type == "first" ? "column" : "bar"
+          }
+        });
+      } else if (name == "orderBy") {
+        this.resizeChange("color_name");
       } else {
         this.RadialBarPlot.update({
           pane: {
@@ -570,7 +644,7 @@ class RadialBarPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -632,7 +706,7 @@ class RadialBarPlot extends Component {
   };
 
   createChart = () => {
-    const {
+    let {
       plot_data,
       chartParam,
       themeParam,
@@ -645,10 +719,118 @@ class RadialBarPlot extends Component {
     category_color.forEach(item => {
       colors.push(item.color);
     });
+    let single;
+    let new_plot_data = {
+      categories: [],
+      series: [{ data: [], name: "value" }]
+    };
+
+    let chart_data = { categories: [], series: [] };
+    if (plot_data.categories.length == 1) {
+      single = true;
+      this.state.single_plot_data.series.forEach((item, index) => {
+        new_plot_data.categories.push(item.name);
+        let obj = {};
+        obj.color = category_color[index].color;
+        obj.y = item.data[0];
+        new_plot_data.series[0].data.push(obj);
+      });
+    } else {
+      single = false;
+      let other_data = [];
+      plot_data.categories.forEach((item, index) => {
+        plot_data.series.forEach(data => {
+          let obj = {};
+          obj.sample = item;
+          obj.type = data.name;
+          obj.value = data.data[index];
+          other_data.push(obj);
+        });
+      });
+
+      let number_data = [];
+      for (let i = 0; i < plot_data.series.length; i++) {
+        number_data[i] = [];
+      }
+      plot_data.series.forEach(item => {
+        item.data.forEach((data, index) => {
+          number_data[index].push(data);
+        });
+      });
+      let total_arr = [];
+      number_data.forEach(item => {
+        let total = item.reduce((prev, curr) => {
+          return prev + curr;
+        });
+        total_arr.push(total);
+      });
+      let name_value_arr = [];
+      plot_data.categories.forEach((item, index) => {
+        let obj = {};
+        obj.name = item;
+        obj.value = total_arr[index];
+        name_value_arr.push(obj);
+      });
+      plot_data.series.forEach(item => {
+        let obj = {};
+        obj.name = item.name;
+        obj.data = [];
+        chart_data.series.push(obj);
+      });
+
+      if (chartParam.orderBy == "number") {
+        name_value_arr.sort((a, b) => {
+          return b.value - a.value;
+        });
+        name_value_arr.forEach(item => {
+          chart_data.categories.push(item.name);
+        });
+        chart_data.categories.forEach((item, index) => {
+          other_data.forEach(data => {
+            if (item == data.sample) {
+              data.index = index;
+            }
+          });
+        });
+        chart_data.series.forEach(item => {
+          other_data.forEach(data => {
+            if (item.name == data.type) {
+              item.data[data.index] = data.value;
+            }
+          });
+        });
+      } else if (chartParam.orderBy == "name") {
+        let arr = [];
+        plot_data.categories.forEach(item => {
+          arr.push(item);
+        });
+        arr.sort();
+        arr.forEach(item => {
+          chart_data.categories.push(item);
+        });
+        chart_data.categories.forEach((item, index) => {
+          other_data.forEach(data => {
+            if (item == data.sample) {
+              data.index = index;
+            }
+          });
+        });
+        chart_data.series.forEach(item => {
+          other_data.forEach(data => {
+            if (item.name == data.type) {
+              item.data[data.index] = data.value;
+            }
+          });
+        });
+      } else {
+        chart_data = plot_data;
+      }
+    }
+
     this.RadialBarPlot = Highcharts.chart("RadialBarPlot", {
       colors: colors,
       chart: {
-        type: "column",
+        type: chartParam.type == "first" ? "column" : "bar",
         inverted: true,
         polar: true
       },
@@ -669,14 +851,13 @@ class RadialBarPlot extends Component {
       },
       pane: {
         size: "90%",
-        endAngle: 270
+        endAngle: chartParam.end_angle
       },
       xAxis: {
         tickInterval: 1,
         gridLineWidth: chartParam.grid_line ? 1 : 0,
         labels: {
           align: "right",
-          useHTML: true,
           allowOverlap: true,
           step: 1,
           y: 4,
@@ -687,11 +868,11 @@ class RadialBarPlot extends Component {
           }
         },
         lineWidth: 0,
-        categories: plot_data.categories
+        categories: single ? new_plot_data.categories : chart_data.categories
       },
       yAxis: {
+        tickAmount: 6,
         lineWidth: 0,
-        tickInterval: 25,
         reversedStacks: false,
         endOnTick: true,
         showLastLabel: true,
@@ -706,6 +887,7 @@ class RadialBarPlot extends Component {
         }
       },
       legend: {
+        enabled: single ? false : true,
         title: {
           text: legendParam.legend_title,
           style: {
@@ -750,7 +932,7 @@ class RadialBarPlot extends Component {
           opacity: chartParam.opacity
         }
       },
-      series: plot_data.series
+      series: single ? new_plot_data.series : chart_data.series
     });
   };
 
@@ -767,7 +949,7 @@ class RadialBarPlot extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "玉珏图",
+      prefix: "玉玦图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -860,7 +1042,8 @@ class RadialBarPlot extends Component {
       downloadUrl,
       category_color,
       modalVisible,
-      resetColor
+      resetColor,
+      plot_data
     } = this.state;
 
     return (
@@ -879,10 +1062,10 @@ class RadialBarPlot extends Component {
           }}
         />
         <div className="plot-content">
-          <div className="plot-content-item1" style={{ position: "relative" }}>
+          <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="交互玉珏图"
+              title="交互玉玦图"
               helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
@@ -950,6 +1133,18 @@ class RadialBarPlot extends Component {
                     isModal: true
                   }}
                 />
+                {plot_data.categories && plot_data.categories.length !== 1 && (
+                  <ChartSelectPlotType
+                    {...{
+                      imageTypeArr: imageTypeArr,
+                      name: "type",
+                      param: chartParam,
+                      param_name: "chartParam",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                )}
+
                 <ChartCheckComponent
                   {...{
                     param_name: "chartParam",
@@ -957,7 +1152,11 @@ class RadialBarPlot extends Component {
                     param: chartParam,
                     element_name: "图形样式",
                     check_name: "网格线",
-                    formValueChange: this.formValueChange
+                    formValueChange: this.formValueChange,
+                    style:
+                      plot_data.categories && plot_data.categories.length !== 1
+                        ? { marginTop: 20 }
+                        : {}
                   }}
                 />
                 <ChartSliderInputPlot
@@ -972,7 +1171,6 @@ class RadialBarPlot extends Component {
                     step: 0.01
                   }}
                 />
-
                 <ChartSliderInputPlot
                   {...{
                     param: chartParam,
@@ -982,7 +1180,23 @@ class RadialBarPlot extends Component {
                     formValueChange: this.formValueChange,
                     min: 0,
                     max: 360,
-                    step: 10
+                    step: 10,
+                    prevIcon: "icon-small_angle",
+                    nextIcon: "icon-large_angle"
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    name: "orderBy",
+                    param: chartParam,
+                    param_name: "chartParam",
+                    element_name: "排序方式",
+                    radioArr: [
+                      { name: "不排序", value: "none" },
+                      { name: "按数值", value: "number" },
+                      { name: "按名称", value: "name" }
+                    ],
+                    formValueChange: this.formValueChange
                   }}
                 />
               </CommonSetList>
@@ -1057,57 +1271,59 @@ class RadialBarPlot extends Component {
                 />
               </CommonSetList>
 
-              <CommonSetList
-                {...{
-                  commonState: legendState,
-                  diagramFn: () => {
-                    this.diagramFn("legendState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图例设置"
-                }}
-              >
-                <TextStyleComponent
+              {plot_data.categories && plot_data.categories.length !== 1 && (
+                <CommonSetList
                   {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    title: "legend_title",
-                    title_font: "legend_title_font",
-                    title_size: "legend_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "legend-color",
-                    color_key: "legend_title_color"
+                    commonState: legendState,
+                    diagramFn: () => {
+                      this.diagramFn("legendState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "图例设置"
                   }}
-                />
-                <TagStyleComponent
-                  {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    text_font: "legend_text_font",
-                    text_size: "legend_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "legend-text-color",
-                    color_key: "legend_text_color",
-                    isTag: true
-                  }}
-                />
-                <ChartRadioComponent
-                  {...{
-                    name: "legend_pos",
-                    param: legendParam,
-                    param_name: "legendParam",
-                    element_name: "位置",
-                    radioArr: [
-                      { name: "上", value: "top" },
-                      { name: "下", value: "bottom" },
-                      { name: "左", value: "left" },
-                      { name: "右", value: "right" }
-                    ],
-                    formValueChange: this.formValueChange,
-                    style: { paddingTop: 0 }
-                  }}
-                />
-              </CommonSetList>
+                >
+                  <TextStyleComponent
+                    {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      title: "legend_title",
+                      title_font: "legend_title_font",
+                      title_size: "legend_title_size",
+                      formValueChange: this.formValueChange,
+                      classType: "legend-color",
+                      color_key: "legend_title_color"
+                    }}
+                  />
+                  <TagStyleComponent
+                    {...{
+                      param: legendParam,
+                      param_name: "legendParam",
+                      text_font: "legend_text_font",
+                      text_size: "legend_text_size",
+                      formValueChange: this.formValueChange,
+                      classType: "legend-text-color",
+                      color_key: "legend_text_color",
+                      isTag: true
+                    }}
+                  />
+                  <ChartRadioComponent
+                    {...{
+                      name: "legend_pos",
+                      param: legendParam,
+                      param_name: "legendParam",
+                      element_name: "位置",
+                      radioArr: [
+                        { name: "上", value: "top" },
+                        { name: "下", value: "bottom" },
+                        { name: "左", value: "left" },
+                        { name: "右", value: "right" }
+                      ],
+                      formValueChange: this.formValueChange,
+                      style: { paddingTop: 0 }
+                    }}
+                  />
+                </CommonSetList>
+              )}
             </AdjustmentListContainer>
           </div>
         </div>

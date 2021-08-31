@@ -13,7 +13,7 @@ import {
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
-import { storageFn, colorPrefix, cloudPlotMsgSuccess } from "../../utils/utils";
+import { colorPrefix, cloudPlotMsgSuccess } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -37,7 +37,8 @@ import {
   ChartSelectPlotType,
   ChartCheckComponent,
   ChartSelectPlot,
-  ChartRadioComponent
+  ChartRadioComponent,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { IconFontSymbol } from "../common/IconFontComponent";
@@ -95,11 +96,10 @@ class GoEnrichmentPlot extends Component {
       dataSource2: [],
       isFontweight: false,
       isFontweight2: false,
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       yaxisState: false,
-
       chartParam: {
         color_name: "first_color",
         color_name2: "first_color",
@@ -163,12 +163,10 @@ class GoEnrichmentPlot extends Component {
       },
       padjustMethod: "BH",
       topN: "10",
-
       container_width: 500,
       heightSecond: 0,
       widthSecond: 0,
       middleRect: 220,
-
       bar_width: 0,
       bar_height: 0,
       bar_margin: {
@@ -177,14 +175,12 @@ class GoEnrichmentPlot extends Component {
         bottom: 0,
         left: 0
       },
-
       margin: {
         top: 40,
         left: 80,
         bottom: 50,
         right: 100
       },
-
       second_y_max_length: 0,
       plot_data: {},
       new_category_color: [],
@@ -566,7 +562,7 @@ class GoEnrichmentPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -584,7 +580,7 @@ class GoEnrichmentPlot extends Component {
   };
 
   fileTab2 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -629,7 +625,7 @@ class GoEnrichmentPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     } else if (this.state.submitState) {
@@ -725,7 +721,7 @@ class GoEnrichmentPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -2016,7 +2012,7 @@ class GoEnrichmentPlot extends Component {
       new_category_color,
       new_column_color,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       yaxisState,
@@ -2263,9 +2259,9 @@ class GoEnrichmentPlot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

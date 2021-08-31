@@ -2,11 +2,10 @@ import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
 import { Menu, Dropdown, Icon, message, InputNumber } from "antd";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileViolin from "../common/plotCommon/UploadfileViolin";
-import { storageFn } from "../../utils/utils";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -23,7 +22,8 @@ import {
   ChartColorSelect,
   ChartOpacity,
   ChartCheckComponent,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -52,7 +52,7 @@ class ViolinPlot extends Component {
       group: "none",
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       xaxisState: false,
       yaxisState: false,
       chartParam: {
@@ -303,7 +303,7 @@ class ViolinPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -327,7 +327,7 @@ class ViolinPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -396,7 +396,7 @@ class ViolinPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -457,7 +457,6 @@ class ViolinPlot extends Component {
     } else {
       params.project_id = project_id;
     }
-
     return params;
   };
 
@@ -617,7 +616,7 @@ class ViolinPlot extends Component {
         widthRatio: {
           column: 0.7
         },
-        colors: colors //valueArr[chartParam.color_name]
+        colors: colors
       }
     });
 
@@ -665,7 +664,7 @@ class ViolinPlot extends Component {
         }
       },
       line: {
-        stroke: "#909090" // 设置线的颜色
+        stroke: "#909090"
       },
       tickLine: {
         alignWithLabel: false,
@@ -786,7 +785,6 @@ class ViolinPlot extends Component {
         })
         .adjust(adjustCfg);
     }
-
     chart.render();
   };
 
@@ -865,7 +863,7 @@ class ViolinPlot extends Component {
       category_color,
       modalVisible,
       chartOpen,
-      graphState,
+      chartState,
       xaxisState,
       yaxisState,
       resetColor,
@@ -882,7 +880,7 @@ class ViolinPlot extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -954,9 +952,9 @@ class ViolinPlot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

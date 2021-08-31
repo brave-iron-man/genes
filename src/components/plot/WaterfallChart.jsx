@@ -3,7 +3,6 @@ import * as G2 from "@antv/g2";
 import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -21,7 +20,8 @@ import {
   TagStyleComponent,
   ChartRadioComponent,
   ChartSelectPlot,
-  ColorColpickComponent
+  ColorColpickComponent,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -31,7 +31,7 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-let lineShapeArr = [
+const lineShapeArr = [
   {
     value: "0",
     name: (
@@ -86,7 +86,7 @@ class WaterfallChart extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       xaxisState: false,
       yaxisState: false,
       chartParam: {
@@ -300,7 +300,7 @@ class WaterfallChart extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -324,7 +324,7 @@ class WaterfallChart extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -375,7 +375,7 @@ class WaterfallChart extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -712,6 +712,7 @@ class WaterfallChart extends Component {
       });
     }
   };
+
   render() {
     const {
       tab,
@@ -729,7 +730,7 @@ class WaterfallChart extends Component {
       xaxisParam,
       yaxisParam,
       chartOpen,
-      graphState,
+      chartState,
       xaxisState,
       yaxisState,
       downloadUrl
@@ -798,9 +799,9 @@ class WaterfallChart extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

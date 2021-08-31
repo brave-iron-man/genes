@@ -10,7 +10,6 @@ import {
   Upload,
   Tooltip
 } from "antd";
-import { storageFn } from "../../utils/utils";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentWordImg from "../common/plotCommon/UploadfileComponentWordImg";
@@ -25,7 +24,8 @@ import {
   ChartSelectPlot,
   ChartInputNumberPlot,
   ChartRadioComponent,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
@@ -71,11 +71,9 @@ class WordCloudImg extends Component {
       downloadUrl: "",
       fileState: 0,
       select: false,
-
-      graphState: false,
+      chartState: false,
       borderLineState: false,
       wordState: false,
-
       chartParam: {
         colormap: "tab10",
         background_color: "#ffffff",
@@ -301,7 +299,7 @@ class WordCloudImg extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -326,7 +324,7 @@ class WordCloudImg extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) {
+    if (!getTokenFn() || !this.state.chartOpen) {
       return false;
     }
     this.colorSelectWrap();
@@ -474,7 +472,7 @@ class WordCloudImg extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -657,7 +655,7 @@ class WordCloudImg extends Component {
       borderLineParam,
       wordParam,
       chartOpen,
-      graphState,
+      chartState,
       borderLineState,
       wordState,
       downloadUrl,
@@ -759,9 +757,9 @@ class WordCloudImg extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

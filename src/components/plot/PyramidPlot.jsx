@@ -4,7 +4,6 @@ import { Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -20,7 +19,8 @@ import {
   ChartSelectPlot,
   ColorColpickComponent,
   ChartRadioComponent,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -52,7 +52,7 @@ class PyramidPlot extends Component {
       data: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false,
+      chartState: false,
       themeState: false,
       legendState: false,
       numberTagState: false,
@@ -108,10 +108,9 @@ class PyramidPlot extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("PyramidPlot")) {
-      var plot = getItem("PyramidPlot");
       this.setState(
         {
-          ...plot
+          ...getItem("PyramidPlot")
         },
         () => {
           this.resizeChange();
@@ -295,7 +294,7 @@ class PyramidPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -319,7 +318,7 @@ class PyramidPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -546,7 +545,7 @@ class PyramidPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -1153,7 +1152,7 @@ class PyramidPlot extends Component {
       xaxisParam,
       legendParam,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       numberTagState,
@@ -1240,9 +1239,9 @@ class PyramidPlot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

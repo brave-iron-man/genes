@@ -2,10 +2,10 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import { Checkbox, Menu, Dropdown, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import { columnsData, storageFn } from "../../utils/utils";
+import { columnsData } from "../../utils/utils";
 import {
   dataJsonMethod,
   stripscript,
@@ -31,7 +31,8 @@ import {
   ChartRadioComponent,
   ChartSelectPlot,
   ChartCheckComponent,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
@@ -67,7 +68,7 @@ class HeatMapPlot extends Component {
       submitTxt: "提交绘图",
       isFontweight: false,
       isFontweight2: false,
-      graphState: false,
+      chartState: false,
       themeState: false,
       xaxisState: false,
       yaxisState: false,
@@ -125,7 +126,6 @@ class HeatMapPlot extends Component {
         legend_text_size2: "12",
         legend_text_color2: "#000000"
       },
-
       width: 0,
       height: 0,
       margin: {
@@ -154,13 +154,10 @@ class HeatMapPlot extends Component {
       group_max_length: 0,
       renameArr: [],
       is_group: false,
-
       checkedList: [],
       indeterminate: false,
       checkAll: true,
-
       plainOptions: [],
-
       category_color: [],
       category_color_group: [],
       modalVisible: false,
@@ -561,7 +558,7 @@ class HeatMapPlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -579,7 +576,7 @@ class HeatMapPlot extends Component {
   };
 
   fileTab2 = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -783,7 +780,7 @@ class HeatMapPlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     } else if (this.state.submitState) {
@@ -807,7 +804,7 @@ class HeatMapPlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -2309,7 +2306,7 @@ class HeatMapPlot extends Component {
       resetColor,
       resetColor_group,
       chartOpen,
-      graphState,
+      chartState,
       themeState,
       xaxisState,
       yaxisState,
@@ -2335,7 +2332,7 @@ class HeatMapPlot extends Component {
 
     return (
       <div className="plot bar-plot">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -2349,7 +2346,7 @@ class HeatMapPlot extends Component {
           }}
         />
 
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible_group,
             handleCancel: this.handleCancel_group,
@@ -2448,9 +2445,9 @@ class HeatMapPlot extends Component {
             <AdjustmentListContainer tab={tab}>
               <CommonSetList
                 {...{
-                  commonState: graphState,
+                  commonState: chartState,
                   diagramFn: () => {
-                    this.diagramFn("graphState");
+                    this.diagramFn("chartState");
                   },
                   chartOpen: chartOpen,
                   name: "图表设置"

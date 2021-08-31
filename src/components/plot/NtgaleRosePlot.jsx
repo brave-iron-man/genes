@@ -5,7 +5,6 @@ import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
-import { storageFn } from "../../utils/utils";
 import {
   debounceOther,
   removeColPickMethod,
@@ -25,7 +24,8 @@ import {
   ChartCheckComponent,
   ChartSliderInputPlot,
   ChartRadioComponent,
-  downloadArr
+  downloadArr,
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -68,7 +68,9 @@ class NtgaleRosePlot extends Component {
         color_name_gradient: "first_color",
         borderRadius: 10,
         decal: false,
-        opacity: 1
+        opacity: 1,
+        width_coe: 0.95,
+        height_coe: 0.95
       },
       themeParam: {
         main_title: "",
@@ -95,7 +97,8 @@ class NtgaleRosePlot extends Component {
       chartOpen: false,
       category_color: [],
       modalVisible: false,
-      new_color: []
+      category_color_gradient: [],
+      modalVisible_gradient: false
     };
     this.timeOut = null;
     this.myChart = null;
@@ -104,10 +107,9 @@ class NtgaleRosePlot extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("NtgaleRosePlot")) {
-      var plot = getItem("NtgaleRosePlot");
       this.setState(
         {
-          ...plot
+          ...getItem("NtgaleRosePlot")
         },
         () => {
           this.resizeChange();
@@ -168,7 +170,11 @@ class NtgaleRosePlot extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange("color_name");
+            this.resizeChange(
+              chartParam.color_type == "other"
+                ? "color_name"
+                : "color_name_gradient"
+            );
           }
         );
       } else {
@@ -178,52 +184,64 @@ class NtgaleRosePlot extends Component {
   };
 
   resizeChange = name => {
-    const { plot_data, category_color, chartParam } = this.state;
+    const {
+      plot_data,
+      category_color,
+      chartParam,
+      category_color_gradient
+    } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        if (chartParam.color_type == "other") {
-          let category_color1 = [];
-          if (category_color.length == 0 || name == "color_name") {
-            plot_data.forEach((item, index) => {
-              let obj = {};
-              obj["color"] = valueArr[chartParam.color_name][index];
-              obj["name"] = item.name;
-              obj["selected"] = index == 0 ? true : false;
-              category_color1.push(obj);
-            });
-            this.setState(
-              {
-                category_color: category_color1,
-                resetColor: true
-              },
-              () => {
-                this.state.resetColor = false;
-              }
-            );
-          }
-        } else {
-          let groupArr = [],
-            new_color = [];
-          for (let i = 0; i < plot_data.length; i++) {
-            groupArr.push(i);
-          }
-          const color = d3
-            .scaleLinear()
-            .domain([0, (groupArr.length - 1) / 2, groupArr.length - 1])
-            .range(heatMapColor[chartParam.color_name_gradient]);
-          groupArr.forEach((item, index) => {
-            new_color.push(color(index));
+        let category_color1 = [];
+        if (category_color.length == 0 || name == "color_name") {
+          plot_data.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartParam.color_name][index];
+            obj["name"] = item.name;
+            obj["selected"] = index == 0 ? true : false;
+            category_color1.push(obj);
           });
-          this.setState({
-            new_color: new_color
-          });
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true
+            },
+            () => {
+              this.state.resetColor = false;
+            }
+          );
         }
+
+        if (
+          category_color_gradient.length == 0 ||
+          name == "color_name_gradient"
+        ) {
+          let category_color_gradient1 = [
+            { name: "high", color: "", selected: true },
+            { name: "middle", color: "", selected: false },
+            { name: "lower", color: "", selected: false }
+          ];
+          const backup_data = [...heatMapColor[chartParam.color_name_gradient]];
+          category_color_gradient1.forEach((item, index) => {
+            item.color = backup_data[index];
+          });
+          this.setState(
+            {
+              category_color_gradient: category_color_gradient1,
+              resetColor_gradient: true
+            },
+            () => {
+              this.state.resetColor_gradient = false;
+            }
+          );
+        }
+
         this.setState(
           {
-            width: clientWidth * 0.95,
-            height: clientHeight * 0.95
+            width: clientWidth * chartParam.width_coe,
+            height: clientHeight * chartParam.height_coe
           },
           () => {
             this.createChart();
@@ -296,7 +314,11 @@ class NtgaleRosePlot extends Component {
               plot_data: plot_data
             },
             () => {
-              this.resizeChange("color_name");
+              this.resizeChange(
+                this.state.chartParam.color_type == "other"
+                  ? "color_name"
+                  : "color_name_gradient"
+              );
             }
           );
         } else {
@@ -317,7 +339,7 @@ class NtgaleRosePlot extends Component {
   };
 
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(true);
@@ -341,7 +363,7 @@ class NtgaleRosePlot extends Component {
   };
 
   diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+    if (!getTokenFn() || !this.state.chartOpen) return;
     this.colorSelectWrap();
     this.setState({
       [name]: !this.state[name]
@@ -387,7 +409,11 @@ class NtgaleRosePlot extends Component {
         name == "color_name_gradient" ||
         name == "color_type"
       ) {
-        this.resizeChange("color_name");
+        this.resizeChange(
+          chartParam.color_type == "other"
+            ? "color_name"
+            : "color_name_gradient"
+        );
       }
       if (name == "opacity") {
         this.myChart.setOption({
@@ -420,6 +446,10 @@ class NtgaleRosePlot extends Component {
             }
           }
         });
+      }
+      if (name == "width_coe" || name == "height_coe") {
+        this.resizeChange();
+        this.myChart.resize();
       }
     } else if (type == "themeParam") {
       this.myChart.setOption({
@@ -532,7 +562,7 @@ class NtgaleRosePlot extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     }
@@ -558,7 +588,11 @@ class NtgaleRosePlot extends Component {
             },
             () => {
               this.saveArg();
-              this.resizeChange("color_name");
+              this.resizeChange(
+                this.state.chartParam.color_type == "other"
+                  ? "color_name"
+                  : "color_name_gradient"
+              );
             }
           );
         } else {
@@ -620,7 +654,7 @@ class NtgaleRosePlot extends Component {
       tagParam,
       legendParam,
       category_color,
-      new_color
+      category_color_gradient
     } = this.state;
     const textStyle = {
       fontSize: legendParam.legend_text_size,
@@ -631,8 +665,27 @@ class NtgaleRosePlot extends Component {
     category_color.forEach(item => {
       color.push(item.color);
     });
+
+    let gradient_color = [],
+      groupArr = [],
+      new_color = [];
+    category_color_gradient.forEach(item => {
+      gradient_color.push(item.color);
+    });
+    for (let i = 0; i < plot_data.length; i++) {
+      groupArr.push(i);
+    }
+    const colorMethod = d3
+      .scaleLinear()
+      .domain([0, (groupArr.length - 1) / 2, groupArr.length - 1])
+      .range(gradient_color);
+    groupArr.forEach((item, index) => {
+      new_color.push(colorMethod(index));
+    });
+
     const chartDom = document.getElementById("NtgaleRosePlot");
     this.myChart = echarts5.init(chartDom, null, { renderer: "svg" });
+    this.myChart.clear();
     let option = {
       color: chartParam.color_type == "other" ? color : new_color,
       title: {
@@ -690,15 +743,19 @@ class NtgaleRosePlot extends Component {
         {
           data: plot_data,
           type: "pie",
-          radius: legendParam.legend_enabled ? ["10%", "70%"] : ["10%", "75%"],
+          radius: legendParam.legend_enabled ? ["15%", "80%"] : ["15%", "90%"],
           center: legendParam.legend_enabled
             ? [
-                legendParam.legend_pos == "left" ||
-                legendParam.legend_pos == "bottom" ||
+                legendParam.legend_pos == "left"
+                  ? "60%"
+                  : legendParam.legend_pos == "right"
+                  ? "40%"
+                  : "50%",
                 legendParam.legend_pos == "top"
-                  ? "50%"
-                  : "45%",
-                legendParam.legend_pos == "top" ? "55%" : "50%"
+                  ? "60%"
+                  : legendParam.legend_pos == "bottom"
+                  ? "40%"
+                  : "50%"
               ]
             : ["50%", "50%"],
           roseType: "area",
@@ -711,15 +768,16 @@ class NtgaleRosePlot extends Component {
             color: tagParam.tag_color,
             fontFamily: tagParam.tag_font,
             fontSize: tagParam.tag_size,
-            formatter: "{b}：{c}"
+            formatter: "{b}: {c}"
           },
           labelLine: {
-            show: tagParam.tag_enabled
+            show: tagParam.tag_enabled,
+            smooth: true
           }
         }
       ]
     };
-    this.myChart.setOption(option);
+    this.myChart.setOption(option, true);
   };
 
   downloadButton = value => {
@@ -798,6 +856,35 @@ class NtgaleRosePlot extends Component {
     );
   };
 
+  formValueChangeGradient = value => {
+    this.formValueChange(value, "color_name_gradient", "chartParam");
+  };
+
+  modalContentGradient = () => {
+    this.setState({
+      modalVisible_gradient: true
+    });
+  };
+
+  handleCancel_gradient = category_color => {
+    this.setState({
+      modalVisible_gradient: false,
+      category_color_gradient: category_color
+    });
+  };
+
+  handleOk_gradient = category_color => {
+    this.setState(
+      {
+        modalVisible_gradient: false,
+        category_color_gradient: category_color
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -825,7 +912,10 @@ class NtgaleRosePlot extends Component {
       downloadUrl,
       modalVisible,
       resetColor,
-      category_color
+      category_color,
+      modalVisible_gradient,
+      resetColor_gradient,
+      category_color_gradient
     } = this.state;
 
     return (
@@ -843,8 +933,21 @@ class NtgaleRosePlot extends Component {
             reset: resetColor
           }}
         />
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible_gradient,
+            handleCancel: this.handleCancel_gradient,
+            handleOk: this.handleOk_gradient,
+            category_color: category_color_gradient,
+            coloArr: heatMapcoloArr,
+            valueArr: heatMapColor,
+            color_name: chartParam.color_name_gradient,
+            formValueChange: this.formValueChangeGradient,
+            reset: resetColor_gradient
+          }}
+        />
         <div className="plot-content">
-          <div className="plot-content-item1" style={{ position: "relative" }}>
+          <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
               title="南丁格尔玫瑰图"
@@ -911,7 +1014,7 @@ class NtgaleRosePlot extends Component {
                     param_name: "chartParam",
                     element_name: "颜色模式",
                     radioArr: [
-                      { name: "非渐变色", value: "other" },
+                      { name: "离散色", value: "other" },
                       { name: "渐变色", value: "gradient" }
                     ],
                     formValueChange: this.formValueChange
@@ -935,8 +1038,10 @@ class NtgaleRosePlot extends Component {
                       param: chartParam,
                       param_name: "chartParam",
                       name: "color_name_gradient",
-                      formValueChange: this.formValueChange,
-                      selectList: heatMapcoloArr
+                      formValueChange: this.formValueChangeGradient,
+                      selectList: heatMapcoloArr,
+                      modalContent: this.modalContentGradient,
+                      isModal: true
                     }}
                   />
                 )}
@@ -974,6 +1079,30 @@ class NtgaleRosePlot extends Component {
                     step: 1,
                     prevIcon: "icon-Sector_right_angle",
                     nextIcon: "icon-Scalloped_rounded_corners"
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "width_coe",
+                    element_name: "宽度",
+                    formValueChange: this.formValueChange,
+                    min: 0.7,
+                    max: 1.5,
+                    step: 0.01
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "height_coe",
+                    element_name: "高度",
+                    formValueChange: this.formValueChange,
+                    min: 0.7,
+                    max: 1.5,
+                    step: 0.01
                   }}
                 />
               </CommonSetList>
