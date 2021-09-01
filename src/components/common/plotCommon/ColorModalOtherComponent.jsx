@@ -151,7 +151,6 @@ class ColorModalOtherComponent extends Component {
   };
 
   colorSelect = () => {
-    console.log($(".meddle-select-pickcolor"));
     $(".meddle-select-pickcolor").colpick({
       layout: "rgbhex",
       color: this.state.pick_color,
