@@ -224,7 +224,8 @@ class ColorModalOtherComponent extends Component {
     });
     this.setState({
       scheme_color,
-      categoryColor
+      categoryColor,
+      pick_color: categoryColor[selectedIndex].color
     });
   };
 
