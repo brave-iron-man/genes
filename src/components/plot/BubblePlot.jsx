@@ -132,9 +132,9 @@ export default class BubblePlot extends Component {
     plot_data_origin: [],
     colorArr: discreteColorsCollection["NPG"],
 
+    group_status: true,
     shading_model: "group",
     color_name: "NPG",
-    // color_name: "seventh_color",
     grid_line: false,
     data_enable: true,
 
@@ -167,8 +167,7 @@ export default class BubblePlot extends Component {
     legend_label_color: "#000000",
     legend_label_font: "Arial",
     legend_label_size: 12,
-    legend_location: "right",
-    legend_enable: false
+    legend_location: "right"
   };
 
   componentDidMount() {
@@ -327,7 +326,6 @@ export default class BubblePlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    let { shading_model } = this.state;
     handleFetchPostJson(api.common_result, {
       project_id: id
     })
@@ -346,7 +344,11 @@ export default class BubblePlot extends Component {
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
               plot_data_origin: data.plot_data.plot_data,
-              ...this.dataFn(data.plot_data.plot_data, colorArr, shading_model)
+              ...this.dataFn(
+                data.plot_data.plot_data,
+                colorArr,
+                data.param_data.shading_model
+              )
             },
             () => {
               this.highchartsFn();
@@ -388,10 +390,22 @@ export default class BubblePlot extends Component {
     })
       .then(({ data }) => {
         let obj = {};
+
         if (data.code === 2000) {
           history.replace(location.pathname);
+          let groupObj =
+            data.plot_data.plot_data &&
+            data.plot_data.plot_data.length &&
+            data.plot_data.plot_data[0].type
+              ? {
+                  group_status: true
+                }
+              : {
+                  group_status: false
+                };
           obj = {
             tab: 1,
+            ...groupObj,
             project_id: data.project_id,
             plot_data_origin: data.plot_data.plot_data,
             ...this.dataFn(data.plot_data.plot_data, colorArr, shading_model)
@@ -469,7 +483,6 @@ export default class BubblePlot extends Component {
       return [];
     let plot_data = [];
     let category_color = [];
-    let legend_enable = false;
     if (model === "group") {
       if (arr[0].type) {
         arr.forEach(item => {
@@ -500,27 +513,36 @@ export default class BubblePlot extends Component {
             });
           }
         });
-        legend_enable = true;
       } else {
-        category_color.push({
-          selected: true,
-          name: "color"
+        arr.forEach((item, index) => {
+          plot_data.push({
+            name: item.name,
+            data: [item],
+            ...this.markerFn(colorArr, index)
+          });
+          category_color.push({
+            selected: !index,
+            name: item.name
+          });
         });
-        plot_data = [
-          {
-            data: arr,
-            marker: {
-              fillColor: {
-                radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
-                stops: [
-                  [0, "rgba(255,255,255,0.5)"],
-                  [1, Highcharts.Color(colorArr[0]).setOpacity(0.5).get("rgba")]
-                ]
-              }
-            }
-          }
-        ];
-        legend_enable = false;
+        // category_color.push({
+        //   selected: true,
+        //   name: "color"
+        // });
+        // plot_data = [
+        //   {
+        //     data: arr,
+        //     marker: {
+        //       fillColor: {
+        //         radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
+        //         stops: [
+        //           [0, "rgba(255,255,255,0.5)"],
+        //           [1, Highcharts.Color(colorArr[0]).setOpacity(0.5).get("rgba")]
+        //         ]
+        //       }
+        //     }
+        //   }
+        // ];
       }
     } else {
       arr.forEach((item, index) => {
@@ -534,7 +556,6 @@ export default class BubblePlot extends Component {
           name: item.name
         });
       });
-      legend_enable = true;
     }
     category_color.forEach((item, index) => {
       item.selected = !index;
@@ -542,7 +563,6 @@ export default class BubblePlot extends Component {
     });
     return {
       plot_data,
-      legend_enable,
       category_color
     };
   };
@@ -803,6 +823,8 @@ export default class BubblePlot extends Component {
       colorArr,
       plot_data,
 
+      group_status,
+      shading_model,
       color_name,
       grid_line,
       data_enable,
@@ -836,8 +858,7 @@ export default class BubblePlot extends Component {
       legend_label_color,
       legend_label_font,
       legend_label_size,
-      legend_location,
-      legend_enable
+      legend_location
     } = this.state;
     Highcharts.error = function (code) {
       this.chartPlot = "failed";
@@ -872,7 +893,7 @@ export default class BubblePlot extends Component {
         enabled: false
       },
       legend: {
-        enabled: legend_enable,
+        enabled: true,
         ...legendObj[legend_location],
         itemMarginBottom: 5,
         itemStyle: {
@@ -893,7 +914,7 @@ export default class BubblePlot extends Component {
         useHTML: true,
         headerFormat: "<table>",
         pointFormat:
-          (legend_enable
+          (group_status && shading_model === "group"
             ? '<tr><td style="color: {series.color}">{series.name} </td></tr>'
             : "") +
           "<tr><td>Name: {point.name}</td></tr><tr><tr><td>X: {point.x}</td></tr>" +
@@ -987,6 +1008,7 @@ export default class BubblePlot extends Component {
       columns,
       dataSource,
 
+      group_status,
       shading_model,
       color_name,
       grid_line,
@@ -1021,7 +1043,6 @@ export default class BubblePlot extends Component {
       legend_label_font,
       legend_label_size,
       legend_location,
-      legend_enable,
 
       modalVisible,
       category_color
@@ -1136,6 +1157,7 @@ export default class BubblePlot extends Component {
                     labelName="着色模式"
                     radioArr={shadingModel}
                     radioStyle={{
+                      display: group_status ? "flex" : "none",
                       paddingLeft: 25,
                       marginBottom: 25
                     }}
@@ -1492,7 +1514,6 @@ export default class BubblePlot extends Component {
                 </Panel>
                 <Panel
                   key="legendSet"
-                  className={`${legend_enable ? "" : " hide"}`}
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
