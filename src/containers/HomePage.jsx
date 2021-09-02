@@ -49,7 +49,7 @@ const routeObj = {
 const singleCube = [
   {
     id: "2",
-    route: "/chart/BoxPlot",
+    route: "/chart/HighBoxplot",
     style: {},
     img: require("./../image/2.gif"),
     transform: "rotateY(90deg) translateZ(-300px)"

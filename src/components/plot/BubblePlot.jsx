@@ -525,24 +525,6 @@ export default class BubblePlot extends Component {
             name: item.name
           });
         });
-        // category_color.push({
-        //   selected: true,
-        //   name: "color"
-        // });
-        // plot_data = [
-        //   {
-        //     data: arr,
-        //     marker: {
-        //       fillColor: {
-        //         radialGradient: { cx: 0.4, cy: 0.3, r: 0.7 },
-        //         stops: [
-        //           [0, "rgba(255,255,255,0.5)"],
-        //           [1, Highcharts.Color(colorArr[0]).setOpacity(0.5).get("rgba")]
-        //         ]
-        //       }
-        //     }
-        //   }
-        // ];
       }
     } else {
       arr.forEach((item, index) => {
