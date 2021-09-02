@@ -56,7 +56,7 @@ class RectangleTreePlot extends Component {
       themeState: false,
       tagState: false,
       chartParam: {
-        color_name: "first_color",
+        color_name: "third_color",
         gapWidth: 3
       },
       themeParam: {

@@ -749,7 +749,7 @@ class RadialBarPlot extends Component {
       });
 
       let number_data = [];
-      for (let i = 0; i < plot_data.series.length; i++) {
+      for (let i = 0; i < plot_data.categories.length; i++) {
         number_data[i] = [];
       }
       plot_data.series.forEach(item => {
@@ -761,7 +761,7 @@ class RadialBarPlot extends Component {
       number_data.forEach(item => {
         let total = item.reduce((prev, curr) => {
           return prev + curr;
-        });
+        }, 0);
         total_arr.push(total);
       });
       let name_value_arr = [];
