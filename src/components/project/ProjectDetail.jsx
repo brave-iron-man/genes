@@ -138,7 +138,8 @@ const plotRoute = [
   "BubblePlot",
   "NtgaleRosePlot",
   "RadialBarPlot",
-  "RectangleTreePlot"
+  "RectangleTreePlot",
+  "SectorPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

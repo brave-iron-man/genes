@@ -439,7 +439,9 @@ export const fontIconSymbolArr = [
   "InteSunPlot",
   "BubblePlot",
   "NtgaleRosePlot",
-  "RadialBarPlot"
+  "RadialBarPlot",
+  "SectorPlot",
+  "RectangleTreePlot"
 ];
 
 // 字体库名转换
@@ -526,7 +528,9 @@ export const fontTransform = {
   InteSunPlot: "icon-Sunburst1",
   BubblePlot: "icon-Bubble_chart",
   NtgaleRosePlot: "icon-a-Rosediagram",
-  RadialBarPlot: "icon-yu_jue"
+  RadialBarPlot: "icon-yu_jue",
+  SectorPlot: "icon-pie_chart1",
+  RectangleTreePlot: "icon-Rectangular_tree_diagram"
 };
 
 // 匹配h1、h2标签、属性、内容
