@@ -406,11 +406,19 @@ class Register extends Component {
 
   componentDidMount() {
     storageDel("token");
+    document.addEventListener("keypress", this.registerEnterKey);
   }
 
   componentWillUnmount() {
     clearInterval(this.state.vTimer);
+    document.removeEventListener("keypress", this.registerEnterKey);
   }
+
+  registerEnterKey = e => {
+    if (e.keyCode === 13) {
+      this.registerFn();
+    }
+  };
 
   //手机号聚焦
   telFocus = e => {

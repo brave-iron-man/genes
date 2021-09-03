@@ -67,14 +67,22 @@ class Login extends Component {
     //     that.loginFn();
     //   }
     // });
+    document.addEventListener("keypress", this.loginEnterKey);
   }
 
   componentWillUnmount() {
-    clearInterval(this.state.lTimer);
     clearInterval(timer);
+    clearInterval(this.state.lTimer);
     localStorage.removeItem("wxError");
     localStorage.removeItem("wxLogin");
+    document.removeEventListener("keypress", this.loginEnterKey);
   }
+
+  loginEnterKey = e => {
+    if (e.keyCode === 13) {
+      this.loginFn();
+    }
+  };
 
   // 登录切换
   loginTab(index) {
@@ -515,7 +523,8 @@ class Login extends Component {
               onChange={this.userFn}
               className="user"
             />
-            <Input
+            <Input.Password
+              password="true"
               type="password"
               value={this.state.password}
               onFocus={this.passwordrFocus}
