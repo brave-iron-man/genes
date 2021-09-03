@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24057013",
+      "name": "Rectangular_tree_diagram",
+      "font_class": "Rectangular_tree_diagram",
+      "unicode": "e8e4",
+      "unicode_decimal": 59620
+    },
+    {
+      "icon_id": "24057014",
+      "name": "pie_chart",
+      "font_class": "pie_chart1",
+      "unicode": "e8e5",
+      "unicode_decimal": 59621
+    },
+    {
       "icon_id": "23946574",
       "name": "排序",
       "font_class": "paixu",
