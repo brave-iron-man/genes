@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24121600",
+      "name": "wide_gap",
+      "font_class": "wide_gap1",
+      "unicode": "e8ed",
+      "unicode_decimal": 59629
+    },
+    {
+      "icon_id": "24121601",
+      "name": "line_gap",
+      "font_class": "line_gap",
+      "unicode": "e8ee",
+      "unicode_decimal": 59630
+    },
+    {
       "icon_id": "24115011",
       "name": "large_inner_diameter",
       "font_class": "large_inner_diameter",

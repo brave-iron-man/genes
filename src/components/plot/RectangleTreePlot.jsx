@@ -709,7 +709,9 @@ class RectangleTreePlot extends Component {
                     formValueChange: this.formValueChange,
                     min: 1,
                     max: 20,
-                    step: 0.1
+                    step: 0.1,
+                    prevIcon: "icon-line_gap",
+                    nextIcon: "icon-wide_gap1"
                   }}
                 />
               </CommonSetList>
