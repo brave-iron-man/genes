@@ -7,8 +7,7 @@ import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
 import { annovar_data } from "../../../utils/collapseData";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
-import SampleListSelect from "../../common/SampleListSelect";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -22,7 +21,6 @@ import {
   DownloadBtn,
   UpdownLinkage,
   SelectComponent,
-  ColpickComponent,
   IconFoldComponent,
   MultiCheckboxComponent,
   SelectIconColumnComponent
@@ -32,7 +30,8 @@ import {
   searchMethod,
   dataReorganization,
   removeColPickMethod,
-  checkBoxChangeMethod
+  checkBoxChangeMethod,
+  getOldMethod
 } from "../../../utils/tableMethods";
 import {
   StorageReport,
@@ -176,7 +175,8 @@ class Annovar extends Component {
       loading: false,
       searchValue: "",
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
 
     this.project_id =
@@ -869,7 +869,7 @@ class Annovar extends Component {
   };
 
   resizeChange = name => {
-    const { barData, chartSet, category_color } = this.state;
+    const { barData, chartSet, category_color, old_obj } = this.state;
     let category_arr = [];
     barData.forEach(item => {
       category_arr.push(item[0]);
@@ -891,13 +891,25 @@ class Annovar extends Component {
             }
             category_color1.push(obj);
           });
+
+          let color_arr = valueArr[chartSet.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "color_name"
+          );
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -959,27 +971,26 @@ class Annovar extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -996,11 +1007,13 @@ class Annovar extends Component {
       activeKey,
       isFold,
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -1009,8 +1022,8 @@ class Annovar extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <TranscriptomeHeaderComponent

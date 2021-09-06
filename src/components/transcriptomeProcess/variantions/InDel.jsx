@@ -7,12 +7,10 @@ import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
 import { InDel_data } from "../../../utils/collapseData";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
-import SampleListSelect from "../../common/SampleListSelect";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -20,7 +18,6 @@ import TranscriptomeHeaderComponent from "../../common/analysisCommon/Transcript
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
 import {
-  ColpickComponent,
   MultiCheckboxComponent,
   SelectComponent,
   IconFoldComponent,
@@ -28,7 +25,6 @@ import {
   coloArr,
   RadioWordwrap,
   SelectIconColumnComponent,
-  DownloadBtn,
   ChartSwitch
 } from "../../common/analysisCommon/FormComponent";
 import {
@@ -36,7 +32,8 @@ import {
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  getOldMethod
 } from "../../../utils/tableMethods";
 import {
   StorageReport,
@@ -313,7 +310,8 @@ class InDel extends Component {
       searchValue: "",
       isFold: false,
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -1112,7 +1110,7 @@ class InDel extends Component {
   };
 
   resizeChange = name => {
-    const { plotData, chartSet, category_color } = this.state;
+    const { plotData, chartSet, category_color, old_obj } = this.state;
     const resize_node = document.getElementById("left-process-content");
     let category_arr = [];
     plotData.forEach(item => {
@@ -1134,13 +1132,25 @@ class InDel extends Component {
             }
             category_color1.push(obj);
           });
+
+          let color_arr = valueArr[chartSet.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "color_name"
+          );
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -1222,27 +1232,26 @@ class InDel extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -1267,11 +1276,13 @@ class InDel extends Component {
       renameVisible,
       categories,
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -1280,8 +1291,8 @@ class InDel extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <TranscriptomeHeaderComponent

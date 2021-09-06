@@ -3,11 +3,11 @@ import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
 import Highcharts from "highcharts";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { perBaseSeqContent_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import { removeColPickMethod, getOldMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   IconFoldComponent,
@@ -150,7 +150,8 @@ class PerBaseSeqContent extends Component {
       plot_data: [],
 
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
   }
 
@@ -201,7 +202,7 @@ class PerBaseSeqContent extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content-trend");
-    const { series, chartSet, category_color } = this.state;
+    const { series, chartSet, category_color, old_obj } = this.state;
     let category_arr = [];
     series.forEach(item => {
       category_arr.push(item.name);
@@ -222,13 +223,25 @@ class PerBaseSeqContent extends Component {
             }
             category_color1.push(obj);
           });
+
+          let color_arr = valueArr[chartSet.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "color_name"
+          );
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -767,18 +780,21 @@ class PerBaseSeqContent extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
@@ -786,9 +802,6 @@ class PerBaseSeqContent extends Component {
     );
   };
 
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
-  };
   render() {
     const {
       width,
@@ -802,11 +815,13 @@ class PerBaseSeqContent extends Component {
       selectValue,
       selectArr,
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -815,8 +830,8 @@ class PerBaseSeqContent extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <TranscriptomeHeaderComponent

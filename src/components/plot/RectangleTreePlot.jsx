@@ -112,7 +112,7 @@ class RectangleTreePlot extends Component {
     }).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
-          plot_data = res.data.plot_data,
+          plot_data = res.data.plot_data.plot_data,
           param_data = res.data.param_data;
         for (let key in param_data) {
           let value = param_data[key];
@@ -411,7 +411,7 @@ class RectangleTreePlot extends Component {
     handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
-          const plot_data = res.data.plot_data;
+          const plot_data = res.data.plot_data.plot_data;
           this.setState(
             {
               submitState: 1,

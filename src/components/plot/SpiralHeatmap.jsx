@@ -11,7 +11,8 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod
 } from "../../utils/tableMethods";
 import {
   AdjustmentListContainer,
@@ -99,7 +100,8 @@ class SpiralHeatmap extends Component {
       chartData: [],
       category_color: [],
       modalVisible: false,
-      chartOpen: false
+      chartOpen: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -195,7 +197,7 @@ class SpiralHeatmap extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { chartParam, category_color } = this.state;
+    const { chartParam, category_color, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -209,13 +211,25 @@ class SpiralHeatmap extends Component {
           category_color1.forEach((item, index) => {
             item.color = backup_data[index];
           });
+
+          let color_arr = heatMapColor[chartParam.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "color_name"
+          );
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -755,7 +769,8 @@ class SpiralHeatmap extends Component {
       plot_file_path: stateValue.plot_file_path,
       chartData: stateValue.chartData,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen
+      chartOpen: stateValue.chartOpen,
+      old_obj: stateValue.old_obj
     };
     setItem("SpiralHeatmap", plotparams);
   };
@@ -814,18 +829,21 @@ class SpiralHeatmap extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
@@ -860,7 +878,8 @@ class SpiralHeatmap extends Component {
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      old_obj
     } = this.state;
 
     const downMenu = (
@@ -891,8 +910,8 @@ class SpiralHeatmap extends Component {
             coloArr: heatMapcoloArr,
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            resetColor: resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <div className="plot-content">

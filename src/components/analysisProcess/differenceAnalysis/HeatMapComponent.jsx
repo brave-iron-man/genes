@@ -3,7 +3,7 @@ import * as d3 from "d3";
 import PubSub from "pubsub-js";
 import { history } from "../../../App";
 import { Tabs, Icon, Collapse, message, Checkbox, Slider, Input } from "antd";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -35,7 +35,8 @@ import {
   removeColPickMethod,
   dataJsonMethod,
   stripscript,
-  getGroupMethod
+  getGroupMethod,
+  getOldMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -283,7 +284,9 @@ class HeatMapComponent extends Component {
       modalVisible: false,
       modalVisible_group: false,
       colorCycle: false,
-      colorOrigin: []
+      colorOrigin: [],
+      old_obj1: {},
+      old_obj2: {}
     };
     this.timer = null;
   }
@@ -356,7 +359,9 @@ class HeatMapComponent extends Component {
         max_length,
         category_color,
         category_color_group,
-        chartSet
+        chartSet,
+        old_obj1,
+        old_obj2
       } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
@@ -388,13 +393,25 @@ class HeatMapComponent extends Component {
             category_color1.forEach((item, index) => {
               item.color = backup_data[index];
             });
+
+            let color_arr = heatMapColor[chartSet.color_name];
+            const old_data1 = getOldMethod(
+              category_color1,
+              old_obj1,
+              color_arr,
+              "color_name"
+            );
+
             this.setState(
               {
                 category_color: category_color1,
-                resetColor: true
+                resetColor: true,
+                old_obj1: old_data1
               },
               () => {
-                this.state.resetColor = false;
+                this.setState({
+                  resetColor: false
+                });
               }
             );
           }
@@ -424,15 +441,25 @@ class HeatMapComponent extends Component {
               }
               category_color_group1.push(obj);
             });
+
+            let color_arr = valueArr[chartSet.column_color_name];
+            const old_data2 = getOldMethod(
+              category_color_group1,
+              old_obj2,
+              color_arr,
+              "column_color_name"
+            );
+
             this.setState(
               {
                 category_color_group: category_color_group1,
                 resetColor_group: true,
-                colorOrigin: color,
-                colorCycle: color.length > 50 ? true : false
+                old_obj2: old_data2
               },
               () => {
-                this.state.resetColor_group = false;
+                this.setState({
+                  resetColor_group: false
+                });
               }
             );
           }
@@ -2321,32 +2348,27 @@ class HeatMapComponent extends Component {
     );
   };
 
-  formValueChangeGroup = value => {
-    this.selectChartChange(value, "chartSet", "column_color_name");
-  };
-
-  formValueChange = value => {
-    this.selectChartChange(value, "chartSet", "color_name");
-  };
-
   modalContentGroup = () => {
     this.setState({
       modalVisible_group: true
     });
   };
 
-  handleCancel_group = category_color => {
+  handleCancel_group = () => {
     this.setState({
-      modalVisible_group: false,
-      category_color_group: category_color
+      modalVisible_group: false
     });
   };
 
-  handleOk_group = category_color => {
+  handleOk_group = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.column_color_name = old_obj.color_name;
     this.setState(
       {
         modalVisible_group: false,
-        category_color_group: category_color
+        category_color_group: old_obj.category_color,
+        old_obj2: old_obj,
+        chartSet: chartSet
       },
       () => {
         this.resizeChange();
@@ -2360,18 +2382,21 @@ class HeatMapComponent extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
+        old_obj1: old_obj,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color
       },
       () => {
         this.resizeChange();
@@ -2410,13 +2435,14 @@ class HeatMapComponent extends Component {
       category_color_group,
       modalVisible,
       modalVisible_group,
-      colorCycle,
-      colorOrigin
+      old_obj1,
+      old_obj2,
+      resetColor
     } = this.state;
 
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -2425,12 +2451,12 @@ class HeatMapComponent extends Component {
             coloArr: heatMapcoloArr,
             valueArr: heatMapColor,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj1
           }}
         />
 
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible_group,
             handleCancel: this.handleCancel_group,
@@ -2439,10 +2465,8 @@ class HeatMapComponent extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.column_color_name,
-            formValueChange: this.formValueChangeGroup,
             reset: this.state.resetColor_group,
-            colorCycle: colorCycle,
-            colorOrigin: colorOrigin
+            old_obj: old_obj2
           }}
         />
 

@@ -14,7 +14,7 @@ import $ from "jquery";
 import PubSub from "pubsub-js";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle, widthSum } from "../../../utils/utils";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { PCATrans_data } from "../../../utils/collapseData";
@@ -404,7 +404,8 @@ class PCA extends Component {
       isFold: false,
 
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -743,7 +744,8 @@ class PCA extends Component {
       axisType,
       startIndex,
       endIndex,
-      selectLeftArr
+      selectLeftArr,
+      old_obj
     } = this.state;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
@@ -766,14 +768,40 @@ class PCA extends Component {
           category_color1.push(obj);
         });
 
+        let pick_color = "";
+        category_color1.forEach(item => {
+          if (item.selected) {
+            pick_color = item.color;
+          }
+        });
+        if (!old_obj.pick_color) {
+          let column_color = [];
+          valueArr[value].forEach(item => {
+            let obj = {};
+            obj.color = item;
+            if (pick_color == item) {
+              obj.selected = true;
+            } else {
+              obj.selected = false;
+            }
+            column_color.push(obj);
+          });
+          old_obj.category_color = category_color1;
+          old_obj.pick_color = pick_color;
+          old_obj.checkAll = false;
+          old_obj.color_name = chartSet.color_name;
+          old_obj.column_color = column_color;
+        }
+
         this.setState(
           {
             category_color: category_color1,
             resetColor: true,
-            chartSet: chartSet
+            chartSet: chartSet,
+            old_obj: old_obj
           },
           () => {
-            this.state.resetColor = false;
+            this.setState({ resetColor: false });
             initialData.forEach((item, index) => {
               d3.selectAll(`.polygon-pca${index}`)
                 .attr(
@@ -3092,7 +3120,13 @@ class PCA extends Component {
     // let symbolRadius = {};
     let selectLeftArr = [];
     // let selectLeftSizeArr = [];
-    let { checkedArr, selected, iconSelectedArr, chartSet } = this.state;
+    let {
+      checkedArr,
+      selected,
+      iconSelectedArr,
+      chartSet,
+      old_obj
+    } = this.state;
     this.setState({
       loading: true
     });
@@ -3161,6 +3195,31 @@ class PCA extends Component {
             category_color1.push(obj);
           });
 
+          let pick_color = "";
+          category_color1.forEach(item => {
+            if (item.selected) {
+              pick_color = item.color;
+            }
+          });
+          if (!old_obj.pick_color) {
+            let column_color = [];
+            valueArr[chartSet.color_name].forEach(item => {
+              let obj = {};
+              obj.color = item;
+              if (pick_color == item) {
+                obj.selected = true;
+              } else {
+                obj.selected = false;
+              }
+              column_color.push(obj);
+            });
+            old_obj.category_color = category_color1;
+            old_obj.pick_color = pick_color;
+            old_obj.checkAll = false;
+            old_obj.color_name = chartSet.color_name;
+            old_obj.column_color = column_color;
+          }
+
           this.setState(
             {
               topArr,
@@ -3211,7 +3270,8 @@ class PCA extends Component {
               taxaTable: originTaxa,
 
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_obj
             },
             () => {
               this.setState({
@@ -3380,7 +3440,13 @@ class PCA extends Component {
   };
 
   checkedAllChange = e => {
-    let { groupcheckedArr, initialData, immutableData, chartSet } = this.state;
+    let {
+      groupcheckedArr,
+      initialData,
+      immutableData,
+      chartSet,
+      old_obj
+    } = this.state;
     if (e.target.checked) {
       initialData = JSON.parse(JSON.stringify(immutableData));
     } else {
@@ -3421,13 +3487,40 @@ class PCA extends Component {
             }
             category_color1.push(obj);
           });
+          let pick_color = "";
+          category_color1.forEach(item => {
+            if (item.selected) {
+              pick_color = item.color;
+            }
+          });
+          if (!old_obj.pick_color) {
+            let column_color = [];
+            valueArr[chartSet.color_name].forEach(item => {
+              let obj = {};
+              obj.color = item;
+              if (pick_color == item) {
+                obj.selected = true;
+              } else {
+                obj.selected = false;
+              }
+              column_color.push(obj);
+            });
+            old_obj.category_color = category_color1;
+            old_obj.pick_color = pick_color;
+            old_obj.checkAll = false;
+            old_obj.color_name = chartSet.color_name;
+            old_obj.column_color = column_color;
+          }
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_obj
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
               this.chartUpdate();
             }
           );
@@ -3438,7 +3531,7 @@ class PCA extends Component {
 
   checkedChange = (e, name, index) => {
     let initialData = [];
-    const { groupcheckedArr, immutableData, chartSet } = this.state;
+    const { groupcheckedArr, immutableData, chartSet, old_obj } = this.state;
     groupcheckedArr[index].checked = e.target.checked;
     let arr = groupcheckedArr.filter((item, index) => item.checked === true);
     groupcheckedArr.forEach((item, i) => {
@@ -3479,13 +3572,42 @@ class PCA extends Component {
             }
             category_color1.push(obj);
           });
+
+          let pick_color = "";
+          category_color1.forEach(item => {
+            if (item.selected) {
+              pick_color = item.color;
+            }
+          });
+          if (!old_obj.pick_color) {
+            let column_color = [];
+            valueArr[chartSet.color_name].forEach(item => {
+              let obj = {};
+              obj.color = item;
+              if (pick_color == item) {
+                obj.selected = true;
+              } else {
+                obj.selected = false;
+              }
+              column_color.push(obj);
+            });
+            old_obj.category_color = category_color1;
+            old_obj.pick_color = pick_color;
+            old_obj.checkAll = false;
+            old_obj.color_name = chartSet.color_name;
+            old_obj.column_color = column_color;
+          }
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_obj
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
               this.chartUpdate();
             }
           );
@@ -3527,21 +3649,24 @@ class PCA extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        chartSet: chartSet,
+        old_obj: old_obj
       },
       () => {
-        const { initialData, chartSet } = this.state;
+        const { initialData, chartSet, category_color } = this.state;
         initialData.forEach((item, index) => {
           d3.selectAll(`.polygon-pca${index}`)
             .attr(
@@ -3609,10 +3734,6 @@ class PCA extends Component {
     );
   };
 
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
-  };
-
   render() {
     const {
       chartSet,
@@ -3647,7 +3768,9 @@ class PCA extends Component {
       bottomValue,
       placeholder,
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
     const menu = (
       <Menu>
@@ -3708,7 +3831,7 @@ class PCA extends Component {
     );
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -3717,8 +3840,8 @@ class PCA extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <TranscriptomeHeaderComponent

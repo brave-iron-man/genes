@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24115011",
+      "name": "large_inner_diameter",
+      "font_class": "large_inner_diameter",
+      "unicode": "e8eb",
+      "unicode_decimal": 59627
+    },
+    {
+      "icon_id": "24115012",
+      "name": "Small_inner_diameter",
+      "font_class": "Small_inner_diameter",
+      "unicode": "e8ec",
+      "unicode_decimal": 59628
+    },
+    {
+      "icon_id": "24115010",
+      "name": "within_the_circle",
+      "font_class": "within_the_circle",
+      "unicode": "e8ea",
+      "unicode_decimal": 59626
+    },
+    {
+      "icon_id": "24114982",
+      "name": "outside_the_circle",
+      "font_class": "outside_the_circle",
+      "unicode": "e8e9",
+      "unicode_decimal": 59625
+    },
+    {
+      "icon_id": "24114977",
+      "name": "starting_angle",
+      "font_class": "starting_angle",
+      "unicode": "e8e6",
+      "unicode_decimal": 59622
+    },
+    {
+      "icon_id": "24114978",
+      "name": "end_angle",
+      "font_class": "end_angle",
+      "unicode": "e8e7",
+      "unicode_decimal": 59623
+    },
+    {
+      "icon_id": "24114979",
+      "name": "starting_end_angle",
+      "font_class": "starting_end_angle",
+      "unicode": "e8e8",
+      "unicode_decimal": 59624
+    },
+    {
       "icon_id": "24057013",
       "name": "Rectangular_tree_diagram",
       "font_class": "Rectangular_tree_diagram",

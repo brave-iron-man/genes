@@ -13,7 +13,7 @@ import {
   Input
 } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -26,7 +26,8 @@ import {
   debounce,
   removeColPickMethod,
   dataStochasticMethod,
-  stripscript
+  stripscript,
+  getOldMethod
 } from "../../../utils/tableMethods";
 import {
   SelectAnalysisComponent,
@@ -195,7 +196,8 @@ class RandomForest extends Component {
       table_title: "随机森林分析特征重要性表",
       delGroup: "",
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.timer = null;
   }
@@ -262,7 +264,14 @@ class RandomForest extends Component {
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const { margin, yLines, xLines, chartSet, category_color } = this.state;
+      const {
+        margin,
+        yLines,
+        xLines,
+        chartSet,
+        category_color,
+        old_obj
+      } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         if (!this.state.message_tip) {
@@ -276,13 +285,25 @@ class RandomForest extends Component {
             category_color1.forEach((item, index) => {
               item.color = backup_data[index];
             });
+
+            let color_arr = heatMapColor[chartSet.color_name];
+            const old_data = getOldMethod(
+              category_color1,
+              old_obj,
+              color_arr,
+              "color_name"
+            );
+
             this.setState(
               {
                 category_color: category_color1,
-                resetColor: true
+                resetColor: true,
+                old_obj: old_data
               },
               () => {
-                this.state.resetColor = false;
+                this.setState({
+                  resetColor: false
+                });
               }
             );
           }
@@ -1239,28 +1260,27 @@ class RandomForest extends Component {
     this.sequence(params);
   };
 
-  formValueChange = value => {
-    this.selectChartChange(value, "chartSet", "color_name");
-  };
-
   modalContent = () => {
     this.setState({
       modalVisible: true
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
@@ -1291,7 +1311,9 @@ class RandomForest extends Component {
       delGroup,
       runBool,
       category_color,
-      modalVisible
+      modalVisible,
+      old_obj,
+      resetColor
     } = this.state;
 
     const menu = (
@@ -1318,7 +1340,7 @@ class RandomForest extends Component {
 
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -1327,8 +1349,8 @@ class RandomForest extends Component {
             coloArr: heatMapcoloArr,
             valueArr: heatMapColor,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <HeaderComponent

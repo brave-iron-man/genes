@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1630565298599') format('woff2'),
-       url('iconfont.woff?t=1630565298599') format('woff'),
-       url('iconfont.ttf?t=1630565298599') format('truetype');
+  src: url('iconfont.woff2?t=1630896820409') format('woff2'),
+       url('iconfont.woff?t=1630896820409') format('woff'),
+       url('iconfont.ttf?t=1630896820409') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,34 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-large_inner_diameter:before {
+  content: "\e8eb";
+}
+
+.icon-Small_inner_diameter:before {
+  content: "\e8ec";
+}
+
+.icon-within_the_circle:before {
+  content: "\e8ea";
+}
+
+.icon-outside_the_circle:before {
+  content: "\e8e9";
+}
+
+.icon-starting_angle:before {
+  content: "\e8e6";
+}
+
+.icon-end_angle:before {
+  content: "\e8e7";
+}
+
+.icon-starting_end_angle:before {
+  content: "\e8e8";
 }
 
 .icon-Rectangular_tree_diagram:before {

@@ -4,7 +4,7 @@ import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import Highcharts from "highcharts";
 import { history } from "./../../../App";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
   SelectIconColumnComponent,
@@ -20,7 +20,8 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   debounce,
-  dataReorganization
+  dataReorganization,
+  getOldMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -178,7 +179,8 @@ class DiffStats extends Component {
       updateing: false,
 
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
   }
 
@@ -267,7 +269,7 @@ class DiffStats extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content-stats");
-    const { series, chartSet, category_color } = this.state;
+    const { series, chartSet, category_color, old_obj } = this.state;
     let category_arr = [];
     series.forEach(item => {
       category_arr.push(item.name);
@@ -288,13 +290,25 @@ class DiffStats extends Component {
             }
             category_color1.push(obj);
           });
+
+          let color_arr = valueArr[chartSet.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "color_name"
+          );
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -1139,27 +1153,26 @@ class DiffStats extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -1193,11 +1206,13 @@ class DiffStats extends Component {
       categories,
       renameVisible,
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -1206,8 +1221,8 @@ class DiffStats extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <TranscriptomeHeaderComponent

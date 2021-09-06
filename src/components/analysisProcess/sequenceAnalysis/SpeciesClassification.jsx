@@ -3,7 +3,7 @@ import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, Button, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -206,7 +206,8 @@ class SpeciesClassification extends Component {
       delGroup: "",
 
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -1134,7 +1135,7 @@ class SpeciesClassification extends Component {
   };
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
-    const { plotData, chartSet, category_color } = this.state;
+    const { plotData, chartSet, category_color, old_obj } = this.state;
     let category_arr = [];
     plotData.forEach(item => {
       category_arr.push(item.name);
@@ -1155,13 +1156,40 @@ class SpeciesClassification extends Component {
             }
             category_color1.push(obj);
           });
+
+          let pick_color = "";
+          category_color1.forEach(item => {
+            if (item.selected) {
+              pick_color = item.color;
+            }
+          });
+          if (!old_obj.pick_color) {
+            let column_color = [];
+            valueArr[chartSet.color_name].forEach(item => {
+              let obj = {};
+              obj.color = item;
+              if (pick_color == item) {
+                obj.selected = true;
+              } else {
+                obj.selected = false;
+              }
+              column_color.push(obj);
+            });
+            old_obj.category_color = category_color1;
+            old_obj.pick_color = pick_color;
+            old_obj.checkAll = false;
+            old_obj.color_name = chartSet.color_name;
+            old_obj.column_color = column_color;
+          }
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_obj
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({ resetColor: false });
             }
           );
         }
@@ -1233,27 +1261,26 @@ class SpeciesClassification extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -1280,11 +1307,13 @@ class SpeciesClassification extends Component {
       downloadUrl,
       delGroup,
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -1293,8 +1322,8 @@ class SpeciesClassification extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <HeaderComponent

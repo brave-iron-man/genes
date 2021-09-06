@@ -14,7 +14,8 @@ import {
   getRepeatColor,
   getItem,
   setItem,
-  removeItem
+  removeItem,
+  getOldMethod
 } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import {
@@ -113,11 +114,10 @@ class InteStripBarplot extends Component {
       samples: [],
       dataSource_chart: [],
       eventsArr: [],
-      colorCycle: false,
       category_color: [],
-      colorOrigin: [],
       modalVisible: false,
-      chartOpen: false
+      chartOpen: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -149,7 +149,8 @@ class InteStripBarplot extends Component {
       category_color,
       samples,
       margin,
-      columns_chart
+      columns_chart,
+      old_obj
     } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
@@ -168,15 +169,24 @@ class InteStripBarplot extends Component {
             category_color1.push(obj);
           });
 
+          let color_arr = valueArr[chartParam.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "color_name"
+          );
+
           this.setState(
             {
-              colorOrigin: color,
               category_color: category_color1,
-              colorCycle: color.length > 50 ? true : false,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -588,7 +598,8 @@ class InteStripBarplot extends Component {
       plot_file_path: stateValue.plot_file_path,
       margin: stateValue.margin,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      old_obj: stateValue.old_obj
     };
     setItem("InteStripBarplot", plotparams);
   };
@@ -1260,18 +1271,21 @@ class InteStripBarplot extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
@@ -1301,14 +1315,13 @@ class InteStripBarplot extends Component {
       modalVisible,
       category_color,
       resetColor,
-      colorCycle,
-      colorOrigin,
       chartOpen,
       chartState,
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      old_obj
     } = this.state;
 
     const downMenu = (
@@ -1426,10 +1439,8 @@ class InteStripBarplot extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            colorCycle: colorCycle,
-            colorOrigin: colorOrigin,
-            reset: resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <div className="plot-content">

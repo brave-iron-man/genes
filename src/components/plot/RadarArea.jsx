@@ -14,7 +14,8 @@ import {
   stripscript,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod
 } from "../../utils/tableMethods";
 import {
   coloArr,
@@ -84,7 +85,8 @@ class RadarArea extends Component {
       height: 0,
       category_color: [],
       modalVisible: false,
-      chartOpen: false
+      chartOpen: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -165,7 +167,7 @@ class RadarArea extends Component {
   };
 
   resizeChange = name => {
-    const { chartData, category_color, chartParam } = this.state;
+    const { chartData, category_color, chartParam, old_obj } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
@@ -179,13 +181,25 @@ class RadarArea extends Component {
             obj["selected"] = index == 0 ? true : false;
             category_color1.push(obj);
           });
+
+          let color_arr = valueArr[chartParam.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "color_name"
+          );
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -630,7 +644,8 @@ class RadarArea extends Component {
       chartData: stateValue.chartData,
       plot_file_path: stateValue.plot_file_path,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen
+      chartOpen: stateValue.chartOpen,
+      old_obj: stateValue.old_obj
     };
     setItem("RadarArea", plotparams);
   };
@@ -705,24 +720,28 @@ class RadarArea extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
   };
+
   render() {
     const {
       height,
@@ -750,7 +769,8 @@ class RadarArea extends Component {
       chartState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      old_obj
     } = this.state;
 
     const downMenu = (
@@ -781,8 +801,8 @@ class RadarArea extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            reset: resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <div className="plot-content">

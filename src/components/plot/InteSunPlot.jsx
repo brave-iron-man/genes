@@ -12,7 +12,8 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod
 } from "../../utils/tableMethods";
 import {
   TagStyleComponent,
@@ -79,7 +80,8 @@ class InteSunPlot extends Component {
       plot_data: [],
       chartOpen: false,
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -157,7 +159,7 @@ class InteSunPlot extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { plot_data, chartParam, category_color } = this.state;
+    const { plot_data, chartParam, category_color, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -176,13 +178,25 @@ class InteSunPlot extends Component {
             obj["selected"] = index == 0 ? true : false;
             category_color1.push(obj);
           });
+
+          let color_arr = valueArr[chartParam.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "color_name"
+          );
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -514,7 +528,8 @@ class InteSunPlot extends Component {
       plot_file_path: stateValue.plot_file_path,
       plot_data: stateValue.plot_data,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      old_obj: stateValue.old_obj
     };
     setItem("InteSunPlot", plotparams);
   };
@@ -660,25 +675,27 @@ class InteSunPlot extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
   };
-
   render() {
     const {
       width,
@@ -704,7 +721,8 @@ class InteSunPlot extends Component {
       downloadUrl,
       category_color,
       modalVisible,
-      resetColor
+      resetColor,
+      old_obj
     } = this.state;
 
     const downMenu = (
@@ -735,8 +753,8 @@ class InteSunPlot extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            reset: resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <div className="plot-content">

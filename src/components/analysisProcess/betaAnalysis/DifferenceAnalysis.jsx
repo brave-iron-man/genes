@@ -4,7 +4,7 @@ import PubSub from "pubsub-js";
 import { history } from "../../../App";
 import { Tabs, Icon, Collapse, message, Select } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -14,7 +14,8 @@ import {
   searchMethod,
   debounce,
   removeColPickMethod,
-  renderOptionMethod
+  renderOptionMethod,
+  getOldMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -137,7 +138,8 @@ class DifferenceAnalysis extends Component {
       delGroup: "",
 
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
   }
 
@@ -228,7 +230,7 @@ class DifferenceAnalysis extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
-    const { chartData, category_color, chartSet } = this.state;
+    const { chartData, category_color, chartSet, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -257,13 +259,23 @@ class DifferenceAnalysis extends Component {
             }
             category_color1.push(obj);
           });
+
+          let color_arr = valueArr[chartSet.fill_color];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "fill_color"
+          );
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({ resetColor: false });
             }
           );
         }
@@ -1269,27 +1281,26 @@ class DifferenceAnalysis extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.fill_color = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChange = value => {
-    this.selectChartChange(value, "fill_color");
   };
 
   render() {
@@ -1313,12 +1324,14 @@ class DifferenceAnalysis extends Component {
       updateing,
       delGroup,
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
 
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -1327,8 +1340,8 @@ class DifferenceAnalysis extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.fill_color,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <HeaderComponent

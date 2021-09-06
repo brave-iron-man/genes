@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message } from "antd";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -14,7 +14,8 @@ import {
   dataReorganization,
   searchMethod,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  getOldMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -141,7 +142,8 @@ class MetabolicPathwayAnalysis extends Component {
       isFold: false,
       submitDisable: false,
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
   }
 
@@ -219,14 +221,13 @@ class MetabolicPathwayAnalysis extends Component {
         this.setState({
           submitDisable: true
         });
-        // message.error(res.data.message);
       }
     });
   }
 
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
-    const { groupArr, category_color, chartSet } = this.state;
+    const { groupArr, category_color, chartSet, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       const { rightRectHeight, margin, leftWidth } = this.state;
@@ -244,13 +245,25 @@ class MetabolicPathwayAnalysis extends Component {
             }
             category_color1.push(obj);
           });
+
+          let color_arr = valueArr[chartSet.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            "color_name"
+          );
+
           this.setState(
             {
               category_color: category_color1,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -1236,27 +1249,26 @@ class MetabolicPathwayAnalysis extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -1281,12 +1293,14 @@ class MetabolicPathwayAnalysis extends Component {
       updateing,
       submitDisable,
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
 
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -1295,8 +1309,8 @@ class MetabolicPathwayAnalysis extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <HeaderComponent

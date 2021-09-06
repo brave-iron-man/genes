@@ -581,6 +581,34 @@ const removeItem = key => {
   return sessionStorage.removeItem(key);
 };
 
+const getOldMethod = (category_color, old_obj, color_arr, color_name) => {
+  let pick_color = "";
+  category_color.forEach(item => {
+    if (item.selected) {
+      pick_color = item.color;
+    }
+  });
+  if (!old_obj.pick_color) {
+    let column_color = [];
+    color_arr.forEach(item => {
+      let obj = {};
+      obj.color = item;
+      if (pick_color == item) {
+        obj.selected = true;
+      } else {
+        obj.selected = false;
+      }
+      column_color.push(obj);
+    });
+    old_obj.category_color = category_color;
+    old_obj.pick_color = pick_color;
+    old_obj.checkAll = false;
+    old_obj.color_name = color_name;
+    old_obj.column_color = column_color;
+  }
+  return old_obj;
+};
+
 export {
   pagingMethod,
   checkBoxChangeMethod,
@@ -608,5 +636,6 @@ export {
   getRepeatColor,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod
 };

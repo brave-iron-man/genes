@@ -1,16 +1,8 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import {
-  Select,
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Tabs,
-  Slider,
-  Modal
-} from "antd";
+import { Menu, Dropdown, Icon, message, Tabs, Slider } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
 import { colorPrefix, cloudPlotMsgSuccess } from "../../utils/utils";
@@ -20,7 +12,8 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod
 } from "../../utils/tableMethods";
 import {
   AdjustmentListContainer,
@@ -41,7 +34,6 @@ import {
   getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -50,7 +42,6 @@ import {
 import $ from "jquery";
 import "../../style/goEnrichmentPlot";
 
-const { Option } = Select;
 const { TabPane } = Tabs;
 const imageTypeArr = [
   {
@@ -183,10 +174,10 @@ class GoEnrichmentPlot extends Component {
       },
       second_y_max_length: 0,
       plot_data: {},
-      new_category_color: [],
-      new_column_color: [],
-      pick_color: "#000000",
-      chartOpen: false
+      chartOpen: false,
+      category_color: [],
+      modalVisible: false,
+      old_obj: {}
     };
     this.uploadTimeout = null;
   }
@@ -296,7 +287,8 @@ class GoEnrichmentPlot extends Component {
       plot_data,
       bar_margin,
       chartParam,
-      new_category_color
+      category_color,
+      old_obj
     } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
 
@@ -310,9 +302,8 @@ class GoEnrichmentPlot extends Component {
       return d;
     });
 
-    let new_category_color1 = [];
-    let new_column_color1 = [];
-    if (new_category_color.length == 0 || name == "color_name") {
+    let category_color1 = [];
+    if (category_color.length == 0 || name == "color_name") {
       let new_color_arr = [...valueArr[chartParam.color_name]].splice(
         0,
         [...new Set([...plot_data.category])].length
@@ -323,18 +314,29 @@ class GoEnrichmentPlot extends Component {
         obj["color"] = item;
         obj["name"] = new_category[index];
         obj["selected"] = index == 0 ? true : false;
-        new_category_color1.push(obj);
+        category_color1.push(obj);
       });
-      valueArr[chartParam.color_name].forEach((item, index) => {
-        let obj = {};
-        obj["color"] = item;
-        obj["selected"] = index == 0 ? true : false;
-        new_column_color1.push(obj);
-      });
-      this.setState({
-        new_category_color: new_category_color1,
-        new_column_color: new_column_color1
-      });
+
+      let color_arr = valueArr[chartParam.color_name];
+      const old_data = getOldMethod(
+        category_color1,
+        old_obj,
+        color_arr,
+        "color_name"
+      );
+
+      this.setState(
+        {
+          category_color: category_color1,
+          resetColor: true,
+          old_obj: old_data
+        },
+        () => {
+          this.setState({
+            resetColor: false
+          });
+        }
+      );
     }
 
     const maxWidth = maxLength * chartParam.coefficient;
@@ -709,7 +711,8 @@ class GoEnrichmentPlot extends Component {
       topN: stateValue.topN,
       padjustMethod: stateValue.padjustMethod,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      old_obj: stateValue.old_obj
     };
     setItem("GOEnrichmentPlot", plotparams);
   };
@@ -907,13 +910,7 @@ class GoEnrichmentPlot extends Component {
   };
 
   fixColor = val => {
-    let {
-      themeParam,
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      pick_color
-    } = this.state;
+    let { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
     if (val == ".theme-color") {
       return colorPrefix(themeParam.main_title_color);
     } else if (val == ".chartparam-color") {
@@ -926,8 +923,6 @@ class GoEnrichmentPlot extends Component {
       return colorPrefix(xaxisParam.x_text_color);
     } else if (val == ".yaxis-text-color") {
       return colorPrefix(yaxisParam.y_text_color);
-    } else {
-      return colorPrefix(pick_color);
     }
   };
 
@@ -941,10 +936,7 @@ class GoEnrichmentPlot extends Component {
           themeParam,
           chartParam,
           xaxisParam,
-          yaxisParam,
-          pick_color,
-          new_category_color,
-          new_column_color
+          yaxisParam
         } = this.state;
         if (val == ".theme-color") {
           themeParam[imageType ? "main_title_color" : "main_title_color2"] =
@@ -967,30 +959,13 @@ class GoEnrichmentPlot extends Component {
         } else if (val == ".yaxis-text-color") {
           yaxisParam[imageType ? "y_text_color" : "y_text_color2"] = "#" + hex;
           this.updateMethodTag("yaxisParam", imageType ? "bar" : "factor");
-        } else {
-          pick_color = "#" + hex;
-          new_category_color.forEach(item => {
-            if (item.selected) {
-              item.color = pick_color;
-            }
-          });
-          new_column_color.forEach(item => {
-            if (item.color == pick_color) {
-              item.selected = true;
-            } else {
-              item.selected = false;
-            }
-          });
         }
         this.setState(
           {
             chartParam: chartParam,
             themeParam: themeParam,
             xaxisParam: xaxisParam,
-            yaxisParam: yaxisParam,
-            pick_color: pick_color,
-            new_category_color: new_category_color,
-            new_column_color: new_column_color
+            yaxisParam: yaxisParam
           },
           () => {
             this.updateFn();
@@ -1097,7 +1072,7 @@ class GoEnrichmentPlot extends Component {
       rectHeight,
       maxlogPvalue,
       plot_data,
-      new_category_color
+      category_color
     } = this.state;
 
     let data = this.dataMethod(plot_data);
@@ -1129,7 +1104,7 @@ class GoEnrichmentPlot extends Component {
       .attr("width", 15)
       .attr("height", 15)
       .attr("fill", (d, index) => {
-        return new_category_color[index].color;
+        return category_color[index].color;
       });
 
     legend_container
@@ -1241,8 +1216,7 @@ class GoEnrichmentPlot extends Component {
           d3.select(".tool-tips-container").style("display", "none");
         })
         .attr("fill", d => {
-          return new_category_color[data.category.indexOf(d.category_tips)]
-            .color;
+          return category_color[data.category.indexOf(d.category_tips)].color;
         })
         .transition()
         .duration(1000)
@@ -1398,8 +1372,7 @@ class GoEnrichmentPlot extends Component {
           d3.select(".tool-tips-container").style("display", "none");
         })
         .attr("fill", d => {
-          return new_category_color[data.category.indexOf(d.category_tips)]
-            .color;
+          return category_color[data.category.indexOf(d.category_tips)].color;
         })
         .attr("y", yScale(0))
         .transition()
@@ -1883,100 +1856,31 @@ class GoEnrichmentPlot extends Component {
   };
 
   modalContent = () => {
-    this.setState(
-      {
-        isModalVisible: true
-      },
-      () => {
-        this.uploadTimeout = setTimeout(() => {
-          this.colorSelect(".modal-color", ".modal-color-colpick");
-        }, 500);
-      }
-    );
-  };
-
-  handleOk = () => {
     this.setState({
-      isModalVisible: false
+      modalVisible: true
     });
-    this.createBar();
   };
 
   handleCancel = () => {
-    const { chartParam, plot_data } = this.state;
-    let new_color_arr = [...valueArr[chartParam.color_name]].splice(
-      0,
-      [...new Set([...plot_data.category])].length
+    this.setState({
+      modalVisible: false
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
     );
-    let new_category = [...new Set([...plot_data.category])];
-    let new_category_color = [];
-    new_color_arr.forEach((item, index) => {
-      let obj = {};
-      obj["color"] = item;
-      obj["name"] = new_category[index];
-      if (index == 0) {
-        obj["selected"] = true;
-      } else {
-        obj["selected"] = false;
-      }
-      new_category_color.push(obj);
-    });
-
-    let new_column_color = [];
-    valueArr[chartParam.color_name].forEach((item, index) => {
-      let obj = {};
-      obj["color"] = item;
-      obj["selected"] = index == 0 ? true : false;
-      new_column_color.push(obj);
-    });
-
-    this.setState({
-      new_category_color: new_category_color,
-      new_column_color: new_column_color,
-      isModalVisible: false
-    });
-  };
-
-  selectColor = (name, color) => {
-    let { new_category_color, new_column_color } = this.state;
-    new_category_color.forEach(item => {
-      if (item.name === name) {
-        item.selected = true;
-      } else {
-        item.selected = false;
-      }
-    });
-    new_column_color.forEach(item => {
-      if (item.color == color) {
-        item.selected = true;
-      } else {
-        item.selected = false;
-      }
-    });
-    this.setState({
-      new_category_color: new_category_color,
-      new_column_color: new_column_color
-    });
-  };
-
-  selectDetailColor = color => {
-    let { new_category_color, new_column_color } = this.state;
-    new_column_color.forEach(item => {
-      if (item.color == color) {
-        item.selected = true;
-      } else {
-        item.selected = false;
-      }
-    });
-    new_category_color.forEach(item => {
-      if (item.selected) {
-        item.color = color;
-      }
-    });
-    this.setState({
-      new_category_color: new_category_color,
-      new_column_color: new_column_color
-    });
   };
 
   render() {
@@ -2009,14 +1913,15 @@ class GoEnrichmentPlot extends Component {
       yaxisParam,
       padjustMethod,
       topN,
-      new_category_color,
-      new_column_color,
       chartOpen,
       chartState,
       themeState,
       xaxisState,
       yaxisState,
-      isModalVisible
+      old_obj,
+      modalVisible,
+      resetColor,
+      category_color
     } = this.state;
 
     const downMenu = (
@@ -2038,115 +1943,19 @@ class GoEnrichmentPlot extends Component {
 
     return (
       <div className="plot bar-plot">
-        <Modal
-          title="颜色编辑"
-          visible={isModalVisible}
-          onOk={this.handleOk}
-          onCancel={this.handleCancel}
-          okText="确定"
-          cancelText="取消"
-          width="640px"
-          className="modal-new-container"
-        >
-          <div className="modal-enrichment-container">
-            <div className="left-container">
-              <div className="title">数值类别</div>
-              <div className="color-list">
-                {new_category_color.map(item => {
-                  return (
-                    <div
-                      className="list-detail"
-                      key={item.name}
-                      style={{
-                        cursor: "pointer",
-                        background: item.selected ? "#E7E7E7" : "#ffffff"
-                      }}
-                      onClick={() => this.selectColor(item.name, item.color)}
-                    >
-                      <span
-                        className="first-span"
-                        style={{ background: item.color, fontWeight: "bold" }}
-                      ></span>
-                      <span
-                        className="second-span"
-                        style={{ color: item.selected ? "#53A9FF" : "#000000" }}
-                      >
-                        {item.name}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="middle-container"></div>
-            <div className="right-container">
-              <div className="middle-select">
-                <div className="title">配色方案</div>
-                <Select
-                  value={chartParam.color_name}
-                  className="chart-color-select new-right-element"
-                  onChange={value =>
-                    this.formValueChange(
-                      value,
-                      "color_name",
-                      "chartParam",
-                      "bar",
-                      "chart"
-                    )
-                  }
-                >
-                  {coloArr.map((item, index) => {
-                    return (
-                      <Option key={index} value={item.value}>
-                        <div className="select-icon-column">
-                          <IconFontSymbol icon={item.icon} />
-                          <span>{item.name}</span>
-                        </div>
-                      </Option>
-                    );
-                  })}
-                </Select>
-              </div>
-
-              <div className="bottom-container">
-                {new_column_color.map((item, index) => {
-                  return (
-                    <div key={index}>
-                      {!item.selected ? (
-                        <div
-                          className="list-details"
-                          style={{ background: item.color }}
-                          onClick={() => this.selectDetailColor(item.color)}
-                        ></div>
-                      ) : (
-                        <div
-                          className="list-details other-details"
-                          style={{ border: `1px solid ${item.color}` }}
-                        >
-                          <div
-                            className="outside-details"
-                            style={{ background: item.color }}
-                            onClick={() => this.selectDetailColor(item.color)}
-                          >
-                            <Icon type="check" />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="pick-color-container">
-                <div
-                  className="color-type"
-                  style={{ background: this.state.pick_color }}
-                ></div>
-                <div className="color-text modal-color">自定义颜色</div>
-              </div>
-            </div>
-          </div>
-        </Modal>
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
