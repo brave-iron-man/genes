@@ -30,6 +30,7 @@ import {
 } from "../common/analysisCommon/FormComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
+import { history } from "../../App";
 import $ from "jquery";
 import "../../style/boxplot";
 const { Option } = Select;
@@ -736,6 +737,10 @@ export default class Boxplot extends Component {
     }
   };
 
+  linkBtn = () => {
+    history.push("/chart/HighBoxplot");
+  };
+
   //提交绘图
   submitImg = () => {
     if (!storageFn("token")) {
@@ -942,6 +947,8 @@ export default class Boxplot extends Component {
               title="盒形图"
               helpBool={true}
               helpTitle="查看帮助"
+              linkStatus={true}
+              linkBtn={this.linkBtn}
             />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
