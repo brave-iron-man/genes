@@ -1389,10 +1389,13 @@ const CloudTitleComponent = props => {
     type,
     title,
     zoomIn,
+    linkBtn,
+    lintTxt,
     helpBool,
     helpRoute,
     helpTitle,
     resultBool,
+    linkStatus,
     resultRoute,
     resultTitle,
     downloadArr,
@@ -1424,10 +1427,18 @@ const CloudTitleComponent = props => {
       ))}
     </Menu>
   );
-
   return (
     <section className="cloud-title-component-style">
-      <div className="ct-component-style-txt">{title}</div>
+      <div className="ct-component-style-txt">
+        {title}
+        <div
+          onClick={linkBtn}
+          className={`ctc-style-txt-btn ${linkStatus ? "" : " hide"}`}
+        >
+          <Icon type="caret-left" className="ctcs-txt-btn-icon" />
+          {lintTxt || "体验高级盒形图"}
+        </div>
+      </div>
       <div className="ct-component-style-icon">
         {resultBool && (
           <Link

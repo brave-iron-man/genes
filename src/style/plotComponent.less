@@ -331,11 +331,36 @@
   height: 68px;
   border-bottom: 1px solid #e1e1e1;
   .ct-component-style-txt {
+    display: flex;
+    align-items: center;
+    position: relative;
     font-size: 20px;
     font-family: "PingFang";
     font-weight: bold;
     color: rgba(0, 0, 0, 0.8);
   }
+
+  .ctc-style-txt-btn {
+    position: relative;
+    padding: 8px 15px;
+    margin-left: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffffff;
+    border-radius: 4px;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ffaf00 0%, #ff7700 100%);
+  }
+
+  .ctcs-txt-btn-icon {
+    position: absolute;
+    left: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: rgba(255, 175, 0, 1);
+  }
+
   .ct-component-style-icon {
     display: flex;
     align-items: center;
