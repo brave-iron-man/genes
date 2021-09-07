@@ -265,7 +265,7 @@ class DifferenceAnalysis extends Component {
             category_color1,
             old_obj,
             color_arr,
-            "fill_color"
+            chartSet.fill_color
           );
 
           this.setState(

@@ -1138,7 +1138,7 @@ class InDel extends Component {
             category_color1,
             old_obj,
             color_arr,
-            "color_name"
+            chartSet.color_name
           );
 
           this.setState(

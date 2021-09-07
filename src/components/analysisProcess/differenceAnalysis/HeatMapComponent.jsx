@@ -399,7 +399,7 @@ class HeatMapComponent extends Component {
               category_color1,
               old_obj1,
               color_arr,
-              "color_name"
+              chartSet.color_name
             );
 
             this.setState(
@@ -447,7 +447,7 @@ class HeatMapComponent extends Component {
               category_color_group1,
               old_obj2,
               color_arr,
-              "column_color_name"
+              chartSet.column_color_name
             );
 
             this.setState(

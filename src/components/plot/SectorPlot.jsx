@@ -195,7 +195,7 @@ class SectorPlot extends Component {
             category_color1,
             old_obj,
             color_arr,
-            "color_name"
+            chartParam.color_name
           );
 
           this.setState(

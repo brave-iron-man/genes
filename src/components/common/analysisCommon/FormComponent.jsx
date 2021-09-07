@@ -3199,7 +3199,7 @@ class ChartColorSelect extends Component {
                 fontSize: "20px",
                 cursor: "pointer"
               }}
-              onClick={this.props.modalContent}
+              onClick={() => this.props.modalContent(true)}
             />
           ) : null}
         </div>

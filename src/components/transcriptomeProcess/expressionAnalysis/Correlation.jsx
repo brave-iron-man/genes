@@ -282,7 +282,7 @@ class Correlation extends Component {
             category_color1,
             old_obj1,
             color_arr,
-            "color_name"
+            chartSet.color_name
           );
 
           this.setState(
@@ -322,7 +322,7 @@ class Correlation extends Component {
             category_color_group1,
             old_obj2,
             color_arr,
-            "group_color"
+            chartSet.group_color
           );
 
           this.setState(
