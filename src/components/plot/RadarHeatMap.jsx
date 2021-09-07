@@ -236,7 +236,6 @@ class RadarHeatMap extends Component {
           category_color1.forEach((item, index) => {
             item.color = backup_data[index];
           });
-
           let color_arr = heatMapColor[chartParam.color_name];
           const old_data = getOldMethod(
             category_color1,
@@ -244,7 +243,6 @@ class RadarHeatMap extends Component {
             color_arr,
             chartParam.color_name
           );
-
           this.setState(
             {
               category_color: category_color1,

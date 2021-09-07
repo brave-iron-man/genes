@@ -12,7 +12,8 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   TagStyleComponent,
@@ -199,19 +200,16 @@ class NtgaleRosePlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          plot_data.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
-            obj["name"] = item.name;
-            obj["selected"] = index == 0 ? true : false;
-            category_color1.push(obj);
-          });
-
           let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            plot_data,
+            color_arr,
+            false,
+            "name"
+          );
           const old_data1 = getOldMethod(
-            category_color1,
+            category_color_arr,
             old_obj1,
             color_arr,
             chartParam.color_name
@@ -219,7 +217,7 @@ class NtgaleRosePlot extends Component {
 
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
               old_obj1: old_data1
             },
@@ -235,27 +233,18 @@ class NtgaleRosePlot extends Component {
           category_color_gradient.length == 0 ||
           name == "color_name_gradient"
         ) {
-          let category_color_gradient1 = [
-            { name: "high", color: "", selected: true },
-            { name: "middle", color: "", selected: false },
-            { name: "lower", color: "", selected: false }
-          ];
           const backup_data = [...heatMapColor[chartParam.color_name_gradient]];
-          category_color_gradient1.forEach((item, index) => {
-            item.color = backup_data[index];
-          });
-
-          let color_arr = heatMapColor[chartParam.color_name_gradient];
+          const category_color_arr = getCategoryMethod({}, backup_data, true);
           const old_data2 = getOldMethod(
-            category_color_gradient1,
+            category_color_arr,
             old_obj2,
-            color_arr,
-            "color_name_gradient"
+            backup_data,
+            chartParam.color_name_gradient
           );
 
           this.setState(
             {
-              category_color_gradient: category_color_gradient1,
+              category_color_gradient: category_color_arr,
               resetColor_gradient: true,
               old_obj2: old_data2
             },
@@ -1073,7 +1062,7 @@ class NtgaleRosePlot extends Component {
                       param: chartParam,
                       param_name: "chartParam",
                       name: "color_name_gradient",
-                      formValueChange: this.formValueChangeGradient,
+                      formValueChange: this.formValueChange,
                       selectList: heatMapcoloArr,
                       modalContent: this.modalContentGradient,
                       isModal: true

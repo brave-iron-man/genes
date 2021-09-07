@@ -36,7 +36,8 @@ import {
   dataJsonMethod,
   stripscript,
   getGroupMethod,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -384,27 +385,17 @@ class HeatMapComponent extends Component {
             name == "color_name" ||
             this.state.uploadRender == "re"
           ) {
-            let category_color1 = [
-              { name: "lower", color: "", selected: true },
-              { name: "middle", color: "", selected: false },
-              { name: "high", color: "", selected: false }
-            ];
             const backup_data = [...heatMapColor[chartSet.color_name]];
-            category_color1.forEach((item, index) => {
-              item.color = backup_data[index];
-            });
-
-            let color_arr = heatMapColor[chartSet.color_name];
+            const category_color_arr = getCategoryMethod({}, backup_data, true);
             const old_data1 = getOldMethod(
-              category_color1,
+              category_color_arr,
               old_obj1,
-              color_arr,
+              backup_data,
               chartSet.color_name
             );
-
             this.setState(
               {
-                category_color: category_color1,
+                category_color: category_color_arr,
                 resetColor: true,
                 old_obj1: old_data1
               },
@@ -428,23 +419,15 @@ class HeatMapComponent extends Component {
                 color = color.concat(backup_color);
               }
             });
-
-            let category_color_group1 = [];
-            uniqueArr.forEach((item, index) => {
-              let obj = {};
-              obj.name = item;
-              obj.color = color[index];
-              if (index == 0) {
-                obj["selected"] = true;
-              } else {
-                obj["selected"] = false;
-              }
-              category_color_group1.push(obj);
-            });
+            const category_color_arr = getCategoryMethod(
+              uniqueArr,
+              color,
+              false
+            );
 
             let color_arr = valueArr[chartSet.column_color_name];
             const old_data2 = getOldMethod(
-              category_color_group1,
+              category_color_arr,
               old_obj2,
               color_arr,
               chartSet.column_color_name
@@ -452,7 +435,7 @@ class HeatMapComponent extends Component {
 
             this.setState(
               {
-                category_color_group: category_color_group1,
+                category_color_group: category_color_arr,
                 resetColor_group: true,
                 old_obj2: old_data2
               },

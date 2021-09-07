@@ -26,7 +26,8 @@ import {
   debounce,
   removeColPickMethod,
   stripscript,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
@@ -215,31 +216,22 @@ class ZipiPage extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          groupArr.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartSet.color_name][index];
-            obj["name"] = item;
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
-            category_color1.push(obj);
-          });
-
           let color_arr = valueArr[chartSet.color_name];
+          const category_color_arr = getCategoryMethod(
+            groupArr,
+            color_arr,
+            false
+          );
           const old_data = getOldMethod(
-            category_color1,
+            category_color_arr,
             old_obj,
             color_arr,
             chartSet.color_name
           );
-
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
               old_obj: old_data
             },

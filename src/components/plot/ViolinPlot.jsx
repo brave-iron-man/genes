@@ -13,7 +13,8 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   coloArr,
@@ -180,32 +181,27 @@ class ViolinPlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
           let originGroup = [];
           chartData.forEach(item => {
             originGroup.push(item.group);
           });
           let new_originGroup = [...new Set(originGroup)];
-          new_originGroup.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
-            obj["name"] = item;
-            obj["selected"] = index == 0 ? true : false;
-            category_color1.push(obj);
-          });
-
           let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            new_originGroup,
+            color_arr,
+            false
+          );
           const old_data = getOldMethod(
-            category_color1,
+            category_color_arr,
             old_obj,
             color_arr,
             chartParam.color_name
           );
-
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
               old_obj: old_data
             },

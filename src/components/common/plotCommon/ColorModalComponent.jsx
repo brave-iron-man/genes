@@ -69,7 +69,8 @@ class ColorModalComponent extends Component {
         column_color: column_color,
         category_color: state.reLoad ? category_color1 : props.category_color,
         color_name: state.reLoad ? state.color_name : props.color_name,
-        pick_color: selected_color
+        pick_color: selected_color,
+        checkAll: props.old_obj.checkAll
       };
     } else {
       return {

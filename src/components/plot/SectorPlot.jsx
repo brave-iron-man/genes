@@ -13,7 +13,8 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   TagStyleComponent,
@@ -180,27 +181,23 @@ class SectorPlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          plot_data.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
-            obj["name"] = item.name;
-            obj["selected"] = index == 0 ? true : false;
-            category_color1.push(obj);
-          });
-
           let color_arr = valueArr[chartParam.color_name];
+          const category_color_Arr = getCategoryMethod(
+            plot_data,
+            color_arr,
+            false,
+            "name"
+          );
           const old_data = getOldMethod(
-            category_color1,
+            category_color_Arr,
             old_obj,
             color_arr,
             chartParam.color_name
           );
-
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_Arr,
               resetColor: true,
               old_obj: old_data
             },

@@ -15,7 +15,8 @@ import {
   searchMethod,
   debounce,
   removeColPickMethod,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -251,31 +252,23 @@ class MetabolicPathway extends Component {
           old_obj
         } = this.state;
         if (clientWidth != null && clientHeight != null) {
-          let category_color1 = [];
           if (category_color.length == 0 || name == "color_name") {
-            chartData.forEach((item, index) => {
-              let obj = {};
-              obj["color"] = valueArr[chartSet.color_name][index];
-              obj["name"] = item.group;
-              if (index == 0) {
-                obj["selected"] = true;
-              } else {
-                obj["selected"] = false;
-              }
-              category_color1.push(obj);
-            });
-
             let color_arr = valueArr[chartSet.color_name];
+            const category_color_Arr = getCategoryMethod(
+              chartData,
+              color_arr,
+              false,
+              "group"
+            );
             const old_data = getOldMethod(
-              category_color1,
+              category_color_Arr,
               old_obj,
               color_arr,
               chartSet.color_name
             );
-
             this.setState(
               {
-                category_color: category_color1,
+                category_color: category_color_Arr,
                 resetColor: true,
                 old_obj: old_data
               },

@@ -12,7 +12,8 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import {
@@ -195,27 +196,22 @@ class RadialBarChart extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          chartData.categories.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
-            obj["name"] = item;
-            obj["selected"] = index == 0 ? true : false;
-            category_color1.push(obj);
-          });
-
           let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            chartData.categories,
+            color_arr,
+            false
+          );
           const old_data = getOldMethod(
-            category_color1,
+            category_color_arr,
             old_obj,
             color_arr,
             chartParam.color_name
           );
-
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
               old_obj: old_data
             },

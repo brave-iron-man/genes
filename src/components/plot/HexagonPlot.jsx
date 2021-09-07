@@ -13,7 +13,8 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   heatMapColor,
@@ -221,28 +222,19 @@ class HexagonPlot extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         if (category_color.length == 0 || name == "color_name") {
-          let category_color1 = [
-            { name: "lower", color: "", selected: true },
-            { name: "middle", color: "", selected: false },
-            { name: "high", color: "", selected: false }
-          ];
-          const backup_data = [...heatMapColor[chartParam.color_name]];
           if (name == "color_name" || category_color.length == 0) {
-            category_color1.forEach((item, index) => {
-              item.color = backup_data[index];
-            });
-
-            let color_arr = heatMapColor[chartParam.color_name];
+            let backup_data = [...heatMapColor[chartParam.color_name]];
+            const category_color_arr = getCategoryMethod({}, backup_data, true);
             const old_data = getOldMethod(
-              category_color1,
+              category_color_arr,
               old_obj,
-              color_arr,
+              backup_data,
               chartParam.color_name
             );
 
             this.setState(
               {
-                category_color: category_color1,
+                category_color: category_color_arr,
                 resetColor: true,
                 old_obj: old_data
               },

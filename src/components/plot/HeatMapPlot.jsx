@@ -15,7 +15,8 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   AdjustmentListContainer,
@@ -331,27 +332,18 @@ class HeatMapPlot extends Component {
           name == "color_name" ||
           this.state.uploadRender == "re"
         ) {
-          let category_color1 = [
-            { name: "lower", color: "", selected: true },
-            { name: "middle", color: "", selected: false },
-            { name: "high", color: "", selected: false }
-          ];
-          const backup_data = [...heatMapColor[chartParam.color_name]];
-          category_color1.forEach((item, index) => {
-            item.color = backup_data[index];
-          });
-
-          let color_arr = heatMapColor[chartParam.color_name];
+          let backup_data = [...heatMapColor[chartParam.color_name]];
+          const category_color_arr = getCategoryMethod({}, backup_data, true);
           const old_data1 = getOldMethod(
-            category_color1,
+            category_color_arr,
             old_obj1,
-            color_arr,
+            backup_data,
             chartParam.color_name
           );
 
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
               old_obj1: old_data1
             },
@@ -368,18 +360,14 @@ class HeatMapPlot extends Component {
           name == "group_color" ||
           this.state.uploadRender == "re"
         ) {
-          let category_color_group1 = [];
-          uniqueArr.forEach((item, index) => {
-            let obj = {};
-            obj.name = item;
-            obj.color = valueArr[chartParam.group_color][index];
-            obj["selected"] = index == 0 ? true : false;
-            category_color_group1.push(obj);
-          });
-
           let color_arr = valueArr[chartParam.group_color];
+          const category_color_arr = getCategoryMethod(
+            uniqueArr,
+            color_arr,
+            false
+          );
           const old_data2 = getOldMethod(
-            category_color_group1,
+            category_color_arr,
             old_obj2,
             color_arr,
             chartParam.group_color
@@ -387,7 +375,7 @@ class HeatMapPlot extends Component {
 
           this.setState(
             {
-              category_color_group: category_color_group1,
+              category_color_group: category_color_arr,
               resetColor_group: true,
               old_obj2: old_data2
             },
@@ -2248,10 +2236,6 @@ class HeatMapPlot extends Component {
     }
   };
 
-  // formValueChangeGroup = value => {
-  //   this.formValueChange(value, "group_color", "chartParam");
-  // };
-
   modalContentGroup = () => {
     this.setState({
       modalVisible_group: true
@@ -2272,7 +2256,7 @@ class HeatMapPlot extends Component {
         chartParam: chartParam,
         modalVisible_group: false,
         category_color_group: old_obj.category_color,
-        old_obj1: old_obj
+        old_obj2: old_obj
       },
       () => {
         this.resizeChange();
@@ -2300,7 +2284,7 @@ class HeatMapPlot extends Component {
         chartParam: chartParam,
         modalVisible: false,
         category_color: old_obj.category_color,
-        old_obj2: old_obj
+        old_obj1: old_obj
       },
       () => {
         this.resizeChange();

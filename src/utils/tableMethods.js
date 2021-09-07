@@ -588,25 +588,52 @@ const getOldMethod = (category_color, old_obj, color_arr, color_name) => {
       pick_color = item.color;
     }
   });
-  if (!old_obj.pick_color) {
-    let column_color = [];
-    color_arr.forEach(item => {
-      let obj = {};
-      obj.color = item;
-      if (pick_color == item) {
-        obj.selected = true;
-      } else {
-        obj.selected = false;
-      }
-      column_color.push(obj);
-    });
-    old_obj.category_color = category_color;
-    old_obj.pick_color = pick_color;
-    old_obj.checkAll = false;
-    old_obj.color_name = color_name;
-    old_obj.column_color = column_color;
-  }
+  // if (!old_obj.pick_color) {
+  let column_color = [];
+  color_arr.forEach(item => {
+    let obj = {};
+    obj.color = item;
+    if (pick_color == item) {
+      obj.selected = true;
+    } else {
+      obj.selected = false;
+    }
+    column_color.push(obj);
+  });
+  old_obj.category_color = category_color;
+  old_obj.pick_color = pick_color;
+  old_obj.checkAll = false;
+  old_obj.color_name = color_name;
+  old_obj.column_color = column_color;
+  // }
   return old_obj;
+};
+
+const getCategoryMethod = (arr, color_arr, isCor, name) => {
+  let category_color = [];
+  if (isCor) {
+    category_color = [
+      { name: "lower", color: "", selected: true },
+      { name: "middle", color: "", selected: false },
+      { name: "high", color: "", selected: false }
+    ];
+    category_color.forEach((item, index) => {
+      item.color = color_arr[index];
+    });
+  } else {
+    arr.forEach((item, index) => {
+      let obj = {};
+      if (name) {
+        obj["name"] = item[name];
+      } else {
+        obj["name"] = item;
+      }
+      obj["color"] = color_arr[index];
+      obj["selected"] = index == 0 ? true : false;
+      category_color.push(obj);
+    });
+  }
+  return category_color;
 };
 
 export {
@@ -637,5 +664,6 @@ export {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 };

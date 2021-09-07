@@ -23,7 +23,8 @@ import {
   removeColPickMethod,
   getGroupMethod,
   getRepeatColor,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { sparseCurve_data } from "../../../utils/collapseData";
@@ -210,32 +211,19 @@ class SparseCurve extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
           let color = getRepeatColor(renameArr, valueArr[chartSet.color_name]);
-          renameArr.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = color[index];
-            obj["name"] = item;
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
-            category_color1.push(obj);
-          });
-
+          const category_color_arr = getCategoryMethod(renameArr, color, false);
           let color_arr = valueArr[chartSet.color_name];
           const old_data = getOldMethod(
-            category_color1,
+            category_color_arr,
             old_obj,
             color_arr,
             chartSet.color_name
           );
-
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
               old_obj: old_data
             },

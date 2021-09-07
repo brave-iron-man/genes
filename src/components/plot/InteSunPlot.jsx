@@ -13,7 +13,8 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   TagStyleComponent,
@@ -163,7 +164,6 @@ class InteSunPlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         let new_arr = [];
         if (category_color.length == 0 || name == "color_name") {
           plot_data.forEach(item => {
@@ -171,17 +171,15 @@ class InteSunPlot extends Component {
               new_arr.push(item);
             }
           });
-          new_arr.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
-            obj["name"] = item.name;
-            obj["selected"] = index == 0 ? true : false;
-            category_color1.push(obj);
-          });
-
           let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            new_arr,
+            color_arr,
+            false,
+            "name"
+          );
           const old_data = getOldMethod(
-            category_color1,
+            category_color_arr,
             old_obj,
             color_arr,
             chartParam.color_name
@@ -189,7 +187,7 @@ class InteSunPlot extends Component {
 
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
               old_obj: old_data
             },

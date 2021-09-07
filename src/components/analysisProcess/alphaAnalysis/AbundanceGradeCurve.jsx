@@ -24,7 +24,8 @@ import {
   getGroupMethod,
   stripscript,
   getRepeatColor,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { abundanceGradeCurve_data } from "../../../utils/collapseData";
@@ -199,26 +200,14 @@ class AbundanceGradeCurve extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
           let dataArr =
             chartSet.display_method == "group" ? colorGroupArr : samplesArr;
           let color = getRepeatColor(dataArr, valueArr[chartSet.color_name]);
-          dataArr.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = color[index];
-            obj["name"] = item;
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
-            category_color1.push(obj);
-          });
-
+          const category_color_arr = getCategoryMethod(dataArr, color, false);
           let color_arr = valueArr[chartSet.color_name];
           const old_data = getOldMethod(
-            category_color1,
+            category_color_arr,
             old_obj,
             color_arr,
             chartSet.color_name
@@ -226,7 +215,7 @@ class AbundanceGradeCurve extends Component {
 
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
               old_obj: old_data
             },

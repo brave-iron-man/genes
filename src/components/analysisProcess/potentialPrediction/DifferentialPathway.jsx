@@ -17,7 +17,8 @@ import {
   searchMethod,
   debounce,
   getGroupMethod,
-  getOldMethod
+  getOldMethod,
+  getCategoryMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -273,23 +274,14 @@ class DifferentialPathway extends Component {
               color = color.concat(backup_color);
             }
           });
-
-          let category_color1 = [];
-          chart_columns.forEach((item, index) => {
-            let obj = {};
-            obj.name = item;
-            obj.color = color[index];
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
-            category_color1.push(obj);
-          });
-
           let color_arr = valueArr[chartSet.color_name];
+          const category_color_arr = getCategoryMethod(
+            chart_columns,
+            color_arr,
+            false
+          );
           const old_data1 = getOldMethod(
-            category_color1,
+            category_color_arr,
             old_obj1,
             color_arr,
             chartSet.color_name
@@ -297,7 +289,7 @@ class DifferentialPathway extends Component {
 
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
               old_obj1: old_data1
             },
@@ -322,22 +314,15 @@ class DifferentialPathway extends Component {
             }
           });
 
-          let category_color_group1 = [];
-          groupArr.forEach((item, index) => {
-            let obj = {};
-            obj.name = item.group;
-            obj.color = color_group[index];
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
-            category_color_group1.push(obj);
-          });
-
+          const category_color_arr = getCategoryMethod(
+            groupArr,
+            color_group,
+            false,
+            "group"
+          );
           let color_arr = valueArr[chartSet.group_color_name];
           const old_data2 = getOldMethod(
-            category_color_group1,
+            category_color_arr,
             old_obj2,
             color_arr,
             chartSet.group_color_name
@@ -345,7 +330,7 @@ class DifferentialPathway extends Component {
 
           this.setState(
             {
-              category_color_group: category_color_group1,
+              category_color_group: category_color_arr,
               resetColor_group: true,
               old_obj2: old_data2
             },
