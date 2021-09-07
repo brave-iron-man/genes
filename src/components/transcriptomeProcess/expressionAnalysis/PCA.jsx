@@ -774,24 +774,22 @@ class PCA extends Component {
             pick_color = item.color;
           }
         });
-        if (!old_obj.pick_color) {
-          let column_color = [];
-          valueArr[value].forEach(item => {
-            let obj = {};
-            obj.color = item;
-            if (pick_color == item) {
-              obj.selected = true;
-            } else {
-              obj.selected = false;
-            }
-            column_color.push(obj);
-          });
-          old_obj.category_color = category_color1;
-          old_obj.pick_color = pick_color;
-          old_obj.checkAll = false;
-          old_obj.color_name = chartSet.color_name;
-          old_obj.column_color = column_color;
-        }
+        let column_color = [];
+        valueArr[value].forEach(item => {
+          let obj = {};
+          obj.color = item;
+          if (pick_color == item) {
+            obj.selected = true;
+          } else {
+            obj.selected = false;
+          }
+          column_color.push(obj);
+        });
+        old_obj.category_color = category_color1;
+        old_obj.pick_color = pick_color;
+        old_obj.checkAll = false;
+        old_obj.color_name = chartSet.color_name;
+        old_obj.column_color = column_color;
 
         this.setState(
           {
@@ -3201,24 +3199,22 @@ class PCA extends Component {
               pick_color = item.color;
             }
           });
-          if (!old_obj.pick_color) {
-            let column_color = [];
-            valueArr[chartSet.color_name].forEach(item => {
-              let obj = {};
-              obj.color = item;
-              if (pick_color == item) {
-                obj.selected = true;
-              } else {
-                obj.selected = false;
-              }
-              column_color.push(obj);
-            });
-            old_obj.category_color = category_color1;
-            old_obj.pick_color = pick_color;
-            old_obj.checkAll = false;
-            old_obj.color_name = chartSet.color_name;
-            old_obj.column_color = column_color;
-          }
+          let column_color = [];
+          valueArr[chartSet.color_name].forEach(item => {
+            let obj = {};
+            obj.color = item;
+            if (pick_color == item) {
+              obj.selected = true;
+            } else {
+              obj.selected = false;
+            }
+            column_color.push(obj);
+          });
+          old_obj.category_color = category_color1;
+          old_obj.pick_color = pick_color;
+          old_obj.checkAll = false;
+          old_obj.color_name = chartSet.color_name;
+          old_obj.column_color = column_color;
 
           this.setState(
             {
@@ -3493,24 +3489,23 @@ class PCA extends Component {
               pick_color = item.color;
             }
           });
-          if (!old_obj.pick_color) {
-            let column_color = [];
-            valueArr[chartSet.color_name].forEach(item => {
-              let obj = {};
-              obj.color = item;
-              if (pick_color == item) {
-                obj.selected = true;
-              } else {
-                obj.selected = false;
-              }
-              column_color.push(obj);
-            });
-            old_obj.category_color = category_color1;
-            old_obj.pick_color = pick_color;
-            old_obj.checkAll = false;
-            old_obj.color_name = chartSet.color_name;
-            old_obj.column_color = column_color;
-          }
+          let column_color = [];
+          valueArr[chartSet.color_name].forEach(item => {
+            let obj = {};
+            obj.color = item;
+            if (pick_color == item) {
+              obj.selected = true;
+            } else {
+              obj.selected = false;
+            }
+            column_color.push(obj);
+          });
+          old_obj.category_color = category_color1;
+          old_obj.pick_color = pick_color;
+          old_obj.checkAll = false;
+          old_obj.color_name = chartSet.color_name;
+          old_obj.column_color = column_color;
+
           this.setState(
             {
               category_color: category_color1,
@@ -3579,24 +3574,22 @@ class PCA extends Component {
               pick_color = item.color;
             }
           });
-          if (!old_obj.pick_color) {
-            let column_color = [];
-            valueArr[chartSet.color_name].forEach(item => {
-              let obj = {};
-              obj.color = item;
-              if (pick_color == item) {
-                obj.selected = true;
-              } else {
-                obj.selected = false;
-              }
-              column_color.push(obj);
-            });
-            old_obj.category_color = category_color1;
-            old_obj.pick_color = pick_color;
-            old_obj.checkAll = false;
-            old_obj.color_name = chartSet.color_name;
-            old_obj.column_color = column_color;
-          }
+          let column_color = [];
+          valueArr[chartSet.color_name].forEach(item => {
+            let obj = {};
+            obj.color = item;
+            if (pick_color == item) {
+              obj.selected = true;
+            } else {
+              obj.selected = false;
+            }
+            column_color.push(obj);
+          });
+          old_obj.category_color = category_color1;
+          old_obj.pick_color = pick_color;
+          old_obj.checkAll = false;
+          old_obj.color_name = chartSet.color_name;
+          old_obj.column_color = column_color;
 
           this.setState(
             {
