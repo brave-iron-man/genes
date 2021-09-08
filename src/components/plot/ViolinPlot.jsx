@@ -35,6 +35,13 @@ import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
 
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  }
+];
+
 class ViolinPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -830,15 +837,9 @@ class ViolinPlot extends Component {
     }
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
-    });
-  };
-
-  handleCancel = () => {
-    this.setState({
-      modalVisible: false
+      modalVisible: value
     });
   };
 
@@ -885,20 +886,12 @@ class ViolinPlot extends Component {
       old_obj
     } = this.state;
 
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-      </Menu>
-    );
-
     return (
       <div className="plot bar-plot">
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
@@ -914,23 +907,11 @@ class ViolinPlot extends Component {
               helpBool={true}
               title="小提琴图"
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
-            <div
-              className="plot-content-img-box"
-              id="plot-content-img-box"
-              style={{ position: "relative" }}
-            >
-              <div className="menu-down-container">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
-              </div>
+            <div className="plot-content-img-box" id="plot-content-img-box">
               <div className="plot-content-img-download">
                 <div
                   id="mountNode"

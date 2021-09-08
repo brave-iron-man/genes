@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { message, Menu, Dropdown, Icon } from "antd";
+import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -18,7 +18,8 @@ import {
   ChartRadioComponent,
   ChartSelectIconPlot,
   ChartSliderInputPlot,
-  getTokenFn
+  getTokenFn,
+  downloadImgTableOtherArr
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -677,19 +678,6 @@ class CorHeatmap extends Component {
       updateState,
       updateTxt
     } = this.state;
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="table">
-          <a onClick={() => this.downloadButton("table")}>结果表格</a>
-        </Menu.Item>
-      </Menu>
-    );
     return (
       <div className="plot flower-plot">
         <div className="plot-content">
@@ -698,26 +686,11 @@ class CorHeatmap extends Component {
               helpBool={true}
               helpTitle="查看帮助"
               title="关联热图"
+              downloadState={true}
+              downloadArr={downloadImgTableOtherArr}
+              downloadButton={this.downloadButton}
             />
             <div className="plot-content-img-box">
-              <div
-                style={{
-                  width: "20px",
-                  position: "absolute",
-                  right: "0px",
-                  top: "5px"
-                }}
-              >
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
-              </div>
               <div
                 style={{ marginTop: "35px", height: "90%", overflow: "auto" }}
               >

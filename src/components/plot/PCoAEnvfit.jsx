@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Checkbox, message, Menu, Dropdown, Icon } from "antd";
+import { Input, Checkbox, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -24,7 +24,8 @@ import {
   ChartSelectPlotType,
   ChartSelectPlot,
   ChartRadioComponent,
-  getTokenFn
+  getTokenFn,
+  downloadImgTableOtherArr
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -1048,19 +1049,6 @@ class PCoAEnvfit extends Component {
       updateTxt
     } = this.state;
 
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="table">
-          <a onClick={() => this.downloadButton("table")}>结果表格</a>
-        </Menu.Item>
-      </Menu>
-    );
     return (
       <div className="plot flower-plot">
         <div className="plot-content">
@@ -1069,22 +1057,13 @@ class PCoAEnvfit extends Component {
               helpBool={true}
               helpTitle="查看帮助"
               title="PCoA-envfit分析"
+              downloadState={true}
+              downloadArr={downloadImgTableOtherArr}
+              downloadButton={this.downloadButton}
             />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
                 <Zmage className="zmage-container" src={project_path} />
-              </div>
-
-              <div className="menu-down-container menu-down-container-other">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
               </div>
             </div>
           </div>

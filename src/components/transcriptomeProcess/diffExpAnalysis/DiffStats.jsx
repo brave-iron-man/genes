@@ -1139,15 +1139,9 @@ class DiffStats extends Component {
     });
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
-    });
-  };
-
-  handleCancel = () => {
-    this.setState({
-      modalVisible: false
+      modalVisible: value
     });
   };
 
@@ -1207,7 +1201,7 @@ class DiffStats extends Component {
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
@@ -1460,7 +1454,7 @@ class DiffStats extends Component {
                             <IconFontSymbol
                               icon={"icon-add_group"}
                               iconClass="icon-new-svg"
-                              onClick={this.modalContent}
+                              onClick={() => this.modalContent(true)}
                             />
                           </div>
                           <div

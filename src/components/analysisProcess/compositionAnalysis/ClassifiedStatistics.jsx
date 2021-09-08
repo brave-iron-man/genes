@@ -1236,15 +1236,9 @@ class ClassifiedStatistics extends Component {
     this.taxaStatsPlot(params, "delete");
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
-    });
-  };
-
-  handleCancel = () => {
-    this.setState({
-      modalVisible: false
+      modalVisible: value
     });
   };
 
@@ -1297,7 +1291,7 @@ class ClassifiedStatistics extends Component {
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
@@ -1527,7 +1521,7 @@ class ClassifiedStatistics extends Component {
                             <IconFontSymbol
                               icon={"icon-add_group"}
                               iconClass="icon-new-svg"
-                              onClick={this.modalContent}
+                              onClick={() => this.modalContent(true)}
                             />
                           </div>
                           <div className="form-details">

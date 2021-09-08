@@ -3,7 +3,7 @@ import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
-import { Menu, Dropdown, Icon, message } from "antd";
+import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -27,7 +27,8 @@ import {
   ChartRadioComponent,
   ChartSelectPlot,
   ChartSliderInputPlot,
-  getTokenFn
+  getTokenFn,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -693,15 +694,9 @@ class AreaChart extends Component {
     }
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
-    });
-  };
-
-  handleCancel = () => {
-    this.setState({
-      modalVisible: false
+      modalVisible: value
     });
   };
 
@@ -750,29 +745,12 @@ class AreaChart extends Component {
       old_obj
     } = this.state;
 
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="jpg">
-          <a onClick={() => this.downloadButton("jpg")}>下载 JPEG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="svg">
-          <a onClick={() => this.downloadButton("svg")}>下载 SVG 文件</a>
-        </Menu.Item>
-      </Menu>
-    );
-
     return (
       <div className="plot bar-plot">
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
@@ -783,25 +761,14 @@ class AreaChart extends Component {
           }}
         />
         <div className="plot-content">
-          <div className="plot-content-item1" style={{ position: "relative" }}>
-            <div
-              className="menu-down-container"
-              style={{ right: "30px", top: "100px" }}
-            >
-              <Dropdown overlay={downMenu} placement="bottomCenter">
-                <Icon
-                  type="menu"
-                  style={{
-                    fontSize: "20px",
-                    cursor: "pointer"
-                  }}
-                />
-              </Dropdown>
-            </div>
+          <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
               title="交互面积图"
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
             <div
               className="plot-content-img-box"

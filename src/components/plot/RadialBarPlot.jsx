@@ -998,15 +998,9 @@ class RadialBarPlot extends Component {
     }
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
-    });
-  };
-
-  handleCancel = () => {
-    this.setState({
-      modalVisible: false
+      modalVisible: value
     });
   };
 
@@ -1065,7 +1059,7 @@ class RadialBarPlot extends Component {
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,

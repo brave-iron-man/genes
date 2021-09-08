@@ -271,7 +271,7 @@ class ColorModalComponent extends Component {
         checkAll: old_obj.checkAll
       });
     }
-    this.props.handleCancel();
+    this.props.handleCancel(false);
   };
 
   handleOk = () => {

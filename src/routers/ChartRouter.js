@@ -235,6 +235,9 @@ const AsyncRectangleTreePlot = asyncComponent(() =>
 const AsyncSectorPlot = asyncComponent(() =>
   import("../components/plot/SectorPlot")
 );
+const AsyncScatterSingleAxis = asyncComponent(() =>
+  import("../components/plot/ScatterSingleAxis")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -433,6 +436,11 @@ class ChartRouter extends React.Component {
           component={AsyncRectangleTreePlot}
         />
         <Route exact path="/chart/SectorPlot" component={AsyncSectorPlot} />
+        <Route
+          exact
+          path="/chart/ScatterSingleAxis"
+          component={AsyncScatterSingleAxis}
+        />
       </Switch>
     );
   }

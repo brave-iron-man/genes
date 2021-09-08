@@ -106,7 +106,7 @@ const dataReorganization = (asvOtuData, isSort) => {
           if (a[name] !== undefined && b[name] !== undefined) {
             const condition = Number.isNaN(a[name] - b[name]);
             if (condition) {
-              return a[name].localeCompare(b[name]);
+              return a[name].toString().localeCompare(b[name].toString());
             } else {
               return a[name] - b[name];
             }
