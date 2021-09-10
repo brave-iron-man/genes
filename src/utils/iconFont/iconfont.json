@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24206373",
+      "name": "multi_bubble_chart",
+      "font_class": "multi_bubble_chart",
+      "unicode": "e8ef",
+      "unicode_decimal": 59631
+    },
+    {
+      "icon_id": "24206374",
+      "name": "folding_column",
+      "font_class": "folding_column",
+      "unicode": "e8f0",
+      "unicode_decimal": 59632
+    },
+    {
+      "icon_id": "24206375",
+      "name": "ROC",
+      "font_class": "ROC",
+      "unicode": "e8f1",
+      "unicode_decimal": 59633
+    },
+    {
       "icon_id": "24121600",
       "name": "wide_gap",
       "font_class": "wide_gap1",

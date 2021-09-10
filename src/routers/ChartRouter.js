@@ -235,8 +235,8 @@ const AsyncRectangleTreePlot = asyncComponent(() =>
 const AsyncSectorPlot = asyncComponent(() =>
   import("../components/plot/SectorPlot")
 );
-const AsyncScatterSingleAxis = asyncComponent(() =>
-  import("../components/plot/ScatterSingleAxis")
+const AsyncMultiBubblePlot = asyncComponent(() =>
+  import("../components/plot/MultiBubblePlot")
 );
 
 class ChartRouter extends React.Component {
@@ -438,8 +438,8 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/SectorPlot" component={AsyncSectorPlot} />
         <Route
           exact
-          path="/chart/ScatterSingleAxis"
-          component={AsyncScatterSingleAxis}
+          path="/chart/MultiBubblePlot"
+          component={AsyncMultiBubblePlot}
         />
       </Switch>
     );

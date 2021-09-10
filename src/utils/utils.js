@@ -530,7 +530,8 @@ export const fontTransform = {
   NtgaleRosePlot: "icon-a-Rosediagram",
   RadialBarPlot: "icon-yu_jue",
   SectorPlot: "icon-pie_chart1",
-  RectangleTreePlot: "icon-Rectangular_tree_diagram"
+  RectangleTreePlot: "icon-Rectangular_tree_diagram",
+  MultiBubblePlot: "icon-multi_bubble_chart"
 };
 
 // 匹配h1、h2标签、属性、内容

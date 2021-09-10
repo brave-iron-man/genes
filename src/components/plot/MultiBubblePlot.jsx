@@ -3,6 +3,7 @@ import * as echarts from "echarts";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import {
   debounceOther,
@@ -10,11 +11,15 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   TextStyleComponent,
   TagStyleComponent,
+  ChartSelectPlot,
+  ChartRadioComponent,
   valueArr,
   coloArr,
   ChartColorSelect,
@@ -53,7 +58,7 @@ const fontsize_list = [
   30
 ];
 
-class ScatterSingleAxis extends Component {
+class MultiBubblePlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -73,16 +78,26 @@ class ScatterSingleAxis extends Component {
       isFontweight: false,
       chartState: false,
       themeState: false,
+      xaxisState: false,
       tagState: false,
       chartParam: {
         color_name: "third_color",
-        opacity: 0.6
+        opacity: 0.6,
+        effect: true,
+        padding: 100,
+        size: 10
       },
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
         main_title_size: 14,
         main_title_color: "#000000"
+      },
+      xaxisParam: {
+        x_text_size: 12,
+        x_text_font: "Arial",
+        x_text_color: "#000000",
+        x_text_rotate: 0
       },
       tagParam: {
         tag_font: "Arial",
@@ -92,7 +107,10 @@ class ScatterSingleAxis extends Component {
       width: 0,
       height: 0,
       plot_data: [],
-      chartOpen: true
+      chartOpen: false,
+      category_color: [],
+      modalVisible: false,
+      old_obj: {}
     };
     this.timeOut = null;
     this.myChart = null;
@@ -100,10 +118,10 @@ class ScatterSingleAxis extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("ScatterSingleAxis")) {
+    if (getItem("MultiBubblePlot")) {
       this.setState(
         {
-          ...getItem("ScatterSingleAxis")
+          ...getItem("MultiBubblePlot")
         },
         () => {
           this.resizeChange();
@@ -120,10 +138,11 @@ class ScatterSingleAxis extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, themeParam, tagParam } = this.state;
+    let { chartParam, themeParam, xaxisParam, tagParam } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
+      xaxisParam: xaxisParam,
       tagParam: tagParam
     };
     handleFetchPostJson("/plottool/common_result/", {
@@ -140,6 +159,9 @@ class ScatterSingleAxis extends Component {
           }
           if (themeParam.hasOwnProperty(key)) {
             param["themeParam"][key] = value;
+          }
+          if (xaxisParam.hasOwnProperty(key)) {
+            param["xaxisParam"][key] = value;
           }
           if (tagParam.hasOwnProperty(key)) {
             param["tagParam"][key] = value;
@@ -169,11 +191,44 @@ class ScatterSingleAxis extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { category_color, chartParam, old_obj, plot_data } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let category = [];
+          plot_data.forEach(item => {
+            category.push(item.category);
+          });
+          let new_category = [...new Set(category)];
+          let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            new_category,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -181,6 +236,7 @@ class ScatterSingleAxis extends Component {
           },
           () => {
             this.createChart();
+            this.myChart.resize();
           }
         );
       }
@@ -223,12 +279,12 @@ class ScatterSingleAxis extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("ScatterSingleAxis");
+    removeItem("MultiBubblePlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=RectangleTreePlot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=MultiBubblePlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -250,7 +306,7 @@ class ScatterSingleAxis extends Component {
               plot_data: plot_data
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -303,44 +359,38 @@ class ScatterSingleAxis extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, themeParam, tagParam } = this.state;
+    const { chartParam, themeParam, xaxisParam, tagParam } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
-      this.updateMethod(param, name);
     } else if (param == "themeParam") {
       themeParam[name] = value;
-      this.updateMethod(param);
+    } else if (param == "xaxisParam") {
+      xaxisParam[name] = value;
     } else {
       tagParam[name] = value;
-      this.updateMethod(param);
     }
     this.setState(
       {
         chartParam: chartParam,
         themeParam: themeParam,
+        xaxisParam: xaxisParam,
         tagParam: tagParam
       },
       () => {
+        if (name == "color_name") {
+          this.resizeChange("color_name");
+        } else {
+          this.createChart();
+        }
         this.updateFn();
       }
     );
   };
 
-  updateMethod = (type, name) => {
-    const { chartParam, themeParam, tagParam } = this.state;
-    if (type == "chartParam") {
-      if (name == "color_name") {
-        this.createChart();
-      } else {
-      }
-    } else if (type == "themeParam") {
-    } else {
-    }
-  };
-
   colorSelectWrap = () => {
-    const { themeParam, tagParam } = this.state;
+    const { themeParam, tagParam, xaxisParam } = this.state;
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
     this.colorSelect(tagParam, "tag_color", ".tag-text-color");
   };
 
@@ -350,11 +400,7 @@ class ScatterSingleAxis extends Component {
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else {
-          this.updateMethod("tagParam");
-        }
+        this.createChart();
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();
@@ -366,15 +412,22 @@ class ScatterSingleAxis extends Component {
     const {
       chartParam,
       themeParam,
+      xaxisParam,
       tagParam,
       plot_file_path,
       project_id
     } = this.state;
     let params = {};
-    params.plot_param = Object.assign({}, chartParam, themeParam, tagParam);
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      tagParam
+    );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "ScatterSingleAxis";
+      params.plot_name = "MultiBubblePlot";
     } else {
       params.project_id = project_id;
     }
@@ -408,7 +461,7 @@ class ScatterSingleAxis extends Component {
             },
             () => {
               this.saveArg();
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -423,23 +476,23 @@ class ScatterSingleAxis extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   saveArg = () => {
@@ -447,6 +500,7 @@ class ScatterSingleAxis extends Component {
     const plotparams = {
       chartParam: stateValue.chartParam,
       themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
       tagParam: stateValue.tagParam,
       data: stateValue.data,
       columns: stateValue.columns,
@@ -458,22 +512,117 @@ class ScatterSingleAxis extends Component {
       chartOpen: stateValue.chartOpen,
       tab: stateValue.tab
     };
-    setItem("ScatterSingleAxis", plotparams);
+    setItem("MultiBubblePlot", plotparams);
   };
 
   createChart = () => {
-    const { chartParam, themeParam, tagParam, plot_data } = this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      tagParam,
+      category_color,
+      plot_data
+    } = this.state;
 
-    const chartDom = document.getElementById("ScatterSingleAxis");
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+
+    let category = [],
+      xAxis_arr = [],
+      data_value = [],
+      size = chartParam.size;
+    plot_data.forEach(item => {
+      category.push(item.category);
+      xAxis_arr.push(item.x);
+    });
+    let new_category = [...new Set(category)],
+      new_xAxis_arr = [...new Set(xAxis_arr)],
+      all_value = [];
+    plot_data.forEach(item => {
+      let arr = [];
+      arr[0] = new_category.indexOf(item.category);
+      arr[1] = item.value;
+      all_value.push(item.value);
+      data_value.push(arr);
+    });
+    let total = all_value.reduce((prev, next) => {
+      return prev + next;
+    }, 0);
+    let average = total / data_value.length;
+
+    const chartDom = document.getElementById("MultiBubblePlot");
     this.myChart = echarts.init(chartDom, null, { renderer: "svg" });
-    let option = {};
+    let option = {
+      color: colors,
+      title: [],
+      tooltip: {
+        show: true
+      },
+      singleAxis: [],
+      series: []
+    };
+    new_category.forEach((day, idx) => {
+      option.title.push({
+        textBaseline: "middle",
+        top: ((idx + 0.7) * 100) / 7 + 2 + "%",
+        text: day,
+        textStyle: {
+          fontSize: tagParam.tag_size,
+          fontFamily: tagParam.tag_font,
+          color: tagParam.tag_color
+        }
+      });
+      option.singleAxis.push({
+        left: chartParam.padding,
+        type: "category",
+        boundaryGap: false,
+        data: new_xAxis_arr,
+        top: (idx * 100) / 7 + 9 + "%",
+        height: 100 / 7 - 10 + "%",
+        splitLine: {
+          show: false
+        },
+        axisLabel: {
+          fontSize: xaxisParam.x_text_size,
+          fontFamily: xaxisParam.x_text_font,
+          color: xaxisParam.x_text_color,
+          rotate: -xaxisParam.x_text_rotate
+        }
+      });
+      option.series.push({
+        singleAxisIndex: idx,
+        coordinateSystem: "singleAxis",
+        type: chartParam.effect ? "effectScatter" : "scatter",
+        data: [],
+        itemStyle: {
+          opacity: chartParam.opacity
+        },
+        symbolSize: dataItem => {
+          return (dataItem * size) / average;
+        }
+      });
+    });
+    option.title.push({
+      text: themeParam.main_title,
+      left: "center",
+      top: "3%",
+      textStyle: {
+        fontSize: themeParam.main_title_size,
+        fontFamily: themeParam.main_title_font,
+        color: themeParam.main_title_color
+      }
+    });
+    data_value.forEach(dataItem => {
+      option.series[dataItem[0]].data.push(dataItem[1]);
+    });
     this.myChart.setOption(option);
   };
 
   downloadButton = value => {
-    const svg = document
-      .querySelector("#ScatterSingleAxis")
-      .querySelector("svg");
+    const svg = document.querySelector("#MultiBubblePlot").querySelector("svg");
     svg.removeAttribute("style");
     const width = svg.clientWidth;
     const height = svg.clientHeight;
@@ -523,6 +672,28 @@ class ScatterSingleAxis extends Component {
     }
   };
 
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -540,16 +711,35 @@ class ScatterSingleAxis extends Component {
       isFontweight,
       chartParam,
       themeParam,
+      xaxisParam,
       tagParam,
       chartOpen,
       chartState,
       themeState,
+      xaxisState,
       tagState,
-      downloadUrl
+      downloadUrl,
+      resetColor,
+      category_color,
+      old_obj,
+      modalVisible
     } = this.state;
 
     return (
       <div className="plot bar-plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -561,17 +751,11 @@ class ScatterSingleAxis extends Component {
               downloadButton={this.downloadButton}
             />
 
-            <div
-              className="plot-content-img-box"
-              id="plot-content-img-box"
-              style={{
-                position: "relative"
-              }}
-            >
+            <div className="plot-content-img-box" id="plot-content-img-box">
               <div className="plot-content-img-download">
                 <div
-                  className="ScatterSingleAxis"
-                  id="ScatterSingleAxis"
+                  className="MultiBubblePlot"
+                  id="MultiBubblePlot"
                   style={{ width: width, height: height, marginTop: "20px" }}
                 ></div>
               </div>
@@ -617,6 +801,21 @@ class ScatterSingleAxis extends Component {
                     param_name: "chartParam",
                     name: "color_name",
                     selectList: coloArr,
+                    formValueChange: this.formValueChange,
+                    modalContent: this.modalContent,
+                    isModal: true
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    name: "effect",
+                    param: chartParam,
+                    param_name: "chartParam",
+                    element_name: "气泡类型",
+                    radioArr: [
+                      { name: "波纹散点", value: true },
+                      { name: "普通散点", value: false }
+                    ],
                     formValueChange: this.formValueChange
                   }}
                 />
@@ -630,6 +829,18 @@ class ScatterSingleAxis extends Component {
                     min: 0,
                     max: 1,
                     step: 0.01
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "size",
+                    element_name: "气泡大小",
+                    formValueChange: this.formValueChange,
+                    min: 1,
+                    max: 50,
+                    step: 1
                   }}
                 />
               </CommonSetList>
@@ -660,12 +871,47 @@ class ScatterSingleAxis extends Component {
 
               <CommonSetList
                 {...{
+                  commonState: xaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("xaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "X轴设置"
+                }}
+              >
+                <TagStyleComponent
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    text_font: "x_text_font",
+                    text_size: "x_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "xaxis-text-color",
+                    color_key: "x_text_color",
+                    isTag: true
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    name: "x_text_rotate",
+                    element_name: "角度",
+                    selectArr: [0, 45, 60, 90],
+                    formValueChange: this.formValueChange,
+                    style: { paddingTop: 0 }
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
                   commonState: tagState,
                   diagramFn: () => {
                     this.diagramFn("tagState");
                   },
                   chartOpen: chartOpen,
-                  name: "标签设置"
+                  name: "Y轴设置"
                 }}
               >
                 <TagStyleComponent
@@ -677,11 +923,24 @@ class ScatterSingleAxis extends Component {
                     formValueChange: this.formValueChange,
                     classType: "tag-text-color",
                     color_key: "tag_color",
-                    style: { display: "none" },
-                    fontsize_list: fontsize_list,
-                    styleOther: { marginTop: "30px" }
+                    fontsize_list: fontsize_list
                   }}
                 />
+                <div>
+                  <div className="third-title tag-common-plot">间距设置</div>
+                  <ChartSliderInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "padding",
+                      element_name: "图间距",
+                      formValueChange: this.formValueChange,
+                      min: 0,
+                      max: 200,
+                      step: 1
+                    }}
+                  />
+                </div>
               </CommonSetList>
             </AdjustmentListContainer>
           </div>
@@ -691,4 +950,4 @@ class ScatterSingleAxis extends Component {
   }
 }
 
-export default ScatterSingleAxis;
+export default MultiBubblePlot;
