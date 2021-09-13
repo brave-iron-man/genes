@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24292168",
+      "name": "ripple",
+      "font_class": "ripple",
+      "unicode": "e8f5",
+      "unicode_decimal": 59637
+    },
+    {
+      "icon_id": "24286754",
+      "name": "big_bubbles",
+      "font_class": "big_bubbles",
+      "unicode": "e8f7",
+      "unicode_decimal": 59639
+    },
+    {
+      "icon_id": "24286755",
+      "name": "small_bubbles",
+      "font_class": "small_bubbles",
+      "unicode": "e8f8",
+      "unicode_decimal": 59640
+    },
+    {
+      "icon_id": "24286748",
+      "name": "g_little_bit",
+      "font_class": "g_little_bit",
+      "unicode": "e8f4",
+      "unicode_decimal": 59636
+    },
+    {
+      "icon_id": "24286710",
+      "name": "little_bit",
+      "font_class": "little_bit",
+      "unicode": "e8f3",
+      "unicode_decimal": 59635
+    },
+    {
+      "icon_id": "24286713",
+      "name": "g_ripple",
+      "font_class": "g_ripple",
+      "unicode": "e8f6",
+      "unicode_decimal": 59638
+    },
+    {
+      "icon_id": "24270140",
+      "name": "bullet",
+      "font_class": "bullet",
+      "unicode": "e8f2",
+      "unicode_decimal": 59634
+    },
+    {
       "icon_id": "24206373",
       "name": "multi_bubble_chart",
       "font_class": "multi_bubble_chart",

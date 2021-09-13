@@ -19,7 +19,7 @@ import {
   TextStyleComponent,
   TagStyleComponent,
   ChartSelectPlot,
-  ChartRadioComponent,
+  ChartSelectPlotType,
   valueArr,
   coloArr,
   ChartColorSelect,
@@ -38,6 +38,21 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
+
+const imageTypeArr = [
+  {
+    icon: "icon-g_ripple",
+    selectIcon: "icon-ripple",
+    name: "波纹散点",
+    value: true
+  },
+  {
+    icon: "icon-g_little_bit",
+    selectIcon: "icon-little_bit",
+    name: "普通散点",
+    value: false
+  }
+];
 
 const fontsize_list = [
   15,
@@ -806,16 +821,12 @@ class MultiBubblePlot extends Component {
                     isModal: true
                   }}
                 />
-                <ChartRadioComponent
+                <ChartSelectPlotType
                   {...{
+                    imageTypeArr: imageTypeArr,
                     name: "effect",
                     param: chartParam,
                     param_name: "chartParam",
-                    element_name: "气泡类型",
-                    radioArr: [
-                      { name: "波纹散点", value: true },
-                      { name: "普通散点", value: false }
-                    ],
                     formValueChange: this.formValueChange
                   }}
                 />
@@ -828,7 +839,8 @@ class MultiBubblePlot extends Component {
                     formValueChange: this.formValueChange,
                     min: 0,
                     max: 1,
-                    step: 0.01
+                    step: 0.01,
+                    style: { marginTop: 5 }
                   }}
                 />
                 <ChartSliderInputPlot
@@ -838,6 +850,8 @@ class MultiBubblePlot extends Component {
                     name: "size",
                     element_name: "气泡大小",
                     formValueChange: this.formValueChange,
+                    prevIcon: "icon-small_bubbles",
+                    nextIcon: "icon-big_bubbles",
                     min: 1,
                     max: 50,
                     step: 1
