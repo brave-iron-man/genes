@@ -1,16 +1,8 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import {
-  Select,
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Tabs,
-  Slider,
-  Modal
-} from "antd";
+import { message, Tabs, Slider } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
 import { colorPrefix } from "../../utils/utils";
 import {
@@ -19,7 +11,8 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod
 } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
@@ -40,9 +33,9 @@ import {
   ChartSelectPlot,
   ChartRadioComponent,
   ChartInputPlot,
-  getTokenFn
+  getTokenFn,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -51,7 +44,6 @@ import {
 import $ from "jquery";
 import "../../style/goEnrichmentPlot";
 
-const { Option } = Select;
 const { TabPane } = Tabs;
 const imageTypeArr = [
   {
@@ -190,10 +182,10 @@ class KeggEnrichmentPlot extends Component {
       second_y_max_length: 0,
       plot_data: {},
       selectedValue: ["v", "h"],
-      new_category_color: [],
-      new_column_color: [],
-      pick_color: "#000000",
-      chartOpen: false
+      chartOpen: false,
+      category_color: [],
+      modalVisible: false,
+      old_obj: {}
     };
     this.uploadTimeout = null;
   }
@@ -311,7 +303,8 @@ class KeggEnrichmentPlot extends Component {
       plot_data,
       bar_margin,
       chartParam,
-      new_category_color
+      category_color,
+      old_obj
     } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
 
@@ -325,9 +318,8 @@ class KeggEnrichmentPlot extends Component {
       return d;
     });
 
-    let new_category_color1 = [];
-    let new_column_color1 = [];
-    if (new_category_color.length == 0 || name == "color_name") {
+    let category_color1 = [];
+    if (category_color.length == 0 || name == "color_name") {
       let new_color_arr = [...valueArr[chartParam.color_name]].splice(
         0,
         [...new Set([...plot_data.category])].length
@@ -338,19 +330,29 @@ class KeggEnrichmentPlot extends Component {
         obj["color"] = item;
         obj["name"] = new_category[index];
         obj["selected"] = index == 0 ? true : false;
-        new_category_color1.push(obj);
+        category_color1.push(obj);
       });
 
-      valueArr[chartParam.color_name].forEach((item, index) => {
-        let obj = {};
-        obj["color"] = item;
-        obj["selected"] = index == 0 ? true : false;
-        new_column_color1.push(obj);
-      });
-      this.setState({
-        new_category_color: new_category_color1,
-        new_column_color: new_column_color1
-      });
+      let color_arr = valueArr[chartParam.color_name];
+      const old_data = getOldMethod(
+        category_color1,
+        old_obj,
+        color_arr,
+        chartParam.color_name
+      );
+
+      this.setState(
+        {
+          category_color: category_color1,
+          resetColor: true,
+          old_obj: old_data
+        },
+        () => {
+          this.setState({
+            resetColor: false
+          });
+        }
+      );
     }
 
     const maxWidth = maxLength * chartParam.coefficient;
@@ -980,13 +982,7 @@ class KeggEnrichmentPlot extends Component {
   };
 
   fixColor = val => {
-    let {
-      themeParam,
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      pick_color
-    } = this.state;
+    let { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
     if (val == ".theme-color") {
       return colorPrefix(themeParam.main_title_color);
     } else if (val == ".chartparam-color") {
@@ -999,8 +995,6 @@ class KeggEnrichmentPlot extends Component {
       return colorPrefix(xaxisParam.x_text_color);
     } else if (val == ".yaxis-text-color") {
       return colorPrefix(yaxisParam.y_text_color);
-    } else {
-      return colorPrefix(pick_color);
     }
   };
 
@@ -1014,10 +1008,7 @@ class KeggEnrichmentPlot extends Component {
           themeParam,
           chartParam,
           xaxisParam,
-          yaxisParam,
-          pick_color,
-          new_category_color,
-          new_column_color
+          yaxisParam
         } = this.state;
         if (val == ".theme-color") {
           themeParam[imageType ? "main_title_color" : "main_title_color2"] =
@@ -1040,20 +1031,6 @@ class KeggEnrichmentPlot extends Component {
         } else if (val == ".yaxis-text-color") {
           yaxisParam[imageType ? "y_text_color" : "y_text_color2"] = "#" + hex;
           this.updateMethodTag("yaxisParam", imageType ? "bar" : "factor");
-        } else {
-          pick_color = "#" + hex;
-          new_category_color.forEach(item => {
-            if (item.selected) {
-              item.color = pick_color;
-            }
-          });
-          new_column_color.forEach(item => {
-            if (item.color == pick_color) {
-              item.selected = true;
-            } else {
-              item.selected = false;
-            }
-          });
         }
         this.setState(
           {
@@ -1061,10 +1038,7 @@ class KeggEnrichmentPlot extends Component {
             chartParam: chartParam,
             themeParam: themeParam,
             xaxisParam: xaxisParam,
-            yaxisParam: yaxisParam,
-            pick_color: pick_color,
-            new_category_color: new_category_color,
-            new_column_color: new_column_color
+            yaxisParam: yaxisParam
           },
           () => {
             this.updateFn();
@@ -1122,7 +1096,7 @@ class KeggEnrichmentPlot extends Component {
       rectHeight,
       maxlogPvalue,
       plot_data,
-      new_category_color
+      category_color
     } = this.state;
     let data = this.dataMethod(plot_data);
     d3.selectAll(".charts").select("svg").remove();
@@ -1153,7 +1127,7 @@ class KeggEnrichmentPlot extends Component {
       .attr("width", 15)
       .attr("height", 15)
       .attr("fill", (d, index) => {
-        return new_category_color[index].color;
+        return category_color[index].color;
       });
 
     legend_container
@@ -1266,8 +1240,7 @@ class KeggEnrichmentPlot extends Component {
           d3.select(".tool-tips-container").style("display", "none");
         })
         .attr("fill", d => {
-          return new_category_color[data.category.indexOf(d.category_tips)]
-            .color;
+          return category_color[data.category.indexOf(d.category_tips)].color;
         })
         .transition()
         .duration(1000)
@@ -1423,8 +1396,7 @@ class KeggEnrichmentPlot extends Component {
           d3.select(".tool-tips-container").style("display", "none");
         })
         .attr("fill", d => {
-          return new_category_color[data.category.indexOf(d.category_tips)]
-            .color;
+          return category_color[data.category.indexOf(d.category_tips)].color;
         })
         .attr("y", yScale(0))
         .transition()
@@ -1955,101 +1927,26 @@ class KeggEnrichmentPlot extends Component {
     }
   };
 
-  modalContent = () => {
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
-        isModalVisible: true
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
-        this.uploadTimeout = setTimeout(() => {
-          this.colorSelect(".modal-color");
-        }, 500);
+        this.resizeChange();
       }
     );
-  };
-
-  handleOk = () => {
-    this.setState({
-      isModalVisible: false
-    });
-    this.createBar();
-  };
-
-  handleCancel = () => {
-    const { chartParam, plot_data } = this.state;
-    let new_color_arr = [...valueArr[chartParam.color_name]].splice(
-      0,
-      [...new Set([...plot_data.category])].length
-    );
-    let new_category = [...new Set([...plot_data.category])];
-    let new_category_color = [];
-    new_color_arr.forEach((item, index) => {
-      let obj = {};
-      obj["color"] = item;
-      obj["name"] = new_category[index];
-      if (index == 0) {
-        obj["selected"] = true;
-      } else {
-        obj["selected"] = false;
-      }
-      new_category_color.push(obj);
-    });
-
-    let new_column_color = [];
-    valueArr[chartParam.color_name].forEach((item, index) => {
-      let obj = {};
-      obj["color"] = item;
-      obj["selected"] = index == 0 ? true : false;
-      new_column_color.push(obj);
-    });
-
-    this.setState({
-      new_category_color: new_category_color,
-      new_column_color: new_column_color,
-      isModalVisible: false
-    });
-  };
-
-  selectColor = (name, color) => {
-    let { new_category_color, new_column_color } = this.state;
-    new_category_color.forEach(item => {
-      if (item.name === name) {
-        item.selected = true;
-      } else {
-        item.selected = false;
-      }
-    });
-    new_column_color.forEach(item => {
-      if (item.color == color) {
-        item.selected = true;
-      } else {
-        item.selected = false;
-      }
-    });
-    this.setState({
-      new_category_color: new_category_color,
-      new_column_color: new_column_color
-    });
-  };
-
-  selectDetailColor = color => {
-    let { new_category_color, new_column_color } = this.state;
-    new_column_color.forEach(item => {
-      if (item.color == color) {
-        item.selected = true;
-      } else {
-        item.selected = false;
-      }
-    });
-    new_category_color.forEach(item => {
-      if (item.selected) {
-        item.color = color;
-      }
-    });
-    this.setState({
-      new_category_color: new_category_color,
-      new_column_color: new_column_color
-    });
   };
 
   render() {
@@ -2081,145 +1978,33 @@ class KeggEnrichmentPlot extends Component {
       xaxisParam,
       yaxisParam,
       parameterParam,
-      new_category_color,
-      new_column_color,
-      isModalVisible,
-      pick_color,
       chartOpen,
       chartState,
       themeState,
       xaxisState,
       yaxisState,
-      parameterState
+      parameterState,
+      old_obj,
+      modalVisible,
+      resetColor,
+      category_color
     } = this.state;
-
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="jpg">
-          <a onClick={() => this.downloadButton("jpg")}>下载 JPEG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="svg">
-          <a onClick={() => this.downloadButton("svg")}>下载 SVG 文件</a>
-        </Menu.Item>
-      </Menu>
-    );
 
     return (
       <div className="plot bar-plot">
-        <Modal
-          title="颜色编辑"
-          visible={isModalVisible}
-          onOk={this.handleOk}
-          onCancel={this.handleCancel}
-          okText="确定"
-          cancelText="取消"
-          width="640px"
-          className="modal-new-container"
-        >
-          <div className="modal-enrichment-container">
-            <div className="left-container">
-              <div className="title">数值类别</div>
-              <div className="color-list">
-                {new_category_color.map(item => {
-                  return (
-                    <div
-                      className="list-detail"
-                      key={item.name}
-                      style={{
-                        cursor: "pointer",
-                        background: item.selected ? "#E7E7E7" : "#ffffff"
-                      }}
-                      onClick={() => this.selectColor(item.name, item.color)}
-                    >
-                      <span
-                        className="first-span"
-                        style={{ background: item.color, fontWeight: "bold" }}
-                      ></span>
-                      <span
-                        className="second-span"
-                        style={{ color: item.selected ? "#53A9FF" : "#000000" }}
-                      >
-                        {item.name}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="middle-container"></div>
-            <div className="right-container">
-              <div className="middle-select">
-                <div className="title">配色方案</div>
-                <Select
-                  value={chartParam.color_name}
-                  className="chart-color-select new-right-element"
-                  onChange={value =>
-                    this.formValueChange(
-                      value,
-                      "color_name",
-                      "chartParam",
-                      "bar",
-                      "chart"
-                    )
-                  }
-                >
-                  {coloArr.map((item, index) => {
-                    return (
-                      <Option key={index} value={item.value}>
-                        <div className="select-icon-column">
-                          <IconFontSymbol icon={item.icon} />
-                          <span> {item.name}</span>
-                        </div>
-                      </Option>
-                    );
-                  })}
-                </Select>
-              </div>
-
-              <div className="bottom-container">
-                {new_column_color.map((item, index) => {
-                  return (
-                    <div key={index}>
-                      {!item.selected ? (
-                        <div
-                          className="list-details"
-                          style={{ background: item.color }}
-                          onClick={() => this.selectDetailColor(item.color)}
-                        ></div>
-                      ) : (
-                        <div
-                          className="list-details other-details"
-                          style={{ border: `1px solid ${item.color}` }}
-                        >
-                          <div
-                            className="outside-details"
-                            style={{ background: item.color }}
-                            onClick={() => this.selectDetailColor(item.color)}
-                          >
-                            <Icon type="check" />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="pick-color-container">
-                <div
-                  className="color-type"
-                  style={{ background: pick_color }}
-                ></div>
-                <div className="color-text modal-color">自定义颜色</div>
-              </div>
-            </div>
-          </div>
-        </Modal>
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -2228,6 +2013,9 @@ class KeggEnrichmentPlot extends Component {
               helpTitle="查看帮助"
               resultBool={true}
               helpBool={true}
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
             <div
               className="plot-content-img-box"
@@ -2236,20 +2024,6 @@ class KeggEnrichmentPlot extends Component {
                 position: "relative"
               }}
             >
-              <div
-                className="menu-down-container"
-                style={{ top: "60px", right: "0px" }}
-              >
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
-              </div>
               <div
                 className="tabs-container"
                 id="tabs-container"

@@ -3199,7 +3199,7 @@ class ChartColorSelect extends Component {
                 fontSize: "20px",
                 cursor: "pointer"
               }}
-              onClick={this.props.modalContent}
+              onClick={() => this.props.modalContent(true)}
             />
           ) : null}
         </div>
@@ -3694,6 +3694,55 @@ const downloadArr = [
   }
 ];
 
+const downloadImgArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件"
+  }
+];
+
+const downloadImgTableArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件"
+  },
+  {
+    type: "table",
+    txt: "结果表格"
+  }
+];
+
+const downloadImgTableOtherArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  },
+  {
+    type: "table",
+    txt: "结果表格"
+  }
+];
+
 const getTokenFn = () => {
   return storageFn("token");
 };
@@ -3759,5 +3808,8 @@ export {
   ChartSliderInputPlot,
   ChartCheckBoxPlot,
   downloadArr,
+  downloadImgArr,
+  downloadImgTableArr,
+  downloadImgTableOtherArr,
   getTokenFn
 };

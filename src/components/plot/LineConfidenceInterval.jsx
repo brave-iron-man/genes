@@ -1,14 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import {
-  Menu,
-  Dropdown,
-  Icon,
-  message,
-  Checkbox,
-  InputNumber,
-  Button
-} from "antd";
+import { message, Checkbox, InputNumber, Button } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -19,7 +11,9 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   valueArr,
@@ -31,7 +25,8 @@ import {
   ChartRadioComponent,
   ChartSliderInputPlot,
   ColorColpickComponent,
-  getTokenFn
+  getTokenFn,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -165,7 +160,8 @@ class LineConfidenceInterval extends Component {
       max_sample: 0,
       chartOpen: false,
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -259,7 +255,7 @@ class LineConfidenceInterval extends Component {
   };
 
   resizeChange = name => {
-    const { plot_data, chartParam, category_color } = this.state;
+    const { plot_data, chartParam, category_color, old_obj } = this.state;
     if (plot_data.length < 1) {
       return false;
     }
@@ -269,27 +265,35 @@ class LineConfidenceInterval extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         if (isGroup) {
-          let category_color1 = [];
           if (category_color.length == 0 || name == "color_name") {
             let originGroup = [];
             plot_data.forEach(item => {
               originGroup.push(item.group);
             });
             let new_originGroup = [...new Set(originGroup)];
-            new_originGroup.forEach((item, index) => {
-              let obj = {};
-              obj["color"] = valueArr[chartParam.color_name][index];
-              obj["name"] = item;
-              obj["selected"] = index == 0 ? true : false;
-              category_color1.push(obj);
-            });
+            let color_arr = valueArr[chartParam.color_name];
+            const category_color_arr = getCategoryMethod(
+              new_originGroup,
+              color_arr,
+              false
+            );
+            const old_data = getOldMethod(
+              category_color_arr,
+              old_obj,
+              color_arr,
+              chartParam.color_name
+            );
+
             this.setState(
               {
-                category_color: category_color1,
-                resetColor: true
+                category_color: category_color_arr,
+                resetColor: true,
+                old_obj: old_data
               },
               () => {
-                this.state.resetColor = false;
+                this.setState({
+                  resetColor: false
+                });
               }
             );
           }
@@ -731,7 +735,8 @@ class LineConfidenceInterval extends Component {
       plot_data: stateValue.plot_data,
       chartOpen: stateValue.chartOpen,
       tab: stateValue.tab,
-      max_sample: stateValue.max_sample
+      max_sample: stateValue.max_sample,
+      old_obj: stateValue.old_obj
     };
     setItem("LineConfidenceInterval", plotparams);
   };
@@ -1155,24 +1160,21 @@ class LineConfidenceInterval extends Component {
     }
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
+      modalVisible: value
     });
   };
 
-  handleCancel = category_color => {
-    this.setState({
-      modalVisible: false,
-      category_color: category_color
-    });
-  };
-
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
@@ -1217,61 +1219,34 @@ class LineConfidenceInterval extends Component {
       category_color,
       modalVisible,
       resetColor,
-      isGroup
+      isGroup,
+      old_obj
     } = this.state;
-
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="jpg">
-          <a onClick={() => this.downloadButton("jpg")}>下载 JPEG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="svg">
-          <a onClick={() => this.downloadButton("svg")}>下载 SVG 文件</a>
-        </Menu.Item>
-      </Menu>
-    );
 
     return (
       <div className="plot bar-plot">
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            reset: resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <div className="plot-content">
-          <div className="plot-content-item1" style={{ position: "relative" }}>
-            <div
-              className="menu-down-container"
-              style={{ right: "60px", top: "100px" }}
-            >
-              <Dropdown overlay={downMenu} placement="bottomCenter">
-                <Icon
-                  type="menu"
-                  style={{
-                    fontSize: "20px",
-                    cursor: "pointer"
-                  }}
-                />
-              </Dropdown>
-            </div>
+          <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
               title="交互置信折线图"
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
 
             <div

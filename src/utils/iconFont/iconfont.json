@@ -6,6 +6,125 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24324009",
+      "name": "thick_lines",
+      "font_class": "thick_lines",
+      "unicode": "e902",
+      "unicode_decimal": 59650
+    },
+    {
+      "icon_id": "24324010",
+      "name": "thin_lines",
+      "font_class": "thin_lines",
+      "unicode": "e903",
+      "unicode_decimal": 59651
+    },
+    {
+      "icon_id": "24323254",
+      "name": "column_width",
+      "font_class": "column_width",
+      "unicode": "e900",
+      "unicode_decimal": 59648
+    },
+    {
+      "icon_id": "24323255",
+      "name": "column_narrow",
+      "font_class": "column_narrow",
+      "unicode": "e901",
+      "unicode_decimal": 59649
+    },
+    {
+      "icon_id": "24319973",
+      "name": "arrow",
+      "font_class": "arrow1",
+      "unicode": "e8f9",
+      "unicode_decimal": 59641
+    },
+    {
+      "icon_id": "24319974",
+      "name": "circle",
+      "font_class": "circle2",
+      "unicode": "e8fa",
+      "unicode_decimal": 59642
+    },
+    {
+      "icon_id": "24319975",
+      "name": "diamond",
+      "font_class": "diamond2",
+      "unicode": "e8fb",
+      "unicode_decimal": 59643
+    },
+    {
+      "icon_id": "24319976",
+      "name": "rect",
+      "font_class": "rect1",
+      "unicode": "e8fc",
+      "unicode_decimal": 59644
+    },
+    {
+      "icon_id": "24319977",
+      "name": "rect_1",
+      "font_class": "rect_1",
+      "unicode": "e8fd",
+      "unicode_decimal": 59645
+    },
+    {
+      "icon_id": "24319978",
+      "name": "pin",
+      "font_class": "pin1",
+      "unicode": "e8fe",
+      "unicode_decimal": 59646
+    },
+    {
+      "icon_id": "24319979",
+      "name": "triangle",
+      "font_class": "triangle4",
+      "unicode": "e8ff",
+      "unicode_decimal": 59647
+    },
+    {
+      "icon_id": "24292168",
+      "name": "ripple",
+      "font_class": "ripple",
+      "unicode": "e8f5",
+      "unicode_decimal": 59637
+    },
+    {
+      "icon_id": "24286754",
+      "name": "big_bubbles",
+      "font_class": "big_bubbles",
+      "unicode": "e8f7",
+      "unicode_decimal": 59639
+    },
+    {
+      "icon_id": "24286755",
+      "name": "small_bubbles",
+      "font_class": "small_bubbles",
+      "unicode": "e8f8",
+      "unicode_decimal": 59640
+    },
+    {
+      "icon_id": "24286748",
+      "name": "g_little_bit",
+      "font_class": "g_little_bit",
+      "unicode": "e8f4",
+      "unicode_decimal": 59636
+    },
+    {
+      "icon_id": "24286710",
+      "name": "little_bit",
+      "font_class": "little_bit",
+      "unicode": "e8f3",
+      "unicode_decimal": 59635
+    },
+    {
+      "icon_id": "24286713",
+      "name": "g_ripple",
+      "font_class": "g_ripple",
+      "unicode": "e8f6",
+      "unicode_decimal": 59638
+    },
+    {
       "icon_id": "24270140",
       "name": "bullet",
       "font_class": "bullet",

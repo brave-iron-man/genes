@@ -1,15 +1,5 @@
 import React, { Component } from "react";
-import {
-  Select,
-  message,
-  Menu,
-  Dropdown,
-  Icon,
-  Input,
-  Popover,
-  Upload,
-  Tooltip
-} from "antd";
+import { Select, message, Icon, Input, Popover, Upload, Tooltip } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentWordImg from "../common/plotCommon/UploadfileComponentWordImg";
@@ -25,7 +15,8 @@ import {
   ChartInputNumberPlot,
   ChartRadioComponent,
   ChartSliderInputPlot,
-  getTokenFn
+  getTokenFn,
+  downloadImgTableArr
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
@@ -662,22 +653,6 @@ class WordCloudImg extends Component {
       updateState,
       updateTxt
     } = this.state;
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="svg">
-          <a onClick={() => this.downloadButton("svg")}>下载 SVG 文件</a>
-        </Menu.Item>
-        <Menu.Item key="table">
-          <a onClick={() => this.downloadButton("table")}>结果表格</a>
-        </Menu.Item>
-      </Menu>
-    );
 
     const props = {
       name: "avatar",
@@ -695,33 +670,17 @@ class WordCloudImg extends Component {
               helpBool={true}
               helpTitle="查看帮助"
               title="词云图"
+              downloadState={true}
+              downloadArr={downloadImgTableArr}
+              downloadButton={this.downloadButton}
             />
             <div className="plot-content-img-box">
-              <div
-                style={{
-                  width: "20px",
-                  position: "absolute",
-                  right: "0px",
-                  top: "5px"
-                }}
-              >
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
-              </div>
               <div
                 style={{
                   marginTop: "35px",
                   height: "90%",
                   overflow: "auto",
-                  textAlign: "center",
-                  marginRight: "20px"
+                  textAlign: "center"
                 }}
               >
                 <Zmage

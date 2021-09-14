@@ -6,7 +6,7 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   SelectIconColumnComponent,
@@ -22,7 +22,9 @@ import {
 import {
   removeColPickMethod,
   getGroupMethod,
-  getRepeatColor
+  getRepeatColor,
+  getOldMethod,
+  getCategoryMethod
 } from "../../../utils/tableMethods";
 import store from "../../../redux/config/Store";
 import { sparseCurve_data } from "../../../utils/collapseData";
@@ -143,10 +145,9 @@ class SparseCurve extends Component {
       legend_max_length: 0,
       delGroup: "",
 
-      colorCycle: false,
       category_color: [],
-      colorOrigin: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
   }
 
@@ -206,33 +207,30 @@ class SparseCurve extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
-    const { chartSet, category_color, renameArr } = this.state;
+    const { chartSet, category_color, renameArr, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
           let color = getRepeatColor(renameArr, valueArr[chartSet.color_name]);
-          renameArr.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = color[index];
-            obj["name"] = item;
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
-            category_color1.push(obj);
-          });
+          const category_color_arr = getCategoryMethod(renameArr, color, false);
+          let color_arr = valueArr[chartSet.color_name];
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartSet.color_name
+          );
           this.setState(
             {
-              colorOrigin: color,
-              category_color: category_color1,
-              colorCycle: color.length > 50 ? true : false,
-              resetColor: true
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -1370,33 +1368,26 @@ class SparseCurve extends Component {
     this.sequence(params);
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
+      modalVisible: value
     });
   };
 
-  handleCancel = category_color => {
-    this.setState({
-      modalVisible: false,
-      category_color: category_color
-    });
-  };
-
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -1416,24 +1407,22 @@ class SparseCurve extends Component {
       delGroup,
       modalVisible,
       category_color,
-      colorCycle,
-      colorOrigin
+      old_obj,
+      resetColor
     } = this.state;
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            colorCycle: colorCycle,
-            colorOrigin: colorOrigin,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <HeaderComponent firstTitle="Alpha多样性分析" secondTitle="稀疏曲线" />
@@ -1589,7 +1578,7 @@ class SparseCurve extends Component {
                             <IconFontSymbol
                               icon={"icon-add_group"}
                               iconClass="icon-new-svg"
-                              onClick={this.modalContent}
+                              onClick={() => this.modalContent(true)}
                             />
                           </div>
                           <CheckboxComponent

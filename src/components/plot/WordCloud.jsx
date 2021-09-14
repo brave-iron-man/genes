@@ -6,7 +6,7 @@ import am4themes_amcharts from "@amcharts/amcharts4/themes/amcharts";
 import am4themes_material from "@amcharts/amcharts4/themes/material";
 import am4themes_spiritedaway from "@amcharts/amcharts4/themes/spiritedaway";
 import am4themes_moonrisekingdom from "@amcharts/amcharts4/themes/moonrisekingdom";
-import { Input, Menu, Dropdown, Icon, message } from "antd";
+import { Input, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentWord from "../common/plotCommon/UploadfileComponentWord";
@@ -24,7 +24,8 @@ import {
   ChartColorSelect,
   ChartInputPlot,
   ChartInputNumberPlot,
-  getTokenFn
+  getTokenFn,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse } from "../../utils/getShowTable";
 import {
@@ -480,45 +481,17 @@ class WordCloud extends Component {
       downloadUrl
     } = this.state;
 
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="jpg">
-          <a onClick={() => this.downloadButton("jpg")}>下载 JPEG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="svg">
-          <a onClick={() => this.downloadButton("svg")}>下载 SVG 文件</a>
-        </Menu.Item>
-      </Menu>
-    );
-
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
-          <div className="plot-content-item1" style={{ position: "relative" }}>
-            <div
-              className="menu-down-container"
-              style={{ right: "30px", top: "100px" }}
-            >
-              <Dropdown overlay={downMenu} placement="bottomCenter">
-                <Icon
-                  type="menu"
-                  style={{
-                    fontSize: "20px",
-                    cursor: "pointer"
-                  }}
-                />
-              </Dropdown>
-            </div>
+          <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
               title="交互词云图"
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
             <div
               className="plot-content-img-box"

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Checkbox, message, Menu, Dropdown, Icon } from "antd";
+import { Checkbox, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileThree from "../common/plotCommon/UploadfileThree";
@@ -17,7 +17,8 @@ import {
   ChartSelectPlot,
   ChartRadioComponent,
   ChartInputPlot,
-  getTokenFn
+  getTokenFn,
+  downloadImgTableOtherArr
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -1060,20 +1061,6 @@ class RdaAnalysis extends Component {
       updateTxt,
       is_show_species
     } = this.state;
-
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="table">
-          <a onClick={() => this.downloadButton("table")}>结果表格</a>
-        </Menu.Item>
-      </Menu>
-    );
     return (
       <div className="plot flower-plot">
         <div className="plot-content">
@@ -1082,22 +1069,13 @@ class RdaAnalysis extends Component {
               helpBool={true}
               title="RDA冗余分析"
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadImgTableOtherArr}
+              downloadButton={this.downloadButton}
             />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
                 <Zmage className="zmage-container" src={project_path} />
-              </div>
-
-              <div className="menu-down-container menu-down-container-other">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
               </div>
             </div>
           </div>

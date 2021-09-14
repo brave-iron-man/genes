@@ -410,6 +410,7 @@ class DiffExp extends Component {
           }
         );
         if (compare_name) {
+          console.log(compare_name, this.state);
           this.getMethod(other, resource.compare_name);
         }
       } else {
@@ -545,14 +546,10 @@ class DiffExp extends Component {
                       rename: false,
                       qzv: false,
                       reload: () => {
-                        this.sequence(
-                          {
-                            project_id: this.state.project_id,
-                            record:
-                              recordValue === "origin" ? null : recordValue
-                          },
-                          "reload"
-                        );
+                        this.sequence({
+                          project_id: this.state.project_id,
+                          record: recordValue === "origin" ? null : recordValue
+                        });
                       }
                     }}
                   />

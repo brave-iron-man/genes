@@ -12,7 +12,9 @@ import {
   debounceOther,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   coloArr,
@@ -32,6 +34,13 @@ import {
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
+
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  }
+];
 
 class ViolinPlot extends Component {
   constructor(...props) {
@@ -91,7 +100,8 @@ class ViolinPlot extends Component {
       },
       category_color: [],
       modalVisible: false,
-      chartOpen: false
+      chartOpen: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -174,31 +184,38 @@ class ViolinPlot extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { chartData, chartParam, category_color } = this.state;
+    const { chartData, chartParam, category_color, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
           let originGroup = [];
           chartData.forEach(item => {
             originGroup.push(item.group);
           });
           let new_originGroup = [...new Set(originGroup)];
-          new_originGroup.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
-            obj["name"] = item;
-            obj["selected"] = index == 0 ? true : false;
-            category_color1.push(obj);
-          });
+          let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            new_originGroup,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
           this.setState(
             {
-              category_color: category_color1,
-              resetColor: true
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -474,7 +491,8 @@ class ViolinPlot extends Component {
       chartData: stateValue.chartData,
       plot_file_path: stateValue.plot_file_path,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen
+      chartOpen: stateValue.chartOpen,
+      old_obj: stateValue.old_obj
     };
     setItem("ViolinPlot", plotparams);
   };
@@ -819,24 +837,21 @@ class ViolinPlot extends Component {
     }
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
+      modalVisible: value
     });
   };
 
-  handleCancel = category_color => {
-    this.setState({
-      modalVisible: false,
-      category_color: category_color
-    });
-  };
-
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
@@ -867,30 +882,23 @@ class ViolinPlot extends Component {
       xaxisState,
       yaxisState,
       resetColor,
-      downloadUrl
+      downloadUrl,
+      old_obj
     } = this.state;
-
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-      </Menu>
-    );
 
     return (
       <div className="plot bar-plot">
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            reset: resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <div className="plot-content">
@@ -899,23 +907,11 @@ class ViolinPlot extends Component {
               helpBool={true}
               title="小提琴图"
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
-            <div
-              className="plot-content-img-box"
-              id="plot-content-img-box"
-              style={{ position: "relative" }}
-            >
-              <div className="menu-down-container">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
-              </div>
+            <div className="plot-content-img-box" id="plot-content-img-box">
               <div className="plot-content-img-download">
                 <div
                   id="mountNode"

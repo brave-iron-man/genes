@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 518039 */
-  src: url('iconfont.woff2?t=1631495796932') format('woff2'),
-       url('iconfont.woff?t=1631495796932') format('woff'),
-       url('iconfont.ttf?t=1631495796932') format('truetype');
+  src: url('iconfont.woff2?t=1631599202659') format('woff2'),
+       url('iconfont.woff?t=1631599202659') format('woff'),
+       url('iconfont.ttf?t=1631599202659') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,74 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-thick_lines:before {
+  content: "\e902";
+}
+
+.icon-thin_lines:before {
+  content: "\e903";
+}
+
+.icon-column_width:before {
+  content: "\e900";
+}
+
+.icon-column_narrow:before {
+  content: "\e901";
+}
+
+.icon-arrow1:before {
+  content: "\e8f9";
+}
+
+.icon-circle2:before {
+  content: "\e8fa";
+}
+
+.icon-diamond2:before {
+  content: "\e8fb";
+}
+
+.icon-rect1:before {
+  content: "\e8fc";
+}
+
+.icon-rect_1:before {
+  content: "\e8fd";
+}
+
+.icon-pin1:before {
+  content: "\e8fe";
+}
+
+.icon-triangle4:before {
+  content: "\e8ff";
+}
+
+.icon-ripple:before {
+  content: "\e8f5";
+}
+
+.icon-big_bubbles:before {
+  content: "\e8f7";
+}
+
+.icon-small_bubbles:before {
+  content: "\e8f8";
+}
+
+.icon-g_little_bit:before {
+  content: "\e8f4";
+}
+
+.icon-little_bit:before {
+  content: "\e8f3";
+}
+
+.icon-g_ripple:before {
+  content: "\e8f6";
 }
 
 .icon-bullet:before {

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Menu, Dropdown, Icon, message } from "antd";
+import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -14,7 +14,9 @@ import {
   fontsize_list,
   getItem,
   setItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   AdjustmentListContainer,
@@ -33,7 +35,8 @@ import {
   ChartSelectPlot,
   ChartSliderInputPlot,
   ChartCheckBoxPlot,
-  getTokenFn
+  getTokenFn,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
@@ -165,7 +168,9 @@ class CorrelationPlot extends Component {
       category_color_group: [],
       modalVisible: false,
       modalVisible_group: false,
-      chartOpen: false
+      chartOpen: false,
+      old_obj1: {},
+      old_obj2: {}
     };
     this.timeOut = null;
   }
@@ -315,7 +320,9 @@ class CorrelationPlot extends Component {
         chartParam,
         uniqueArr,
         category_color,
-        category_color_group
+        category_color_group,
+        old_obj2,
+        old_obj1
       } = this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -324,22 +331,23 @@ class CorrelationPlot extends Component {
           name == "color_name" ||
           this.state.uploadRender == "re"
         ) {
-          let category_color1 = [
-            { name: "lower", color: "", selected: true },
-            { name: "middle", color: "", selected: false },
-            { name: "high", color: "", selected: false }
-          ];
-          const backup_data = [...heatMapColor[chartParam.color_name]];
-          category_color1.forEach((item, index) => {
-            item.color = backup_data[index];
-          });
+          let backup_data = [...heatMapColor[chartParam.color_name]];
+          const category_color_arr = getCategoryMethod({}, backup_data, true);
+          const old_data1 = getOldMethod(
+            category_color_arr,
+            old_obj1,
+            backup_data,
+            chartParam.color_name
+          );
+
           this.setState(
             {
-              category_color: category_color1,
-              resetColor: true
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj1: old_data1
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({ resetColor: false });
             }
           );
         }
@@ -348,21 +356,29 @@ class CorrelationPlot extends Component {
           name == "group_color" ||
           this.state.uploadRender == "re"
         ) {
-          let category_color_group1 = [];
-          uniqueArr.forEach((item, index) => {
-            let obj = {};
-            obj.name = item;
-            obj.color = valueArr[chartParam.group_color][index];
-            obj["selected"] = index == 0 ? true : false;
-            category_color_group1.push(obj);
-          });
+          let color_arr = valueArr[chartParam.group_color];
+          const category_color_arr = getCategoryMethod(
+            uniqueArr,
+            color_arr,
+            false
+          );
+          const old_data2 = getOldMethod(
+            category_color_arr,
+            old_obj2,
+            color_arr,
+            chartParam.group_color
+          );
+
           this.setState(
             {
-              category_color_group: category_color_group1,
-              resetColor_group: true
+              category_color_group: category_color_arr,
+              resetColor_group: true,
+              old_obj2: old_data2
             },
             () => {
-              this.state.resetColor_group = false;
+              this.setState({
+                resetColor_group: false
+              });
             }
           );
         }
@@ -823,7 +839,9 @@ class CorrelationPlot extends Component {
       plot_file_path: stateValue.plot_file_path,
       plot_file_path2: stateValue.plot_file_path2,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      old_obj1: stateValue.old_obj1,
+      old_obj2: stateValue.old_obj2
     };
     setItem("CorrelationPlot", plotparams);
   };
@@ -2233,28 +2251,27 @@ class CorrelationPlot extends Component {
     }
   };
 
-  formValueChangeGroup = value => {
-    this.formValueChange(value, "group_color", "chartParam");
-  };
-
   modalContentGroup = () => {
     this.setState({
       modalVisible_group: true
     });
   };
 
-  handleCancel_group = category_color => {
+  handleCancel_group = () => {
     this.setState({
-      modalVisible_group: false,
-      category_color_group: category_color
+      modalVisible_group: false
     });
   };
 
-  handleOk_group = category_color => {
+  handleOk_group = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.group_color = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible_group: false,
-        category_color_group: category_color
+        category_color_group: old_obj.category_color,
+        old_obj2: old_obj
       },
       () => {
         this.resizeChange();
@@ -2268,18 +2285,21 @@ class CorrelationPlot extends Component {
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj1: old_obj
       },
       () => {
         this.resizeChange();
@@ -2326,25 +2346,10 @@ class CorrelationPlot extends Component {
       themeState,
       xaxisState,
       yaxisState,
-      parameterState
+      parameterState,
+      old_obj1,
+      old_obj2
     } = this.state;
-
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="jpg">
-          <a onClick={() => this.downloadButton("jpg")}>下载 JPEG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="svg">
-          <a onClick={() => this.downloadButton("svg")}>下载 SVG 文件</a>
-        </Menu.Item>
-      </Menu>
-    );
 
     return (
       <div className="plot bar-plot">
@@ -2357,8 +2362,8 @@ class CorrelationPlot extends Component {
             coloArr: heatMapcoloArr,
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            reset: resetColor
+            reset: resetColor,
+            old_obj: old_obj1
           }}
         />
 
@@ -2371,31 +2376,20 @@ class CorrelationPlot extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.group_color,
-            formValueChange: this.formValueChangeGroup,
-            reset: resetColor_group
+            reset: resetColor_group,
+            old_obj: old_obj2
           }}
         />
 
         <div className="plot-content">
-          <div className="plot-content-item1" style={{ position: "relative" }}>
-            <div
-              className="menu-down-container"
-              style={{ right: "60px", top: "100px" }}
-            >
-              <Dropdown overlay={downMenu} placement="bottomCenter">
-                <Icon
-                  type="menu"
-                  style={{
-                    fontSize: "20px",
-                    cursor: "pointer"
-                  }}
-                />
-              </Dropdown>
-            </div>
+          <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
               helpTitle="查看帮助"
               title="交互相关系数图"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
             <div
               className="plot-content-img-box"

@@ -12,7 +12,9 @@ import {
   debounceOther,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   heatMapColor,
@@ -74,6 +76,13 @@ let lineShapeArr = [
   }
 ];
 
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  }
+];
+
 class HexagonPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -132,7 +141,8 @@ class HexagonPlot extends Component {
       height: 0,
       category_color: [],
       modalVisible: false,
-      chartOpen: false
+      chartOpen: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -214,28 +224,31 @@ class HexagonPlot extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { category_color, chartParam } = this.state;
+    const { category_color, chartParam, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         if (category_color.length == 0 || name == "color_name") {
-          let category_color1 = [
-            { name: "lower", color: "", selected: true },
-            { name: "middle", color: "", selected: false },
-            { name: "high", color: "", selected: false }
-          ];
-          const backup_data = [...heatMapColor[chartParam.color_name]];
           if (name == "color_name" || category_color.length == 0) {
-            category_color1.forEach((item, index) => {
-              item.color = backup_data[index];
-            });
+            let backup_data = [...heatMapColor[chartParam.color_name]];
+            const category_color_arr = getCategoryMethod({}, backup_data, true);
+            const old_data = getOldMethod(
+              category_color_arr,
+              old_obj,
+              backup_data,
+              chartParam.color_name
+            );
+
             this.setState(
               {
-                category_color: category_color1,
-                resetColor: true
+                category_color: category_color_arr,
+                resetColor: true,
+                old_obj: old_data
               },
               () => {
-                this.state.resetColor = false;
+                this.setState({
+                  resetColor: false
+                });
               }
             );
           }
@@ -622,7 +635,8 @@ class HexagonPlot extends Component {
       chartData: stateValue.chartData,
       plot_file_path: stateValue.plot_file_path,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      old_obj: stateValue.old_obj
     };
     setItem("HexagonPlot", plotparams);
   };
@@ -685,24 +699,21 @@ class HexagonPlot extends Component {
     }
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
+      modalVisible: value
     });
   };
 
-  handleCancel = category_color => {
-    this.setState({
-      modalVisible: false,
-      category_color: category_color
-    });
-  };
-
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
@@ -735,52 +746,34 @@ class HexagonPlot extends Component {
       chartState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      old_obj
     } = this.state;
-
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-      </Menu>
-    );
 
     return (
       <div className="plot bar-plot">
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: heatMapcoloArr,
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            reset: resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <div className="plot-content">
-          <div className="plot-content-item1" style={{ position: "relative" }}>
-            <div
-              className="menu-down-container"
-              style={{ right: "60px", top: "100px" }}
-            >
-              <Dropdown overlay={downMenu} placement="bottomCenter">
-                <Icon
-                  type="menu"
-                  style={{
-                    fontSize: "20px",
-                    cursor: "pointer"
-                  }}
-                />
-              </Dropdown>
-            </div>
+          <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
               title="交互六边形热图"
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
             <div
               className="plot-content-img-box"

@@ -13,7 +13,7 @@ import PubSub from "pubsub-js";
 import * as d3 from "d3";
 import $ from "jquery";
 import { history } from "../../../App";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -54,7 +54,6 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
-import { chart } from "highcharts";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -393,7 +392,8 @@ class PcoaAnalysis extends Component {
       delGroup: "",
 
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -663,7 +663,8 @@ class PcoaAnalysis extends Component {
       axisType,
       startIndex,
       endIndex,
-      selectLeftArr
+      selectLeftArr,
+      old_obj
     } = this.state;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
@@ -685,13 +686,39 @@ class PcoaAnalysis extends Component {
           category_color1.push(obj);
         });
 
+        let pick_color = "";
+        category_color1.forEach(item => {
+          if (item.selected) {
+            pick_color = item.color;
+          }
+        });
+        if (!old_obj.pick_color) {
+          let column_color = [];
+          valueArr[value].forEach(item => {
+            let obj = {};
+            obj.color = item;
+            if (pick_color == item) {
+              obj.selected = true;
+            } else {
+              obj.selected = false;
+            }
+            column_color.push(obj);
+          });
+          old_obj.category_color = category_color1;
+          old_obj.pick_color = pick_color;
+          old_obj.checkAll = false;
+          old_obj.color_name = chartSet.color_name;
+          old_obj.column_color = column_color;
+        }
+
         this.setState(
           {
             category_color: category_color1,
-            resetColor: true
+            resetColor: true,
+            old_obj: old_obj
           },
           () => {
-            this.state.resetColor = false;
+            this.setState({ resetColor: false });
             initialData.forEach((item, index) => {
               d3.selectAll(`.polygon-pca${index}`)
                 .attr(
@@ -2419,7 +2446,7 @@ class PcoaAnalysis extends Component {
     // let symbolRadius = {};
     let selectLeftArr = [];
     // let selectLeftSizeArr = [];
-    let { checkedArr, selected, iconSelectedArr } = this.state;
+    let { checkedArr, selected, iconSelectedArr, old_obj } = this.state;
     this.setState({
       loading: true
     });
@@ -2476,6 +2503,31 @@ class PcoaAnalysis extends Component {
             category_color1.push(obj);
           });
 
+          let pick_color = "";
+          category_color1.forEach(item => {
+            if (item.selected) {
+              pick_color = item.color;
+            }
+          });
+          if (!old_obj.pick_color) {
+            let column_color = [];
+            valueArr[chartSet.color_name].forEach(item => {
+              let obj = {};
+              obj.color = item;
+              if (pick_color == item) {
+                obj.selected = true;
+              } else {
+                obj.selected = false;
+              }
+              column_color.push(obj);
+            });
+            old_obj.category_color = category_color1;
+            old_obj.pick_color = pick_color;
+            old_obj.checkAll = false;
+            old_obj.color_name = chartSet.color_name;
+            old_obj.column_color = column_color;
+          }
+
           this.setState(
             {
               selected,
@@ -2523,7 +2575,8 @@ class PcoaAnalysis extends Component {
             () => {
               this.setState({
                 reSet: false,
-                resetColor: false
+                resetColor: false,
+                old_obj: old_obj
               });
               if (!res.data.table.list.length) {
                 message.error("分组或样品数据不满足要求！");
@@ -2697,27 +2750,24 @@ class PcoaAnalysis extends Component {
     this.nmdsPlot(params, "exist");
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
+      modalVisible: value
     });
   };
 
-  handleCancel = category_color => {
-    this.setState({
-      modalVisible: false,
-      category_color: category_color
-    });
-  };
-
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        chartSet: chartSet,
+        old_obj: old_obj
       },
       () => {
-        const { initialData, chartSet } = this.state;
+        const { initialData, chartSet, category_color } = this.state;
         initialData.forEach((item, index) => {
           d3.selectAll(`.polygon-pca${index}`)
             .attr(
@@ -2784,10 +2834,6 @@ class PcoaAnalysis extends Component {
     );
   };
 
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
-  };
-
   render() {
     const {
       chartSet,
@@ -2827,7 +2873,9 @@ class PcoaAnalysis extends Component {
       delGroup,
 
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
     const menu = (
       <Menu>
@@ -2866,24 +2914,20 @@ class PcoaAnalysis extends Component {
     );
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
-        <HeaderComponent
-          firstTitle="Beta多样性分析"
-          secondTitle="NMDS分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="Beta多样性分析" secondTitle="NMDS分析" />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <StorageReport
@@ -3169,7 +3213,7 @@ class PcoaAnalysis extends Component {
                             <IconFontSymbol
                               icon={"icon-add_group"}
                               iconClass="icon-new-svg"
-                              onClick={this.modalContent}
+                              onClick={() => this.modalContent(true)}
                             />
                           </div>
                           <MultiCheckboxComponent

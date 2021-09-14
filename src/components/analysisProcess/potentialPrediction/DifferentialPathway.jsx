@@ -4,7 +4,7 @@ import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Select } from "antd";
 import "../../../style/InteStripBarplot";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -16,7 +16,9 @@ import {
   dataReorganization,
   searchMethod,
   debounce,
-  getGroupMethod
+  getGroupMethod,
+  getOldMethod,
+  getCategoryMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -155,7 +157,9 @@ class DifferentialPathway extends Component {
       colorCycle: false,
       colorCycle_group: false,
       colorOrigin: [],
-      colorOrigin_group: []
+      colorOrigin_group: [],
+      old_obj1: {},
+      old_obj2: {}
     };
   }
 
@@ -224,7 +228,9 @@ class DifferentialPathway extends Component {
         groupArr,
         chartSet,
         category_color,
-        category_color_group
+        category_color_group,
+        old_obj1,
+        old_obj2
       } = this.state;
       let legend_max_length1, legend_max_length2;
       if (!this.state.message_tip) {
@@ -268,28 +274,29 @@ class DifferentialPathway extends Component {
               color = color.concat(backup_color);
             }
           });
+          let color_arr = valueArr[chartSet.color_name];
+          const category_color_arr = getCategoryMethod(
+            chart_columns,
+            color_arr,
+            false
+          );
+          const old_data1 = getOldMethod(
+            category_color_arr,
+            old_obj1,
+            color_arr,
+            chartSet.color_name
+          );
 
-          let category_color1 = [];
-          chart_columns.forEach((item, index) => {
-            let obj = {};
-            obj.name = item;
-            obj.color = color[index];
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
-            category_color1.push(obj);
-          });
           this.setState(
             {
-              category_color: category_color1,
+              category_color: category_color_arr,
               resetColor: true,
-              colorOrigin: color,
-              colorCycle: color.length > 50 ? true : false
+              old_obj1: old_data1
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -307,27 +314,30 @@ class DifferentialPathway extends Component {
             }
           });
 
-          let category_color_group1 = [];
-          groupArr.forEach((item, index) => {
-            let obj = {};
-            obj.name = item.group;
-            obj.color = color_group[index];
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
-            category_color_group1.push(obj);
-          });
+          const category_color_arr = getCategoryMethod(
+            groupArr,
+            color_group,
+            false,
+            "group"
+          );
+          let color_arr = valueArr[chartSet.group_color_name];
+          const old_data2 = getOldMethod(
+            category_color_arr,
+            old_obj2,
+            color_arr,
+            chartSet.group_color_name
+          );
+
           this.setState(
             {
-              category_color_group: category_color_group1,
+              category_color_group: category_color_arr,
               resetColor_group: true,
-              colorOrigin_group: color_group,
-              colorCycle_group: color_group.length > 50 ? true : false
+              old_obj2: old_data2
             },
             () => {
-              this.state.resetColor_group = false;
+              this.setState({
+                resetColor_group: false
+              });
             }
           );
         }
@@ -1547,37 +1557,32 @@ class DifferentialPathway extends Component {
     this.sequence(params);
   };
 
-  formValueChange = value => {
-    this.selectChartChange(value, "chartSet", "color_name");
-  };
-
   modalContent = () => {
     this.setState({
       modalVisible: true
     });
   };
 
-  handleCancel = category_color => {
+  handleCancel = () => {
     this.setState({
-      modalVisible: false,
-      category_color: category_color
+      modalVisible: false
     });
   };
 
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        chartSet: chartSet,
+        old_obj1: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChangeGroup = value => {
-    this.selectChartChange(value, "chartSet", "group_color_name");
   };
 
   modalContentGroup = () => {
@@ -1586,18 +1591,21 @@ class DifferentialPathway extends Component {
     });
   };
 
-  handleCancel_group = category_color => {
+  handleCancel_group = () => {
     this.setState({
-      modalVisible_group: false,
-      category_color_group: category_color
+      modalVisible_group: false
     });
   };
 
-  handleOk_group = category_color => {
+  handleOk_group = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.group_color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
+        old_obj2: old_obj,
         modalVisible_group: false,
-        category_color_group: category_color
+        category_color_group: old_obj.category_color
       },
       () => {
         this.resizeChange();
@@ -1632,15 +1640,14 @@ class DifferentialPathway extends Component {
       category_color_group,
       modalVisible,
       modalVisible_group,
-      colorCycle,
-      colorOrigin,
-      colorCycle_group,
-      colorOrigin_group
+      old_obj1,
+      old_obj2,
+      resetColor
     } = this.state;
 
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.handleCancel,
@@ -1649,14 +1656,12 @@ class DifferentialPathway extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor,
-            colorCycle: colorCycle,
-            colorOrigin: colorOrigin
+            reset: resetColor,
+            old_obj: old_obj1
           }}
         />
 
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible_group,
             handleCancel: this.handleCancel_group,
@@ -1665,10 +1670,8 @@ class DifferentialPathway extends Component {
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.group_color_name,
-            formValueChange: this.formValueChangeGroup,
             reset: this.state.resetColor_group,
-            colorCycle: colorCycle_group,
-            colorOrigin: colorOrigin_group
+            old_obj: old_obj2
           }}
         />
         <HeaderComponent

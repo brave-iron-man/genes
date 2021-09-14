@@ -3,7 +3,7 @@ import PubSub from "pubsub-js";
 import * as d3 from "d3";
 import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -19,7 +19,8 @@ import {
   stripscript1,
   dataConversion,
   getGroupMethod,
-  getRepeatColor
+  getRepeatColor,
+  getOldMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
@@ -166,10 +167,9 @@ class ClassificationAnalysis extends Component {
       legend_max_length: 0,
       delGroup: "",
 
-      colorCycle: false,
       category_color: [],
-      colorOrigin: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -236,7 +236,7 @@ class ClassificationAnalysis extends Component {
   resizeChange = name => {
     const { dataSource_chart } = this.state;
     const resize_node = document.getElementById("left-process-content");
-    const { chartSet, category_color, samples } = this.state;
+    const { chartSet, category_color, samples, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
@@ -255,15 +255,24 @@ class ClassificationAnalysis extends Component {
             category_color1.push(obj);
           });
 
+          let color_arr = valueArr[chartSet.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            chartSet.color_name
+          );
+
           this.setState(
             {
-              colorOrigin: color,
               category_color: category_color1,
-              colorCycle: color.length > 50 ? true : false,
-              resetColor: true
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -1613,33 +1622,26 @@ class ClassificationAnalysis extends Component {
     this.sequence(params);
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
+      modalVisible: value
     });
   };
 
-  handleCancel = category_color => {
-    this.setState({
-      modalVisible: false,
-      category_color: category_color
-    });
-  };
-
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -1666,24 +1668,22 @@ class ClassificationAnalysis extends Component {
       delGroup,
       modalVisible,
       category_color,
-      colorCycle,
-      colorOrigin
+      old_obj,
+      resetColor
     } = this.state;
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            colorCycle: colorCycle,
-            colorOrigin: colorOrigin,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <HeaderComponent
@@ -1910,7 +1910,7 @@ class ClassificationAnalysis extends Component {
                             <IconFontSymbol
                               icon={"icon-add_group"}
                               iconClass="icon-new-svg"
-                              onClick={this.modalContent}
+                              onClick={() => this.modalContent(true)}
                             />
                           </div>
                           <CheckboxComponent

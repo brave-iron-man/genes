@@ -12,7 +12,9 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   TagStyleComponent,
@@ -23,7 +25,8 @@ import {
   ChartCheckComponent,
   ChartSliderInputPlot,
   downloadArr,
-  getTokenFn
+  getTokenFn,
+  ChartCheckBoxPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -73,17 +76,26 @@ class SectorPlot extends Component {
         main_title_color: "#000000"
       },
       tagParam: {
-        tag_enabled: true,
+        type: true,
+        number: true,
+        // tag_enabled: true,
         tag_color: "#ffffff",
         tag_font: "Arial",
         tag_size: 12
+      },
+      legendParam: {
+        legend_enabled: true,
+        legend_text_color: "#000000",
+        legend_text_size: 14,
+        legend_text_font: "Arial"
       },
       width: 0,
       height: 0,
       plot_data: [],
       chartOpen: false,
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -110,11 +122,12 @@ class SectorPlot extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, themeParam, tagParam } = this.state;
+    let { chartParam, themeParam, tagParam, legendParam } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
-      tagParam: tagParam
+      tagParam: tagParam,
+      legendParam: legendParam
     };
     handleFetchPostJson("/plottool/common_result/", {
       project_id: project_id
@@ -133,6 +146,9 @@ class SectorPlot extends Component {
           }
           if (tagParam.hasOwnProperty(key)) {
             param["tagParam"][key] = value;
+          }
+          if (legendParam.hasOwnProperty(key)) {
+            param["legendParam"][key] = value;
           }
         }
         let data = dataReorganization(data_file.show_data);
@@ -161,26 +177,34 @@ class SectorPlot extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    let { chartParam, category_color, plot_data } = this.state;
+    let { chartParam, category_color, plot_data, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          plot_data.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartParam.color_name][index];
-            obj["name"] = item.name;
-            obj["selected"] = index == 0 ? true : false;
-            category_color1.push(obj);
-          });
+          let color_arr = valueArr[chartParam.color_name];
+          const category_color_Arr = getCategoryMethod(
+            plot_data,
+            color_arr,
+            false,
+            "name"
+          );
+          const old_data = getOldMethod(
+            category_color_Arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
           this.setState(
             {
-              category_color: category_color1,
-              resetColor: true
+              category_color: category_color_Arr,
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -313,25 +337,29 @@ class SectorPlot extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, themeParam, tagParam } = this.state;
+    const { chartParam, themeParam, tagParam, legendParam } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       this.updateMethod(param, name);
     } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
+    } else if (param == "legendParam") {
+      legendParam[name] = value;
+      this.updateMethod(param, name);
     } else {
       tagParam[name] = value;
-      this.updateMethod(param);
+      this.updateMethod(param, name);
     }
     this.setState(
       {
         chartParam: chartParam,
         themeParam: themeParam,
-        tagParam: tagParam
+        tagParam: tagParam,
+        legendParam: legendParam
       },
       () => {
-        if (name == "tag_enabled") {
+        if (name == "number" || name == "type" || name == "legend_enabled") {
           this.colorSelectWrap();
         }
         this.updateFn();
@@ -340,7 +368,7 @@ class SectorPlot extends Component {
   };
 
   updateMethod = (type, name) => {
-    const { chartParam, themeParam, tagParam } = this.state;
+    const { chartParam, themeParam, tagParam, legendParam } = this.state;
     if (type == "chartParam") {
       if (name == "color_name") {
         this.resizeChange("color_name");
@@ -398,28 +426,66 @@ class SectorPlot extends Component {
           }
         }
       });
+    } else if (type == "legendParam") {
+      if (name == "legend_enabled") {
+        this.SectorPlot.update({
+          legend: {
+            enabled: legendParam.legend_enabled
+          }
+        });
+      } else {
+        this.SectorPlot.update({
+          legend: {
+            itemStyle: {
+              color: legendParam.legend_text_color,
+              fontFamily: legendParam.legend_text_font,
+              fontSize: legendParam.legend_text_size
+            }
+          }
+        });
+      }
     } else {
-      this.SectorPlot.update({
-        plotOptions: {
-          pie: {
-            dataLabels: {
-              enabled: tagParam.tag_enabled,
-              style: {
-                color: tagParam.tag_color,
-                fontFamily: tagParam.tag_font,
-                fontSize: tagParam.tag_size
+      if (name == "type" || name == "number") {
+        this.SectorPlot.update({
+          plotOptions: {
+            pie: {
+              dataLabels: {
+                formatter: function () {
+                  if (tagParam.number && tagParam.type) {
+                    return this.point.name + ": " + this.point.y;
+                  } else if (tagParam.number && !tagParam.type) {
+                    return this.point.y;
+                  } else if (!tagParam.number && tagParam.type) {
+                    return this.point.name;
+                  }
+                }
               }
             }
           }
-        }
-      });
+        });
+      } else {
+        this.SectorPlot.update({
+          plotOptions: {
+            pie: {
+              dataLabels: {
+                style: {
+                  color: tagParam.tag_color,
+                  fontFamily: tagParam.tag_font,
+                  fontSize: tagParam.tag_size
+                }
+              }
+            }
+          }
+        });
+      }
     }
   };
 
   colorSelectWrap = () => {
-    const { themeParam, tagParam } = this.state;
+    const { themeParam, tagParam, legendParam } = this.state;
     this.colorSelect(themeParam, "main_title_color", ".theme-color");
     this.colorSelect(tagParam, "tag_color", ".tag-text-color");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
   };
 
   colorSelect = (param, key, val) => {
@@ -430,6 +496,8 @@ class SectorPlot extends Component {
         param[key] = "#" + args[1];
         if (val == ".theme-color") {
           this.updateMethod("themeParam");
+        } else if (val == ".legend-text-color") {
+          this.updateMethod("legendParam");
         } else {
           this.updateMethod("tagParam");
         }
@@ -465,11 +533,18 @@ class SectorPlot extends Component {
       chartParam,
       themeParam,
       tagParam,
+      legendParam,
       plot_file_path,
       project_id
     } = this.state;
     let params = {};
-    params.plot_param = Object.assign({}, chartParam, themeParam, tagParam);
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      tagParam,
+      legendParam
+    );
     if (submit) {
       params.data_file = plot_file_path;
       params.plot_name = "SectorPlot";
@@ -526,6 +601,7 @@ class SectorPlot extends Component {
       chartParam: stateValue.chartParam,
       themeParam: stateValue.themeParam,
       tagParam: stateValue.tagParam,
+      legendParam: stateValue.legendParam,
       data: stateValue.data,
       columns: stateValue.columns,
       fileState: stateValue.fileState,
@@ -534,7 +610,8 @@ class SectorPlot extends Component {
       plot_file_path: stateValue.plot_file_path,
       plot_data: stateValue.plot_data,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      old_obj: stateValue.old_obj
     };
     setItem("SectorPlot", plotparams);
   };
@@ -545,6 +622,7 @@ class SectorPlot extends Component {
       chartParam,
       themeParam,
       tagParam,
+      legendParam,
       category_color
     } = this.state;
     let colors = [];
@@ -573,10 +651,37 @@ class SectorPlot extends Component {
       exporting: {
         enabled: false
       },
+      legend: {
+        title: {
+          text: legendParam.legend_title,
+          style: {
+            fontFamily: legendParam.legend_title_font,
+            fontSize: legendParam.legend_title_size,
+            color: legendParam.legend_title_color
+          }
+        },
+        itemStyle: {
+          color: legendParam.legend_text_color,
+          fontFamily: legendParam.legend_text_font,
+          fontSize: legendParam.legend_text_size
+        },
+        itemMarginTop: 5,
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "middle"
+      },
       plotOptions: {
         pie: {
           dataLabels: {
-            enabled: tagParam.tag_enabled,
+            formatter: function () {
+              if (tagParam.number && tagParam.type) {
+                return this.point.name + ": " + this.point.y;
+              } else if (tagParam.number && !tagParam.type) {
+                return this.point.y;
+              } else if (!tagParam.number && tagParam.type) {
+                return this.point.name;
+              }
+            },
             distance: `${chartParam.tag_pos}%`,
             style: {
               color: tagParam.tag_color,
@@ -584,6 +689,7 @@ class SectorPlot extends Component {
               fontSize: tagParam.tag_size
             }
           },
+          showInLegend: true,
           opacity: chartParam.opacity,
           startAngle: -chartParam.start_angle,
           endAngle: chartParam.end_angle,
@@ -653,24 +759,21 @@ class SectorPlot extends Component {
     }
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
+      modalVisible: value
     });
   };
 
-  handleCancel = category_color => {
-    this.setState({
-      modalVisible: false,
-      category_color: category_color
-    });
-  };
-
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
     this.setState(
       {
+        chartParam: chartParam,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
@@ -696,14 +799,17 @@ class SectorPlot extends Component {
       chartParam,
       themeParam,
       tagParam,
+      legendParam,
       chartOpen,
       chartState,
       themeState,
       tagState,
+      legendState,
       downloadUrl,
       category_color,
       modalVisible,
-      resetColor
+      resetColor,
+      old_obj
     } = this.state;
 
     return (
@@ -711,14 +817,14 @@ class SectorPlot extends Component {
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartParam.color_name,
-            formValueChange: this.formValueChange,
-            reset: resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <div className="plot-content">
@@ -814,7 +920,9 @@ class SectorPlot extends Component {
                     formValueChange: this.formValueChange,
                     min: 0,
                     max: 180,
-                    step: 10
+                    step: 10,
+                    prevIcon: "icon-starting_angle",
+                    nextIcon: "icon-starting_end_angle"
                   }}
                 />
                 <ChartSliderInputPlot
@@ -826,7 +934,9 @@ class SectorPlot extends Component {
                     formValueChange: this.formValueChange,
                     min: 0,
                     max: 180,
-                    step: 10
+                    step: 10,
+                    prevIcon: "icon-starting_angle",
+                    nextIcon: "icon-end_angle"
                   }}
                 />
                 <ChartSliderInputPlot
@@ -838,7 +948,9 @@ class SectorPlot extends Component {
                     formValueChange: this.formValueChange,
                     min: -100,
                     max: 100,
-                    step: 10
+                    step: 10,
+                    prevIcon: "icon-within_the_circle",
+                    nextIcon: "icon-outside_the_circle"
                   }}
                 />
                 <ChartSliderInputPlot
@@ -850,7 +962,9 @@ class SectorPlot extends Component {
                     formValueChange: this.formValueChange,
                     min: 0,
                     max: 100,
-                    step: 1
+                    step: 1,
+                    prevIcon: "icon-Small_inner_diameter",
+                    nextIcon: "icon-large_inner_diameter"
                   }}
                 />
               </CommonSetList>
@@ -888,7 +1002,7 @@ class SectorPlot extends Component {
                   name: "标签设置"
                 }}
               >
-                <ChartCheckComponent
+                {/* <ChartCheckComponent
                   {...{
                     param: tagParam,
                     param_name: "tagParam",
@@ -899,7 +1013,30 @@ class SectorPlot extends Component {
                     style: { marginBottom: "30px" }
                   }}
                 />
-                {tagParam.tag_enabled && (
+                <ChartCheckComponent
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    name: "legend_enabled",
+                    element_name: "图例",
+                    check_name: "显示",
+                    formValueChange: this.formValueChange,
+                    style: { marginBottom: "30px" }
+                  }}
+                /> */}
+                <ChartCheckBoxPlot
+                  {...{
+                    param: tagParam,
+                    param_name: "tagParam",
+                    checkArr: [
+                      { name: "type", check_name: "类别名称" },
+                      { name: "number", check_name: "数值" }
+                    ],
+                    element_name: "标签",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                {(tagParam.type || tagParam.number) && (
                   <TagStyleComponent
                     {...{
                       param: tagParam,
@@ -913,6 +1050,45 @@ class SectorPlot extends Component {
                       styleOther: { marginTop: "30px" }
                     }}
                   />
+                )}
+              </CommonSetList>
+              <CommonSetList
+                {...{
+                  commonState: legendState,
+                  diagramFn: () => {
+                    this.diagramFn("legendState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图例设置"
+                }}
+              >
+                <ChartCheckComponent
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    name: "legend_enabled",
+                    element_name: "图例",
+                    check_name: "显示",
+                    formValueChange: this.formValueChange,
+                    style: { marginBottom: "30px" }
+                  }}
+                />
+                {legendParam.legend_enabled && (
+                  <div>
+                    <TagStyleComponent
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        text_font: "legend_text_font",
+                        text_size: "legend_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "legend-text-color",
+                        color_key: "legend_text_color",
+                        style: { display: "none" },
+                        styleOther: { marginTop: "15px" }
+                      }}
+                    />
+                  </div>
                 )}
               </CommonSetList>
             </AdjustmentListContainer>

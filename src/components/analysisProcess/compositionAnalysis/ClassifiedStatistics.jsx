@@ -3,7 +3,7 @@ import { Tabs, Icon, Collapse, message, Button } from "antd";
 import PubSub from "pubsub-js";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
-import ColorMpdalComponent from "../../common/plotCommon/ColorModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -22,7 +22,9 @@ import {
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod
+  removeColPickMethod,
+  getOldMethod,
+  getCategoryMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -202,7 +204,8 @@ class ClassifiedStatistics extends Component {
       delGroup: "",
 
       category_color: [],
-      modalVisible: false
+      modalVisible: false,
+      old_obj: {}
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -1137,7 +1140,7 @@ class ClassifiedStatistics extends Component {
   };
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
-    const { plotData, chartSet, category_color } = this.state;
+    const { plotData, chartSet, category_color, old_obj } = this.state;
     let category_arr = [];
     plotData.forEach(item => {
       category_arr.push(item.name);
@@ -1145,26 +1148,29 @@ class ClassifiedStatistics extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        let category_color1 = [];
         if (category_color.length == 0 || name == "color_name") {
-          category_arr.forEach((item, index) => {
-            let obj = {};
-            obj["color"] = valueArr[chartSet.color_name][index];
-            obj["name"] = item;
-            if (index == 0) {
-              obj["selected"] = true;
-            } else {
-              obj["selected"] = false;
-            }
-            category_color1.push(obj);
-          });
+          let color_arr = valueArr[chartSet.color_name];
+          const category_color_arr = getCategoryMethod(
+            category_arr,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartSet.color_name
+          );
           this.setState(
             {
-              category_color: category_color1,
-              resetColor: true
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
             },
             () => {
-              this.state.resetColor = false;
+              this.setState({
+                resetColor: false
+              });
             }
           );
         }
@@ -1230,33 +1236,26 @@ class ClassifiedStatistics extends Component {
     this.taxaStatsPlot(params, "delete");
   };
 
-  modalContent = () => {
+  modalContent = value => {
     this.setState({
-      modalVisible: true
+      modalVisible: value
     });
   };
 
-  handleCancel = category_color => {
-    this.setState({
-      modalVisible: false,
-      category_color: category_color
-    });
-  };
-
-  handleOk = category_color => {
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
     this.setState(
       {
+        chartSet: chartSet,
         modalVisible: false,
-        category_color: category_color
+        category_color: old_obj.category_color,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
       }
     );
-  };
-
-  formValueChange = (value, name) => {
-    this.selectChartChange(value, "chartSet", name);
   };
 
   render() {
@@ -1282,22 +1281,24 @@ class ClassifiedStatistics extends Component {
       runBool,
       delGroup,
       modalVisible,
-      category_color
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
 
     return (
       <div className="analysis-container">
-        <ColorMpdalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
-            handleCancel: this.handleCancel,
+            handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: coloArr,
             valueArr: valueArr,
             color_name: chartSet.color_name,
-            formValueChange: this.formValueChange,
-            reset: this.state.resetColor
+            reset: resetColor,
+            old_obj: old_obj
           }}
         />
         <HeaderComponent
@@ -1520,7 +1521,7 @@ class ClassifiedStatistics extends Component {
                             <IconFontSymbol
                               icon={"icon-add_group"}
                               iconClass="icon-new-svg"
-                              onClick={this.modalContent}
+                              onClick={() => this.modalContent(true)}
                             />
                           </div>
                           <div className="form-details">

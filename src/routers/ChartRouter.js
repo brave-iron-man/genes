@@ -235,6 +235,12 @@ const AsyncRectangleTreePlot = asyncComponent(() =>
 const AsyncSectorPlot = asyncComponent(() =>
   import("../components/plot/SectorPlot")
 );
+const AsyncMultiBubblePlot = asyncComponent(() =>
+  import("../components/plot/MultiBubblePlot")
+);
+const AsyncPictorialBarDotted = asyncComponent(() =>
+  import("../components/plot/PictorialBarDotted")
+);
 
 const AsyncBulletPlot = asyncComponent(() =>
   import("../components/plot/BulletPlot")
@@ -437,6 +443,16 @@ class ChartRouter extends React.Component {
           component={AsyncRectangleTreePlot}
         />
         <Route exact path="/chart/SectorPlot" component={AsyncSectorPlot} />
+        <Route
+          exact
+          path="/chart/MultiBubblePlot"
+          component={AsyncMultiBubblePlot}
+        />
+        <Route
+          exact
+          path="/chart/PictorialBarDotted"
+          component={AsyncPictorialBarDotted}
+        />
         <Route exact path="/chart/BulletPlot" component={AsyncBulletPlot} />
       </Switch>
     );

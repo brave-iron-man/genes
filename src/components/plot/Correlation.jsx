@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Select, message, Menu, Dropdown, Icon, Tooltip } from "antd";
+import { Select, message, Icon, Tooltip } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -17,7 +17,8 @@ import {
   ChartRadioComponent,
   ChartInputPlot,
   ChartSwitchPlot,
-  getTokenFn
+  getTokenFn,
+  downloadImgTableOtherArr
 } from "../common/analysisCommon/FormComponent";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
@@ -717,19 +718,6 @@ class Correlation extends Component {
       legendState,
       downloadUrl
     } = this.state;
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-        <Menu.Item key="pdf">
-          <a onClick={() => this.downloadButton("pdf")}>下载 PDF 文件</a>
-        </Menu.Item>
-        <Menu.Item key="table">
-          <a onClick={() => this.downloadButton("table")}>结果表格</a>
-        </Menu.Item>
-      </Menu>
-    );
     return (
       <div className="plot flower-plot">
         <div className="plot-content">
@@ -738,22 +726,13 @@ class Correlation extends Component {
               helpBool={true}
               helpTitle="查看帮助"
               title="相关系数图"
+              downloadState={true}
+              downloadArr={downloadImgTableOtherArr}
+              downloadButton={this.downloadButton}
             />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
                 <Zmage className="zmage-container" src={project_path} />
-              </div>
-
-              <div className="menu-down-container menu-down-container-other">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
               </div>
             </div>
           </div>

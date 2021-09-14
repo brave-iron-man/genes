@@ -140,6 +140,7 @@ const plotRoute = [
   "RadialBarPlot",
   "RectangleTreePlot",
   "SectorPlot",
+  "MultiBubblePlot",
   "BulletPlot"
 ];
 // 绘图、云分析回退

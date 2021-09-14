@@ -12,7 +12,7 @@
     border-bottom: 1px solid #cccccc;
   }
   .ant-modal-footer {
-    padding: 10px 0px;
+    padding: 15px 0px;
     margin: 0px 24px;
     border-top: 1px solid #cccccc;
   }
@@ -49,6 +49,7 @@
     width: 200px;
     height: 400px;
     padding-top: 20px;
+    position: relative;
     .title {
       font-size: 14px;
       font-family: "PingFang";
@@ -86,10 +87,28 @@
         }
       }
     }
+
+    .mec-footer-block {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 91px;
+      height: 28px;
+      color: #53a9ff;
+      font-size: 14px;
+      position: absolute;
+      bottom: -95px;
+      cursor: pointer;
+      border-radius: 2px;
+      background: rgba(166, 211, 244, 0.3);
+    }
+    .mecf-block-txt {
+      margin-left: 5px;
+    }
   }
 
   .middle-container {
-    height: 430px;
+    height: 450px;
     width: 10px;
     border-left: 1px solid #cccccc;
     margin-left: 20px;
@@ -103,6 +122,15 @@
       align-items: center;
       .title {
         margin-right: 20px;
+      }
+    }
+    .middle-select-other-else {
+      display: flex;
+      align-items: center;
+      margin-top: 10px;
+      .pick-color-container-other {
+        margin-top: 0;
+        margin-left: 10px;
       }
     }
     .bottom-container {
@@ -136,6 +164,11 @@
           color: #fff;
         }
       }
+    }
+
+    .select-all {
+      margin-top: 18px;
+      text-align: right;
     }
 
     .pick-color-container {

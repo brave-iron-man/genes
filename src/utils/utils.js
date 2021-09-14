@@ -536,6 +536,7 @@ export const fontTransform = {
   RadialBarPlot: "icon-yu_jue",
   SectorPlot: "icon-pie_chart1",
   RectangleTreePlot: "icon-Rectangular_tree_diagram",
+  MultiBubblePlot: "icon-multi_bubble_chart",
   BulletPlot: "icon-bullet"
 };
 
