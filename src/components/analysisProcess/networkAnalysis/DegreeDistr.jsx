@@ -15,7 +15,6 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { dominantSpecies_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   checkBoxChangeMethod,

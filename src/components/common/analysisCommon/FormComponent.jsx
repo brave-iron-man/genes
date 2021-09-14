@@ -3215,7 +3215,9 @@ class ChartSelectPlotType extends Component {
         className="chart-type cancel-border-bottom chart-common-plot"
         style={{ paddingBottom: "0" }}
       >
-        <div className="chart-type-item1 new-chart-title">图表类型</div>
+        <div className="chart-type-item1 new-chart-title">
+          {this.props.element_name ? this.props.element_name : "图表类型"}
+        </div>
         <SelectPlotType
           imageTypeArr={this.props.imageTypeArr}
           selectIconMethod={value =>
@@ -3375,8 +3377,13 @@ class ChartSelectPlot extends Component {
           {this.props.element_name}
         </div>
         <Select
+          style={this.props.styleSelect}
           value={this.props.param[this.props.name]}
-          className="chart-color-select new-right-element"
+          className={
+            this.props.styleSelect
+              ? "chart-color-select"
+              : "chart-color-select new-right-element"
+          }
           onChange={value =>
             this.props.formValueChange(
               value,

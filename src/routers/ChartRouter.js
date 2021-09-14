@@ -238,10 +238,9 @@ const AsyncSectorPlot = asyncComponent(() =>
 const AsyncMultiBubblePlot = asyncComponent(() =>
   import("../components/plot/MultiBubblePlot")
 );
-const AsyncPictorialBarDotted = asyncComponent(() =>
-  import("../components/plot/PictorialBarDotted")
+const AsyncLineHistPlot = asyncComponent(() =>
+  import("../components/plot/LineHistPlot")
 );
-
 const AsyncBulletPlot = asyncComponent(() =>
   import("../components/plot/BulletPlot")
 );
@@ -448,11 +447,7 @@ class ChartRouter extends React.Component {
           path="/chart/MultiBubblePlot"
           component={AsyncMultiBubblePlot}
         />
-        <Route
-          exact
-          path="/chart/PictorialBarDotted"
-          component={AsyncPictorialBarDotted}
-        />
+        <Route exact path="/chart/LineHistPlot" component={AsyncLineHistPlot} />
         <Route exact path="/chart/BulletPlot" component={AsyncBulletPlot} />
       </Switch>
     );

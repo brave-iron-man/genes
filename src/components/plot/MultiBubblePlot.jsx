@@ -246,12 +246,11 @@ class MultiBubblePlot extends Component {
 
         this.setState(
           {
-            width: clientWidth * 0.95,
+            width: clientWidth,
             height: clientHeight * 0.95
           },
           () => {
             this.createChart();
-            this.myChart.resize();
           }
         );
       }
@@ -634,6 +633,7 @@ class MultiBubblePlot extends Component {
       option.series[dataItem[0]].data.push(dataItem[1]);
     });
     this.myChart.setOption(option);
+    this.myChart.resize();
   };
 
   downloadButton = value => {

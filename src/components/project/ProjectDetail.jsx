@@ -141,7 +141,8 @@ const plotRoute = [
   "RectangleTreePlot",
   "SectorPlot",
   "MultiBubblePlot",
-  "BulletPlot"
+  "BulletPlot",
+  "LineHistPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
