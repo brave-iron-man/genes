@@ -737,7 +737,7 @@ export default class BubblePlot extends Component {
         category_color.length >= discreteColorsCollection[color_name].length
       ) {
         category_color.forEach(item => {
-          colorArr.push(item);
+          colorArr.push(item.color);
         });
       } else {
         discreteColorsCollection[color_name].forEach((item, index) => {
@@ -789,7 +789,6 @@ export default class BubblePlot extends Component {
       isFontweight,
       category_color,
       plot_file_path,
-      legend_location,
       plot_data_origin,
 
       ...other
