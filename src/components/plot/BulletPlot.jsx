@@ -158,8 +158,8 @@ export default class BulletPlot extends Component {
     number_enable: false,
     number_font: "Arial",
     number_size: 12,
-    number_real_color: "#000000",
-    number_target_color: "#ffffff",
+    number_real_color: "#ffffff",
+    number_target_color: "#000000",
 
     legend_label_color: "#000000",
     legend_label_font: "Arial",
