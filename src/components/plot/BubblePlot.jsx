@@ -224,6 +224,7 @@ export default class BubblePlot extends Component {
           if (type === "default") {
             const tableObj = columnsData(data.data);
             obj = {
+              submitState: 0,
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path,
@@ -231,7 +232,6 @@ export default class BubblePlot extends Component {
               ...this.dataFn(data.json.plot_data, colorArr, shading_model)
             };
           }
-          obj.submitState = 0;
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {

@@ -224,6 +224,7 @@ export default class BulletPlot extends Component {
           if (type === "default") {
             const tableObj = columnsData(data.data);
             obj = {
+              submitState: 0,
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_data: data.json.plot_data,
@@ -231,7 +232,6 @@ export default class BulletPlot extends Component {
               legendArr: this.legendFn(data.json.plot_data, colorsArr)
             };
           }
-          obj.submitState = 0;
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {

@@ -320,6 +320,7 @@ export default class ParallelPlot extends Component {
 
   // 提交分析
   submitImg = () => {
+    return;
     const { colorsArr, submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
@@ -381,6 +382,7 @@ export default class ParallelPlot extends Component {
 
   // 更新
   updateFn = () => {
+    return;
     const { project_id } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
@@ -604,10 +606,10 @@ export default class ParallelPlot extends Component {
   downloadButton = type => {
     const { plot_data } = this.state;
     if (!plot_data.length) return;
-    let svg = document.querySelector("#pci-img-bullet svg");
+    let svg = document.querySelector("#pci-img-parallel svg");
     downloadImg(
       svg,
-      "子弹图",
+      "平行线图",
       type,
       svg.clientWidth,
       svg.clientHeight,
@@ -687,7 +689,127 @@ export default class ParallelPlot extends Component {
   };
 
   // 绘图方法
-  bulletChart = () => {};
+  bulletChart = () => {
+    const {
+      links,
+      nodes,
+      moncolor,
+      lineColor,
+      lineValue,
+      lineShape,
+      nodeSwitch,
+      categories,
+      multicolor,
+      main_title,
+      nodeShapeArr,
+      main_title_size,
+      main_title_color,
+      main_title_font,
+      l_text_color,
+      l_text_size,
+      l_text_font,
+      legend_text_size,
+      legend_text_font,
+      legend_text_color
+    } = this.state;
+    let nodeObj = {};
+    let lineObj = {};
+    let colorsArr = discreteColorsCollection[multicolor];
+    if (nodeSwitch === "moncolor") {
+      nodeObj = {
+        color: moncolor
+      };
+      lineObj = {
+        color: lineColor
+      };
+    } else {
+      if (!categories.length) {
+        nodeObj = {
+          color: function (params) {
+            return colorsArr[params.dataIndex % colorsArr.length];
+          }
+        };
+      }
+
+      lineObj = {
+        color: "source"
+      };
+    }
+    if (!categories.length) {
+      nodes.forEach((item, i) => {
+        delete item.category;
+      });
+    }
+
+    let index = nodeShapeArr.findIndex((item, i) => item.checked === true);
+    let symbol = index === -1 ? "circle" : nodeShapeArr[index].symbol;
+    var container = document.getElementById("pci-img-parallel");
+    this.myEcharts && this.myEcharts.clear();
+    this.myEcharts = echarts.init(container, null, { renderer: "svg" });
+    let options = {
+      color: colorsArr,
+      title: {
+        text: main_title,
+        left: "center",
+        textStyle: {
+          color: main_title_color,
+          fontFamily: main_title_font,
+          fontSize: main_title_size
+        }
+      },
+      tooltip: {},
+      legend: {
+        show: categories.length ? true : false,
+        top: "center",
+        right: "0px",
+        bottom: "auto",
+        orient: "vertical",
+        textStyle: {
+          color: legend_text_color,
+          fontFamily: legend_text_font,
+          fontSize: legend_text_size
+        }
+      },
+      animationDurationUpdate: 1500,
+      animationEasingUpdate: "quinticInOut",
+      series: [
+        {
+          width: "50%",
+          name: "graph",
+          type: "graph",
+          layout: "circular",
+          roam: true,
+          label: {
+            show: true,
+            position: "right",
+            formatter: "{b}",
+            color: l_text_color,
+            fontSize: l_text_size,
+            fontFamily: l_text_font
+          },
+          circular: {
+            rotateLabel: true
+          },
+          data: nodes,
+          links: links,
+          categories: categories,
+          symbol: symbol,
+          itemStyle: {
+            ...nodeObj
+          },
+          lineStyle: {
+            ...lineObj,
+            curveness: 0.3,
+            width: lineValue,
+            type: lineShape
+          }
+        }
+      ]
+    };
+    this.myEcharts.setOption(options);
+    // echarts自适应
+    window.onresize = this.myEcharts.resize;
+  };
 
   render() {
     const {
@@ -737,16 +859,6 @@ export default class ParallelPlot extends Component {
     } = this.state;
     return (
       <div className="plot">
-        <div className="bullet-container-tooltip hide">
-          <div className="bc-tooltip-target">
-            <span className="bct-target-name"></span>
-            <span className="bct-target-value"></span>
-          </div>
-          <div className="bc-tooltip-real">
-            <span className="bct-real-name"></span>
-            <span className="bct-real-value"></span>
-          </div>
-        </div>
         <div className="plot-content">
           <ColorModalOtherComponent
             color_name={color_name}
@@ -763,7 +875,7 @@ export default class ParallelPlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="子弹图"
+              title="平行线图"
               helpBool={true}
               helpTitle="查看帮助"
               downloadState={true}
@@ -777,13 +889,11 @@ export default class ParallelPlot extends Component {
               className="pc-item1-img"
             >
               <div
-                id="pci-img-bullet"
-                className={`pci-img-bullet ${
+                id="pci-img-parallel"
+                className={`pci-img-parallel ${
                   zoomIn ? " pci-img-svg--zoom" : ""
                 }`}
                 style={{
-                  display: "flex",
-                  alignItems: "center",
                   position: "absolute",
                   width: "80%",
                   minWidth: 500,
