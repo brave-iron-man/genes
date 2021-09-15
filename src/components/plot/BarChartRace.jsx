@@ -315,41 +315,14 @@ class BarChartRace extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, xaxisParam, yaxisParam, tagParam } = this.state;
-    if (param === "chartParam") {
-      chartParam[name] = value;
-      if (name == "opacity") {
-        this.seriesOther.columns.template.fillOpacity = value;
-      } else if (name == "display") {
-        this.playButtonOther.y = am4core.percent(chartParam.display ? 95 : 130);
-      } else {
-        this.createChart();
-      }
-    } else if (param === "xaxisParam") {
-      xaxisParam[name] = value;
-      this.updateMethod("xaxisParam");
-    } else if (param === "tagParam") {
-      tagParam[name] = value;
-      if (name == "tagDisabled") {
-        this.labelOther.fillOpacity = value ? 1 : 0;
-      } else {
-        this.updateMethod("tagParam");
-      }
-    } else {
-      yaxisParam[name] = value;
-      this.updateMethod("yaxisParam");
-    }
-    this.setState({
-      chartParam: chartParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
-      tagParam: tagParam
-    });
+    this.state[param][name] = value;
+    this.forceUpdate();
+    this.updateMethod(param, name);
     this.updateFn();
   };
 
-  updateMethod = param => {
-    const { xaxisParam, yaxisParam, tagParam } = this.state;
+  updateMethod = (param, name) => {
+    const { xaxisParam, yaxisParam, tagParam, chartParam } = this.state;
     if (param == "xaxisParam") {
       this.labels_template_x.fill = xaxisParam.x_text_color;
       this.labels_template_x.fontSize = xaxisParam.x_text_size;
@@ -361,10 +334,14 @@ class BarChartRace extends Component {
       this.xTitle.fontSize = xaxisParam.x_title_size;
       this.xTitle.fontFamily = xaxisParam.x_title_font;
     } else if (param == "tagParam") {
-      this.labelOther.fontSize = tagParam.tag_text_size;
-      this.labelOther.fontFamily = tagParam.tag_text_font;
-      this.labelOther.fill = tagParam.tag_text_color;
-    } else {
+      if (name == "tagDisabled") {
+        this.labelOther.fillOpacity = tagParam.tagDisabled ? 1 : 0;
+      } else {
+        this.labelOther.fontSize = tagParam.tag_text_size;
+        this.labelOther.fontFamily = tagParam.tag_text_font;
+        this.labelOther.fill = tagParam.tag_text_color;
+      }
+    } else if (param == "yaxisParam") {
       this.labels_template_y.fill = yaxisParam.y_text_color;
       this.labels_template_y.fontSize = yaxisParam.y_text_size;
       this.labels_template_y.fontFamily = yaxisParam.y_text_font;
@@ -373,42 +350,49 @@ class BarChartRace extends Component {
       this.yTitle.fill = yaxisParam.y_title_color;
       this.yTitle.fontSize = yaxisParam.y_title_size;
       this.yTitle.fontFamily = yaxisParam.y_title_font;
+    } else {
+      if (name == "opacity") {
+        this.seriesOther.columns.template.fillOpacity = chartParam.opacity;
+      } else if (name == "display") {
+        this.playButtonOther.y = am4core.percent(chartParam.display ? 95 : 130);
+      } else {
+        this.createChart();
+      }
     }
   };
 
   colorSelectWrap = () => {
     const { xaxisParam, yaxisParam, tagParam } = this.state;
-    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
-    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
-    this.colorSelect(tagParam, "tag_text_color", ".tag-text-color");
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam"
+    );
+    this.colorSelect(tagParam, "tag_text_color", ".tag-text-color", "tagParam");
     this.colorSelect(
       tagParam,
       "tag_number_text_color",
-      ".tag-number-text-color"
+      ".tag-number-text-color",
+      "tagParam"
     );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val === ".xaxis-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val === ".yaxis-color") {
-          this.updateMethod("yaxisParam");
-        } else if (val === ".xaxis-text-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val === ".tag-text-color") {
-          this.updateMethod("tagParam");
-        } else if (val === ".tag-number-text-color") {
-          this.updateMethod("tagParam");
-        } else {
-          this.updateMethod("yaxisParam");
-        }
+        this.updateMethod(param_name);
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();

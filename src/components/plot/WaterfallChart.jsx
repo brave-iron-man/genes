@@ -332,19 +332,8 @@ class WaterfallChart extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, xaxisParam, yaxisParam } = this.state;
-    if (param === "chartParam") {
-      chartParam[name] = value;
-    } else if (param === "xaxisParam") {
-      xaxisParam[name] = value;
-    } else {
-      yaxisParam[name] = value;
-    }
-    this.setState({
-      chartParam: chartParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam
-    });
+    this.state[param][name] = value;
+    this.forceUpdate();
     this.createChart();
     this.updateFn();
   };

@@ -337,34 +337,13 @@ class SectorPlot extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, themeParam, tagParam, legendParam } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-      this.updateMethod(param, name);
-    } else if (param == "themeParam") {
-      themeParam[name] = value;
-      this.updateMethod(param);
-    } else if (param == "legendParam") {
-      legendParam[name] = value;
-      this.updateMethod(param, name);
-    } else {
-      tagParam[name] = value;
-      this.updateMethod(param, name);
+    this.state[param][name] = value;
+    this.updateMethod(param, name);
+    this.forceUpdate();
+    if (name == "number" || name == "type" || name == "legend_enabled") {
+      this.colorSelectWrap();
     }
-    this.setState(
-      {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        tagParam: tagParam,
-        legendParam: legendParam
-      },
-      () => {
-        if (name == "number" || name == "type" || name == "legend_enabled") {
-          this.colorSelectWrap();
-        }
-        this.updateFn();
-      }
-    );
+    this.updateFn();
   };
 
   updateMethod = (type, name) => {
@@ -483,24 +462,28 @@ class SectorPlot extends Component {
 
   colorSelectWrap = () => {
     const { themeParam, tagParam, legendParam } = this.state;
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(tagParam, "tag_color", ".tag-text-color");
-    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(tagParam, "tag_color", ".tag-text-color", "tagParam");
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else if (val == ".legend-text-color") {
-          this.updateMethod("legendParam");
-        } else {
-          this.updateMethod("tagParam");
-        }
+        this.updateMethod(param_name);
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();

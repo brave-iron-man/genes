@@ -390,32 +390,19 @@ class CorHeatmap extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, legendParam, parameterParam, tagParam } = this.state;
+    const { chartParam, parameterParam } = this.state;
     if (param == "chartParam") {
       if (name == "color_tip") {
         chartParam["color"] = color_backup[value];
       }
       chartParam[name] = value;
-    } else if (param == "legendParam") {
-      legendParam[name] = value;
-    } else if (param == "parameterParam") {
-      parameterParam[name] = value;
     } else {
-      tagParam[name] = value;
+      this.state[param][name] = value;
     }
-    this.setState(
-      {
-        chartParam: chartParam,
-        legendParam: legendParam,
-        tagParam: tagParam,
-        parameterParam: parameterParam
-      },
-      () => {
-        if (name == "pch_star" && value == true) {
-          this.colorSelect(parameterParam, "pch_col", ".sign-color");
-        }
-      }
-    );
+    if (name == "pch_star" && value == true) {
+      this.colorSelect(parameterParam, "pch_col", ".sign-color");
+    }
+    this.forceUpdate();
   };
 
   colorSelectWrap = () => {

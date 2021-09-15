@@ -575,56 +575,13 @@ class LineHistPlot extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const {
-      chartParam,
-      shortBarParam,
-      longBarParam,
-      lineParam,
-      pointParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-    } else if (param == "shortBarParam") {
-      shortBarParam[name] = value;
-    } else if (param == "longBarParam") {
-      longBarParam[name] = value;
-    } else if (param == "lineParam") {
-      lineParam[name] = value;
-    } else if (param == "pointParam") {
-      pointParam[name] = value;
-    } else if (param == "themeParam") {
-      themeParam[name] = value;
-    } else if (param == "xaxisParam") {
-      xaxisParam[name] = value;
-    } else if (param == "yaxisParam") {
-      yaxisParam[name] = value;
-    } else {
-      legendParam[name] = value;
-    }
+    this.state[param][name] = value;
     this.updateMethod(param, name);
-    this.setState(
-      {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        shortBarParam: shortBarParam,
-        longBarParam: longBarParam,
-        lineParam: lineParam,
-        pointParam: pointParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        legendParam: legendParam
-      },
-      () => {
-        if (name == "color_type") {
-          this.colorSelectWrap();
-        }
-        this.updateFn();
-      }
-    );
+    if (name == "color_type") {
+      this.colorSelectWrap();
+    }
+    this.forceUpdate();
+    this.updateFn();
   };
 
   colorSelectWrap = () => {

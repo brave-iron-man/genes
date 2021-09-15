@@ -358,19 +358,9 @@ class ViolinPlot extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, xaxisParam, yaxisParam } = this.state;
-    if (param === "chartParam") {
-      chartParam[name] = value;
-    } else if (param === "xaxisParam") {
-      xaxisParam[name] = value;
-    } else {
-      yaxisParam[name] = value;
-    }
-    this.setState({
-      chartParam: chartParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam
-    });
+    const { yaxisParam } = this.state;
+    this.state[param][name] = value;
+    this.forceUpdate();
     if (
       typeof yaxisParam.y_range_max !== "number" ||
       typeof yaxisParam.y_range_min !== "number"

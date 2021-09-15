@@ -394,34 +394,12 @@ class SignificanceBoxPlot extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const {
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      panelParam
-    } = this.state;
-    if (param == "chartParam") {
-      if (name == "color_tip") {
-        chartParam["color"] = color_backup[value];
-      }
-      chartParam[name] = value;
-    } else if (param == "xaxisParam") {
-      xaxisParam[name] = value;
-    } else if (param == "yaxisParam") {
-      yaxisParam[name] = value;
-    } else if (param == "legendParam") {
-      legendParam[name] = value;
-    } else {
-      panelParam[name] = value;
+    const { chartParam } = this.state;
+    this.state[param][name] = value;
+    if (name == "color_tip") {
+      chartParam["color"] = color_backup[value];
     }
-    this.setState({
-      chartParam: chartParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
-      legendParam: legendParam,
-      panelParam: panelParam
-    });
+    this.forceUpdate();
   };
 
   colorSelectWrap = () => {

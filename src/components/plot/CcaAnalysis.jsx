@@ -623,38 +623,16 @@ class CcaAnalysis extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const {
-      parameterParam,
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
-    if (param == "parameterParam") {
-      parameterParam[name] = value;
-    } else if (param == "chartParam") {
+    const { chartParam } = this.state;
+    if (param == "chartParam") {
       if (name == "color_tip") {
         chartParam["color"] = color_backup[value];
       }
       chartParam[name] = value;
-    } else if (param == "themeParam") {
-      themeParam[name] = value;
-    } else if (param == "xaxisParam") {
-      xaxisParam[name] = value;
-    } else if (param == "yaxisParam") {
-      yaxisParam[name] = value;
     } else {
-      legendParam[name] = value;
+      this.state[param][name] = value;
     }
-    this.setState({
-      parameterParam: parameterParam,
-      chartParam: chartParam,
-      themeParam: themeParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
-      legendParam: legendParam
-    });
+    this.forceUpdate();
   };
 
   radioChange = (e, name) => {

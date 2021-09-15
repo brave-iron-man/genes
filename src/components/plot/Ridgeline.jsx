@@ -676,35 +676,56 @@ class Ridgeline extends Component {
 
   colorSelectWrap = () => {
     const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
-    this.colorSelect(chartParam, "chart_sign_color", ".chartParam-color");
-    this.colorSelect(chartParam, "line_style_color", ".line-style-color");
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
-    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(
+      chartParam,
+      "chart_sign_color",
+      ".chartParam-color",
+      "chartParam"
+    );
+    this.colorSelect(
+      chartParam,
+      "line_style_color",
+      ".line-style-color",
+      "chartParam"
+    );
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam",
+      "tag"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name, type) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".chartParam-color") {
+        if (param_name == "chartParam") {
           this.createChart();
-        } else if (val == ".line-style-color") {
-          this.createChart();
-        } else if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else if (val == ".xaxis-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val == ".yaxis-color") {
-          this.updateMethod("yaxisParam");
-        } else if (val == ".xaxis-text-color") {
-          this.updateMethodTag("xaxisParam");
-        } else if (val == ".yaxis-text-color") {
-          this.updateMethodTag("yaxisParam");
+        } else {
+          if (type == "tag") {
+            this.updateMethodTag(param_name);
+          } else {
+            this.updateMethod(param_name);
+          }
         }
         this.forceUpdate();
         this.updateFn();
