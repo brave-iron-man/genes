@@ -246,6 +246,10 @@ const AsyncBulletPlot = asyncComponent(() =>
   import("../components/plot/BulletPlot")
 );
 
+const AsyncParallelPlot = asyncComponent(() =>
+  import("../components/plot/ParallelPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -454,6 +458,7 @@ class ChartRouter extends React.Component {
           component={AsyncPictorialBarDotted}
         />
         <Route exact path="/chart/BulletPlot" component={AsyncBulletPlot} />
+        <Route exact path="/chart/ParallelPlot" component={AsyncParallelPlot} />
       </Switch>
     );
   }

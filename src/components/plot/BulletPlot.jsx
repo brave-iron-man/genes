@@ -764,6 +764,8 @@ export default class BulletPlot extends Component {
       legend_label_color
     } = this.state;
 
+    if (!plot_data.length) return;
+
     var svgMarigin = 10;
     var width = this.container.offsetWidth;
 
