@@ -246,12 +246,11 @@ class MultiBubblePlot extends Component {
 
         this.setState(
           {
-            width: clientWidth * 0.95,
+            width: clientWidth,
             height: clientHeight * 0.95
           },
           () => {
             this.createChart();
-            this.myChart.resize();
           }
         );
       }
@@ -374,32 +373,14 @@ class MultiBubblePlot extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, themeParam, xaxisParam, tagParam } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-    } else if (param == "themeParam") {
-      themeParam[name] = value;
-    } else if (param == "xaxisParam") {
-      xaxisParam[name] = value;
+    this.state[param][name] = value;
+    this.forceUpdate();
+    if (name == "color_name") {
+      this.resizeChange("color_name");
     } else {
-      tagParam[name] = value;
+      this.createChart();
     }
-    this.setState(
-      {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam,
-        tagParam: tagParam
-      },
-      () => {
-        if (name == "color_name") {
-          this.resizeChange("color_name");
-        } else {
-          this.createChart();
-        }
-        this.updateFn();
-      }
-    );
+    this.updateFn();
   };
 
   colorSelectWrap = () => {
@@ -634,6 +615,7 @@ class MultiBubblePlot extends Component {
       option.series[dataItem[0]].data.push(dataItem[1]);
     });
     this.myChart.setOption(option);
+    this.myChart.resize();
   };
 
   downloadButton = value => {

@@ -459,36 +459,67 @@ class PyramidPlot extends Component {
       numberParam,
       xaxisParam
     } = this.state;
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(legendParam, "legend_title_color", ".legend-title-color");
-    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
-    this.colorSelect(chartParam, "left_color", ".chartParam-left-color");
-    this.colorSelect(chartParam, "right_color", ".chartParam-right-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(numberParam, "number_color", ".number-text-color");
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_title_color",
+      ".legend-title-color",
+      "legendParam"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam",
+      "tag"
+    );
+    this.colorSelect(
+      chartParam,
+      "left_color",
+      ".chartParam-left-color",
+      "chartParam"
+    );
+    this.colorSelect(
+      chartParam,
+      "right_color",
+      ".chartParam-right-color",
+      "chartParam"
+    );
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      numberParam,
+      "number_color",
+      ".number-text-color",
+      "numberParam",
+      "tag"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name, type) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else if (val == ".legend-title-color") {
-          this.updateMethod("legendParam");
-        } else if (val == ".legend-text-color") {
-          this.updateMethodTag("legendParam");
-        } else if (val == ".number-text-color") {
-          this.updateMethodTag("numberParam");
-        } else if (val == ".xaxis-text-color") {
-          this.updateMethodTag("xaxisParam");
-        } else if (
-          val == ".chartParam-left-color" ||
-          val == ".chartParam-right-color"
-        ) {
+        if (param_name == "chartParam") {
           this.createChart();
+        } else {
+          if (type == "tag") {
+            this.updateMethodTag(param_name);
+          } else {
+            this.updateMethod(param_name);
+          }
         }
         this.forceUpdate();
         this.updateFn();

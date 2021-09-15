@@ -420,45 +420,18 @@ class RadialBarPlot extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-      this.updateMethod(param, name);
-    } else if (param == "themeParam") {
-      themeParam[name] = value;
-      this.updateMethod(param);
-    } else if (param == "xaxisParam") {
-      xaxisParam[name] = value;
-      this.updateMethod(param);
-    } else if (param == "yaxisParam") {
-      yaxisParam[name] = value;
-      this.updateMethod(param);
-    } else {
-      legendParam[name] = value;
+    this.state[param][name] = value;
+    if (param == "legendParam") {
       if (types == "tag") {
         this.updateMethod(param, name, "tag");
       } else {
         this.updateMethod(param, name, "other");
       }
+    } else {
+      this.updateMethod(param, name);
     }
-    this.setState(
-      {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        legendParam: legendParam
-      },
-      () => {
-        this.updateFn();
-      }
-    );
+    this.forceUpdate();
+    this.updateFn();
   };
 
   updateMethod = (type, name, tag) => {
@@ -573,30 +546,47 @@ class RadialBarPlot extends Component {
 
   colorSelectWrap = () => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
-    this.colorSelect(legendParam, "legend_title_color", ".legend-color");
-    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_title_color",
+      ".legend-color",
+      "legendParam",
+      "other"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam",
+      "tag"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name, type) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else if (val == ".xaxis-text-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val == ".yaxis-text-color") {
-          this.updateMethod("yaxisParam");
-        } else if (val == ".legend-color") {
-          this.updateMethod("legendParam", key, "other");
-        } else {
-          this.updateMethod("legendParam", key, "tag");
-        }
+        this.updateMethod(param_name, name, type);
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();

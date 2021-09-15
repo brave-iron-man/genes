@@ -826,57 +826,14 @@ class StreamgraphChart extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-      if (name == "color_name") {
-        this.resizeChange("color_name");
-      } else {
-        this.createChart();
-      }
-    } else if (param == "themeParam") {
-      themeParam[name] = value;
-      this.updateMethod(param);
-    } else if (param == "xaxisParam") {
-      xaxisParam[name] = value;
-      if (types == "tag") {
-        this.updateMethodTag(param);
-      } else {
-        this.updateMethod(param);
-      }
-    } else if (param == "legendParam") {
-      legendParam[name] = value;
-      if (types == "tag") {
-        this.updateMethodTag(param);
-      } else {
-        this.updateMethod(param);
-      }
+    this.state[param][name] = value;
+    if (types == "tag") {
+      this.updateMethodTag(param);
     } else {
-      yaxisParam[name] = value;
-      if (types == "tag") {
-        this.updateMethodTag(param);
-      } else {
-        this.updateMethod(param);
-      }
+      this.updateMethod(param, name);
     }
-    this.setState(
-      {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        legendParam: legendParam
-      },
-      () => {
-        this.updateFn();
-      }
-    );
+    this.forceUpdate();
+    this.updateFn();
   };
 
   updateMethodTag = type => {
@@ -905,7 +862,7 @@ class StreamgraphChart extends Component {
     }
   };
 
-  updateMethod = type => {
+  updateMethod = (type, name) => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     const charts = d3.select(".streamgraph-charts");
     if (type == "themeParam") {
@@ -932,7 +889,7 @@ class StreamgraphChart extends Component {
         .attr("fill", legendParam.legend_title_color)
         .attr("font-size", legendParam.legend_title_size)
         .attr("font-family", legendParam.legend_title_font);
-    } else {
+    } else if (type == "yaxisParam") {
       charts
         .selectAll(".yAxis-title-container")
         .selectAll("text")
@@ -940,40 +897,64 @@ class StreamgraphChart extends Component {
         .attr("fill", yaxisParam.y_title_color)
         .attr("font-size", yaxisParam.y_title_size)
         .attr("font-family", yaxisParam.y_title_font);
+    } else {
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.createChart();
+      }
     }
   };
 
   colorSelectWrap = () => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
-    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
-    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
-    this.colorSelect(legendParam, "legend_title_color", ".legend-title-color");
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam",
+      "tag"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_title_color",
+      ".legend-title-color",
+      "legendParam"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name, type) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else if (val == ".xaxis-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val == ".yaxis-color") {
-          this.updateMethod("yaxisParam");
-        } else if (val == ".xaxis-text-color") {
-          this.updateMethodTag("xaxisParam");
-        } else if (val == ".legend-text-color") {
-          this.updateMethodTag("legendParam");
-        } else if (val == ".legend-title-color") {
-          this.updateMethod("legendParam");
-        } else if (val == ".yaxis-text-color") {
-          this.updateMethodTag("yaxisParam");
+        if (type == "tag") {
+          this.updateMethodTag(param_name);
+        } else {
+          this.updateMethod(param_name);
         }
         this.forceUpdate();
         this.updateFn();

@@ -385,38 +385,13 @@ class RadarHeatMap extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    if (param === "chartParam") {
-      chartParam[name] = value;
-      if (name == "color_name") {
-        this.resizeChange("color_name");
-      } else {
-        this.createChart();
-      }
-    } else if (param === "xaxisParam") {
-      xaxisParam[name] = value;
-      this.updateMethod("xaxisParam");
-    } else if (param === "yaxisParam") {
-      yaxisParam[name] = value;
-      this.updateMethod("yaxisParam");
-    } else {
-      legendParam[name] = value;
-      if (name == "legend_width" || name == "legend_position") {
-        this.createChart();
-      } else {
-        this.updateMethod("legendParam");
-      }
-    }
-    this.setState({
-      chartParam: chartParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
-      legendParam: legendParam
-    });
+    this.state[param][name] = value;
+    this.forceUpdate();
+    this.updateMethod(param, name);
     this.updateFn();
   };
 
-  updateMethod = param => {
+  updateMethod = (param, name) => {
     const { xaxisParam, yaxisParam, legendParam, chartParam } = this.state;
     if (param == "xaxisParam") {
       this.labels_template_x.fill = xaxisParam.x_text_color;
@@ -440,33 +415,52 @@ class RadarHeatMap extends Component {
       this.labels_template_y.fill = yaxisParam.y_text_color;
       this.labels_template_y.fontSize = yaxisParam.y_text_size;
       this.labels_template_y.fontFamily = yaxisParam.y_text_font;
+    } else if (param == "legendParam") {
+      if (name == "legend_width" || name == "legend_position") {
+        this.createChart();
+      } else {
+        this.legend_label_template.fontSize = legendParam.legend_text_size;
+        this.legend_label_template.fill = legendParam.legend_text_color;
+        this.legend_label_template.fontFamily = legendParam.legend_text_font;
+      }
     } else {
-      this.legend_label_template.fontSize = legendParam.legend_text_size;
-      this.legend_label_template.fill = legendParam.legend_text_color;
-      this.legend_label_template.fontFamily = legendParam.legend_text_font;
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.createChart();
+      }
     }
   };
 
   colorSelectWrap = () => {
     const { xaxisParam, yaxisParam, legendParam } = this.state;
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
-    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val === ".xaxis-text-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val === ".yaxis-text-color") {
-          this.updateMethod("yaxisParam");
-        } else {
-          this.updateMethod("legendParam");
-        }
+        this.updateMethod(param_name);
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();

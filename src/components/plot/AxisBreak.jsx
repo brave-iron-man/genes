@@ -337,30 +337,10 @@ class AxisBreak extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, xaxisParam, yaxisParam } = this.state;
-    if (param === "chartParam") {
-      chartParam[name] = value;
-      if (name == "color_name") {
-        this.resizeChange("color_name");
-      } else {
-        this.createChart();
-      }
-      if (name == "start_number" || name == "end_number") {
-        chartParam[name] = value;
-      }
-    } else if (param === "xaxisParam") {
-      xaxisParam[name] = value;
-      this.updateMethod("xaxisParam");
-    } else {
-      yaxisParam[name] = value;
-      this.updateMethod("yaxisParam");
-    }
+    this.state[param][name] = value;
+    this.updateMethod(param, name);
+    this.forceUpdate();
     this.updateFn();
-    this.setState({
-      chartParam: chartParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam
-    });
   };
 
   submitClick = () => {
@@ -380,7 +360,7 @@ class AxisBreak extends Component {
     this.createChart();
   };
 
-  updateMethod = param => {
+  updateMethod = (param, name) => {
     const { xaxisParam, yaxisParam } = this.state;
     if (param == "xaxisParam") {
       this.labels_template_x.fill = xaxisParam.x_text_color;
@@ -392,7 +372,7 @@ class AxisBreak extends Component {
       this.xTitle.fill = xaxisParam.x_title_color;
       this.xTitle.fontSize = xaxisParam.x_title_size;
       this.xTitle.fontFamily = xaxisParam.x_title_font;
-    } else {
+    } else if (param == "yaxisParam") {
       this.labels_template_y.fill = yaxisParam.y_text_color;
       this.labels_template_y.fontSize = yaxisParam.y_text_size;
       this.labels_template_y.fontFamily = yaxisParam.y_text_font;
@@ -401,32 +381,42 @@ class AxisBreak extends Component {
       this.yTitle.fill = yaxisParam.y_title_color;
       this.yTitle.fontSize = yaxisParam.y_title_size;
       this.yTitle.fontFamily = yaxisParam.y_title_font;
+    } else {
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else if (name == "start_number" || name == "end_number") {
+        return false;
+      } else {
+        this.createChart();
+      }
     }
   };
 
   colorSelectWrap = () => {
     const { xaxisParam, yaxisParam } = this.state;
-    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
-    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val === ".xaxis-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val === ".yaxis-color") {
-          this.updateMethod("yaxisParam");
-        } else if (val === ".xaxis-text-color") {
-          this.updateMethod("xaxisParam");
-        } else {
-          this.updateMethod("yaxisParam");
-        }
+        this.updateMethod(param_name);
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();

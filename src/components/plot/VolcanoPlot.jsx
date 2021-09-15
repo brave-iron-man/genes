@@ -493,42 +493,71 @@ class VolcanoPlot extends Component {
       legendParam,
       chartParam
     } = this.state;
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
-    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
-    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
-    this.colorSelect(chartParam, "up_color", ".chartparamcolor-up");
-    this.colorSelect(chartParam, "nodiff_color", ".chartparamcolor-nodiff");
-    this.colorSelect(chartParam, "down_color", ".chartparamcolor-down");
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam",
+      "tag"
+    );
+    this.colorSelect(
+      chartParam,
+      "up_color",
+      ".chartparamcolor-up",
+      "chartParam"
+    );
+    this.colorSelect(
+      chartParam,
+      "nodiff_color",
+      ".chartparamcolor-nodiff",
+      "chartParam"
+    );
+    this.colorSelect(
+      chartParam,
+      "down_color",
+      ".chartparamcolor-down",
+      "chartParam"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name, type) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else if (val == ".xaxis-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val == ".yaxis-color") {
-          this.updateMethod("yaxisParam");
-        } else if (val == ".xaxis-text-color") {
-          this.updateMethodTag("xaxisParam");
-        } else if (val == ".legend-text-color") {
-          this.updateMethodTag("legendParam");
-        } else if (val == ".yaxis-text-color") {
-          this.updateMethodTag("yaxisParam");
-        } else if (val == ".chartparamcolor-up") {
-          this.createVolcanoChart();
-        } else if (val == ".chartparamcolor-down") {
+        if (param == "chartParam") {
           this.createVolcanoChart();
         } else {
-          this.createVolcanoChart();
+          if (type == "tag") {
+            this.updateMethodTag(param_name);
+          } else {
+            this.updateMethod(param_name);
+          }
         }
+
         this.forceUpdate();
         this.setState(
           {

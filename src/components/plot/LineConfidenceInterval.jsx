@@ -40,42 +40,22 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-let lineShapeArr = [
-  {
-    value: "0",
-    name: (
-      <img
-        src={require("../../image/straigh_line.png")}
-        style={{ width: 180 }}
-      />
-    )
-  },
-  {
-    value: "10 10",
-    name: (
-      <img
-        src={require("../../image/short_straight_line.png")}
-        style={{ width: 180 }}
-      />
-    )
-  },
-  {
-    value: "2 2",
-    name: <img src={require("../../image/point.png")} style={{ width: 180 }} />
-  },
-  {
-    value: "10 10 2 2",
-    name: (
-      <img src={require("../../image/dash_dot.png")} style={{ width: 180 }} />
-    )
-  },
-  {
-    value: "20 10 2 2",
-    name: (
-      <img src={require("../../image/long_dash.png")} style={{ width: 180 }} />
-    )
-  }
+const imageArr = [
+  { img: "straigh_line", value: "0" },
+  { img: "short_straight_line", value: "10 10" },
+  { img: "point", value: "2 2" },
+  { img: "dash_dot", value: "10 10 2 2" },
+  { img: "long_dash", value: "2 10 2 2" }
 ];
+const lineShapeArr = [];
+imageArr.forEach(item => {
+  let obj = {};
+  obj.name = (
+    <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
+  );
+  obj.value = item.value;
+  lineShapeArr.push(obj);
+});
 
 class LineConfidenceInterval extends Component {
   constructor(...props) {
@@ -430,54 +410,14 @@ class LineConfidenceInterval extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-      if (name == "color_name") {
-        this.resizeChange("color_name");
-      } else {
-        this.updateMethod(param, name);
-      }
-    } else if (param == "themeParam") {
-      themeParam[name] = value;
-      this.updateMethod(param);
-    } else if (param == "xaxisParam") {
-      xaxisParam[name] = value;
-      this.updateMethod(param);
-      if (types == "tag") {
-        this.updateMethodTag(param);
-      }
-    } else if (param == "legendParam") {
-      legendParam[name] = value;
-      this.updateMethod(param);
-      if (types == "tag") {
-        this.updateMethodTag(param);
-      }
+    this.state[param][name] = value;
+    this.forceUpdate();
+    if (types == "tag") {
+      this.updateMethodTag(param);
     } else {
-      yaxisParam[name] = value;
-      this.updateMethod(param);
-      if (types == "tag") {
-        this.updateMethodTag(param);
-      }
+      this.updateMethod(param, name);
     }
-    this.setState(
-      {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        legendParam: legendParam
-      },
-      () => {
-        this.updateFn(name);
-      }
-    );
+    this.updateFn(name);
   };
 
   updateMethodTag = type => {
@@ -566,6 +506,9 @@ class LineConfidenceInterval extends Component {
       if (name == "border") {
         this.resizeChange();
       }
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      }
     }
   };
 
@@ -577,39 +520,65 @@ class LineConfidenceInterval extends Component {
       legendParam,
       chartParam
     } = this.state;
-    this.colorSelect(chartParam, "chart_color", ".chartParam-color");
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
-    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
-    this.colorSelect(legendParam, "legend_title_color", ".legend-title-color");
-    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(
+      chartParam,
+      "chart_color",
+      ".chartParam-color",
+      "chartParam"
+    );
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_title_color",
+      ".legend-title-color",
+      "legendParam"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam",
+      "tag"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name, type) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else if (val == ".xaxis-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val == ".yaxis-color") {
-          this.updateMethod("yaxisParam");
-        } else if (val == ".xaxis-text-color") {
-          this.updateMethodTag("xaxisParam");
-        } else if (val == ".legend-text-color") {
-          this.updateMethodTag("legendParam");
-        } else if (val == ".yaxis-text-color") {
-          this.updateMethodTag("yaxisParam");
-        } else if (val == "legend-title-color") {
-          this.updateMethod("legendParam");
-        } else {
+        if (param_name == "chartParam") {
           this.createChart();
+        } else {
+          if (type == "tag") {
+            this.updateMethodTag(param_name);
+          } else {
+            this.updateMethod(param_name);
+          }
         }
+
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();

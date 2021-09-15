@@ -284,27 +284,10 @@ class RectangleTreePlot extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, themeParam, tagParam } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-      this.updateMethod(param, name);
-    } else if (param == "themeParam") {
-      themeParam[name] = value;
-      this.updateMethod(param);
-    } else {
-      tagParam[name] = value;
-      this.updateMethod(param);
-    }
-    this.setState(
-      {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        tagParam: tagParam
-      },
-      () => {
-        this.updateFn();
-      }
-    );
+    this.state[param][name] = value;
+    this.forceUpdate();
+    this.updateMethod(param, name);
+    this.updateFn();
   };
 
   updateMethod = (type, name) => {
@@ -355,21 +338,22 @@ class RectangleTreePlot extends Component {
 
   colorSelectWrap = () => {
     const { themeParam, tagParam } = this.state;
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(tagParam, "tag_color", ".tag-text-color");
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(tagParam, "tag_color", ".tag-text-color", "tagParam");
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else {
-          this.updateMethod("tagParam");
-        }
+        this.updateMethod(param_name);
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();

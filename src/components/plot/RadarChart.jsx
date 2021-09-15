@@ -42,42 +42,22 @@ import $ from "jquery";
 
 highchartsMore(Highcharts);
 
-const lineShapeArr = [
-  {
-    value: "Solid",
-    name: (
-      <img
-        src={require("../../image/straigh_line.png")}
-        style={{ width: 160 }}
-      />
-    )
-  },
-  {
-    value: "ShortDash",
-    name: (
-      <img
-        src={require("../../image/short_straight_line.png")}
-        style={{ width: 160 }}
-      />
-    )
-  },
-  {
-    value: "Dot",
-    name: <img src={require("../../image/point.png")} style={{ width: 160 }} />
-  },
-  {
-    value: "DashDot",
-    name: (
-      <img src={require("../../image/dash_dot.png")} style={{ width: 160 }} />
-    )
-  },
-  {
-    value: "LongDashDot",
-    name: (
-      <img src={require("../../image/long_dash.png")} style={{ width: 160 }} />
-    )
-  }
+const imageArr = [
+  { img: "straigh_line", value: "Solid" },
+  { img: "short_straight_line", value: "ShortDash" },
+  { img: "point", value: "Dot" },
+  { img: "dash_dot", value: "DashDot" },
+  { img: "long_dash", value: "LongDashDot" }
 ];
+const lineShapeArr = [];
+imageArr.forEach(item => {
+  let obj = {};
+  obj.name = (
+    <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
+  );
+  obj.value = item.value;
+  lineShapeArr.push(obj);
+});
 
 class RadarChart extends Component {
   constructor(...props) {

@@ -491,44 +491,13 @@ class CalendarHeatmap extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-    } else if (param == "themeParam") {
-      themeParam[name] = value;
-    } else if (param == "xaxisParam") {
-      xaxisParam[name] = value;
-    } else if (param == "legendParam") {
-      legendParam[name] = value;
-    } else {
-      yaxisParam[name] = value;
-    }
-    this.setState(
-      {
-        chartParam: chartParam,
-        themeParam: themeParam,
-        xaxisParam: xaxisParam,
-        yaxisParam: yaxisParam,
-        legendParam: legendParam
-      },
-      () => {
-        if (name == "legend_position") {
-          this.createChart();
-        } else {
-          this.updateMethod(param);
-        }
-        this.updateFn();
-      }
-    );
+    this.state[param][name] = value;
+    this.updateMethod(param, name);
+    this.forceUpdate();
+    this.updateFn();
   };
 
-  updateMethod = type => {
+  updateMethod = (type, name) => {
     const {
       themeParam,
       xaxisParam,
@@ -586,53 +555,69 @@ class CalendarHeatmap extends Component {
       );
     }
     if (type === "legendParam") {
-      if (chartParam.plot_type == "rect") {
-        this.myChart.setOption({
-          visualMap: {
-            textStyle: {
-              color: legendParam.legend_text_color,
-              fontSize: legendParam.legend_text_size,
-              fontFamily: legendParam.legend_text_font
-            }
-          }
-        });
+      if (name == "legend_position") {
+        this.createChart();
       } else {
-        this.myChart.setOption({
-          legend: {
-            textStyle: {
-              color: legendParam.legend_text_color,
-              fontSize: legendParam.legend_text_size,
-              fontFamily: legendParam.legend_text_font
+        if (chartParam.plot_type == "rect") {
+          this.myChart.setOption({
+            visualMap: {
+              textStyle: {
+                color: legendParam.legend_text_color,
+                fontSize: legendParam.legend_text_size,
+                fontFamily: legendParam.legend_text_font
+              }
             }
-          }
-        });
+          });
+        } else {
+          this.myChart.setOption({
+            legend: {
+              textStyle: {
+                color: legendParam.legend_text_color,
+                fontSize: legendParam.legend_text_size,
+                fontFamily: legendParam.legend_text_font
+              }
+            }
+          });
+        }
       }
     }
   };
 
   colorSelectWrap = () => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
-    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam"
+    );
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelect = (param, key, val, param_name) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (val == ".theme-color") {
-          this.updateMethod("themeParam");
-        } else if (val == ".xaxis-text-color") {
-          this.updateMethod("xaxisParam");
-        } else if (val == ".legend-text-color") {
-          this.updateMethod("legendParam");
-        } else if (val == ".yaxis-text-color") {
-          this.updateMethod("yaxisParam");
-        }
+        this.updateMethod(param_name);
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();

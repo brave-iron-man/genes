@@ -356,26 +356,13 @@ class InteFunnelPlot extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    const { chartParam, xaxisParam, tagParam } = this.state;
-    if (param == "chartParam") {
-      chartParam[name] = value;
-      if (name == "color_name") {
-        this.resizeChange("color_name");
-      } else {
-        this.createChart();
-      }
-    } else if (param == "xaxisParam") {
-      xaxisParam[name] = value;
-      this.createChart();
+    this.state[param][name] = value;
+    this.forceUpdate();
+    if (name == "color_name") {
+      this.resizeChange("color_name");
     } else {
-      tagParam[name] = value;
       this.createChart();
     }
-    this.setState({
-      chartParam: chartParam,
-      xaxisParam: xaxisParam,
-      tagParam: tagParam
-    });
     this.updateFn();
   };
 

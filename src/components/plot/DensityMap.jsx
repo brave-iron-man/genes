@@ -1078,7 +1078,6 @@ class DensityMap extends Component {
       layout: "rgbhex",
       color: color ? param[key]["color"] : param[key],
       onSubmit: (...args) => {
-        console.log(param, key, val, color);
         if (color) {
           param[key]["color"] = "#" + args[1];
         } else {
