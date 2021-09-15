@@ -39,42 +39,22 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-let lineShapeArr = [
-  {
-    value: "0",
-    name: (
-      <img
-        src={require("../../image/straigh_line.png")}
-        style={{ width: 180 }}
-      />
-    )
-  },
-  {
-    value: "10 10",
-    name: (
-      <img
-        src={require("../../image/short_straight_line.png")}
-        style={{ width: 180 }}
-      />
-    )
-  },
-  {
-    value: "2 2",
-    name: <img src={require("../../image/point.png")} style={{ width: 180 }} />
-  },
-  {
-    value: "10 10 2 2",
-    name: (
-      <img src={require("../../image/dash_dot.png")} style={{ width: 180 }} />
-    )
-  },
-  {
-    value: "20 10 2 2",
-    name: (
-      <img src={require("../../image/long_dash.png")} style={{ width: 180 }} />
-    )
-  }
+const imageArr = [
+  { img: "straigh_line", value: "0" },
+  { img: "short_straight_line", value: "10 10" },
+  { img: "point", value: "2 2" },
+  { img: "dash_dot", value: "10 10 2 2" },
+  { img: "long_dash", value: "2 10 2 2" }
 ];
+const lineShapeArr = [];
+imageArr.forEach(item => {
+  let obj = {};
+  obj.name = (
+    <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
+  );
+  obj.value = item.value;
+  lineShapeArr.push(obj);
+});
 
 const downloadArr = [
   {
