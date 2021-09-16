@@ -393,7 +393,9 @@ class NtgaleRosePlot extends Component {
     this.forceUpdate();
     this.updateMethod(param, name);
     if (name == "tag_enabled" || name == "legend_enabled") {
-      this.colorSelectWrap();
+      this.setState({}, () => {
+        this.colorSelectWrap();
+      });
     }
     this.updateFn();
   };
