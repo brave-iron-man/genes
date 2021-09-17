@@ -3238,7 +3238,11 @@ class ChartRadioComponent extends Component {
   render() {
     return (
       <div
-        className="chart-style cancel-border-bottom chart-common-plot"
+        className={
+          this.props.className
+            ? "chart-style cancel-border-bottom chart-common-plot other-class-radio"
+            : "chart-style cancel-border-bottom chart-common-plot"
+        }
         style={this.props.style}
       >
         <div className="chart-style-item1 new-chart-title">
