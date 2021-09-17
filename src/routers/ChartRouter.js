@@ -244,10 +244,10 @@ const AsyncLineHistPlot = asyncComponent(() =>
 const AsyncBulletPlot = asyncComponent(() =>
   import("../components/plot/BulletPlot")
 );
-
 const AsyncParallelPlot = asyncComponent(() =>
   import("../components/plot/ParallelPlot")
 );
+const AsyncROCPlot = asyncComponent(() => import("../components/plot/ROCPlot"));
 
 class ChartRouter extends React.Component {
   render() {
@@ -454,6 +454,7 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/LineHistPlot" component={AsyncLineHistPlot} />
         <Route exact path="/chart/BulletPlot" component={AsyncBulletPlot} />
         <Route exact path="/chart/ParallelPlot" component={AsyncParallelPlot} />
+        <Route exact path="/chart/ROCPlot" component={AsyncROCPlot} />
       </Switch>
     );
   }

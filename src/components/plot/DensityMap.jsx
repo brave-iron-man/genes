@@ -23,7 +23,6 @@ import {
 import SortContainerChecked from "../common/analysisCommon/SortContainerChecked";
 import arrayMove from "array-move";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { dispersedColor, gradualColor } from "../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   SelectPlotType,
@@ -35,7 +34,9 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  dispersedColor,
+  gradualColor
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
