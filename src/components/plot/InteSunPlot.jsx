@@ -332,9 +332,6 @@ class InteSunPlot extends Component {
     this.state[param][name] = value;
     this.forceUpdate();
     this.updateMethod(param, name);
-    if (name == "tag_enabled") {
-      this.colorSelectWrap();
-    }
     this.updateFn();
   };
 
@@ -389,6 +386,11 @@ class InteSunPlot extends Component {
           ]
         });
       }
+    }
+    if (name == "tag_enabled") {
+      this.setState({}, () => {
+        this.colorSelectWrap();
+      });
     }
   };
 

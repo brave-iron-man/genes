@@ -568,18 +568,22 @@ class LineHistPlot extends Component {
     ) {
       this.createChart();
     }
-    this.setState({
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam
-    });
+    this.setState(
+      {
+        xaxisParam: xaxisParam,
+        yaxisParam: yaxisParam
+      },
+      () => {
+        if (name == "color_type") {
+          this.colorSelectWrap();
+        }
+      }
+    );
   };
 
   formValueChange = (value, name, param) => {
     this.state[param][name] = value;
     this.updateMethod(param, name);
-    if (name == "color_type") {
-      this.colorSelectWrap();
-    }
     this.forceUpdate();
     this.updateFn();
   };

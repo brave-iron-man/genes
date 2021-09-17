@@ -341,7 +341,9 @@ class SectorPlot extends Component {
     this.updateMethod(param, name);
     this.forceUpdate();
     if (name == "number" || name == "type" || name == "legend_enabled") {
-      this.colorSelectWrap();
+      this.setState({}, () => {
+        this.colorSelectWrap();
+      });
     }
     this.updateFn();
   };
