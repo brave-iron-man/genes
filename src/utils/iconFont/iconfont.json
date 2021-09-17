@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24422639",
+      "name": "g_p_vertical",
+      "font_class": "g_p_vertical",
+      "unicode": "e90c",
+      "unicode_decimal": 59660
+    },
+    {
+      "icon_id": "24422640",
+      "name": "p_level",
+      "font_class": "p_level",
+      "unicode": "e90d",
+      "unicode_decimal": 59661
+    },
+    {
+      "icon_id": "24422641",
+      "name": "p_vertical",
+      "font_class": "p_vertical",
+      "unicode": "e90e",
+      "unicode_decimal": 59662
+    },
+    {
+      "icon_id": "24422642",
+      "name": "g_p_level",
+      "font_class": "g_p_level",
+      "unicode": "e90f",
+      "unicode_decimal": 59663
+    },
+    {
       "icon_id": "24415774",
       "name": "parallel_lines",
       "font_class": "parallel_lines",

@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="180px" height="4px" viewBox="0 0 180 4" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="180px" height="2px" viewBox="0 0 180 2" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
     <title>long_dash</title>
     <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="long_dash" fill="#999999">
             <g id="编组-30">
-                <rect id="直线备份-5" x="0" y="0" width="26" height="4"></rect>
-                <rect id="直线备份-5" x="28" y="0" width="4" height="4"></rect>
+                <rect id="直线备份-5" x="0" y="0" width="26" height="2"></rect>
+                <rect id="直线备份-5" x="28" y="0" width="2" height="2"></rect>
             </g>
-            <g id="编组-30备份" transform="translate(37.000000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="26" height="4"></rect>
-                <rect id="直线备份-5" x="28" y="0" width="4" height="4"></rect>
+            <g id="编组-30备份" transform="translate(37.500000, 0.000000)">
+                <rect id="直线备份-5" x="0" y="0" width="26" height="2"></rect>
+                <rect id="直线备份-5" x="28" y="0" width="2" height="2"></rect>
             </g>
-            <g id="编组-30备份-2" transform="translate(148.000000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="26" height="4"></rect>
-                <rect id="直线备份-5" x="28" y="0" width="4" height="4"></rect>
+            <g id="编组-30备份-2" transform="translate(150.000000, 0.000000)">
+                <rect id="直线备份-5" x="0" y="0" width="26" height="2"></rect>
+                <rect id="直线备份-5" x="28" y="0" width="2" height="2"></rect>
             </g>
-            <g id="编组-30备份-3" transform="translate(74.000000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="26" height="4"></rect>
-                <rect id="直线备份-5" x="28" y="0" width="4" height="4"></rect>
+            <g id="编组-30备份-3" transform="translate(75.000000, 0.000000)">
+                <rect id="直线备份-5" x="0" y="0" width="26" height="2"></rect>
+                <rect id="直线备份-5" x="28" y="0" width="2" height="2"></rect>
             </g>
-            <g id="编组-30备份-4" transform="translate(111.000000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="26" height="4"></rect>
-                <rect id="直线备份-5" x="28" y="0" width="4" height="4"></rect>
+            <g id="编组-30备份-4" transform="translate(112.500000, 0.000000)">
+                <rect id="直线备份-5" x="0" y="0" width="26" height="2"></rect>
+                <rect id="直线备份-5" x="28" y="0" width="2" height="2"></rect>
             </g>
         </g>
     </g>

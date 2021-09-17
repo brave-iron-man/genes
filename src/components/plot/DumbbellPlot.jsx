@@ -198,29 +198,28 @@ const lineShapeStatic = [
   {
     value: "solid",
     name: (
-      <img
-        src={require("../../image/straigh_line.png")}
-        style={{ width: 180 }}
-      />
+      <img src={require("../../image/plot_line.svg")} style={{ width: 180 }} />
     )
   },
   {
     value: "dashed",
     name: (
-      <img
-        src={require("../../image/short_straight_line.png")}
-        style={{ width: 180 }}
-      />
+      <img src={require("../../image/long_dash.svg")} style={{ width: 180 }} />
     )
   },
   {
     value: "dotted",
-    name: <img src={require("../../image/point.png")} style={{ width: 180 }} />
+    name: (
+      <img src={require("../../image/plot_dot.svg")} style={{ width: 180 }} />
+    )
   },
   {
     value: "dashdot",
     name: (
-      <img src={require("../../image/dash_dot.png")} style={{ width: 180 }} />
+      <img
+        src={require("../../image/plot_square.svg")}
+        style={{ width: 180 }}
+      />
     )
   }
 ];

@@ -2331,6 +2331,68 @@ class MultiCheckedIconComponent extends Component {
   }
 }
 
+// 移动模式
+class MultiCheckedIconOtherComponent extends Component {
+  render() {
+    const {
+      iconArr,
+      iconType,
+      iconStyle,
+      labelName,
+      multiChange,
+      checkedValue,
+      labelNameStyle,
+      iconContainerStyle,
+      multiCheckedIconWrap,
+      multiCheckedIconStyle
+    } = this.props;
+    return (
+      <div
+        className="muti-checked-icon-component"
+        style={{ ...multiCheckedIconStyle }}
+      >
+        <span className="mc-icon-component-label" style={{ ...labelNameStyle }}>
+          {labelName}
+        </span>
+        <div
+          className="mc-icon-component-wrap"
+          style={{ ...multiCheckedIconWrap }}
+        >
+          {iconArr.map((item, index) => (
+            <Tooltip title={item.title} key={item.title}>
+              <span
+                onClick={() => multiChange(item.value, index)}
+                className="mci-component-wrap_span"
+                style={{ ...iconContainerStyle }}
+              >
+                {iconType === "simple" ? (
+                  <IconFont
+                    icon={item.icon}
+                    style={{
+                      fontSize: 30,
+                      ...iconStyle
+                    }}
+                  />
+                ) : (
+                  <IconFontSymbol
+                    icon={
+                      item.value === checkedValue ? item.iconActive : item.icon
+                    }
+                    style={{
+                      fontSize: 30,
+                      ...iconStyle
+                    }}
+                  />
+                )}
+              </span>
+            </Tooltip>
+          ))}
+        </div>
+      </div>
+    );
+  }
+}
+
 // 小数位数decimal digits
 class DecimalDigitsComponent extends Component {
   render() {
@@ -3099,6 +3161,7 @@ class ZoomOutComponent extends Component {
   }
 }
 export {
+  MultiCheckedIconOtherComponent,
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,
   ChartColorsOtherComponent,

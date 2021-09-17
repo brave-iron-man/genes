@@ -1,12 +1,13 @@
 import React, { Component, lazy, Suspense } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
 
-import echarts from "echarts/lib/echarts";
-import "echarts/lib/chart/parallel";
+import * as echarts from "echarts";
+// import echarts from "echarts/lib/echarts";
+// import "echarts/lib/chart/parallel";
 // import "echarts/lib/component/tooltip";
-// import "echarts/lib/component/toolbox";
-import "echarts/lib/component/title";
-import "echarts/lib/component/legend";
+// // import "echarts/lib/component/toolbox";
+// import "echarts/lib/component/title";
+// import "echarts/lib/component/legend";
 
 import $ from "jquery";
 
@@ -46,7 +47,8 @@ import {
   discreteColorsCollection,
   PureFileUploadComponent,
   DiscreteGradientComponent,
-  MultiCheckedIconComponent
+  MultiCheckedIconComponent,
+  MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   valueArr,
@@ -76,13 +78,25 @@ const axisLineRe = /^(([0-9](\.|(\.\d{0,1})?))|10)?$/;
 
 const layoutArr = [
   {
-    name: "水平",
+    title: "水平平行线",
+    icon: "icon-g_p_level",
+    iconActive: "icon-p_level",
     value: "horizontal"
   },
   {
-    name: "垂直",
+    title: "垂直平行线",
+    icon: "icon-g_p_vertical",
+    iconActive: "icon-p_vertical",
     value: "vertical"
   }
+  // {
+  //   name: "水平",
+  //   value: "horizontal"
+  // },
+  // {
+  //   name: "垂直",
+  //   value: "vertical"
+  // }
 ];
 
 const lineArr = [
@@ -783,102 +797,14 @@ export default class ParallelPlot extends Component {
   };
 
   dataFn = (data, axisTitleArr, colorsArr) => {
-    // let { colorsArr } = this.state;
     let lineGroup = [];
     let parallelAxis = [];
-    // let data = [
-    //   {
-    //     name: "北京",
-    //     data: [
-    //       [1, 55, 9, 56, "良"],
-    //       [2, 25, 11, 21, "优"],
-    //       [3, 56, 7, 63, "良"],
-    //       [4, 33, 7, 29, "优"],
-    //       [5, 42, 24, 44, "优"],
-    //       [6, 82, 58, 90, "良"],
-    //       [7, 74, 49, 77, "良"],
-    //       [8, 78, 55, 80, "良"],
-    //       [9, 267, 216, 280, "重度污染"],
-    //       [10, 185, 127, 216, "中度污染"],
-    //       [11, 39, 19, 38, "优"],
-    //       [12, 41, 11, 40, "优"],
-    //       [13, 64, 38, 74, "良"],
-    //       [14, 108, 79, 120, "轻度污染"],
-    //       [15, 108, 63, 116, "轻度污染"],
-    //       [16, 33, 6, 29, "优"],
-    //       [17, 94, 66, 110, "良"],
-    //       [18, 186, 142, 192, "中度污染"],
-    //       [19, 57, 31, 54, "良"],
-    //       [20, 22, 8, 17, "优"],
-    //       [21, 39, 15, 36, "优"],
-    //       [22, 94, 69, 114, "良"],
-    //       [23, 99, 73, 110, "良"],
-    //       [24, 31, 12, 30, "优"],
-    //       [25, 42, 27, 43, "优"],
-    //       [26, 154, 117, 157, "中度污染"],
-    //       [27, 234, 185, 230, "重度污染"],
-    //       [28, 160, 120, 186, "中度污染"],
-    //       [29, 134, 96, 165, "轻度污染"],
-    //       [30, 52, 24, 60, "良"],
-    //       [31, 46, 5, 49, "优"]
-    //     ]
-    //   },
-    //   {
-    //     name: "上海",
-    //     data: [
-    //       [1, 91, 45, 125, "良"],
-    //       [2, 65, 27, 78, "良"],
-    //       [3, 83, 60, 84, "良"],
-    //       [4, 109, 81, 121, "轻度污染"],
-    //       [5, 106, 77, 114, "轻度污染"],
-    //       [6, 109, 81, 121, "轻度污染"],
-    //       [7, 106, 77, 114, "轻度污染"],
-    //       [8, 89, 65, 78, "良"],
-    //       [9, 53, 33, 47, "良"],
-    //       [10, 80, 55, 80, "良"],
-    //       [11, 117, 81, 124, "轻度污染"],
-    //       [12, 99, 71, 142, "良"],
-    //       [13, 95, 69, 130, "良"],
-    //       [14, 116, 87, 131, "轻度污染"],
-    //       [15, 108, 80, 121, "轻度污染"],
-    //       [16, 134, 83, 167, "轻度污染"],
-    //       [17, 79, 43, 107, "良"],
-    //       [18, 71, 46, 89, "良"],
-    //       [19, 97, 71, 113, "良"],
-    //       [20, 84, 57, 91, "良"],
-    //       [21, 87, 63, 101, "良"],
-    //       [22, 104, 77, 119, "轻度污染"],
-    //       [23, 87, 62, 100, "良"],
-    //       [24, 168, 128, 172, "中度污染"],
-    //       [25, 65, 45, 51, "良"],
-    //       [26, 39, 24, 38, "优"],
-    //       [27, 39, 24, 39, "优"],
-    //       [28, 93, 68, 96, "良"],
-    //       [29, 188, 143, 197, "中度污染"],
-    //       [30, 174, 131, 174, "中度污染"],
-    //       [31, 187, 143, 201, "中度污染"]
-    //     ]
-    //   }
-    // ];
-
-    // let axisTitleArr = ["日期", "AQI", "PM2.5", "PM10"];
-    // let axisTitleArr = ["日期", "AQI", "PM2.5", "PM10", "等级"];
-    // let categoryArr = [
-    //   "优",
-    //   "良",
-    //   "轻度污染",
-    //   "中度污染",
-    //   "重度污染",
-    //   "严重污染"
-    // ];
     axisTitleArr.forEach((item, index) => {
       parallelAxis.push({
         dim: index,
         name: item
       });
     });
-    // parallelAxis[axisTitleArr.length - 1].type = "category";
-    // parallelAxis[axisTitleArr.length - 1].data = categoryArr;
 
     data.forEach((item, index) => {
       lineGroup.push({
@@ -946,8 +872,9 @@ export default class ParallelPlot extends Component {
     if (!plot_data.length) return;
 
     let container = document.querySelector("#pci-img-parallel");
-    this.myEcharts && this.myEcharts.clear();
+    // this.myEcharts && this.myEcharts.clear();
     this.myEcharts = echarts.init(container, null, { renderer: "svg" });
+    this.myEcharts.clear();
     let options = {
       color: colorsArr,
       title: {
@@ -960,7 +887,7 @@ export default class ParallelPlot extends Component {
           fontSize: main_title_size
         }
       },
-      // tooltip: {},
+
       legend: {
         bottom: 0,
         data: lineGroup,
@@ -970,6 +897,11 @@ export default class ParallelPlot extends Component {
           fontSize: legend_label_size
         }
       },
+      // tooltip: {
+      //   axisPointer: {
+      //     show: true
+      //   }
+      // },
       parallelAxis: parallelAxis,
       parallel: {
         top: "11%",
@@ -1170,20 +1102,20 @@ export default class ParallelPlot extends Component {
                       paddingLeft: 25
                     }}
                   />
-                  <RadioWordwrap
-                    value={layout}
+                  <MultiCheckedIconOtherComponent
                     labelName="图表方向"
-                    radioArr={layoutArr}
-                    radioStyle={{
+                    iconArr={layoutArr}
+                    checkedValue={layout}
+                    multiCheckedIconStyle={{
                       paddingLeft: 25,
                       marginTop: 25
                     }}
                     labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10
+                      marginRight: 40
                     }}
-                    radioChange={value => this.selectChange(value, "layout")}
+                    multiChange={(value, index) =>
+                      this.selectChange(value, "layout")
+                    }
                   />
                 </Panel>
                 <Panel

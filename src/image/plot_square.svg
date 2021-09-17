@@ -1,36 +1,45 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="180px" height="4px" viewBox="0 0 180 4" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <title>plot_square</title>
-    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <g id="plot_square" fill="#999999">
-            <g id="编组-29">
-                <rect id="直线备份-5" x="0" y="0" width="15" height="4"></rect>
-                <rect id="直线备份-5" x="17" y="0" width="4" height="4"></rect>
-            </g>
-            <g id="编组-29备份-2" transform="translate(53.000000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="15" height="4"></rect>
-                <rect id="直线备份-5" x="17" y="0" width="4" height="4"></rect>
-            </g>
-            <g id="编组-29备份-4" transform="translate(106.000000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="15" height="4"></rect>
-                <rect id="直线备份-5" x="17" y="0" width="4" height="4"></rect>
-            </g>
-            <g id="编组-29备份-6" transform="translate(159.000000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="15" height="4"></rect>
-                <rect id="直线备份-5" x="17" y="0" width="4" height="4"></rect>
-            </g>
-            <g id="编组-29备份" transform="translate(26.500000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="15" height="4"></rect>
-                <rect id="直线备份-5" x="17" y="0" width="4" height="4"></rect>
-            </g>
-            <g id="编组-29备份-3" transform="translate(79.500000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="15" height="4"></rect>
-                <rect id="直线备份-5" x="17" y="0" width="4" height="4"></rect>
-            </g>
-            <g id="编组-29备份-5" transform="translate(132.500000, 0.000000)">
-                <rect id="直线备份-5" x="0" y="0" width="15" height="4"></rect>
-                <rect id="直线备份-5" x="17" y="0" width="4" height="4"></rect>
-            </g>
-        </g>
-    </g>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 24.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="图层_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 180 2" style="enable-background:new 0 0 180 2;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill-rule:evenodd;clip-rule:evenodd;fill:#999999;}
+</style>
+<title>plot_square</title>
+<g id="页面-1">
+	<g id="plot_square">
+		<g id="编组-29">
+			<rect id="直线备份-5" class="st0" width="15" height="2"/>
+			<rect id="直线备份-5_1_" x="17" class="st0" width="2" height="2"/>
+		</g>
+		<g id="编组-29备份-2" transform="translate(46.000000, 0.000000)">
+			<rect id="直线备份-5_2_" class="st0" width="15" height="2"/>
+			<rect id="直线备份-5_3_" x="17" class="st0" width="2" height="2"/>
+		</g>
+		<g id="编组-29备份-4" transform="translate(92.000000, 0.000000)">
+			<rect id="直线备份-5_4_" class="st0" width="15" height="2"/>
+			<rect id="直线备份-5_5_" x="17" class="st0" width="2" height="2"/>
+		</g>
+		<g id="编组-29备份-6" transform="translate(138.000000, 0.000000)">
+			<rect id="直线备份-5_6_" class="st0" width="15" height="2"/>
+			<rect id="直线备份-5_7_" x="17" class="st0" width="2" height="2"/>
+		</g>
+		<g id="编组-29备份" transform="translate(23.000000, 0.000000)">
+			<rect id="直线备份-5_8_" class="st0" width="15" height="2"/>
+			<rect id="直线备份-5_9_" x="17" class="st0" width="2" height="2"/>
+		</g>
+		<g id="编组-29备份-3" transform="translate(69.000000, 0.000000)">
+			<rect id="直线备份-5_10_" class="st0" width="15" height="2"/>
+			<rect id="直线备份-5_11_" x="17" class="st0" width="2" height="2"/>
+		</g>
+		<g id="编组-29备份-5" transform="translate(115.000000, 0.000000)">
+			<rect id="直线备份-5_12_" class="st0" width="15" height="2"/>
+			<rect id="直线备份-5_13_" x="17" class="st0" width="2" height="2"/>
+		</g>
+		<g id="编组-29备份-7" transform="translate(161.000000, 0.000000)">
+			<rect id="直线备份-5_14_" class="st0" width="15" height="2"/>
+			<rect id="直线备份-5_15_" x="17" class="st0" width="2" height="2"/>
+		</g>
+	</g>
+</g>
 </svg>
