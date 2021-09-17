@@ -41,10 +41,12 @@ export const noNumRe = /\D+/;
 export const reD = /^\d+$/;
 
 // 密码(6~20)
-export const passwordLenRe = /^(?![0-9]+$)(?![a-z]+$)(?![A-Z]+$)(?![`~!@#$%^&*()_+<>?:"{},.\/;'[\]]+$)(?!([^(0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\])])+$)^.{6,20}$/;
+export const passwordLenRe =
+  /^(?![0-9]+$)(?![a-z]+$)(?![A-Z]+$)(?![`~!@#$%^&*()_+<>?:"{},.\/;'[\]]+$)(?!([^(0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\])])+$)^.{6,20}$/;
 
 //密码不包括长度
-export const passwordRe = /^(?![0-9]+$)(?![a-z]+$)(?![A-Z]+$)(?![`~!@#$%^&*()_+<>?:"{},.\/;'[\]]+$)(?!([^(0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\])])+$)^.{0,}$/;
+export const passwordRe =
+  /^(?![0-9]+$)(?![a-z]+$)(?![A-Z]+$)(?![`~!@#$%^&*()_+<>?:"{},.\/;'[\]]+$)(?!([^(0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\])])+$)^.{0,}$/;
 
 //英文特殊字符
 export const reEn = /[`~!@#$%^&*()_+<>?:"{},.\/;'[\]]/;
@@ -53,13 +55,15 @@ export const reEn = /[`~!@#$%^&*()_+<>?:"{},.\/;'[\]]/;
 export const excludeOther = /[^0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\]]/;
 
 // 邮箱
-export const emailRe = /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
+export const emailRe =
+  /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
 
 // 文件夹名
 export const folder = /^[a-zA-Z0-9-_\u4e00-\u9fa5\.]+$/;
 
 // 禁止上传格式文件
-export const forbidFile = /\.(php|php3|php5|phtml|asp|aspx|ascx|jsp|cfm|cfc|pl|bat|exe|dll|cgi|reg)$/i;
+export const forbidFile =
+  /\.(php|php3|php5|phtml|asp|aspx|ascx|jsp|cfm|cfc|pl|bat|exe|dll|cgi|reg)$/i;
 
 // 交互图形router's name
 export const interacteRouter = [
@@ -442,7 +446,8 @@ export const fontIconSymbolArr = [
   "RadialBarPlot",
   "SectorPlot",
   "RectangleTreePlot",
-  "BulletPlot"
+  "BulletPlot",
+  "ParallelPlot"
 ];
 
 // 字体库名转换
@@ -534,7 +539,8 @@ export const fontTransform = {
   RectangleTreePlot: "icon-Rectangular_tree_diagram",
   MultiBubblePlot: "icon-multi_bubble_chart",
   BulletPlot: "icon-bullet",
-  LineHistPlot: "icon-folding_column"
+  LineHistPlot: "icon-folding_column",
+  ParallelPlot: "icon-parallel_lines"
 };
 
 // 匹配h1、h2标签、属性、内容

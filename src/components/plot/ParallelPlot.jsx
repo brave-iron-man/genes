@@ -70,9 +70,50 @@ const { Panel } = Collapse;
 let timer = null;
 let timerResize = null;
 let timerSelect = null;
-const rotateArr = [0, 30, 45, 60, 90];
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
+const lineRe = /^(([0-4](\.|(\.\d{0,1})?))|5)?$/;
+const axisLineRe = /^(([0-9](\.|(\.\d{0,1})?))|10)?$/;
 
+const layoutArr = [
+  {
+    name: "水平",
+    value: "horizontal"
+  },
+  {
+    name: "垂直",
+    value: "vertical"
+  }
+];
+
+const lineArr = [
+  {
+    name: (
+      <img src={require("./../../image/plot_line.svg")} style={{ width: 60 }} />
+    ),
+    value: "solid"
+  },
+  {
+    name: (
+      <img
+        src={require("./../../image/plot_spacing.svg")}
+        style={{ width: 60 }}
+      />
+    ),
+    value: "dashed"
+  },
+  {
+    name: (
+      <img src={require("./../../image/plot_dot.svg")} style={{ width: 60 }} />
+    ),
+    value: "dotted"
+  }
+];
+
+const blurObj = {
+  line_width: 1,
+  line_opacity: 1,
+  axis_line_width: 1
+};
 export default class ParallelPlot extends Component {
   state = {
     tab: 0,
@@ -88,64 +129,64 @@ export default class ParallelPlot extends Component {
     submitTxt: "提交绘图",
 
     zoomIn: false,
-    legendArr: [],
     columns: [],
-    dataSource: [],
     plot_data: [],
+    dataSource: [],
     modalVisible: false,
+    parallelAxis: [],
 
-    opactiy: 1,
-    color_name: "JAMA",
-    tick_enable: true,
-    colorsArr: discreteColorsCollection["JAMA"],
+    colorsArr: discreteColorsCollection["NPG"],
+    color_name: "NPG",
+    layout: "horizontal",
+
+    line_width: 1,
+    line_opacity: 1,
+    line_style: "solid",
+    line_group: "",
+    lineGroup: [],
 
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
     main_title_color: "#000000",
 
-    x_label_font: "Arial",
-    x_label_size: 12,
-    x_label_color: "#000000",
-    x_label_rotation: 0,
+    axis_label_font: "Arial",
+    axis_label_size: 12,
+    axis_label_color: "#000000",
+    axis_line_width: 1,
+    axis_line_style: "solid",
+    axis_line_color: "#000000",
+    axis_title_font: "Arial",
+    axis_title_size: 14,
+    axis_title_color: "#000000",
 
-    y_label_font: "Arial",
-    y_label_size: 12,
-    y_label_color: "#000000",
-
-    number_enable: false,
-    number_font: "Arial",
-    number_size: 12,
-    number_real_color: "#ffffff",
-    number_target_color: "#000000",
-
-    legend_label_color: "#000000",
     legend_label_font: "Arial",
-    legend_label_size: 12
+    legend_label_size: 12,
+    legend_label_color: "#000000"
   };
 
   componentDidMount() {
     this.container = document.querySelector("#pci-img-bullet");
     const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("BulletPlot")) {
-    //   this.setState(
-    //     {
-    //       ...JSON.parse(sessionStorage.getItem("BulletPlot")),
-    //       zoomIn: false
-    //     },
-    //     () => {
-    //       this.bulletChart();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn("default");
-    // }
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("ParallelPlot")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("ParallelPlot")),
+          zoomIn: false
+        },
+        () => {
+          this.parallelChart();
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
     // $(window).bind("resize", this.resizeFn);
   }
 
@@ -168,32 +209,36 @@ export default class ParallelPlot extends Component {
     clearTimeout(timer);
     clearTimeout(timerResize);
     clearTimeout(timerSelect);
-    sessionStorage.removeItem("BulletPlot");
-    $(window).unbind("resize", this.resizeFn);
+    sessionStorage.removeItem("ParallelPlot");
+    // $(window).unbind("resize", this.resizeFn);
   }
 
   // 示例接口
   sampleFn = type => {
     let { colorsArr } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=BulletPlot")
+    handleFetchGet(api.common_sample + "?plot_type=ParallelPlot")
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
           if (type === "default") {
             const tableObj = columnsData(data.data);
             obj = {
+              submitState: 0,
               columns: tableObj.columns,
               dataSource: tableObj.data,
-              plot_data: data.json.plot_data,
+              // plot_data: data.json.plot_data,
               plot_file_path: data.data.data_path,
-              legendArr: this.legendFn(data.json.plot_data, colorsArr)
+              ...this.dataFn(
+                data.json.plot_data.data,
+                data.json.plot_data.axisTitle,
+                colorsArr
+              )
             };
           }
-          obj.submitState = 0;
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
-              this.bulletChart();
+              this.parallelChart();
             }
           });
         } else {
@@ -300,13 +345,19 @@ export default class ParallelPlot extends Component {
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
-              plot_data: data.plot_data.plot_data,
               plot_file_path: data.data_file.path,
-              legendArr: this.legendFn(data.plot_data.plot_data, colorsArr)
+              ...this.dataFn(
+                data.plot_data.plot_data.data,
+                data.plot_data.plot_data.axisTitle,
+                colorsArr
+              )
             },
             () => {
-              this.bulletChart();
-              sessionStorage.setItem("BulletPlot", JSON.stringify(this.state));
+              this.parallelChart();
+              sessionStorage.setItem(
+                "ParallelPlot",
+                JSON.stringify(this.state)
+              );
             }
           );
         } else {
@@ -320,7 +371,6 @@ export default class ParallelPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    return;
     const { colorsArr, submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
@@ -338,7 +388,7 @@ export default class ParallelPlot extends Component {
     });
     handleFetchPostJson(api.common_plot, {
       data_file: plot_file_path,
-      plot_name: "BulletPlot",
+      plot_name: "ParallelPlot",
       plot_param: {
         ...this.saveArg()
       }
@@ -350,8 +400,11 @@ export default class ParallelPlot extends Component {
           obj = {
             tab: 1,
             project_id: data.project_id,
-            plot_data: data.plot_data.plot_data,
-            legendArr: this.legendFn(data.plot_data.plot_data, colorsArr)
+            ...this.dataFn(
+              data.plot_data.plot_data.data,
+              data.plot_data.plot_data.axisTitle,
+              colorsArr
+            )
           };
           message.success("绘图成功！");
         } else {
@@ -366,8 +419,11 @@ export default class ParallelPlot extends Component {
           () => {
             if (data.code === 2000) {
               this.updateFn();
-              this.bulletChart();
-              sessionStorage.setItem("BulletPlot", JSON.stringify(this.state));
+              this.parallelChart();
+              sessionStorage.setItem(
+                "ParallelPlot",
+                JSON.stringify(this.state)
+              );
             }
           }
         );
@@ -382,7 +438,6 @@ export default class ParallelPlot extends Component {
 
   // 更新
   updateFn = () => {
-    return;
     const { project_id } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
@@ -394,7 +449,7 @@ export default class ParallelPlot extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
-          sessionStorage.setItem("BulletPlot", JSON.stringify(this.state));
+          sessionStorage.setItem("ParallelPlot", JSON.stringify(this.state));
         } else {
           message.error(data.message);
         }
@@ -406,16 +461,13 @@ export default class ParallelPlot extends Component {
 
   resizeFn = () => {
     this.setState({
-      update: true,
-      width: this.container.clientWidth
+      update: true
     });
     clearTimeout(timerResize);
     timerResize = setTimeout(() => {
       clearTimeout(timerResize);
-      if (this.state.update) {
-        if (!d3.select("#pci-img-bullet svg").empty()) {
-          this.bulletChart();
-        }
+      if (this.state.update && this.state.plot_data.length) {
+        this.parallelChart();
       }
       this.setState({
         update: false
@@ -473,25 +525,37 @@ export default class ParallelPlot extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    let { plot_data } = this.state;
+    let { plot_data, lineGroup, line_group } = this.state;
     if (name === "color_name") {
-      let colorsArr = discreteColorsCollection[value];
       obj = {
-        colorsArr,
-        legendArr: this.legendFn(plot_data, colorsArr)
+        colorsArr: discreteColorsCollection[value]
       };
+    } else if (name === "line_group") {
+      obj = {
+        line_style: lineGroup[value].group
+      };
+    } else if (name === "line_style") {
+      lineGroup[line_group].group = value;
+      plot_data[line_group].lineStyle.type = value;
+    } else if (name === "line_width" || name === "line_opacity") {
+      let lineType = name === "line_width" ? "width" : "opacity";
+      plot_data.forEach(item => {
+        item.lineStyle[lineType] = value;
+      });
     }
 
     this.setState(
       {
         ...obj,
+        lineGroup,
+        plot_data,
         [name]: value
       },
       () => {
         clearTimeout(timerSelect);
         timerSelect = setTimeout(() => {
           this.updateFn();
-          this.bulletChart();
+          this.parallelChart();
           clearTimeout(timerSelect);
         }, 500);
       }
@@ -499,37 +563,62 @@ export default class ParallelPlot extends Component {
   };
 
   inputChange = (value, name) => {
-    if (!opacityRe.test(value)) return;
+    let Obj = {};
+    let { plot_data } = this.state;
+    if (name === "line_width") {
+      if (!lineRe.test(value)) return;
+      plot_data.forEach(item => {
+        item.lineStyle.width = value;
+      });
+    } else if (name === "line_opacity") {
+      if (!opacityRe.test(value)) return;
+      plot_data.forEach(item => {
+        item.lineStyle.opacity = value;
+      });
+    } else if (name === "axis_line_width") {
+      if (!axisLineRe.test(value)) return;
+    }
     this.setState(
       {
+        plot_data,
         [name]: value
       },
       () => {
         clearTimeout(timerSelect);
         timerSelect = setTimeout(() => {
-          this.bulletChart();
+          this.parallelChart();
+          this.updateFn();
           clearTimeout(timerSelect);
         }, 500);
       }
     );
   };
 
+  inputBlur = (value, type) => {
+    let { plot_data } = this.state;
+    if (!this.state[type]) {
+      if (type === "line_width") {
+        plot_data.forEach(item => {
+          item.lineStyle.width = blurObj[type];
+        });
+      } else if (type === "line_opacity") {
+        plot_data.forEach(item => {
+          item.lineStyle.opacity = blurObj[type];
+        });
+      }
+      this.setState(
+        {
+          [type]: blurObj[type]
+        },
+        () => {
+          this.parallelChart();
+          this.updateFn();
+        }
+      );
+    }
+  };
   // 图表展开折叠
   collapseChange = key => {
-    if (key.includes("numberSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#numberSet-real-color",
-          "numberSet",
-          "number_real_color"
-        );
-        this.bindColpickMethods(
-          "#numberSet-target-color",
-          "numberSet",
-          "number_target_color"
-        );
-      });
-    }
     if (key.includes("themeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -539,21 +628,23 @@ export default class ParallelPlot extends Component {
         );
       });
     }
-    if (key.includes("xAxisSet")) {
+
+    if (key.includes("axisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#xAxisSet-label-color",
-          "xAxisSet",
-          "x_label_color"
+          "#axisSet-title-color",
+          "axisSet",
+          "axis_title_color"
         );
-      });
-    }
-    if (key.includes("yAxisSet")) {
-      this.setState({}, () => {
         this.bindColpickMethods(
-          "#yAxisSet-label-color",
-          "yAxisSet",
-          "y_label_color"
+          "#axisSet-label-color",
+          "axisSet",
+          "axis_label_color"
+        );
+        this.bindColpickMethods(
+          "#axisSet-line-color",
+          "axisSet",
+          "axis_line_color"
         );
       });
     }
@@ -581,7 +672,7 @@ export default class ParallelPlot extends Component {
           },
           () => {
             this.updateFn();
-            this.bulletChart();
+            this.parallelChart();
           }
         );
         $(el).colpickHide();
@@ -597,7 +688,7 @@ export default class ParallelPlot extends Component {
         zoomIn: !zoomIn
       },
       () => {
-        this.bulletChart();
+        this.parallelChart();
       }
     );
   };
@@ -624,25 +715,25 @@ export default class ParallelPlot extends Component {
     });
   };
 
-  selectColorCallback = (type, legendArr, color_name) => {
+  selectColorCallback = (type, lineGroup, color_name) => {
     let obj = {};
     if (type === "ok") {
       let colorsArr = [];
-      if (legendArr.length >= discreteColorsCollection[color_name].length) {
-        legendArr.forEach(item => {
+      if (lineGroup.length >= discreteColorsCollection[color_name].length) {
+        lineGroup.forEach(item => {
           colorsArr.push(item.color);
         });
       } else {
         discreteColorsCollection[color_name].forEach((item, index) => {
           colorsArr.push(
-            legendArr.length - 1 >= index ? legendArr[index].color : item
+            lineGroup.length - 1 >= index ? lineGroup[index].color : item
           );
         });
       }
       obj = {
         colorsArr,
         color_name,
-        legendArr
+        lineGroup
       };
     }
     this.setState(
@@ -653,7 +744,7 @@ export default class ParallelPlot extends Component {
       () => {
         if (type === "ok") {
           this.updateFn();
-          this.bulletChart();
+          this.parallelChart();
         }
       }
     );
@@ -667,10 +758,12 @@ export default class ParallelPlot extends Component {
       zoomIn,
       columns,
       update,
+      line_style,
+      line_group,
+      lineGroup,
       colorsArr,
       plot_data,
       cloudFile,
-      legendArr,
       submitTxt,
       project_id,
       dataSource,
@@ -679,6 +772,7 @@ export default class ParallelPlot extends Component {
       sample_path,
       uploadState,
       isFontweight,
+      parallelAxis,
       plot_file_path,
 
       ...other
@@ -688,62 +782,170 @@ export default class ParallelPlot extends Component {
     };
   };
 
+  dataFn = (data, axisTitleArr, colorsArr) => {
+    // let { colorsArr } = this.state;
+    let lineGroup = [];
+    let parallelAxis = [];
+    // let data = [
+    //   {
+    //     name: "北京",
+    //     data: [
+    //       [1, 55, 9, 56, "良"],
+    //       [2, 25, 11, 21, "优"],
+    //       [3, 56, 7, 63, "良"],
+    //       [4, 33, 7, 29, "优"],
+    //       [5, 42, 24, 44, "优"],
+    //       [6, 82, 58, 90, "良"],
+    //       [7, 74, 49, 77, "良"],
+    //       [8, 78, 55, 80, "良"],
+    //       [9, 267, 216, 280, "重度污染"],
+    //       [10, 185, 127, 216, "中度污染"],
+    //       [11, 39, 19, 38, "优"],
+    //       [12, 41, 11, 40, "优"],
+    //       [13, 64, 38, 74, "良"],
+    //       [14, 108, 79, 120, "轻度污染"],
+    //       [15, 108, 63, 116, "轻度污染"],
+    //       [16, 33, 6, 29, "优"],
+    //       [17, 94, 66, 110, "良"],
+    //       [18, 186, 142, 192, "中度污染"],
+    //       [19, 57, 31, 54, "良"],
+    //       [20, 22, 8, 17, "优"],
+    //       [21, 39, 15, 36, "优"],
+    //       [22, 94, 69, 114, "良"],
+    //       [23, 99, 73, 110, "良"],
+    //       [24, 31, 12, 30, "优"],
+    //       [25, 42, 27, 43, "优"],
+    //       [26, 154, 117, 157, "中度污染"],
+    //       [27, 234, 185, 230, "重度污染"],
+    //       [28, 160, 120, 186, "中度污染"],
+    //       [29, 134, 96, 165, "轻度污染"],
+    //       [30, 52, 24, 60, "良"],
+    //       [31, 46, 5, 49, "优"]
+    //     ]
+    //   },
+    //   {
+    //     name: "上海",
+    //     data: [
+    //       [1, 91, 45, 125, "良"],
+    //       [2, 65, 27, 78, "良"],
+    //       [3, 83, 60, 84, "良"],
+    //       [4, 109, 81, 121, "轻度污染"],
+    //       [5, 106, 77, 114, "轻度污染"],
+    //       [6, 109, 81, 121, "轻度污染"],
+    //       [7, 106, 77, 114, "轻度污染"],
+    //       [8, 89, 65, 78, "良"],
+    //       [9, 53, 33, 47, "良"],
+    //       [10, 80, 55, 80, "良"],
+    //       [11, 117, 81, 124, "轻度污染"],
+    //       [12, 99, 71, 142, "良"],
+    //       [13, 95, 69, 130, "良"],
+    //       [14, 116, 87, 131, "轻度污染"],
+    //       [15, 108, 80, 121, "轻度污染"],
+    //       [16, 134, 83, 167, "轻度污染"],
+    //       [17, 79, 43, 107, "良"],
+    //       [18, 71, 46, 89, "良"],
+    //       [19, 97, 71, 113, "良"],
+    //       [20, 84, 57, 91, "良"],
+    //       [21, 87, 63, 101, "良"],
+    //       [22, 104, 77, 119, "轻度污染"],
+    //       [23, 87, 62, 100, "良"],
+    //       [24, 168, 128, 172, "中度污染"],
+    //       [25, 65, 45, 51, "良"],
+    //       [26, 39, 24, 38, "优"],
+    //       [27, 39, 24, 39, "优"],
+    //       [28, 93, 68, 96, "良"],
+    //       [29, 188, 143, 197, "中度污染"],
+    //       [30, 174, 131, 174, "中度污染"],
+    //       [31, 187, 143, 201, "中度污染"]
+    //     ]
+    //   }
+    // ];
+
+    // let axisTitleArr = ["日期", "AQI", "PM2.5", "PM10"];
+    // let axisTitleArr = ["日期", "AQI", "PM2.5", "PM10", "等级"];
+    // let categoryArr = [
+    //   "优",
+    //   "良",
+    //   "轻度污染",
+    //   "中度污染",
+    //   "重度污染",
+    //   "严重污染"
+    // ];
+    axisTitleArr.forEach((item, index) => {
+      parallelAxis.push({
+        dim: index,
+        name: item
+      });
+    });
+    // parallelAxis[axisTitleArr.length - 1].type = "category";
+    // parallelAxis[axisTitleArr.length - 1].data = categoryArr;
+
+    data.forEach((item, index) => {
+      lineGroup.push({
+        name: item.name,
+        value: index,
+        group: "solid",
+        selected: !index,
+        color: colorsArr[index % colorsArr.length]
+      });
+      item.type = "parallel";
+      item.lineStyle = {
+        type: "solid",
+        width: 1,
+        opacity: 1
+      };
+    });
+
+    return {
+      lineGroup,
+      parallelAxis,
+      line_group: 0,
+      plot_data: data,
+      line_style: "solid"
+    };
+  };
+
   // 绘图方法
-  bulletChart = () => {
+  parallelChart = () => {
     const {
-      links,
-      nodes,
-      moncolor,
-      lineColor,
-      lineValue,
-      lineShape,
-      nodeSwitch,
-      categories,
-      multicolor,
+      parallelAxis,
+      colorsArr,
+      plot_data,
+      line_group,
+      lineGroup,
+
+      layout,
+      color_name,
+
+      line_width,
+      line_opacity,
+      line_style,
+
       main_title,
-      nodeShapeArr,
+      main_title_font,
       main_title_size,
       main_title_color,
-      main_title_font,
-      l_text_color,
-      l_text_size,
-      l_text_font,
-      legend_text_size,
-      legend_text_font,
-      legend_text_color
+
+      axis_label_font,
+      axis_label_size,
+      axis_label_color,
+
+      axis_line_width,
+      axis_line_style,
+      axis_line_color,
+
+      axis_title_font,
+      axis_title_size,
+      axis_title_color,
+
+      legend_label_font,
+      legend_label_size,
+      legend_label_color
     } = this.state;
-    let nodeObj = {};
-    let lineObj = {};
-    let colorsArr = discreteColorsCollection[multicolor];
-    if (nodeSwitch === "moncolor") {
-      nodeObj = {
-        color: moncolor
-      };
-      lineObj = {
-        color: lineColor
-      };
-    } else {
-      if (!categories.length) {
-        nodeObj = {
-          color: function (params) {
-            return colorsArr[params.dataIndex % colorsArr.length];
-          }
-        };
-      }
 
-      lineObj = {
-        color: "source"
-      };
-    }
-    if (!categories.length) {
-      nodes.forEach((item, i) => {
-        delete item.category;
-      });
-    }
+    if (!plot_data.length) return;
 
-    let index = nodeShapeArr.findIndex((item, i) => item.checked === true);
-    let symbol = index === -1 ? "circle" : nodeShapeArr[index].symbol;
-    var container = document.getElementById("pci-img-parallel");
+    let container = document.querySelector("#pci-img-parallel");
     this.myEcharts && this.myEcharts.clear();
     this.myEcharts = echarts.init(container, null, { renderer: "svg" });
     let options = {
@@ -751,60 +953,50 @@ export default class ParallelPlot extends Component {
       title: {
         text: main_title,
         left: "center",
+        padding: [10, 0, 0, 0],
         textStyle: {
           color: main_title_color,
           fontFamily: main_title_font,
           fontSize: main_title_size
         }
       },
-      tooltip: {},
+      // tooltip: {},
       legend: {
-        show: categories.length ? true : false,
-        top: "center",
-        right: "0px",
-        bottom: "auto",
-        orient: "vertical",
+        bottom: 0,
+        data: lineGroup,
         textStyle: {
-          color: legend_text_color,
-          fontFamily: legend_text_font,
-          fontSize: legend_text_size
+          color: legend_label_color,
+          fontFamily: legend_label_font,
+          fontSize: legend_label_size
         }
       },
-      animationDurationUpdate: 1500,
-      animationEasingUpdate: "quinticInOut",
-      series: [
-        {
-          width: "50%",
-          name: "graph",
-          type: "graph",
-          layout: "circular",
-          roam: true,
-          label: {
-            show: true,
-            position: "right",
-            formatter: "{b}",
-            color: l_text_color,
-            fontSize: l_text_size,
-            fontFamily: l_text_font
+      parallelAxis: parallelAxis,
+      parallel: {
+        top: "11%",
+        right: "13%",
+        layout: layout,
+        parallelAxisDefault: {
+          nameLocation: "end",
+          nameTextStyle: {
+            fontSize: axis_title_size,
+            fontFamily: axis_title_font,
+            color: axis_title_color
           },
-          circular: {
-            rotateLabel: true
+          axisLine: {
+            lineStyle: {
+              type: axis_line_style,
+              color: axis_line_color,
+              width: axis_line_width
+            }
           },
-          data: nodes,
-          links: links,
-          categories: categories,
-          symbol: symbol,
-          itemStyle: {
-            ...nodeObj
-          },
-          lineStyle: {
-            ...lineObj,
-            curveness: 0.3,
-            width: lineValue,
-            type: lineShape
+          axisLabel: {
+            color: axis_label_color,
+            fontSize: axis_label_size,
+            fontFamily: axis_label_font
           }
         }
-      ]
+      },
+      series: plot_data
     };
     this.myEcharts.setOption(options);
     // echarts自适应
@@ -826,35 +1018,35 @@ export default class ParallelPlot extends Component {
       columns,
       dataSource,
 
-      opactiy,
+      line_group,
+      lineGroup,
+
+      layout,
       color_name,
-      tick_enable,
+
+      line_width,
+      line_opacity,
+      line_style,
 
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
 
-      x_label_font,
-      x_label_size,
-      x_label_color,
-      x_label_rotation,
+      axis_label_font,
+      axis_label_size,
+      axis_label_color,
+      axis_line_width,
+      axis_line_style,
+      axis_line_color,
+      axis_title_font,
+      axis_title_size,
+      axis_title_color,
 
-      y_label_font,
-      y_label_size,
-      y_label_color,
-
-      number_enable,
-      number_font,
-      number_size,
-      number_real_color,
-      number_target_color,
-
-      legend_label_color,
       legend_label_font,
       legend_label_size,
+      legend_label_color,
 
-      legendArr,
       modalVisible
     } = this.state;
     return (
@@ -863,7 +1055,7 @@ export default class ParallelPlot extends Component {
           <ColorModalOtherComponent
             color_name={color_name}
             modalVisible={modalVisible}
-            category_color={legendArr}
+            category_color={lineGroup}
             selectColorCallback={this.selectColorCallback}
           />
           <ZoomOutComponent zoomOut={zoomIn} zoomOutFn={this.zoomInFn} />
@@ -897,8 +1089,10 @@ export default class ParallelPlot extends Component {
                   position: "absolute",
                   width: "80%",
                   minWidth: 500,
+                  height: "100%",
                   top: "50%",
                   left: "50%",
+                  paddingBottom: 20,
                   transform: "translate(-50%, -50%)"
                 }}
               ></div>
@@ -952,7 +1146,7 @@ export default class ParallelPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -976,18 +1170,68 @@ export default class ParallelPlot extends Component {
                       paddingLeft: 25
                     }}
                   />
-                  <NodeSizeInput
-                    endMax={1}
-                    step={0.1}
-                    sliderMax={1}
-                    labelName="透明度"
-                    sliderValue={Number(opactiy)}
-                    sliderChange={value =>
-                      this.selectChange(value, "opactiy", "slider")
+                  <RadioWordwrap
+                    value={layout}
+                    labelName="图表方向"
+                    radioArr={layoutArr}
+                    radioStyle={{
+                      paddingLeft: 25,
+                      marginTop: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value => this.selectChange(value, "layout")}
+                  />
+                </Panel>
+                <Panel
+                  key="trendLineSet"
+                  header={
+                    <TooltipComponent
+                      content="趋势线设置"
+                      status={submitState}
+                    />
+                  }
+                  disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <MultiSelectComponent
+                    labelName="样式"
+                    selectLeftValue={line_group}
+                    selectRightValue={line_style}
+                    selectLeftArr={lineGroup}
+                    selectRightArr={lineArr}
+                    selectLeftChange={value =>
+                      this.selectChange(value, "line_group")
                     }
-                    inputValue={opactiy.toString()}
+                    selectRightChange={value =>
+                      this.selectChange(value, "line_style")
+                    }
+                    labelNameStyle={{
+                      display: "inline-block",
+                      marginLeft: 25,
+                      width: 86
+                    }}
+                    selectStyle={{
+                      marginLeft: 4
+                    }}
+                  />
+                  <NodeSizeInput
+                    endMax={10}
+                    step={0.1}
+                    sliderMax={10}
+                    labelName="粗细"
+                    sliderValue={Number(line_width)}
+                    sliderChange={value =>
+                      this.selectChange(value, "line_width", "slider")
+                    }
+                    inputValue={line_width.toString()}
+                    inputBlur={e =>
+                      this.inputBlur(e.target.value, "line_width")
+                    }
                     inputChange={e =>
-                      this.inputChange(e.target.value, "opactiy", "input")
+                      this.inputChange(e.target.value, "line_width", "input")
                     }
                     radioStyle={{
                       display: "none"
@@ -1004,30 +1248,239 @@ export default class ParallelPlot extends Component {
                       marginLeft: -10
                     }}
                     labelNameStyle={{
-                      marginRight: 7
+                      marginRight: 6
                     }}
                     inputStyle={{ width: 62 }}
                     sliderStyle={{
-                      width: 210
+                      width: 225
                     }}
                     inputWrapStyle={{
-                      width: 210
+                      width: 225
                     }}
                   />
-
-                  <SingleCheckbox
-                    labelName="刻度线"
-                    checkedName="显示"
-                    checked={tick_enable}
-                    labelNameStyle={{
-                      marginRight: 10
+                  <NodeSizeInput
+                    endMax={1}
+                    step={0.1}
+                    sliderMax={1}
+                    labelName="透明度"
+                    sliderValue={Number(line_opacity)}
+                    sliderChange={value =>
+                      this.selectChange(value, "line_opacity", "slider")
+                    }
+                    inputValue={line_opacity.toString()}
+                    inputBlur={e =>
+                      this.inputBlur(e.target.value, "line_opacity")
+                    }
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "line_opacity", "input")
+                    }
+                    radioStyle={{
+                      display: "none"
                     }}
-                    singleBoxStyle={{
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7,
+                      marginLeft: -10
+                    }}
+                    labelNameStyle={{
+                      marginRight: 6
+                    }}
+                    inputStyle={{ width: 62 }}
+                    sliderStyle={{
+                      width: 225
+                    }}
+                    inputWrapStyle={{
+                      width: 225
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  key="axisSet"
+                  header={
+                    <TooltipComponent
+                      content="坐标轴设置"
+                      status={submitState}
+                    />
+                  }
+                  disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    labelName="标题样式"
+                    colorBg={axis_title_color}
+                    sizeValue={axis_title_size}
+                    familyArr={familyStaticArr}
+                    familyValue={axis_title_font}
+                    sizeArr={fontSizeStaticArr}
+                    colorClass="axisSet-title-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "axis_title_size" : "axis_title_font";
+                      this.selectChange(value, font, "axisSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                    colorWrapStyle={{
+                      paddingLeft: 10
+                    }}
+                  />
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    labelName="标签样式"
+                    colorBg={axis_label_color}
+                    sizeValue={axis_label_size}
+                    familyArr={familyStaticArr}
+                    familyValue={axis_label_font}
+                    sizeArr={fontSizeStaticArr}
+                    colorClass="axisSet-label-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "axis_label_size" : "axis_label_font";
+                      this.selectChange(value, font, "axisSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                    colorWrapStyle={{
+                      paddingLeft: 10
+                    }}
+                    themeBox={{
                       marginTop: 25
                     }}
-                    checkedChange={e =>
-                      this.selectChange(e.target.checked, "tick_enable")
+                  />
+                  <div
+                    style={{
+                      marginLeft: 25,
+                      marginTop: 25,
+                      fontSize: 14,
+                      fontWeight: "bold",
+                      fontFamily: "PingFang",
+                      color: "rgba(0, 0, 0, 0.6)"
+                    }}
+                  >
+                    轴线样式
+                  </div>
+                  <CustomColorComponent
+                    colorBg={axis_line_color}
+                    labelName="颜色"
+                    colorClass="axisSet-line-color"
+                    customColorStyle={{
+                      marginTop: 25,
+                      paddingLeft: 35
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 9
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                  <SelectComponent
+                    labelName="样式"
+                    value={axis_line_style}
+                    selectArr={lineArr}
+                    labelNameStyle={{
+                      display: "inline-block",
+                      width: 86,
+                      marginLeft: 5,
+                      marginRight: 9
+                    }}
+                    selectStyle={{
+                      width: 210
+                    }}
+                    selectBox={{
+                      marginTop: 25
+                    }}
+                    selectChange={value =>
+                      this.selectChange(value, "axis_line_style")
                     }
+                  />
+                  <NodeSizeInput
+                    endMax={5}
+                    step={0.1}
+                    sliderMax={5}
+                    labelName="粗细"
+                    sliderValue={Number(axis_line_width)}
+                    sliderChange={value =>
+                      this.selectChange(value, "axis_line_width", "slider")
+                    }
+                    inputValue={axis_line_width.toString()}
+                    inputBlur={e =>
+                      this.inputBlur(e.target.value, "axis_line_width")
+                    }
+                    inputChange={e =>
+                      this.inputChange(
+                        e.target.value,
+                        "axis_line_width",
+                        "input"
+                      )
+                    }
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeStyle={{
+                      marginTop: 25,
+                      paddingLeft: 35
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7,
+                      marginLeft: -10
+                    }}
+                    labelNameStyle={{
+                      marginRight: 6
+                    }}
+                    inputStyle={{ width: 62 }}
+                    sliderStyle={{
+                      width: 225
+                    }}
+                    inputWrapStyle={{
+                      width: 225
+                    }}
                   />
                 </Panel>
                 <Panel
@@ -1038,7 +1491,7 @@ export default class ParallelPlot extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     familyArr={familyStaticArr}
@@ -1087,198 +1540,13 @@ export default class ParallelPlot extends Component {
                     }}
                   />
                 </Panel>
-                <Panel
-                  key="xAxisSet"
-                  header={
-                    <TooltipComponent content="X轴设置" status={submitState} />
-                  }
-                  // disabled={storageFn("token") && submitState ? false : true}
-                >
-                  <ThemeSetRotateComponent
-                    colorBg={x_label_color}
-                    sizeValue={x_label_size}
-                    familyArr={familyStaticArr}
-                    familyValue={x_label_font}
-                    sizeArr={fontSizeStaticArr}
-                    rotateValue={x_label_rotation}
-                    rotateArr={rotateArr}
-                    colorClass="xAxisSet-label-color"
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size"
-                          ? "x_label_size"
-                          : type === "family"
-                          ? "x_label_font"
-                          : "x_label_rotation";
-                      this.selectChange(value, font, "xAxisSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                    rotateBox={{
-                      paddingLeft: 10
-                    }}
-                  />
-                </Panel>
-                <Panel
-                  key="yAxisSet"
-                  header={
-                    <TooltipComponent content="Y轴设置" status={submitState} />
-                  }
-                  // disabled={storageFn("token") && submitState ? false : true}
-                >
-                  <ThemeSetRotateComponent
-                    rotateHide={true}
-                    colorBg={y_label_color}
-                    sizeValue={y_label_size}
-                    familyArr={familyStaticArr}
-                    familyValue={y_label_font}
-                    sizeArr={fontSizeStaticArr}
-                    colorClass="yAxisSet-label-color"
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "y_label_size" : "y_label_font";
-                      this.selectChange(value, font, "yAxisSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                  />
-                </Panel>
-                <Panel
-                  key="numberSet"
-                  header={
-                    <TooltipComponent content="数值设置" status={submitState} />
-                  }
-                  // disabled={storageFn("token") && submitState ? false : true}
-                >
-                  <SingleCheckbox
-                    labelName="目标值与实际值"
-                    checkedName="显示"
-                    checked={number_enable}
-                    labelNameStyle={{
-                      width: 100,
-                      marginRight: 20
-                    }}
-                    checkedChange={e =>
-                      this.selectChange(e.target.checked, "number_enable")
-                    }
-                  />
-                  <MultiSelectComponent
-                    labelName="字体"
-                    selectLeftValue={number_font}
-                    selectRightValue={number_size}
-                    selectLeftArr={familyStaticArr}
-                    selectRightArr={fontSizeStaticArr}
-                    selectLeftChange={value =>
-                      this.selectChange(value, "number_font")
-                    }
-                    selectRightChange={value =>
-                      this.selectChange(value, "number_size")
-                    }
-                    selectStyle={{
-                      marginLeft: 68
-                    }}
-                    selectRightStyle={{
-                      width: 78
-                    }}
-                    selectContainer={{
-                      marginTop: 25,
-                      paddingLeft: 25
-                    }}
-                  />
 
-                  <div
-                    style={{
-                      marginLeft: 25,
-                      marginTop: 20,
-                      fontWeight: "bold",
-                      color: "rgba(0, 0, 0, 0.6)"
-                    }}
-                  >
-                    颜色
-                  </div>
-                  <CustomColorComponent
-                    colorBg={number_real_color}
-                    labelName="实际值"
-                    colorClass="numberSet-real-color"
-                    customColorStyle={{
-                      marginTop: 25,
-                      paddingLeft: 35
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={number_target_color}
-                    labelName="目标值"
-                    colorClass="numberSet-target-color"
-                    customColorStyle={{
-                      marginTop: 25,
-                      paddingLeft: 35
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
-                </Panel>
                 <Panel
                   key="legendSet"
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}

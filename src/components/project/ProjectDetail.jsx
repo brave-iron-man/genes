@@ -142,7 +142,8 @@ const plotRoute = [
   "SectorPlot",
   "MultiBubblePlot",
   "BulletPlot",
-  "LineHistPlot"
+  "LineHistPlot",
+  "ParallelPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
