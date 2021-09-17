@@ -70,7 +70,6 @@ import { history } from "../../App";
 const { Panel } = Collapse;
 
 let timer = null;
-let timerResize = null;
 let timerSelect = null;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 const lineRe = /^(([0-4](\.|(\.\d{0,1})?))|5)?$/;
@@ -89,14 +88,6 @@ const layoutArr = [
     iconActive: "icon-p_vertical",
     value: "vertical"
   }
-  // {
-  //   name: "水平",
-  //   value: "horizontal"
-  // },
-  // {
-  //   name: "垂直",
-  //   value: "vertical"
-  // }
 ];
 
 const lineArr = [
@@ -201,7 +192,6 @@ export default class ParallelPlot extends Component {
     } else {
       this.sampleFn("default");
     }
-    // $(window).bind("resize", this.resizeFn);
   }
 
   componentDidUpdate() {
@@ -221,10 +211,8 @@ export default class ParallelPlot extends Component {
 
   componentWillUnmount() {
     clearTimeout(timer);
-    clearTimeout(timerResize);
     clearTimeout(timerSelect);
     sessionStorage.removeItem("ParallelPlot");
-    // $(window).unbind("resize", this.resizeFn);
   }
 
   // 示例接口
@@ -473,22 +461,6 @@ export default class ParallelPlot extends Component {
       });
   };
 
-  resizeFn = () => {
-    this.setState({
-      update: true
-    });
-    clearTimeout(timerResize);
-    timerResize = setTimeout(() => {
-      clearTimeout(timerResize);
-      if (this.state.update && this.state.plot_data.length) {
-        this.parallelChart();
-      }
-      this.setState({
-        update: false
-      });
-    }, 1000);
-  };
-
   legendFn = (arr, colorsArr) => {
     let legendArr = [];
     arr.forEach((item, index) => {
@@ -702,6 +674,7 @@ export default class ParallelPlot extends Component {
         zoomIn: !zoomIn
       },
       () => {
+        this.myEcharts.dispose();
         this.parallelChart();
       }
     );
@@ -876,6 +849,7 @@ export default class ParallelPlot extends Component {
     this.myEcharts = echarts.init(container, null, { renderer: "svg" });
     this.myEcharts.clear();
     let options = {
+      backgroundColor: "#fff",
       color: colorsArr,
       title: {
         text: main_title,
