@@ -245,7 +245,6 @@ class ROCPlot extends Component {
     };
     handleFetchGet("/plottool/roc_plot/" + project_id).then(res => {
       if (res.data.code === 2000) {
-        console.log(res.data);
         let resource = res.data;
         let plot_file_path = resource.data_file.path;
         let table = dataReorganization(resource.data_file.show_data);
