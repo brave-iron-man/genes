@@ -6,6 +6,97 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24532767",
+      "name": "p_sharp",
+      "font_class": "p_sharp",
+      "unicode": "e91c",
+      "unicode_decimal": 59676
+    },
+    {
+      "icon_id": "24532768",
+      "name": "p_smooth",
+      "font_class": "p_smooth",
+      "unicode": "e91d",
+      "unicode_decimal": 59677
+    },
+    {
+      "icon_id": "24529911",
+      "name": "pod",
+      "font_class": "pod",
+      "unicode": "e91b",
+      "unicode_decimal": 59675
+    },
+    {
+      "icon_id": "24529803",
+      "name": "cloud_box",
+      "font_class": "cloud_box",
+      "unicode": "e910",
+      "unicode_decimal": 59664
+    },
+    {
+      "icon_id": "24529804",
+      "name": "g_p_normal",
+      "font_class": "g_p_normal",
+      "unicode": "e911",
+      "unicode_decimal": 59665
+    },
+    {
+      "icon_id": "24529805",
+      "name": "g_cloud_box ",
+      "font_class": "g_cloud_box1",
+      "unicode": "e913",
+      "unicode_decimal": 59667
+    },
+    {
+      "icon_id": "24529806",
+      "name": "p_normal",
+      "font_class": "p_normal",
+      "unicode": "e914",
+      "unicode_decimal": 59668
+    },
+    {
+      "icon_id": "24529807",
+      "name": "g_p_point ",
+      "font_class": "g_p_point",
+      "unicode": "e915",
+      "unicode_decimal": 59669
+    },
+    {
+      "icon_id": "24529808",
+      "name": "g_p_string",
+      "font_class": "g_p_string",
+      "unicode": "e916",
+      "unicode_decimal": 59670
+    },
+    {
+      "icon_id": "24529809",
+      "name": "p_string",
+      "font_class": "p_string",
+      "unicode": "e917",
+      "unicode_decimal": 59671
+    },
+    {
+      "icon_id": "24529810",
+      "name": "g_quartile ",
+      "font_class": "g_quartile",
+      "unicode": "e918",
+      "unicode_decimal": 59672
+    },
+    {
+      "icon_id": "24529811",
+      "name": "quartile",
+      "font_class": "quartile",
+      "unicode": "e919",
+      "unicode_decimal": 59673
+    },
+    {
+      "icon_id": "24529812",
+      "name": "p_point",
+      "font_class": "p_point",
+      "unicode": "e91a",
+      "unicode_decimal": 59674
+    },
+    {
       "icon_id": "24422639",
       "name": "g_p_vertical",
       "font_class": "g_p_vertical",

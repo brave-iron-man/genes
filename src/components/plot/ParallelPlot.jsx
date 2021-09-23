@@ -4,7 +4,7 @@ import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
 import * as echarts from "echarts";
 // import echarts from "echarts/lib/echarts";
 // import "echarts/lib/chart/parallel";
-// import "echarts/lib/component/tooltip";
+// import "echarts/src/component/tooltip";
 // // import "echarts/lib/component/toolbox";
 // import "echarts/lib/component/title";
 // import "echarts/lib/component/legend";
@@ -871,15 +871,20 @@ export default class ParallelPlot extends Component {
           fontSize: legend_label_size
         }
       },
-      // tooltip: {
-      //   axisPointer: {
-      //     show: true
-      //   }
-      // },
+      tooltip: {
+        // trigger: "axis",
+        // renderMode: "html",
+        formatter: function (params) {
+          console.log(111);
+          return 11;
+        }
+        // className: "parallel-echarts"
+      },
       parallelAxis: parallelAxis,
       parallel: {
         top: "11%",
-        right: "13%",
+        right: "6%",
+        left: "6%",
         layout: layout,
         parallelAxisDefault: {
           nameLocation: "end",

@@ -89,5 +89,10 @@ export default {
   // 高级盒形图
   highbox: "/plottool/highbox/", // 高级盒形图提交绘图、更新绘图
   highbox_preview: "/plottool/highbox_preview/", // 高级盒形图结果预览
-  highbox_sample: "/plottool/highbox_sample/" // 高级盒形图示例数据获取
+  highbox_sample: "/plottool/highbox_sample/", // 高级盒形图示例数据获取
+
+  // 豆荚小提琴图
+  pods: "/plottool/pods/", // 豆荚小提琴图提交绘图、更新绘图
+  pods_sample: "/plottool/pods_sample/", // 豆荚小提琴图示例数据获取
+  pods_preveiw: "/plottool/pods_preveiw/" // 豆荚小提琴图结果预览
 };

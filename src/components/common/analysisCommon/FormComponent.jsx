@@ -757,14 +757,8 @@ class SelectIconColumnComponent extends Component {
   };
 
   render() {
-    const {
-      value,
-      labelName,
-      disabled,
-      colorsArr,
-      labelClass,
-      isValue
-    } = this.props;
+    const { value, labelName, disabled, colorsArr, labelClass, isValue } =
+      this.props;
     const colors = colorsArr && colorsArr.length ? colorsArr : coloArr;
     return (
       <div className="form-details">
@@ -875,8 +869,11 @@ const colorAllArr = [
     icon: "icon-bwr"
   }
 ];
+
+const unsupportValue = ["渐变型", "离散型"];
 class SelectIconColumnStyle extends Component {
   selectChange = value => {
+    if (unsupportValue.indexOf(value) !== -1) return;
     this.props.selectChartChange(value);
   };
   render() {
@@ -934,7 +931,7 @@ class SelectIconColumnStyle extends Component {
           >
             {colors.map((item, index) => {
               return (
-                <Option key={index} value={item.value}>
+                <Option key={index} value={item.value || item.name}>
                   {item.icon ? (
                     <span>
                       <span style={{ position: "absolute", top: "-35px" }}>
@@ -1325,13 +1322,8 @@ class SelectOtherComponent extends Component {
 
 class ColpickComponent extends Component {
   render() {
-    const {
-      bg_color,
-      color_button,
-      label_name,
-      disabled,
-      labelClass
-    } = this.props;
+    const { bg_color, color_button, label_name, disabled, labelClass } =
+      this.props;
     return (
       <div className="form-details">
         <span
@@ -1538,13 +1530,8 @@ class RadioAnalysisComponent extends Component {
   };
 
   render() {
-    const {
-      radioList,
-      radioValue,
-      labelName,
-      isValue,
-      isOtherStyle
-    } = this.props;
+    const { radioList, radioValue, labelName, isValue, isOtherStyle } =
+      this.props;
     return (
       <div
         className={
@@ -1608,13 +1595,8 @@ class InputAddonAnalysisComponent extends Component {
   };
 
   render() {
-    const {
-      inputValue,
-      labelName,
-      placeholder,
-      leftTip,
-      isDisabled
-    } = this.props;
+    const { inputValue, labelName, placeholder, leftTip, isDisabled } =
+      this.props;
 
     return (
       <div className="element-detail">
