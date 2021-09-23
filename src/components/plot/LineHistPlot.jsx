@@ -11,8 +11,7 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod,
-  getCategoryMethod
+  getOldMethod
 } from "../../utils/tableMethods";
 import {
   TextStyleComponent,
@@ -96,6 +95,10 @@ const imageTypeArr = [
   }
 ];
 
+for (let key in heatMapColor) {
+  heatMapColor[key].pop();
+}
+
 class LineHistPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -129,22 +132,22 @@ class LineHistPlot extends Component {
       },
       shortBarParam: {
         color_type: "color",
-        color_name: "fifth_color",
+        color_name: "fourth_color",
         short_color: "#6AC1C8"
       },
       longBarParam: {
         bar_enabled: true,
-        style: "pictorialBar",
-        long_color: "#0f375f"
+        style: "Bar",
+        long_color: "#81d8db"
       },
       lineParam: {
-        line_color: "#5470C6",
+        line_color: "#426ff5",
         line_style: "0",
-        line_width: 2
+        line_width: 2.5
       },
       pointParam: {
-        point_enabled: true,
-        point_color: "#5470C6",
+        point_enabled: false,
+        point_color: "#003ef7",
         point_type: "Circle",
         point_size: 10
       },
@@ -302,9 +305,15 @@ class LineHistPlot extends Component {
       if (clientWidth != null && clientHeight != null) {
         if (category_color.length == 0 || name == "color_name") {
           let backup_data = heatMapColor[shortBarParam.color_name];
-          const category_color_arr = getCategoryMethod({}, backup_data, true);
+          let category_color1 = [
+            { name: "lower", color: "", selected: true },
+            { name: "high", color: "", selected: false }
+          ];
+          category_color1.forEach((item, index) => {
+            item.color = backup_data[index];
+          });
           const old_data = getOldMethod(
-            category_color_arr,
+            category_color1,
             old_obj,
             backup_data,
             shortBarParam.color_name
@@ -312,7 +321,7 @@ class LineHistPlot extends Component {
 
           this.setState(
             {
-              category_color: category_color_arr,
+              category_color: category_color1,
               resetColor: true,
               old_obj: old_data
             },
