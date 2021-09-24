@@ -97,13 +97,13 @@ const innerArr = [
     iconActive: "icon-p_string",
     value: "stick",
     title: "线状"
-  },
-  {
-    icon: "icon-g_p_normal",
-    iconActive: "icon-p_normal",
-    value: null,
-    title: "标准"
   }
+  // {
+  //   icon: "icon-g_p_normal",
+  //   iconActive: "icon-p_normal",
+  //   value: null,
+  //   title: "标准"
+  // }
 ];
 
 const scaleArr = [
@@ -157,6 +157,7 @@ export default class PodViolin extends Component {
     saturation: 0.9,
     inner: "quartile",
     style: "ticks",
+    inner_color: "#ffffff",
 
     title: "",
     title_font: "Arial",
@@ -542,6 +543,15 @@ export default class PodViolin extends Component {
 
   // 图表展开折叠
   collapseChange = key => {
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#chartSet-inner-color",
+          "chartSet",
+          "inner_color"
+        );
+      });
+    }
     if (key.includes("themeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -671,6 +681,7 @@ export default class PodViolin extends Component {
       bw,
       style,
       scale,
+      inner_color,
       gridsize,
       palette,
       saturation,
@@ -820,52 +831,6 @@ export default class PodViolin extends Component {
                     }}
                   />
 
-                  <SelectComponent
-                    labelName="图表风格"
-                    value={style}
-                    selectArr={styleArr}
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
-                      marginRight: 10
-                    }}
-                    selectStyle={{
-                      width: 210
-                    }}
-                    selectBox={{
-                      marginTop: 25,
-                      paddingLeft: 25
-                    }}
-                    selectChange={value => this.selectChange(value, "style")}
-                  />
-
-                  <MultiCheckedIconOtherComponent
-                    labelName="图表样式"
-                    iconArr={innerArr}
-                    checkedValue={inner}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      minWidth: 86,
-                      marginRight: 10
-                    }}
-                    iconStyle={{
-                      fontSize: 40
-                    }}
-                    iconContainerStyle={{
-                      marginBottom: 15,
-                      marginRight: 15
-                    }}
-                    multiCheckedIconStyle={{
-                      paddingLeft: 25,
-                      marginTop: 25,
-                      marginBottom: 0,
-                      alignItems: "flex-start"
-                    }}
-                    multiChange={(value, index) =>
-                      this.selectChange(value, "inner")
-                    }
-                  />
                   <NodeSizeInput
                     endMax={1}
                     step={0.1}
@@ -908,6 +873,82 @@ export default class PodViolin extends Component {
                       width: 230
                     }}
                   />
+                  <SelectComponent
+                    labelName="图表风格"
+                    value={style}
+                    selectArr={styleArr}
+                    labelNameStyle={{
+                      display: "inline-block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    selectStyle={{
+                      width: 210
+                    }}
+                    selectBox={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    selectChange={value => this.selectChange(value, "style")}
+                  />
+                  <div
+                    style={{
+                      marginLeft: 25,
+                      marginTop: 25,
+                      fontSize: 14,
+                      fontWeight: "bold",
+                      fontFamily: "PingFang",
+                      color: "rgba(0, 0, 0, 0.6)"
+                    }}
+                  >
+                    内部图形设置
+                  </div>
+                  <MultiCheckedIconOtherComponent
+                    labelName="类型"
+                    iconArr={innerArr}
+                    checkedValue={inner}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      minWidth: 86,
+                      marginRight: 0
+                    }}
+                    iconStyle={{
+                      fontSize: 40
+                    }}
+                    iconContainerStyle={{
+                      // marginBottom: 15,
+                      marginRight: 15
+                    }}
+                    multiCheckedIconStyle={{
+                      paddingLeft: 35,
+                      marginTop: 25,
+                      marginBottom: 0,
+                      alignItems: "center"
+                    }}
+                    multiChange={(value, index) =>
+                      this.selectChange(value, "inner")
+                    }
+                  />
+                  <CustomColorComponent
+                    colorBg={inner_color}
+                    labelName="颜色"
+                    colorClass="chartSet-inner-color"
+                    customColorStyle={{
+                      marginTop: 25,
+                      paddingLeft: 35
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+
                   <SelectComponent
                     labelName="数据处理"
                     value={scale}

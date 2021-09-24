@@ -462,13 +462,8 @@ class LineHistPlot extends Component {
   };
 
   updateMethod = (param, name) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
+      this.state;
     if (param == "chartParam") {
       if (name == "background_type") {
         let color = chartParam.background_type ? "#ffffff" : "#000000";

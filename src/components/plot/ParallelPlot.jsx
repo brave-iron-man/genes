@@ -90,29 +90,39 @@ const layoutArr = [
   }
 ];
 
-const lineArr = [
-  {
-    name: (
-      <img src={require("./../../image/plot_line.svg")} style={{ width: 60 }} />
-    ),
-    value: "solid"
-  },
-  {
-    name: (
-      <img
-        src={require("./../../image/plot_spacing.svg")}
-        style={{ width: 60 }}
-      />
-    ),
-    value: "dashed"
-  },
-  {
-    name: (
-      <img src={require("./../../image/plot_dot.svg")} style={{ width: 60 }} />
-    ),
-    value: "dotted"
-  }
-];
+const lineFn = (width = 60) => {
+  const lineArr = [
+    {
+      name: (
+        <img
+          src={require("./../../image/plot_line.svg")}
+          style={{ width: width }}
+        />
+      ),
+      value: "solid"
+    },
+    {
+      name: (
+        <img
+          src={require("./../../image/plot_spacing.svg")}
+          style={{ width: width }}
+        />
+      ),
+      value: "dashed"
+    },
+    {
+      name: (
+        <img
+          src={require("./../../image/plot_dot.svg")}
+          style={{ width: width }}
+        />
+      ),
+      value: "dotted"
+    }
+  ];
+
+  return lineArr;
+};
 
 const blurObj = {
   line_width: 1,
@@ -871,15 +881,7 @@ export default class ParallelPlot extends Component {
           fontSize: legend_label_size
         }
       },
-      tooltip: {
-        // trigger: "axis",
-        // renderMode: "html",
-        formatter: function (params) {
-          console.log(111);
-          return 11;
-        }
-        // className: "parallel-echarts"
-      },
+      tooltip: {},
       parallelAxis: parallelAxis,
       parallel: {
         top: "11%",
@@ -1112,7 +1114,7 @@ export default class ParallelPlot extends Component {
                     selectLeftValue={line_group}
                     selectRightValue={line_style}
                     selectLeftArr={lineGroup}
-                    selectRightArr={lineArr}
+                    selectRightArr={lineFn()}
                     selectLeftChange={value =>
                       this.selectChange(value, "line_group")
                     }
@@ -1331,7 +1333,7 @@ export default class ParallelPlot extends Component {
                   <SelectComponent
                     labelName="样式"
                     value={axis_line_style}
-                    selectArr={lineArr}
+                    selectArr={lineFn(160)}
                     labelNameStyle={{
                       display: "inline-block",
                       width: 86,
