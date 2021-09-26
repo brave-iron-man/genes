@@ -147,7 +147,8 @@ class LineHistPlot extends Component {
       lineParam: {
         line_color: "#426ff5",
         line_style: "0",
-        line_width: 2.5
+        line_width: 2.5,
+        line_display: true
       },
       pointParam: {
         point_enabled: false,
@@ -587,7 +588,7 @@ class LineHistPlot extends Component {
         yaxisParam: yaxisParam
       },
       () => {
-        if (name == "color_type") {
+        if (name == "color_type" || name == "line_display") {
           this.colorSelectWrap();
         }
       }
@@ -952,7 +953,8 @@ class LineHistPlot extends Component {
           lineStyle: {
             color: lineParam.line_color,
             type: lineParam.line_style.split(" "),
-            width: lineParam.line_width
+            width: lineParam.line_width,
+            opacity: lineParam.line_display ? 1 : 0
           },
           itemStyle: {
             color: pointParam.point_color
@@ -1375,37 +1377,51 @@ class LineHistPlot extends Component {
                   name: "折线设置"
                 }}
               >
-                <ColorColpickComponent
+                <ChartCheckComponent
                   {...{
-                    classType: "lineParam-color",
-                    colpick_color: lineParam.line_color,
-                    title: "线条颜色"
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: lineParam,
                     param_name: "lineParam",
-                    name: "line_style",
-                    element_name: "线条样式",
-                    selectArr: lineShapeArr,
+                    name: "line_display",
+                    param: lineParam,
+                    element_name: "线条",
+                    check_name: "显示",
                     formValueChange: this.formValueChange
                   }}
                 />
-                <ChartSliderInputPlot
-                  {...{
-                    param: lineParam,
-                    param_name: "lineParam",
-                    name: "line_width",
-                    element_name: "线条粗细",
-                    formValueChange: this.formValueChange,
-                    prevIcon: "icon-thin_lines",
-                    nextIcon: "icon-thick_lines",
-                    min: 0.1,
-                    max: 10,
-                    step: 0.1
-                  }}
-                />
+                {lineParam.line_display ? (
+                  <div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "lineParam-color",
+                        colpick_color: lineParam.line_color,
+                        title: "线条颜色"
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: lineParam,
+                        param_name: "lineParam",
+                        name: "line_style",
+                        element_name: "线条样式",
+                        selectArr: lineShapeArr,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: lineParam,
+                        param_name: "lineParam",
+                        name: "line_width",
+                        element_name: "线条粗细",
+                        formValueChange: this.formValueChange,
+                        prevIcon: "icon-thin_lines",
+                        nextIcon: "icon-thick_lines",
+                        min: 0.1,
+                        max: 10,
+                        step: 0.1
+                      }}
+                    />
+                  </div>
+                ) : null}
               </CommonSetList>
 
               <CommonSetList
