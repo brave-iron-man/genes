@@ -1230,7 +1230,7 @@ class LineHistPlot extends Component {
                 />
                 <div
                   className="chart-style cancel-border-bottom"
-                  style={{ marginTop: "20px" }}
+                  style={{ marginTop: "20px", paddingBottom: "10px" }}
                 >
                   <div className="chart-color-item1 new-chart-title">
                     数值切换
@@ -1239,7 +1239,9 @@ class LineHistPlot extends Component {
                     <span style={{ marginRight: "30px", fontSize: "14px" }}>
                       line
                     </span>
-                    <span style={{ border: "1px solid #ccc", padding: "5px" }}>
+                    <span
+                      style={{ border: "1px solid #ccc", padding: "5px 20px" }}
+                    >
                       {key_arr[chartParam.isLine ? 0 : 1]}
                     </span>
                   </div>
@@ -1258,13 +1260,18 @@ class LineHistPlot extends Component {
                 >
                   <Icon type="swap" rotate={90} />
                 </div>
-                <div className="chart-style cancel-border-bottom">
+                <div
+                  className="chart-style cancel-border-bottom"
+                  style={{ paddingTop: "10px" }}
+                >
                   <div className="chart-color-item1 new-chart-title"></div>
                   <div>
                     <span style={{ marginRight: "30px", fontSize: "14px" }}>
                       bar
                     </span>
-                    <span style={{ border: "1px solid #ccc", padding: "5px" }}>
+                    <span
+                      style={{ border: "1px solid #ccc", padding: "5px 20px" }}
+                    >
                       {key_arr[chartParam.isLine ? 1 : 0]}
                     </span>
                   </div>
