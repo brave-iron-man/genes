@@ -145,7 +145,8 @@ const plotRoute = [
   "LineHistPlot",
   "ParallelPlot",
   "ROCPlot",
-  "PodsViolinPlot"
+  "PodsViolinPlot",
+  "SwarmPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

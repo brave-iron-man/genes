@@ -132,7 +132,7 @@ class LineHistPlot extends Component {
       chartParam: {
         background_type: false,
         bar_width: 40,
-        isLine: true
+        isLine: false
       },
       shortBarParam: {
         color_type: "color",
