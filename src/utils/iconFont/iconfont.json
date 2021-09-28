@@ -6,7 +6,48 @@
   "description": "",
   "glyphs": [
     {
-<<<<<<< HEAD
+      "icon_id": "24666100",
+      "name": "density_packing",
+      "font_class": "density_packing",
+      "unicode": "e926",
+      "unicode_decimal": 59686
+    },
+    {
+      "icon_id": "24666101",
+      "name": "density_percentage",
+      "font_class": "density_percentage",
+      "unicode": "e927",
+      "unicode_decimal": 59687
+    },
+    {
+      "icon_id": "24666102",
+      "name": "g_density_stratification",
+      "font_class": "g_density_stratification",
+      "unicode": "e928",
+      "unicode_decimal": 59688
+    },
+    {
+      "icon_id": "24666103",
+      "name": "density_stratification",
+      "font_class": "density_stratification",
+      "unicode": "e929",
+      "unicode_decimal": 59689
+    },
+    {
+      "icon_id": "24666104",
+      "name": "g_density_packing",
+      "font_class": "g_density_packing",
+      "unicode": "e92a",
+      "unicode_decimal": 59690
+    },
+    {
+      "icon_id": "24666105",
+      "name": "g_density_percentage",
+      "font_class": "g_density_percentage",
+      "unicode": "e92b",
+      "unicode_decimal": 59691
+    },
+    {
       "icon_id": "24650439",
       "name": "Curved surface",
       "font_class": "a-Curvedsurface",
@@ -14,8 +55,6 @@
       "unicode_decimal": 59685
     },
     {
-=======
->>>>>>> f81bf9de6e8377b4b63f80f04424ca2d2fb9160f
       "icon_id": "24639102",
       "name": "Clustering",
       "font_class": "Clustering1",
