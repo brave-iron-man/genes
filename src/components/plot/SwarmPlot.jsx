@@ -567,7 +567,7 @@ class SwarmPlot extends Component {
   formValueChange = (value, name, param) => {
     this.state[param][name] = value;
     this.forceUpdate();
-    if (name == "type") {
+    if (name == "type" || name == "additional") {
       this.setState({}, () => {
         this.colorSelectWrap();
       });
@@ -1302,60 +1302,61 @@ class SwarmPlot extends Component {
                   />
                 </div>
               </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: pointState,
-                  diagramFn: () => {
-                    this.diagramFn("pointState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "散点设置"
-                }}
-              >
-                <div className="third-title tag-common-plot">散点样式</div>
-                <ChartInputPlot
+              {chartParam.additional == "none" ? (
+                <CommonSetList
                   {...{
-                    param: pointParam,
-                    param_name: "pointParam",
-                    name: "scatter_size",
-                    element_name: "散点大小",
-                    placeholder: "取值范围[0-10]",
-                    formValueChange: this.formValueChange
+                    commonState: pointState,
+                    diagramFn: () => {
+                      this.diagramFn("pointState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "散点设置"
                   }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: pointParam,
-                    param_name: "pointParam",
-                    name: "scatter_marker",
-                    element_name: "散点样式",
-                    selectArr: symbolArr,
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <div className="third-title tag-common-plot">边框样式</div>
-                <ColorColpickComponent
-                  {...{
-                    classType: "scatter-edgecolor",
-                    colpick_color: pointParam.scatter_edgecolor,
-                    title: "颜色",
-                    style: { marginTop: "15px" }
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: pointParam,
-                    param_name: "pointParam",
-                    name: "scatter_linewidth",
-                    element_name: "边线粗细",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 5,
-                    step: 1
-                  }}
-                />
-              </CommonSetList>
+                >
+                  <div className="third-title tag-common-plot">散点样式</div>
+                  <ChartInputPlot
+                    {...{
+                      param: pointParam,
+                      param_name: "pointParam",
+                      name: "scatter_size",
+                      element_name: "散点大小",
+                      placeholder: "取值范围[0-10]",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param: pointParam,
+                      param_name: "pointParam",
+                      name: "scatter_marker",
+                      element_name: "散点样式",
+                      selectArr: symbolArr,
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                  <div className="third-title tag-common-plot">边框样式</div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "scatter-edgecolor",
+                      colpick_color: pointParam.scatter_edgecolor,
+                      title: "颜色",
+                      style: { marginTop: "15px" }
+                    }}
+                  />
+                  <ChartSliderInputPlot
+                    {...{
+                      param: pointParam,
+                      param_name: "pointParam",
+                      name: "scatter_linewidth",
+                      element_name: "边线粗细",
+                      formValueChange: this.formValueChange,
+                      min: 0,
+                      max: 5,
+                      step: 1
+                    }}
+                  />
+                </CommonSetList>
+              ) : null}
 
               <CommonSetList
                 {...{
