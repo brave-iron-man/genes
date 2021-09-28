@@ -27,7 +27,8 @@ import {
   removeItem,
   dispersedColor,
   gradualColor,
-  dataReorganization
+  dataReorganization,
+  font_list
 } from "../../utils/tableMethods";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -48,15 +49,6 @@ const imageArr = [
 ];
 
 const fontsize_list = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-
-const font_list = [
-  { name: "Arial", value: "Arial" },
-  { name: "Helvetica", value: "Helvetica" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "SimHei", value: "SimHei" },
-  { name: "SimSun", value: "SimSun" },
-  { name: "KaiTi", value: "KaiTi" }
-];
 
 const lineShapeArr = [];
 imageArr.forEach(item => {
@@ -1011,8 +1003,7 @@ class ROCPlot extends Component {
                     formValueChange: this.formValueChange,
                     classType: "title-fontcolor",
                     color_key: "title_color",
-                    fontsize_list: fontsize_list,
-                    font_list: font_list
+                    fontsize_list: fontsize_list
                   }}
                 />
               </CommonSetList>
@@ -1037,8 +1028,7 @@ class ROCPlot extends Component {
                     formValueChange: this.formValueChange,
                     classType: "x-label-fontcolor",
                     color_key: "x_label_color",
-                    fontsize_list: fontsize_list,
-                    font_list: font_list
+                    fontsize_list: fontsize_list
                   }}
                 />
                 <div className="third-title tag-common-plot">标签样式</div>
@@ -1081,8 +1071,7 @@ class ROCPlot extends Component {
                     formValueChange: this.formValueChange,
                     classType: "y-label-fontcolor",
                     color_key: "y_label_color",
-                    fontsize_list: fontsize_list,
-                    font_list: font_list
+                    fontsize_list: fontsize_list
                   }}
                 />
                 <div className="third-title tag-common-plot">标签样式</div>

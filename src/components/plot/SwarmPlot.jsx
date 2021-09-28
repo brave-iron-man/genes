@@ -50,18 +50,6 @@ const imageArr = [
   { img: "plot_dot", value: "dotted" },
   { img: "plot_dot_line", value: "dashdot" }
 ];
-
-const fontsize_list = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-
-const font_list = [
-  { name: "Arial", value: "Arial" },
-  { name: "Helvetica", value: "Helvetica" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "SimHei", value: "SimHei" },
-  { name: "SimSun", value: "SimSun" },
-  { name: "KaiTi", value: "KaiTi" }
-];
-
 const lineShapeArr = [];
 imageArr.forEach(item => {
   let obj = {};
@@ -186,7 +174,7 @@ class SwarmPlot extends Component {
       dataState: false,
       pointState: false,
       chartParam: {
-        common_palette: "Set2",
+        common_palette: "tab10",
         theme: "theme_classic",
         orient: "v",
         additional: "none"
@@ -199,9 +187,9 @@ class SwarmPlot extends Component {
         common_order: []
       },
       pointParam: {
-        scatter_size: 4,
+        scatter_size: 6,
         scatter_marker: "o",
-        scatter_edgecolor: "#dddddd",
+        scatter_edgecolor: "#666666",
         scatter_linewidth: 1
       },
       themeParam: {
@@ -211,7 +199,7 @@ class SwarmPlot extends Component {
         title_fontcolor: "#000000"
       },
       xaxisParam: {
-        xlabel_xlabel: "",
+        xlabel_xlabel: "Features",
         xlabel_fontfamily: "Arial",
         xlabel_fontsize: 14,
         xlabel_fontcolor: "#000000",
@@ -220,7 +208,7 @@ class SwarmPlot extends Component {
         xticks_fontcolor: "#000000"
       },
       yaxisParam: {
-        ylabel_ylabel: "",
+        ylabel_ylabel: "Values",
         ylabel_fontfamily: "Arial",
         ylabel_fontsize: 14,
         ylabel_fontcolor: "#000000",
@@ -1362,7 +1350,7 @@ class SwarmPlot extends Component {
                     name: "scatter_linewidth",
                     element_name: "边线粗细",
                     formValueChange: this.formValueChange,
-                    min: 1,
+                    min: 0,
                     max: 5,
                     step: 1
                   }}
@@ -1388,8 +1376,7 @@ class SwarmPlot extends Component {
                     title_size: "title_fontsize",
                     formValueChange: this.formValueChange,
                     classType: "theme-color",
-                    color_key: "title_fontcolor",
-                    font_list: font_list
+                    color_key: "title_fontcolor"
                   }}
                 />
               </CommonSetList>
@@ -1413,8 +1400,7 @@ class SwarmPlot extends Component {
                     title_size: "xlabel_fontsize",
                     formValueChange: this.formValueChange,
                     classType: "xaxis-color",
-                    color_key: "xlabel_fontcolor",
-                    font_list: font_list
+                    color_key: "xlabel_fontcolor"
                   }}
                 />
                 <TagStyleComponent
@@ -1425,8 +1411,7 @@ class SwarmPlot extends Component {
                     text_size: "xticks_fontsize",
                     formValueChange: this.formValueChange,
                     classType: "xaxis-text-color",
-                    color_key: "xticks_fontcolor",
-                    font_list: font_list
+                    color_key: "xticks_fontcolor"
                   }}
                 />
               </CommonSetList>
@@ -1450,8 +1435,7 @@ class SwarmPlot extends Component {
                     title_size: "ylabel_fontsize",
                     formValueChange: this.formValueChange,
                     classType: "yaxis-color",
-                    color_key: "ylabel_fontcolor",
-                    font_list: font_list
+                    color_key: "ylabel_fontcolor"
                   }}
                 />
                 <TagStyleComponent
@@ -1462,8 +1446,7 @@ class SwarmPlot extends Component {
                     text_size: "yticks_fontsize",
                     formValueChange: this.formValueChange,
                     classType: "yaxis-text-color",
-                    color_key: "yticks_fontcolor",
-                    font_list: font_list
+                    color_key: "yticks_fontcolor"
                   }}
                 />
               </CommonSetList>
