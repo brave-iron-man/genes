@@ -744,9 +744,9 @@ export default class SurfacePlot extends Component {
         }
       },
       grid3D: {
-        boxWidth: 80,
-        boxHeight: 80,
-        boxDepth: 80,
+        boxWidth: 90,
+        boxHeight: 90,
+        boxDepth: 90,
         viewControl: {
           projection: projection
         },

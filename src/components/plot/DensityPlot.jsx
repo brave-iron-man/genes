@@ -76,20 +76,20 @@ const dispersedGradual = [
 
 const multipleArr = [
   {
-    icon: "icon-g_cloud_box1",
-    iconActive: "icon-cloud_box",
+    icon: "icon-g_density_packing",
+    iconActive: "icon-density_packing",
     value: "stack",
     title: "堆叠"
   },
   {
-    icon: "icon-g_quartile",
-    iconActive: "icon-quartile",
+    icon: "icon-g_density_stratification",
+    iconActive: "icon-density_stratification",
     value: "layer",
     title: "分层"
   },
   {
-    icon: "icon-g_p_point",
-    iconActive: "icon-p_point",
+    icon: "icon-g_density_percentage",
+    iconActive: "icon-density_percentage",
     value: "fill",
     title: "百分比"
   }
