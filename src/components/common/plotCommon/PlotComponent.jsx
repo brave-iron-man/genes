@@ -3162,6 +3162,7 @@ class ZoomOutComponent extends Component {
 }
 export {
   MultiCheckedIconOtherComponent,
+  gradientColorsCollectionOther,
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,
   ChartColorsOtherComponent,

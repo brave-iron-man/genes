@@ -448,7 +448,8 @@ export const fontIconSymbolArr = [
   "RectangleTreePlot",
   "BulletPlot",
   "ParallelPlot",
-  "PodsViolinPlot"
+  "PodsViolinPlot",
+  "Surface3DPlot"
 ];
 
 // 字体库名转换
@@ -543,7 +544,8 @@ export const fontTransform = {
   LineHistPlot: "icon-folding_column",
   ParallelPlot: "icon-parallel_lines",
   ROCPlot: "icon-ROC",
-  PodsViolinPlot: "icon-pod"
+  PodsViolinPlot: "icon-pod",
+  Surface3DPlot: "icon-a-Curvedsurface"
 };
 
 // 匹配h1、h2标签、属性、内容

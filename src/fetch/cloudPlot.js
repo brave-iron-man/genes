@@ -94,5 +94,10 @@ export default {
   // 豆荚小提琴图
   pods: "/plottool/pods/", // 豆荚小提琴图提交绘图、更新绘图
   pods_sample: "/plottool/pods_sample/", // 豆荚小提琴图示例数据获取
-  pods_preveiw: "/plottool/pods_preveiw/" // 豆荚小提琴图结果预览
+  pods_preveiw: "/plottool/pods_preveiw/", // 豆荚小提琴图结果预览
+
+  // 密度图
+  density_sample: "/plottool/density_sample/", // 密度图示例数据获取
+  density: "/plottool/density/", // 密度图提交绘图、更新绘图
+  density_preveiw: "/plottool/density_preveiw/" // 密度图结果预览
 };

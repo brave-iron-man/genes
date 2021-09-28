@@ -145,7 +145,9 @@ const plotRoute = [
   "LineHistPlot",
   "ParallelPlot",
   "ROCPlot",
-  "PodsViolinPlot"
+  "PodsViolinPlot",
+  "Surface3DPlot",
+  "DensityPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

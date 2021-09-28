@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24650439",
+      "name": "Curved surface",
+      "font_class": "a-Curvedsurface",
+      "unicode": "e925",
+      "unicode_decimal": 59685
+    },
+    {
+      "icon_id": "24639102",
+      "name": "Clustering",
+      "font_class": "Clustering1",
+      "unicode": "e924",
+      "unicode_decimal": 59684
+    },
+    {
+      "icon_id": "24638932",
+      "name": "box_point",
+      "font_class": "box_point",
+      "unicode": "e91e",
+      "unicode_decimal": 59678
+    },
+    {
+      "icon_id": "24638855",
+      "name": "Clustering",
+      "font_class": "Clustering",
+      "unicode": "e91f",
+      "unicode_decimal": 59679
+    },
+    {
+      "icon_id": "24638856",
+      "name": "g_violin_point ",
+      "font_class": "g_violin_point",
+      "unicode": "e920",
+      "unicode_decimal": 59680
+    },
+    {
+      "icon_id": "24638857",
+      "name": "Violin point",
+      "font_class": "a-Violinpoint",
+      "unicode": "e921",
+      "unicode_decimal": 59681
+    },
+    {
+      "icon_id": "24638858",
+      "name": "g_clustering",
+      "font_class": "g_clustering",
+      "unicode": "e922",
+      "unicode_decimal": 59682
+    },
+    {
+      "icon_id": "24638859",
+      "name": "g_box_point",
+      "font_class": "g_box_point",
+      "unicode": "e923",
+      "unicode_decimal": 59683
+    },
+    {
       "icon_id": "24532767",
       "name": "p_sharp",
       "font_class": "p_sharp",

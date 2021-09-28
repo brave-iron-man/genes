@@ -253,6 +253,14 @@ const AsyncPodViolin = asyncComponent(() =>
   import("../components/plot/PodViolin")
 );
 
+const AsyncSurfacePlot = asyncComponent(() =>
+  import("../components/plot/SurfacePlot")
+);
+
+const AsyncDensityPlot = asyncComponent(() =>
+  import("../components/plot/DensityPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -460,6 +468,8 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/ParallelPlot" component={AsyncParallelPlot} />
         <Route exact path="/chart/ROCPlot" component={AsyncROCPlot} />
         <Route exact path="/chart/PodsViolinPlot" component={AsyncPodViolin} />
+        <Route exact path="/chart/Surface3DPlot" component={AsyncSurfacePlot} />
+        <Route exact path="/chart/DensityPlot" component={AsyncDensityPlot} />
       </Switch>
     );
   }

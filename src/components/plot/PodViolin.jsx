@@ -58,8 +58,6 @@ let timer = null;
 const gRe = /^(0|[1-9][0-9]*)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 
-const rotateArr = [0, 30, 45, 60, 90];
-
 const dispersedGradual = [
   {
     name: "离散型",
