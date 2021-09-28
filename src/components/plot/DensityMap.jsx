@@ -844,7 +844,7 @@ class DensityMap extends Component {
         });
         chartParam.hue_order = hue_order;
         this.setState({
-          hue_order: hue_order
+          chartParam: chartParam
         });
       }
     );

@@ -6,6 +6,7 @@
   "description": "",
   "glyphs": [
     {
+<<<<<<< HEAD
       "icon_id": "24650439",
       "name": "Curved surface",
       "font_class": "a-Curvedsurface",
@@ -13,6 +14,8 @@
       "unicode_decimal": 59685
     },
     {
+=======
+>>>>>>> f81bf9de6e8377b4b63f80f04424ca2d2fb9160f
       "icon_id": "24639102",
       "name": "Clustering",
       "font_class": "Clustering1",

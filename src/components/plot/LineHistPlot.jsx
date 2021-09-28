@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { message } from "antd";
+import { message, Icon } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
@@ -11,7 +11,8 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  deepcopy
 } from "../../utils/tableMethods";
 import {
   TextStyleComponent,
@@ -95,8 +96,9 @@ const imageTypeArr = [
   }
 ];
 
-for (let key in heatMapColor) {
-  heatMapColor[key].pop();
+let new_heatMapColor = deepcopy(heatMapColor);
+for (let key in new_heatMapColor) {
+  new_heatMapColor[key].pop();
 }
 
 class LineHistPlot extends Component {
@@ -126,9 +128,11 @@ class LineHistPlot extends Component {
       pointState: false,
       longBarState: false,
       shortBarState: false,
+      key_arr: [],
       chartParam: {
         background_type: false,
-        bar_width: 40
+        bar_width: 40,
+        isLine: false
       },
       shortBarParam: {
         color_type: "color",
@@ -143,7 +147,8 @@ class LineHistPlot extends Component {
       lineParam: {
         line_color: "#426ff5",
         line_style: "0",
-        line_width: 2.5
+        line_width: 2.5,
+        line_display: true
       },
       pointParam: {
         point_enabled: false,
@@ -304,7 +309,7 @@ class LineHistPlot extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         if (category_color.length == 0 || name == "color_name") {
-          let backup_data = heatMapColor[shortBarParam.color_name];
+          let backup_data = new_heatMapColor[shortBarParam.color_name];
           let category_color1 = [
             { name: "lower", color: "", selected: true },
             { name: "high", color: "", selected: false }
@@ -462,8 +467,13 @@ class LineHistPlot extends Component {
   };
 
   updateMethod = (param, name) => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
-      this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     if (param == "chartParam") {
       if (name == "background_type") {
         let color = chartParam.background_type ? "#ffffff" : "#000000";
@@ -578,7 +588,7 @@ class LineHistPlot extends Component {
         yaxisParam: yaxisParam
       },
       () => {
-        if (name == "color_type") {
+        if (name == "color_type" || name == "line_display") {
           this.colorSelectWrap();
         }
       }
@@ -590,6 +600,20 @@ class LineHistPlot extends Component {
     this.updateMethod(param, name);
     this.forceUpdate();
     this.updateFn();
+  };
+
+  swapClick = () => {
+    const { chartParam } = this.state;
+    chartParam.isLine = !chartParam.isLine;
+    this.setState(
+      {
+        chartParam: chartParam
+      },
+      () => {
+        this.updateFn();
+        this.resizeChange();
+      }
+    );
   };
 
   colorSelectWrap = () => {
@@ -787,7 +811,8 @@ class LineHistPlot extends Component {
       plot_file_path: stateValue.plot_file_path,
       plot_data: stateValue.plot_data,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      key_arr: stateValue.key_arr
     };
     setItem("LineHistPlot", plotparams);
   };
@@ -804,15 +829,29 @@ class LineHistPlot extends Component {
       pointParam,
       shortBarParam,
       longBarParam,
-      category_color
+      category_color,
+      key_arr
     } = this.state;
     let category = [],
       lineData = [],
-      barData = [];
+      barData = [],
+      key_arr1 = [];
+    if (key_arr.length == 0) {
+      for (let key in plot_data[0]) {
+        key_arr1.push(key);
+      }
+      key_arr1.splice(key_arr1.indexOf("category"), 1);
+      this.setState({
+        key_arr: key_arr1
+      });
+    } else {
+      key_arr1 = key_arr;
+    }
+
     plot_data.forEach(item => {
       category.push(item.category);
-      lineData.push(item.line);
-      barData.push(item.bar);
+      lineData.push(item[key_arr1[chartParam.isLine ? 0 : 1]]);
+      barData.push(item[key_arr1[chartParam.isLine ? 1 : 0]]);
     });
     const chartDom = document.getElementById("LineHistPlot");
     this.myChart = echarts5.init(chartDom, null, { renderer: "svg" });
@@ -823,7 +862,9 @@ class LineHistPlot extends Component {
         axisPointer: {
           type: "shadow"
         },
-        formatter: "{b}<br />line: {c0}<br />bar: {c1}"
+        formatter: `{b}<br />${
+          key_arr1[chartParam.isLine ? 0 : 1]
+        }: {c0}<br />${key_arr1[chartParam.isLine ? 1 : 0]}: {c1}`
       },
       title: {
         text: themeParam.main_title,
@@ -836,7 +877,7 @@ class LineHistPlot extends Component {
         }
       },
       legend: {
-        data: ["line", "bar"],
+        data: key_arr1,
         top: "middle",
         right: "10",
         orient: "vertical",
@@ -846,6 +887,9 @@ class LineHistPlot extends Component {
           fontFamily: legendParam.legend_text_font,
           fontSize: legendParam.legend_text_size
         }
+      },
+      grid: {
+        right: "120"
       },
       xAxis: {
         data: category,
@@ -897,7 +941,7 @@ class LineHistPlot extends Component {
       },
       series: [
         {
-          name: "line",
+          name: key_arr1[chartParam.isLine ? 0 : 1],
           type: "line",
           smooth: true,
           showAllSymbol: true,
@@ -909,14 +953,15 @@ class LineHistPlot extends Component {
           lineStyle: {
             color: lineParam.line_color,
             type: lineParam.line_style.split(" "),
-            width: lineParam.line_width
+            width: lineParam.line_width,
+            opacity: lineParam.line_display ? 1 : 0
           },
           itemStyle: {
             color: pointParam.point_color
           }
         },
         {
-          name: "bar",
+          name: key_arr1[chartParam.isLine ? 1 : 0],
           type: "bar",
           barWidth: `${chartParam.bar_width}%`,
           itemStyle: {
@@ -932,7 +977,7 @@ class LineHistPlot extends Component {
           data: barData
         },
         {
-          name: "line",
+          name: key_arr1[chartParam.isLine ? 1 : 0],
           type: "bar",
           barGap: "-100%",
           barWidth: `${chartParam.bar_width}%`,
@@ -1087,7 +1132,8 @@ class LineHistPlot extends Component {
       category_color,
       modalVisible,
       resetColor,
-      old_obj
+      old_obj,
+      key_arr
     } = this.state;
 
     return (
@@ -1099,7 +1145,7 @@ class LineHistPlot extends Component {
             handleOk: this.handleOk,
             category_color: category_color,
             coloArr: heatMapcoloArr,
-            valueArr: heatMapColor,
+            valueArr: new_heatMapColor,
             color_name: shortBarParam.color_name,
             reset: resetColor,
             old_obj: old_obj
@@ -1184,6 +1230,54 @@ class LineHistPlot extends Component {
                     step: 1
                   }}
                 />
+                <div
+                  className="chart-style cancel-border-bottom"
+                  style={{ marginTop: "20px", paddingBottom: "10px" }}
+                >
+                  <div className="chart-color-item1 new-chart-title">
+                    数值切换
+                  </div>
+                  <div>
+                    <span style={{ marginRight: "30px", fontSize: "14px" }}>
+                      line
+                    </span>
+                    <span
+                      style={{ border: "1px solid #ccc", padding: "5px 20px" }}
+                    >
+                      {key_arr[chartParam.isLine ? 0 : 1]}
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    display: "inline-block",
+                    position: "relative",
+                    top: "0px",
+                    left: "165px",
+                    fontSize: "20px",
+                    cursor: "pointer"
+                  }}
+                  onClick={this.swapClick}
+                >
+                  <Icon type="swap" rotate={90} />
+                </div>
+                <div
+                  className="chart-style cancel-border-bottom"
+                  style={{ paddingTop: "10px" }}
+                >
+                  <div className="chart-color-item1 new-chart-title"></div>
+                  <div>
+                    <span style={{ marginRight: "30px", fontSize: "14px" }}>
+                      bar
+                    </span>
+                    <span
+                      style={{ border: "1px solid #ccc", padding: "5px 20px" }}
+                    >
+                      {key_arr[chartParam.isLine ? 1 : 0]}
+                    </span>
+                  </div>
+                </div>
               </CommonSetList>
 
               <CommonSetList
@@ -1283,37 +1377,51 @@ class LineHistPlot extends Component {
                   name: "折线设置"
                 }}
               >
-                <ColorColpickComponent
+                <ChartCheckComponent
                   {...{
-                    classType: "lineParam-color",
-                    colpick_color: lineParam.line_color,
-                    title: "线条颜色"
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: lineParam,
                     param_name: "lineParam",
-                    name: "line_style",
-                    element_name: "线条样式",
-                    selectArr: lineShapeArr,
+                    name: "line_display",
+                    param: lineParam,
+                    element_name: "线条",
+                    check_name: "显示",
                     formValueChange: this.formValueChange
                   }}
                 />
-                <ChartSliderInputPlot
-                  {...{
-                    param: lineParam,
-                    param_name: "lineParam",
-                    name: "line_width",
-                    element_name: "线条粗细",
-                    formValueChange: this.formValueChange,
-                    prevIcon: "icon-thin_lines",
-                    nextIcon: "icon-thick_lines",
-                    min: 0.1,
-                    max: 10,
-                    step: 0.1
-                  }}
-                />
+                {lineParam.line_display ? (
+                  <div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "lineParam-color",
+                        colpick_color: lineParam.line_color,
+                        title: "线条颜色"
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: lineParam,
+                        param_name: "lineParam",
+                        name: "line_style",
+                        element_name: "线条样式",
+                        selectArr: lineShapeArr,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: lineParam,
+                        param_name: "lineParam",
+                        name: "line_width",
+                        element_name: "线条粗细",
+                        formValueChange: this.formValueChange,
+                        prevIcon: "icon-thin_lines",
+                        nextIcon: "icon-thick_lines",
+                        min: 0.1,
+                        max: 10,
+                        step: 0.1
+                      }}
+                    />
+                  </div>
+                ) : null}
               </CommonSetList>
 
               <CommonSetList

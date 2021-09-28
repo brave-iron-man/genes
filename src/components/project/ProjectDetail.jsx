@@ -147,7 +147,8 @@ const plotRoute = [
   "ROCPlot",
   "PodsViolinPlot",
   "Surface3DPlot",
-  "DensityPlot"
+  "DensityPlot",
+  "SwarmPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
