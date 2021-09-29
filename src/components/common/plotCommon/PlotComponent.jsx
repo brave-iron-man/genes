@@ -3023,7 +3023,7 @@ class SelectInputComponent extends Component {
 // 表格弹框示例图
 class TableModal extends Component {
   render() {
-    const { img, title, visible, onCancel, modalStyle } = this.props;
+    const { img, title, visible, onCancel, modalClass, imgStyle } = this.props;
     return (
       <Modal
         title={title}
@@ -3031,14 +3031,17 @@ class TableModal extends Component {
         centered={true}
         footer={null}
         onCancel={onCancel}
-        className="table-modal-style"
+        className={`table-modal-style ${modalClass || ""}`}
       >
-        <img
-          src={img || require("./../../../image/error_barplot.svg")}
-          style={{
-            width: "100%"
-          }}
-        />
+        <div className="tm-style-content">
+          <img
+            src={img || require("./../../../image/error_barplot.svg")}
+            style={{
+              width: "100%",
+              ...imgStyle
+            }}
+          />
+        </div>
       </Modal>
     );
   }

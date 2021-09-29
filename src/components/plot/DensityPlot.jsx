@@ -60,6 +60,7 @@ const gridsizeRe = /^([1-9][0-9]*)?$/;
 const alphaRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 const bwJustRe = /^(([0-4](\.|(\.\d{0,1})?))|5)?$/;
 const linewidthRe = /^(([0-2](\.|(\.\d{0,1})?))|3)?$/;
+const densityImg = require("./../../image/density_data.svg");
 
 const dispersedGradual = [
   {
@@ -812,7 +813,7 @@ export default class DensityPlot extends Component {
               dataSourceTitle="数据预览"
               submitImg={this.submitImg}
               submitState={submitState}
-              onCancelBtn={false}
+              onCancelBtn={true}
               tooltipStyle={{
                 marginBottom: 10
               }}
@@ -820,13 +821,18 @@ export default class DensityPlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
+              onCancel={() => this.selectChange(true, "tableVisible")}
             />
             <TableModal
               title="示例数据"
               modalStyle={{
                 marginBottom: 15
               }}
+              img={densityImg}
               visible={tableVisible}
+              imgStyle={{ width: "inherit" }}
+              modalClass="table-modal-style--width"
+              onCancel={() => this.selectChange(false, "tableVisible")}
             />
 
             {/* 图表调整 */}

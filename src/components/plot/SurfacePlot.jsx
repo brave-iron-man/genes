@@ -600,7 +600,7 @@ export default class SurfacePlot extends Component {
 
   // 下载
   downloadButton = type => {
-    this.myEcharts.getImage();
+    // this.myEcharts.getImage();
     // this.myEcharts.on("restore ", function () {
     //   console.log(111);
     // });
@@ -744,14 +744,14 @@ export default class SurfacePlot extends Component {
         }
       },
       grid3D: {
-        // boxWidth: 90,
-        // boxHeight: 90,
-        // boxDepth: 90,
+        boxWidth: 90,
+        boxHeight: 90,
+        boxDepth: 90,
         // zlevel: -5,
         viewControl: {
-          projection: projection
-          // alpha: 50,
-          // beta: 20
+          projection: projection,
+          alpha: 60,
+          beta: 10
         },
         axisLine: {
           lineStyle: {
@@ -1147,7 +1147,7 @@ export default class SurfacePlot extends Component {
                   />
                 </Panel>
 
-                <Panel
+                {/* <Panel
                   key="themeSet"
                   header={
                     <TooltipComponent
@@ -1203,7 +1203,7 @@ export default class SurfacePlot extends Component {
                       background: "#fff"
                     }}
                   />
-                </Panel>
+                </Panel> */}
                 <Panel
                   key="xAxisSet"
                   header={
