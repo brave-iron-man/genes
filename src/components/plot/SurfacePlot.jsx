@@ -2,7 +2,7 @@ import React, { Component, lazy, Suspense } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
 
 import * as echarts from "echarts";
-import echartsGL from "echarts-gl";
+import "echarts-gl";
 
 import $ from "jquery";
 
@@ -97,6 +97,12 @@ const wireframeShading = [
   }
 ];
 
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  }
+];
 const blurObj = {
   wireframe_size: 1,
   wireframe_opacity: 1
@@ -137,17 +143,17 @@ export default class SurfacePlot extends Component {
 
     x_title: "",
     x_title_font: "Arial",
-    x_title_size: 12,
+    x_title_size: 14,
     x_title_color: "#000000",
 
     y_title: "",
     y_title_font: "Arial",
-    y_title_size: 12,
+    y_title_size: 14,
     y_title_color: "#000000",
 
     z_title: "",
     z_title_font: "Arial",
-    z_title_size: 12,
+    z_title_size: 14,
     z_title_color: "#000000",
 
     axis_label_font: "Arial",
@@ -600,23 +606,16 @@ export default class SurfacePlot extends Component {
 
   // 下载
   downloadButton = type => {
-    // this.myEcharts.getImage();
-    // this.myEcharts.on("restore ", function () {
-    //   console.log(111);
-    // });
-    // return;
-    // const { plot_data } = this.state;
-    // if (!plot_data.length) return;
-    // let svg = document.querySelector("#pci-img-surface svg");
-    // downloadImg(
-    //   svg,
-    //   "平行线图",
-    //   type,
-    //   svg.clientWidth,
-    //   svg.clientHeight,
-    //   handleFetchPostJson,
-    //   message
-    // );
+    let canvas = document.querySelector("#pci-img-surface canvas");
+    if (!canvas) {
+      message.warning("暂无数据！");
+      return;
+    }
+
+    let a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "3D曲面图";
+    a.click();
   };
 
   // 保存参数
@@ -747,11 +746,13 @@ export default class SurfacePlot extends Component {
         boxWidth: 90,
         boxHeight: 90,
         boxDepth: 90,
+        top: -70,
+        left: "2.5%",
         // zlevel: -5,
         viewControl: {
-          projection: projection,
-          alpha: 60,
-          beta: 10
+          projection: projection
+          // alpha: 50
+          // beta: 10
         },
         axisLine: {
           lineStyle: {
@@ -858,6 +859,7 @@ export default class SurfacePlot extends Component {
               downloadState={true}
               zoomIn={this.zoomInFn}
               fullscreenState={true}
+              downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
             {/* 表格数据 */}
