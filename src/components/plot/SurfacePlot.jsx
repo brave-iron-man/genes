@@ -744,15 +744,19 @@ export default class SurfacePlot extends Component {
         }
       },
       grid3D: {
-        boxWidth: 90,
-        boxHeight: 90,
-        boxDepth: 90,
+        // boxWidth: 90,
+        // boxHeight: 90,
+        // boxDepth: 90,
+        // zlevel: -5,
         viewControl: {
           projection: projection
+          // alpha: 50,
+          // beta: 20
         },
         axisLine: {
           lineStyle: {
-            width: 1
+            width: 1,
+            color: "#555"
           }
         },
         axisLabel: {
@@ -868,13 +872,13 @@ export default class SurfacePlot extends Component {
                 }`}
                 style={{
                   position: "absolute",
-                  width: "80%",
+                  width: "100%",
                   minWidth: 500,
-                  height: "100%",
-                  top: "50%",
-                  left: "50%",
-                  paddingBottom: 20,
-                  transform: "translate(-50%, -50%)"
+                  height: "100%"
+                  // top: "50%",
+                  // left: "50%",
+                  // paddingBottom: 20,
+                  // transform: "translate(-50%, -50%)"
                 }}
               ></div>
             </div>
