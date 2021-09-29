@@ -199,7 +199,7 @@ class SwarmPlot extends Component {
         title_fontcolor: "#000000"
       },
       xaxisParam: {
-        xlabel_xlabel: "Features",
+        xlabel_xlabel: "",
         xlabel_fontfamily: "Arial",
         xlabel_fontsize: 14,
         xlabel_fontcolor: "#000000",
@@ -208,7 +208,7 @@ class SwarmPlot extends Component {
         xticks_fontcolor: "#000000"
       },
       yaxisParam: {
-        ylabel_ylabel: "Values",
+        ylabel_ylabel: "",
         ylabel_fontfamily: "Arial",
         ylabel_fontsize: 14,
         ylabel_fontcolor: "#000000",
@@ -1021,7 +1021,6 @@ class SwarmPlot extends Component {
       data,
       chartParam,
       groupParam,
-      dataParam,
       pointParam,
       themeParam,
       xaxisParam,
@@ -1177,87 +1176,89 @@ class SwarmPlot extends Component {
                   }}
                 />
               </CommonSetList>
-              <CommonSetList
-                {...{
-                  commonState: groupState,
-                  diagramFn: () => {
-                    this.diagramFn("groupState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "分组设置"
-                }}
-              >
-                <div className="chart-color cancel-border-bottom">
-                  <div className="chart-style-item1 new-chart-title">
-                    分组选择
+              {chartParam.additional == "none" ? (
+                <CommonSetList
+                  {...{
+                    commonState: groupState,
+                    diagramFn: () => {
+                      this.diagramFn("groupState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "分组设置"
+                  }}
+                >
+                  <div className="chart-color cancel-border-bottom">
+                    <div className="chart-style-item1 new-chart-title">
+                      分组选择
+                    </div>
+                    <Checkbox
+                      indeterminate={this.state.indeterminate}
+                      onChange={value => this.onCheckAllChange(value)}
+                      checked={this.state.checkAll}
+                      disabled={this.state.groupCheckAll}
+                    >
+                      全选
+                    </Checkbox>
+                    <Tooltip placement="top" title="拖动标签可调整显示顺序">
+                      <span>
+                        <IconFontSymbol
+                          icon="icon-rule"
+                          style={{ fontSize: "16px", cursor: "pointer" }}
+                        />
+                      </span>
+                    </Tooltip>
                   </div>
-                  <Checkbox
-                    indeterminate={this.state.indeterminate}
-                    onChange={value => this.onCheckAllChange(value)}
-                    checked={this.state.checkAll}
-                    disabled={this.state.groupCheckAll}
-                  >
-                    全选
-                  </Checkbox>
-                  <Tooltip placement="top" title="拖动标签可调整显示顺序">
-                    <span>
-                      <IconFontSymbol
-                        icon="icon-rule"
-                        style={{ fontSize: "16px", cursor: "pointer" }}
+                  {group ? (
+                    <div
+                      className="chart-style-item2-container"
+                      style={{ marginLeft: "95px", marginBottom: "20px" }}
+                    >
+                      <SortContainerChecked
+                        arr={this.state.checkedList}
+                        axis="y"
+                        onSortEnd={this.onSortEnd}
+                        checkElementChange={this.checkElementChange}
                       />
-                    </span>
-                  </Tooltip>
-                </div>
-                {group ? (
-                  <div
-                    className="chart-style-item2-container"
-                    style={{ marginLeft: "95px", marginBottom: "20px" }}
-                  >
-                    <SortContainerChecked
-                      arr={this.state.checkedList}
-                      axis="y"
-                      onSortEnd={this.onSortEnd}
-                      checkElementChange={this.checkElementChange}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="chart-style-item2-container"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center"
-                    }}
-                  >
-                    <IconFontSymbol
-                      icon="icon-empty_data"
-                      style={{ fontSize: "18px" }}
-                    />
-                    <span
+                    </div>
+                  ) : (
+                    <div
+                      className="chart-style-item2-container"
                       style={{
-                        marginLeft: "5px",
-                        fontSize: "12px",
-                        fontWeight: 500,
-                        color: "rgba(0, 0, 0, 0.4)"
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center"
                       }}
                     >
-                      暂无分组信息
-                    </span>
-                  </div>
-                )}
-                {group && (
-                  <ChartCheckComponent
-                    {...{
-                      param_name: "groupParam",
-                      name: "scatter_dodge",
-                      param: groupParam,
-                      element_name: "分组展示",
-                      check_name: "分离",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                )}
-              </CommonSetList>
+                      <IconFontSymbol
+                        icon="icon-empty_data"
+                        style={{ fontSize: "18px" }}
+                      />
+                      <span
+                        style={{
+                          marginLeft: "5px",
+                          fontSize: "12px",
+                          fontWeight: 500,
+                          color: "rgba(0, 0, 0, 0.4)"
+                        }}
+                      >
+                        暂无分组信息
+                      </span>
+                    </div>
+                  )}
+                  {group && (
+                    <ChartCheckComponent
+                      {...{
+                        param_name: "groupParam",
+                        name: "scatter_dodge",
+                        param: groupParam,
+                        element_name: "分组展示",
+                        check_name: "分离",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  )}
+                </CommonSetList>
+              ) : null}
 
               <CommonSetList
                 {...{
