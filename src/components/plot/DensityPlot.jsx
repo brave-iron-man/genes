@@ -76,17 +76,18 @@ const dispersedGradual = [
 
 const multipleArr = [
   {
-    icon: "icon-g_density_packing",
-    iconActive: "icon-density_packing",
-    value: "stack",
-    title: "堆叠"
-  },
-  {
     icon: "icon-g_density_stratification",
     iconActive: "icon-density_stratification",
     value: "layer",
     title: "分层"
   },
+  {
+    icon: "icon-g_density_packing",
+    iconActive: "icon-density_packing",
+    value: "stack",
+    title: "堆叠"
+  },
+
   {
     icon: "icon-g_density_percentage",
     iconActive: "icon-density_percentage",
@@ -151,9 +152,9 @@ const linestyleArr = [
 
 const blurObj = {
   gridsize: 200,
-  alpha: 1,
+  alpha: 0.6,
   linewidth: 1,
-  bw_adjust: 5
+  bw_adjust: 1
 };
 export default class DensityPlot extends Component {
   state = {
@@ -174,20 +175,23 @@ export default class DensityPlot extends Component {
 
     columns: [],
     dataSource: [],
+    plot_data: [],
     plotImg: "",
     downloadUrl: {},
+    submitStatus: false,
 
+    color: "#2e9ec7",
     palette: "tab20",
     linewidth: 1,
     linestyle: "solid",
     log_scale: null,
-    bw_adjust: 5,
+    bw_adjust: 1,
     shade: true,
     cumulative: false,
     gridsize: 200,
-    alpha: 1,
+    alpha: 0.6,
     // style: "ticks",
-    multiple: "stack",
+    multiple: "layer",
 
     title: "",
     title_font: "Arial",
@@ -249,7 +253,7 @@ export default class DensityPlot extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
-          if (type === "default") {
+          if (type === "default" || type === "reset") {
             const tableObj = columnsData(data.input_demo);
             obj = {
               submitState: 0,
@@ -258,10 +262,15 @@ export default class DensityPlot extends Component {
               },
               columns: tableObj.columns,
               dataSource: tableObj.data,
-              plot_file_path: data.input_demo.path,
-              plotImg:
-                data.output_demo.png.preview + "?random=" + new Date().getTime()
+              plot_data: data.input_demo.show_data,
+              plot_file_path: data.input_demo.path
             };
+            if (type === "default") {
+              obj.plotImg =
+                data.output_demo.png.preview +
+                "?random=" +
+                new Date().getTime();
+            }
           }
           obj.sample_path = data.input_demo.path;
           this.setState(obj);
@@ -293,6 +302,7 @@ export default class DensityPlot extends Component {
             error: "文件上传成功！",
             columns: dataObj.columns,
             dataSource: dataObj.data,
+            plot_data: data.show_data,
             plot_file_path: data.data_path
           };
           disappear = {
@@ -334,6 +344,7 @@ export default class DensityPlot extends Component {
             error: "文件上传成功！",
             columns: tableObj.columns,
             dataSource: tableObj.data,
+            plot_data: data.show_data,
             plot_file_path: data.file_save_path
           },
           () => {
@@ -373,9 +384,15 @@ export default class DensityPlot extends Component {
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
+              plot_data: data.data_file.show_data,
               plot_file_path: data.data_file.path,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime()
+                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+              submitStatus:
+                data.data_file.show_data.length &&
+                data.data_file.show_data[0].length !== 1
+                  ? true
+                  : false
             },
             () => {
               sessionStorage.setItem("DensityPlot", JSON.stringify(this.state));
@@ -392,7 +409,7 @@ export default class DensityPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, submitState, plot_file_path } = this.state;
+    const { loading, plot_data, submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -420,12 +437,15 @@ export default class DensityPlot extends Component {
           obj = {
             tab: 1,
             updateState: 2,
+            submitStatus: true,
             downloadUrl: {
               ...data.plot_data
             },
             project_id: data.project_id,
             plotImg:
-              data.plot_data.png.preview + "?random=" + new Date().getTime()
+              data.plot_data.png.preview + "?random=" + new Date().getTime(),
+            submitStatus:
+              plot_data.length && plot_data[0].length !== 1 ? true : false
           };
           message.success("绘图成功！");
         } else {
@@ -456,7 +476,6 @@ export default class DensityPlot extends Component {
 
   // 更新
   updateFn = () => {
-    // return;
     const { project_id, loading } = this.state;
     if (!project_id || loading) return;
     if (this.condition()) return;
@@ -538,7 +557,7 @@ export default class DensityPlot extends Component {
       });
       this.props.args.cloudFile(1);
     } else if (index === 3) {
-      this.sampleFn("default");
+      this.sampleFn("reset");
     }
   };
 
@@ -574,6 +593,11 @@ export default class DensityPlot extends Component {
 
   // 图表展开折叠
   collapseChange = key => {
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods("#chartSet-palette-color", "chartSet", "color");
+      });
+    }
     if (key.includes("themeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -653,6 +677,8 @@ export default class DensityPlot extends Component {
       isFontweight,
       plot_file_path,
       downloadUrl,
+      plot_data,
+      submitStatus,
 
       ...other
     } = this.state;
@@ -688,6 +714,7 @@ export default class DensityPlot extends Component {
       dataSource,
 
       // style,
+      color,
       multiple,
       log_scale,
       cumulative,
@@ -712,7 +739,9 @@ export default class DensityPlot extends Component {
       y_title,
       y_title_font,
       y_title_size,
-      y_title_color
+      y_title_color,
+
+      submitStatus
     } = this.state;
     return (
       <div className="plot">
@@ -829,11 +858,31 @@ export default class DensityPlot extends Component {
                       marginRight: 10
                     }}
                     selectBoxStyle={{
+                      display: submitStatus ? "flex" : "none",
                       marginTop: 0,
                       paddingLeft: 25
                     }}
                     selectStyle={{
                       width: 210
+                    }}
+                  />
+
+                  <CustomColorComponent
+                    colorBg={color}
+                    labelName="颜色"
+                    colorClass="chartSet-palette-color"
+                    customColorStyle={{
+                      display: submitStatus ? "none" : "flex",
+                      paddingLeft: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      background: "#fff"
                     }}
                   />
 
@@ -894,9 +943,10 @@ export default class DensityPlot extends Component {
                     }}
                     iconContainerStyle={{
                       // marginBottom: 15,
-                      marginRight: 15
+                      marginRight: 24
                     }}
                     multiCheckedIconStyle={{
+                      display: submitStatus ? "flex" : "none",
                       paddingLeft: 25,
                       marginTop: 25,
                       marginBottom: 0,
@@ -953,7 +1003,6 @@ export default class DensityPlot extends Component {
                     radioArr={logScale}
                     radioStyle={{
                       paddingLeft: 25,
-                      marginTop: 25,
                       marginBottom: 25
                     }}
                     labelNameStyle={{
