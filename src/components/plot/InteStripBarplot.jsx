@@ -164,9 +164,9 @@ class InteStripBarplot extends Component {
           );
           samples.forEach((item, index) => {
             let obj = {};
-            obj["color"] = color[index];
-            obj["name"] = item;
-            obj["selected"] = index == 0 ? true : false;
+            obj.color = color[index];
+            obj.name = item;
+            obj.selected = index == 0 ? true : false;
             category_color1.push(obj);
           });
 
@@ -207,14 +207,14 @@ class InteStripBarplot extends Component {
         groupDetail.arr.forEach((item, index) => {
           if (index == 0) {
             if (samples.length <= item.all) {
-              margin["right"] = item.marginRight + 15;
+              margin.right = item.marginRight + 15;
             }
           } else {
             if (
               samples.length > groupDetail.arr[index - 1].all &&
               samples.length <= item.all
             ) {
-              margin["right"] = item.marginRight + 15;
+              margin.right = item.marginRight + 15;
             }
           }
         });
@@ -574,8 +574,8 @@ class InteStripBarplot extends Component {
       yaxisParam,
       legendParam
     );
-    params["plot_filepath"] = plot_file_path;
-    params["project_state"] = "successed";
+    params.plot_filepath = plot_file_path;
+    params.project_state = "successed";
     return params;
   };
 
@@ -646,19 +646,19 @@ class InteStripBarplot extends Component {
             for (let key in param_data) {
               let value = param_data[key];
               if (chartParam.hasOwnProperty(key)) {
-                param["chartParam"][key] = value;
+                param.chartParam[key] = value;
               }
               if (themeParam.hasOwnProperty(key)) {
-                param["themeParam"][key] = value;
+                param.themeParam[key] = value;
               }
               if (xaxisParam.hasOwnProperty(key)) {
-                param["xaxisParam"][key] = value;
+                param.xaxisParam[key] = value;
               }
               if (yaxisParam.hasOwnProperty(key)) {
-                param["yaxisParam"][key] = value;
+                param.yaxisParam[key] = value;
               }
               if (legendParam.hasOwnProperty(key)) {
-                param["legendParam"][key] = value;
+                param.legendParam[key] = value;
               }
             }
           }
@@ -1424,20 +1424,6 @@ class InteStripBarplot extends Component {
         />
         <div className="plot-content">
           <div className="plot-content-item1">
-            {/* <div
-              className="menu-down-container"
-              style={{ right: "60px", top: "100px" }}
-            >
-              <Dropdown overlay={downMenu} placement="bottomCenter">
-                <Icon
-                  type="menu"
-                  style={{
-                    fontSize: "20px",
-                    cursor: "pointer"
-                  }}
-                />
-              </Dropdown>
-            </div> */}
             <CloudTitleComponent
               helpBool={true}
               title="交互彩带柱状图"

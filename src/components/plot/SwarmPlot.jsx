@@ -278,49 +278,49 @@ class SwarmPlot extends Component {
         let table = dataReorganization(resource.data_file.show_data);
         let project_path = resource.plot_data.png;
         const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj["pdf"] = resource.plot_data.pdf;
-        download_obj["png"] = resource.plot_data.png;
-        download_obj["svg"] = resource.plot_data.svg;
+        download_obj.pdf = resource.plot_data.pdf;
+        download_obj.png = resource.plot_data.png;
+        download_obj.svg = resource.plot_data.svg;
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (groupParam.hasOwnProperty(key)) {
-            param["groupParam"][key] = value;
+            param.groupParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (dataParam.hasOwnProperty(key)) {
-            param["dataParam"][key] = value;
+            param.dataParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (pointParam.hasOwnProperty(key)) {
-            param["pointParam"][key] = value;
+            param.pointParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
         }
 
@@ -335,15 +335,15 @@ class SwarmPlot extends Component {
         if (group) {
           groupList.forEach(item => {
             let obj1 = {};
-            obj1["name"] = item;
-            obj1["checked"] = true;
+            obj1.name = item;
+            obj1.checked = true;
             let obj = {};
-            obj["name"] = item;
+            obj.name = item;
             plainOptions.push(obj1);
             if (resource.param_data.scatter_hue_order.indexOf(item) >= 0) {
-              obj["checked"] = true;
+              obj.checked = true;
             } else {
-              obj["checked"] = false;
+              obj.checked = false;
             }
             checkedList.push(obj);
           });
@@ -359,15 +359,15 @@ class SwarmPlot extends Component {
 
         dataList.forEach(item => {
           let obj1 = {};
-          obj1["name"] = item;
-          obj1["checked"] = true;
+          obj1.name = item;
+          obj1.checked = true;
           let obj = {};
-          obj["name"] = item;
+          obj.name = item;
           plainOptions2.push(obj1);
           if (resource.param_data.common_order.indexOf(item) >= 0) {
-            obj["checked"] = true;
+            obj.checked = true;
           } else {
-            obj["checked"] = false;
+            obj.checked = false;
           }
           checkedList2.push(obj);
           indeterminate2 =
@@ -468,8 +468,8 @@ class SwarmPlot extends Component {
         if (group) {
           groupList.forEach(item => {
             let obj = {};
-            obj["name"] = item;
-            obj["checked"] = true;
+            obj.name = item;
+            obj.checked = true;
             plainOptions.push(obj);
             checkedList.push(obj);
             scatter_hue_order.push(item);
@@ -484,8 +484,8 @@ class SwarmPlot extends Component {
 
         dataList.forEach(item => {
           let obj = {};
-          obj["name"] = item;
-          obj["checked"] = true;
+          obj.name = item;
+          obj.checked = true;
           plainOptions2.push(obj);
           checkedList2.push(obj);
           common_order.push(item);
@@ -705,8 +705,8 @@ class SwarmPlot extends Component {
           if (group) {
             groupList.forEach(item => {
               let obj = {};
-              obj["name"] = item;
-              obj["checked"] = true;
+              obj.name = item;
+              obj.checked = true;
               plainOptions.push(obj);
               checkedList.push(obj);
               scatter_hue_order.push(item);
@@ -721,8 +721,8 @@ class SwarmPlot extends Component {
 
           dataList.forEach(item => {
             let obj = {};
-            obj["name"] = item;
-            obj["checked"] = true;
+            obj.name = item;
+            obj.checked = true;
             plainOptions2.push(obj);
             checkedList2.push(obj);
             common_order.push(item);

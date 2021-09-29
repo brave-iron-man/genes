@@ -139,13 +139,13 @@ class AxisBreak extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
         }
         let data = dataReorganization(data_file.show_data);
@@ -270,7 +270,7 @@ class AxisBreak extends Component {
               : data.show_data
           );
           const chartParam = this.state.chartParam;
-          chartParam["orderBy"] = "none";
+          chartParam.orderBy = "none";
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -445,8 +445,8 @@ class AxisBreak extends Component {
       let obj = {};
       chartData.forEach(data => {
         if (item == data.name) {
-          obj["name"] = item;
-          obj["value"] = data.value;
+          obj.name = item;
+          obj.value = data.value;
         }
       });
       orderData.push(obj);
@@ -455,8 +455,8 @@ class AxisBreak extends Component {
     let backup_data = [];
     chartData.forEach(item => {
       let obj = {};
-      obj["name"] = item.name;
-      obj["value"] = item.value;
+      obj.name = item.name;
+      obj.value = item.value;
       backup_data.push(obj);
     });
 

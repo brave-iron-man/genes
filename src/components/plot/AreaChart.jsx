@@ -153,13 +153,13 @@ class AreaChart extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
         }
         let data = dataReorganization(data_file.show_data);
@@ -196,8 +196,8 @@ class AreaChart extends Component {
       nameArr = [];
     chartData.forEach(item => {
       let obj = {};
-      obj["name"] = item.name;
-      obj["value"] = item.value;
+      obj.name = item.name;
+      obj.value = item.value;
       backup_data1.push(obj);
       backup_data2.push(obj);
       nameArr.push(item.name);
@@ -211,8 +211,8 @@ class AreaChart extends Component {
       chartData.forEach(data => {
         if (item == data.name) {
           let obj = {};
-          obj["name"] = data.name;
-          obj["value"] = data.value;
+          obj.name = data.name;
+          obj.value = data.value;
           backup_data3.push(obj);
         }
       });
@@ -325,7 +325,7 @@ class AreaChart extends Component {
               : data.show_data
           );
           const chartParam = this.state.chartParam;
-          chartParam["orderBy"] = "none";
+          chartParam.orderBy = "none";
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -399,7 +399,7 @@ class AreaChart extends Component {
   };
 
   updateMethod = (param, name) => {
-    const { xaxisParam, yaxisParam } = this.state;
+    const { xaxisParam, yaxisParam, chartParam } = this.state;
     if (param == "xaxisParam") {
       this.labels_template_x.fill = xaxisParam.x_text_color;
       this.labels_template_x.fontSize = xaxisParam.x_text_size;
@@ -424,7 +424,7 @@ class AreaChart extends Component {
         this.resizeChange("color_name");
       } else {
         if (name == "opacity") {
-          this.series.columns.template.fillOpacity = value;
+          this.series.columns.template.fillOpacity = chartParam.opacity;
         } else {
           this.createChart();
         }

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Menu, Dropdown, Icon, message } from "antd";
+import { message } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -154,19 +154,19 @@ class SpiralHeatmap extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
         }
         let data = dataReorganization(

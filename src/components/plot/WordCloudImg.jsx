@@ -124,10 +124,10 @@ class WordCloudImg extends Component {
         let plot_file_path = resource.data_file.path;
         let project_path = resource.plot_data.png.preview;
         const download_obj = { png: "", pdf: "", table: "", svg: "" };
-        download_obj["pdf"] = resource.plot_data.pdf.down_url;
-        download_obj["png"] = resource.plot_data.png.down_url;
-        download_obj["svg"] = resource.plot_data.svg.down_url;
-        download_obj["table"] = resource.plot_data.table.down_url;
+        download_obj.pdf = resource.plot_data.pdf.down_url;
+        download_obj.png = resource.plot_data.png.down_url;
+        download_obj.svg = resource.plot_data.svg.down_url;
+        download_obj.table = resource.plot_data.table.down_url;
 
         const origin_mask = resource.origin_mask;
         let new_origin_mask = this.dataMethod(origin_mask);
@@ -144,19 +144,19 @@ class WordCloudImg extends Component {
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (borderLineParam.hasOwnProperty(key)) {
-            param["borderLineParam"][key] = value;
+            param.borderLineParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (wordParam.hasOwnProperty(key)) {
-            param["wordParam"][key] = value;
+            param.wordParam[key] = value;
           }
         }
 
@@ -233,15 +233,15 @@ class WordCloudImg extends Component {
     let new_origin_mask = [];
     for (let key in arr) {
       let obj = {};
-      obj["name"] = key;
-      obj["value"] = arr[key];
+      obj.name = key;
+      obj.value = arr[key];
       new_origin_mask.push(obj);
     }
     new_origin_mask.forEach((item, index) => {
       if (index == 0) {
-        item["selected"] = true;
+        item.selected = true;
       } else {
-        item["selected"] = false;
+        item.selected = false;
       }
     });
     return new_origin_mask;
@@ -252,10 +252,10 @@ class WordCloudImg extends Component {
       if (res.data.code === 2000) {
         const data = res.data;
         const download_obj = { png: "", pdf: "", table: "", svg: "" };
-        download_obj["pdf"] = data.output_demo.pdf.down_url;
-        download_obj["png"] = data.output_demo.png.down_url;
-        download_obj["svg"] = data.output_demo.svg.down_url;
-        download_obj["table"] = data.output_demo.table.down_url;
+        download_obj.pdf = data.output_demo.pdf.down_url;
+        download_obj.png = data.output_demo.png.down_url;
+        download_obj.svg = data.output_demo.svg.down_url;
+        download_obj.table = data.output_demo.table.down_url;
         const origin_mask = data.origin_mask;
         let new_origin_mask = this.dataMethod(origin_mask);
         this.state.chartParam.mask = new_origin_mask[0].name;
@@ -384,7 +384,7 @@ class WordCloudImg extends Component {
   selectClick = value => {
     const new_origin_mask = this.state.new_origin_mask;
     const chartParam = this.state.chartParam;
-    chartParam["mask"] = value;
+    chartParam.mask = value;
     new_origin_mask.forEach(item => {
       if (value == item.name) {
         item.selected = true;
@@ -493,10 +493,10 @@ class WordCloudImg extends Component {
         } else {
           message.success("绘图成功");
           const download_obj = { png: "", pdf: "", table: "", svg: "" };
-          download_obj["pdf"] = res.data.plot_data.pdf.down_url;
-          download_obj["png"] = res.data.plot_data.png.down_url;
-          download_obj["svg"] = res.data.plot_data.svg.down_url;
-          download_obj["table"] = res.data.plot_data.table.down_url;
+          download_obj.pdf = res.data.plot_data.pdf.down_url;
+          download_obj.png = res.data.plot_data.png.down_url;
+          download_obj.svg = res.data.plot_data.svg.down_url;
+          download_obj.table = res.data.plot_data.table.down_url;
           this.setState(
             {
               project_path:
@@ -549,10 +549,10 @@ class WordCloudImg extends Component {
       if (res.data.code === 2000) {
         message.success("更新成功");
         const download_obj = { png: "", pdf: "", table: "", svg: "" };
-        download_obj["pdf"] = res.data.plot_data.pdf.down_url;
-        download_obj["png"] = res.data.plot_data.png.down_url;
-        download_obj["svg"] = res.data.plot_data.svg.down_url;
-        download_obj["table"] = res.data.plot_data.table.down_url;
+        download_obj.pdf = res.data.plot_data.pdf.down_url;
+        download_obj.png = res.data.plot_data.png.down_url;
+        download_obj.svg = res.data.plot_data.svg.down_url;
+        download_obj.table = res.data.plot_data.table.down_url;
         this.setState(
           {
             project_path:
@@ -613,7 +613,7 @@ class WordCloudImg extends Component {
 
   uploadImage = async file => {
     const chartParam = this.state.chartParam;
-    chartParam["mask"] = await this.getBase64(file);
+    chartParam.mask = await this.getBase64(file);
     this.setState({
       imgData: await this.getBase64(file),
       chartParam: chartParam
@@ -622,7 +622,7 @@ class WordCloudImg extends Component {
 
   deleteIcon = () => {
     const chartParam = this.state.chartParam;
-    chartParam["mask"] = "";
+    chartParam.mask = "";
     this.setState({
       imgData: "",
       chartParam: chartParam

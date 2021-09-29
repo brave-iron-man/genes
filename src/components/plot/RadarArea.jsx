@@ -132,16 +132,16 @@ class RadarArea extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
         }
         let data = dataReorganization(data_file.show_data);
@@ -410,19 +410,19 @@ class RadarArea extends Component {
 
     let plot_data = chartData;
     let backup_data = {};
-    backup_data["name"] = [];
-    backup_data["data"] = [];
+    backup_data.name = [];
+    backup_data.data = [];
     plot_data.name.forEach(item => {
-      backup_data["name"].push(item);
+      backup_data.name.push(item);
     });
     plot_data.data.forEach(item => {
       let obj = {};
-      obj["value"] = [];
-      obj["category"] = item.category;
+      obj.value = [];
+      obj.category = item.category;
       item.value.forEach(data => {
-        obj["value"].push(data);
+        obj.value.push(data);
       });
-      backup_data["data"].push(obj);
+      backup_data.data.push(obj);
     });
 
     let allCategory = [];
@@ -431,12 +431,12 @@ class RadarArea extends Component {
     });
     allCategory.sort();
     let sortData = {};
-    sortData["name"] = backup_data.name;
-    sortData["data"] = [];
+    sortData.name = backup_data.name;
+    sortData.data = [];
     allCategory.forEach(item => {
       backup_data.data.forEach(data => {
         if (item === data.category) {
-          sortData["data"].push(data);
+          sortData.data.push(data);
         }
       });
     });
@@ -448,20 +448,20 @@ class RadarArea extends Component {
       let number = item.value.reduce((prev, next) => {
         return prev + next;
       }, 0);
-      obj["total"] = number;
-      obj["category"] = item.category;
+      obj.total = number;
+      obj.category = item.category;
       allNumber.push(obj);
     });
     allNumber.sort((a, b) => {
       return a.total - b.total;
     });
 
-    sortNumberData["name"] = plot_data.name;
-    sortNumberData["data"] = [];
+    sortNumberData.name = plot_data.name;
+    sortNumberData.data = [];
     allNumber.forEach(item => {
       backup_data.data.forEach(data => {
         if (item.category == data.category) {
-          sortNumberData["data"].push(data);
+          sortNumberData.data.push(data);
         }
       });
     });
@@ -477,7 +477,7 @@ class RadarArea extends Component {
 
     originData.data.forEach(item => {
       let obj = {};
-      obj["category"] = item.category;
+      obj.category = item.category;
       item.value.forEach((data, index) => {
         obj[stripscript(originData.name[index])] = data;
       });

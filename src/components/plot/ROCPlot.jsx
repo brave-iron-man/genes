@@ -242,49 +242,49 @@ class ROCPlot extends Component {
         let table = dataReorganization(resource.data_file.show_data);
         let project_path = resource.plot_data.png;
         const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj["pdf"] = resource.plot_data.pdf;
-        download_obj["png"] = resource.plot_data.png;
-        download_obj["svg"] = resource.plot_data.svg;
+        download_obj.pdf = resource.plot_data.pdf;
+        download_obj.png = resource.plot_data.png;
+        download_obj.svg = resource.plot_data.svg;
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (ROCParam.hasOwnProperty(key)) {
-            param["ROCParam"][key] = value;
+            param.ROCParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (CiParam.hasOwnProperty(key)) {
-            param["CiParam"][key] = value;
+            param.CiParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
         }
         this.setState(

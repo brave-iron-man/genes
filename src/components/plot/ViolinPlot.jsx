@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
-import { Menu, Dropdown, Icon, message, InputNumber } from "antd";
+import { message, InputNumber } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -144,13 +144,13 @@ class ViolinPlot extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
         }
         let data = dataReorganization(data_file.show_data);
@@ -458,9 +458,8 @@ class ViolinPlot extends Component {
     } = this.state;
     params.plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     if (submit) {
-      params["data_file"] = plot_file_path;
-      params["group"] =
-        group == "none" ? "none" : group == "true" ? true : false;
+      params.data_file = plot_file_path;
+      params.group = group == "none" ? "none" : group == "true" ? true : false;
     } else {
       params.project_id = project_id;
     }
@@ -558,8 +557,8 @@ class ViolinPlot extends Component {
     min_value = Math.min(...allValue) - 1;
 
     if (isRange) {
-      yaxisParam["y_range_max"] = max_value;
-      yaxisParam["y_range_min"] = min_value;
+      yaxisParam.y_range_max = max_value;
+      yaxisParam.y_range_min = min_value;
       this.setState({
         yaxisParam: yaxisParam
       });

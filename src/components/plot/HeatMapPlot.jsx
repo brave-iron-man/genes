@@ -221,19 +221,19 @@ class HeatMapPlot extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
         }
 
@@ -265,7 +265,7 @@ class HeatMapPlot extends Component {
         });
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
 
         this.setState(
           {
@@ -511,7 +511,7 @@ class HeatMapPlot extends Component {
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
         let chartParam = this.state.chartParam;
-        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             yLines: data.yLabel,
@@ -630,9 +630,9 @@ class HeatMapPlot extends Component {
       yaxisParam,
       legendParam
     );
-    params["data_file"] = plot_file_path;
-    params["group_file"] = plot_file_path2;
-    params["plot_param"] = plot_param;
+    params.data_file = plot_file_path;
+    params.group_file = plot_file_path2;
+    params.plot_param = plot_param;
     return params;
   };
 
@@ -733,7 +733,7 @@ class HeatMapPlot extends Component {
       project_id
     } = this.state;
     let params = {};
-    params["project_id"] = project_id;
+    params.project_id = project_id;
     let plot_param = Object.assign(
       {},
       chartParam,
@@ -746,7 +746,7 @@ class HeatMapPlot extends Component {
         checkAll: this.state.checkAll
       }
     );
-    params["plot_param"] = plot_param;
+    params.plot_param = plot_param;
     handleFetchPostJson("plot/update_iheatmap/", params).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
