@@ -148,7 +148,8 @@ const plotRoute = [
   "PodsViolinPlot",
   "Surface3DPlot",
   "DensityPlot",
-  "SwarmPlot"
+  "SwarmPlot",
+  "UniaxBubblePlot"
 ];
 // 绘图、云分析回退
 const goObj = {

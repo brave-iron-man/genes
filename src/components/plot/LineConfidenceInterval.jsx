@@ -1481,9 +1481,7 @@ class LineConfidenceInterval extends Component {
                     param_name: "xaxisParam",
                     text_font: "x_text_font",
                     text_size: "x_text_size",
-                    formValueChange: (value, name, param_name) => {
-                      this.formValueChange(value, name, param_name, "tag");
-                    },
+                    formValueChange: this.formValueChange,
                     classType: "xaxis-text-color",
                     color_key: "x_text_color",
                     isTag: true
@@ -1519,9 +1517,7 @@ class LineConfidenceInterval extends Component {
                     param_name: "yaxisParam",
                     text_font: "y_text_font",
                     text_size: "y_text_size",
-                    formValueChange: (value, name, param_name) => {
-                      this.formValueChange(value, name, param_name, "tag");
-                    },
+                    formValueChange: this.formValueChange,
                     classType: "yaxis-text-color",
                     color_key: "y_text_color",
                     isTag: true
@@ -1557,9 +1553,7 @@ class LineConfidenceInterval extends Component {
                       param_name: "legendParam",
                       text_font: "legend_text_font",
                       text_size: "legend_text_size",
-                      formValueChange: (value, name, param_name) => {
-                        this.formValueChange(value, name, param_name, "tag");
-                      },
+                      formValueChange: this.formValueChange,
                       classType: "legend-text-color",
                       color_key: "legend_text_color",
                       isTag: true
