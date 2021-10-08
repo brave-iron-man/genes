@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24772619",
+      "name": "single_axis ",
+      "font_class": "single_axis",
+      "unicode": "e92d",
+      "unicode_decimal": 59693
+    },
+    {
       "icon_id": "24702449",
       "name": "c_density_map",
       "font_class": "c_density_map",
