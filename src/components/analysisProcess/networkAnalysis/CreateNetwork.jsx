@@ -412,9 +412,7 @@ class CreateNetwork extends Component {
       threshold
     } = this.state;
 
-    d3.selectAll(".charts")
-      .select("svg")
-      .remove();
+    d3.selectAll(".charts").select("svg").remove();
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -461,14 +459,14 @@ class CreateNetwork extends Component {
       .attr("stroke-width", 2)
       .attr("stroke", "rgba(0, 0, 0, 0.5)")
       .attr("threshold", threshold)
-      .on("mouseover", function() {
+      .on("mouseover", function () {
         d3.select(".tips-threshold")
           .style("display", "block")
           .style("left", d3.event.x + 10 + "px")
           .style("top", d3.event.y + "px")
           .text(`阈值：${threshold}`);
       })
-      .on("mouseout", function() {
+      .on("mouseout", function () {
         d3.select(".tips-threshold").style("display", "none");
       });
 
@@ -503,8 +501,9 @@ class CreateNetwork extends Component {
       .attr("class", "main-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.left - margin.right) / 2 +
-          margin.left},${margin.top / 2})`
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
       )
       .append("text")
       .text(themeSet.main_title)
@@ -519,9 +518,9 @@ class CreateNetwork extends Component {
       .attr("class", "xAxis-title-container")
       .attr(
         "transform",
-        `translate(${(width - margin.right) / 2 + margin.left / 2},${height -
-          margin.bottom / 2 +
-          20})`
+        `translate(${(width - margin.right) / 2 + margin.left / 2},${
+          height - margin.bottom / 2 + 20
+        })`
       )
       .append("text")
       .text(xAxisSet.x_title)
@@ -536,8 +535,9 @@ class CreateNetwork extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${margin.left / 2},${(height - margin.top) / 2 +
-          margin.bottom / 2}) rotate(-90)`
+        `translate(${margin.left / 2},${
+          (height - margin.top) / 2 + margin.bottom / 2
+        }) rotate(-90)`
       )
       .append("text")
       .text(yAxisSet.y_title)
@@ -549,10 +549,10 @@ class CreateNetwork extends Component {
 
     let lineGen = d3
       .line()
-      .x(function(d) {
+      .x(function (d) {
         return xScale(d.x);
       })
-      .y(function(d) {
+      .y(function (d) {
         return yScale(d.y);
       });
 
@@ -571,30 +571,7 @@ class CreateNetwork extends Component {
       .attr("d", lineGen(newChartData))
       .attr("stroke", chartSet.line_color)
       .attr("stroke-width", "1")
-      // .style("stroke-dasharray", "1000,1000")
       .attr("fill", "none");
-    // .transition()
-    // .duration(4000)
-    // .styleTween("stroke-dashoffset", function() {
-    //   return d3.interpolateNumber(2000, 0);
-    // });
-
-    // svg
-    //   .append("g")
-    //   .attr("class", "spot-rect-container")
-    //   .selectAll("rect-detail")
-    //   .data(newChartData)
-    //   .enter()
-    //   .append("rect")
-    //   .attr("x", d => {
-    //     return xScale(d.x) - 3;
-    //   })
-    //   .attr("y", d => {
-    //     return yScale(d.y) - 3;
-    //   })
-    //   .attr("width", 6)
-    //   .attr("height", 6)
-    //   .attr("fill", chartSet.line_color);
 
     svg
       .append("g")
@@ -655,9 +632,9 @@ class CreateNetwork extends Component {
         .append("path")
         .attr(
           "d",
-          `M${width - margin.right - 150} ${margin.top}L${width -
-            margin.right -
-            150} ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
+          `M${width - margin.right - 150} ${margin.top}L${
+            width - margin.right - 150
+          } ${margin.top + 80}L${width - margin.right} ${margin.top + 80}`
         )
         .attr("stroke", "#000000")
         .attr("fill", "none");
@@ -740,7 +717,6 @@ class CreateNetwork extends Component {
       })
       .attr("font-size", "13px")
       .attr("text-anchor", "start");
-    // .attr("font-style", "italic");
   };
 
   submitClick = () => {
@@ -1036,7 +1012,6 @@ class CreateNetwork extends Component {
         <HeaderComponent
           firstTitle="关联网络分析"
           secondTitle="关联网络的构建"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1076,7 +1051,6 @@ class CreateNetwork extends Component {
                       renameArr,
                       rename: false,
                       qzv: false,
-                      // isDelete: true,
                       analysisType: "diversity",
                       reload: () => {
                         this.sequence(

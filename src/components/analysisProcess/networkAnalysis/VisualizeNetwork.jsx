@@ -148,26 +148,15 @@ class VisualizeNetwork extends Component {
         this.state.nodeCount = record[0].json_data.nodeCount;
         this.state.topn = topn;
         this.state.originRecord = record;
-        // this.setState(
-        //   {
-        //     recordArr: recordArr,
-        //     listRecord: record,
-        //     nodeCount: record[0].json_data.nodeCount,
-        //     topn: topn,
-        //     originRecord: record
-        //   },
-        //   () => {
+
         this.sequence({
           ...requestParams,
           project_id: this.state.project_id
         });
-        //   }
-        // );
       } else {
         this.setState({
           submitDisable: true
         });
-        // message.error(res.data.message);
       }
     });
     this.networkPlotPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
@@ -537,7 +526,6 @@ class VisualizeNetwork extends Component {
         <HeaderComponent
           firstTitle="关联网络分析"
           secondTitle="关联网络的绘制"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

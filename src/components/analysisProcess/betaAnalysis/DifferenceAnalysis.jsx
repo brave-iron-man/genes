@@ -542,8 +542,7 @@ class DifferenceAnalysis extends Component {
       chartSet,
       themeSet,
       xAxisSet,
-      yAxisSet,
-      category_color
+      yAxisSet
     } = this.state;
     d3.selectAll(".charts").select("svg").remove();
     const svg = d3
@@ -849,7 +848,7 @@ class DifferenceAnalysis extends Component {
       .attr("stroke", this.state.chartSet.line_color)
       .attr("stroke-width", 1)
       .attr("fill", () => {
-        return category_color[index].color; //valueArr[this.state.chartSet.fill_color][index];
+        return category_color[index].color;
       })
       .attr("fill-opacity", this.state.chartSet.opacity)
       .style("cursor", "pointer");
@@ -964,7 +963,6 @@ class DifferenceAnalysis extends Component {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
             recordValue: res.data.rnumber
-            // updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,

@@ -125,7 +125,7 @@ class AlphaIndex extends Component {
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
       chartSet: {
-        color_name: "first_color", //NPG
+        color_name: "first_color",
         add_grid: true,
         box_width: "0.8"
       },
@@ -634,7 +634,6 @@ class AlphaIndex extends Component {
       legendSet
     );
 
-    // if (isSamples && isGroup) {
     this.setState({
       updateing: true
     });
@@ -695,9 +694,6 @@ class AlphaIndex extends Component {
         updateing: false
       });
     });
-    // } else {
-    //   message.warning("组数必须大于等于1，每组的样本数必须大于等于1");
-    // }
   };
 
   // 获取绘图数据
@@ -928,7 +924,6 @@ class AlphaIndex extends Component {
         <HeaderComponent
           firstTitle="Alpha多样性分析"
           secondTitle="Alpha多样性指数"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

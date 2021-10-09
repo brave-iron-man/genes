@@ -529,14 +529,6 @@ class AbundanceGradeCurve extends Component {
       category_color
     } = this.state;
 
-    // let color = valueArr[chartSet.color_name];
-    // let backup_color = [...valueArr[chartSet.color_name]];
-    // groupDetail.arr.forEach((item, index) => {
-    //   if (index >= 2) {
-    //     color = color.concat(backup_color);
-    //   }
-    // });
-
     d3.selectAll(".charts").select("svg").remove();
 
     const svg = d3
@@ -698,11 +690,6 @@ class AbundanceGradeCurve extends Component {
               ? colorGroupArr.indexOf(item.group)
               : index
           ].color;
-          // color[
-          //   chartSet.display_method === "group"
-          //     ? colorGroupArr.indexOf(item.group)
-          //     : index
-          // ];
         })
         .attr("stroke-width", chartSet.bar_width)
         .attr("fill", "none")
@@ -720,7 +707,7 @@ class AbundanceGradeCurve extends Component {
     for (let i = 0; i < chartArr.length; i++) {
       let line_details = legend_container
         .append("line")
-        .attr("stroke", category_color[i].color) //color[i])
+        .attr("stroke", category_color[i].color)
         .attr("stroke-width", "2px");
 
       let text_details = legend_container

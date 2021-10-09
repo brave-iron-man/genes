@@ -415,9 +415,6 @@ class PerBaseSeqContent extends Component {
     this.state[obj_name][name] = value;
     const { chartSet } = this.state;
     if (obj_name == "chartSet") {
-      // this.diffStatsCharts.update({
-      //   colors: valueArr[value]
-      // });
       if (name == "line_width" || name == "lineShape") {
         this.resizeChange();
       } else if (name == "color_name") {
