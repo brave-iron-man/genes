@@ -239,29 +239,29 @@ class RdaAnalysis extends Component {
         let project_path = resource.plot_data.png.preview;
 
         const download_obj = { png: "", pdf: "", table: "" };
-        download_obj["pdf"] = resource.plot_data.pdf.down_url;
-        download_obj["png"] = resource.plot_data.png.down_url;
-        download_obj["table"] = resource.plot_data.table;
+        download_obj.pdf = resource.plot_data.pdf.down_url;
+        download_obj.png = resource.plot_data.png.down_url;
+        download_obj.table = resource.plot_data.table;
 
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (parameterParam.hasOwnProperty(key)) {
-            param["parameterParam"][key] = value;
+            param.parameterParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
         }
 
@@ -400,7 +400,7 @@ class RdaAnalysis extends Component {
         const first_factor = [...res.data.show_data[0]];
         first_factor.shift();
         const { parameterParam } = this.state;
-        parameterParam["select_factor"] = first_factor.toString();
+        parameterParam.select_factor = first_factor.toString();
         this.setState(
           {
             data2: obj.data,
@@ -428,7 +428,7 @@ class RdaAnalysis extends Component {
           second_group.push(item[obj.columns[1].title]);
         });
         const { parameterParam } = this.state;
-        parameterParam["select_group"] = [...new Set(second_group)].toString();
+        parameterParam.select_group = [...new Set(second_group)].toString();
         this.setState(
           {
             data3: obj.data,
@@ -478,13 +478,13 @@ class RdaAnalysis extends Component {
         });
 
         const download_obj = { png: "", pdf: "", table: "" };
-        download_obj["pdf"] = res.data.sample_data.pdf.down_url;
-        download_obj["png"] = res.data.sample_data.png.down_url;
-        download_obj["table"] = res.data.sample_data.table;
+        download_obj.pdf = res.data.sample_data.pdf.down_url;
+        download_obj.png = res.data.sample_data.png.down_url;
+        download_obj.table = res.data.sample_data.table;
 
         const { parameterParam } = this.state;
-        parameterParam["select_factor"] = first_factor.toString();
-        parameterParam["select_group"] = [...new Set(second_group)].toString();
+        parameterParam.select_factor = first_factor.toString();
+        parameterParam.select_group = [...new Set(second_group)].toString();
 
         this.setState({
           plot_file_path: data.data_path,
@@ -627,7 +627,7 @@ class RdaAnalysis extends Component {
     const { chartParam } = this.state;
     this.state[param][name] = value;
     if (name == "color_tip") {
-      chartParam["color"] = color_backup[value];
+      chartParam.color = color_backup[value];
     }
     this.forceUpdate();
   };
@@ -649,7 +649,7 @@ class RdaAnalysis extends Component {
   onChange = (checkedList, type) => {
     const { plainOptions2, plainOptions, parameterParam } = this.state;
     if (type) {
-      parameterParam["select_group"] = checkedList.toString();
+      parameterParam.select_group = checkedList.toString();
       this.setState({
         checkedList2: checkedList,
         indeterminate2:
@@ -658,7 +658,7 @@ class RdaAnalysis extends Component {
         parameterParam: parameterParam
       });
     } else {
-      parameterParam["select_factor"] = checkedList.toString();
+      parameterParam.select_factor = checkedList.toString();
       this.setState({
         checkedList,
         indeterminate:
@@ -672,7 +672,7 @@ class RdaAnalysis extends Component {
   onCheckAllChange = (e, type) => {
     const { plainOptions2, plainOptions, parameterParam } = this.state;
     if (type) {
-      parameterParam["select_group"] = e.target.checked
+      parameterParam.select_group = e.target.checked
         ? plainOptions2.toString()
         : "";
       this.setState({
@@ -682,7 +682,7 @@ class RdaAnalysis extends Component {
         parameterParam: parameterParam
       });
     } else {
-      parameterParam["select_factor"] = e.target.checked
+      parameterParam.select_factor = e.target.checked
         ? plainOptions.toString()
         : "";
       this.setState({
@@ -810,9 +810,9 @@ class RdaAnalysis extends Component {
         } else {
           message.success("绘图成功");
           const download_obj = { png: "", pdf: "", table: "" };
-          download_obj["pdf"] = res.data.plot_data.pdf.down_url;
-          download_obj["png"] = res.data.plot_data.png.down_url;
-          download_obj["table"] = res.data.plot_data.table;
+          download_obj.pdf = res.data.plot_data.pdf.down_url;
+          download_obj.png = res.data.plot_data.png.down_url;
+          download_obj.table = res.data.plot_data.table;
           this.setState(
             {
               project_path:
@@ -859,9 +859,9 @@ class RdaAnalysis extends Component {
         if (res.data.code === 2000) {
           message.success("更新成功");
           const download_obj = { png: "", pdf: "", table: "" };
-          download_obj["pdf"] = res.data.plot_data.pdf.down_url;
-          download_obj["png"] = res.data.plot_data.png.down_url;
-          download_obj["table"] = res.data.plot_data.table;
+          download_obj.pdf = res.data.plot_data.pdf.down_url;
+          download_obj.png = res.data.plot_data.png.down_url;
+          download_obj.table = res.data.plot_data.table;
           this.setState(
             {
               project_path:
@@ -912,7 +912,7 @@ class RdaAnalysis extends Component {
         const first_factor = [...obj.show_data[0]];
         first_factor.shift();
         const { parameterParam } = this.state;
-        parameterParam["select_factor"] = first_factor.toString();
+        parameterParam.select_factor = first_factor.toString();
         this.setState(
           {
             submitState: 0,
@@ -942,7 +942,7 @@ class RdaAnalysis extends Component {
           second_group.push(item[dataSource.columns[1].title]);
         });
         const { parameterParam } = this.state;
-        parameterParam["select_group"] = [...new Set(second_group)].toString();
+        parameterParam.select_group = [...new Set(second_group)].toString();
 
         this.setState(
           {

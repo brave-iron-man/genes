@@ -141,13 +141,13 @@ class WaterfallChart extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
         }
         let data = dataReorganization(
@@ -446,8 +446,8 @@ class WaterfallChart extends Component {
     const chartDataFields = [];
     chartData.forEach(item => {
       let obj = {};
-      obj["name"] = item.name;
-      obj["value"] = item.value;
+      obj.name = item.name;
+      obj.value = item.value;
       chartDataFields.push(obj);
     });
 

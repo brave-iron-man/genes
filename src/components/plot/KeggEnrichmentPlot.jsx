@@ -237,19 +237,19 @@ class KeggEnrichmentPlot extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (parameterParam.hasOwnProperty(key)) {
-            param["parameterParam"][key] = value;
+            param.parameterParam[key] = value;
           }
         }
         let data1 = dataReorganization(
@@ -327,9 +327,9 @@ class KeggEnrichmentPlot extends Component {
       let new_category = [...new Set([...plot_data.category])];
       new_color_arr.forEach((item, index) => {
         let obj = {};
-        obj["color"] = item;
-        obj["name"] = new_category[index];
-        obj["selected"] = index == 0 ? true : false;
+        obj.color = item;
+        obj.name = new_category[index];
+        obj.selected = index == 0 ? true : false;
         category_color1.push(obj);
       });
 
@@ -640,10 +640,10 @@ class KeggEnrichmentPlot extends Component {
       yaxisParam,
       parameterParam
     );
-    plot_param["pathway"] = this.state.pathway;
-    params["annotation_file"] = plot_file_path;
-    params["genelist_file"] = plot_file_path2;
-    params["plot_param"] = plot_param;
+    plot_param.pathway = this.state.pathway;
+    params.annotation_file = plot_file_path;
+    params.genelist_file = plot_file_path2;
+    params.plot_param = plot_param;
     return params;
   };
 
@@ -706,7 +706,7 @@ class KeggEnrichmentPlot extends Component {
       isParameter
     } = this.state;
     let params = {};
-    params["project_id"] = project_id;
+    params.project_id = project_id;
     let plot_param = Object.assign(
       {},
       chartParam,
@@ -715,7 +715,7 @@ class KeggEnrichmentPlot extends Component {
       yaxisParam,
       parameterParam
     );
-    params["plot_param"] = plot_param;
+    params.plot_param = plot_param;
     handleFetchPut("/plottool/kegg/", params).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data;
@@ -803,7 +803,7 @@ class KeggEnrichmentPlot extends Component {
       chartParam[name] = value;
       if (imageTypes == "bar") {
         if (name == "type") {
-          chartParam["coefficient2"] = value === "h" ? 0.8 : 0.9;
+          chartParam.coefficient2 = value === "h" ? 0.8 : 0.9;
         }
         this.resizeChange(name);
       } else {
@@ -1062,10 +1062,10 @@ class KeggEnrichmentPlot extends Component {
       category.forEach((data, index) => {
         if (item === data) {
           let obj = {};
-          obj["category_tips"] = data;
-          obj["Pvalue"] = Pvalue[index];
-          obj["logPvalue"] = logPvalue[index];
-          obj["Pathway"] = Pathway[index];
+          obj.category_tips = data;
+          obj.Pvalue = Pvalue[index];
+          obj.logPvalue = logPvalue[index];
+          obj.Pathway = Pathway[index];
           obj_other[item].push(obj);
         }
       });
@@ -1510,8 +1510,6 @@ class KeggEnrichmentPlot extends Component {
       .attr("id", "chart-second")
       .attr("width", widthSecond)
       .attr("height", heightSecond);
-    const offsetX =
-      $("#chart-second").offset().left - $(".charts2").offset().left;
 
     let xScale = d3
         .scaleLinear()

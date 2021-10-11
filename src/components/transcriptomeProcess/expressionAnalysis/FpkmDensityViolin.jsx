@@ -9,8 +9,7 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
-  renderOptionMethod,
-  deepcopy
+  renderOptionMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { fpkmDensityViolin_data } from "../../../utils/collapseData";
@@ -220,7 +219,7 @@ class FpkmDensityViolin extends Component {
       margin,
       chartData
     } = this.state;
-    chartData.forEach(function(d) {
+    chartData.forEach(function (d) {
       d.value = +d.value;
     });
     d3.select(".inner-wrapper").remove();

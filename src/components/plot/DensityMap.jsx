@@ -342,11 +342,11 @@ class DensityMap extends Component {
       let checkedList = [];
       plot.plainOptions.forEach(item => {
         let obj = {};
-        obj["name"] = item.name;
+        obj.name = item.name;
         if (plot.chartParam.hue_order.indexOf(item.name) < 0) {
-          obj["checked"] = false;
+          obj.checked = false;
         } else {
-          obj["checked"] = true;
+          obj.checked = true;
         }
         checkedList.push(obj);
       });
@@ -399,8 +399,8 @@ class DensityMap extends Component {
         let project_path = resource.plot_data.png;
         let param_data = resource.param_data;
         const download_obj = { png: "", pdf: "" };
-        download_obj["pdf"] = resource.plot_data.pdf;
-        download_obj["png"] = resource.plot_data.png;
+        download_obj.pdf = resource.plot_data.pdf;
+        download_obj.png = resource.plot_data.png;
         for (let key in param_data.main_plot_param) {
           let value = param_data.main_plot_param[key];
           if (key.split("_")[0] == "x") {
@@ -432,10 +432,9 @@ class DensityMap extends Component {
               borderParam.scatterBorder[key] = value;
             }
           }
-          borderParam["marginal_ticks"] =
-            param_data.scatter_param.marginal_ticks;
-          themeMainParam["alpha"] = param_data.scatter_param.joint_kws.alpha;
-          borderParam["alpha"] = param_data.scatter_param.marginal_kws.alpha;
+          borderParam.marginal_ticks = param_data.scatter_param.marginal_ticks;
+          themeMainParam.alpha = param_data.scatter_param.joint_kws.alpha;
+          borderParam.alpha = param_data.scatter_param.marginal_kws.alpha;
         } else if (kindName == "kde") {
           for (let key in param_data.kde_param.joint_kws) {
             if (key !== "alpha") {
@@ -449,9 +448,9 @@ class DensityMap extends Component {
               borderParam.kdeBorder[key] = value;
             }
           }
-          borderParam["marginal_ticks"] = param_data.kde_param.marginal_ticks;
-          themeMainParam["alpha"] = param_data.kde_param.joint_kws.alpha;
-          borderParam["alpha"] = param_data.kde_param.marginal_kws.alpha;
+          borderParam.marginal_ticks = param_data.kde_param.marginal_ticks;
+          themeMainParam.alpha = param_data.kde_param.joint_kws.alpha;
+          borderParam.alpha = param_data.kde_param.marginal_kws.alpha;
         } else if (kindName == "reg") {
           for (let key in param_data.reg_param.joint_kws) {
             if (key !== "alpha") {
@@ -465,10 +464,10 @@ class DensityMap extends Component {
               borderParam.regBorder[key] = value;
             }
           }
-          borderParam["marginal_ticks"] = param_data.reg_param.marginal_ticks;
-          themeMainParam["alpha"] = param_data.reg_param.alpha;
-          themeMainParam["s"] = param_data.reg_param.s;
-          borderParam["alpha"] = param_data.reg_param.marginal_kws.alpha;
+          borderParam.marginal_ticks = param_data.reg_param.marginal_ticks;
+          themeMainParam.alpha = param_data.reg_param.alpha;
+          themeMainParam.s = param_data.reg_param.s;
+          borderParam.alpha = param_data.reg_param.marginal_kws.alpha;
         } else if (kindName == "hist") {
           for (let key in param_data.hist_param.joint_kws) {
             if (key !== "alpha") {
@@ -482,9 +481,9 @@ class DensityMap extends Component {
               borderParam.histBorder[key] = value;
             }
           }
-          borderParam["marginal_ticks"] = param_data.hist_param.marginal_ticks;
-          themeMainParam["alpha"] = param_data.hist_param.joint_kws.alpha;
-          borderParam["alpha"] = param_data.hist_param.marginal_kws.alpha;
+          borderParam.marginal_ticks = param_data.hist_param.marginal_ticks;
+          themeMainParam.alpha = param_data.hist_param.joint_kws.alpha;
+          borderParam.alpha = param_data.hist_param.marginal_kws.alpha;
         } else if (kindName == "hex") {
           for (let key in param_data.hex_param.joint_kws) {
             if (key !== "alpha") {
@@ -498,9 +497,9 @@ class DensityMap extends Component {
               borderParam.hexBorder[key] = value;
             }
           }
-          borderParam["marginal_ticks"] = param_data.hex_param.marginal_ticks;
-          themeMainParam["alpha"] = param_data.hex_param.joint_kws.alpha;
-          borderParam["alpha"] = param_data.hex_param.marginal_kws.alpha;
+          borderParam.marginal_ticks = param_data.hex_param.marginal_ticks;
+          themeMainParam.alpha = param_data.hex_param.joint_kws.alpha;
+          borderParam.alpha = param_data.hex_param.marginal_kws.alpha;
         }
 
         let groupList = [];
@@ -520,15 +519,15 @@ class DensityMap extends Component {
           let newGroupList = [...new Set(groupList)];
           newGroupList.forEach(item => {
             let obj1 = {};
-            obj1["name"] = item;
-            obj1["checked"] = true;
+            obj1.name = item;
+            obj1.checked = true;
             let obj = {};
-            obj["name"] = item;
+            obj.name = item;
             plainOptions.push(obj1);
             if (param_data.overall_param.hue_order.indexOf(item) >= 0) {
-              obj["checked"] = true;
+              obj.checked = true;
             } else {
-              obj["checked"] = false;
+              obj.checked = false;
             }
             checkedList.push(obj);
           });
@@ -597,12 +596,12 @@ class DensityMap extends Component {
         yaxisMainParam = this.state.yaxisMainParam;
       if (obj.columns.length == 3) {
         group = "true";
-        xaxisMainParam["x_title"] = res.data.show_data[0][1];
-        yaxisMainParam["y_title"] = res.data.show_data[0][2];
+        xaxisMainParam.x_title = res.data.show_data[0][1];
+        yaxisMainParam.y_title = res.data.show_data[0][2];
       } else {
         group = "false";
-        xaxisMainParam["x_title"] = res.data.show_data[0][0];
-        yaxisMainParam["y_title"] = res.data.show_data[0][1];
+        xaxisMainParam.x_title = res.data.show_data[0][0];
+        yaxisMainParam.y_title = res.data.show_data[0][1];
       }
       if (group == "true") {
         res.data.show_data.forEach(item => {
@@ -613,15 +612,15 @@ class DensityMap extends Component {
         newGroupList.forEach(item => {
           let obj = {},
             obj1 = {};
-          obj["name"] = item;
-          obj["checked"] = true;
-          obj1["name"] = item;
-          obj1["checked"] = true;
+          obj.name = item;
+          obj.checked = true;
+          obj1.name = item;
+          obj1.checked = true;
           plainOptions.push(obj1);
           checkedList.push(obj);
           hue_order.push(item);
         });
-        chartParam["hue_order"] = hue_order;
+        chartParam.hue_order = hue_order;
       }
 
       this.setState(
@@ -674,16 +673,16 @@ class DensityMap extends Component {
         const data = res.data.file_data;
         const dataSource = dataReorganization(data.show_data);
         const download_obj = { png: "", pdf: "" };
-        download_obj["pdf"] = res.data.plot_data.pdf;
-        download_obj["png"] = res.data.plot_data.png;
+        download_obj.pdf = res.data.plot_data.pdf;
+        download_obj.png = res.data.plot_data.png;
         if (data.show_data[0].length == 3) {
           group = "true";
-          xaxisMainParam["x_title"] = data.show_data[0][1];
-          yaxisMainParam["y_title"] = data.show_data[0][2];
+          xaxisMainParam.x_title = data.show_data[0][1];
+          yaxisMainParam.y_title = data.show_data[0][2];
         } else {
           group = "false";
-          xaxisMainParam["x_title"] = data.show_data[0][0];
-          yaxisMainParam["y_title"] = data.show_data[0][1];
+          xaxisMainParam.x_title = data.show_data[0][0];
+          yaxisMainParam.y_title = data.show_data[0][1];
         }
 
         if (group == "true") {
@@ -694,13 +693,13 @@ class DensityMap extends Component {
           let newGroupList = [...new Set(groupList)];
           newGroupList.forEach(item => {
             let obj = {};
-            obj["name"] = item;
-            obj["checked"] = true;
+            obj.name = item;
+            obj.checked = true;
             plainOptions.push(obj);
             checkedList.push(obj);
             hue_order.push(item);
           });
-          chartParam["hue_order"] = hue_order;
+          chartParam.hue_order = hue_order;
         }
         this.setState({
           plot_file_path: data.data_path,
@@ -1120,25 +1119,25 @@ class DensityMap extends Component {
     let kind = chartParam.kind;
     let marginal_ticks = borderParam.marginal_ticks;
     if (kind == "scatter") {
-      plot_param["scatter_param"] = {
+      plot_param.scatter_param = {
         joint_kws: themeMainParam.scatterMain,
         marginal_kws: borderParam.scatterBorder
       };
       plot_param.scatter_param.marginal_ticks = marginal_ticks;
     } else if (kind == "kde") {
-      plot_param["kde_param"] = {
+      plot_param.kde_param = {
         joint_kws: themeMainParam.kdeMain,
         marginal_kws: borderParam.kdeBorder
       };
       plot_param.kde_param.marginal_ticks = marginal_ticks;
     } else if (kind == "hist") {
-      plot_param["hist_param"] = {
+      plot_param.hist_param = {
         joint_kws: themeMainParam.histMain,
         marginal_kws: borderParam.histBorder
       };
       plot_param.hist_param.marginal_ticks = marginal_ticks;
     } else if (kind == "hex") {
-      plot_param["hex_param"] = {
+      plot_param.hex_param = {
         joint_kws: themeMainParam.hexMain,
         marginal_kws: borderParam.hexBorder
       };
@@ -1154,7 +1153,7 @@ class DensityMap extends Component {
       for (let key in borderParam.regBorder) {
         marginal_kws[key] = borderParam.regBorder[key];
       }
-      plot_param["reg_param"] = {
+      plot_param.reg_param = {
         joint_kws: joint_kws,
         marginal_kws: marginal_kws
       };
@@ -1163,9 +1162,9 @@ class DensityMap extends Component {
       plot_param.reg_param.marginal_ticks = marginal_ticks;
     }
 
-    params["data_file"] = plot_file_path;
-    params["plot_param"] = plot_param;
-    params["plot_param"]["group"] =
+    params.data_file = plot_file_path;
+    params.plot_param = plot_param;
+    params.plot_param.group =
       group == "none" ? "none" : group == "true" ? true : false;
     let overall_param = params.plot_param.overall_param;
     if (
@@ -1404,7 +1403,7 @@ class DensityMap extends Component {
       message.warning(params.message);
       return false;
     }
-    params["project_id"] = project_id;
+    params.project_id = project_id;
     this.setState({
       updateState: 1,
       updateTxt: "更新中...",
@@ -1419,8 +1418,8 @@ class DensityMap extends Component {
       if (res.data.code === 2000) {
         message.success("更新成功");
         const download_obj = { png: "", pdf: "" };
-        download_obj["pdf"] = res.data.plot_data.pdf;
-        download_obj["png"] = res.data.plot_data.png;
+        download_obj.pdf = res.data.plot_data.pdf;
+        download_obj.png = res.data.plot_data.png;
         this.setState(
           {
             project_path:
@@ -1459,12 +1458,12 @@ class DensityMap extends Component {
         yaxisMainParam = this.state.yaxisMainParam;
       if (obj.show_data[0].length == 3) {
         group = "true";
-        xaxisMainParam["x_title"] = obj.show_data[0][1];
-        yaxisMainParam["y_title"] = obj.show_data[0][2];
+        xaxisMainParam.x_title = obj.show_data[0][1];
+        yaxisMainParam.y_title = obj.show_data[0][2];
       } else {
         group = "false";
-        xaxisMainParam["x_title"] = obj.show_data[0][0];
-        yaxisMainParam["y_title"] = obj.show_data[0][1];
+        xaxisMainParam.x_title = obj.show_data[0][0];
+        yaxisMainParam.y_title = obj.show_data[0][1];
       }
       if (group == "true") {
         obj.show_data.forEach(item => {
@@ -1475,15 +1474,15 @@ class DensityMap extends Component {
         newGroupList.forEach(item => {
           let obj = {},
             obj1 = {};
-          obj["name"] = item;
-          obj["checked"] = true;
-          obj1["name"] = item;
-          obj1["checked"] = true;
+          obj.name = item;
+          obj.checked = true;
+          obj1.name = item;
+          obj1.checked = true;
           plainOptions.push(obj1);
           checkedList.push(obj);
           hue_order.push(item);
         });
-        chartParam["hue_order"] = hue_order;
+        chartParam.hue_order = hue_order;
       }
 
       this.setState(

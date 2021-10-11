@@ -223,19 +223,19 @@ class CorrelationPlot extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (parameterParam.hasOwnProperty(key)) {
-            param["parameterParam"][key] = value;
+            param.parameterParam[key] = value;
           }
         }
         let data1 = dataReorganization(data_file.show_data);
@@ -266,7 +266,7 @@ class CorrelationPlot extends Component {
         });
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             ...param,
@@ -534,7 +534,7 @@ class CorrelationPlot extends Component {
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
         let chartParam = this.state.chartParam;
-        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             yLines: data.yLabel,
@@ -698,7 +698,7 @@ class CorrelationPlot extends Component {
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
         let chartParam = this.state.chartParam;
-        chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             yLines: data.yLabel,
@@ -772,7 +772,7 @@ class CorrelationPlot extends Component {
           margin.bottom = max_x_length * 10 + 80;
           let chartParam = this.state.chartParam;
           if (isParameter) {
-            chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+            chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
           }
           this.setState(
             {
@@ -1580,7 +1580,7 @@ class CorrelationPlot extends Component {
           : 0
       )
       .style("fill", d => {
-        return category_color_group[d.group].color; //valueArr[chartParam.group_color][d.group];
+        return category_color_group[d.group].color;
       });
 
     const group_legend_container = svg
@@ -1613,7 +1613,7 @@ class CorrelationPlot extends Component {
       .attr("height", 20)
       .attr("width", 20)
       .style("fill", (d, i) => {
-        return category_color_group[i].color; //valueArr[chartParam.group_color][i];
+        return category_color_group[i].color;
       });
 
     group_legend_container

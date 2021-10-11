@@ -159,26 +159,26 @@ class SignificanceBoxPlot extends Component {
         let project_path = resource.plot_data.png.preview;
 
         const download_obj = { png: "", pdf: "", table: "" };
-        download_obj["pdf"] = resource.plot_data.pdf.down_url;
-        download_obj["png"] = resource.plot_data.png.down_url;
-        download_obj["table"] = resource.plot_data.table;
+        download_obj.pdf = resource.plot_data.pdf.down_url;
+        download_obj.png = resource.plot_data.png.down_url;
+        download_obj.table = resource.plot_data.table;
 
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
           if (panelParam.hasOwnProperty(key)) {
-            param["panelParam"][key] = value;
+            param.panelParam[key] = value;
           }
         }
 
@@ -294,9 +294,9 @@ class SignificanceBoxPlot extends Component {
           group_show = dataReorganization(group_data.show_group);
 
         const download_obj = { png: "", pdf: "", table: "" };
-        download_obj["pdf"] = res.data.sample_data.pdf.down_url;
-        download_obj["png"] = res.data.sample_data.png.down_url;
-        download_obj["table"] = res.data.sample_data.table;
+        download_obj.pdf = res.data.sample_data.pdf.down_url;
+        download_obj.png = res.data.sample_data.png.down_url;
+        download_obj.table = res.data.sample_data.table;
 
         this.setState({
           plot_file_path: data.data_path,
@@ -397,7 +397,7 @@ class SignificanceBoxPlot extends Component {
     const { chartParam } = this.state;
     this.state[param][name] = value;
     if (name == "color_tip") {
-      chartParam["color"] = color_backup[value];
+      chartParam.color = color_backup[value];
     }
     this.forceUpdate();
   };
@@ -502,9 +502,9 @@ class SignificanceBoxPlot extends Component {
         } else {
           message.success("绘图成功");
           const download_obj = { png: "", pdf: "", table: "" };
-          download_obj["pdf"] = res.data.plot_data.pdf.down_url;
-          download_obj["png"] = res.data.plot_data.png.down_url;
-          download_obj["table"] = res.data.plot_data.table;
+          download_obj.pdf = res.data.plot_data.pdf.down_url;
+          download_obj.png = res.data.plot_data.png.down_url;
+          download_obj.table = res.data.plot_data.table;
           this.setState(
             {
               project_path:
@@ -550,9 +550,9 @@ class SignificanceBoxPlot extends Component {
       if (res.data.code === 2000) {
         message.success("更新成功");
         const download_obj = { png: "", pdf: "", table: "" };
-        download_obj["pdf"] = res.data.plot_data.pdf.down_url;
-        download_obj["png"] = res.data.plot_data.png.down_url;
-        download_obj["table"] = res.data.plot_data.table;
+        download_obj.pdf = res.data.plot_data.pdf.down_url;
+        download_obj.png = res.data.plot_data.png.down_url;
+        download_obj.table = res.data.plot_data.table;
         this.setState(
           {
             project_path:

@@ -298,22 +298,22 @@ class Correlation extends Component {
         let table = dataReorganization(resource.input_data.show_data);
         let project_path = resource.result_data.png.preview;
         const download_obj = { png: "", pdf: "", table: "" };
-        download_obj["pdf"] = resource.result_data.pdf.down_url;
-        download_obj["png"] = resource.result_data.png.down_url;
-        download_obj["table"] = resource.result_data.zip.down_url;
+        download_obj.pdf = resource.result_data.pdf.down_url;
+        download_obj.png = resource.result_data.png.down_url;
+        download_obj.table = resource.result_data.zip.down_url;
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
           if (tagParam.hasOwnProperty(key)) {
-            param["tagParam"][key] = value;
+            param.tagParam[key] = value;
           }
         }
         this.setState(
@@ -384,9 +384,9 @@ class Correlation extends Component {
         const data = res.data.data_file;
         const dataSource = dataReorganization(data.show_data);
         const download_obj = { png: "", pdf: "", table: "" };
-        download_obj["pdf"] = res.data.result_data.pdf.down_url;
-        download_obj["png"] = res.data.result_data.png.down_url;
-        download_obj["table"] = res.data.result_data.zip.down_url;
+        download_obj.pdf = res.data.result_data.pdf.down_url;
+        download_obj.png = res.data.result_data.png.down_url;
+        download_obj.table = res.data.result_data.zip.down_url;
         this.setState({
           plot_file_path: data.file_path,
           downloadUrl: data.file_path,
@@ -453,29 +453,29 @@ class Correlation extends Component {
     const { chartParam, themeParam, legendParam, tagParam } = this.state;
     if (param == "chartParam") {
       if (name == "color_tip") {
-        chartParam["color"] = color_backup[value];
+        chartParam.color = color_backup[value];
         this.setState({
           color_tip: value
         });
       } else if (name == "type") {
         chartParam[name] = value;
         if (value == "full") {
-          tagParam["tl_pos"] = tag_obj["full"][0].value;
+          tagParam.tl_pos = tag_obj.full[0].value;
         } else if (value == "lower") {
-          tagParam["tl_pos"] = tag_obj["lower"][0].value;
+          tagParam.tl_pos = tag_obj.lower[0].value;
         } else if (value == "upper") {
-          tagParam["tl_pos"] = tag_obj["upper"][0].value;
+          tagParam.tl_pos = tag_obj.upper[0].value;
         } else if (value == "combine") {
-          tagParam["tl_pos"] = tag_obj["combine"][0].value;
+          tagParam.tl_pos = tag_obj.combine[0].value;
         } else if (value == "gfull") {
-          tagParam["tl_pos"] = "d";
-          chartParam["style"] = "circle";
+          tagParam.tl_pos = "d";
+          chartParam.style = "circle";
         } else if (value == "gupper") {
-          tagParam["tl_pos"] = "d";
-          chartParam["style"] = "circle";
+          tagParam.tl_pos = "d";
+          chartParam.style = "circle";
         } else {
-          tagParam["tl_pos"] = "d";
-          chartParam["style"] = "circle";
+          tagParam.tl_pos = "d";
+          chartParam.style = "circle";
         }
       } else {
         chartParam[name] = value;
@@ -588,9 +588,9 @@ class Correlation extends Component {
         } else {
           message.success("绘图成功");
           const download_obj = { png: "", pdf: "", table: "" };
-          download_obj["pdf"] = res.data.result_data.pdf.down_url;
-          download_obj["png"] = res.data.result_data.png.down_url;
-          download_obj["table"] = res.data.result_data.zip.down_url;
+          download_obj.pdf = res.data.result_data.pdf.down_url;
+          download_obj.png = res.data.result_data.png.down_url;
+          download_obj.table = res.data.result_data.zip.down_url;
           this.setState(
             {
               project_path:
@@ -636,9 +636,9 @@ class Correlation extends Component {
       if (res.data.code === 2000) {
         message.success("更新成功");
         const download_obj = { png: "", pdf: "", table: "" };
-        download_obj["pdf"] = res.data.result_data.pdf.down_url;
-        download_obj["png"] = res.data.result_data.png.down_url;
-        download_obj["table"] = res.data.result_data.zip.down_url;
+        download_obj.pdf = res.data.result_data.pdf.down_url;
+        download_obj.png = res.data.result_data.png.down_url;
+        download_obj.table = res.data.result_data.zip.down_url;
         this.setState(
           {
             project_path:

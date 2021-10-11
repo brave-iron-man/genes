@@ -694,7 +694,6 @@ class SparseCurve extends Component {
       .y(function (d) {
         return yScale(d.y);
       });
-    // .curve(d3.curveCatmullRom.alpha(0.5));
 
     let line_container = svg.append("g").attr("class", "line-container");
 
@@ -713,7 +712,6 @@ class SparseCurve extends Component {
         .attr("stroke-width", chartSet.bar_width)
         .attr("fill", "none")
         .style("cursor", "pointer");
-      // .style("stroke-dasharray", "10, 10, 4, 4");
     });
 
     chartData.forEach(item => {
@@ -1018,9 +1016,6 @@ class SparseCurve extends Component {
           lineArr
         )}`
       )
-      // .on("mouseover", function (e) {
-      //   // console.log(this);
-      // })
       .transition()
       .duration(1500)
       .attr(
@@ -1127,7 +1122,6 @@ class SparseCurve extends Component {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
             recordValue: res.data.rnumber
-            // updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,

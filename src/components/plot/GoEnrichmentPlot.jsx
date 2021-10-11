@@ -223,16 +223,16 @@ class GoEnrichmentPlot extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
         }
         let data1 = dataReorganization(
@@ -312,9 +312,9 @@ class GoEnrichmentPlot extends Component {
       let new_category = [...new Set([...plot_data.category])];
       new_color_arr.forEach((item, index) => {
         let obj = {};
-        obj["color"] = item;
-        obj["name"] = new_category[index];
-        obj["selected"] = index == 0 ? true : false;
+        obj.color = item;
+        obj.name = new_category[index];
+        obj.selected = index == 0 ? true : false;
         category_color1.push(obj);
       });
 
@@ -619,11 +619,11 @@ class GoEnrichmentPlot extends Component {
       xaxisParam,
       yaxisParam
     );
-    plot_param["padjustMethod"] = padjustMethod;
-    plot_param["topN"] = topN;
-    params["annotation_file"] = plot_file_path;
-    params["genelist_file"] = plot_file_path2;
-    params["plot_param"] = plot_param;
+    plot_param.padjustMethod = padjustMethod;
+    plot_param.topN = topN;
+    params.annotation_file = plot_file_path;
+    params.genelist_file = plot_file_path2;
+    params.plot_param = plot_param;
     return params;
   };
 
@@ -672,7 +672,7 @@ class GoEnrichmentPlot extends Component {
       project_id
     } = this.state;
     let params = {};
-    params["project_id"] = project_id;
+    params.project_id = project_id;
     let plot_param = Object.assign(
       {},
       chartParam,
@@ -680,7 +680,7 @@ class GoEnrichmentPlot extends Component {
       xaxisParam,
       yaxisParam
     );
-    params["plot_param"] = plot_param;
+    params.plot_param = plot_param;
     handleFetchPut("/plottool/go/", params).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
@@ -738,7 +738,7 @@ class GoEnrichmentPlot extends Component {
       chartParam[name] = value;
       if (imageTypes == "bar") {
         if (name == "type") {
-          chartParam["coefficient2"] = value === "h" ? 0.8 : 0.9;
+          chartParam.coefficient2 = value === "h" ? 0.8 : 0.9;
         }
         this.resizeChange(name);
       } else {
@@ -1039,10 +1039,10 @@ class GoEnrichmentPlot extends Component {
       category.forEach((data, index) => {
         if (item === data) {
           let obj = {};
-          obj["category_tips"] = data;
-          obj["Pvalue"] = Pvalue[index];
-          obj["logPvalue"] = logPvalue[index];
-          obj["term"] = term[index];
+          obj.category_tips = data;
+          obj.Pvalue = Pvalue[index];
+          obj.logPvalue = logPvalue[index];
+          obj.term = term[index];
           obj_other[item].push(obj);
         }
       });

@@ -148,19 +148,19 @@ class RadialBarChart extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
         }
         let data = dataReorganization(
@@ -297,24 +297,24 @@ class RadialBarChart extends Component {
 
     const chartDataBack = {},
       chartDataBackOther = {};
-    chartDataBack["categories"] = [...chartData.categories];
-    chartDataBackOther["categories"] = [...chartData.categories];
-    chartDataBack["series"] = [];
-    chartDataBackOther["series"] = [];
+    chartDataBack.categories = [...chartData.categories];
+    chartDataBackOther.categories = [...chartData.categories];
+    chartDataBack.series = [];
+    chartDataBackOther.series = [];
     chartData.series.forEach(item => {
       let obj = {},
         obj2 = {};
-      obj["name"] = item.name;
-      obj2["name"] = item.name;
-      obj["data"] = [...item.data];
-      obj2["data"] = [...item.data];
-      chartDataBack["series"].push(obj);
-      chartDataBackOther["series"].push(obj2);
+      obj.name = item.name;
+      obj2.name = item.name;
+      obj.data = [...item.data];
+      obj2.data = [...item.data];
+      chartDataBack.series.push(obj);
+      chartDataBackOther.series.push(obj2);
     });
 
     //此处为按数值排序
     chartDataBack.series.forEach(item => {
-      item["total"] = item.data.reduce((total, prev) => {
+      item.total = item.data.reduce((total, prev) => {
         return total + prev;
       }, 0);
     });

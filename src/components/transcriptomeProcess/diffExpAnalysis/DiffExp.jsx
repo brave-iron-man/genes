@@ -360,7 +360,6 @@ class DiffExp extends Component {
           updateing: false
         });
         if (res.data.is_async) {
-          // this.setState({ refresh: true });
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
@@ -453,7 +452,6 @@ class DiffExp extends Component {
       },
       analysis_type: "trans",
       args_info: null
-      // comparison: this.state.file_list[0].file_name
     };
     storageRequest(params);
   };
@@ -504,20 +502,6 @@ class DiffExp extends Component {
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    图(Figures)
-                  </span>
-                }
-                key="firstTab"
-              >
-                <div className="project-overview"></div>
-              </TabPane> */}
               <TabPane
                 tab={
                   <span>

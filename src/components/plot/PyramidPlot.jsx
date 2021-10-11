@@ -153,19 +153,19 @@ class PyramidPlot extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
           if (numberParam.hasOwnProperty(key)) {
-            param["numberParam"][key] = value;
+            param.numberParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
         }
 
@@ -1366,9 +1366,7 @@ class PyramidPlot extends Component {
                         param_name: "numberParam",
                         text_font: "number_font",
                         text_size: "number_size",
-                        formValueChange: (value, name, param_name) => {
-                          this.formValueChange(value, name, param_name, "tag");
-                        },
+                        formValueChange: this.formValueChange,
                         classType: "number-text-color",
                         color_key: "number_color",
                         isTag: true,
@@ -1396,9 +1394,7 @@ class PyramidPlot extends Component {
                     param_name: "xaxisParam",
                     text_font: "x_text_font",
                     text_size: "x_text_size",
-                    formValueChange: (value, name, param_name) => {
-                      this.formValueChange(value, name, param_name, "tag");
-                    },
+                    formValueChange: this.formValueChange,
                     classType: "xaxis-text-color",
                     color_key: "x_text_color",
                     isTag: true
@@ -1452,9 +1448,7 @@ class PyramidPlot extends Component {
                     param_name: "legendParam",
                     text_font: "legend_text_font",
                     text_size: "legend_text_size",
-                    formValueChange: (value, name, param_name) => {
-                      this.formValueChange(value, name, param_name, "tag");
-                    },
+                    formValueChange: this.formValueChange,
                     classType: "legend-text-color",
                     color_key: "legend_text_color",
                     isTag: true

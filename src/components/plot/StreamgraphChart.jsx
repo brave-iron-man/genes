@@ -166,19 +166,19 @@ class StreamgraphChart extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
         }
         let data = dataReorganization(
@@ -242,9 +242,9 @@ class StreamgraphChart extends Component {
 
           fields_origin.forEach((item, index) => {
             let obj = {};
-            obj["color"] = color[index];
-            obj["name"] = item;
-            obj["selected"] = index == 0 ? true : false;
+            obj.color = color[index];
+            obj.name = item;
+            obj.selected = index == 0 ? true : false;
             category_color1.push(obj);
           });
 
@@ -362,7 +362,7 @@ class StreamgraphChart extends Component {
       chartData.forEach(data => {
         if (item === data.Date) {
           obj[stripscript(data.Name)] = data.Value;
-          obj["Date"] = data.Date;
+          obj.Date = data.Date;
         }
       });
       newData.push(obj);
@@ -404,14 +404,14 @@ class StreamgraphChart extends Component {
     groupDetail.arr.forEach((item, index) => {
       if (index == 0) {
         if (columnLength <= item.all) {
-          this.state.margin["right"] = item.marginRight + 60;
+          this.state.margin.right = item.marginRight + 60;
         }
       } else {
         if (
           columnLength > groupDetail.arr[index - 1].all &&
           columnLength <= item.all
         ) {
-          this.state.margin["right"] = item.marginRight + 60;
+          this.state.margin.right = item.marginRight + 60;
         }
       }
     });
@@ -611,7 +611,7 @@ class StreamgraphChart extends Component {
         d3.select(".tips-content").style("display", "none");
       })
       .style("fill", (d, i) => {
-        return category_color[i].color; //color[i];
+        return category_color[i].color;
       })
       .attr("opacity", chartParam.opacity_scale);
 
@@ -638,7 +638,7 @@ class StreamgraphChart extends Component {
         .attr("class", "legend-rect-detail")
         .attr("width", 15)
         .attr("height", 15)
-        .attr("fill", category_color[i].color) //color[i])
+        .attr("fill", category_color[i].color)
         .attr("key", stripscript(fields_origin[i]))
         .on("mouseover", function () {
           let key = d3.select(this).attr("key");

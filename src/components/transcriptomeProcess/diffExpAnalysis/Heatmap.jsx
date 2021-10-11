@@ -19,7 +19,6 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
-  ColpickComponent,
   RadioAnalysisComponent,
   SelectAnalysisComponent,
   IconFoldComponent,
@@ -34,10 +33,7 @@ import store from "../../../redux/config/Store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
-import {
-  StorageReport,
-  storageRequest
-} from "../../common/analysisCommon/StorageReport";
+import { storageRequest } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
 
 const { TabPane } = Tabs;
@@ -615,41 +611,6 @@ class Heatmap extends Component {
       .attr("width", width + toRight)
       .attr("height", height + toBottom);
 
-    const offsetX =
-      $("#heatmap_chart").offset().left - $(".charts").offset().left;
-
-    // svg
-    //   .append("g")
-    //   .attr("class", "yLabels-container")
-    //   .attr("transform", `translate(${margin.left},${margin.top})`)
-    //   .selectAll(".yLabels")
-    //   .data(yLines)
-    //   .enter()
-    //   .append("text")
-    //   .attr("class", d => {
-    //     return `y-${stripscript(d)}`;
-    //   })
-    //   .text(d => {
-    //     return d;
-    //   })
-    //   .attr("transform", (d, i) => {
-    //     ///////////////////////////////这是一个方案asdhaskjdgasjhkdgajhsdga
-    //     return `translate(${xLines.length * gridSize + 5 + toRight},${
-    //       i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
-    //     })`;
-    //   })
-    //   .attr("text-anchor", "start")
-    //   .attr("fill", yAxisSet.y_text_color)
-    //   .attr("font-style", chartSet.latin_italics ? "italic" : "normal")
-    //   .attr("font-family", yAxisSet.y_text_font)
-    //   .attr("font-size", yAxisSet.y_text_size + "px")
-    //   .attr(
-    //     "opacity",
-    //     chartSet.show_name === "rows" || chartSet.show_name === "cols_rows"
-    //       ? "1"
-    //       : "0"
-    //   );
-
     let newXlinesArr = [];
     this.state.renameArr.forEach((item, index) => {
       let obj = {};
@@ -693,9 +654,6 @@ class Heatmap extends Component {
       d3.min(heatMapData, d => {
         return d.value;
       }),
-      // // this.state.scale == "row" || this.state.scale == "column"
-      // //   ?
-      // 0,
       d3.median(heatMapData, d => {
         return d.value;
       }),
@@ -735,59 +693,6 @@ class Heatmap extends Component {
         .attr("hour", `${heatMapData[i].hour}`)
         .attr("day", `${heatMapData[i].day}`)
         .attr("value", heatMapData[i].value);
-      // .on("mouseover", function () {
-      //   let self = d3.select(this);
-      //   const hour = self.attr("hour"),
-      //     day = self.attr("day"),
-      //     value = self.attr("value"),
-      //     hour_length = Number.parseInt(self.attr("hour_length")),
-      //     day_length = Number.parseInt(self.attr("day_length"));
-
-      //   d3.selectAll(`.xLines${hour_length}`).style("opacity", "0.4");
-      //   d3.selectAll(`.yLines${day_length}`).style("opacity", "0.4");
-
-      //   d3.select(".tips-content")
-      //     .style("display", "block")
-      //     .style(
-      //       "left",
-      //       (xLines.indexOf(hour) + 1) * gridSize +
-      //         toRight +
-      //         margin.left +
-      //         offsetX +
-      //         "px"
-      //     )
-      //     .style(
-      //       "top",
-      //       (yLines.indexOf(day) + 1) * gridSize +
-      //         toBottom +
-      //         margin.top +
-      //         "px"
-      //     );
-      //   d3.select(".data-tips").text(day);
-      //   d3.select(".hour-tips").text(
-      //     that.state.renameArr[xLines.indexOf(hour)]
-      //   );
-      //   d3.select(".value-tips").text(value);
-      //   d3.select(`.x-${stripscript(hour)}`).attr("fill", "red");
-      //   d3.select(`.y-${stripscript(day)}`).attr("fill", "red");
-      // })
-      // .on("mouseout", function () {
-      //   let self = d3.select(this);
-      //   const hour_length = Number.parseInt(self.attr("hour_length")),
-      //     day_length = Number.parseInt(self.attr("day_length")),
-      //     hour = self.attr("hour"),
-      //     day = self.attr("day");
-
-      //   d3.select(".tips-content").style("display", "none");
-      //   d3.selectAll(`.xLines${hour_length}`).style("opacity", "1");
-      //   d3.selectAll(`.yLines${day_length}`).style("opacity", "1");
-
-      //   !that.state.xSelectedArr.includes(hour) &&
-      //     d3.selectAll(`.x-${stripscript(hour)}`).attr("fill", "black");
-
-      //   !that.state.ySelectedArr.includes(day) &&
-      //     d3.selectAll(`.y-${stripscript(day)}`).attr("fill", "black");
-      // });
 
       rect_details
         .append("rect")
@@ -818,10 +723,6 @@ class Heatmap extends Component {
         .style("fill", colorScale(heatMapData[i].value))
         .style("stroke", "#fefefe")
         .style("stroke-width", chartSet.type === "1" ? "0.7px" : "0px");
-      // .style("opacity", 0.2)
-      // .transition()
-      // .duration(1500)
-      // .style("opacity", 1);
 
       rect_details
         .append("text")
@@ -851,94 +752,6 @@ class Heatmap extends Component {
         .attr("font-size", "10px")
         .attr("visibility", chartSet.number ? "visible" : "hidden");
     }
-
-    // svg
-    //   .append("g")
-    //   .attr("class", "rect-container")
-    //   .attr("transform", `translate(${margin.left},${margin.top})`)
-    //   .selectAll(".rect")
-    //   .data(heatMapData)
-    //   .enter()
-    //   .append("rect")
-    //   .attr("class", d => {
-    //     return `xLines${Number.parseInt(
-    //       xLines.indexOf(d.hour) * gridSize + toRight
-    //     )} yLines${Number.parseInt(
-    //       yLines.indexOf(d.day) * gridSize + toBottom
-    //     )} rect-details-item`;
-    //   })
-    //   .attr("x", d => {
-    //     return Number.parseInt(xLines.indexOf(d.hour) * gridSize + toRight);
-    //   })
-    //   .attr("y", d => {
-    //     return Number.parseInt(yLines.indexOf(d.day) * gridSize + toBottom);
-    //   })
-    //   .attr("id", d => {
-    //     return d.value;
-    //   })
-    //   .attr("width", gridSize)
-    //   .attr("height", gridSize)
-    //   .style("cursor", "pointer")
-    //   .on("mouseover", function (e) {
-    //     d3.selectAll(
-    //       `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
-    //     ).style("opacity", "0.4");
-    //     d3.selectAll(
-    //       `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
-    //     ).style("opacity", "0.4");
-    //     d3.select(".tips-content")
-    //       .style("display", "block")
-    //       .style(
-    //         "left",
-    //         (xLines.indexOf(e.hour) + 1) * gridSize +
-    //           toRight +
-    //           margin.left +
-    //           offsetX +
-    //           "px"
-    //       )
-    //       .style(
-    //         "top",
-    //         (yLines.indexOf(e.day) + 1) * gridSize +
-    //           toBottom +
-    //           margin.top +
-    //           "px"
-    //       );
-    //     d3.select(".data-tips").text(e.day);
-    //     d3.select(".hour-tips").text(
-    //       that.state.renameArr[xLines.indexOf(e.hour)]
-    //     );
-    //     d3.select(".value-tips").text(e.value);
-    //     d3.select(`.x-${stripscript(e.hour)}`).attr("fill", "red");
-    //     d3.select(`.y-${stripscript(e.day)}`).attr("fill", "red");
-    //   })
-    //   .on("mouseout", function (e) {
-    //     d3.select(".tips-content").style("display", "none");
-    //     d3.selectAll(
-    //       `.xLines${Number.parseInt(d3.select(this).attr("x"))}`
-    //     ).style("opacity", "1");
-    //     d3.selectAll(
-    //       `.yLines${Number.parseInt(d3.select(this).attr("y"))}`
-    //     ).style("opacity", "1");
-
-    //     !that.state.xSelectedArr.includes(e.hour) &&
-    //       d3
-    //         .selectAll(`.x-${stripscript(e.hour)}`)
-    //         .attr("fill", xAxisSet.x_text_color);
-
-    //     !that.state.ySelectedArr.includes(e.day) &&
-    //       d3
-    //         .selectAll(`.y-${stripscript(e.day)}`)
-    //         .attr("fill", yAxisSet.y_text_color);
-    //   })
-    //   .style("fill", d => {
-    //     return colorScale(d.value);
-    //   })
-    //   .style("stroke", "#fefefe")
-    //   .style("stroke-width", chartSet.type === "1" ? "0.7px" : "0px")
-    //   .style("opacity", 0.2)
-    //   .transition()
-    //   .duration(1500)
-    //   .style("opacity", 1);
 
     const legend_container = svg
       .append("g")
@@ -2015,7 +1828,6 @@ class Heatmap extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
-
       scale,
       group,
       clustering_method_rows,
@@ -2026,20 +1838,17 @@ class Heatmap extends Component {
       clustering_distance_rows_option,
       clustering_distance_cols,
       clustering_distance_cols_option,
-
       sigLevel,
       sigMethod,
       base_record,
       FC,
       recordArr,
       treat_detail,
-
       newPlan,
       recordValue,
       renameVisible,
       renameArr,
       refresh,
-      updateing,
       isSpin
     } = this.state;
     return (
@@ -2053,11 +1862,6 @@ class Heatmap extends Component {
             className="left-process-content"
             id="left-process-content-heatmap"
           >
-            {/* <StorageReport
-              {...{
-                storageButton: this.storageButton
-              }}
-            /> */}
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
@@ -2309,21 +2113,12 @@ class Heatmap extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {/* {updateing ? ( */}
                   <div
                     className="form-content-button"
                     style={{ background: "#ddd" }}
                   >
                     运行
                   </div>
-                  {/* ) : (
-                    <div
-                      className="form-content-button"
-                      onClick={this.submitClick}
-                    >
-                      运行
-                    </div>
-                  )} */}
                 </div>
               </TabPane>
               <TabPane tab="图表调整" key="3">
@@ -2354,12 +2149,6 @@ class Heatmap extends Component {
                               )
                             }
                           />
-
-                          {/* <ColpickComponent
-                            bg_color={chartSet.text_color}
-                            color_button={"color-button-chartSet"}
-                            label_name="数值颜色"
-                          /> */}
                           <div className="form-details">
                             <span className="form-label">图表样式</span>
                             <div className="form-element">
@@ -2397,7 +2186,6 @@ class Heatmap extends Component {
                                 checked={
                                   chartSet.show_group === "1" ? true : false
                                 }
-                                // disabled={true}
                               >
                                 显示分组
                               </Checkbox>
@@ -2433,7 +2221,6 @@ class Heatmap extends Component {
                                 "clustering"
                               )
                             }
-                            // disabled={true}
                           />
                         </div>
                       </div>

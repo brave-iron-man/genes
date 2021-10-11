@@ -143,11 +143,9 @@ class GeneBodyCoverage extends Component {
       selectArr: [],
       selectValue: "",
       max_x: 0,
-
       renameArr: [],
       renameVisible: false,
       rename: true,
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -318,7 +316,6 @@ class GeneBodyCoverage extends Component {
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"
-        // marginRight: Math.ceil(dataSource.length / 20) * 90 + 50
       },
       colors: selectValue === "All" ? colors : [chartSet.line_color],
       credits: { enabled: false },

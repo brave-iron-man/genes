@@ -483,10 +483,6 @@ class MetagenomeSeq extends Component {
       message.warning("分组数必须大于等于2");
       return false;
     }
-    // if (group.length < 2) {
-    //   message.warn("分组数必须≥2");
-    //   return false;
-    // }
     if (!isSamples) {
       message.warn("每组的样品数目都要≥3");
       return false;
@@ -768,7 +764,6 @@ class MetagenomeSeq extends Component {
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="MetagenomeSeq分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -798,7 +793,6 @@ class MetagenomeSeq extends Component {
                       spinTime: 1000,
                       long_chapter: long_chapter,
                       chapter: chapter,
-                      // newPlan: newPlan,
                       recordValue: recordValue,
                       project_id: this.state.project_id,
                       recordSelect: this.recordSelect,

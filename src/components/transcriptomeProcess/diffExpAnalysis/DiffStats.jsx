@@ -148,7 +148,6 @@ class DiffStats extends Component {
       series: [],
       series_other: [],
       chart_type: true,
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -158,10 +157,8 @@ class DiffStats extends Component {
       loading: false,
       reSet: false,
       file_list: [],
-
       recordValue: "origin",
       newPlan: true,
-
       base_record: "",
       recordArr: [],
       treat_detail: [],
@@ -169,16 +166,13 @@ class DiffStats extends Component {
       compare_name: "",
       compare_detail: [],
       method: "",
-
       sigMethod: "pvalue",
       sigMethod_option: ["pvalue", "padjust"],
       sigLevel: 0.05,
       FC: 2,
       renameVisible: false,
-
       refresh: true,
       updateing: false,
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -951,12 +945,8 @@ class DiffStats extends Component {
     let jmap = {
       treat: planValue,
       arr: groupArr,
-      // method: method,
       compare_name: compare_name,
       compare_detail: compare_detail,
-      // FC: FC,
-      // sigMethod: sigMethod,
-      // sigLevel: sigLevel,
       base_record: base_record
     };
 
@@ -986,7 +976,6 @@ class DiffStats extends Component {
           updateing: false
         });
         if (res.data.is_async) {
-          // this.setState({ refresh: true });
           message.success(
             `分析任务已提交,请稍后选择刷新,记录号为：${res.data.rnumber}`
           );
@@ -1500,26 +1489,6 @@ class DiffStats extends Component {
                               </Checkbox>
                             </div>
                           </div>
-
-                          {/* <SelectComponent
-                            labelName="条形宽度"
-                            selectOptionsArr={[
-                              "0.4",
-                              "0.8",
-                              "1.2",
-                              "1.6",
-                              "2.0",
-                              "2.4"
-                            ]}
-                            value={chartSet.bar_width}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "bar_width"
-                              )
-                            }
-                          /> */}
                         </div>
                       </div>
                     </Panel>

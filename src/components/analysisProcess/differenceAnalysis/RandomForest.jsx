@@ -169,7 +169,6 @@ class RandomForest extends Component {
       level: "otu",
       TopN: 20,
       group: false,
-      // group: "F",
       scale: "row",
       record: "",
       width: 0,
@@ -967,7 +966,6 @@ class RandomForest extends Component {
       level: level,
       TopN: TopN,
       group: group
-      // scale: scale
     })
       .then(res => {
         if (res && res.data.code === 2000) {
@@ -1108,7 +1106,6 @@ class RandomForest extends Component {
           level: "otu",
           TopN: 20,
           group: false,
-          // group: "F",
           scale: "row"
         };
     this.setState({
@@ -1283,8 +1280,6 @@ class RandomForest extends Component {
       dataSource,
       loading,
       TopN,
-      scaleOptions,
-      scale,
       group,
       chartSet,
       themeSet,
@@ -1535,13 +1530,6 @@ class RandomForest extends Component {
                       inputAnalysisChange={this.inputAnalysisChange}
                       labelName="柱状图数目"
                     />
-                    {/* <SelectAnalysisComponent
-                      value={scale}
-                      selectOptionsArr={scaleOptions}
-                      labelName="标准化处理"
-                      selectChange={value => this.selectChange(value, "scale")}
-                      isValue={true}
-                    /> */}
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={group}
@@ -1551,11 +1539,6 @@ class RandomForest extends Component {
                           value: true,
                           name: "按组内样本求均值"
                         }
-                        // { value: "F", name: "无" },
-                        // {
-                        //   value: "T",
-                        //   name: "按组内样本求均值"
-                        // }
                       ]}
                       radioChange={this.radioChange}
                       isValue={true}

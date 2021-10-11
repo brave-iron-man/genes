@@ -251,31 +251,31 @@ class LineHistPlot extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            param["chartParam"][key] = value;
+            para.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
-            param["themeParam"][key] = value;
+            param.themeParam[key] = value;
           }
           if (xaxisParam.hasOwnProperty(key)) {
-            param["xaxisParam"][key] = value;
+            param.xaxisParam[key] = value;
           }
           if (yaxisParam.hasOwnProperty(key)) {
-            param["yaxisParam"][key] = value;
+            param.yaxisParam[key] = value;
           }
           if (legendParam.hasOwnProperty(key)) {
-            param["legendParam"][key] = value;
+            param.legendParam[key] = value;
           }
           if (lineParam.hasOwnProperty(key)) {
-            param["lineParam"][key] = value;
+            param.lineParam[key] = value;
           }
           if (shortBarParam.hasOwnProperty(key)) {
-            param["shortBarParam"][key] = value;
+            param.shortBarParam[key] = value;
           }
           if (pointParam.hasOwnProperty(key)) {
-            param["pointParam"][key] = value;
+            param.pointParam[key] = value;
           }
           if (longBarParam.hasOwnProperty(key)) {
-            param["longBarParam"][key] = value;
+            param.longBarParam[key] = value;
           }
         }
         let data = dataReorganization(data_file.show_data);

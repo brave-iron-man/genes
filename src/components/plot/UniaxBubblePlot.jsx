@@ -3,7 +3,6 @@ import * as echarts from "echarts";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import {
   debounceOther,
@@ -11,20 +10,17 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem,
-  getOldMethod,
-  getCategoryMethod
+  removeItem
 } from "../../utils/tableMethods";
 import {
+  ColorColpickComponent,
   TextStyleComponent,
   TagStyleComponent,
   ChartSelectPlot,
   ChartSelectPlotType,
-  valueArr,
-  coloArr,
-  ChartColorSelect,
   downloadArr,
   ChartSliderInputPlot,
+  ChartCheckComponent,
   getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
@@ -54,26 +50,7 @@ const imageTypeArr = [
   }
 ];
 
-const fontsize_list = [
-  15,
-  16,
-  17,
-  18,
-  19,
-  20,
-  21,
-  22,
-  23,
-  24,
-  25,
-  26,
-  27,
-  28,
-  29,
-  30
-];
-
-class ScatterPunchCard extends Component {
+class UniaxBubblePlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -96,11 +73,11 @@ class ScatterPunchCard extends Component {
       xaxisState: false,
       tagState: false,
       chartParam: {
-        color_name: "third_color",
+        color: "#e63212",
         opacity: 0.6,
         effect: true,
-        padding: 100,
-        size: 10
+        size: 10,
+        grid: false
       },
       themeParam: {
         main_title: "",
@@ -109,23 +86,28 @@ class ScatterPunchCard extends Component {
         main_title_color: "#000000"
       },
       xaxisParam: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_size: 12,
+        x_title_color: "#000000",
         x_text_size: 12,
         x_text_font: "Arial",
         x_text_color: "#000000",
         x_text_rotate: 0
       },
-      tagParam: {
-        tag_font: "Arial",
-        tag_color: "#000000",
-        tag_size: 20
+      yaxisParam: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: 12,
+        y_title_color: "#000000",
+        y_text_size: 12,
+        y_text_font: "Arial",
+        y_text_color: "#000000"
       },
       width: 0,
       height: 0,
       plot_data: [],
-      chartOpen: false,
-      category_color: [],
-      modalVisible: false,
-      old_obj: {}
+      chartOpen: false
     };
     this.timeOut = null;
     this.myChart = null;
@@ -133,10 +115,10 @@ class ScatterPunchCard extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("ScatterPunchCard")) {
+    if (getItem("UniaxBubblePlot")) {
       this.setState(
         {
-          ...getItem("ScatterPunchCard")
+          ...getItem("UniaxBubblePlot")
         },
         () => {
           this.resizeChange();
@@ -153,12 +135,12 @@ class ScatterPunchCard extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, themeParam, xaxisParam, tagParam } = this.state;
+    let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
       xaxisParam: xaxisParam,
-      tagParam: tagParam
+      yaxisParam: yaxisParam
     };
     handleFetchPostJson("/plottool/common_result/", {
       project_id: project_id
@@ -178,8 +160,8 @@ class ScatterPunchCard extends Component {
           if (xaxisParam.hasOwnProperty(key)) {
             param["xaxisParam"][key] = value;
           }
-          if (tagParam.hasOwnProperty(key)) {
-            param["tagParam"][key] = value;
+          if (yaxisParam.hasOwnProperty(key)) {
+            param["yaxisParam"][key] = value;
           }
         }
         let data = dataReorganization(data_file.show_data);
@@ -206,44 +188,11 @@ class ScatterPunchCard extends Component {
     });
   };
 
-  resizeChange = name => {
+  resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { category_color, chartParam, old_obj, plot_data } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        if (category_color.length == 0 || name == "color_name") {
-          let category = [];
-          plot_data.forEach(item => {
-            category.push(item.category);
-          });
-          let new_category = [...new Set(category)];
-          let color_arr = valueArr[chartParam.color_name];
-          const category_color_arr = getCategoryMethod(
-            new_category,
-            color_arr,
-            false
-          );
-          const old_data = getOldMethod(
-            category_color_arr,
-            old_obj,
-            color_arr,
-            chartParam.color_name
-          );
-          this.setState(
-            {
-              category_color: category_color_arr,
-              resetColor: true,
-              old_obj: old_data
-            },
-            () => {
-              this.setState({
-                resetColor: false
-              });
-            }
-          );
-        }
-
         this.setState(
           {
             width: clientWidth,
@@ -293,12 +242,12 @@ class ScatterPunchCard extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("ScatterPunchCard");
+    removeItem("UniaxBubblePlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=MultiBubblePlot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=UniaxBubblePlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -375,30 +324,100 @@ class ScatterPunchCard extends Component {
   formValueChange = (value, name, param) => {
     this.state[param][name] = value;
     this.forceUpdate();
-    if (name == "color_name") {
-      this.resizeChange("color_name");
-    } else {
-      this.createChart();
-    }
+    this.updateMethod(param);
     this.updateFn();
   };
 
-  colorSelectWrap = () => {
-    const { themeParam, tagParam, xaxisParam } = this.state;
-    this.colorSelect(themeParam, "main_title_color", ".theme-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(tagParam, "tag_color", ".tag-text-color");
+  updateMethod = param => {
+    const { themeParam, xaxisParam, yaxisParam } = this.state;
+    if (param == "chartParam") {
+      this.resizeChange();
+    } else if (param == "themeParam") {
+      this.myChart.setOption({
+        title: {
+          text: themeParam.main_title,
+          textStyle: {
+            color: themeParam.main_title_color,
+            fontFamily: themeParam.main_title_font,
+            fontSize: themeParam.main_title_size
+          }
+        }
+      });
+    } else if (param == "xaxisParam") {
+      this.myChart.setOption({
+        xAxis: {
+          axisLabel: {
+            color: xaxisParam.x_text_color,
+            fontFamily: xaxisParam.x_text_font,
+            fontSize: xaxisParam.x_text_size,
+            rotate: -xaxisParam.x_text_rotate
+          },
+          name: xaxisParam.x_title,
+          nameTextStyle: {
+            color: xaxisParam.x_title_color,
+            fontFamily: xaxisParam.x_title_font,
+            fontSize: xaxisParam.x_title_size
+          }
+        }
+      });
+    } else {
+      this.myChart.setOption({
+        yAxis: {
+          axisLabel: {
+            color: yaxisParam.y_text_color,
+            fontFamily: yaxisParam.y_text_font,
+            fontSize: yaxisParam.y_text_size
+          },
+          name: yaxisParam.y_title,
+          nameTextStyle: {
+            color: yaxisParam.y_title_color,
+            fontFamily: yaxisParam.y_title_font,
+            fontSize: yaxisParam.y_title_size
+          }
+        }
+      });
+    }
   };
 
-  colorSelect = (param, key, val) => {
+  colorSelectWrap = () => {
+    const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+    this.colorSelect(
+      chartParam,
+      "color",
+      ".chartParam-chart-color",
+      "chartParam"
+    );
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam"
+    );
+  };
+
+  colorSelect = (param, key, val, param_name) => {
     $(val).colpick({
       layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        this.createChart();
         this.forceUpdate();
         this.updateFn();
+        this.updateMethod(param_name);
         $(val).colpickHide();
       }
     });
@@ -409,7 +428,7 @@ class ScatterPunchCard extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      tagParam,
+      yaxisParam,
       plot_file_path,
       project_id
     } = this.state;
@@ -419,11 +438,11 @@ class ScatterPunchCard extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      tagParam
+      yaxisParam
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "ScatterPunchCard";
+      params.plot_name = "UniaxBubblePlot";
     } else {
       params.project_id = project_id;
     }
@@ -497,7 +516,7 @@ class ScatterPunchCard extends Component {
       chartParam: stateValue.chartParam,
       themeParam: stateValue.themeParam,
       xaxisParam: stateValue.xaxisParam,
-      tagParam: stateValue.tagParam,
+      yaxisParam: stateValue.yaxisParam,
       data: stateValue.data,
       columns: stateValue.columns,
       fileState: stateValue.fileState,
@@ -508,7 +527,7 @@ class ScatterPunchCard extends Component {
       chartOpen: stateValue.chartOpen,
       tab: stateValue.tab
     };
-    setItem("ScatterPunchCard", plotparams);
+    setItem("UniaxBubblePlot", plotparams);
   };
 
   createChart = () => {
@@ -516,16 +535,9 @@ class ScatterPunchCard extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      tagParam,
-      category_color,
+      yaxisParam,
       plot_data
     } = this.state;
-
-    let colors = [];
-    category_color.forEach(item => {
-      colors.push(item.color);
-    });
-
     let category = [],
       xAxis_arr = [],
       data_value = [],
@@ -553,12 +565,19 @@ class ScatterPunchCard extends Component {
       return [item[1], item[0], item[2]];
     });
 
-    const chartDom = document.getElementById("ScatterPunchCard");
+    const chartDom = document.getElementById("UniaxBubblePlot");
     this.myChart = echarts.init(chartDom, null, { renderer: "svg" });
 
     let option = {
       title: {
-        text: ""
+        text: themeParam.main_title,
+        left: "center",
+        top: "3%",
+        textStyle: {
+          color: themeParam.main_title_color,
+          fontFamily: themeParam.main_title_font,
+          fontSize: themeParam.main_title_size
+        }
       },
       tooltip: {
         position: "top",
@@ -568,54 +587,85 @@ class ScatterPunchCard extends Component {
       },
       grid: {
         left: 50,
-        bottom: 10,
+        bottom: 40,
         right: 50,
         containLabel: true
       },
+      color: chartParam.color,
       xAxis: {
         type: "category",
         data: new_xAxis_arr,
-        // splitLine: {
-        //   show: true,
-        //   lineStyle: {
-        //     color: "#999",
-        //     type: "dashed"
-        //   }
-        // },
+        splitLine: {
+          show: chartParam.grid,
+          lineStyle: {
+            color: "#999",
+            type: "dashed"
+          }
+        },
         axisTick: {
           alignWithLabel: true
         },
         axisLine: {
           show: true
+        },
+        axisLabel: {
+          color: xaxisParam.x_text_color,
+          fontFamily: xaxisParam.x_text_font,
+          fontSize: xaxisParam.x_text_size,
+          rotate: -xaxisParam.x_text_rotate
+        },
+        name: xaxisParam.x_title,
+        nameGap: 40,
+        nameLocation: "middle",
+        nameTextStyle: {
+          color: xaxisParam.x_title_color,
+          fontFamily: xaxisParam.x_title_font,
+          fontSize: xaxisParam.x_title_size
         }
       },
       yAxis: {
         type: "category",
         data: new_category,
+        axisLabel: {
+          color: yaxisParam.y_text_color,
+          fontFamily: yaxisParam.y_text_font,
+          fontSize: yaxisParam.y_text_size
+        },
+        name: yaxisParam.y_title,
+        nameGap: 50,
+        nameLocation: "middle",
+        nameTextStyle: {
+          color: yaxisParam.y_title_color,
+          fontFamily: yaxisParam.y_title_font,
+          fontSize: yaxisParam.y_title_size
+        },
         axisLine: {
           show: true
         },
         axisTick: {
           alignWithLabel: true
+        },
+        splitLine: {
+          show: chartParam.grid,
+          lineStyle: {
+            color: "#999",
+            type: "dashed"
+          }
         }
-        // splitLine: {
-        //   show: true,
-        //   lineStyle: {
-        //     color: "#999",
-        //     type: "dashed"
-        //   }
-        // }
       },
       series: [
         {
           name: "",
-          type: "scatter",
+          type: chartParam.effect ? "effectScatter" : "scatter",
           symbolSize: val => {
             return (val[2] * size) / average;
           },
           data: data_value,
           animationDelay: idx => {
             return idx * 5;
+          },
+          itemStyle: {
+            opacity: chartParam.opacity
           }
         }
       ]
@@ -625,9 +675,7 @@ class ScatterPunchCard extends Component {
   };
 
   downloadButton = value => {
-    const svg = document
-      .querySelector("#ScatterPunchCard")
-      .querySelector("svg");
+    const svg = document.querySelector("#UniaxBubblePlot").querySelector("svg");
     svg.removeAttribute("style");
     const width = svg.clientWidth;
     const height = svg.clientHeight;
@@ -638,7 +686,7 @@ class ScatterPunchCard extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "多轴气泡图",
+      prefix: "单轴气泡图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -677,28 +725,6 @@ class ScatterPunchCard extends Component {
     }
   };
 
-  modalContent = value => {
-    this.setState({
-      modalVisible: value
-    });
-  };
-
-  handleOk = old_obj => {
-    const chartParam = this.state.chartParam;
-    chartParam.color_name = old_obj.color_name;
-    this.setState(
-      {
-        chartParam: chartParam,
-        modalVisible: false,
-        category_color: old_obj.category_color,
-        old_obj: old_obj
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
-  };
-
   render() {
     const {
       width,
@@ -717,39 +743,22 @@ class ScatterPunchCard extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      tagParam,
+      yaxisParam,
       chartOpen,
       chartState,
       themeState,
       xaxisState,
-      tagState,
-      downloadUrl,
-      resetColor,
-      category_color,
-      old_obj,
-      modalVisible
+      yaxisState,
+      downloadUrl
     } = this.state;
 
     return (
       <div className="plot bar-plot">
-        <ColorModalComponent
-          {...{
-            modalVisible: modalVisible,
-            handleCancel: this.modalContent,
-            handleOk: this.handleOk,
-            category_color: category_color,
-            coloArr: coloArr,
-            valueArr: valueArr,
-            color_name: chartParam.color_name,
-            reset: resetColor,
-            old_obj: old_obj
-          }}
-        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="多轴气泡图"
+              title="单轴气泡图"
               helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
@@ -759,8 +768,8 @@ class ScatterPunchCard extends Component {
             <div className="plot-content-img-box" id="plot-content-img-box">
               <div className="plot-content-img-download">
                 <div
-                  className="ScatterPunchCard"
-                  id="ScatterPunchCard"
+                  className="UniaxBubblePlot"
+                  id="UniaxBubblePlot"
                   style={{ width: width, height: height, marginTop: "20px" }}
                 ></div>
               </div>
@@ -790,7 +799,7 @@ class ScatterPunchCard extends Component {
             />
 
             <AdjustmentListContainer tab={tab}>
-              {/* <CommonSetList
+              <CommonSetList
                 {...{
                   commonState: chartState,
                   diagramFn: () => {
@@ -800,15 +809,11 @@ class ScatterPunchCard extends Component {
                   name: "图表设置"
                 }}
               >
-                <ChartColorSelect
+                <ColorColpickComponent
                   {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    selectList: coloArr,
-                    formValueChange: this.formValueChange,
-                    modalContent: this.modalContent,
-                    isModal: true
+                    classType: "chartParam-chart-color",
+                    colpick_color: chartParam.color,
+                    title: "图表颜色"
                   }}
                 />
                 <ChartSelectPlotType
@@ -820,19 +825,32 @@ class ScatterPunchCard extends Component {
                     formValueChange: this.formValueChange
                   }}
                 />
-                <ChartSliderInputPlot
+                <ChartCheckComponent
                   {...{
-                    param: chartParam,
                     param_name: "chartParam",
-                    name: "opacity",
-                    element_name: "透明度",
+                    name: "grid",
+                    param: chartParam,
+                    element_name: "图表样式",
+                    check_name: "网格线",
                     formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 1,
-                    step: 0.01,
-                    style: { marginTop: 5 }
+                    style: { marginTop: 15 }
                   }}
                 />
+                {!chartParam.effect && (
+                  <ChartSliderInputPlot
+                    {...{
+                      param: chartParam,
+                      param_name: "chartParam",
+                      name: "opacity",
+                      element_name: "透明度",
+                      formValueChange: this.formValueChange,
+                      min: 0,
+                      max: 1,
+                      step: 0.01
+                    }}
+                  />
+                )}
+
                 <ChartSliderInputPlot
                   {...{
                     param: chartParam,
@@ -883,6 +901,18 @@ class ScatterPunchCard extends Component {
                   name: "X轴设置"
                 }}
               >
+                <TextStyleComponent
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    title: "x_title",
+                    title_font: "x_title_font",
+                    title_size: "x_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "xaxis-color",
+                    color_key: "x_title_color"
+                  }}
+                />
                 <TagStyleComponent
                   {...{
                     param: xaxisParam,
@@ -891,8 +921,7 @@ class ScatterPunchCard extends Component {
                     text_size: "x_text_size",
                     formValueChange: this.formValueChange,
                     classType: "xaxis-text-color",
-                    color_key: "x_text_color",
-                    isTag: true
+                    color_key: "x_text_color"
                   }}
                 />
                 <ChartSelectPlot
@@ -910,42 +939,38 @@ class ScatterPunchCard extends Component {
 
               <CommonSetList
                 {...{
-                  commonState: tagState,
+                  commonState: yaxisState,
                   diagramFn: () => {
-                    this.diagramFn("tagState");
+                    this.diagramFn("yaxisState");
                   },
                   chartOpen: chartOpen,
                   name: "Y轴设置"
                 }}
               >
-                <TagStyleComponent
+                <TextStyleComponent
                   {...{
-                    param: tagParam,
-                    param_name: "tagParam",
-                    text_font: "tag_font",
-                    text_size: "tag_size",
+                    param: yaxisParam,
+                    param_name: "yaxisParam",
+                    title: "y_title",
+                    title_font: "y_title_font",
+                    title_size: "y_title_size",
                     formValueChange: this.formValueChange,
-                    classType: "tag-text-color",
-                    color_key: "tag_color",
-                    fontsize_list: fontsize_list
+                    classType: "yaxis-color",
+                    color_key: "y_title_color"
                   }}
                 />
-                <div>
-                  <div className="third-title tag-common-plot">间距设置</div>
-                  <ChartSliderInputPlot
-                    {...{
-                      param: chartParam,
-                      param_name: "chartParam",
-                      name: "padding",
-                      element_name: "图间距",
-                      formValueChange: this.formValueChange,
-                      min: 0,
-                      max: 200,
-                      step: 1
-                    }}
-                  />
-                </div>
-              </CommonSetList> */}
+                <TagStyleComponent
+                  {...{
+                    param: yaxisParam,
+                    param_name: "yaxisParam",
+                    text_font: "y_text_font",
+                    text_size: "y_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "yaxis-text-color",
+                    color_key: "y_text_color"
+                  }}
+                />
+              </CommonSetList>
             </AdjustmentListContainer>
           </div>
         </div>
@@ -954,4 +979,4 @@ class ScatterPunchCard extends Component {
   }
 }
 
-export default ScatterPunchCard;
+export default UniaxBubblePlot;
