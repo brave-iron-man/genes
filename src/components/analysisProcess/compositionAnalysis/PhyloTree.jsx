@@ -51,7 +51,8 @@ import {
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const reD = /^([1-9][0-9]*)*$/;
-const reAll = /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*\.?[0-9]*)?$|^[0]\.?$|^([0]\.\d*)?$/;
+const reAll =
+  /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*\.?[0-9]*)?$|^[0]\.?$|^([0]\.\d*)?$/;
 const reSD = /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*(\.[0-9]+)?)?$|^([0]\.\d+)?$/;
 
 const exportArr = [
@@ -965,14 +966,8 @@ class PhyloTree extends Component {
 
   // 更新
   updateChart = () => {
-    let {
-      chartSet,
-      themeSet,
-      xAxisSet,
-      legendSet,
-      recordValue,
-      updateBool
-    } = this.state;
+    let { chartSet, themeSet, xAxisSet, legendSet, recordValue, updateBool } =
+      this.state;
     if (updateBool) {
       return;
     } else if (!(chartSet.bar_top >= 5 && chartSet.bar_top <= 50)) {
@@ -1435,7 +1430,9 @@ class PhyloTree extends Component {
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
 
-                  <div style={{ marginTop: -140 }}>
+                  <div
+                    style={{ position: "relative", zIndex: 2, marginTop: -140 }}
+                  >
                     <a href={tre_url}>点击下载树文件</a>
                     <div style={{ marginTop: "20px" }}>
                       <p>

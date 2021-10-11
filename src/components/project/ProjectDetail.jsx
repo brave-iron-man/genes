@@ -149,7 +149,8 @@ const plotRoute = [
   "Surface3DPlot",
   "DensityPlot",
   "SwarmPlot",
-  "UniaxBubblePlot"
+  "UniaxBubblePlot",
+  "IntPacketBoxPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

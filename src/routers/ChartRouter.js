@@ -486,6 +486,11 @@ class ChartRouter extends React.Component {
           path="/chart/UniaxBubblePlot"
           component={AsyncUniaxBubblePlot}
         />
+        <Route
+          exact
+          path="/chart/IntPacketBoxPlot"
+          component={AsyncIntPacketBoxPlot}
+        />
       </Switch>
     );
   }
