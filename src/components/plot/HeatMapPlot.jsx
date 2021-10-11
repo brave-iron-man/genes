@@ -873,13 +873,8 @@ class HeatMapPlot extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
+      this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       if (name == "show_name") {

@@ -267,6 +267,10 @@ const AsyncDensityPlot = asyncComponent(() =>
   import("../components/plot/DensityPlot")
 );
 
+const AsyncIntPacketBoxPlot = asyncComponent(() =>
+  import("../components/plot/IntPacketBoxPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
