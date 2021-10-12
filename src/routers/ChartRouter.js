@@ -267,8 +267,8 @@ const AsyncDensityPlot = asyncComponent(() =>
   import("../components/plot/DensityPlot")
 );
 
-const AsyncIntPacketBoxPlot = asyncComponent(() =>
-  import("../components/plot/IntPacketBoxPlot")
+const AsyncGroupBoxPlot = asyncComponent(() =>
+  import("../components/plot/GroupBoxPlot")
 );
 
 class ChartRouter extends React.Component {
@@ -486,11 +486,7 @@ class ChartRouter extends React.Component {
           path="/chart/UniaxBubblePlot"
           component={AsyncUniaxBubblePlot}
         />
-        <Route
-          exact
-          path="/chart/IntPacketBoxPlot"
-          component={AsyncIntPacketBoxPlot}
-        />
+        <Route exact path="/chart/GroupBoxPlot" component={AsyncGroupBoxPlot} />
       </Switch>
     );
   }
