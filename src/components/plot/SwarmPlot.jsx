@@ -664,6 +664,7 @@ class SwarmPlot extends Component {
   };
 
   submitImg = () => {
+    const { xaxisParam, yaxisParam } = this.state;
     if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
@@ -728,6 +729,8 @@ class SwarmPlot extends Component {
             common_order.push(item);
           });
           dataParam.common_order = common_order;
+          xaxisParam.xlabel_xlabel = res.data.info.xlabel;
+          yaxisParam.ylabel_ylabel = res.data.info.ylabel;
 
           this.setState(
             {
@@ -749,7 +752,9 @@ class SwarmPlot extends Component {
 
               checkedList2: checkedList2,
               plainOptions2: plainOptions2,
-              dataParam: dataParam
+              dataParam: dataParam,
+              xaxisParam: xaxisParam,
+              yaxisParam: yaxisParam
             },
             () => {
               this.saveArg();
