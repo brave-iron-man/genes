@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24919412",
+      "name": "Linear_regression",
+      "font_class": "Linear_regression",
+      "unicode": "e93a",
+      "unicode_decimal": 59706
+    },
+    {
+      "icon_id": "24910160",
+      "name": "big_ring",
+      "font_class": "big_ring",
+      "unicode": "e938",
+      "unicode_decimal": 59704
+    },
+    {
+      "icon_id": "24910161",
+      "name": "no_ring",
+      "font_class": "no_ring",
+      "unicode": "e939",
+      "unicode_decimal": 59705
+    },
+    {
+      "icon_id": "24909029",
+      "name": "ring",
+      "font_class": "ring",
+      "unicode": "e937",
+      "unicode_decimal": 59703
+    },
+    {
+      "icon_id": "24909020",
+      "name": "Ring pie chart",
+      "font_class": "a-Ringpiechart",
+      "unicode": "e934",
+      "unicode_decimal": 59700
+    },
+    {
+      "icon_id": "24909022",
+      "name": "g_dot_pie_chart",
+      "font_class": "g_dot_pie_chart",
+      "unicode": "e935",
+      "unicode_decimal": 59701
+    },
+    {
+      "icon_id": "24909023",
+      "name": "Dot pie chart",
+      "font_class": "a-Dotpiechart",
+      "unicode": "e936",
+      "unicode_decimal": 59702
+    },
+    {
       "icon_id": "24905648",
       "name": "ring_graph",
       "font_class": "ring_graph",

@@ -450,7 +450,8 @@ export const fontIconSymbolArr = [
   "ParallelPlot",
   "PodsViolinPlot",
   "Surface3DPlot",
-  "DensityPlot"
+  "DensityPlot",
+  "LineRegPlot"
 ];
 
 // 字体库名转换
@@ -550,7 +551,8 @@ export const fontTransform = {
   SwarmPlot: "icon-Clustering1",
   DensityPlot: "icon-c_density_map",
   UniaxBubblePlot: "icon-single_axis",
-  GroupBoxPlot: "icon-a-grouped_box_plot"
+  GroupBoxPlot: "icon-a-grouped_box_plot",
+  LineRegPlot: "icon-Linear_regression"
 };
 
 // 匹配h1、h2标签、属性、内容
