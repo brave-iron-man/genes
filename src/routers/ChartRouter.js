@@ -271,6 +271,10 @@ const AsyncGroupBoxPlot = asyncComponent(() =>
   import("../components/plot/GroupBoxPlot")
 );
 
+const AsyncLineRegPlot = asyncComponent(() =>
+  import("../components/plot/LineRegPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -487,6 +491,7 @@ class ChartRouter extends React.Component {
           component={AsyncUniaxBubblePlot}
         />
         <Route exact path="/chart/GroupBoxPlot" component={AsyncGroupBoxPlot} />
+        <Route exact path="/chart/LineRegPlot" component={AsyncLineRegPlot} />
       </Switch>
     );
   }

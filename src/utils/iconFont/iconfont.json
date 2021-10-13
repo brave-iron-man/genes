@@ -6,6 +6,48 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "24905648",
+      "name": "ring_graph",
+      "font_class": "ring_graph",
+      "unicode": "e933",
+      "unicode_decimal": 59699
+    },
+    {
+      "icon_id": "24901288",
+      "name": "g_group box line",
+      "font_class": "a-g_groupboxline",
+      "unicode": "e92e",
+      "unicode_decimal": 59694
+    },
+    {
+      "icon_id": "24901289",
+      "name": "group_box_line",
+      "font_class": "group_box_line",
+      "unicode": "e92f",
+      "unicode_decimal": 59695
+    },
+    {
+      "icon_id": "24901290",
+      "name": "grouped_box _plot ",
+      "font_class": "a-grouped_box_plot",
+      "unicode": "e930",
+      "unicode_decimal": 59696
+    },
+    {
+      "icon_id": "24901291",
+      "name": "group_box_line_1",
+      "font_class": "group_box_line_1",
+      "unicode": "e931",
+      "unicode_decimal": 59697
+    },
+    {
+      "icon_id": "24901292",
+      "name": "vertical grouping box line",
+      "font_class": "a-verticalgroupingboxline",
+      "unicode": "e932",
+      "unicode_decimal": 59698
+    },
+    {
       "icon_id": "24772619",
       "name": "single_axis ",
       "font_class": "single_axis",

@@ -150,7 +150,8 @@ const plotRoute = [
   "DensityPlot",
   "SwarmPlot",
   "UniaxBubblePlot",
-  "GroupBoxPlot"
+  "GroupBoxPlot",
+  "LineRegPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

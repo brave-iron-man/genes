@@ -1473,21 +1473,21 @@ const CloudTitleComponent = props => {
         )}
 
         {downloadState ? (
-          <div
-            style={{ ...downloadStyle }}
-            className={`ctc-style-icon-download ${
-              downloadClass ? downloadClass : ""
-            }`}
+          <Dropdown
+            overlay={downMenu}
+            placement="bottomCenter"
+            overlayClassName="ctcs-icon-download-drop"
           >
-            <Dropdown
-              overlay={downMenu}
-              placement="bottomCenter"
-              overlayClassName="ctcs-icon-download-drop"
+            <div
+              style={{ ...downloadStyle }}
+              className={`ctc-style-icon-download ${
+                downloadClass ? downloadClass : ""
+              }`}
             >
               {/* <Icon type="menu" /> */}
               <Icon type="cloud-download" />
-            </Dropdown>
-          </div>
+            </div>
+          </Dropdown>
         ) : null}
         {fullscreenState ? (
           <div className="ctc-style-icon-fullscreen">

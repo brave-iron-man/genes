@@ -72,15 +72,18 @@ let timerSelect = null;
 const rotateArr = [0, 30, 45, 60, 90];
 const layoutArr = [
   {
-    name: "水平",
-    value: "horizontal"
+    icon: "icon-group_box_line_1",
+    iconActive: "icon-group_box_line",
+    value: "vertical",
+    title: "垂直"
   },
   {
-    name: "垂直",
-    value: "vertical"
+    icon: "icon-a-g_groupboxline",
+    iconActive: "icon-a-verticalgroupingboxline",
+    value: "horizontal",
+    title: "水平"
   }
 ];
-
 export default class GroupBoxPlot extends Component {
   state = {
     tab: 0,
@@ -105,7 +108,7 @@ export default class GroupBoxPlot extends Component {
 
     colorsArr: discreteColorsCollection["NPG"],
     color_name: "NPG",
-    layout: "horizontal",
+    layout: "vertical",
     dataZoom: true,
 
     main_title: "",
@@ -499,7 +502,7 @@ export default class GroupBoxPlot extends Component {
         this.bindColpickMethods(
           "#xAxisSet-title-color",
           "xAxisSet",
-          layout === "horizontal" ? "x_title_color" : "y_title_color"
+          layout === "vertical" ? "x_title_color" : "y_title_color"
         );
       });
     }
@@ -508,7 +511,7 @@ export default class GroupBoxPlot extends Component {
         this.bindColpickMethods(
           "#yAxisSet-title-color",
           "yAxisSet",
-          layout === "horizontal" ? "y_title_color" : "x_title_color"
+          layout === "vertical" ? "y_title_color" : "x_title_color"
         );
       });
     }
@@ -782,30 +785,30 @@ export default class GroupBoxPlot extends Component {
         data: categoryArr
       },
       grid: {
-        left: !dataZoom ? "7%" : layout === "horizontal" ? "5%" : "11%",
+        left: !dataZoom ? "7%" : layout === "vertical" ? "5%" : "11%",
         right: "13.5%",
-        bottom: !dataZoom ? "10%" : layout === "horizontal" ? "16%" : "10%"
+        bottom: !dataZoom ? "10%" : layout === "vertical" ? "16%" : "10%"
       },
       xAxis: {
-        ...(layout === "horizontal" ? xaxis : yaxis)
+        ...(layout === "vertical" ? xaxis : yaxis)
       },
       yAxis: {
-        ...(layout === "horizontal" ? yaxis : xaxis)
+        ...(layout === "vertical" ? yaxis : xaxis)
       },
       dataZoom: [
         {
           type: "inside",
-          [layout === "horizontal" ? "xAxisIndex" : "yAxisIndex"]: [0],
+          [layout === "vertical" ? "xAxisIndex" : "yAxisIndex"]: [0],
           start: 0,
           end: 20
         },
         {
           show: dataZoom,
           type: "slider",
-          [layout === "horizontal" ? "xAxisIndex" : "yAxisIndex"]: [0],
+          [layout === "vertical" ? "xAxisIndex" : "yAxisIndex"]: [0],
           start: 0,
           end: 20,
-          ...(layout === "horizontal" ? {} : { left: "left" })
+          ...(layout === "vertical" ? {} : { left: "left" })
         }
       ],
       series: series
@@ -979,20 +982,32 @@ export default class GroupBoxPlot extends Component {
                       paddingLeft: 25
                     }}
                   />
-                  <RadioWordwrap
-                    value={layout}
-                    labelName="图表方向"
-                    radioArr={layoutArr}
-                    radioStyle={{
-                      paddingLeft: 25,
-                      marginTop: 25
-                    }}
+                  <MultiCheckedIconOtherComponent
+                    labelName="图形样式"
+                    iconArr={layoutArr}
+                    checkedValue={layout}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
+                      minWidth: 86,
                       marginRight: 10
                     }}
-                    radioChange={value => this.selectChange(value, "layout")}
+                    iconStyle={{
+                      fontSize: 40
+                    }}
+                    iconContainerStyle={{
+                      // marginBottom: 15,
+                      marginRight: 24
+                    }}
+                    multiCheckedIconStyle={{
+                      paddingLeft: 25,
+                      marginTop: 25,
+                      marginBottom: 0,
+                      alignItems: "center"
+                    }}
+                    multiChange={(value, index) =>
+                      this.selectChange(value, "layout")
+                    }
                   />
                   <SingleCheckbox
                     labelName="区域缩放"
@@ -1074,32 +1089,32 @@ export default class GroupBoxPlot extends Component {
                   disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
-                    inputValue={layout === "horizontal" ? x_title : y_title}
+                    inputValue={layout === "vertical" ? x_title : y_title}
                     colorBg={
-                      layout === "horizontal" ? x_title_color : y_title_color
+                      layout === "vertical" ? x_title_color : y_title_color
                     }
                     sizeValue={
-                      layout === "horizontal" ? x_title_size : y_title_size
+                      layout === "vertical" ? x_title_size : y_title_size
                     }
                     familyArr={familyStaticArr}
                     familyValue={
-                      layout === "horizontal" ? x_title_font : y_title_font
+                      layout === "vertical" ? x_title_font : y_title_font
                     }
                     sizeArr={fontSizeStaticArr}
                     colorClass="xAxisSet-title-color"
                     inputChange={e =>
                       this.selectChange(
                         e.target.value,
-                        layout === "horizontal" ? "x_title" : "y_title"
+                        layout === "vertical" ? "x_title" : "y_title"
                       )
                     }
                     selectChange={(value, type) => {
                       let font =
                         type === "size"
-                          ? layout === "horizontal"
+                          ? layout === "vertical"
                             ? "x_title_size"
                             : "y_title_size"
-                          : layout === "horizontal"
+                          : layout === "vertical"
                           ? "x_title_font"
                           : "y_title_font";
                       this.selectChange(value, font, "xAxisSet");
@@ -1137,7 +1152,7 @@ export default class GroupBoxPlot extends Component {
                   <SelectComponent
                     labelName="旋转角度"
                     value={
-                      layout === "horizontal" ? x_label_rotate : y_label_rotate
+                      layout === "vertical" ? x_label_rotate : y_label_rotate
                     }
                     selectArr={rotateArr}
                     labelNameStyle={{
@@ -1155,7 +1170,7 @@ export default class GroupBoxPlot extends Component {
                     selectChange={value =>
                       this.selectChange(
                         value,
-                        layout === "horizontal"
+                        layout === "vertical"
                           ? "x_label_rotate"
                           : "y_label_rotate"
                       )
@@ -1170,30 +1185,30 @@ export default class GroupBoxPlot extends Component {
                   disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
-                    inputValue={layout === "horizontal" ? y_title : x_title}
+                    inputValue={layout === "vertical" ? y_title : x_title}
                     colorBg={
-                      layout === "horizontal" ? y_title_color : x_title_color
+                      layout === "vertical" ? y_title_color : x_title_color
                     }
                     sizeValue={
-                      layout === "horizontal" ? y_title_size : x_title_size
+                      layout === "vertical" ? y_title_size : x_title_size
                     }
                     familyValue={
-                      layout === "horizontal" ? y_title_font : x_title_font
+                      layout === "vertical" ? y_title_font : x_title_font
                     }
                     colorClass="yAxisSet-title-color"
                     inputChange={e =>
                       this.selectChange(
                         e.target.value,
-                        layout === "horizontal" ? "y_title" : "x_title"
+                        layout === "vertical" ? "y_title" : "x_title"
                       )
                     }
                     selectChange={(value, type) => {
                       let font =
                         type === "size"
-                          ? layout === "horizontal"
+                          ? layout === "vertical"
                             ? "y_title_size"
                             : "x_title_size"
-                          : layout === "horizontal"
+                          : layout === "vertical"
                           ? "y_title_font"
                           : "x_title_font";
                       this.selectChange(value, font, "yAxisSet");
@@ -1233,7 +1248,7 @@ export default class GroupBoxPlot extends Component {
                   <SelectComponent
                     labelName="旋转角度"
                     value={
-                      layout === "horizontal" ? y_label_rotate : x_label_rotate
+                      layout === "vertical" ? y_label_rotate : x_label_rotate
                     }
                     selectArr={rotateArr}
                     labelNameStyle={{
@@ -1251,7 +1266,7 @@ export default class GroupBoxPlot extends Component {
                     selectChange={value =>
                       this.selectChange(
                         value,
-                        layout === "horizontal"
+                        layout === "vertical"
                           ? "y_label_rotate"
                           : "x_label_rotate"
                       )

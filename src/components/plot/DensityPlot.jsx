@@ -438,7 +438,6 @@ export default class DensityPlot extends Component {
           obj = {
             tab: 1,
             updateState: 2,
-            submitStatus: true,
             downloadUrl: {
               ...data.plot_data
             },
