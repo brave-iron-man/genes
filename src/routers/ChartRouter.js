@@ -275,6 +275,10 @@ const AsyncLineRegPlot = asyncComponent(() =>
   import("../components/plot/LineRegPlot")
 );
 
+const AsyncRingPlot = asyncComponent(() =>
+  import("../components/plot/RingPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -492,6 +496,7 @@ class ChartRouter extends React.Component {
         />
         <Route exact path="/chart/GroupBoxPlot" component={AsyncGroupBoxPlot} />
         <Route exact path="/chart/LineRegPlot" component={AsyncLineRegPlot} />
+        <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
       </Switch>
     );
   }
