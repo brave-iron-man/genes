@@ -151,7 +151,8 @@ const plotRoute = [
   "SwarmPlot",
   "UniaxBubblePlot",
   "GroupBoxPlot",
-  "LineRegPlot"
+  "LineRegPlot",
+  "RingPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

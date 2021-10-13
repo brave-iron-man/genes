@@ -451,7 +451,8 @@ export const fontIconSymbolArr = [
   "PodsViolinPlot",
   "Surface3DPlot",
   "DensityPlot",
-  "LineRegPlot"
+  "LineRegPlot",
+  "RingPlot"
 ];
 
 // 字体库名转换
@@ -552,7 +553,8 @@ export const fontTransform = {
   DensityPlot: "icon-c_density_map",
   UniaxBubblePlot: "icon-single_axis",
   GroupBoxPlot: "icon-a-grouped_box_plot",
-  LineRegPlot: "icon-Linear_regression"
+  LineRegPlot: "icon-Linear_regression",
+  RingPlot: "icon-ring_graph"
 };
 
 // 匹配h1、h2标签、属性、内容
