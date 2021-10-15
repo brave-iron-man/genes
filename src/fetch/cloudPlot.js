@@ -99,5 +99,10 @@ export default {
   // 密度图
   density_sample: "/plottool/density_sample/", // 密度图示例数据获取
   density: "/plottool/density/", // 密度图提交绘图、更新绘图
-  density_preveiw: "/plottool/density_preveiw/" // 密度图结果预览
+  density_preveiw: "/plottool/density_preveiw/", // 密度图结果预览
+
+  // 线性回归图
+  linereg_sample: "/plottool/linereg_sample/", // 线性回归图示例数据获取
+  linereg: "/plottool/linereg/", // 线性回归图提交、更新
+  linereg_preveiw: "/plottool/linereg_preveiw/" // 线性回归图结果预览
 };

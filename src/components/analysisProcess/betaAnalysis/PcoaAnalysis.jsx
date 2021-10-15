@@ -833,14 +833,8 @@ class PcoaAnalysis extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const {
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      title,
-      startIndex,
-      endIndex
-    } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, title, startIndex, endIndex } =
+      this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.select(".t-title-pca text").text(value);
@@ -1096,11 +1090,8 @@ class PcoaAnalysis extends Component {
     });
   };
   selectLeftSizeChange = value => {
-    const {
-      symbolRadius,
-      selectLeftSizeValue,
-      selectRightSizeValue
-    } = this.state;
+    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
+      this.state;
     let obj = {};
     if (value !== "所有") {
       obj = {
@@ -1136,11 +1127,8 @@ class PcoaAnalysis extends Component {
   };
 
   selectRightSizeChange = value => {
-    const {
-      symbolRadius,
-      selectLeftSizeValue,
-      selectRightSizeValue
-    } = this.state;
+    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
+      this.state;
     if (selectLeftSizeValue === "所有") {
       for (let key in symbolRadius) {
         symbolRadius[key] = value;
@@ -1543,13 +1531,8 @@ class PcoaAnalysis extends Component {
 
   // 图例
   legendFn = () => {
-    const {
-      initialData,
-      width,
-      symbolObj,
-      chartSet,
-      category_color
-    } = this.state;
+    const { initialData, width, symbolObj, chartSet, category_color } =
+      this.state;
     let update = d3
       .select(".legend-pca")
       .attr("transform", `translate(${width - 120}, ${padding.top + 7})`)

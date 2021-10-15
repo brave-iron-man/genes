@@ -23,6 +23,7 @@ import {
 import {
   TableModal,
   NodeSizeInput,
+  SingleCheckbox,
   SelectComponent,
   TooltipComponent,
   ThemeSetComponent,
@@ -57,7 +58,7 @@ const { Panel } = Collapse;
 let timer = null;
 const lRe = /^([1-4](\.|(\.[0-9])?)|5)?$/;
 const sRe = /^([1-9](\.|(\.[0-9])?)|10)?$/;
-const xRe = /^([1-9][0-9]*(\.?|(\.[0-9])?))?$/;
+const xRe = /^([1-9][0-9]*)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 
 const lineRegImg = require("./../../image/show_zuhe.svg");
@@ -81,11 +82,11 @@ const ciArr = [
     value: "null"
   },
   {
-    name: "95",
+    name: "0.95",
     value: "95"
   },
   {
-    name: "99",
+    name: "0.99",
     value: "99"
   }
 ];
@@ -95,7 +96,7 @@ const styleArr = ["ticks", "white", "dark", "whitegrid", "darkgrid"];
 
 const blurObj = {
   s: 5,
-  x_bins: 20,
+  // x_bins: 20,
   alpha: 0.8,
   linewidth: 1
 };
@@ -120,51 +121,53 @@ export default class LineRegPlot extends Component {
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
-    submitStatus: false,
+    submitStatus: true,
+    groupShow: true,
 
     palette: "Set1",
     style: "ticks",
-    scatter_color: "#000000",
-    x_bins: 20,
+    scatter_color: "#eb7e10",
+    x_bins: null,
     markers: "o",
-    s: 5,
-    alpha: 0.8,
-    line_color: "#000000",
+    s: 6,
+    alpha: 1,
+    line_color: "#11489c",
     linewidth: 1,
     ci: null,
+    group_show: true,
 
     title: "",
     title_font: "Arial",
     title_fontsize: 14,
-    title_color: "#000000",
+    title_color: "#756d75",
 
     x_title: "",
     x_title_font: "Arial",
-    x_title_size: 12,
-    x_title_color: "#000000",
+    x_title_size: 10,
+    x_title_color: "#756d75",
 
     y_title: "",
     y_title_font: "Arial",
-    y_title_size: 12,
-    y_title_color: "#000000"
+    y_title_size: 10,
+    y_title_color: "#756d75"
   };
 
   componentDidMount() {
     const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("LineRegPlot")) {
-    //   this.setState({
-    //     loading: false,
-    //     ...JSON.parse(sessionStorage.getItem("LineRegPlot"))
-    //   });
-    // } else {
-    //   this.sampleFn("default");
-    // }
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("LineRegPlot")) {
+      this.setState({
+        loading: false,
+        ...JSON.parse(sessionStorage.getItem("LineRegPlot"))
+      });
+    } else {
+      this.sampleFn("default");
+    }
   }
 
   componentDidUpdate() {
@@ -189,7 +192,7 @@ export default class LineRegPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.pods_sample)
+    handleFetchGet(api.linereg_sample)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -203,6 +206,7 @@ export default class LineRegPlot extends Component {
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.input_demo.path,
+              plot_data: data.input_demo.show_data,
               plotImg:
                 data.output_demo.png.preview + "?random=" + new Date().getTime()
             };
@@ -237,6 +241,7 @@ export default class LineRegPlot extends Component {
             error: "文件上传成功！",
             columns: dataObj.columns,
             dataSource: dataObj.data,
+            plot_data: data.show_data,
             plot_file_path: data.data_path
           };
           disappear = {
@@ -278,6 +283,7 @@ export default class LineRegPlot extends Component {
             error: "文件上传成功！",
             columns: tableObj.columns,
             dataSource: tableObj.data,
+            plot_data: data.show_data,
             plot_file_path: data.file_save_path
           },
           () => {
@@ -299,7 +305,7 @@ export default class LineRegPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.pods_preveiw, {
+    handleFetchPostJson(api.linereg_preveiw, {
       project_id: id
     })
       .then(({ data }) => {
@@ -318,6 +324,8 @@ export default class LineRegPlot extends Component {
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
+              plot_data: data.data_file.show_data,
+              groupShow: data.plot_data.group_show,
               submitStatus:
                 data.data_file.show_data.length &&
                 data.data_file.show_data[0].length !== 2
@@ -341,8 +349,8 @@ export default class LineRegPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    return;
-    const { loading, plot_data, submitState, plot_file_path } = this.state;
+    const { loading, plot_data, group_show, submitState, plot_file_path } =
+      this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -358,7 +366,7 @@ export default class LineRegPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.pods, {
+    handleFetchPostJson(api.linereg, {
       data_file: plot_file_path,
       plot_param: {
         ...this.saveArg()
@@ -374,6 +382,7 @@ export default class LineRegPlot extends Component {
             downloadUrl: {
               ...data.plot_data
             },
+            groupShow: group_show,
             project_id: data.project_id,
             plotImg:
               data.plot_data.png.preview + "?random=" + new Date().getTime(),
@@ -409,20 +418,16 @@ export default class LineRegPlot extends Component {
 
   // 更新
   updateFn = () => {
-    return;
-    const { project_id, loading, saturation, gridsize, bw } = this.state;
+    const { project_id, group_show, loading, linewidth, alpha, s } = this.state;
     if (!project_id || loading) return;
-    if (!saturation) {
-      message.warning("请输入颜色饱和度！");
+    if (!s) {
+      message.warning("散点大小！");
       return;
-    } else if (!bw) {
-      message.warning("请输入核密度带宽！");
+    } else if (!alpha) {
+      message.warning("散点透明度！");
       return;
-    } else if (!gridsize) {
-      message.warning("请输入统计点数！");
-      return;
-    } else if (gridsize && gridsize < 2) {
-      message.warning("请输入正确的统计点数！");
+    } else if (!linewidth) {
+      message.warning("回归线粗细！");
       return;
     }
     this.setState({
@@ -430,7 +435,7 @@ export default class LineRegPlot extends Component {
       updateState: 1,
       updateTxt: "更新中.."
     });
-    handleFetchPut(api.pods, {
+    handleFetchPut(api.linereg, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -443,6 +448,7 @@ export default class LineRegPlot extends Component {
             downloadUrl: {
               ...data.plot_data
             },
+            groupShow: group_show,
             plotImg:
               data.plot_data.png.preview + "?random=" + new Date().getTime()
           });
@@ -514,11 +520,12 @@ export default class LineRegPlot extends Component {
   };
 
   inputBlur = (value, type) => {
-    if (type === "x_bins" && value < 2) {
-      this.setState({
-        [type]: blurObj[type]
-      });
-    } else if (!this.state[type]) {
+    // if (type === "x_bins" && value < 2) {
+    //   this.setState({
+    //     [type]: blurObj[type]
+    //   });
+    // } else
+    if (!this.state[type]) {
       this.setState({
         [type]: blurObj[type]
       });
@@ -610,6 +617,7 @@ export default class LineRegPlot extends Component {
       cloudFile,
       updateTxt,
       submitTxt,
+      plot_data,
       project_id,
       dataSource,
       submitState,
@@ -621,6 +629,7 @@ export default class LineRegPlot extends Component {
       plot_file_path,
       downloadUrl,
       submitStatus,
+      groupShow,
 
       ...other
     } = this.state;
@@ -628,8 +637,8 @@ export default class LineRegPlot extends Component {
       ...other,
       s: Number(other.s),
       alpha: Number(other.alpha),
-      x_bins: Number(other.x_bins),
-      linewidth: Number(other.linewidth)
+      linewidth: Number(other.linewidth),
+      x_bins: other.x_bins ? Number(other.x_bins) : null
     };
   };
 
@@ -651,6 +660,7 @@ export default class LineRegPlot extends Component {
       plotImg,
       columns,
       dataSource,
+      groupShow,
 
       palette,
       style,
@@ -662,6 +672,7 @@ export default class LineRegPlot extends Component {
       line_color,
       linewidth,
       ci,
+      group_show,
 
       title,
       title_font,
@@ -717,7 +728,7 @@ export default class LineRegPlot extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "75%"
+                      width: submitStatus ? (groupShow ? "80%" : "65%") : "65%"
                     }}
                     className="pcii-diagram-zmage"
                   />
@@ -785,7 +796,7 @@ export default class LineRegPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                 >
                   <SelectIconColumnStyle
                     colorsArr={dispersedGradual}
@@ -826,6 +837,21 @@ export default class LineRegPlot extends Component {
                       paddingLeft: 25
                     }}
                     selectChange={value => this.selectChange(value, "style")}
+                  />
+                  <SingleCheckbox
+                    labelName="分组展示"
+                    checkedName="分离"
+                    checked={group_show}
+                    labelNameStyle={{
+                      marginRight: 10
+                    }}
+                    singleBoxStyle={{
+                      display: submitStatus ? "flex" : "none",
+                      marginTop: 25
+                    }}
+                    checkedChange={e =>
+                      this.selectChange(e.target.checked, "group_show")
+                    }
                   />
                   <div
                     style={{
@@ -873,9 +899,9 @@ export default class LineRegPlot extends Component {
                     inputAddonStyle={{
                       marginTop: 25
                     }}
-                    onBlur={e => this.inputBlur(e.target.value, "x_bins")}
+                    // onBlur={e => this.inputBlur(e.target.value, "x_bins")}
                     onChange={e => this.selectChange(e.target.value, "x_bins")}
-                    placeholder="默认值20，取值范围[2,~]"
+                    placeholder="默认所有"
                   />
                   <SelectComponent
                     labelName="形状"
@@ -1097,7 +1123,7 @@ export default class LineRegPlot extends Component {
                       status={updateState}
                     />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                 >
                   <ThemeSetComponent
                     familyArr={familyStaticArr}
@@ -1151,7 +1177,7 @@ export default class LineRegPlot extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={updateState} />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={x_title}
@@ -1205,7 +1231,7 @@ export default class LineRegPlot extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={updateState} />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={y_title}

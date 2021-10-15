@@ -508,13 +508,8 @@ class PcoaAnalysis extends Component {
   chartTypeChange = (e, value) => {
     e.stopPropagation();
     let obj = {};
-    let {
-      checkedArr,
-      selected,
-      selectLeftArr,
-      symbolObj,
-      taxaScore
-    } = this.state;
+    let { checkedArr, selected, selectLeftArr, symbolObj, taxaScore } =
+      this.state;
     if (value === "PCA") {
       checkedArr.forEach((item, index) => {
         checkedArr[index].checked = false;
@@ -1300,11 +1295,8 @@ class PcoaAnalysis extends Component {
   };
 
   selectLeftSizeChange = value => {
-    const {
-      symbolRadius,
-      selectLeftSizeValue,
-      selectRightSizeValue
-    } = this.state;
+    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
+      this.state;
     let obj = {};
     if (value !== "所有") {
       obj = {
@@ -1340,11 +1332,8 @@ class PcoaAnalysis extends Component {
   };
 
   selectRightSizeChange = value => {
-    const {
-      symbolRadius,
-      selectLeftSizeValue,
-      selectRightSizeValue
-    } = this.state;
+    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
+      this.state;
     if (selectLeftSizeValue === "所有") {
       for (let key in symbolRadius) {
         symbolRadius[key] = value;
@@ -1667,7 +1656,7 @@ class PcoaAnalysis extends Component {
         // ];
         return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
       })
       .attr("stroke-opacity", 0.3);
     lExit.remove();
@@ -1757,13 +1746,8 @@ class PcoaAnalysis extends Component {
 
   // 图例
   legendFn = () => {
-    const {
-      initialData,
-      width,
-      symbolObj,
-      chartSet,
-      category_color
-    } = this.state;
+    const { initialData, width, symbolObj, chartSet, category_color } =
+      this.state;
     let update = d3
       .select(".legend-pca")
       .attr("transform", `translate(${width - 120}, ${padding.top + 7})`)
@@ -2471,6 +2455,7 @@ class PcoaAnalysis extends Component {
     } = this.state;
     if (!initialData.length) return;
     let container = d3.select("#pcoa-container");
+    !d3.select("#svg-pca").empty() && d3.select("#svg-pca").remove();
     let svg = container
       .append("svg")
       .attr("width", "160%")
@@ -2487,6 +2472,15 @@ class PcoaAnalysis extends Component {
         "translate(" + padding.left + ", " + (height - padding.top) + ")"
       )
       .call(this.xAxis);
+
+    d3.selectAll(".xAxis-pca text")._groups[0].forEach(item => {
+      d3.select(item)
+        .attr("text-anchor", "end")
+        .attr(
+          "transform",
+          `translate(0, 0) rotate(-60 0 ${d3.select(item).attr("y")})`
+        );
+    });
 
     // 画Y轴
     svg
@@ -3008,13 +3002,8 @@ class PcoaAnalysis extends Component {
     // let symbolRadius = {};
     let selectLeftArr = [];
     // let selectLeftSizeArr = [];
-    let {
-      checkedArr,
-      selected,
-      iconSelectedArr,
-      chartSet,
-      old_obj
-    } = this.state;
+    let { checkedArr, selected, iconSelectedArr, chartSet, old_obj } =
+      this.state;
     this.setState({
       loading: true
     });
