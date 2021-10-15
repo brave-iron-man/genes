@@ -615,9 +615,9 @@ class ClassificationAnalysis extends Component {
     if (name === "legend_pos" || name === "latin_italics") {
       if (name === "legend_pos") {
         if (value === "bottom") {
-          this.state.margin.bottom = 110;
+          this.state.margin.bottom = 130;
         } else {
-          this.state.margin.bottom = 50;
+          this.state.margin.bottom = 70;
         }
       }
       this.setState(
@@ -756,7 +756,7 @@ class ClassificationAnalysis extends Component {
       category_color
     } = this.state;
     this.state.margin.bottom =
-      70 + (xAxisSet.x_text_rotate === "90" ? max_length * 3 : 0);
+      90 + (xAxisSet.x_text_rotate === "90" ? max_length * 3 : 0);
 
     const eventsArrReverse = [...eventsArr];
     d3.select(".charts").select("svg").remove();
