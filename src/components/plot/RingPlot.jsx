@@ -385,6 +385,9 @@ class RingPlot extends Component {
               color: tagParam.label_color,
               fontFamily: tagParam.label_font,
               fontSize: tagParam.label_size
+            },
+            labelLine: {
+              show: tagParam.tag_enabled
             }
           }
         ]
@@ -748,6 +751,9 @@ class RingPlot extends Component {
             color: tagParam.label_color,
             fontFamily: tagParam.label_font,
             fontSize: tagParam.label_size
+          },
+          labelLine: {
+            show: tagParam.tag_enabled
           },
           itemStyle: {
             opacity: chartParam.opacity
