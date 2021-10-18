@@ -135,6 +135,7 @@ export default class LineRegPlot extends Component {
     linewidth: 1,
     ci: null,
     group_show: true,
+    legend_show: false,
 
     title: "",
     title_font: "Arial",
@@ -673,6 +674,7 @@ export default class LineRegPlot extends Component {
       linewidth,
       ci,
       group_show,
+      legend_show,
 
       title,
       title_font,
@@ -851,6 +853,21 @@ export default class LineRegPlot extends Component {
                     }}
                     checkedChange={e =>
                       this.selectChange(e.target.checked, "group_show")
+                    }
+                  />
+                  <SingleCheckbox
+                    labelName="图例"
+                    checkedName="显示"
+                    checked={legend_show}
+                    labelNameStyle={{
+                      marginRight: 10
+                    }}
+                    singleBoxStyle={{
+                      display: submitStatus ? "flex" : "none",
+                      marginTop: 25
+                    }}
+                    checkedChange={e =>
+                      this.selectChange(e.target.checked, "legend_show")
                     }
                   />
                   <div
