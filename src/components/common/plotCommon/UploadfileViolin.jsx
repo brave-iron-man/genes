@@ -61,6 +61,7 @@ class UploadfileViolin extends Component {
   };
 
   render() {
+    const that = this;
     const uploadProps = {
       showUploadList: false,
       accept: ".txt, .csv, .tsv",
@@ -68,15 +69,15 @@ class UploadfileViolin extends Component {
         var arr = [".txt", ".tsv", ".csv"];
         var name = file.name.substr(file.name.length - 4);
         if (arr.indexOf(name) === -1) {
-          this.props.callBackFile({ error: "文件格式不正确！" }, false);
+          that.props.callBackFile({ error: "文件格式不正确！" }, false);
           return false;
         } else if (file.size / 1024 / 1024 > 2) {
-          this.props.callBackFile({ error: "文件最大不超过2M！" }, false);
+          that.props.callBackFile({ error: "文件最大不超过2M！" }, false);
           return false;
         }
       },
       onError() {
-        this.props.callBackFile({ error: "文件上传失败" }, false);
+        that.props.callBackFile({ error: "文件上传失败" }, false);
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
