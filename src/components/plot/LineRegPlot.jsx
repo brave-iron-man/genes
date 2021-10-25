@@ -122,7 +122,7 @@ export default class LineRegPlot extends Component {
     plotImg: "",
     downloadUrl: {},
     submitStatus: true,
-    groupShow: true,
+    groupShow: false,
 
     palette: "Set1",
     style: "ticks",
@@ -134,7 +134,7 @@ export default class LineRegPlot extends Component {
     line_color: "#11489c",
     linewidth: 1,
     ci: null,
-    group_show: true,
+    group_show: false,
     legend_show: false,
 
     title: "",
