@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { history } from "../../App";
-import { Input, Checkbox, message } from "antd";
+import { Input, Checkbox, message, Icon } from "antd";
 import api from "../../fetch/fetch";
 import "./../../utils/wxLogin.js";
 import QrcodeModal from "./../common/QrcodeModal";
@@ -43,7 +43,8 @@ class Login extends Component {
       lStart: false,
       qrcode: false,
       qrcodeErr: false,
-      visible: false
+      visible: false,
+      flag: false
     };
   }
 
@@ -61,14 +62,54 @@ class Login extends Component {
     }
     storageDel("token");
     this.qrcodeCreate();
-    // let that = this;
-    // document.body.addEventListener("keyup", function(e) {
-    //   if (e.keyCode == "13") {
-    //     that.loginFn();
-    //   }
-    // });
     document.addEventListener("keypress", this.loginEnterKey);
+    this.getSliderCode();
   }
+
+  getSliderCode = () => {
+    let btn = document.querySelector(".btn-slider-left"),
+      box = document.querySelector(".box-slider-container"),
+      bg = document.querySelector(".bg-slider"),
+      that = this;
+    btn.onmousedown = function (e) {
+      let downX = e.clientX;
+      btn.onmousemove = function (e) {
+        let moveX = e.clientX - downX;
+        if (moveX > -2) {
+          this.style.left = moveX + "px";
+          bg.style.width = moveX + "px";
+          if (moveX >= box.offsetWidth - btn.offsetWidth) {
+            if (that.state.tel !== "" && that.state.verify !== "") {
+              that.setState({
+                flag: true,
+                tState: 0
+              });
+              btn.onmousedown = null;
+              btn.onmousemove = null;
+            } else {
+              that.setState({
+                tState: 1,
+                tVal: "请先输入手机号或验证码"
+              });
+              btn.onmousemove = null;
+              if (that.state.flag) {
+                return false;
+              }
+              this.style.left = 0;
+              bg.style.width = 0;
+            }
+          }
+        }
+      };
+
+      btn.onmouseup = function () {
+        btn.onmousemove = null;
+        if (that.state.flag) return;
+        this.style.left = 0;
+        bg.style.width = 0;
+      };
+    };
+  };
 
   componentWillUnmount() {
     clearInterval(timer);
@@ -213,7 +254,6 @@ class Login extends Component {
           });
         } else {
           this.statisticsActive();
-          // localStorage.setItem("userName", res.data.username);
           this.spaceFn();
           if (this.state.checked) {
             storageFn("userVal", this.state.userVal);
@@ -330,6 +370,11 @@ class Login extends Component {
         this.setState({
           tState: 1,
           tVal: "请输入验证码"
+        });
+      } else if (!this.state.flag) {
+        this.setState({
+          tVal: "请拖动滑块验证",
+          tState: 1
         });
       } else {
         this.setState(
@@ -590,6 +635,36 @@ class Login extends Component {
                     : "重新发送"
                   : "获取验证码"}
               </div>
+            </div>
+
+            <div className="box-slider-container">
+              <a>
+                <div className="btn-slider-left">
+                  {this.state.flag ? (
+                    <span>
+                      <Icon
+                        type="check-circle"
+                        theme="filled"
+                        style={{ color: "yellowgreen", fontSize: "20px" }}
+                      />
+                    </span>
+                  ) : (
+                    <span>
+                      <Icon type="right" />
+                      <Icon type="right" />
+                    </span>
+                  )}
+                </div>
+              </a>
+              {this.state.flag ? (
+                <p className="text-other" style={{ color: "#ffffff" }}>
+                  验证成功
+                </p>
+              ) : (
+                <p className="text-slider">请按住滑块，滑动到最右侧</p>
+              )}
+
+              <div className="bg-slider"></div>
             </div>
           </div>
           <div
