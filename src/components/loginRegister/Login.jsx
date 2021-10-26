@@ -19,6 +19,7 @@ import {
   storageDel
 } from "../../utils/utils";
 import "../../style/login";
+import $ from "jquery";
 
 let timer = null;
 class Login extends Component {
@@ -69,44 +70,42 @@ class Login extends Component {
   getSliderCode = () => {
     let btn = document.querySelector(".btn-slider-left"),
       box = document.querySelector(".box-slider-container"),
-      bg = document.querySelector(".bg-slider"),
-      that = this;
-    btn.onmousedown = function (e) {
+      bg = document.querySelector(".bg-slider");
+    btn.onmousedown = e => {
       let downX = e.clientX;
-      btn.onmousemove = function (e) {
-        let moveX = e.clientX - downX;
+      document.onmousemove = e => {
+        let moveX = e.clientX - downX,
+          value = box.offsetWidth - btn.offsetWidth;
         if (moveX > -2) {
-          this.style.left = moveX + "px";
-          bg.style.width = moveX + "px";
-          if (moveX >= box.offsetWidth - btn.offsetWidth) {
-            if (that.state.tel !== "" && that.state.verify !== "") {
-              that.setState({
+          btn.style.left = `${moveX}px`;
+          bg.style.width = `${moveX}px`;
+          if (moveX >= value) {
+            document.onmousemove = null;
+            if (this.state.tel !== "" && this.state.verify !== "") {
+              this.setState({
                 flag: true,
                 tState: 0
               });
               btn.onmousedown = null;
-              btn.onmousemove = null;
+              btn.style.left = `${value}px`;
+              bg.style.width = `${value}px`;
             } else {
-              that.setState({
+              this.setState({
                 tState: 1,
-                tVal: "请先输入手机号或验证码"
+                tVal: "请先输入手机号与验证码"
               });
-              btn.onmousemove = null;
-              if (that.state.flag) {
-                return false;
-              }
-              this.style.left = 0;
-              bg.style.width = 0;
+              if (this.state.flag) return;
+              $(".btn-slider-left").animate({ left: "0px" });
+              $(".bg-slider").animate({ width: "0px" });
             }
           }
         }
       };
-
-      btn.onmouseup = function () {
-        btn.onmousemove = null;
-        if (that.state.flag) return;
-        this.style.left = 0;
-        bg.style.width = 0;
+      document.onmouseup = () => {
+        document.onmousemove = null;
+        if (this.state.flag) return;
+        $(".btn-slider-left").animate({ left: "0px" });
+        $(".bg-slider").animate({ width: "0px" });
       };
     };
   };
@@ -638,24 +637,22 @@ class Login extends Component {
             </div>
 
             <div className="box-slider-container">
-              <a>
-                <div className="btn-slider-left">
-                  {this.state.flag ? (
-                    <span>
-                      <Icon
-                        type="check-circle"
-                        theme="filled"
-                        style={{ color: "yellowgreen", fontSize: "20px" }}
-                      />
-                    </span>
-                  ) : (
-                    <span>
-                      <Icon type="right" />
-                      <Icon type="right" />
-                    </span>
-                  )}
-                </div>
-              </a>
+              <div className="btn-slider-left">
+                {this.state.flag ? (
+                  <span>
+                    <Icon
+                      type="check-circle"
+                      theme="filled"
+                      style={{ color: "yellowgreen", fontSize: "20px" }}
+                    />
+                  </span>
+                ) : (
+                  <span>
+                    <Icon type="right" />
+                    <Icon type="right" />
+                  </span>
+                )}
+              </div>
               {this.state.flag ? (
                 <p className="text-other" style={{ color: "#ffffff" }}>
                   验证成功
