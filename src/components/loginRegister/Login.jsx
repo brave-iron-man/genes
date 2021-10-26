@@ -19,6 +19,7 @@ import {
   storageDel
 } from "../../utils/utils";
 import "../../style/login";
+import $ from "jquery";
 
 let timer = null;
 class Login extends Component {
@@ -94,8 +95,8 @@ class Login extends Component {
                 tVal: "请先输入手机号与验证码"
               });
               if (this.state.flag) return;
-              btn.style.left = 0;
-              bg.style.width = 0;
+              $(".btn-slider-left").animate({ left: "0px" });
+              $(".bg-slider").animate({ width: "0px" });
             }
           }
         }
@@ -103,8 +104,8 @@ class Login extends Component {
       document.onmouseup = () => {
         document.onmousemove = null;
         if (this.state.flag) return;
-        btn.style.left = 0;
-        bg.style.width = 0;
+        $(".btn-slider-left").animate({ left: "0px" });
+        $(".bg-slider").animate({ width: "0px" });
       };
     };
   };
