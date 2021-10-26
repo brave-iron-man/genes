@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "25176108",
+      "name": "pentagon",
+      "font_class": "pentagon",
+      "unicode": "e93b",
+      "unicode_decimal": 59707
+    },
+    {
       "icon_id": "24919412",
       "name": "Linear_regression",
       "font_class": "Linear_regression",

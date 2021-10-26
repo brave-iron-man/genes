@@ -90,8 +90,36 @@ const ciArr = [
     value: "99"
   }
 ];
-
-const markersArr = ["o", "^", "s", "p", "*", "+", "d"];
+const markersArr = [
+  {
+    name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
+    value: "o"
+  },
+  {
+    name: <IconFont icon="icon-T" style={{ color: "#aaa" }} />,
+    value: "" ^ ","
+  },
+  {
+    name: <IconFont icon="icon-S" style={{ color: "#aaa" }} />,
+    value: "s"
+  },
+  {
+    name: <IconFont icon="icon-F" style={{ color: "#aaa" }} />,
+    value: "p"
+  },
+  {
+    name: <IconFont icon="icon-P" style={{ color: "#aaa" }} />,
+    value: "*"
+  },
+  {
+    name: <IconFont icon="icon-icon-test" style={{ color: "#aaa" }} />,
+    value: "+"
+  },
+  {
+    name: <IconFont icon="icon-L" style={{ color: "#aaa" }} />,
+    value: "d"
+  }
+];
 const styleArr = ["ticks", "white", "dark", "whitegrid", "darkgrid"];
 
 const blurObj = {
@@ -424,10 +452,12 @@ export default class LineRegPlot extends Component {
     if (!s) {
       message.warning("散点大小！");
       return;
-    } else if (!alpha) {
-      message.warning("散点透明度！");
-      return;
-    } else if (!linewidth) {
+    }
+    // else if (!alpha) {
+    //   message.warning("散点透明度！");
+    //   return;
+    // }
+    else if (!linewidth) {
       message.warning("回归线粗细！");
       return;
     }
@@ -939,11 +969,11 @@ export default class LineRegPlot extends Component {
                     selectChange={value => this.selectChange(value, "markers")}
                   />
                   <NodeSizeInput
-                    endMax={10}
+                    endMax={50}
                     step={0.1}
                     startMin={1}
                     sliderMin={1}
-                    sliderMax={10}
+                    sliderMax={50}
                     labelName="大小"
                     sliderValue={Number(s)}
                     sliderChange={value =>
@@ -986,6 +1016,8 @@ export default class LineRegPlot extends Component {
                   <NodeSizeInput
                     endMax={1}
                     step={0.1}
+                    // startMin={0.1}
+                    // sliderMin={0.1}
                     sliderMax={1}
                     labelName="透明度"
                     sliderValue={Number(alpha)}
