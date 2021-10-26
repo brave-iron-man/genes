@@ -63,7 +63,8 @@ const style_icon = [
   { name: "triangle", value: "^", icon: "icon-T" },
   { name: "square", value: "s", icon: "icon-S" },
   { name: "pentagon", value: "p", icon: "icon-F" },
-  { name: "five-pointed star", value: "*", icon: "icon-P" },
+  { name: "star", value: "*", icon: "icon-P" },
+  // { name: "five-pointed star", value: "*", icon: "icon-P" },
   { name: "cross", value: "+", icon: "icon-icon-test" },
   { name: "diamond", value: "d", icon: "icon-L" }
 ];
