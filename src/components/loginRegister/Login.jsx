@@ -139,6 +139,17 @@ class Login extends Component {
 
   //发送验证码
   getVerifyBtn = () => {
+    this.setState(
+      {
+        flag: false
+      },
+      () => {
+        this.getSliderCode();
+        $(".btn-slider-left")[0].style.borderRadius = "4px";
+        $(".btn-slider-left").animate({ left: "0px" });
+        $(".bg-slider").animate({ width: "0px" });
+      }
+    );
     if (this.state.lCount === 60) {
       this.setState({
         loginState: 1
@@ -664,7 +675,10 @@ class Login extends Component {
                 )}
               </div>
               {this.state.flag ? (
-                <p className="text-other" style={{ color: "#ffffff" }}>
+                <p
+                  className="text-other"
+                  style={{ color: "#ffffff", userSelect: "none" }}
+                >
                   验证成功
                 </p>
               ) : (
