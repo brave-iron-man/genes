@@ -97,7 +97,7 @@ const markersArr = [
   },
   {
     name: <IconFont icon="icon-T" style={{ color: "#aaa" }} />,
-    value: "" ^ ","
+    value: "^"
   },
   {
     name: <IconFont icon="icon-S" style={{ color: "#aaa" }} />,
