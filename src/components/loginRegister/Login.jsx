@@ -81,22 +81,26 @@ class Login extends Component {
           bg.style.width = `${moveX}px`;
           if (moveX >= value) {
             document.onmousemove = null;
+            btn.style.left = `${value}px`;
+            bg.style.width = `${value}px`;
             if (this.state.tel !== "" && this.state.verify !== "") {
               this.setState({
                 flag: true,
                 tState: 0
               });
               btn.onmousedown = null;
-              btn.style.left = `${value}px`;
-              bg.style.width = `${value}px`;
             } else {
-              this.setState({
-                tState: 1,
-                tVal: "请先输入手机号与验证码"
-              });
-              if (this.state.flag) return;
-              $(".btn-slider-left").animate({ left: "0px" });
-              $(".bg-slider").animate({ width: "0px" });
+              this.setState(
+                {
+                  tState: 1,
+                  tVal: "请先输入手机号与验证码"
+                },
+                () => {
+                  if (this.state.flag) return;
+                  $(".btn-slider-left").animate({ left: "0px" });
+                  $(".bg-slider").animate({ width: "0px" });
+                }
+              );
             }
           }
         }
@@ -643,13 +647,17 @@ class Login extends Component {
                     <Icon
                       type="check-circle"
                       theme="filled"
-                      style={{ color: "yellowgreen", fontSize: "20px" }}
+                      style={{ color: "#53a9ff", fontSize: "20px" }}
                     />
                   </span>
                 ) : (
                   <span>
-                    <Icon type="right" />
-                    <Icon type="right" />
+                    <IconFontSymbol
+                      icon="icon-drag"
+                      style={{
+                        fontSize: 25
+                      }}
+                    />
                   </span>
                 )}
               </div>
