@@ -6,11 +6,25 @@
   "description": "",
   "glyphs": [
     {
-      "icon_id": "25176108",
-      "name": "pentagon",
-      "font_class": "pentagon",
+      "icon_id": "25209802",
+      "name": "drag",
+      "font_class": "drag",
+      "unicode": "e93d",
+      "unicode_decimal": 59709
+    },
+    {
+      "icon_id": "25189645",
+      "name": "Negative_bar_graph",
+      "font_class": "Negative_bar_graph",
       "unicode": "e93b",
       "unicode_decimal": 59707
+    },
+    {
+      "icon_id": "25189646",
+      "name": "Instrument diagram",
+      "font_class": "a-Instrumentdiagram",
+      "unicode": "e93c",
+      "unicode_decimal": 59708
     },
     {
       "icon_id": "24919412",
