@@ -79,6 +79,7 @@ class Login extends Component {
         if (moveX > -2) {
           btn.style.left = `${moveX}px`;
           bg.style.width = `${moveX}px`;
+          btn.style.borderRadius = "0px 4px 4px 0px";
           if (moveX >= value) {
             document.onmousemove = null;
             btn.style.left = `${value}px`;
@@ -108,6 +109,7 @@ class Login extends Component {
       document.onmouseup = () => {
         document.onmousemove = null;
         if (this.state.flag) return;
+        btn.style.borderRadius = "4px";
         $(".btn-slider-left").animate({ left: "0px" });
         $(".bg-slider").animate({ width: "0px" });
       };
