@@ -11,6 +11,7 @@ import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
 import "../../style/chartOverview";
+import { tsv } from "d3";
 
 const productArr = [
   {
@@ -266,6 +267,10 @@ class ChartOverview extends Component {
     });
   };
 
+  carouselLeft = type => {
+    this.carousel[type]();
+  };
+
   render() {
     const {
       searchValue,
@@ -291,7 +296,19 @@ class ChartOverview extends Component {
       <div className="chart-overview">
         {bannerList.length > 0 ? (
           <div className="top-carousel">
-            <Carousel autoplay>
+            <div
+              className="top-carousel-left"
+              onClick={() => this.carouselLeft("prev")}
+            >
+              <Icon type="left" className="tc-left-icon" />
+            </div>
+            <div
+              className="top-carousel-right"
+              onClick={() => this.carouselLeft("next")}
+            >
+              <Icon type="right" className="tc-right-icon" />
+            </div>
+            <Carousel autoplay ref={el => (this.carousel = el)}>
               {bannerList.map(item => {
                 return (
                   <div
