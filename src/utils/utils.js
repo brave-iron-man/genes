@@ -449,7 +449,11 @@ export const fontIconSymbolArr = [
   "DensityPlot",
   "LineRegPlot",
   "RingPlot",
+<<<<<<< HEAD
   "ErrorLinePlot"
+=======
+  "PosNegBarplot"
+>>>>>>> 82022fca6e42f52e8f5b790b9ede4cf2e4c7cfda
 ];
 
 // 字体库名转换
@@ -552,7 +556,8 @@ export const fontTransform = {
   GroupBoxPlot: "icon-a-grouped_box_plot",
   LineRegPlot: "icon-Linear_regression",
   RingPlot: "icon-ring_graph",
-  ErrorLinePlot: "icon-error_line"
+  ErrorLinePlot: "icon-error_line",
+  PosNegBarplot: "icon-Negative_bar_graph"
 };
 
 // 匹配h1、h2标签、属性、内容

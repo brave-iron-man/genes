@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "25223953",
+      "name": "error_line",
+      "font_class": "error_line",
+      "unicode": "e93e",
+      "unicode_decimal": 59710
+    },
+    {
       "icon_id": "25209802",
       "name": "drag",
       "font_class": "drag",

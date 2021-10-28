@@ -283,6 +283,10 @@ const AsyncErrorLinePlot = asyncComponent(() =>
   import("../components/plot/ErrorLinePlot")
 );
 
+const AsyncPosNegBarplot = asyncComponent(() =>
+  import("../components/plot/PosNegBarplot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -505,6 +509,11 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/ErrorLinePlot"
           component={AsyncErrorLinePlot}
+        />
+        <Route
+          exact
+          path="/chart/PosNegBarplot"
+          component={AsyncPosNegBarplot}
         />
       </Switch>
     );
