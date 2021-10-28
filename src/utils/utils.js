@@ -449,11 +449,8 @@ export const fontIconSymbolArr = [
   "DensityPlot",
   "LineRegPlot",
   "RingPlot",
-<<<<<<< HEAD
-  "ErrorLinePlot"
-=======
+  "ErrorLinePlot",
   "PosNegBarplot"
->>>>>>> 82022fca6e42f52e8f5b790b9ede4cf2e4c7cfda
 ];
 
 // 字体库名转换
