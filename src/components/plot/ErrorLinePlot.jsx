@@ -1,0 +1,1387 @@
+import React, { Component } from "react";
+import * as d3 from "d3";
+import { message, Checkbox } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import {
+  debounceOther,
+  removeColPickMethod,
+  dataReorganization,
+  setItem,
+  getItem,
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
+} from "../../utils/tableMethods";
+import {
+  valueArr,
+  coloArr,
+  TextStyleComponent,
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlot,
+  ChartRadioComponent,
+  ChartSliderInputPlot,
+  getTokenFn,
+  downloadArr
+} from "../common/analysisCommon/FormComponent";
+import {
+  AdjustmentListContainer,
+  CommonSetList
+} from "../common/plotCommon/AdjustmentContainer";
+import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import $ from "jquery";
+
+const imageArr = [
+  { img: "straigh_line", value: "0" },
+  { img: "short_straight_line", value: "10 10" },
+  { img: "point", value: "2 2" },
+  { img: "dash_dot", value: "10 10 2 2" },
+  { img: "long_dash", value: "2 10 2 2" }
+];
+const lineShapeArr = [];
+imageArr.forEach(item => {
+  let obj = {};
+  obj.name = (
+    <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
+  );
+  obj.value = item.value;
+  lineShapeArr.push(obj);
+});
+
+class ErrorLinePlot extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      downloadUrl: "",
+      project_id: "",
+      tab: 0,
+      plot_file_path: "",
+      select: false,
+      error: "",
+      cloudFile: false,
+      fileState: 0,
+      submitState: 0,
+      uploadState: false,
+      columns: [],
+      data: [],
+      submitTxt: "提交绘图",
+      isFontweight: false,
+      chartState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
+      legendState: false,
+      chartParam: {
+        color_name: "first_color",
+        line_style: "0",
+        line_width: 1.6,
+        add_grid: false,
+        linerCurve: false,
+        border: false,
+        error_type: "se"
+      },
+      themeParam: {
+        main_title: "",
+        main_title_font: "Arial",
+        main_title_size: "16",
+        main_title_color: "#000000"
+      },
+      xaxisParam: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_size: "14",
+        x_title_color: "#000000",
+        x_text_size: "14",
+        x_text_font: "Arial",
+        x_text_color: "#000000"
+      },
+      yaxisParam: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: "14",
+        y_title_color: "#000000",
+        y_text_size: "14",
+        y_text_font: "Arial",
+        y_text_color: "#000000"
+      },
+      legendParam: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: "16",
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: "14",
+        legend_text_color: "#000000"
+      },
+      width: 0,
+      height: 0,
+      margin: {
+        left: 70,
+        right: 100,
+        top: 60,
+        bottom: 60
+      },
+      plot_data: [],
+      chartOpen: false,
+      category_color: [],
+      modalVisible: false,
+      old_obj: {}
+    };
+    this.timeOut = null;
+  }
+
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    if (getItem("ErrorLinePlot")) {
+      this.setState(
+        {
+          ...getItem("ErrorLinePlot")
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    let {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      legendParam: legendParam
+    };
+
+    handleFetchPostJson("/plottool/common_result/", {
+      project_id: project_id
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          plot_data = res.data.plot_data,
+          param_data = res.data.param_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          if (chartParam.hasOwnProperty(key)) {
+            param.chartParam[key] = value;
+          }
+          if (themeParam.hasOwnProperty(key)) {
+            param.themeParam[key] = value;
+          }
+          if (xaxisParam.hasOwnProperty(key)) {
+            param.xaxisParam[key] = value;
+          }
+          if (yaxisParam.hasOwnProperty(key)) {
+            param.yaxisParam[key] = value;
+          }
+          if (legendParam.hasOwnProperty(key)) {
+            param.legendParam[key] = value;
+          }
+        }
+
+        let data = dataReorganization(data_file.show_data);
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            chartOpen: true,
+            isFontweight: true,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  resizeChange = name => {
+    const { plot_data, chartParam, category_color, old_obj } = this.state;
+    const resize_node = document.getElementById("plot-content-img-box");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let originGroup = [];
+          plot_data.line.forEach(item => {
+            originGroup.push(item.name);
+          });
+          let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            originGroup,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+        this.setState(
+          {
+            width: clientWidth * 0.95,
+            height: clientHeight * 0.97
+          },
+          () => {
+            this.createChart();
+          }
+        );
+      }
+    }
+  };
+
+  componentDidUpdate() {
+    if (this.state.cloudFile && this.props.args.path) {
+      this.setState(
+        {
+          cloudFile: false,
+          submitState: 0,
+          plot_file_path: this.props.args.path
+        },
+        () => {
+          this.getCloudData(this.props.args.path);
+        }
+      );
+    }
+  }
+
+  getCloudData = path => {
+    getShowTableResponse(path).then(res => {
+      let obj = getShowTable(res);
+      this.setState(
+        {
+          ...obj
+        },
+        () => {
+          this.timeOut = setTimeout(() => {
+            this.setState({
+              uploadState: false,
+              error: ""
+            });
+          }, 3000);
+        }
+      );
+    });
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    removeItem("ErrorLinePlot");
+    clearTimeout(this.timeOut);
+  }
+
+  sampleFn = isFontweight => {
+    handleFetchGet("/plottool/common_sample/?plot_type=ErrorLinePlot").then(
+      res => {
+        if (res.data.code === 2000) {
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          const plot_data = res.data.json.plot_data;
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              plot_data: plot_data
+            },
+            () => {
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
+      }
+    );
+  };
+
+  showUpload = () => {
+    this.setState({
+      select: !this.state.select,
+      error: ""
+    });
+  };
+
+  fileTab = index => {
+    if (!getTokenFn() && index !== 3) {
+      return false;
+    } else if (index === 3) {
+      this.sampleFn(true);
+    }
+    if (index === 2) {
+      this.props.args.cloudFile(1);
+      this.setState({
+        cloudFile: true
+      });
+    }
+    this.setState({
+      fileState: index,
+      select: false
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  diagramFn = name => {
+    if (!getTokenFn() || !this.state.chartOpen) return;
+    this.colorSelectWrap();
+    this.setState({
+      [name]: !this.state[name]
+    });
+  };
+
+  formValueChange = (value, name, param, types) => {
+    this.state[param][name] = value;
+    this.forceUpdate();
+    if (types == "tag") {
+      this.updateMethodTag(param);
+    } else {
+      this.updateMethod(param, name);
+    }
+    this.updateFn(name);
+  };
+
+  updateMethodTag = type => {
+    const { xaxisParam, yaxisParam, legendParam } = this.state;
+    if (type == "xaxisParam") {
+      d3.selectAll(".xAxis-text")
+        .attr("fill", xaxisParam.x_text_color)
+        .attr("font-size", xaxisParam.x_text_size)
+        .attr("font-family", xaxisParam.x_text_font);
+    } else if (type == "legendParam") {
+      d3.selectAll(".legend-text-detail")
+        .attr("fill", legendParam.legend_text_color)
+        .attr("font-size", legendParam.legend_text_size)
+        .attr("font-family", legendParam.legend_text_font);
+    } else {
+      d3.selectAll(".yAxis-text")
+        .attr("fill", yaxisParam.y_text_color)
+        .attr("font-size", yaxisParam.y_text_size)
+        .attr("font-family", yaxisParam.y_text_font);
+    }
+  };
+
+  updateMethod = (type, name) => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
+    if (type == "themeParam") {
+      d3.select(".main-title-text")
+        .text(themeParam.main_title)
+        .attr("fill", themeParam.main_title_color)
+        .attr("font-size", themeParam.main_title_size)
+        .attr("font-family", themeParam.main_title_font);
+    } else if (type == "xaxisParam") {
+      d3.select(".xAxis-title-text")
+        .text(xaxisParam.x_title)
+        .attr("fill", xaxisParam.x_title_color)
+        .attr("font-size", xaxisParam.x_title_size)
+        .attr("font-family", xaxisParam.x_title_font);
+    } else if (type == "legendParam") {
+      d3.select(".legend-title")
+        .text(legendParam.legend_title)
+        .attr("fill", legendParam.legend_title_color)
+        .attr("font-size", legendParam.legend_title_size)
+        .attr("font-family", legendParam.legend_title_font);
+    } else if (type == "yaxisParam") {
+      d3.select(".yAxis-title-text")
+        .text(yaxisParam.y_title)
+        .attr("fill", yaxisParam.y_title_color)
+        .attr("font-size", yaxisParam.y_title_size)
+        .attr("font-family", yaxisParam.y_title_font);
+    } else {
+      if (name == "line_width") {
+        d3.selectAll(".path-line-container")
+          .selectAll("path")
+          .attr("stroke-width", chartParam.line_width);
+      }
+      if (name == "line_style") {
+        d3.selectAll(".path-line-container")
+          .selectAll("path")
+          .attr("stroke-dasharray", chartParam.line_style);
+      }
+      if (name == "linerCurve") {
+        this.resizeChange();
+      }
+
+      if (name == "add_grid") {
+        d3.selectAll(".xy-grid").attr(
+          "visibility",
+          chartParam.add_grid ? "visible" : "hidden"
+        );
+      }
+      if (name == "border") {
+        this.resizeChange();
+      }
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      }
+    }
+  };
+
+  colorSelectWrap = () => {
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam",
+      "tag"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_title_color",
+      ".legend-title-color",
+      "legendParam"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam",
+      "tag"
+    );
+  };
+
+  colorSelect = (param, key, val, param_name, type) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: param[key],
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        if (param_name == "chartParam") {
+          this.createChart();
+        } else {
+          if (type == "tag") {
+            this.updateMethodTag(param_name);
+          } else {
+            this.updateMethod(param_name);
+          }
+        }
+        this.forceUpdate();
+        this.updateFn();
+        $(val).colpickHide();
+      }
+    });
+  };
+
+  updateFn = debounceOther(() => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        const plot_data = res.data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange("color_name");
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
+
+  paramsFn = submit => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      plot_file_path,
+      project_id
+    } = this.state;
+    let params = {};
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    );
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.plot_name = "ErrorLinePlot";
+    } else {
+      params.project_id = project_id;
+      params.replot = "ErrorLinePlot";
+    }
+    return params;
+  };
+
+  submitImg = () => {
+    if (!getTokenFn()) {
+      this.props.args.showPopup(1);
+      return false;
+    }
+    if (this.state.submitState !== 0) {
+      return false;
+    }
+    this.setState({
+      submitState: 2,
+      submitTxt: "绘图中..."
+    });
+    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          const plot_data = res.data.plot_data;
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              plot_data: plot_data
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0,
+            submitTxt: "提交绘图"
+          });
+          message.error(res.data.message);
+        }
+      }
+    );
+  };
+
+  saveArg = () => {
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      plot_file_path: stateValue.plot_file_path,
+      plot_data: stateValue.plot_data,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab,
+      old_obj: stateValue.old_obj
+    };
+    setItem("ErrorLinePlot", plotparams);
+  };
+
+  createChart = () => {
+    const {
+      plot_data,
+      margin,
+      height,
+      width,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      category_color
+    } = this.state;
+    const short_line = 4;
+    const colorArr = [];
+    category_color.forEach(item => {
+      colorArr.push(item.color);
+    });
+
+    const allValue = [],
+      allMinValue = [],
+      allPoint = [],
+      allGroup = [];
+    plot_data.line.forEach(item => {
+      allGroup.push(item.name);
+      item.data.forEach((data, index) => {
+        allValue.push(data.value + data.errValue);
+        allMinValue.push(data.value - data.errValue);
+        let obj = {};
+        obj.line1 = {};
+        obj.line2 = {};
+        obj.line3 = {};
+        obj.group = item.name;
+        obj.value = data.value;
+        obj.errValue = data.errValue;
+        obj.xValue = plot_data.category[index];
+        allPoint.push(obj);
+      });
+    });
+
+    const yScale_max = d3.max(allValue, d => {
+      return d;
+    });
+    const yScale_min =
+      d3.min(allMinValue, d => {
+        return d;
+      }) >= 0
+        ? 0
+        : d3.min(allMinValue, d => {
+            return d;
+          });
+
+    d3.selectAll(".ErrorLinePlot").select("svg").remove();
+    const svg = d3
+      .select(".ErrorLinePlot")
+      .append("svg")
+      .attr("id", "ErrorLinePlot")
+      .attr("width", this.state.width)
+      .attr("height", this.state.height);
+
+    const xScale = d3
+      .scaleBand()
+      .domain(plot_data.category)
+      .rangeRound([margin.left, width - margin.right])
+      .padding(0);
+
+    const yScale = d3
+      .scaleLinear()
+      .range([height - margin.bottom, margin.top])
+      .domain([
+        yScale_min,
+        d3.ticks(yScale_min, yScale_max, 8)[
+          d3.ticks(yScale_min, yScale_max, 8).length - 1
+        ] + d3.tickStep(yScale_min, yScale_max, 8)
+      ]);
+
+    const xAxis = d3
+      .axisBottom(xScale)
+      .tickSizeOuter(
+        chartParam.border ? -height + margin.top + margin.bottom : 0
+      );
+    const yAxis = d3
+      .axisLeft(yScale)
+      .ticks(8)
+      .tickPadding(8)
+      .tickSizeOuter(
+        chartParam.border ? -width + margin.left + margin.right : 0
+      );
+
+    svg
+      .append("g")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .attr("class", "xAxis-container")
+      .call(xAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "xAxis-text")
+          .attr("fill", xaxisParam.x_text_color)
+          .attr("font-size", xaxisParam.x_text_size)
+          .attr("font-family", xaxisParam.x_text_font);
+      });
+
+    svg
+      .append("g")
+      .attr("transform", `translate(${margin.left},0)`)
+      .attr("class", "yAxis-container")
+      .call(yAxis)
+      .call(g => {
+        g.selectAll("text")
+          .attr("class", "yAxis-text")
+          .attr("fill", yaxisParam.y_text_color)
+          .attr("font-size", yaxisParam.y_text_size)
+          .attr("font-family", yaxisParam.y_text_font);
+      });
+
+    let lineTickContainerX = svg
+      .append("g")
+      .attr("classs", "line-tick-container-x");
+    let lineTickContainerY = svg
+      .append("g")
+      .attr("classs", "line-tick-container-y");
+
+    plot_data.category.forEach(item => {
+      lineTickContainerX
+        .append("line")
+        .attr("class", "xy-grid")
+        .attr("x1", xScale(item) + xScale.bandwidth() / 2)
+        .attr("y1", margin.top)
+        .attr("x2", xScale(item) + xScale.bandwidth() / 2)
+        .attr("y2", yScale(0))
+        .attr("stroke", "rgba(0, 0, 0, 0.2)")
+        .attr("stroke-width", 1)
+        .attr("visibility", chartParam.add_grid ? "visible" : "hidden")
+        .style("stroke-dasharray", "5 5");
+    });
+
+    let yTickArr = [];
+    d3.select(".yAxis-container")
+      .selectAll("text")
+      .each(d => {
+        if (d != 0) {
+          yTickArr.push(d);
+        }
+      });
+    yTickArr.forEach(item => {
+      lineTickContainerY
+        .append("line")
+        .attr("class", "xy-grid")
+        .attr("x1", margin.left)
+        .attr("y1", yScale(item))
+        .attr("x2", width - margin.right)
+        .attr("y2", yScale(item))
+        .attr("stroke", "rgba(0, 0, 0, 0.2)")
+        .attr("stroke-width", 1)
+        .attr("visibility", chartParam.add_grid ? "visible" : "hidden")
+        .style("stroke-dasharray", "5 5");
+    });
+
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .attr(
+        "transform",
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          margin.top / 2
+        })`
+      )
+      .append("text")
+      .text(themeParam.main_title)
+      .attr("class", "main-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", themeParam.main_title_color)
+      .attr("font-size", themeParam.main_title_size)
+      .attr("font-family", themeParam.main_title_font);
+
+    svg
+      .append("g")
+      .attr("class", "xAxis-title-container")
+      .attr(
+        "transform",
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left},${
+          height - margin.bottom + 50
+        })`
+      )
+      .append("text")
+      .text(xaxisParam.x_title)
+      .attr("class", "xAxis-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", xaxisParam.x_title_color)
+      .attr("font-size", xaxisParam.x_title_size)
+      .attr("font-family", xaxisParam.x_title_font);
+
+    svg
+      .append("g")
+      .attr("class", "yAxis-title-container")
+      .attr(
+        "transform",
+        `translate(${20},${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
+      )
+      .append("text")
+      .text(yaxisParam.y_title)
+      .attr("class", "yAxis-title-text")
+      .attr("text-anchor", "middle")
+      .attr("fill", yaxisParam.y_title_color)
+      .attr("font-size", yaxisParam.y_title_size)
+      .attr("font-family", yaxisParam.y_title_font);
+
+    let lineGen = d3
+      .line()
+      .x((d, index) => {
+        return xScale(plot_data.category[index]) + xScale.bandwidth() / 2;
+      })
+      .y(d => {
+        return yScale(d.value);
+      })
+      .curve(chartParam.linerCurve ? d3.curveCatmullRom : d3.curveLinear);
+
+    const line_container = svg.append("g").attr("class", "path-line-container");
+    plot_data.line.forEach((item, index) => {
+      line_container
+        .append("path")
+        .attr("d", lineGen(item.data))
+        .attr("stroke", colorArr[index])
+        .attr("stroke-width", chartParam.line_width)
+        .attr("stroke-dasharray", chartParam.line_style)
+        .attr("fill", "none")
+        .style("cursor", "pointer");
+    });
+
+    allPoint.forEach(item => {
+      item.line1.x1 = xScale(item.xValue) + xScale.bandwidth() / 2 - short_line;
+      item.line1.y = yScale(item.value + item.errValue);
+      item.line1.x2 = xScale(item.xValue) + xScale.bandwidth() / 2 + short_line;
+
+      item.line2.x1 = xScale(item.xValue) + xScale.bandwidth() / 2 - short_line;
+      item.line2.y = yScale(item.value - item.errValue);
+      item.line2.x2 = xScale(item.xValue) + xScale.bandwidth() / 2 + short_line;
+
+      item.line3.x = xScale(item.xValue) + xScale.bandwidth() / 2;
+      item.line3.y1 = yScale(item.value + item.errValue);
+      item.line3.y2 = yScale(item.value - item.errValue);
+    });
+
+    svg
+      .append("g")
+      .attr("class", "short-line-container")
+      .selectAll("short-line-detail")
+      .data(allPoint)
+      .enter()
+      .append("path")
+      .attr("d", d => {
+        return `M${d.line1.x1},${d.line1.y}L${d.line1.x2},${d.line1.y}L${d.line3.x},${d.line3.y1}L${d.line3.x},${d.line3.y2}L${d.line2.x1},${d.line2.y}L${d.line2.x2},${d.line2.y}`;
+      })
+      .attr("stroke", d => {
+        return colorArr[allGroup.indexOf(d.group)];
+      })
+      .attr("stroke-width", 2)
+      .attr("fill", "#fff")
+      .style("cursor", "pointer");
+
+    svg
+      .append("g")
+      .attr("class", "circle-container")
+      .selectAll("circle-details")
+      .data(allPoint)
+      .enter()
+      .append("circle")
+      .attr("cx", d => {
+        return xScale(d.xValue) + xScale.bandwidth() / 2;
+      })
+      .attr("cy", d => {
+        return yScale(d.value);
+      })
+      .attr("r", 4)
+      .attr("stroke-width", 2)
+      .attr("stroke", d => {
+        return colorArr[allGroup.indexOf(d.group)];
+      })
+      .attr("fill", "#ffffff");
+
+    const legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr(
+        "transform",
+        `translate(${width - margin.right + 10},${margin.top + 50})`
+      );
+
+    legend_container
+      .append("g")
+      .attr("class", "legend-title-container")
+      .append("text")
+      .attr("x", -5)
+      .attr("y", 5)
+      .attr("class", "legend-title")
+      .text(legendParam.legend_title)
+      .attr("fill", legendParam.legend_title_color)
+      .attr("font-family", legendParam.legend_title_font)
+      .attr("font-size", legendParam.legend_title_size);
+
+    allGroup.forEach((item, i) => {
+      legend_container
+        .append("rect")
+        .attr("class", "legend-rect-detail")
+        .attr("width", 15)
+        .attr("height", 15)
+        .attr("x", 0)
+        .attr("y", 30 * i + 20)
+        .attr("fill", colorArr[i]);
+
+      legend_container
+        .append("text")
+        .attr("class", "legend-text-detail")
+        .text(item)
+        .attr("x", 20)
+        .attr("y", 30 * i + 30)
+        .attr("fill", legendParam.legend_text_color)
+        .attr("font-family", legendParam.legend_text_font)
+        .attr("font-size", legendParam.legend_text_size);
+    });
+  };
+
+  downloadButton = value => {
+    const { width, height } = this.state;
+    const svg = document.querySelector("#ErrorLinePlot");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "误差折线图",
+      type: value,
+      size: [width, height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  callBackFile = (obj, success) => {
+    if (success) {
+      const dataSource = dataReorganization(
+        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
+      );
+      this.setState(
+        {
+          submitState: 0,
+          data: dataSource.data,
+          uploadState: true,
+          columns: dataSource.columns,
+          plot_file_path: obj.file_save_path,
+          isFontweight: true,
+          error: "文件上传成功"
+        },
+        () => {
+          this.timeOut = setTimeout(() => {
+            this.setState({
+              error: "",
+              uploadState: false
+            });
+          }, 3000);
+        }
+      );
+    } else {
+      this.setState({
+        error: obj.error
+      });
+    }
+  };
+
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  render() {
+    const {
+      tab,
+      plot_file_path,
+      select,
+      error,
+      fileState,
+      uploadState,
+      columns,
+      data,
+      submitState,
+      submitTxt,
+      isFontweight,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      chartOpen,
+      chartState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      legendState,
+      downloadUrl,
+      category_color,
+      modalVisible,
+      resetColor,
+      old_obj
+    } = this.state;
+
+    return (
+      <div className="plot bar-plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            <CloudTitleComponent
+              helpBool={true}
+              title="误差折线图"
+              helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
+
+            <div
+              className="plot-content-img-box"
+              id="plot-content-img-box"
+              style={{
+                position: "relative"
+              }}
+            >
+              <div className="plot-content-img-download">
+                <div className="ErrorLinePlot"></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <UploadfileComponentOther
+              tab={tab}
+              downloadUrl={downloadUrl}
+              plot_file_path={plot_file_path}
+              showUpload={this.showUpload}
+              select={select}
+              fileTab={this.fileTab}
+              callBackFile={this.callBackFile}
+              fileState={fileState}
+              uploadState={uploadState}
+              error={error}
+              columns={columns}
+              data={data}
+              submitState={submitState}
+              submitTxt={submitTxt}
+              submitImg={this.submitImg}
+              isFontweight={isFontweight}
+            />
+
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: chartState,
+                  diagramFn: () => {
+                    this.diagramFn("chartState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <ChartColorSelect
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "color_name",
+                    formValueChange: this.formValueChange,
+                    selectList: coloArr,
+                    isModal: true,
+                    modalContent: this.modalContent
+                  }}
+                />
+                <div className="chart-style cancel-border-bottom chart-common-plot">
+                  <div className="chart-style-item1 new-chart-title">
+                    图表样式
+                  </div>
+                  <div className="chart-style-item2">
+                    <Checkbox
+                      checked={chartParam.add_grid}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.checked,
+                          "add_grid",
+                          "chartParam"
+                        )
+                      }
+                    >
+                      <span className="check-val">网格线</span>
+                    </Checkbox>
+                    <Checkbox
+                      checked={chartParam.border}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.checked,
+                          "border",
+                          "chartParam"
+                        )
+                      }
+                    >
+                      <span className="check-val">边框</span>
+                    </Checkbox>
+                  </div>
+                </div>
+                <ChartRadioComponent
+                  {...{
+                    param_name: "chartParam",
+                    param: chartParam,
+                    name: "linerCurve",
+                    element_name: "平滑曲线",
+                    formValueChange: this.formValueChange,
+                    radioArr: [
+                      { name: "是", value: true },
+                      { name: "否", value: false }
+                    ]
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    param_name: "chartParam",
+                    param: chartParam,
+                    name: "error_type",
+                    element_name: "差值计算",
+                    formValueChange: this.formValueChange,
+                    radioArr: [
+                      { name: "标准误", value: "se" },
+                      { name: "标准差", value: "sd" },
+                      { name: "置信度", value: "95" }
+                    ]
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    min: 0,
+                    max: 10,
+                    step: 0.1,
+                    name: "line_width",
+                    formValueChange: this.formValueChange,
+                    element_name: "线条粗细"
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "line_style",
+                    element_name: "线条样式",
+                    selectArr: lineShapeArr,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: themeState,
+                  diagramFn: () => {
+                    this.diagramFn("themeState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "主标题设置"
+                }}
+              >
+                <TextStyleComponent
+                  {...{
+                    param: themeParam,
+                    param_name: "themeParam",
+                    title: "main_title",
+                    title_font: "main_title_font",
+                    title_size: "main_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "theme-color",
+                    color_key: "main_title_color"
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: xaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("xaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "X轴设置"
+                }}
+              >
+                <TextStyleComponent
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    title: "x_title",
+                    title_font: "x_title_font",
+                    title_size: "x_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "xaxis-color",
+                    color_key: "x_title_color"
+                  }}
+                />
+                <TagStyleComponent
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    text_font: "x_text_font",
+                    text_size: "x_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "xaxis-text-color",
+                    color_key: "x_text_color",
+                    isTag: true
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: yaxisState,
+                  diagramFn: () => {
+                    this.diagramFn("yaxisState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "Y轴设置"
+                }}
+              >
+                <TextStyleComponent
+                  {...{
+                    param: yaxisParam,
+                    param_name: "yaxisParam",
+                    title: "y_title",
+                    title_font: "y_title_font",
+                    title_size: "y_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "yaxis-color",
+                    color_key: "y_title_color"
+                  }}
+                />
+                <TagStyleComponent
+                  {...{
+                    param: yaxisParam,
+                    param_name: "yaxisParam",
+                    text_font: "y_text_font",
+                    text_size: "y_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "yaxis-text-color",
+                    color_key: "y_text_color",
+                    isTag: true
+                  }}
+                />
+              </CommonSetList>
+              <CommonSetList
+                {...{
+                  commonState: legendState,
+                  diagramFn: () => {
+                    this.diagramFn("legendState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图例设置"
+                }}
+              >
+                <TextStyleComponent
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    title: "legend_title",
+                    title_font: "legend_title_font",
+                    title_size: "legend_title_size",
+                    formValueChange: this.formValueChange,
+                    classType: "legend-title-color",
+                    color_key: "legend_title_color"
+                  }}
+                />
+                <TagStyleComponent
+                  {...{
+                    param: legendParam,
+                    param_name: "legendParam",
+                    text_font: "legend_text_font",
+                    text_size: "legend_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "legend-text-color",
+                    color_key: "legend_text_color",
+                    isTag: true
+                  }}
+                />
+              </CommonSetList>
+            </AdjustmentListContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default ErrorLinePlot;
