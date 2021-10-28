@@ -452,7 +452,8 @@ export const fontIconSymbolArr = [
   "Surface3DPlot",
   "DensityPlot",
   "LineRegPlot",
-  "RingPlot"
+  "RingPlot",
+  "PosNegBarplot"
 ];
 
 // 字体库名转换
@@ -554,7 +555,8 @@ export const fontTransform = {
   UniaxBubblePlot: "icon-single_axis",
   GroupBoxPlot: "icon-a-grouped_box_plot",
   LineRegPlot: "icon-Linear_regression",
-  RingPlot: "icon-ring_graph"
+  RingPlot: "icon-ring_graph",
+  PosNegBarplot: "icon-Negative_bar_graph"
 };
 
 // 匹配h1、h2标签、属性、内容
