@@ -538,13 +538,13 @@ class ErrorLinePlot extends Component {
           }
         }
         this.forceUpdate();
-        this.updateFn();
+        this.updateFn(key);
         $(val).colpickHide();
       }
     });
   };
 
-  updateFn = debounceOther(() => {
+  updateFn = debounceOther(args => {
     handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data;
@@ -557,7 +557,9 @@ class ErrorLinePlot extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange("color_name");
+            if (args[0] == "error_type") {
+              this.resizeChange("color_name");
+            }
             this.saveArg();
           }
         );
