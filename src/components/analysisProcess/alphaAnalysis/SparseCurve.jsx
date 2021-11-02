@@ -237,7 +237,7 @@ class SparseCurve extends Component {
 
         this.setState(
           {
-            width: clientWidth * 0.6,
+            width: clientWidth * 0.7,
             height: clientHeight * 0.78
           },
           () => {
@@ -512,7 +512,7 @@ class SparseCurve extends Component {
         d3.max(chartData, d => {
           return d.line.length;
         }) *
-          8 +
+          10 +
         45;
       const groupDetail = getGroupMethod(
         chartData.length,
@@ -524,14 +524,14 @@ class SparseCurve extends Component {
       groupDetail.arr.forEach((item, index) => {
         if (index == 0) {
           if (columnLength <= item.all) {
-            margin["right"] = item.marginRight + 15;
+            margin["right"] = item.marginRight + 30;
           }
         } else {
           if (
             columnLength > groupDetail.arr[index - 1].all &&
             columnLength <= item.all
           ) {
-            margin["right"] = item.marginRight + 15;
+            margin["right"] = item.marginRight + 30;
           }
         }
       });
@@ -1195,7 +1195,7 @@ class SparseCurve extends Component {
             d3.max(chartData, d => {
               return d.line.length;
             }) *
-              8 +
+              10 +
             45;
           const groupDetail = getGroupMethod(
             chartData.length,
@@ -1204,19 +1204,20 @@ class SparseCurve extends Component {
             legend_max_length //addRight 每组加上一个right
           );
           const columnLength = chartData.length;
+          console.log(groupDetail);
           groupDetail.arr.forEach((item, index) => {
             if (index == 0) {
               if (columnLength <= item.all) {
-                margin["right"] = item.marginRight + 15;
+                margin["right"] = item.marginRight + 30;
               } else {
-                margin["right"] = item.marginRight + 15;
+                margin["right"] = item.marginRight + 30;
               }
             } else {
               if (
                 columnLength > groupDetail.arr[index - 1].all &&
                 columnLength <= item.all
               ) {
-                margin["right"] = item.marginRight + 15;
+                margin["right"] = item.marginRight + 30;
               }
             }
           });
