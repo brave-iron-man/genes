@@ -64,11 +64,26 @@ import {
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
+import { csvParse } from "d3";
 const { Panel } = Collapse;
 
 let timer = null;
 let timerSelect = null;
 
+const sortArr = [
+  {
+    name: "不排序",
+    value: ""
+  },
+  {
+    name: "升序",
+    value: "asc"
+  },
+  {
+    name: "降序",
+    value: "desc"
+  }
+];
 const rotateArr = [0, 30, 45, 60, 90];
 const xPositionArr = ["top", "bottom"];
 
@@ -92,6 +107,7 @@ export default class PosNegBarplot extends Component {
     category: [],
     dataSource: [],
 
+    sort: "",
     color_name: "NPG",
     colorsArr: discreteColorsCollection["NPG"],
 
@@ -575,6 +591,7 @@ export default class PosNegBarplot extends Component {
       plot_data,
       category,
 
+      sort,
       color_name,
 
       main_title,
@@ -593,6 +610,25 @@ export default class PosNegBarplot extends Component {
       y_label_color
     } = this.state;
     if (!plot_data.length) return;
+    let categoryArr = [];
+    let intNegArr = JSON.parse(JSON.stringify(plot_data));
+    if (sort) {
+      intNegArr.forEach((item, i) => {
+        item.customeType = category[i];
+      });
+      if (sort === "desc") {
+        intNegArr.sort(function (a, b) {
+          return a.value - b.value;
+        });
+      } else {
+        intNegArr.sort(function (a, b) {
+          return b.value - a.value;
+        });
+      }
+      intNegArr.forEach(item => {
+        categoryArr.push(item.customeType);
+      });
+    }
 
     let container = document.querySelector("#pci-img-surface");
     this.myEcharts = echarts.init(container, null, { renderer: "svg" });
@@ -645,7 +681,7 @@ export default class PosNegBarplot extends Component {
         },
         axisTick: { show: false },
         splitLine: { show: false },
-        data: category
+        data: sort ? categoryArr : category
       },
       series: [
         {
@@ -659,7 +695,7 @@ export default class PosNegBarplot extends Component {
             fontFamily: y_label_font,
             fontSize: y_label_size
           },
-          data: plot_data
+          data: sort ? intNegArr : plot_data
         }
       ]
     };
@@ -683,6 +719,7 @@ export default class PosNegBarplot extends Component {
       columns,
       dataSource,
 
+      sort,
       color_name,
 
       main_title,
@@ -813,6 +850,22 @@ export default class PosNegBarplot extends Component {
                     chartColorsBox={{
                       paddingLeft: 25
                     }}
+                  />
+
+                  <RadioWordwrap
+                    value={sort}
+                    labelName="数值排序"
+                    radioArr={sortArr}
+                    radioStyle={{
+                      paddingLeft: 25,
+                      marginTop: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value => this.selectChange(value, "sort")}
                   />
                 </Panel>
                 <Panel
