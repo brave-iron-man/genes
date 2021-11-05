@@ -154,7 +154,9 @@ const plotRoute = [
   "LineRegPlot",
   "RingPlot",
   "ErrorLinePlot",
-  "PosNegBarplot"
+  "PosNegBarplot",
+  "NonLineRegPlot",
+  "LineChart"
 ];
 // 绘图、云分析回退
 const goObj = {

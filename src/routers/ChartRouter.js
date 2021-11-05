@@ -287,6 +287,14 @@ const AsyncPosNegBarplot = asyncComponent(() =>
   import("../components/plot/PosNegBarplot")
 );
 
+const AsyncNonLineRegPlot = asyncComponent(() =>
+  import("../components/plot/NonLineRegPlot")
+);
+
+const AsyncLineChart = asyncComponent(() =>
+  import("../components/plot/LineChart")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -515,6 +523,12 @@ class ChartRouter extends React.Component {
           path="/chart/PosNegBarplot"
           component={AsyncPosNegBarplot}
         />
+        <Route
+          exact
+          path="/chart/NonLineRegPlot"
+          component={AsyncNonLineRegPlot}
+        />
+        <Route exact path="/chart/LineChart" component={AsyncLineChart} />
       </Switch>
     );
   }

@@ -64,7 +64,6 @@ import {
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
-import { csvParse } from "d3";
 const { Panel } = Collapse;
 
 let timer = null;
