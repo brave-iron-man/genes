@@ -67,7 +67,7 @@ const echarts5 = require("../../utils/echarts.min.js");
 const ecStat = require("../../utils/ecStat.min.js");
 
 const orderRe = /^(([1-5][0-9]?)?|[1-9]|60)$/;
-const scatterRe = /^(([1][0-9]?)|[1-9]|20)?$/;
+const scatterRe = /^(([1][0-9]?)|[1-9]|20|0)?$/;
 const lineRe = /^([1-9]|10)?$/;
 
 let timer = null;
@@ -722,6 +722,10 @@ export default class NonLineRegPlot extends Component {
       yAxis: {
         splitLine: { show: false }
       },
+      grid: {
+        left: "15%",
+        right: "15%"
+      },
       series: [
         {
           name: "scatter",
@@ -730,7 +734,8 @@ export default class NonLineRegPlot extends Component {
           symbol: scatter_symbol,
           itemStyle: {
             color: scatter_color
-          }
+          },
+          zlevel: 1
         },
         {
           name: "line",
