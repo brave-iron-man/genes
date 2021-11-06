@@ -735,9 +735,9 @@ export default class NonLineRegPlot extends Component {
         {
           name: "line",
           type: "line",
-          smooth: true,
+          smooth: false,
           datasetIndex: 1,
-          symbolSize: 0.1,
+          symbolSize: 0,
           symbol: "circle",
           lineStyle: {
             width: Number(line_width),
