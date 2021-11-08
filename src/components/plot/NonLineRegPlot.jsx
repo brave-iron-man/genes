@@ -66,6 +66,7 @@ const { Panel } = Collapse;
 const echarts5 = require("../../utils/echarts.min.js");
 const ecStat = require("../../utils/ecStat.min.js");
 
+const numberRe = /^\d*$/;
 const orderRe = /^(([1-5][0-9]?)?|[1-9]|60)$/;
 const scatterRe = /^(([1][0-9]?)|[1-9]|20|0)?$/;
 const lineRe = /^([1-9]|10)?$/;
@@ -76,11 +77,29 @@ let timerSelect = null;
 const blurObj = {
   order: 3,
   scatter_size: 10,
-  line_width: 2
+  line_width: 2,
+  x_title_gap: 35,
+  y_title_gap: 70
 };
 
 const rotateArr = [0, 30, 45, 60, 90];
-const methodArr = ["polynomial", "logarithmic", "exponential"];
+const methodArr = [
+  {
+    txt: "多项式",
+    value: "polynomial",
+    name: <IconFontSymbol icon="icon-polynomial" style={{ fontSize: 20 }} />
+  },
+  {
+    txt: "对数",
+    value: "logarithmic",
+    name: <IconFontSymbol icon="icon-index" style={{ fontSize: 20 }} />
+  },
+  {
+    txt: "指数",
+    value: "exponential",
+    name: <IconFontSymbol icon="icon-logarithm" style={{ fontSize: 20 }} />
+  }
+];
 
 const scatterSymbolArr = [
   {
@@ -176,10 +195,24 @@ export default class NonLineRegPlot extends Component {
     main_title_size: 14,
     main_title_color: "#000000",
 
+    x_title: "",
+    x_title_gap: 30,
+    x_title_font: "Arial",
+    x_title_size: 12,
+    x_title_color: "#000000",
     x_label_font: "Arial",
     x_label_size: 12,
     x_label_color: "#000000",
-    x_label_rotate: 0
+    x_label_rotate: 0,
+
+    y_title: "",
+    y_title_gap: 70,
+    y_title_font: "Arial",
+    y_title_size: 12,
+    y_title_color: "#000000",
+    y_label_font: "Arial",
+    y_label_size: 12,
+    y_label_color: "#000000"
   };
 
   componentDidMount() {
@@ -500,6 +533,10 @@ export default class NonLineRegPlot extends Component {
       if (!scatterRe.test(value)) return;
     } else if (type === "line_width") {
       if (!lineRe.test(value)) return;
+    } else if (type === "x_title_gap") {
+      if (!(numberRe.test(value) && value <= 150)) return;
+    } else if (type === "y_title_gap") {
+      if (!(numberRe.test(value) && value <= 55)) return;
     }
     this.setState(
       {
@@ -561,9 +598,29 @@ export default class NonLineRegPlot extends Component {
     if (key.includes("xAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
+          "#xAxisSet-title-color",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
           "#xAxisSet-label-color",
           "xAxisSet",
           "x_label_color"
+        );
+      });
+    }
+
+    if (key.includes("yAxisSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#yAxisSet-title-color",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#yAxisSet-label-color",
+          "yAxisSet",
+          "y_label_color"
         );
       });
     }
@@ -663,14 +720,30 @@ export default class NonLineRegPlot extends Component {
       line_width,
       line_style,
       line_color,
+
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
+
+      x_title,
+      x_title_font,
+      x_title_size,
+      x_title_color,
       x_label_font,
       x_label_size,
       x_label_color,
-      x_label_rotate
+      x_label_rotate,
+      x_title_gap,
+
+      y_title,
+      y_title_font,
+      y_title_size,
+      y_title_color,
+      y_label_font,
+      y_label_size,
+      y_label_color,
+      y_title_gap
     } = this.state;
     if (!plot_data.length) return;
 
@@ -709,6 +782,14 @@ export default class NonLineRegPlot extends Component {
         }
       },
       xAxis: {
+        name: x_title,
+        nameGap: x_title_gap,
+        nameLocation: "center",
+        nameTextStyle: {
+          color: x_title_color,
+          fontSize: x_title_size,
+          fontFamily: x_title_font
+        },
         axisLabel: {
           color: x_label_color,
           fontSize: x_label_size,
@@ -720,6 +801,19 @@ export default class NonLineRegPlot extends Component {
         }
       },
       yAxis: {
+        name: y_title,
+        nameGap: y_title_gap,
+        nameLocation: "center",
+        nameTextStyle: {
+          color: y_title_color,
+          fontSize: y_title_size,
+          fontFamily: y_title_font
+        },
+        axisLabel: {
+          color: y_label_color,
+          fontSize: y_label_size,
+          fontFamily: y_label_font
+        },
         splitLine: { show: false }
       },
       grid: {
@@ -792,10 +886,24 @@ export default class NonLineRegPlot extends Component {
       main_title_size,
       main_title_color,
 
+      x_title,
+      x_title_gap,
+      x_title_font,
+      x_title_size,
+      x_title_color,
       x_label_font,
       x_label_size,
       x_label_color,
-      x_label_rotate
+      x_label_rotate,
+
+      y_title,
+      y_title_gap,
+      y_title_font,
+      y_title_size,
+      y_title_color,
+      y_label_font,
+      y_label_size,
+      y_label_color
     } = this.state;
     return (
       <div className="plot">
@@ -890,7 +998,7 @@ export default class NonLineRegPlot extends Component {
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
-                  <RadioWordwrap
+                  {/* <RadioWordwrap
                     value={method}
                     labelName="回归方法"
                     radioArr={methodArr}
@@ -906,25 +1014,27 @@ export default class NonLineRegPlot extends Component {
                       marginBottom: 10
                     }}
                     radioChange={value => this.selectChange(value, "method")}
-                  />
-                  <SingleCheckbox
-                    labelName="回归方程"
-                    checkedName="显示"
-                    checked={equation}
+                  /> */}
+                  <SelectComponent
+                    labelName="回归方法"
+                    value={method}
+                    selectArr={methodArr}
                     labelNameStyle={{
+                      display: "inline-block",
+                      width: 86,
                       marginRight: 20
                     }}
-                    singleBoxStyle={{
-                      marginTop: 5,
+                    selectStyle={{
+                      width: 210
+                    }}
+                    selectBox={{
                       paddingLeft: 25
                     }}
-                    checkedChange={e =>
-                      this.selectChange(e.target.checked, "equation")
-                    }
+                    selectChange={value => this.selectChange(value, "method")}
                   />
                   <InputAddonComponent
                     inputValue={order}
-                    labelName="回归指数"
+                    labelName="回归阶数"
                     labelNameStyle={{
                       display: "inline-block",
                       width: 86,
@@ -935,6 +1045,7 @@ export default class NonLineRegPlot extends Component {
                       width: 210
                     }}
                     inputAddonStyle={{
+                      display: method === "polynomial" ? "flex" : "none",
                       marginTop: 25
                     }}
                     disabled={method === "polynomial" ? false : true}
@@ -942,7 +1053,21 @@ export default class NonLineRegPlot extends Component {
                     onChange={e => this.inputChange(e.target.value, "order")}
                     placeholder="默认值为1，区间为[1-60]"
                   />
-
+                  <SingleCheckbox
+                    labelName="回归方程"
+                    checkedName="显示"
+                    checked={equation}
+                    labelNameStyle={{
+                      marginRight: 20
+                    }}
+                    singleBoxStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    checkedChange={e =>
+                      this.selectChange(e.target.checked, "equation")
+                    }
+                  />
                   <div
                     style={{
                       marginLeft: 25,
@@ -1146,13 +1271,77 @@ export default class NonLineRegPlot extends Component {
                 <Panel
                   key="xAxisSet"
                   header={
-                    <TooltipComponent
-                      content="X轴标签设置"
-                      status={submitState}
-                    />
+                    <TooltipComponent content="X轴设置" status={submitState} />
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
+                  <ThemeSetComponent
+                    inputValue={x_title}
+                    colorBg={x_title_color}
+                    sizeValue={x_title_size}
+                    familyArr={familyStaticArr}
+                    familyValue={x_title_font}
+                    sizeArr={fontSizeStaticArr}
+                    colorClass="xAxisSet-title-color"
+                    inputChange={e =>
+                      this.selectChange(e.target.value, "x_title")
+                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "x_title_size" : "x_title_font";
+                      this.selectChange(value, font, "xAxisSet");
+                    }}
+                    titleStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5,
+                      marginRight: 10
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    colorWrapStyle={{
+                      paddingLeft: 10
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                  <InputAddonComponent
+                    inputValue={x_title_gap}
+                    labelName="轴间距"
+                    labelNameStyle={{
+                      display: "inline-block",
+                      width: 86,
+                      paddingLeft: 25,
+                      marginRight: 35
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    inputAddonStyle={{
+                      marginTop: 25
+                    }}
+                    onBlur={e => this.inputBlur(e.target.value, "x_title_gap")}
+                    onChange={e =>
+                      this.inputChange(e.target.value, "x_title_gap")
+                    }
+                    placeholder="默认值为35，区间为[0-55]"
+                  />
                   <ThemeSetRotateComponent
                     rotateArr={rotateArr}
                     colorBg={x_label_color}
@@ -1170,6 +1359,115 @@ export default class NonLineRegPlot extends Component {
                           ? "x_label_rotate"
                           : "x_label_font";
                       this.selectChange(value, font, "xAxisSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  key="yAxisSet"
+                  header={
+                    <TooltipComponent content="Y轴设置" status={submitState} />
+                  }
+                  disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <ThemeSetComponent
+                    inputValue={y_title}
+                    colorBg={y_title_color}
+                    sizeValue={y_title_size}
+                    familyValue={y_title_font}
+                    colorClass="yAxisSet-title-color"
+                    inputChange={e =>
+                      this.selectChange(e.target.value, "y_title")
+                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "y_title_size" : "y_title_font";
+                      this.selectChange(value, font, "yAxisSet");
+                    }}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    titleStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5,
+                      marginRight: 10
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    colorWrapStyle={{
+                      paddingLeft: 10
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                  <InputAddonComponent
+                    inputValue={y_title_gap}
+                    labelName="轴间距"
+                    labelNameStyle={{
+                      display: "inline-block",
+                      width: 86,
+                      paddingLeft: 25,
+                      marginRight: 35
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    inputAddonStyle={{
+                      marginTop: 25
+                    }}
+                    onBlur={e => this.inputBlur(e.target.value, "y_title_gap")}
+                    onChange={e =>
+                      this.inputChange(e.target.value, "y_title_gap")
+                    }
+                    placeholder="默认值为70，区间为[0-150]"
+                  />
+                  <ThemeSetRotateComponent
+                    colorBg={y_label_color}
+                    sizeValue={y_label_size}
+                    familyValue={y_label_font}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    rotateHide={true}
+                    colorClass="yAxisSet-label-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "y_label_size"
+                          : type === "rotate"
+                          ? "y_label_rotate"
+                          : "y_label_font";
+                      this.selectChange(value, font, "yAxisSet");
                     }}
                     labelNameStyle={{
                       marginLeft: -5

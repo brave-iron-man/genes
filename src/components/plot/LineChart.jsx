@@ -180,11 +180,22 @@ export default class LineChart extends Component {
     x_title_font: "Arial",
     x_title_size: 12,
     x_title_color: "#000000",
-    // x_label_rotate: 0,
+    x_label_font: "Arial",
+    x_label_size: 12,
+    x_label_color: "#000000",
+    x_label_rotate: 0,
+
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 12,
-    y_title_color: "#000000"
+    y_title_color: "#000000",
+    y_label_font: "Arial",
+    y_label_size: 12,
+    y_label_color: "#000000",
+
+    legend_label_color: "#000000",
+    legend_label_font: "Arial",
+    legend_label_size: 12
   };
 
   componentDidMount() {
@@ -491,7 +502,6 @@ export default class LineChart extends Component {
         color: color[index % color.length]
       });
     });
-    console.log(legendColor);
     return { legendColor };
   };
 
@@ -573,6 +583,11 @@ export default class LineChart extends Component {
           "xAxisSet",
           "x_title_color"
         );
+        this.bindColpickMethods(
+          "#xAxisSet-label-color",
+          "xAxisSet",
+          "x_label_color"
+        );
       });
     }
     if (key.includes("yAxisSet")) {
@@ -581,6 +596,20 @@ export default class LineChart extends Component {
           "#yAxisSet-title-color",
           "yAxisSet",
           "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#yAxisSet-label-color",
+          "yAxisSet",
+          "y_label_color"
+        );
+      });
+    }
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#legendSet-label-color",
+          "legendSet",
+          "legend_label_color"
         );
       });
     }
@@ -728,11 +757,22 @@ export default class LineChart extends Component {
       x_title_font,
       x_title_size,
       x_title_color,
+      x_label_font,
+      x_label_size,
+      x_label_color,
       x_label_rotate,
+
       y_title,
       y_title_font,
       y_title_size,
-      y_title_color
+      y_title_color,
+      y_label_font,
+      y_label_size,
+      y_label_color,
+
+      legend_label_color,
+      legend_label_font,
+      legend_label_size
     } = this.state;
     Highcharts.error = function (code) {
       this.chartPlot = "failed";
@@ -767,7 +807,12 @@ export default class LineChart extends Component {
         enabled: true,
         layout: "vertical",
         align: "right",
-        verticalAlign: "middle"
+        verticalAlign: "middle",
+        itemStyle: {
+          color: legend_label_color,
+          fontSize: legend_label_size + "px",
+          fontFamily: legend_label_font
+        }
       },
       title: {
         text: main_title,
@@ -786,10 +831,19 @@ export default class LineChart extends Component {
             fontFamily: x_title_font,
             fontSize: x_title_size + "px"
           }
-        }
-        // label: {
-        //   rotation: x_label_rotate
-        // }
+        },
+        labels: {
+          style: {
+            color: x_label_color,
+            fontFamily: x_label_font,
+            fontSize: x_label_size + "px"
+          },
+          rotation: x_label_rotate
+        },
+        tickWidth: 1,
+        tickColor: "#666",
+        lineWidth: 1,
+        lineColor: "#666"
       },
       yAxis: {
         title: {
@@ -799,10 +853,23 @@ export default class LineChart extends Component {
             fontFamily: y_title_font,
             fontSize: y_title_size + "px"
           }
-        }
+        },
+        labels: {
+          style: {
+            color: y_label_color,
+            fontFamily: y_label_font,
+            fontSize: y_label_size + "px"
+          }
+        },
+        tickWidth: 1,
+        tickColor: "#666",
+        lineWidth: 1,
+        lineColor: "#666",
+        gridLineWidth: 0
       },
       plotOptions: {
         series: {
+          fillOpacity: 0.1,
           dashStyle: line_style,
           lineWidth: Number(line_width),
           label: {
@@ -854,12 +921,22 @@ export default class LineChart extends Component {
       x_title_font,
       x_title_size,
       x_title_color,
-      // x_label_rotate,
+      x_label_font,
+      x_label_size,
+      x_label_color,
+      x_label_rotate,
 
       y_title,
       y_title_font,
       y_title_size,
       y_title_color,
+      y_label_font,
+      y_label_size,
+      y_label_color,
+
+      legend_label_color,
+      legend_label_font,
+      legend_label_size,
 
       legendColor,
       modalVisible
@@ -1183,33 +1260,48 @@ export default class LineChart extends Component {
                       background: "#fff"
                     }}
                   />
-                  {/* <SelectComponent
-                    labelName="旋转角度"
-                    value={x_label_rotate}
-                    selectArr={rotateArr}
+                  <ThemeSetRotateComponent
+                    rotateArr={rotateArr}
+                    colorBg={x_label_color}
+                    sizeValue={x_label_size}
+                    familyValue={x_label_font}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    rotateValue={x_label_rotate}
+                    colorClass="xAxisSet-label-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "x_label_size"
+                          : type === "rotate"
+                          ? "x_label_rotate"
+                          : "x_label_font";
+                      this.selectChange(value, font, "xAxisSet");
+                    }}
                     labelNameStyle={{
-                      display: "inline-block",
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
                       width: 86,
-                      marginLeft: 5,
-                      marginRight: 10
+                      marginRight: 10,
+                      marginLeft: -5
                     }}
-                    selectStyle={{
-                      width: 210
+                    selectFontStyle={{
+                      width: 135
                     }}
-                    selectBox={{
-                      marginTop: 25
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
                     }}
-                    selectChange={value =>
-                      this.selectChange(value, "x_label_rotate")
-                    }
-                  /> */}
+                  />
                 </Panel>
                 <Panel
                   key="yAxisSet"
                   header={
                     <TooltipComponent content="Y轴设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     inputValue={y_title}
@@ -1251,6 +1343,82 @@ export default class LineChart extends Component {
                     }}
                     colorWrapStyle={{
                       paddingLeft: 10
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                  <ThemeSetRotateComponent
+                    colorBg={y_label_color}
+                    sizeValue={y_label_size}
+                    familyValue={y_label_font}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    rotateHide={true}
+                    colorClass="yAxisSet-label-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "y_label_size"
+                          : type === "rotate"
+                          ? "y_label_rotate"
+                          : "y_label_font";
+                      this.selectChange(value, font, "yAxisSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  key="legendSet"
+                  header={
+                    <TooltipComponent content="图例设置" status={submitState} />
+                  }
+                  disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <ThemeSetRotateComponent
+                    colorBg={legend_label_color}
+                    sizeValue={legend_label_size}
+                    familyValue={legend_label_font}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    rotateHide={true}
+                    colorClass="legendSet-label-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "legend_label_size"
+                          : type === "rotate"
+                          ? "legend_label_rotate"
+                          : "legend_label_font";
+                      this.selectChange(value, font, "legendSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
                     }}
                     colorTemplateStyle={{
                       width: 210,

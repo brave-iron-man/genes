@@ -6,6 +6,153 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "25537704",
+      "name": "polynomial",
+      "font_class": "polynomial",
+      "unicode": "e951",
+      "unicode_decimal": 59729
+    },
+    {
+      "icon_id": "25537705",
+      "name": "index",
+      "font_class": "index",
+      "unicode": "e952",
+      "unicode_decimal": 59730
+    },
+    {
+      "icon_id": "25537706",
+      "name": "logarithm",
+      "font_class": "logarithm",
+      "unicode": "e953",
+      "unicode_decimal": 59731
+    },
+    {
+      "icon_id": "25531045",
+      "name": "peitu",
+      "font_class": "peitu",
+      "unicode": "e950",
+      "unicode_decimal": 59728
+    },
+    {
+      "icon_id": "25525022",
+      "name": "non-linear_regression_plot",
+      "font_class": "non-linear_regression_plot",
+      "unicode": "e94f",
+      "unicode_decimal": 59727
+    },
+    {
+      "icon_id": "25525021",
+      "name": "line_chart",
+      "font_class": "line_chart",
+      "unicode": "e94e",
+      "unicode_decimal": 59726
+    },
+    {
+      "icon_id": "25524689",
+      "name": "g_polyline",
+      "font_class": "g_polyline",
+      "unicode": "e94d",
+      "unicode_decimal": 59725
+    },
+    {
+      "icon_id": "25524686",
+      "name": "polyline_area",
+      "font_class": "polyline_area",
+      "unicode": "e94a",
+      "unicode_decimal": 59722
+    },
+    {
+      "icon_id": "25524687",
+      "name": "g_polyline_area",
+      "font_class": "g_polyline_area",
+      "unicode": "e94b",
+      "unicode_decimal": 59723
+    },
+    {
+      "icon_id": "25524688",
+      "name": "polyline",
+      "font_class": "polyline",
+      "unicode": "e94c",
+      "unicode_decimal": 59724
+    },
+    {
+      "icon_id": "25462419",
+      "name": "icon_date",
+      "font_class": "icon_date",
+      "unicode": "e949",
+      "unicode_decimal": 59721
+    },
+    {
+      "icon_id": "25462354",
+      "name": "generate",
+      "font_class": "generate",
+      "unicode": "e948",
+      "unicode_decimal": 59720
+    },
+    {
+      "icon_id": "25462170",
+      "name": "g_Inquire",
+      "font_class": "g_Inquire",
+      "unicode": "e947",
+      "unicode_decimal": 59719
+    },
+    {
+      "icon_id": "25462169",
+      "name": "create",
+      "font_class": "create",
+      "unicode": "e946",
+      "unicode_decimal": 59718
+    },
+    {
+      "icon_id": "25462044",
+      "name": "g_create",
+      "font_class": "g_create",
+      "unicode": "e944",
+      "unicode_decimal": 59716
+    },
+    {
+      "icon_id": "25462049",
+      "name": "Inquire",
+      "font_class": "Inquire",
+      "unicode": "e945",
+      "unicode_decimal": 59717
+    },
+    {
+      "icon_id": "25461728",
+      "name": "logo_white_gcloud",
+      "font_class": "logo_white_gcloud",
+      "unicode": "e943",
+      "unicode_decimal": 59715
+    },
+    {
+      "icon_id": "25461392",
+      "name": "unit",
+      "font_class": "unit",
+      "unicode": "e93f",
+      "unicode_decimal": 59711
+    },
+    {
+      "icon_id": "25461393",
+      "name": "product_information",
+      "font_class": "product_information",
+      "unicode": "e940",
+      "unicode_decimal": 59712
+    },
+    {
+      "icon_id": "25461394",
+      "name": "data",
+      "font_class": "data",
+      "unicode": "e941",
+      "unicode_decimal": 59713
+    },
+    {
+      "icon_id": "25461395",
+      "name": "serial_number",
+      "font_class": "serial_number",
+      "unicode": "e942",
+      "unicode_decimal": 59714
+    },
+    {
       "icon_id": "25223953",
       "name": "error_line",
       "font_class": "error_line",
