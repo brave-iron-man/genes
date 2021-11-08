@@ -146,6 +146,9 @@ export default class ShareProject extends Component {
               </div>
               <div className="share-user-error">{shareUserErr}</div>
               <div className="suc-label-share">
+                <div className="sucl-share-tool">
+                  分享用户查看路径：【项目中心-》项目列表-》云分析-》共享项目】
+                </div>
                 <div className="sucl-share-title">
                   分享过的用户（*仅支持分享3个用户）
                 </div>
