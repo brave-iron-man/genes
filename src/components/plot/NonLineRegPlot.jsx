@@ -85,19 +85,22 @@ const blurObj = {
 const rotateArr = [0, 30, 45, 60, 90];
 const methodArr = [
   {
-    txt: "多项式",
+    icon: "icon-g_polynomial",
+    iconActive: "icon-polynomial1",
     value: "polynomial",
-    name: <IconFontSymbol icon="icon-polynomial" style={{ fontSize: 20 }} />
+    title: "多项式"
   },
   {
-    txt: "对数",
+    icon: "icon-g_logarithm",
+    iconActive: "icon-logarithm1",
     value: "logarithmic",
-    name: <IconFontSymbol icon="icon-index" style={{ fontSize: 20 }} />
+    title: "对数"
   },
   {
-    txt: "指数",
+    icon: "icon-g_index",
+    iconActive: "icon-index1",
     value: "exponential",
-    name: <IconFontSymbol icon="icon-logarithm" style={{ fontSize: 20 }} />
+    title: "指数"
   }
 ];
 
@@ -998,39 +1001,31 @@ export default class NonLineRegPlot extends Component {
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
-                  {/* <RadioWordwrap
-                    value={method}
+                  <MultiCheckedIconOtherComponent
                     labelName="回归方法"
-                    radioArr={methodArr}
-                    radioStyle={{
-                      paddingLeft: 25
-                    }}
+                    iconArr={methodArr}
+                    checkedValue={method}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 41
-                    }}
-                    radioGroupSubStyle={{
-                      marginBottom: 10
-                    }}
-                    radioChange={value => this.selectChange(value, "method")}
-                  /> */}
-                  <SelectComponent
-                    labelName="回归方法"
-                    value={method}
-                    selectArr={methodArr}
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
+                      minWidth: 86,
                       marginRight: 20
                     }}
-                    selectStyle={{
-                      width: 210
+                    iconStyle={{
+                      fontSize: 40
                     }}
-                    selectBox={{
-                      paddingLeft: 25
+                    iconContainerStyle={{
+                      // marginBottom: 15,
+                      marginRight: 24
                     }}
-                    selectChange={value => this.selectChange(value, "method")}
+                    multiCheckedIconStyle={{
+                      paddingLeft: 25,
+                      marginBottom: 0,
+                      alignItems: "center"
+                    }}
+                    multiChange={(value, index) =>
+                      this.selectChange(value, "method")
+                    }
                   />
                   <InputAddonComponent
                     inputValue={order}

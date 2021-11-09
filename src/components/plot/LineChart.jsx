@@ -70,14 +70,14 @@ const rotateArr = [0, 30, 45, 60, 90, 270];
 
 const typeArr = [
   {
-    icon: "icon-group_box_line_1",
-    iconActive: "icon-group_box_line",
+    icon: "icon-polyline",
+    iconActive: "icon-g_polyline",
     value: "line",
     title: "线图"
   },
   {
-    icon: "icon-a-g_groupboxline",
-    iconActive: "icon-a-verticalgroupingboxline",
+    icon: "icon-g_polyline_area",
+    iconActive: "icon-polyline_area",
     value: "area",
     title: "面积图"
   }
@@ -140,29 +140,8 @@ export default class LineChart extends Component {
     zoomIn: false,
     columns: [],
     dataSource: [],
-    plot_data: [
-      {
-        name: "实施人员",
-        data: [43934, 52503, 57177, 69658, 97031, 119931, 137133, 154175]
-      },
-      {
-        name: "工人",
-        data: [24916, 24064, 29742, 29851, 32490, 30282, 38121, 40434]
-      },
-      {
-        name: "销售",
-        data: [11744, 17722, 16005, 19771, 20185, 24377, 32147, 39387]
-      },
-      {
-        name: "项目开发",
-        data: [null, null, 7988, 12169, 15112, 22452, 34400, 34227]
-      },
-      {
-        name: "其他",
-        data: [12908, 5948, 8105, 11248, 8989, 11816, 18274, 18111]
-      }
-    ],
-    category: ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月"],
+    plot_data: [],
+    category: [],
     legendColor: [],
     modalVisible: false,
     colorArr: discreteColorsCollection["NPG"],

@@ -6,32 +6,46 @@
   "description": "",
   "glyphs": [
     {
-      "icon_id": "25537704",
-      "name": "polynomial",
-      "font_class": "polynomial",
-      "unicode": "e951",
-      "unicode_decimal": 59729
-    },
-    {
-      "icon_id": "25537705",
-      "name": "index",
-      "font_class": "index",
-      "unicode": "e952",
-      "unicode_decimal": 59730
-    },
-    {
-      "icon_id": "25537706",
+      "icon_id": "25547622",
       "name": "logarithm",
-      "font_class": "logarithm",
-      "unicode": "e953",
-      "unicode_decimal": 59731
+      "font_class": "logarithm1",
+      "unicode": "e954",
+      "unicode_decimal": 59732
     },
     {
-      "icon_id": "25531045",
-      "name": "peitu",
-      "font_class": "peitu",
-      "unicode": "e950",
-      "unicode_decimal": 59728
+      "icon_id": "25547623",
+      "name": "polynomial",
+      "font_class": "polynomial1",
+      "unicode": "e955",
+      "unicode_decimal": 59733
+    },
+    {
+      "icon_id": "25547624",
+      "name": "index",
+      "font_class": "index1",
+      "unicode": "e956",
+      "unicode_decimal": 59734
+    },
+    {
+      "icon_id": "25547625",
+      "name": "g_logarithm",
+      "font_class": "g_logarithm",
+      "unicode": "e957",
+      "unicode_decimal": 59735
+    },
+    {
+      "icon_id": "25547626",
+      "name": "g_polynomial",
+      "font_class": "g_polynomial",
+      "unicode": "e958",
+      "unicode_decimal": 59736
+    },
+    {
+      "icon_id": "25547627",
+      "name": "g_index",
+      "font_class": "g_index",
+      "unicode": "e959",
+      "unicode_decimal": 59737
     },
     {
       "icon_id": "25525022",
@@ -81,76 +95,6 @@
       "font_class": "icon_date",
       "unicode": "e949",
       "unicode_decimal": 59721
-    },
-    {
-      "icon_id": "25462354",
-      "name": "generate",
-      "font_class": "generate",
-      "unicode": "e948",
-      "unicode_decimal": 59720
-    },
-    {
-      "icon_id": "25462170",
-      "name": "g_Inquire",
-      "font_class": "g_Inquire",
-      "unicode": "e947",
-      "unicode_decimal": 59719
-    },
-    {
-      "icon_id": "25462169",
-      "name": "create",
-      "font_class": "create",
-      "unicode": "e946",
-      "unicode_decimal": 59718
-    },
-    {
-      "icon_id": "25462044",
-      "name": "g_create",
-      "font_class": "g_create",
-      "unicode": "e944",
-      "unicode_decimal": 59716
-    },
-    {
-      "icon_id": "25462049",
-      "name": "Inquire",
-      "font_class": "Inquire",
-      "unicode": "e945",
-      "unicode_decimal": 59717
-    },
-    {
-      "icon_id": "25461728",
-      "name": "logo_white_gcloud",
-      "font_class": "logo_white_gcloud",
-      "unicode": "e943",
-      "unicode_decimal": 59715
-    },
-    {
-      "icon_id": "25461392",
-      "name": "unit",
-      "font_class": "unit",
-      "unicode": "e93f",
-      "unicode_decimal": 59711
-    },
-    {
-      "icon_id": "25461393",
-      "name": "product_information",
-      "font_class": "product_information",
-      "unicode": "e940",
-      "unicode_decimal": 59712
-    },
-    {
-      "icon_id": "25461394",
-      "name": "data",
-      "font_class": "data",
-      "unicode": "e941",
-      "unicode_decimal": 59713
-    },
-    {
-      "icon_id": "25461395",
-      "name": "serial_number",
-      "font_class": "serial_number",
-      "unicode": "e942",
-      "unicode_decimal": 59714
     },
     {
       "icon_id": "25223953",
