@@ -1072,6 +1072,51 @@ export default class LineChart extends Component {
                       this.selectChange(value, "type")
                     }
                   />
+                  <NodeSizeInput
+                    endMax={1}
+                    step={0.1}
+                    // startMin={0.1}
+                    // sliderMin={0.1}
+                    sliderMax={1}
+                    labelName="透明度"
+                    sliderValue={Number(fillOpacity)}
+                    sliderChange={value =>
+                      this.selectChange(value, "fillOpacity", "slider")
+                    }
+                    inputValue={fillOpacity.toString()}
+                    inputBlur={e => {
+                      this.inputBlur(e.target.value, "fillOpacity");
+                    }}
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "fillOpacity", "input")
+                    }
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeStyle={{
+                      display: type === "area" ? "flex" : "none",
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7,
+                      marginLeft: -10
+                    }}
+                    labelNameStyle={{
+                      marginRight: 9,
+                      marginTop: -6
+                    }}
+                    inputStyle={{ width: 62 }}
+                    sliderStyle={{
+                      width: 230
+                    }}
+                    inputWrapStyle={{
+                      width: 230
+                    }}
+                  />
                   <SelectComponent
                     labelName="线条样式"
                     value={line_style}
@@ -1135,51 +1180,6 @@ export default class LineChart extends Component {
                       this.inputChange(e.target.value, "symbol_radius")
                     }
                     placeholder="默认值为1，区间为[1-10]"
-                  />
-                  <NodeSizeInput
-                    endMax={1}
-                    step={0.1}
-                    // startMin={0.1}
-                    // sliderMin={0.1}
-                    sliderMax={1}
-                    labelName="透明度"
-                    sliderValue={Number(fillOpacity)}
-                    sliderChange={value =>
-                      this.selectChange(value, "fillOpacity", "slider")
-                    }
-                    inputValue={fillOpacity.toString()}
-                    inputBlur={e => {
-                      this.inputBlur(e.target.value, "fillOpacity");
-                    }}
-                    inputChange={e =>
-                      this.inputChange(e.target.value, "fillOpacity", "input")
-                    }
-                    radioStyle={{
-                      display: "none"
-                    }}
-                    iconStyle={{
-                      display: "none"
-                    }}
-                    nodeSizeStyle={{
-                      marginTop: 25,
-                      paddingLeft: 25
-                    }}
-                    nodeSizeWrap={{
-                      marginTop: -7,
-                      marginLeft: -10
-                    }}
-                    labelNameStyle={{
-                      marginRight: 9,
-                      marginTop: -6,
-                      paddingLeft: 10
-                    }}
-                    inputStyle={{ width: 62 }}
-                    sliderStyle={{
-                      width: 230
-                    }}
-                    inputWrapStyle={{
-                      width: 230
-                    }}
                   />
                 </Panel>
                 <Panel
