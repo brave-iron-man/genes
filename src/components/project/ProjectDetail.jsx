@@ -156,7 +156,8 @@ const plotRoute = [
   "ErrorLinePlot",
   "PosNegBarplot",
   "NonLineRegPlot",
-  "LineChart"
+  "LineChart",
+  "CircleStackPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

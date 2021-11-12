@@ -66,6 +66,7 @@ HighchartsMore(Highcharts);
 let timer = null;
 let timerSelect = null;
 const lineRe = /^([1-9]|10)?$/;
+const areaRe = /^(0(\.[0-9]?)?|1)?$/;
 const rotateArr = [0, 30, 45, 60, 90, 270];
 
 const typeArr = [
@@ -121,7 +122,8 @@ const linestyleArr = [
 
 const blurObj = {
   line_width: 1,
-  symbol_radius: 4
+  symbol_radius: 4,
+  fillOpacity: 0.2
 };
 
 export default class LineChart extends Component {
@@ -151,6 +153,8 @@ export default class LineChart extends Component {
     line_style: "solid",
     line_width: 1,
     symbol_radius: 4,
+    fillOpacity: 0.4,
+
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
@@ -529,6 +533,8 @@ export default class LineChart extends Component {
   inputChange = (value, type) => {
     if (type === "line_width" || type === "symbol_radius") {
       if (!lineRe.test(value)) return;
+    } else if (type === "fillOpacity") {
+      if (!areaRe.test(value)) return;
     }
     this.setState(
       {
@@ -728,6 +734,7 @@ export default class LineChart extends Component {
       line_style,
       line_width,
       symbol_radius,
+      fillOpacity,
       main_title,
       main_title_font,
       main_title_size,
@@ -848,7 +855,7 @@ export default class LineChart extends Component {
       },
       plotOptions: {
         series: {
-          fillOpacity: 0.1,
+          fillOpacity: Number(fillOpacity),
           dashStyle: line_style,
           lineWidth: Number(line_width),
           label: {
@@ -890,6 +897,7 @@ export default class LineChart extends Component {
       line_style,
       line_width,
       symbol_radius,
+      fillOpacity,
 
       main_title,
       main_title_font,
@@ -1127,6 +1135,51 @@ export default class LineChart extends Component {
                       this.inputChange(e.target.value, "symbol_radius")
                     }
                     placeholder="默认值为1，区间为[1-10]"
+                  />
+                  <NodeSizeInput
+                    endMax={1}
+                    step={0.1}
+                    // startMin={0.1}
+                    // sliderMin={0.1}
+                    sliderMax={1}
+                    labelName="透明度"
+                    sliderValue={Number(fillOpacity)}
+                    sliderChange={value =>
+                      this.selectChange(value, "fillOpacity", "slider")
+                    }
+                    inputValue={fillOpacity.toString()}
+                    inputBlur={e => {
+                      this.inputBlur(e.target.value, "fillOpacity");
+                    }}
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "fillOpacity", "input")
+                    }
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7,
+                      marginLeft: -10
+                    }}
+                    labelNameStyle={{
+                      marginRight: 9,
+                      marginTop: -6,
+                      paddingLeft: 10
+                    }}
+                    inputStyle={{ width: 62 }}
+                    sliderStyle={{
+                      width: 230
+                    }}
+                    inputWrapStyle={{
+                      width: 230
+                    }}
                   />
                 </Panel>
                 <Panel

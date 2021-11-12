@@ -295,6 +295,10 @@ const AsyncLineChart = asyncComponent(() =>
   import("../components/plot/LineChart")
 );
 
+const AsyncCircleStackPlot = asyncComponent(() =>
+  import("../components/plot/CircleStackPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -529,6 +533,11 @@ class ChartRouter extends React.Component {
           component={AsyncNonLineRegPlot}
         />
         <Route exact path="/chart/LineChart" component={AsyncLineChart} />
+        <Route
+          exact
+          path="/chart/CircleStackPlot"
+          component={AsyncCircleStackPlot}
+        />
       </Switch>
     );
   }
