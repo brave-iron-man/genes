@@ -1098,7 +1098,7 @@ export default class LineChart extends Component {
                     }}
                     nodeSizeStyle={{
                       display: type === "area" ? "flex" : "none",
-                      marginTop: 25,
+                      marginTop: 30,
                       paddingLeft: 25
                     }}
                     nodeSizeWrap={{
