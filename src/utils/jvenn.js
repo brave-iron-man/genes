@@ -31,8 +31,8 @@ let legend_button;
 let C2S = window.C2S;
 const jvenndownloadIcon =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAUCAYAAACEYr13AAABDklEQVQ4T+2TsU7DMBCG/QeEmDP5ffIEDAkDEoIB2wPyBBvDSbDRBXWIjyViqFSx9LHyAJkQgkNGtGpD0kSwdKg33/3+5Lv/Dqp1mNkrpZ7a8XgXEe+cm67nsAeoHehBCOEewF2XbUMxEXn4LiGE8AjgZujBel5EJs6521UPmDkOyPUYCICpMSYO3EYTEUJgAFcDkGdrrV1qNlwgokRrXQE474G8GGMuAUgnIAbzPD/IsmwG4LQFmdd1fUZEn1t3ISaJ6FBr/Qrg5GeJFmma5kVRfLR/9muQlgIiOtJaL+ISRpC19r2rrF5AFFdVddw0jXjv3/oauxUwytKyLC/GCLs0SZIImHllyV9A/wZ8ASlvfx7cfxlRAAAAAElFTkSuQmCC";
-(function($) {
-  $.fn.jvenn = function(options) {
+(function ($) {
+  $.fn.jvenn = function (options) {
     // font-family不能是中文，否则下载就会报错
     var defaults = {
       series: [
@@ -60,7 +60,7 @@ const jvenndownloadIcon =
           ]
         }
       ],
-      fnClickCallback: function() {
+      fnClickCallback: function () {
         var value = "";
         if (this.listnames.length === 1) {
           value += "Elements only in ";
@@ -114,7 +114,8 @@ const jvenndownloadIcon =
       ]
     };
     var opts = $.extend(defaults, options),
-      __canvasWidth = 600,
+      __canvasWidth = 500,
+      // __canvasWidth = 600,
       __canvasHeight = 500,
       // __canvasWidth = 500,
       // __canvasHeight = 415,
@@ -4336,7 +4337,7 @@ const jvenndownloadIcon =
       var i = 1;
       var hide = "";
       var div_legend = '<div class="module-legend">';
-      $("*[id^=" + cpref + "-label]").each(function() {
+      $("*[id^=" + cpref + "-label]").each(function () {
         div_legend +=
           '<div id="' +
           cpref +
@@ -4359,28 +4360,20 @@ const jvenndownloadIcon =
       $t.append(div_legend);
 
       $("*[id^=" + cpref + "-item]").hover(
-        function() {
+        function () {
           $(this).css("opacity", 0.75);
           $(this).css("box-shadow", "0px 0px 8px 1px lightgrey");
         },
-        function() {
-          if (
-            $(this)
-              .children("span")
-              .text() === "off"
-          ) {
+        function () {
+          if ($(this).children("span").text() === "off") {
             $(this).css("opacity", 0.5);
           }
           $(this).css("box-shadow", "none");
         }
       );
-      $("*[id^=" + cpref + "-item]").click(function() {
+      $("*[id^=" + cpref + "-item]").click(function () {
         var visible_id = null;
-        if (
-          $(this)
-            .children("span")
-            .text() === "off"
-        ) {
+        if ($(this).children("span").text() === "off") {
           visible_id = select($(this).attr("name"));
         } else {
           visible_id = unselect($(this).attr("name"));
@@ -4494,17 +4487,17 @@ const jvenndownloadIcon =
 
       if (!opts.disableClick) {
         // Add some eventlistener
-        $("*[id^=" + cpref + "-resultC]").mouseover(function() {
+        $("*[id^=" + cpref + "-resultC]").mouseover(function () {
           $(this).addClass("number-over");
         });
-        $("*[id^=" + cpref + "-resultC]").mouseout(function() {
+        $("*[id^=" + cpref + "-resultC]").mouseout(function () {
           $(this).removeClass("number-over");
         });
         $("*[id^=" + cpref + "-resultC]").click(opts.fnClickCallback);
       }
 
       // Add info to the number
-      $("*[id^=" + cpref + "-resultC]").each(function() {
+      $("*[id^=" + cpref + "-resultC]").each(function () {
         this.listnames = new Array();
         for (var i = cpref.length + 7; i < $(this).attr("id").length; i++) {
           if (
@@ -4534,7 +4527,7 @@ const jvenndownloadIcon =
     // Return an Array with number of common and specific element (x in 1 class, y in 2 class...)
     function countByNbClass() {
       var data = new Array(0, 0, 0, 0, 0, 0);
-      $("*[id^=" + cpref + "-resultC]").each(function() {
+      $("*[id^=" + cpref + "-resultC]").each(function () {
         var n = 0;
         for (var i = cpref.length + 7; i < $(this).attr("id").length; i++) {
           n +=
@@ -4544,9 +4537,7 @@ const jvenndownloadIcon =
         }
         var val = $(this).text();
         if (val === "?") {
-          val = $(this)
-            .children("span")
-            .attr("title");
+          val = $(this).children("span").attr("title");
         }
         data[n - 1] += parseInt(val);
       });
@@ -4556,7 +4547,7 @@ const jvenndownloadIcon =
     // Return an Array with size of each class
     function sizeOfClass() {
       var data = new Array(0, 0, 0, 0, 0, 0);
-      $("*[id^=" + cpref + "-resultC]").each(function() {
+      $("*[id^=" + cpref + "-resultC]").each(function () {
         for (var i = cpref.length + 7; i < $(this).attr("id").length; i++) {
           if (
             $(this)
@@ -4565,9 +4556,7 @@ const jvenndownloadIcon =
           ) {
             var val = $(this).text();
             if (val === "?") {
-              val = $(this)
-                .children("span")
-                .attr("title");
+              val = $(this).children("span").attr("title");
             }
             data[i - (cpref.length + 7)] += parseInt(val);
           }
@@ -4808,7 +4797,7 @@ const jvenndownloadIcon =
       }
 
       // Add info to the number
-      $("*[id^=" + cpref + "-resultC]").each(function() {
+      $("*[id^=" + cpref + "-resultC]").each(function () {
         this.listnames = new Array();
         for (var i = cpref.length + 7; i < $(this).attr("id").length; i++) {
           if (
@@ -4860,10 +4849,10 @@ const jvenndownloadIcon =
           this.list = opts.series[0].data[cvalue];
           if (!opts.disableClick) {
             // Add some eventlistener
-            $(this).mouseover(function() {
+            $(this).mouseover(function () {
               $(this).addClass("number-over");
             });
-            $(this).mouseout(function() {
+            $(this).mouseout(function () {
               $(this).removeClass("number-over");
             });
             $(this).click(opts.fnClickCallback);
@@ -4989,12 +4978,12 @@ const jvenndownloadIcon =
 
       var select_form = $("#" + cpref + "-export-menu");
       var ceColorOri = $("#" + cpref + "-canvasExport").css("background");
-      $("#" + cpref + "-format-png").click(function(event) {
+      $("#" + cpref + "-format-png").click(function (event) {
         var value;
         $("#" + cpref + "-canvasExport").css("background", ceColorOri);
         $("#" + cpref + "-canvasExport").css("border-color", "white");
         $("#" + cpref + "-canvasExport").hover(
-          function() {
+          function () {
             $(this).css(
               "background",
               "linear-gradient(to bottom, white, #AECEFF) repeat scroll 0 0 transparent"
@@ -5002,7 +4991,7 @@ const jvenndownloadIcon =
             $(this).css("border", "1px solid #6688AA");
             $(this).css("border-radius", "3px");
           },
-          function() {
+          function () {
             $(this).css("background", ceColorOri);
             $(this).css("border-color", "white");
           }
@@ -5018,13 +5007,9 @@ const jvenndownloadIcon =
           $expDiv = $("<div></div>");
         $expDiv.append(__context.getSerializedSvg(true));
         // console.log($expDiv.html());
-        $("[id^=" + cpref + "-resultC]").each(function() {
+        $("[id^=" + cpref + "-resultC]").each(function () {
           if ($(this).css("display") !== "none") {
-            if (
-              $(this)
-                .html()
-                .indexOf("<span") === 0
-            ) {
+            if ($(this).html().indexOf("<span") === 0) {
               value = "?";
             } else {
               value = $(this).html();
@@ -5048,7 +5033,7 @@ const jvenndownloadIcon =
               );
           }
         });
-        $("[id^=" + cpref + "-label]").each(function() {
+        $("[id^=" + cpref + "-label]").each(function () {
           $expDiv
             .children("svg")
             .children("g")
@@ -5073,9 +5058,9 @@ const jvenndownloadIcon =
         );
         img.setAttribute("height", "700px");
         img.setAttribute("width", "500px");
-        img.onload = function() {
+        img.onload = function () {
           // export_ctx.drawImage(img, 50, 42);
-          export_ctx.fillStyle = "#fff";
+          // export_ctx.fillStyle = "#fff";
           export_ctx.fillRect(0, 0, 500, 700);
           export_ctx.drawImage(img, 0, 0);
           var export_img = export_canvas.toDataURL("image/png");
@@ -5084,12 +5069,12 @@ const jvenndownloadIcon =
           $("#" + cpref + "-data-export")[0].click();
         };
       });
-      $("#" + cpref + "-format-svg").click(function(event) {
+      $("#" + cpref + "-format-svg").click(function (event) {
         var value;
         $("#" + cpref + "-canvasExport").css("background", ceColorOri);
         $("#" + cpref + "-canvasExport").css("border-color", "white");
         $("#" + cpref + "-canvasExport").hover(
-          function() {
+          function () {
             $(this).css(
               "background",
               "linear-gradient(to bottom, white, #AECEFF) repeat scroll 0 0 transparent"
@@ -5097,7 +5082,7 @@ const jvenndownloadIcon =
             $(this).css("border", "1px solid #6688AA");
             $(this).css("border-radius", "3px");
           },
-          function() {
+          function () {
             $(this).css("background", ceColorOri);
             $(this).css("border-color", "white");
           }
@@ -5107,13 +5092,9 @@ const jvenndownloadIcon =
         var $expDiv = $("<div></div>");
         $expDiv.append(__context.getSerializedSvg(true));
 
-        $("[id^=" + cpref + "-resultC]").each(function() {
+        $("[id^=" + cpref + "-resultC]").each(function () {
           if ($(this).css("display") !== "none") {
-            if (
-              $(this)
-                .html()
-                .indexOf("<span") === 0
-            ) {
+            if ($(this).html().indexOf("<span") === 0) {
               value = "?";
             } else {
               value = $(this).html();
@@ -5136,7 +5117,7 @@ const jvenndownloadIcon =
               );
           }
         });
-        $("[id^=" + cpref + "-label]").each(function() {
+        $("[id^=" + cpref + "-label]").each(function () {
           $expDiv
             .children("svg")
             .children("g")
@@ -5162,11 +5143,11 @@ const jvenndownloadIcon =
         $("#" + cpref + "-data-export").attr("download", "venn.svg");
         $("#" + cpref + "-data-export")[0].click();
       });
-      $("#" + cpref + "-format-csv").click(function(event) {
+      $("#" + cpref + "-format-csv").click(function (event) {
         $("#" + cpref + "-canvasExport").css("background", ceColorOri);
         $("#" + cpref + "-canvasExport").css("border-color", "white");
         $("#" + cpref + "-canvasExport").hover(
-          function() {
+          function () {
             $(this).css(
               "background",
               "linear-gradient(to bottom, white, #AECEFF) repeat scroll 0 0 transparent"
@@ -5174,7 +5155,7 @@ const jvenndownloadIcon =
             $(this).css("border", "1px solid #6688AA");
             $(this).css("border-radius", "3px");
           },
-          function() {
+          function () {
             $(this).css("background", ceColorOri);
             $(this).css("border-color", "white");
           }
@@ -5182,7 +5163,7 @@ const jvenndownloadIcon =
         select_form.hide();
         var rawData = new Array(),
           comma = false;
-        $("*[id^=" + cpref + "-resultC]").each(function() {
+        $("*[id^=" + cpref + "-resultC]").each(function () {
           if (!this.empty) {
             var currentRow = new Array(),
               tmpline = this.listnames.join("|");
@@ -5209,7 +5190,7 @@ const jvenndownloadIcon =
           csvContent +=
             "##\n## Warning: comma(s) have been replaced by underscore(s)\n##\n";
         }
-        transpose(rawData).forEach(function(infoArray, index) {
+        transpose(rawData).forEach(function (infoArray, index) {
           csvContent += infoArray.join(",") + "\n";
         });
         var encodedUri = encodeURI(csvContent);
@@ -5217,7 +5198,7 @@ const jvenndownloadIcon =
         $("#" + cpref + "-data-export").attr("download", "jVenn.csv");
         $("#" + cpref + "-data-export")[0].click();
       });
-      $("#" + cpref + "-canvasExport").click(function(event) {
+      $("#" + cpref + "-canvasExport").click(function (event) {
         $(this).css(
           "background",
           "linear-gradient(to bottom, #AECEFF, white) repeat scroll 0 0 transparent"
@@ -5226,12 +5207,12 @@ const jvenndownloadIcon =
         $("#" + cpref + "-canvasExport").unbind("mouseenter mouseleave");
         select_form.show();
         if (select_form.is(":visible")) {
-          $(document).mouseup(function(event) {
+          $(document).mouseup(function (event) {
             if (select_form.has(event.target).length === 0) {
               $("#" + cpref + "-canvasExport").css("background", ceColorOri);
               $("#" + cpref + "-canvasExport").css("border-color", "white");
               $("#" + cpref + "-canvasExport").hover(
-                function() {
+                function () {
                   $(this).css(
                     "background",
                     "linear-gradient(to bottom, white, #AECEFF) repeat scroll 0 0 transparent"
@@ -5239,7 +5220,7 @@ const jvenndownloadIcon =
                   $(this).css("border", "1px solid #6688AA");
                   $(this).css("border-radius", "3px");
                 },
-                function() {
+                function () {
                   $(this).css("background", ceColorOri);
                   $(this).css("border-color", "white");
                 }
@@ -5250,18 +5231,18 @@ const jvenndownloadIcon =
         }
         var colorOrig = $("div[id^=" + cpref + "-format-]").css("background");
         $("div[id^=" + cpref + "-format-]").hover(
-          function() {
+          function () {
             $(this).css("background", "rgba(69,114,165,0.75)");
             $(this).css("color", "white");
           },
-          function() {
+          function () {
             $(this).css("background", colorOrig);
             $(this).css("color", "");
           }
         );
       });
       $("#" + cpref + "-canvasExport").hover(
-        function() {
+        function () {
           $(this).css(
             "background",
             "linear-gradient(to bottom, white, #AECEFF) repeat scroll 0 0 transparent"
@@ -5269,7 +5250,7 @@ const jvenndownloadIcon =
           $(this).css("border", "1px solid #6688AA");
           $(this).css("border-radius", "3px");
         },
-        function() {
+        function () {
           $(this).css("background", ceColorOri);
           $(this).css("border-color", "white");
         }
@@ -5280,7 +5261,7 @@ const jvenndownloadIcon =
       var init = init === null ? true : init;
       var unselected_idx = null;
       // Find group index
-      $("*[id^=" + cpref + "-label]").each(function() {
+      $("*[id^=" + cpref + "-label]").each(function () {
         if ($(this).html() === unselected_name) {
           $(this).css("opacity", 0.1);
           $(this).removeClass("is-selected");
@@ -5295,7 +5276,7 @@ const jvenndownloadIcon =
       legend_button.children("span").text("off");
       // Change visibility
       var visible_id = cpref + "-resultC000000";
-      $(".is-selected").each(function() {
+      $(".is-selected").each(function () {
         var id = $(this).attr("id");
         var replace_pos = cpref.length + 7 + parseInt(id.charAt(id.length - 1));
         visible_id =
@@ -5305,15 +5286,15 @@ const jvenndownloadIcon =
       });
       if (visible_id === cpref + "-resultC000000" && init) {
         // 0 selected element and init
-        $("*[id^=" + cpref + "-resultC]").each(function() {
+        $("*[id^=" + cpref + "-resultC]").each(function () {
           $(this).css("opacity", 1);
         });
-        $("*[id^=" + cpref + "-label]").each(function() {
+        $("*[id^=" + cpref + "-label]").each(function () {
           $(this).css("opacity", 0.6);
         });
       } else {
         // At least one selected element or non-init
-        $("*[id^=" + cpref + "-resultC]").each(function() {
+        $("*[id^=" + cpref + "-resultC]").each(function () {
           if ($(this).attr("id") === visible_id) {
             $(this).css("opacity", 1);
           } else {
@@ -5327,7 +5308,7 @@ const jvenndownloadIcon =
     function select(selected_name) {
       var selected_idx = null;
       // Find group index and show label
-      $("*[id^=" + cpref + "-label]").each(function() {
+      $("*[id^=" + cpref + "-label]").each(function () {
         if ($(this).html() === selected_name) {
           $(this).css("opacity", 0.6);
           $(this).addClass("is-selected");
@@ -5345,7 +5326,7 @@ const jvenndownloadIcon =
       legend_button.children("span").text("on");
       // Change count visibility
       var visible_idx = cpref + "-resultC000000";
-      $(".is-selected").each(function() {
+      $(".is-selected").each(function () {
         var id = $(this).attr("id");
         var replace_pos = cpref.length + 7 + parseInt(id.charAt(id.length - 1));
         visible_idx =
@@ -5353,7 +5334,7 @@ const jvenndownloadIcon =
           1 +
           visible_idx.substr(replace_pos + 1);
       });
-      $("*[id^=" + cpref + "-resultC]").each(function() {
+      $("*[id^=" + cpref + "-resultC]").each(function () {
         if ($(this).attr("id") === visible_idx) {
           $(this).css("opacity", 1);
         } else {
@@ -5368,7 +5349,7 @@ const jvenndownloadIcon =
       var groups_status = new Array();
       var visible_id = cpref + "-resultC000000";
       var nb_find = 0;
-      $("*[id^=" + cpref + "-label]").each(function() {
+      $("*[id^=" + cpref + "-label]").each(function () {
         if ($(this).html() !== "") {
           groups_status[$(this).html()] = "unselected";
         }
@@ -5384,7 +5365,7 @@ const jvenndownloadIcon =
         // Find selected
         var listnames = null;
         var perfect_match = false;
-        $("*[id^=" + cpref + "-resultC]:not(.number-empty)").each(function() {
+        $("*[id^=" + cpref + "-resultC]:not(.number-empty)").each(function () {
           for (var idx = 0; idx < this.list.length && !perfect_match; idx++) {
             if (this.list[idx].indexOf(val) !== -1) {
               if (this.list[idx] === val) {
@@ -5449,7 +5430,7 @@ const jvenndownloadIcon =
 
     // Container prefix need for multiple jvenn on the same page
     var cpref = $(this).attr("id");
-    this.each(function() {
+    this.each(function () {
       var $t = $(this);
       var extraheight = 0;
       if (opts.displayStat) {
@@ -5788,7 +5769,7 @@ const jvenndownloadIcon =
       __context = new C2S("100%", "100%");
       // __context = new C2S(__canvasWidth,__canvasHeight);
       // init with 0
-      $("*[id^=" + cpref + "-resultC]").each(function() {
+      $("*[id^=" + cpref + "-resultC]").each(function () {
         $(this).html(0);
         $(this).addClass("number-empty");
         $(this).css({
@@ -5797,7 +5778,7 @@ const jvenndownloadIcon =
           "font-family": opts.fontFamily
         });
       });
-      $("*[id^=" + cpref + "-label]").each(function() {
+      $("*[id^=" + cpref + "-label]").each(function () {
         $(this).css({
           "font-family": opts.classFontFamily,
           "font-size": opts.classFontSize
@@ -5816,7 +5797,7 @@ const jvenndownloadIcon =
         fillCountVenn();
       }
       if (opts.searchInput !== null) {
-        opts.searchInput.keyup(function() {
+        opts.searchInput.keyup(function () {
           search(opts.searchInput.val(), opts.searchMinSize);
         });
       }
@@ -5840,14 +5821,10 @@ const jvenndownloadIcon =
       }
       // number hover action
       $("*[id^=" + cpref + "-resultC]").hover(
-        function() {
+        function () {
           var activeleg = false;
-          $("*[id^=" + cpref + "-item]").each(function() {
-            if (
-              $(this)
-                .children("span")
-                .text() === "on"
-            ) {
+          $("*[id^=" + cpref + "-item]").each(function () {
+            if ($(this).children("span").text() === "on") {
               activeleg = true;
             }
           });
@@ -5858,14 +5835,14 @@ const jvenndownloadIcon =
           if (!activeleg && !activesearch && $(this).text() !== "") {
             var labels = this.listnames;
             var current = this;
-            $("*[id^=" + cpref + "-label]").each(function() {
+            $("*[id^=" + cpref + "-label]").each(function () {
               if (labels.indexOf($(this).text()) < 0) {
                 $(this).css("opacity", 0.1);
               } else {
                 $(this).css("opacity", 0.6);
               }
             });
-            $("*[id^=" + cpref + "-resultC]").each(function() {
+            $("*[id^=" + cpref + "-resultC]").each(function () {
               if (this !== current) {
                 $(this).css("opacity", 0.1);
               }
@@ -5881,14 +5858,10 @@ const jvenndownloadIcon =
             }
           }
         },
-        function() {
+        function () {
           var activeleg = false;
-          $("*[id^=" + cpref + "-item]").each(function() {
-            if (
-              $(this)
-                .children("span")
-                .text() === "on"
-            ) {
+          $("*[id^=" + cpref + "-item]").each(function () {
+            if ($(this).children("span").text() === "on") {
               activeleg = true;
             }
           });
@@ -5898,10 +5871,10 @@ const jvenndownloadIcon =
           }
           if (!activeleg && !activesearch && $(this).text() !== "") {
             var labels = this.listnames;
-            $("*[id^=" + cpref + "-label]").each(function() {
+            $("*[id^=" + cpref + "-label]").each(function () {
               $(this).css("opacity", 0.5);
             });
-            $("*[id^=" + cpref + "-resultC]").each(function() {
+            $("*[id^=" + cpref + "-resultC]").each(function () {
               $(this).css("opacity", 1);
             });
             clearCanvas();
