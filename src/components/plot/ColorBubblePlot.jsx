@@ -434,19 +434,19 @@ class ColorBubblePlot extends Component {
             gridLineWidth: chartParam.grid ? 1 : 0
           }
         });
-      } else if (name == "grid") {
-        this.Highcharts.update({
-          colorAxis: {
-            minColor: chartParam.minColor,
-            maxColor: chartParam.maxColor
-          }
-        });
-      } else {
+      } else if (name == "opacity") {
         this.Highcharts.update({
           plotOptions: {
             bubble: {
               opacity: chartParam.opacity
             }
+          }
+        });
+      } else {
+        this.Highcharts.update({
+          colorAxis: {
+            minColor: chartParam.minColor,
+            maxColor: chartParam.maxColor
           }
         });
       }
@@ -606,23 +606,22 @@ class ColorBubblePlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    return false;
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-      if (res.data.code === 2000) {
-        this.setState(
-          {
-            project_id: res.data.project_id,
-            submitState: 1,
-            tab: 1
-          },
-          () => {
-            this.saveArg();
-          }
-        );
-      } else {
-        message.error(res.data.message);
-      }
-    });
+    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    //   if (res.data.code === 2000) {
+    //     this.setState(
+    //       {
+    //         project_id: res.data.project_id,
+    //         submitState: 1,
+    //         tab: 1
+    //       },
+    //       () => {
+    //         this.saveArg();
+    //       }
+    //     );
+    //   } else {
+    //     message.error(res.data.message);
+    //   }
+    // });
   });
 
   sampleFn = isFontweight => {
