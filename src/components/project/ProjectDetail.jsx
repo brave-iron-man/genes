@@ -158,7 +158,8 @@ const plotRoute = [
   "NonLineRegPlot",
   "LineChart",
   "CircleStackPlot",
-  "PolarScatterPlot"
+  "PolarScatterPlot",
+  "ColorBubblePlot"
 ];
 // 绘图、云分析回退
 const goObj = {
