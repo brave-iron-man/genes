@@ -299,6 +299,13 @@ const AsyncCircleStackPlot = asyncComponent(() =>
   import("../components/plot/CircleStackPlot")
 );
 
+const AsyncPolarScatter = asyncComponent(() =>
+  import("../components/plot/PolarScatter")
+);
+const AsyncColorBubblePlot = asyncComponent(() =>
+  import("../components/plot/ColorBubblePlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -537,6 +544,16 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/CircleStackPlot"
           component={AsyncCircleStackPlot}
+        />
+        <Route
+          exact
+          path="/chart/PolarScatterPlot"
+          component={AsyncPolarScatter}
+        />
+        <Route
+          exact
+          path="/chart/ColorBubblePlot"
+          component={AsyncColorBubblePlot}
         />
       </Switch>
     );

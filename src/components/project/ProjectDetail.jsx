@@ -157,7 +157,9 @@ const plotRoute = [
   "PosNegBarplot",
   "NonLineRegPlot",
   "LineChart",
-  "CircleStackPlot"
+  "CircleStackPlot",
+  "PolarScatterPlot",
+  "ColorBubblePlot"
 ];
 // 绘图、云分析回退
 const goObj = {
