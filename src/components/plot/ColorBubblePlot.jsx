@@ -104,8 +104,8 @@ class ColorBubblePlot extends Component {
       },
       width: 0,
       height: 0,
-      plot_data: {},
-      chartOpen: true
+      plot_data: [],
+      chartOpen: false
     };
     this.timeOut = null;
     this.Highcharts = null;
@@ -253,6 +253,33 @@ class ColorBubblePlot extends Component {
       yaxisParam,
       plot_data
     } = this.state;
+    let color_data = [],
+      color_max,
+      symbol_data = [
+        "circle",
+        "square",
+        "diamond",
+        "triangle",
+        "triangle-down"
+      ];
+    plot_data.forEach(item => {
+      item.data.forEach(data => {
+        color_data.push(data[3]);
+      });
+    });
+    color_max = Math.max.apply(null, color_data);
+
+    let new_plot_data = [];
+    plot_data.forEach((item, index) => {
+      let obj = {};
+      obj.name = item.name;
+      obj.marker = {
+        symbol: symbol_data[index]
+      };
+      obj.data = item.data;
+      new_plot_data.push(obj);
+    });
+
     this.Highcharts = Highcharts.chart("container", {
       chart: {
         type: "bubble",
@@ -277,7 +304,7 @@ class ColorBubblePlot extends Component {
         minColor: chartParam.minColor,
         maxColor: chartParam.maxColor,
         min: 0,
-        max: 10
+        max: color_max
       },
       plotOptions: {
         bubble: {
@@ -330,49 +357,7 @@ class ColorBubblePlot extends Component {
         y: 100,
         layout: "vertical"
       },
-      series: [
-        {
-          name: "group1",
-          data: [
-            [9, 81, 63, 3],
-            [98, 5, 89, 4],
-            [51, 50, 73, 2],
-            [41, 22, 14, 1],
-            [58, 24, 20, 5],
-            [78, 137, 4, 1],
-            [55, 56, 53, 1],
-            [18, 45, 70, 3],
-            [42, 44, 28, 5],
-            [3, 52, 59, 6],
-            [31, 18, 97, 1],
-            [79, 91, 63, 3],
-            [93, 23, 23, 2],
-            [44, 83, 22, 2]
-          ]
-        },
-        {
-          marker: {
-            symbol: "triangle"
-          },
-          name: "group2",
-          data: [
-            [42, 38, 20, 1],
-            [6, 18, 1, 6],
-            [1, 93, 55, 2],
-            [57, 2, 90, 3],
-            [80, 76, 22, 2],
-            [11, 74, 96, 1],
-            [88, 56, 10, 5],
-            [30, 47, 49, 7],
-            [57, 62, 98, 2],
-            [4, 16, 16, 9],
-            [46, 10, 11, 3],
-            [22, 87, 89, 2],
-            [57, 91, 82, 1],
-            [45, 15, 98, 5]
-          ]
-        }
-      ]
+      series: new_plot_data
     });
   };
 
@@ -606,56 +591,58 @@ class ColorBubblePlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
-  });
-
-  sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=InteRadar").then(res => {
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
-        const plot_data = res.data.json.plot_data;
-        const data = res.data.data;
-        const dataSource = dataReorganization(
-          data.show_data.length > 51
-            ? data.show_data.slice(0, 51)
-            : data.show_data
-        );
         this.setState(
           {
-            plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
-            columns: dataSource.columns,
-            data: dataSource.data,
-            error: "",
-            submitState: 0,
-            plot_data: plot_data
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
           },
           () => {
-            this.resizeChange();
+            this.saveArg();
           }
         );
       } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
+        message.error(res.data.message);
       }
     });
+  });
+
+  sampleFn = isFontweight => {
+    handleFetchGet("/plottool/common_sample/?plot_type=ColorBubblePlot").then(
+      res => {
+        if (res.data.code === 2000) {
+          const plot_data = res.data.json.plot_data;
+          const data = res.data.data;
+          const dataSource = dataReorganization(
+            data.show_data.length > 51
+              ? data.show_data.slice(0, 51)
+              : data.show_data
+          );
+          this.setState(
+            {
+              plot_file_path: data.data_path,
+              downloadUrl: data.data_path,
+              isFontweight: isFontweight,
+              columns: dataSource.columns,
+              data: dataSource.data,
+              error: "",
+              submitState: 0,
+              plot_data: plot_data
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            downloadUrl: "",
+            error: (res && res.data && res.data.message) || "示例文件出错啦"
+          });
+        }
+      }
+    );
   };
 
   paramsFn = submit => {
