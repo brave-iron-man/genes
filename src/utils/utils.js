@@ -456,7 +456,8 @@ export const fontIconSymbolArr = [
   "ErrorLinePlot",
   "PosNegBarplot",
   "LineChart",
-  "NonLineRegPlot"
+  "NonLineRegPlot",
+  "CircleStackPlot"
 ];
 
 // 字体库名转换
@@ -562,7 +563,8 @@ export const fontTransform = {
   ErrorLinePlot: "icon-error_line",
   PosNegBarplot: "icon-Negative_bar_graph",
   LineChart: "icon-line_chart",
-  NonLineRegPlot: "icon-non-linear_regression_plot"
+  NonLineRegPlot: "icon-non-linear_regression_plot",
+  CircleStackPlot: "icon-circle_stacking"
 };
 
 // 匹配h1、h2标签、属性、内容
