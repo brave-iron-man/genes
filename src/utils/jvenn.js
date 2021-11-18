@@ -5439,8 +5439,8 @@ const jvenndownloadIcon =
       }
       $t.css({
         width: "500px",
-        height: "" + (450 + extraheight) + "px",
-        backgroud: "#fff"
+        height: "" + (450 + extraheight) + "px"
+        // backgroud: "#fff"
       });
       $(
         "<style>.number-black{font-weight:bold;color:#000000;text-decoration:none;font-size:12px;}.number-over{font-weight:bold;cursor:pointer;color:#0000FF;text-decoration:underline;}.number-empty{font-weight:normal;font-size:12px;}</style>"
@@ -5474,11 +5474,10 @@ const jvenndownloadIcon =
       var div_content =
         '<div id="' +
         cpref +
-        '-frame" style="position: relative; left: 0px; top: 5px; height: 100%; background: #fff;">';
+        '-frame" style="position: relative; left: 0px; top: 5px; height: 100%;">';
       div_content +=
-        '<div id="' +
-        cpref +
-        '-canvasEllipse" style="height: 100%; background: #fff;"></div>';
+        '<div id="' + cpref + '-canvasEllipse" style="height: 100%;"></div>';
+      // '-canvasEllipse" style="height: 100%; background: #fff;"></div>';
       div_content +=
         '<div id="' +
         cpref +
