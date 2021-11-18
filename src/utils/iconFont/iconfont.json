@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "25802081",
+      "name": "color_axis_bubbles",
+      "font_class": "color_axis_bubbles",
+      "unicode": "e93f",
+      "unicode_decimal": 59711
+    },
+    {
+      "icon_id": "25802082",
+      "name": "circle_stacking",
+      "font_class": "circle_stacking",
+      "unicode": "e940",
+      "unicode_decimal": 59712
+    },
+    {
+      "icon_id": "25802083",
+      "name": "polar_coordinate_scatter",
+      "font_class": "polar_coordinate_scatter",
+      "unicode": "e941",
+      "unicode_decimal": 59713
+    },
+    {
       "icon_id": "25547622",
       "name": "logarithm",
       "font_class": "logarithm1",
