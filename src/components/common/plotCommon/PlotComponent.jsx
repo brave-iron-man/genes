@@ -359,7 +359,7 @@ const discreteColorsCollection = {
     "#F0017F",
     "#386CB0",
     "#FDBF85",
-    "#BEADD3",
+
     "#7FC97F",
     "#FA7F72",
     "#666666",
@@ -404,7 +404,8 @@ const discreteColorsCollection = {
     "#A97FA0",
     "#AA9FA3",
     "#E1CCC7",
-    "#AFBCB3"
+    "#AFBCB3",
+    "#BEADD3"
   ],
   DEF: [
     "#FF6600",
