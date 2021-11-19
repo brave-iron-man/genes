@@ -308,7 +308,9 @@ class ColorBubblePlot extends Component {
       },
       plotOptions: {
         bubble: {
-          opacity: chartParam.opacity
+          opacity: chartParam.opacity,
+          minSize: 10,
+          maxSize: 50
         }
       },
       xAxis: {
