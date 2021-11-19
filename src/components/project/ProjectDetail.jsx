@@ -450,11 +450,9 @@ class EditableTable extends Component {
                   if (record.type === "directory") return;
                   this.downloadfileFn(e, [this.deleteSprit(record.key)]);
                 }}
-                className={`${
-                  record.type === "directory" ? "forbid" : "file-txt"
-                }`}
+                className={`${record.type === "directory" ? " " : "file-txt"}`}
               >
-                下载
+                {record.type === "directory" ? "--" : "下载"}
               </span>
             );
           }
@@ -470,10 +468,10 @@ class EditableTable extends Component {
                       this.downloadfileFn(e, [this.deleteSprit(record.key)]);
                     }}
                     className={`${
-                      record.type === "directory" ? "forbid" : "file-txt"
+                      record.type === "directory" ? " " : "file-txt"
                     }`}
                   >
-                    下载
+                    {record.type === "directory" ? "--" : "下载"}
                   </span>
                   <EditableContext.Consumer>
                     {form => (
@@ -564,10 +562,10 @@ class EditableTable extends Component {
                       this.downloadfileFn(e, [this.deleteSprit(record.key)]);
                     }}
                     className={`${
-                      record.type === "directory" ? "forbid" : "file-txt"
+                      record.type === "directory" ? " " : "file-txt"
                     }`}
                   >
-                    下载
+                    {record.type === "directory" ? "--" : "下载"}
                   </span>
 
                   <a
