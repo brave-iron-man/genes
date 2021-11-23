@@ -747,7 +747,8 @@ export default class MultiAngleRadar extends Component {
                   height: "90%",
                   top: "50%",
                   left: "50%",
-                  transform: "translate(-50%, -50%)"
+                  transform: "translate(-50%, -50%)",
+                  background: "#fff"
                 }}
               ></div>
             </div>
