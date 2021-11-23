@@ -8,7 +8,7 @@ import { IconFontSymbol } from "../../common/IconFontComponent";
 import {
   handleFetchGet,
   handleFetchPost,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../../request/request";
 import { getFileSuffix, userLenRe, reD } from "../../../utils/utils";
 import "../../../style/feedback";
@@ -19,18 +19,18 @@ const re = /\s+/;
 const title = {
   mail: ["消息中心", "发布信息"],
   reply: ["消息中心", "回复"],
-  feedback: ["消息中心", "反馈"],
+  feedback: ["消息中心", "反馈"]
 };
 
 const radioArr = [
   {
     value: "all",
-    name: "所有用户",
+    name: "所有用户"
   },
   {
     value: "person",
-    name: "个人",
-  },
+    name: "个人"
+  }
 ];
 
 const accept = [
@@ -41,7 +41,7 @@ const accept = [
   ".xlsx",
   ".tre",
   ".rar",
-  ".zip",
+  ".zip"
 ];
 // 过滤所有标签及属性
 let reEle = /<.*?>|(&lt;.*?&gt;)/gi;
@@ -74,7 +74,7 @@ const editorConfig = [
   "backColor", // 背景颜色
   "list", // 列表
   "justify", // 对齐方式
-  "image", // 插入图片
+  "image" // 插入图片
 ];
 // 用户标签
 const userTags = [
@@ -100,7 +100,7 @@ const userTags = [
   "应用中心-分析流程",
   "应用中心-基因学院",
   "消息中心-站内信",
-  "消息中心-反馈",
+  "消息中心-反馈"
 ];
 // 管理员标签
 const adminTags = ["新品上线", "活动通知", "功能更新", "反馈回复", "系统服务"];
@@ -114,11 +114,11 @@ const fileIcon = {
   ".xlsx": "icon-excl",
   ".zip": "icon-zip",
   ".rar": "icon-zip",
-  ".tre": "icon-unknown",
+  ".tre": "icon-unknown"
 };
 
 const placeholder =
-  "为了更加快速的定位查找问题，您可以按照如下方式反馈相关信息：<br/>  # 云分析请提供项目编号、章节名称、问题描述；<br/># 云分析请提供分析参数和提示信息截图；<br/> # 云图汇工具 请描述问题，附上相关作图数据；";
+  "<div style='color: #333'>为了更加快速的定位查找问题，请您按照如下方式反馈相关信息：<br/>  # 云分析请提供项目编号、章节名称、问题描述；<br/># 云分析请提供分析参数和提示信息截图；<br/> # 云图汇工具 请描述问题，附上相关作图数据；</div>";
 export default class Feedback extends Component {
   state = {
     admin: JSON.parse(localStorage.getItem("admin")),
@@ -132,12 +132,12 @@ export default class Feedback extends Component {
     upload: "", // 上传
     attach: [], // 附件
     attachUrl: [], // 附件url
-    tagsArr: [],
+    tagsArr: []
   };
   async componentDidMount() {
     this.setState({
       tag: this.state.admin ? adminTags[0] : userTags[0],
-      tagsArr: this.state.admin ? adminTags : userTags,
+      tagsArr: this.state.admin ? adminTags : userTags
     });
     const { state } = this.props.location;
     if (state.status === "reply") {
@@ -145,7 +145,7 @@ export default class Feedback extends Component {
         // recipients: "目前写死",
         tag: state.tag,
         recipients: state.recipients,
-        title: `回复：${state.title}`,
+        title: `回复：${state.title}`
       });
     }
     let editor = new E("#wangEditor");
@@ -157,7 +157,7 @@ export default class Feedback extends Component {
     // 监控变化，同步更新到 textarea
     editor.config.onchange = html => {
       this.setState({
-        textarea: html,
+        textarea: html
       });
     };
     // 粘贴时去掉标签
@@ -198,7 +198,7 @@ export default class Feedback extends Component {
     if (e.target.value.length <= 16) {
       this.setState({
         titleErr: false,
-        title: e.target.value,
+        title: e.target.value
       });
     }
   };
@@ -206,14 +206,14 @@ export default class Feedback extends Component {
   // 标签
   selectChange = value => {
     this.setState({
-      tag: value,
+      tag: value
     });
   };
 
   // 选择用户
   radioChange = e => {
     this.setState({
-      recipientsRadio: e.target.value,
+      recipientsRadio: e.target.value
     });
   };
 
@@ -222,7 +222,7 @@ export default class Feedback extends Component {
     let value = e.target.value;
     if (re.test(value)) return;
     this.setState({
-      recipients: value,
+      recipients: value
     });
     clearTimeout(timer);
     if (userLenRe.test(value) && !reD.test(value)) {
@@ -231,7 +231,7 @@ export default class Feedback extends Component {
       }, 500);
     } else {
       this.setState({
-        recipientsErr: value.length ? "请输入正确的用户名！" : "",
+        recipientsErr: value.length ? "请输入正确的用户名！" : ""
       });
     }
   };
@@ -241,7 +241,7 @@ export default class Feedback extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
-            recipientsErr: data.user_count ? "" : "该用户不存在！",
+            recipientsErr: data.user_count ? "" : "该用户不存在！"
           });
         } else {
           message.error(data.message);
@@ -255,7 +255,7 @@ export default class Feedback extends Component {
     --count;
     let arr = [...this.state.attach];
     this.setState({
-      attach: arr.filter(item => item !== value),
+      attach: arr.filter(item => item !== value)
     });
   };
 
@@ -271,7 +271,7 @@ export default class Feedback extends Component {
       attachUrl,
       recipients,
       recipientsErr,
-      recipientsRadio,
+      recipientsRadio
     } = this.state;
     if (!title) {
       message.error("标题不能为空！");
@@ -285,7 +285,7 @@ export default class Feedback extends Component {
 
     let params = {
       title: title,
-      type: tag,
+      type: tag
     };
 
     if (admin) {
@@ -390,7 +390,7 @@ export default class Feedback extends Component {
                       if (this.state.attach.indexOf(obj.file.name) === -1) {
                         this.setState(state => ({
                           attach: [...state.attach, obj.file.name],
-                          attachUrl: [...state.attachUrl, res.data.info],
+                          attachUrl: [...state.attachUrl, res.data.info]
                         }));
                       }
                     } else {
@@ -405,7 +405,7 @@ export default class Feedback extends Component {
             }
           })
           .catch(err => {});
-      },
+      }
     };
 
     const { state } = this.props.location;

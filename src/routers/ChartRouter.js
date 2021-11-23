@@ -306,6 +306,14 @@ const AsyncColorBubblePlot = asyncComponent(() =>
   import("../components/plot/ColorBubblePlot")
 );
 
+const AsyncMultiAngleRadar = asyncComponent(() =>
+  import("../components/plot/MultiAngleRadar")
+);
+
+const AsyncStepPlot = asyncComponent(() =>
+  import("../components/plot/StepPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -555,6 +563,14 @@ class ChartRouter extends React.Component {
           path="/chart/ColorBubblePlot"
           component={AsyncColorBubblePlot}
         />
+
+        <Route
+          exact
+          path="/chart/MultiAngleRadar"
+          component={AsyncMultiAngleRadar}
+        />
+
+        <Route exact path="/chart/StepPlot" component={AsyncStepPlot} />
       </Switch>
     );
   }

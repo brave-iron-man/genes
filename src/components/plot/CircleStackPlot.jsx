@@ -993,8 +993,7 @@ export default class CircleStackPlot extends Component {
                     }}
                     labelNameStyle={{
                       marginRight: 7,
-                      marginTop: -6,
-                      paddingLeft: 10
+                      marginTop: -6
                     }}
                     inputStyle={{ width: 62 }}
                     sliderStyle={{

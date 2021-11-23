@@ -159,7 +159,9 @@ const plotRoute = [
   "LineChart",
   "CircleStackPlot",
   "PolarScatterPlot",
-  "ColorBubblePlot"
+  "ColorBubblePlot",
+  "MultiAngleRadar",
+  "StepPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

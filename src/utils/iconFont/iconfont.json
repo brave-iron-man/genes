@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "25845326",
+      "name": "ladder-406",
+      "font_class": "ladder-406",
+      "unicode": "e943",
+      "unicode_decimal": 59715
+    },
+    {
+      "icon_id": "25845210",
+      "name": "multi-angle_radar-403",
+      "font_class": "multi-angle_radar-403",
+      "unicode": "e942",
+      "unicode_decimal": 59714
+    },
+    {
       "icon_id": "25802081",
       "name": "color_axis_bubbles",
       "font_class": "color_axis_bubbles",

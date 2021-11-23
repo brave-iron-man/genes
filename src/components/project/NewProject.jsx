@@ -48,6 +48,7 @@ const InputComponent = props => {
       <Input
         className="npu-li-input"
         value={props.value}
+        placeholder={props.placeholder}
         onChange={e => props.input(e, props.name)}
       />
     </Fragment>
@@ -93,7 +94,8 @@ const arr = [
     txt: "项目名称",
     type: "input",
     name: "project",
-    class: "np-ul-li"
+    class: "np-ul-li",
+    placeholder: "最多输入16个字符"
   },
   {
     txt: "项目描述",
@@ -484,6 +486,7 @@ const NewProject = props => {
                   txt={item.txt}
                   name={item.name}
                   input={input}
+                  placeholder={item.placeholder}
                   value={
                     item.name === "project"
                       ? project
