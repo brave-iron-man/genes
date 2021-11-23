@@ -69,14 +69,22 @@
     border-radius: 2px;
     // background: red;
   }
-
-  .plot-content-top {
+  .example-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
-    width: 100% !important;
+    // width: 100% !important;
     height: 73% !important;
     min-height: 400px;
+  }
+  .plot-content-top {
     // left: 17px;
     // overflow: auto;
+  }
+
+  #example-canvasExport {
+    display: none;
   }
   #example-frame {
     width: 80%;
@@ -94,6 +102,9 @@
     display: none;
   }
   .plot-content-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     width: 80%;
     height: 27%;
     // min-height: 100px;
@@ -101,7 +112,9 @@
     padding: 20px 0;
     margin: 0 auto;
   }
-  .plot-content-botto-title {
+  .plot-content-bottom-title {
+    display: flex;
+    align-items: center;
     padding-left: 5px;
     margin-bottom: 20px;
     font-size: 16px;
@@ -109,7 +122,24 @@
     border-left: 2px solid rgba(83, 169, 255, 1);
     color: rgba(102, 102, 102, 1);
   }
-  .plot-content-botto-textarea {
+
+  .pc-bottom-title-download {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    padding: 0 5px;
+    margin-left: 10px;
+    color: #53a9ff;
+    cursor: pointer;
+    border-radius: 4px;
+    border: 1px solid #53a9ff;
+  }
+
+  .pcb-title-download-icon {
+    font-size: 16px;
+  }
+  .plot-content-bottom-textarea {
+    width: 80%;
     height: ~"calc(100% - 42px)";
     min-height: 80px;
     max-height: 200px;

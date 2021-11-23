@@ -1,7 +1,7 @@
 import React from "react";
 import * as d3 from "d3";
 import { message } from "antd";
-import DataFrame from "dataframe-js";
+import ExportJsonExcel from "js-export-excel";
 import { IconFont } from "../components/common/IconFontComponent";
 
 // 空字符串
@@ -1306,4 +1306,31 @@ export const intelligentChapter = {
     title: "差异表达转录因子分布",
     route: "/transcriptomeProcess/tf/diffExpTf"
   }
+};
+
+// 导出数据转换
+export const transformExcelExport = params => {
+  if (!params || (params && !params.length)) {
+    message.warning("暂无数据！");
+    return;
+  }
+  let arr = [];
+  let option = {};
+  option.fileName = `数据信息`;
+  params.forEach(item => {
+    arr.push({
+      value: item
+    });
+  });
+  option.datas = [
+    {
+      sheetData: [...arr],
+      sheetName: "sheet",
+      sheetFilter: ["value"],
+      sheetHeader: ["数据"]
+    }
+  ];
+
+  let toExcel = new ExportJsonExcel(option); //new
+  toExcel.saveExcel(); //保存
 };

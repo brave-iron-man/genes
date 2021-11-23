@@ -1,10 +1,12 @@
 import React, { Component } from "react";
 import { Input, Icon, Select, message } from "antd";
+import ExportJsonExcel from "js-export-excel";
 import {
   columnsData,
   storageFn,
   storageDel,
-  fontSizeArr
+  fontSizeArr,
+  transformExcelExport
 } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -31,8 +33,17 @@ import "../../style/venn";
 
 const { TextArea } = Input;
 const { Option } = Select;
-// font-size数组
-const classFontsize = ["12", "13", "14", "15", "16"];
+
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 图片"
+  }
+];
 // 图表设置数组
 const plotStyleLayout = [
   {
@@ -54,21 +65,6 @@ const plotStyleLayout = [
     title: "齿轮韦恩图"
   }
 ];
-// font-family数组
-// const classFont = [
-//   "Arial",
-//   "Arial Black",
-//   "Courier",
-//   "Cursive",
-//   "Fantasy",
-//   "Monospace",
-//   "Sans-serif",
-//   "Serif",
-//   "SimSun",
-//   "SimHei",
-//   "Times New Roman",
-//   "Verdana"
-// ];
 
 const classFont = [
   { name: "Arial", value: "Arial" },
@@ -246,6 +242,7 @@ export default class Venn extends Component {
         this.list.forEach(val => {
           value += val + "\n";
         });
+        _this.list = this.list;
         _this.setState({
           vennValue: value
         });
@@ -816,6 +813,18 @@ export default class Venn extends Component {
       .catch(err => {});
   };
 
+  downloadButton = type => {
+    if (!this.state.series.length) {
+      message.warning("暂无数据！");
+      return;
+    }
+    if (type === "png") {
+      $("#example-format-png").click();
+    } else {
+      $("#example-format-svg").click();
+    }
+  };
+
   render() {
     this.documentReady = true;
     // 本地文件上传
@@ -922,15 +931,30 @@ export default class Venn extends Component {
               title="韦恩图"
               helpBool={true}
               helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
             />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
-              <div id="example" className="plot-content-top"></div>
+              <div className="example-box">
+                <div id="example" className="plot-content-top"></div>
+              </div>
               <div className="plot-content-bottom">
-                <div className="plot-content-botto-title">
+                <div className="plot-content-bottom-title">
                   点击Venn图中数字显示关联元素
+                  <div
+                    className="pc-bottom-title-download"
+                    onClick={() => transformExcelExport(this.list)}
+                  >
+                    <Icon
+                      type="vertical-align-bottom"
+                      className="pcb-title-download-icon"
+                    />
+                    下载
+                  </div>
                 </div>
-                <div className="plot-content-botto-textarea">
+                <div className="plot-content-bottom-textarea">
                   <TextArea
                     value={this.state.vennValue}
                     disabled={true}

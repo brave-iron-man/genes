@@ -315,12 +315,7 @@ export default class Barplot extends PureComponent {
         },
         stops: [
           [0, color],
-          [
-            1,
-            Highcharts.Color(color)
-              .brighten(-0.2)
-              .get("rgb")
-          ]
+          [1, Highcharts.Color(color).brighten(-0.2).get("rgb")]
         ]
       };
     });
@@ -328,7 +323,7 @@ export default class Barplot extends PureComponent {
   };
   // 绘图方法
   highchartsFn = index => {
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       this.project_state = "failed";
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -357,8 +352,8 @@ export default class Barplot extends PureComponent {
       }
     });
     this.project_state = "successed";
-    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
-      .contextButton.menuItems;
+    var dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
     this.chartInstance = Highcharts.chart("highcharts-box", {
       chart: {
         type: "scatter"
@@ -1085,6 +1080,12 @@ export default class Barplot extends PureComponent {
       return;
     } else if (this.state.submitState) {
       return;
+    }
+    if (this.state.series.length) {
+      if (this.state.otherSeries[0].data[0].length !== 2) {
+        message.warning("数据格式有误！");
+        return;
+      }
     }
     this.chartOpen = true;
     this.setState(

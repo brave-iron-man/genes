@@ -16,13 +16,13 @@ import {
 } from "antd";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
-import { customPanelStyle } from "../../../utils/utils";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import { groupDiffVeen_data } from "../../../utils/collapseData";
+import { customPanelStyle, transformExcelExport } from "../../../utils/utils";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -743,6 +743,7 @@ class GroupDiff extends Component {
         this.list.forEach(val => {
           value += val + "\n";
         });
+        _this.list = this.list;
         _this.setState({
           vennValue: value
         });
@@ -3106,12 +3107,18 @@ class GroupDiff extends Component {
                       <div id="venn-container"></div>
                       <div
                         style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
                           marginTop: 20,
                           marginBottom: 20
                         }}
                       >
                         <div
                           style={{
+                            display: "flex",
+                            alignItems: "center",
                             lineHeight: 1,
                             paddingLeft: 5,
                             marginBottom: 10,
@@ -3119,6 +3126,28 @@ class GroupDiff extends Component {
                           }}
                         >
                           点击Venn图中数字显示关联元素
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              fontSize: 12,
+                              padding: "3px 5px",
+                              marginLeft: 10,
+                              color: "#53a9ff",
+                              cursor: "pointer",
+                              borderRadius: 4,
+                              border: "1px solid #53a9ff"
+                            }}
+                            onClick={() => transformExcelExport(this.list)}
+                          >
+                            <Icon
+                              type="vertical-align-bottom"
+                              style={{
+                                fontSize: 16
+                              }}
+                            />
+                            下载
+                          </div>
                         </div>
                         <TextArea
                           value={vennValue}
