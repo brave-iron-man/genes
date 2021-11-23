@@ -316,15 +316,16 @@ export default class Chordplot extends Component {
                 "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
             },
             () => {
-              this.chartInstance.update({
-                series: [
-                  {
-                    dataLabels: {
-                      color: this.state.class_fontcolor
-                    }
-                  }
-                ]
-              });
+              // this.chartInstance.update({
+              //   // series: [
+              //   //   {
+              //   //     dataLabels: {
+              //   //       color: this.state.class_fontcolor
+              //   //     }
+              //   //   }
+              //   // ]
+              // });
+              this.highchartsFn();
               this.updateFn();
             }
           );
@@ -560,17 +561,18 @@ export default class Chordplot extends Component {
         class_font: value
       },
       () => {
-        this.chartInstance.update({
-          series: [
-            {
-              dataLabels: {
-                style: {
-                  fontFamily: value
-                }
-              }
-            }
-          ]
-        });
+        this.highchartsFn();
+        // this.chartInstance.update({
+        //   series: [
+        //     {
+        //       dataLabels: {
+        //         style: {
+        //           fontFamily: value
+        //         }
+        //       }
+        //     }
+        //   ]
+        // });
         this.updateFn();
       }
     );

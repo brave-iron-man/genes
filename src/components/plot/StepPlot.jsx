@@ -4,6 +4,7 @@ import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
 import $ from "jquery";
 import * as am5 from "@amcharts/amcharts5";
 import * as am5xy from "@amcharts/amcharts5/xy";
+import * as am5exporting from "@amcharts/amcharts5/plugins/exporting";
 
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
@@ -569,6 +570,15 @@ export default class StepPlot extends Component {
   downloadButton = type => {
     const { plot_data } = this.state;
     if (!plot_data.length) return;
+    // let exporting = am5exporting.Exporting.new(this.root, {
+    //   pngOptions: {
+    //     maintainPixelRatio: true
+    //   },
+    //   pdfOptions: {}
+    // });
+
+    // exporting.download("png");
+
     let canvas = document.querySelector("#pci-img-bubble canvas");
     if (!canvas) {
       message.warning("暂无数据！");
@@ -614,7 +624,8 @@ export default class StepPlot extends Component {
         panY: true,
         wheelX: "panX",
         wheelY: "zoomX",
-        paddingTop: 50
+        paddingTop: 50,
+        fill: "#ffffff"
       })
     );
 
