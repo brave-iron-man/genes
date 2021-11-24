@@ -94,6 +94,7 @@ export default class MultiAngleRadar extends Component {
     color_name: "JAMA",
     isStack: true,
     slider_visible: true,
+    startAngle: 0.5,
 
     main_title: "",
     main_title_font: "Arial",
@@ -563,6 +564,7 @@ export default class MultiAngleRadar extends Component {
       color_name,
       isStack,
       slider_visible,
+      startAngle,
 
       main_title,
       main_title_font,
@@ -689,7 +691,7 @@ export default class MultiAngleRadar extends Component {
       am5.Slider.new(root, {
         visible: slider_visible,
         orientation: "horizontal",
-        start: 0.5,
+        start: startAngle,
         width: am5.percent(60),
         y: am5.p100,
         centerY: am5.p50,
@@ -698,13 +700,24 @@ export default class MultiAngleRadar extends Component {
       })
     );
 
-    slider.events.on("rangechanged", function () {
+    slider.events.on("rangechanged", () => {
       let start = slider.get("start");
+
       let startAngle = 270 - start * 179 - 1;
       let endAngle = 270 + start * 179 + 1;
-
       chart.setAll({ startAngle: startAngle, endAngle: endAngle });
       yAxis.get("renderer").set("axisAngle", startAngle);
+      this.setState(
+        {
+          startAngle: start
+        },
+        () => {
+          clearTimeout(timerSelect);
+          timerSelect = setTimeout(() => {
+            this.updateFn();
+          }, 500);
+        }
+      );
     });
 
     xAxis.data.setAll(plot_data[0].data);
