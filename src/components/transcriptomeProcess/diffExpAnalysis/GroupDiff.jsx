@@ -3160,7 +3160,8 @@ class GroupDiff extends Component {
                           disabled={true}
                           style={{
                             resize: "none",
-                            height: 100
+                            height: 100,
+                            color: "rgba(0, 0, 0, 0.5)"
                           }}
                         />
                       </div>
