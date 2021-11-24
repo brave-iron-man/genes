@@ -12,14 +12,20 @@ import {
   colorPrefix,
   fontSizeArr
 } from "../../utils/utils";
-import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+
+import {
+  discreteColorsArr,
+  CloudTitleComponent,
+  ChartColorsComponent,
+  discreteColorsCollection
+} from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import { TagSet, ThemeSet } from "../common/plotCommon/SetComponent";
+import { ChartSet, TagSet, ThemeSet } from "../common/plotCommon/SetComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import $ from "jquery";
@@ -43,6 +49,7 @@ export default class Chordplot extends Component {
       fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
       submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
       select: false, //上传文件下拉true：显示，false：隐藏
+      chartState: false,
       themeState: false, //主标题设置
       tagState: false, //X轴设置
       uploadState: false, //文件上传成功true，失败false
@@ -53,6 +60,9 @@ export default class Chordplot extends Component {
       otherSeries: [], //
       plot_file_path: "", //文件路径
       submitTxt: "提交绘图",
+
+      color_name: "JAMA",
+
       maintitle: "", //主标题
       maintitle_font: "Arial", //主标题字体;默认arial
       maintitle_fontsize: "14", //主标题字体大小;默认12
@@ -171,6 +181,7 @@ export default class Chordplot extends Component {
 
   // 绘图方法
   highchartsFn = () => {
+    let { color_name } = this.state;
     Highcharts.error = function (code) {
       this.project_state = "failed";
       Highcharts.charts[0].renderer
@@ -217,6 +228,7 @@ export default class Chordplot extends Component {
           fontSize: this.state.maintitle_fontsize + "px"
         }
       },
+      colors: discreteColorsCollection[color_name],
       exporting: {
         filename: "chord",
         buttons: {
@@ -473,6 +485,11 @@ export default class Chordplot extends Component {
   diagramFn = name => {
     if (!storageFn("token") || !this.chartOpen) return;
     switch (name) {
+      case "graph":
+        this.setState({
+          chartState: !this.state.chartState
+        });
+        break;
       case "theme":
         if (this.state.themeState) {
           this.setState({
@@ -496,6 +513,18 @@ export default class Chordplot extends Component {
         }
         break;
     }
+  };
+
+  selectChange = (value, type) => {
+    this.setState(
+      {
+        [type]: value
+      },
+      () => {
+        this.highchartsFn();
+        this.updateFn();
+      }
+    );
   };
 
   //主题标题
@@ -691,6 +720,7 @@ export default class Chordplot extends Component {
         columns: this.state.columns,
         plotTitle: this.state.plotTitle,
         fileState: this.state.fileState,
+        chartState: this.state.chartState,
         themeState: this.state.themeState,
         tagState: this.state.tagState,
         project_id: this.state.project_id,
@@ -763,6 +793,7 @@ export default class Chordplot extends Component {
 
   render() {
     this.documentReady = true;
+    let { color_name } = this.state;
     // 本地文件上传
     const uploadProps = {
       showUploadList: false,
@@ -897,6 +928,36 @@ export default class Chordplot extends Component {
 
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
+                <ChartSet
+                  isDensity={true}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
+                  graphState={this.state.chartState}
+                />
+                <ItemListContainer tips={this.state.chartState}>
+                  <ChartColorsComponent
+                    labelName="图表颜色"
+                    customColor={false}
+                    selectValue={color_name}
+                    colorArrIcon={discreteColorsArr}
+                    selectChange={value =>
+                      this.selectChange(value, "color_name")
+                    }
+                    selectStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    chartColorsBox={{
+                      paddingLeft: 0,
+                      marginTop: 25
+                    }}
+                  />
+                </ItemListContainer>
                 {/* 主标题设置 */}
                 <ThemeSet
                   themeState={this.state.themeState}

@@ -10,7 +10,12 @@ import {
   fontSizeArr,
   colorPrefix
 } from "../../utils/utils";
-import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import {
+  discreteColorsArr,
+  CloudTitleComponent,
+  ChartColorsComponent,
+  discreteColorsCollection
+} from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
@@ -56,7 +61,7 @@ export default class Pieplot extends Component {
       verticalAlign: "bottom", //legend垂直方向的位置
       plot_file_path: "", //文件路径
       submitTxt: "提交绘图",
-      plot_color: "暂无颜色", //图表颜色
+      plot_color: "AAAS", //图表颜色
       plot_style: "0", //图表样式
       show_legend_pos: "true", //显示图注
       legend_pos: "bottom", //图注位置
@@ -248,6 +253,7 @@ export default class Pieplot extends Component {
 
   // 绘图方法
   highchartsFn = () => {
+    let { plot_color } = this.state;
     Highcharts.error = function (code) {
       this.chartPlot = "failed";
       Highcharts.charts[0].renderer
@@ -290,6 +296,7 @@ export default class Pieplot extends Component {
       credits: {
         enabled: false
       },
+
       title: {
         text: this.state.maintitle,
         style: {
@@ -303,6 +310,7 @@ export default class Pieplot extends Component {
         layout: this.state.layout,
         verticalAlign: this.state.verticalAlign
       },
+      colors: discreteColorsCollection[plot_color],
       exporting: {
         filename: "pieplot",
         buttons: {
@@ -669,10 +677,16 @@ export default class Pieplot extends Component {
   };
 
   //选择图表颜色
-  chartColorFn = value => {
-    this.setState({
-      plot_color: value
-    });
+  selectChange = (value, type) => {
+    this.setState(
+      {
+        [type]: value
+      },
+      () => {
+        this.highchartsFn();
+        this.updateFn();
+      }
+    );
   };
 
   // 切换图表样式
@@ -1218,6 +1232,7 @@ export default class Pieplot extends Component {
 
   render() {
     this.documentReady = true;
+    let { plot_color } = this.state;
     // 本地文件上传
     const uploadProps = {
       showUploadList: false,
@@ -1368,18 +1383,29 @@ export default class Pieplot extends Component {
 
                 <ItemListContainer tips={this.state.graphState}>
                   {/* 图表颜色 */}
-                  <div className="chart-color">
-                    <div className="chart-color-item1">图表颜色</div>
-                    <Select
-                      value={this.state.plot_color}
-                      onChange={this.chartColorFn}
-                      className="chart-color-select"
-                    >
-                      {this.state.plotColor.map(val => (
-                        <Option key={val}>{val}</Option>
-                      ))}
-                    </Select>
-                  </div>
+                  <ChartColorsComponent
+                    labelName="图表颜色"
+                    customColor={false}
+                    selectValue={plot_color}
+                    colorArrIcon={discreteColorsArr}
+                    selectChange={value =>
+                      this.selectChange(value, "plot_color")
+                    }
+                    selectStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    chartColorsBox={{
+                      paddingLeft: 0,
+                      marginTop: 25,
+                      marginBottom: 15
+                    }}
+                  />
                   {/* 图表类型 */}
                   <div className="chart-type">
                     <div className="chart-type-item1">图表类型</div>
