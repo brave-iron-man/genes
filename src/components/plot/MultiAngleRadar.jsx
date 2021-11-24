@@ -107,7 +107,11 @@ export default class MultiAngleRadar extends Component {
     y_label_font: "Arial",
     y_label_size: 14,
     y_label_color: "#000000",
-    y_label_visible: true
+    y_label_visible: true,
+
+    legend_label_color: "#000000",
+    legend_label_font: "Arial",
+    legend_label_size: 14
   };
 
   componentDidMount() {
@@ -464,6 +468,15 @@ export default class MultiAngleRadar extends Component {
         );
       });
     }
+    if (key.includes("legendLabelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#legendLabelSet-label-color",
+          "legendLabelSet",
+          "legend_label_color"
+        );
+      });
+    }
   };
 
   bindColpickMethods = (type, obj_name, name) => {
@@ -563,7 +576,11 @@ export default class MultiAngleRadar extends Component {
       y_label_font,
       y_label_size,
       y_label_color,
-      y_label_visible
+      y_label_visible,
+
+      legend_label_color,
+      legend_label_font,
+      legend_label_size
     } = this.state;
     if (!plot_data.length) return;
     am5.disposeAllRootElements();
@@ -651,6 +668,22 @@ export default class MultiAngleRadar extends Component {
       series.appear(1000);
     }
 
+    let legend = chart.children.push(
+      am5.Legend.new(root, {
+        layout: root.verticalLayout,
+        centerY: am5.percent(50),
+        y: am5.percent(50),
+        x: am5.percent(90)
+      })
+    );
+    legend.data.setAll(chart.series.values);
+
+    legend.labels.template.setAll({
+      fontSize: legend_label_size,
+      fill: legend_label_color,
+      fontFamily: legend_label_font
+    });
+
     // slider
     let slider = chart.children.push(
       am5.Slider.new(root, {
@@ -710,7 +743,11 @@ export default class MultiAngleRadar extends Component {
       y_label_font,
       y_label_size,
       y_label_color,
-      y_label_visible
+      y_label_visible,
+
+      legend_label_color,
+      legend_label_font,
+      legend_label_size
     } = this.state;
     return (
       <div className="plot">
@@ -995,7 +1032,7 @@ export default class MultiAngleRadar extends Component {
                   />
 
                   <SingleCheckbox
-                    labelName="标签名"
+                    labelName="标签值"
                     checkedName="显示"
                     checked={y_label_visible}
                     labelNameStyle={{
@@ -1008,6 +1045,49 @@ export default class MultiAngleRadar extends Component {
                     checkedChange={e =>
                       this.selectChange(e.target.checked, "y_label_visible")
                     }
+                  />
+                </Panel>
+                <Panel
+                  key="legendLabelSet"
+                  header={
+                    <TooltipComponent
+                      content="图例标签设置"
+                      status={submitState}
+                    />
+                  }
+                  disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    colorBg={legend_label_color}
+                    sizeValue={legend_label_size}
+                    familyValue={legend_label_font}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    colorClass="legendLabelSet-label-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "legend_label_size"
+                          : "legend_label_font";
+                      this.selectChange(value, font, "legendLabelSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
                   />
                 </Panel>
               </Collapse>

@@ -103,10 +103,18 @@ export default class StepPlot extends Component {
     main_title_size: 14,
     main_title_color: "#000000",
 
+    x_title: "",
+    x_title_font: "Arial",
+    x_title_size: 14,
+    x_title_color: "#000000",
     x_label_font: "Arial",
     x_label_size: 14,
     x_label_color: "#000000",
 
+    y_title: "",
+    y_title_font: "Arial",
+    y_title_size: 14,
+    y_title_color: "#000000",
     y_label_font: "Arial",
     y_label_size: 14,
     y_label_color: "#000000"
@@ -487,20 +495,30 @@ export default class StepPlot extends Component {
         );
       });
     }
-    if (key.includes("xLabelSet")) {
+    if (key.includes("xAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#xLabelSet-label-color",
-          "xLabelSet",
+          "#xAxisSet-title-color",
+          "xAxisSet",
+          "x_title_color"
+        );
+        this.bindColpickMethods(
+          "#xAxisSet-label-color",
+          "xAxisSet",
           "x_label_color"
         );
       });
     }
-    if (key.includes("yLabelSet")) {
+    if (key.includes("yAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#yLabelSet-label-color",
-          "yLabelSet",
+          "#yAxisSet-title-color",
+          "yAxisSet",
+          "y_title_color"
+        );
+        this.bindColpickMethods(
+          "#yAxisSet-label-color",
+          "yAxisSet",
           "y_label_color"
         );
       });
@@ -605,10 +623,18 @@ export default class StepPlot extends Component {
       main_title_size,
       main_title_color,
 
+      x_title,
+      x_title_font,
+      x_title_size,
+      x_title_color,
       x_label_font,
       x_label_size,
       x_label_color,
 
+      y_title,
+      y_title_font,
+      y_title_size,
+      y_title_color,
       y_label_font,
       y_label_size,
       y_label_color
@@ -663,6 +689,17 @@ export default class StepPlot extends Component {
       multiLocation: 0.5
     });
 
+    xAxis.children.push(
+      am5.Label.new(root, {
+        text: x_title,
+        fontSize: x_title_size,
+        fontFamily: x_title_font,
+        fill: x_title_color,
+        x: am5.p50,
+        centerX: am5.p50
+      })
+    );
+
     let yAxis = chart.yAxes.push(
       am5xy.ValueAxis.new(root, {
         renderer: am5xy.AxisRendererY.new(root, {})
@@ -674,6 +711,18 @@ export default class StepPlot extends Component {
       fontFamily: y_label_font,
       fill: y_label_color
     });
+
+    yAxis.children.unshift(
+      am5.Label.new(root, {
+        rotation: -90,
+        text: y_title,
+        fontSize: y_title_size,
+        fontFamily: y_title_font,
+        fill: y_title_color,
+        y: am5.p50,
+        centerX: am5.p50
+      })
+    );
 
     let series = chart.series.push(
       am5xy.StepLineSeries.new(root, {
@@ -726,10 +775,18 @@ export default class StepPlot extends Component {
       main_title_size,
       main_title_color,
 
+      x_title,
+      x_title_font,
+      x_title_size,
+      x_title_color,
       x_label_font,
       x_label_size,
       x_label_color,
 
+      y_title,
+      y_title_font,
+      y_title_size,
+      y_title_color,
       y_label_font,
       y_label_size,
       y_label_color
@@ -964,15 +1021,58 @@ export default class StepPlot extends Component {
                   />
                 </Panel>
                 <Panel
-                  key="xLabelSet"
+                  key="xAxisSet"
                   header={
-                    <TooltipComponent
-                      content="X轴标签设置"
-                      status={submitState}
-                    />
+                    <TooltipComponent content="X轴设置" status={submitState} />
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
+                  <ThemeSetComponent
+                    inputValue={x_title}
+                    colorBg={x_title_color}
+                    sizeValue={x_title_size}
+                    familyArr={familyStaticArr}
+                    familyValue={x_title_font}
+                    sizeArr={fontSizeStaticArr}
+                    colorClass="xAxisSet-title-color"
+                    inputChange={e =>
+                      this.selectChange(e.target.value, "x_title")
+                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "x_title_size" : "x_title_font";
+                      this.selectChange(value, font, "xAxisSet");
+                    }}
+                    titleStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5,
+                      marginRight: 10
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    colorWrapStyle={{
+                      paddingLeft: 10
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
                   <ThemeSetRotateComponent
                     rotateHide={true}
                     colorBg={x_label_color}
@@ -980,11 +1080,11 @@ export default class StepPlot extends Component {
                     familyValue={x_label_font}
                     familyArr={familyStaticArr}
                     sizeArr={fontSizeStaticArr}
-                    colorClass="xLabelSet-label-color"
+                    colorClass="xAxisSet-label-color"
                     selectChange={(value, type) => {
                       let font =
                         type === "size" ? "x_label_size" : "x_label_font";
-                      this.selectChange(value, font, "xLabelSet");
+                      this.selectChange(value, font, "xAxisSet");
                     }}
                     labelNameStyle={{
                       marginLeft: -5
@@ -1005,15 +1105,58 @@ export default class StepPlot extends Component {
                   />
                 </Panel>
                 <Panel
-                  key="yLabelSet"
+                  key="yAxisSet"
                   header={
-                    <TooltipComponent
-                      content="Y轴标签设置"
-                      status={submitState}
-                    />
+                    <TooltipComponent content="Y轴设置" status={submitState} />
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
+                  <ThemeSetComponent
+                    inputValue={y_title}
+                    colorBg={y_title_color}
+                    sizeValue={y_title_size}
+                    familyValue={y_title_font}
+                    colorClass="yAxisSet-title-color"
+                    inputChange={e =>
+                      this.selectChange(e.target.value, "y_title")
+                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "y_title_size" : "y_title_font";
+                      this.selectChange(value, font, "yAxisSet");
+                    }}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    titleStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5,
+                      marginRight: 10
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    colorWrapStyle={{
+                      paddingLeft: 10
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
                   <ThemeSetRotateComponent
                     rotateHide={true}
                     colorBg={y_label_color}
@@ -1021,11 +1164,11 @@ export default class StepPlot extends Component {
                     familyValue={y_label_font}
                     familyArr={familyStaticArr}
                     sizeArr={fontSizeStaticArr}
-                    colorClass="yLabelSet-label-color"
+                    colorClass="yAxisSet-label-color"
                     selectChange={(value, type) => {
                       let font =
                         type === "size" ? "y_label_size" : "y_label_font";
-                      this.selectChange(value, font, "xLabelSet");
+                      this.selectChange(value, font, "yAxisSet");
                     }}
                     labelNameStyle={{
                       marginLeft: -5
