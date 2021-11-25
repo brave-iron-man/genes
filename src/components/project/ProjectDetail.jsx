@@ -161,7 +161,8 @@ const plotRoute = [
   "PolarScatterPlot",
   "ColorBubblePlot",
   "MultiAngleRadar",
-  "StepPlot"
+  "StepPlot",
+  "NestBarPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

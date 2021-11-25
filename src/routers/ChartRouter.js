@@ -42,34 +42,26 @@ const AsyncAbundanceComponent = asyncComponent(() =>
 const AsyncScatterPlot = asyncComponent(() =>
   import("../components/plot/ScatterPlot")
 );
-
 const AsyncInteStripBarplot = asyncComponent(() =>
   import("../components/plot/InteStripBarplot")
 );
-
 const AsyncHeatMapPlot = asyncComponent(() =>
   import("../components/plot/HeatMapPlot")
 );
-
 const AsyncCorrelationPlot = asyncComponent(() =>
   import("../components/plot/CorrelationPlot")
 );
-
 const AsyncRdaAnalysis = asyncComponent(() =>
   import("../components/plot/RdaAnalysis")
 );
-
 const AsyncCARD = asyncComponent(() => import("../components/plot/CARD"));
-
 const AsyncVFDB = asyncComponent(() => import("../components/plot/VFDB"));
 const AsyncVolcanoPlot = asyncComponent(() =>
   import("../components/plot/VolcanoPlot")
 );
-
 const AsyncCcaAnalysis = asyncComponent(() =>
   import("../components/plot/CcaAnalysis")
 );
-
 const AsyncIntPlanarPCA = asyncComponent(() =>
   import("../components/plot/IntPlanarPCA")
 );
@@ -176,7 +168,6 @@ const AsyncTimeLinePlot = asyncComponent(() =>
 const AsyncDensityMap = asyncComponent(() =>
   import("../components/plot/DensityMap")
 );
-
 const AsyncErrorBarplot = asyncComponent(() =>
   import("../components/plot/ErrorBarplot")
 );
@@ -216,7 +207,6 @@ const AsyncPyramidPlot = asyncComponent(() =>
 const AsyncInteSunPlot = asyncComponent(() =>
   import("../components/plot/InteSunPlot")
 );
-
 const AsyncHighBoxplot = asyncComponent(() =>
   import("../components/plot/HighBoxplot")
 );
@@ -258,60 +248,53 @@ const AsyncSwarmPlot = asyncComponent(() =>
 const AsyncUniaxBubblePlot = asyncComponent(() =>
   import("../components/plot/UniaxBubblePlot")
 );
-
 const AsyncSurfacePlot = asyncComponent(() =>
   import("../components/plot/SurfacePlot")
 );
-
 const AsyncDensityPlot = asyncComponent(() =>
   import("../components/plot/DensityPlot")
 );
-
 const AsyncGroupBoxPlot = asyncComponent(() =>
   import("../components/plot/GroupBoxPlot")
 );
-
 const AsyncLineRegPlot = asyncComponent(() =>
   import("../components/plot/LineRegPlot")
 );
-
 const AsyncRingPlot = asyncComponent(() =>
   import("../components/plot/RingPlot")
 );
-
 const AsyncErrorLinePlot = asyncComponent(() =>
   import("../components/plot/ErrorLinePlot")
 );
-
 const AsyncPosNegBarplot = asyncComponent(() =>
   import("../components/plot/PosNegBarplot")
 );
-
 const AsyncNonLineRegPlot = asyncComponent(() =>
   import("../components/plot/NonLineRegPlot")
 );
-
 const AsyncLineChart = asyncComponent(() =>
   import("../components/plot/LineChart")
 );
-
 const AsyncCircleStackPlot = asyncComponent(() =>
   import("../components/plot/CircleStackPlot")
 );
-
 const AsyncPolarScatter = asyncComponent(() =>
   import("../components/plot/PolarScatter")
 );
 const AsyncColorBubblePlot = asyncComponent(() =>
   import("../components/plot/ColorBubblePlot")
 );
-
 const AsyncMultiAngleRadar = asyncComponent(() =>
   import("../components/plot/MultiAngleRadar")
 );
-
 const AsyncStepPlot = asyncComponent(() =>
   import("../components/plot/StepPlot")
+);
+const AsyncNestBarPlot = asyncComponent(() =>
+  import("../components/plot/NestBarPlot")
+);
+const AsyncRectbinSize = asyncComponent(() =>
+  import("../components/plot/RectbinSize")
 );
 
 class ChartRouter extends React.Component {
@@ -563,14 +546,14 @@ class ChartRouter extends React.Component {
           path="/chart/ColorBubblePlot"
           component={AsyncColorBubblePlot}
         />
-
         <Route
           exact
           path="/chart/MultiAngleRadar"
           component={AsyncMultiAngleRadar}
         />
-
         <Route exact path="/chart/StepPlot" component={AsyncStepPlot} />
+        <Route exact path="/chart/NestBarPlot" component={AsyncNestBarPlot} />
+        <Route exact path="/chart/RectbinSize" component={AsyncRectbinSize} />
       </Switch>
     );
   }

@@ -25,7 +25,8 @@ import {
   ChartColorSelect,
   ChartSelectPlot,
   ChartOpacity,
-  getTokenFn
+  getTokenFn,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -55,13 +56,6 @@ imageArr.forEach(item => {
   obj.value = item.value;
   lineShapeArr.push(obj);
 });
-
-const downloadArr = [
-  {
-    type: "png",
-    txt: "下载 PNG 图片"
-  }
-];
 
 class HexagonPlot extends Component {
   constructor(...props) {
@@ -235,7 +229,7 @@ class HexagonPlot extends Component {
         }
         this.setState(
           {
-            width: clientWidth,
+            width: clientWidth * 0.95,
             height: clientHeight * 0.95
           },
           () => {
@@ -424,6 +418,7 @@ class HexagonPlot extends Component {
       container: "mountNode",
       forceFit: true,
       height: height,
+      renderer: "svg",
       animate: isAnimate ? true : false,
       padding: [70, 120, 70, 70]
     });
@@ -573,10 +568,17 @@ class HexagonPlot extends Component {
       chartParam,
       xaxisParam,
       yaxisParam,
+      legendParam,
       plot_file_path,
       project_id
     } = this.state;
-    params.plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    );
     if (submit) {
       params.data_file = plot_file_path;
       params.plot_name = "HexagonHeatmap";
@@ -593,6 +595,7 @@ class HexagonPlot extends Component {
       chartParam: stateValue.chartParam,
       xaxisParam: stateValue.xaxisParam,
       yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
       data: stateValue.data,
       columns: stateValue.columns,
       fileState: stateValue.fileState,
@@ -627,11 +630,32 @@ class HexagonPlot extends Component {
   });
 
   downloadButton = () => {
-    let canvas = document.querySelector("canvas");
-    let a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = "交互六边形热图";
-    a.click();
+    const svg = document.querySelector("#mountNode").querySelector("svg");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "交互六边形热图",
+      type: value,
+      size: [width, height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
   };
 
   callBackFile = (obj, success) => {
@@ -713,7 +737,9 @@ class HexagonPlot extends Component {
       xaxisState,
       yaxisState,
       legendState,
-      old_obj
+      old_obj,
+      width,
+      height
     } = this.state;
 
     return (
@@ -741,17 +767,11 @@ class HexagonPlot extends Component {
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
-            <div
-              className="plot-content-img-box"
-              id="plot-content-img-box"
-              style={{ position: "relative" }}
-            >
-              <div className="plot-content-img-download">
-                <div
-                  id="mountNode"
-                  style={{ width: "100%", height: "100%" }}
-                ></div>
-              </div>
+            <div className="plot-content-img-box" id="plot-content-img-box">
+              <div
+                id="mountNode"
+                style={{ width: width, height: height }}
+              ></div>
             </div>
           </div>
 

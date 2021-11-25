@@ -415,7 +415,7 @@ const referenceList = [
   {
     key: "28",
     detail:
-      "[28] Good, I. J. (1958). The population frequency of species and theestimation of the population parameters. Biometrics 40, 237-246."
+      "[28] Good, I. J. (1953). The population frequency of species and the estimation of the population parameters. Biometrics 40, 237-246."
   },
   {
     key: "29",
