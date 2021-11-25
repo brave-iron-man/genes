@@ -5,8 +5,7 @@ import {
   columnsData,
   storageFn,
   storageDel,
-  fontSizeArr,
-  transformExcelExport
+  fontSizeArr
 } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -76,6 +75,33 @@ const classFont = [
   { name: "楷体", value: "KaiTi" },
   { name: "黑体", value: "SimHei" }
 ];
+
+// 导出数据转换
+const transformExcelExport = params => {
+  if (!params || (params && !params.length)) {
+    message.warning("暂无数据！");
+    return;
+  }
+  let arr = [];
+  let option = {};
+  option.fileName = `数据信息`;
+  params.forEach(item => {
+    arr.push({
+      value: item
+    });
+  });
+  option.datas = [
+    {
+      sheetData: [...arr],
+      sheetName: "sheet",
+      sheetFilter: ["value"],
+      sheetHeader: ["数据"]
+    }
+  ];
+
+  let toExcel = new ExportJsonExcel(option); //new
+  toExcel.saveExcel(); //保存
+};
 
 export default class Venn extends Component {
   constructor(props) {

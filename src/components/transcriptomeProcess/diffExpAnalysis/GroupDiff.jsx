@@ -14,6 +14,7 @@ import {
   Tooltip,
   Input
 } from "antd";
+import ExportJsonExcel from "js-export-excel";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -22,7 +23,7 @@ import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import { groupDiffVeen_data } from "../../../utils/collapseData";
-import { customPanelStyle, transformExcelExport } from "../../../utils/utils";
+import { customPanelStyle } from "../../../utils/utils";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -247,6 +248,33 @@ const nameObj = {
 };
 const long_chapter = "5_diffExp/5.6_venn";
 const chapter = "venn";
+
+// 导出数据转换
+const transformExcelExport = params => {
+  if (!params || (params && !params.length)) {
+    message.warning("暂无数据！");
+    return;
+  }
+  let arr = [];
+  let option = {};
+  option.fileName = `数据信息`;
+  params.forEach(item => {
+    arr.push({
+      value: item
+    });
+  });
+  option.datas = [
+    {
+      sheetData: [...arr],
+      sheetName: "sheet",
+      sheetFilter: ["value"],
+      sheetHeader: ["数据"]
+    }
+  ];
+
+  let toExcel = new ExportJsonExcel(option); //new
+  toExcel.saveExcel(); //保存
+};
 class GroupDiff extends Component {
   constructor(props) {
     super(props);
@@ -3161,6 +3189,7 @@ class GroupDiff extends Component {
                           style={{
                             resize: "none",
                             height: 100,
+                            fontWeight: "bold",
                             color: "rgba(0, 0, 0, 0.5)"
                           }}
                         />
