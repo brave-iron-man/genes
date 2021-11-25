@@ -593,7 +593,7 @@ class RectbinSize extends Component {
     // });
   });
 
-  downloadButton = () => {
+  downloadButton = value => {
     const svg = document.querySelector("#mountNode").querySelector("svg");
     svg.removeAttribute("style");
     svg.removeAttribute("viewBox");
