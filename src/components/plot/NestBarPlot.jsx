@@ -61,8 +61,8 @@ class NestBarPlot extends Component {
       yaxisState: false,
       legendState: false,
       chartParam: {
-        color_name: "first_color",
-        opacity: 1
+        color_name: "sixth_color",
+        opacity: 0.6
       },
       xaxisParam: {
         x_title: "",
