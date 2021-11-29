@@ -305,6 +305,13 @@ const AsyncParetoDiagramPlot = asyncComponent(() =>
 const AsyncRoundedStackedColumn = asyncComponent(() =>
   import("../components/plot/RoundedStackedColumn")
 );
+const AsyncGanttPlot = asyncComponent(() =>
+  import("../components/plot/GanttPlot")
+);
+const AsyncPolarBoxPlot = asyncComponent(() =>
+  import("../components/plot/PolarBoxPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -581,6 +588,8 @@ class ChartRouter extends React.Component {
           path="/chart/RoundedStackedColumn"
           component={AsyncRoundedStackedColumn}
         />
+        <Route exact path="/chart/GanttPlot" component={AsyncGanttPlot} />
+        <Route exact path="/chart/PolarBoxPlot" component={AsyncPolarBoxPlot} />
       </Switch>
     );
   }

@@ -571,7 +571,9 @@ export const fontTransform = {
   PolarScatterPlot: "icon-polar_coordinate_scatter",
   ColorBubblePlot: "icon-color_axis_bubbles",
   MultiAngleRadar: "icon-multi-angle_radar-403",
-  StepPlot: "icon-ladder-406"
+  StepPlot: "icon-ladder-406",
+  PolarBoxPlot: "",
+  GanttPlot: ""
 };
 
 // 匹配h1、h2标签、属性、内容
