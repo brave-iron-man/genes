@@ -38,7 +38,7 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-class RectbinSize extends Component {
+class RectangleBoxPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -101,10 +101,10 @@ class RectbinSize extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("RectbinSize")) {
+    if (getItem("RectangleBoxPlot")) {
       this.setState(
         {
-          ...getItem("RectbinSize")
+          ...getItem("RectangleBoxPlot")
         },
         () => {
           this.resizeChange();
@@ -210,7 +210,7 @@ class RectbinSize extends Component {
             height: clientHeight * 0.95
           },
           () => {
-            this.createHexagon(true);
+            this.createRectangleBoxPlot(true);
           }
         );
       }
@@ -253,7 +253,7 @@ class RectbinSize extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("RectbinSize");
+    removeItem("RectangleBoxPlot");
     clearTimeout(this.timeOut);
   }
 
@@ -337,7 +337,7 @@ class RectbinSize extends Component {
     if (name === "color_name") {
       this.resizeChange("color_name");
     } else {
-      this.createHexagon();
+      this.createRectangleBoxPlot();
     }
     this.updateFn();
   };
@@ -358,14 +358,14 @@ class RectbinSize extends Component {
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
-        this.createHexagon();
+        this.createRectangleBoxPlot();
         this.updateFn();
         $(val).colpickHide();
       }
     });
   };
 
-  createHexagon = isAnimate => {
+  createRectangleBoxPlot = isAnimate => {
     document.getElementById("mountNode").innerHTML = "";
     const {
       height,
@@ -571,7 +571,7 @@ class RectbinSize extends Component {
       tab: stateValue.tab,
       old_obj: stateValue.old_obj
     };
-    setItem("RectbinSize", plotparams);
+    setItem("RectangleBoxPlot", plotparams);
   };
 
   updateFn = debounceOther(() => {
@@ -912,4 +912,4 @@ class RectbinSize extends Component {
   }
 }
 
-export default RectbinSize;
+export default RectangleBoxPlot;

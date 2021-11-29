@@ -15,12 +15,10 @@ import {
   removeItem
 } from "../../utils/tableMethods";
 import {
-  coloArr,
-  valueArr,
   TextStyleComponent,
   TagStyleComponent,
-  ChartColorSelect,
   ChartSliderInputPlot,
+  ColorColpickComponent,
   getTokenFn,
   downloadArr
 } from "../common/analysisCommon/FormComponent";
@@ -61,8 +59,9 @@ class NestBarPlot extends Component {
       yaxisState: false,
       legendState: false,
       chartParam: {
-        color_name: "sixth_color",
-        opacity: 0.6
+        topColor: "#40EEC3",
+        bottomColor: "#2D87E3",
+        opacity: 0.9
       },
       xaxisParam: {
         x_title: "",
@@ -343,7 +342,20 @@ class NestBarPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    const { xaxisParam, yaxisParam, legendParam } = this.state;
+    const { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    this.colorSelect(
+      chartParam,
+      "topColor",
+      ".chartParam-chart-top-color",
+      "chartParam"
+    );
+    this.colorSelect(
+      chartParam,
+      "bottomColor",
+      ".chartParam-chart-bottom-color",
+      "chartParam"
+    );
+
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
     this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
     this.colorSelect(
@@ -389,7 +401,6 @@ class NestBarPlot extends Component {
       chartData
     } = this.state;
     let chart = am4core.create("chartdiv", am4charts.XYChart);
-    let colorArr = valueArr[chartParam.color_name];
     chart.data = chartData;
 
     let categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
@@ -424,8 +435,8 @@ class NestBarPlot extends Component {
     series.dataFields.categoryX = "name";
     series.clustered = false;
     this.series_template = series.columns.template;
-    this.series_template.stroke = am4core.color(colorArr[0]);
-    this.series_template.fill = am4core.color(colorArr[0]);
+    this.series_template.stroke = am4core.color(chartParam.bottomColor);
+    this.series_template.fill = am4core.color(chartParam.bottomColor);
     series.tooltipText = "value1: [bold]{valueY}[/]";
     series.legendSettings.labelText = "value1";
     this.series_template.fillOpacity = chartParam.opacity;
@@ -436,8 +447,8 @@ class NestBarPlot extends Component {
     series2.dataFields.categoryX = "name";
     series2.clustered = false;
     this.series2_template = series2.columns.template;
-    this.series2_template.stroke = am4core.color(colorArr[1]);
-    this.series2_template.fill = am4core.color(colorArr[1]);
+    this.series2_template.stroke = am4core.color(chartParam.topColor);
+    this.series2_template.fill = am4core.color(chartParam.topColor);
     this.series2_template.width = am4core.percent(50);
     series2.tooltipText = "value2: [bold]{valueY}[/]";
     series2.legendSettings.labelText = "value2";
@@ -690,13 +701,18 @@ class NestBarPlot extends Component {
                   name: "图表设置"
                 }}
               >
-                <ChartColorSelect
+                <ColorColpickComponent
                   {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    formValueChange: this.formValueChange,
-                    selectList: coloArr
+                    classType: "chartParam-chart-top-color",
+                    colpick_color: chartParam.topColor,
+                    title: "上柱颜色"
+                  }}
+                />
+                <ColorColpickComponent
+                  {...{
+                    classType: "chartParam-chart-bottom-color",
+                    colpick_color: chartParam.bottomColor,
+                    title: "底柱颜色"
                   }}
                 />
                 <ChartSliderInputPlot
