@@ -1,10 +1,7 @@
 import React, { Component, lazy, Suspense } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
+import * as G2 from "@antv/g2";
 import $ from "jquery";
-import Highcharts from "highcharts";
-import HighchartsMore from "highcharts/highcharts-more";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -61,70 +58,12 @@ import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 const { Panel } = Collapse;
-HighchartsMore(Highcharts);
 
 let timer = null;
 let timerSelect = null;
 const lineRe = /^([1-9]|10)?$/;
 const areaRe = /^(0(\.[0-9]?)?|1)?$/;
 const rotateArr = [0, 30, 45, 60, 90, 270];
-
-const typeArr = [
-  {
-    icon: "icon-polyline",
-    iconActive: "icon-g_polyline",
-    value: "line",
-    title: "线图"
-  },
-  {
-    icon: "icon-g_polyline_area",
-    iconActive: "icon-polyline_area",
-    value: "area",
-    title: "面积图"
-  }
-];
-
-const linestyleArr = [
-  {
-    name: (
-      <img
-        src={require("./../../image/plot_line.svg")}
-        style={{ width: 180 }}
-      />
-    ),
-    value: "solid"
-  },
-  {
-    name: (
-      <img src={require("./../../image/plot_dot.svg")} style={{ width: 180 }} />
-    ),
-    value: "dot"
-  },
-  {
-    name: (
-      <img
-        src={require("./../../image/plot_spacing.svg")}
-        style={{ width: 180 }}
-      />
-    ),
-    value: "dash"
-  },
-  {
-    name: (
-      <img
-        src={require("./../../image/long_dash.svg")}
-        style={{ width: 180 }}
-      />
-    ),
-    value: "dashdot"
-  }
-];
-
-const blurObj = {
-  line_width: 1,
-  symbol_radius: 4,
-  fillOpacity: 0.2
-};
 
 export default class GanttPlot extends Component {
   state = {
@@ -142,39 +81,98 @@ export default class GanttPlot extends Component {
     zoomIn: false,
     columns: [],
     dataSource: [],
-    plot_data: [],
-    category: [],
+    plot_data: [
+      {
+        task: "task0",
+        startTime: "2018-04-12",
+        endTime: "2018-04-15",
+        status: "运行成功"
+      },
+      {
+        task: "task1",
+        startTime: "2018-04-13",
+        endTime: "2018-04-16",
+        status: "运行成功"
+      },
+      {
+        task: "task2",
+        startTime: "2018-04-14",
+        endTime: "2018-04-17",
+        status: "运行成功"
+      },
+      {
+        task: "task3",
+        startTime: "2018-04-15",
+        endTime: "2018-04-18",
+        status: "运行成功"
+      },
+      {
+        task: "task4",
+        startTime: "2018-04-16",
+        endTime: "2018-04-19",
+        status: "运行成功"
+      },
+      {
+        task: "task5",
+        startTime: "2018-04-17",
+        endTime: "2018-04-20",
+        status: "运行失败"
+      },
+      {
+        task: "task6",
+        startTime: "2018-04-17",
+        endTime: "2018-04-20",
+        status: "运行成功"
+      },
+      {
+        task: "task7",
+        startTime: "2018-04-16",
+        endTime: "2018-04-19",
+        status: "运行成功"
+      },
+      {
+        task: "task8",
+        startTime: "2018-04-15",
+        endTime: "2018-04-18",
+        status: "运行成功"
+      },
+      {
+        task: "task9",
+        startTime: "2018-04-14",
+        endTime: "2018-04-17",
+        status: "运行成功"
+      },
+      {
+        task: "task10",
+        startTime: "2018-04-13",
+        endTime: "2018-04-16",
+        status: "运行成功"
+      },
+      {
+        task: "task11",
+        startTime: "2018-04-12",
+        endTime: "2018-04-15",
+        status: "运行成功"
+      }
+    ],
     legendColor: [],
     modalVisible: false,
-    colorArr: discreteColorsCollection["NPG"],
+    colorArr: discreteColorsCollection["Lancet"],
 
-    color_name: "NPG",
-    type: "line",
-    line_style: "solid",
-    line_width: 1,
-    symbol_radius: 4,
-    fillOpacity: 0.4,
+    color_name: "Lancet",
 
-    main_title: "",
-    main_title_font: "Arial",
-    main_title_size: 14,
-    main_title_color: "#000000",
-    x_title: "",
-    x_title_font: "Arial",
-    x_title_size: 12,
-    x_title_color: "#000000",
     x_label_font: "Arial",
     x_label_size: 12,
     x_label_color: "#000000",
-    x_label_rotate: 0,
 
-    y_title: "",
-    y_title_font: "Arial",
-    y_title_size: 12,
-    y_title_color: "#000000",
     y_label_font: "Arial",
     y_label_size: 12,
     y_label_color: "#000000",
+
+    data_label_visible: true,
+    data_label_font: "Arial",
+    data_label_size: 12,
+    data_label_color: "#000000",
 
     legend_label_color: "#000000",
     legend_label_font: "Arial",
@@ -196,12 +194,14 @@ export default class GanttPlot extends Component {
     //       zoomIn: false
     //     },
     //     () => {
-    //       this.highchartsFn();
+    //       this.g2Fn();
     //     }
     //   );
     // } else {
     //   this.sampleFn("default");
     // }
+
+    this.g2Fn();
   }
 
   componentDidUpdate() {
@@ -226,7 +226,6 @@ export default class GanttPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    let { colorArr } = this.state;
     handleFetchGet(api.common_sample + "?plot_type=GanttPlot")
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -238,15 +237,13 @@ export default class GanttPlot extends Component {
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path,
-              plot_data: data.json.plot_data.node,
-              category: data.json.plot_data.category,
-              ...this.dataFn(data.json.plot_data.node, colorArr)
+              plot_data: data.json.plot_data.node
             };
           }
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
-              this.highchartsFn();
+              this.g2Fn();
             }
           });
         } else {
@@ -347,19 +344,17 @@ export default class GanttPlot extends Component {
           this.setState(
             {
               tab: 1,
+              colorArr,
               project_id: id,
               submitState: 2,
               ...data.param_data,
-              colorArr: colorArr,
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
-              plot_data: data.plot_data.plot_data.node,
-              category: data.plot_data.plot_data.category,
-              ...this.dataFn(data.plot_data.plot_data.node, colorArr)
+              plot_data: data.plot_data.plot_data.node
             },
             () => {
-              this.highchartsFn();
+              this.g2Fn();
               sessionStorage.setItem("GanttPlot", JSON.stringify(this.state));
             }
           );
@@ -374,7 +369,8 @@ export default class GanttPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { colorArr, submitState, plot_file_path } = this.state;
+    return;
+    const { submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -404,9 +400,7 @@ export default class GanttPlot extends Component {
           obj = {
             tab: 1,
             project_id: data.project_id,
-            plot_data: data.plot_data.plot_data.node,
-            category: data.plot_data.plot_data.category,
-            ...this.dataFn(data.plot_data.plot_data.node, colorArr)
+            plot_data: data.plot_data.plot_data.node
           };
           message.success("绘图成功！");
         } else {
@@ -420,7 +414,7 @@ export default class GanttPlot extends Component {
           },
           () => {
             if (data.code === 2000) {
-              this.highchartsFn();
+              this.g2Fn();
               sessionStorage.setItem("GanttPlot", JSON.stringify(this.state));
             }
           }
@@ -436,6 +430,7 @@ export default class GanttPlot extends Component {
 
   // 更新
   updateFn = () => {
+    return;
     const { project_id } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
@@ -476,72 +471,23 @@ export default class GanttPlot extends Component {
     }
   };
 
-  dataFn = (arr, color) => {
-    let legendColor = [];
-    arr.forEach((item, index) => {
-      legendColor.push({
-        name: item.name,
-        selected: !index,
-        color: color[index % color.length]
-      });
-    });
-    return { legendColor };
-  };
-
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
     let { plot_data } = this.state;
     if (name === "color_name") {
       obj = {
-        colorArr: discreteColorsCollection[value],
-        ...this.dataFn(plot_data, discreteColorsCollection[value])
+        colorArr: discreteColorsCollection[value]
       };
     }
+
     this.setState(
       {
         ...obj,
         [name]: value
       },
       () => {
-        this.highchartsFn();
-        clearTimeout(timerSelect);
-        timerSelect = setTimeout(() => {
-          this.updateFn();
-        }, 500);
-      }
-    );
-  };
-
-  inputBlur = (value, type) => {
-    if (!this.state[type]) {
-      this.setState(
-        {
-          [type]: blurObj[type]
-        },
-        () => {
-          this.highchartsFn();
-          clearTimeout(timerSelect);
-          timerSelect = setTimeout(() => {
-            this.updateFn();
-          }, 500);
-        }
-      );
-    }
-  };
-
-  inputChange = (value, type) => {
-    if (type === "line_width" || type === "symbol_radius") {
-      if (!lineRe.test(value)) return;
-    } else if (type === "fillOpacity") {
-      if (!areaRe.test(value)) return;
-    }
-    this.setState(
-      {
-        [type]: value
-      },
-      () => {
-        this.highchartsFn();
+        this.g2Fn();
         clearTimeout(timerSelect);
         timerSelect = setTimeout(() => {
           this.updateFn();
@@ -552,22 +498,8 @@ export default class GanttPlot extends Component {
 
   // 图表展开折叠
   collapseChange = key => {
-    if (key.includes("themeSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#themeSet-title-color",
-          "themeSet",
-          "main_title_color"
-        );
-      });
-    }
     if (key.includes("xAxisSet")) {
       this.setState({}, () => {
-        this.bindColpickMethods(
-          "#xAxisSet-title-color",
-          "xAxisSet",
-          "x_title_color"
-        );
         this.bindColpickMethods(
           "#xAxisSet-label-color",
           "xAxisSet",
@@ -578,14 +510,18 @@ export default class GanttPlot extends Component {
     if (key.includes("yAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#yAxisSet-title-color",
-          "yAxisSet",
-          "y_title_color"
-        );
-        this.bindColpickMethods(
           "#yAxisSet-label-color",
           "yAxisSet",
           "y_label_color"
+        );
+      });
+    }
+    if (key.includes("dataLabelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#dataLabelSet-label-color",
+          "dataLabelSet",
+          "data_label_color"
         );
       });
     }
@@ -612,7 +548,7 @@ export default class GanttPlot extends Component {
             [name]: "#" + hex
           },
           () => {
-            this.highchartsFn();
+            this.g2Fn();
             this.updateFn();
           }
         );
@@ -629,7 +565,7 @@ export default class GanttPlot extends Component {
         zoomIn: !zoomIn
       },
       () => {
-        this.highchartsFn();
+        this.g2Fn();
       }
     );
   };
@@ -670,7 +606,7 @@ export default class GanttPlot extends Component {
       },
       () => {
         if (type === "ok") {
-          this.highchartsFn();
+          this.g2Fn();
           this.updateFn();
         }
       }
@@ -687,7 +623,6 @@ export default class GanttPlot extends Component {
       colorArr,
       plot_data,
       cloudFile,
-      category,
       submitTxt,
       project_id,
       dataSource,
@@ -723,158 +658,87 @@ export default class GanttPlot extends Component {
   };
 
   // 绘图方法
-  highchartsFn = () => {
+  g2Fn = () => {
     const {
       colorArr,
-      category,
       plot_data,
 
       color_name,
-      type,
-      line_style,
-      line_width,
-      symbol_radius,
-      fillOpacity,
-      main_title,
-      main_title_font,
-      main_title_size,
-      main_title_color,
-      x_title,
-      x_title_font,
-      x_title_size,
-      x_title_color,
       x_label_font,
       x_label_size,
       x_label_color,
-      x_label_rotate,
 
-      y_title,
-      y_title_font,
-      y_title_size,
-      y_title_color,
       y_label_font,
       y_label_size,
       y_label_color,
+
+      data_label_font,
+      data_label_size,
+      data_label_color,
+      data_label_visible,
 
       legend_label_color,
       legend_label_font,
       legend_label_size
     } = this.state;
-    Highcharts.error = function (code) {
-      this.chartPlot = "failed";
-      Highcharts.charts[0].renderer
-        .text("绘图失败，请重新绘图！")
-        .attr({
-          fill: "#FF5050",
-          zIndex: 20
-        })
-        .css({
-          fontSize: 20
-        })
-        .add()
-        .align({
-          align: "center",
-          verticalAlign: "middle"
-        });
-    };
-    this.chartPlot = "successed";
-    this.chartInstance = Highcharts.chart("pci-img-bubble", {
-      chart: {
-        type: type
-      },
-      credits: {
-        enabled: false
-      },
-      colors: colorArr,
-      exporting: {
-        enabled: false
-      },
-      legend: {
-        enabled: true,
-        layout: "vertical",
-        align: "right",
-        verticalAlign: "middle",
-        itemStyle: {
-          color: legend_label_color,
-          fontSize: legend_label_size + "px",
-          fontFamily: legend_label_font
-        }
-      },
-      title: {
-        text: main_title,
-        style: {
-          color: main_title_color,
-          fontFamily: main_title_font,
-          fontSize: main_title_size + "px"
-        }
-      },
-      xAxis: {
-        categories: category,
-        title: {
-          text: x_title,
-          style: {
-            color: x_title_color,
-            fontFamily: x_title_font,
-            fontSize: x_title_size + "px"
-          }
-        },
-        labels: {
-          style: {
-            color: x_label_color,
-            fontFamily: x_label_font,
-            fontSize: x_label_size + "px"
-          },
-          rotation: x_label_rotate
-        },
-        tickWidth: 1,
-        tickColor: "#666",
-        lineWidth: 1,
-        lineColor: "#666"
-      },
-      yAxis: {
-        title: {
-          text: y_title,
-          style: {
-            color: y_title_color,
-            fontFamily: y_title_font,
-            fontSize: y_title_size + "px"
-          }
-        },
-        labels: {
-          style: {
-            color: y_label_color,
-            fontFamily: y_label_font,
-            fontSize: y_label_size + "px"
-          }
-        },
-        tickWidth: 1,
-        tickColor: "#666",
-        lineWidth: 1,
-        lineColor: "#666",
-        gridLineWidth: 0
-      },
-      plotOptions: {
-        series: {
-          fillOpacity: Number(fillOpacity),
-          dashStyle: line_style,
-          lineWidth: Number(line_width),
-          label: {
-            connectorAllowed: false
-          },
-          marker: {
-            radius: Number(symbol_radius)
-          }
-        }
-      },
-      series: plot_data,
-      noData: {
-        style: {
-          fontWeight: "bold",
-          fontSize: "15px",
-          color: "#303030"
+    document.querySelector("#pci-img-bubble").innerHTML = "";
+    plot_data.forEach(function (obj) {
+      obj.range = [obj.startTime, obj.endTime];
+    });
+
+    var chart = new G2.Chart({
+      forceFit: true,
+      renderer: "svg",
+      padding: [20, 100, 50],
+      container: "pci-img-bubble",
+      // height: window.innerHeight,
+      height: document.querySelector("#pci-img-bubble").offsetHeight
+    });
+    chart.source(plot_data);
+    chart.coord().transpose().scale(1, -1);
+    chart.axis("task", {
+      label: {
+        textStyle: {
+          fill: x_label_color,
+          fontSize: x_label_size,
+          fontFamily: x_label_font
         }
       }
     });
+    chart.axis("range", {
+      label: {
+        textStyle: {
+          fill: y_label_color,
+          fontSize: y_label_size,
+          fontFamily: y_label_font
+        }
+      }
+    });
+
+    chart.legend({
+      textStyle: {
+        fill: legend_label_color,
+        fontSize: legend_label_size,
+        fontFamily: legend_label_font
+      }
+    });
+    if (data_label_visible) {
+      chart
+        .interval()
+        .position("task*range")
+        .color("status", colorArr)
+        .label("status", {
+          textStyle: {
+            fill: data_label_color,
+            fontSize: data_label_size,
+            fontFamily: data_label_font
+          }
+        });
+    } else {
+      chart.interval().position("task*range").color("status", colorArr);
+    }
+
+    chart.render();
   };
 
   render() {
@@ -893,33 +757,18 @@ export default class GanttPlot extends Component {
       dataSource,
 
       color_name,
-      type,
-      line_style,
-      line_width,
-      symbol_radius,
-      fillOpacity,
-
-      main_title,
-      main_title_font,
-      main_title_size,
-      main_title_color,
-
-      x_title,
-      x_title_font,
-      x_title_size,
-      x_title_color,
       x_label_font,
       x_label_size,
       x_label_color,
-      x_label_rotate,
 
-      y_title,
-      y_title_font,
-      y_title_size,
-      y_title_color,
       y_label_font,
       y_label_size,
       y_label_color,
+
+      data_label_font,
+      data_label_size,
+      data_label_color,
+      data_label_visible,
 
       legend_label_color,
       legend_label_font,
@@ -968,7 +817,8 @@ export default class GanttPlot extends Component {
                   height: "80%",
                   top: "50%",
                   left: "50%",
-                  transform: "translate(-50%, -50%)"
+                  transform: "translate(-50%, -50%)",
+                  background: "#fff"
                 }}
               ></div>
             </div>
@@ -1021,7 +871,7 @@ export default class GanttPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -1045,261 +895,24 @@ export default class GanttPlot extends Component {
                       paddingLeft: 25
                     }}
                   />
-                  <MultiCheckedIconOtherComponent
-                    labelName="图形样式"
-                    iconArr={typeArr}
-                    checkedValue={type}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      minWidth: 86,
-                      marginRight: 10
-                    }}
-                    iconStyle={{
-                      fontSize: 40
-                    }}
-                    iconContainerStyle={{
-                      // marginBottom: 15,
-                      marginRight: 24
-                    }}
-                    multiCheckedIconStyle={{
-                      paddingLeft: 25,
-                      marginTop: 25,
-                      marginBottom: 0,
-                      alignItems: "center"
-                    }}
-                    multiChange={(value, index) =>
-                      this.selectChange(value, "type")
-                    }
-                  />
-                  <NodeSizeInput
-                    endMax={1}
-                    step={0.1}
-                    // startMin={0.1}
-                    // sliderMin={0.1}
-                    sliderMax={1}
-                    labelName="透明度"
-                    sliderValue={Number(fillOpacity)}
-                    sliderChange={value =>
-                      this.selectChange(value, "fillOpacity", "slider")
-                    }
-                    inputValue={fillOpacity.toString()}
-                    inputBlur={e => {
-                      this.inputBlur(e.target.value, "fillOpacity");
-                    }}
-                    inputChange={e =>
-                      this.inputChange(e.target.value, "fillOpacity", "input")
-                    }
-                    radioStyle={{
-                      display: "none"
-                    }}
-                    iconStyle={{
-                      display: "none"
-                    }}
-                    nodeSizeStyle={{
-                      display: type === "area" ? "flex" : "none",
-                      marginTop: 30,
-                      paddingLeft: 25
-                    }}
-                    nodeSizeWrap={{
-                      marginTop: -7,
-                      marginLeft: -10
-                    }}
-                    labelNameStyle={{
-                      marginRight: 9,
-                      marginTop: -6
-                    }}
-                    inputStyle={{ width: 62 }}
-                    sliderStyle={{
-                      width: 230
-                    }}
-                    inputWrapStyle={{
-                      width: 230
-                    }}
-                  />
-                  <SelectComponent
-                    labelName="线条样式"
-                    value={line_style}
-                    selectArr={linestyleArr}
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
-                      marginRight: 10
-                    }}
-                    selectStyle={{
-                      width: 210
-                    }}
-                    selectBox={{
-                      marginTop: 25,
-                      paddingLeft: 25
-                    }}
-                    selectChange={value =>
-                      this.selectChange(value, "line_style")
-                    }
-                  />
-                  <InputAddonComponent
-                    inputValue={line_width}
-                    labelName="线条粗细"
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
-                      paddingLeft: 25,
-                      marginRight: 25
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    inputAddonStyle={{
-                      marginTop: 25
-                    }}
-                    onBlur={e => this.inputBlur(e.target.value, "line_width")}
-                    onChange={e =>
-                      this.inputChange(e.target.value, "line_width")
-                    }
-                    placeholder="默认值为1，区间为[1-10]"
-                  />
-                  <InputAddonComponent
-                    inputValue={symbol_radius}
-                    labelName="点的大小"
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
-                      paddingLeft: 25,
-                      marginRight: 25
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    inputAddonStyle={{
-                      marginTop: 25
-                    }}
-                    onBlur={e =>
-                      this.inputBlur(e.target.value, "symbol_radius")
-                    }
-                    onChange={e =>
-                      this.inputChange(e.target.value, "symbol_radius")
-                    }
-                    placeholder="默认值为1，区间为[1-10]"
-                  />
-                </Panel>
-                <Panel
-                  key="themeSet"
-                  header={
-                    <TooltipComponent
-                      content="主标题设置"
-                      status={submitState}
-                    />
-                  }
-                  disabled={storageFn("token") && submitState ? false : true}
-                >
-                  <ThemeSetComponent
-                    familyArr={familyStaticArr}
-                    sizeArr={fontSizeStaticArr}
-                    inputValue={main_title}
-                    colorBg={main_title_color}
-                    sizeValue={main_title_size}
-                    familyValue={main_title_font}
-                    colorClass="themeSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "main_title")
-                    }
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "main_title_size" : "main_title_font";
-                      this.selectChange(value, font, "themeSet");
-                    }}
-                    titleStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5,
-                      marginRight: 10
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
                 </Panel>
                 <Panel
                   key="xAxisSet"
                   header={
-                    <TooltipComponent content="X轴设置" status={submitState} />
+                    <TooltipComponent
+                      content="X轴标签设置"
+                      status={submitState}
+                    />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
-                  <ThemeSetComponent
-                    inputValue={x_title}
-                    colorBg={x_title_color}
-                    sizeValue={x_title_size}
-                    familyArr={familyStaticArr}
-                    familyValue={x_title_font}
-                    sizeArr={fontSizeStaticArr}
-                    colorClass="xAxisSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "x_title")
-                    }
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "x_title_size" : "x_title_font";
-                      this.selectChange(value, font, "xAxisSet");
-                    }}
-                    titleStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5,
-                      marginRight: 10
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
                   <ThemeSetRotateComponent
-                    rotateArr={rotateArr}
+                    rotateHide={true}
                     colorBg={x_label_color}
                     sizeValue={x_label_size}
                     familyValue={x_label_font}
                     familyArr={familyStaticArr}
                     sizeArr={fontSizeStaticArr}
-                    rotateValue={x_label_rotate}
                     colorClass="xAxisSet-label-color"
                     selectChange={(value, type) => {
                       let font =
@@ -1331,63 +944,20 @@ export default class GanttPlot extends Component {
                 <Panel
                   key="yAxisSet"
                   header={
-                    <TooltipComponent content="Y轴设置" status={submitState} />
+                    <TooltipComponent
+                      content="Y轴标签设置"
+                      status={submitState}
+                    />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
-                  <ThemeSetComponent
-                    inputValue={y_title}
-                    colorBg={y_title_color}
-                    sizeValue={y_title_size}
-                    familyValue={y_title_font}
-                    colorClass="yAxisSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "y_title")
-                    }
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "y_title_size" : "y_title_font";
-                      this.selectChange(value, font, "yAxisSet");
-                    }}
-                    familyArr={familyStaticArr}
-                    sizeArr={fontSizeStaticArr}
-                    titleStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5,
-                      marginRight: 10
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
                   <ThemeSetRotateComponent
+                    rotateHide={true}
                     colorBg={y_label_color}
                     sizeValue={y_label_size}
                     familyValue={y_label_font}
                     familyArr={familyStaticArr}
                     sizeArr={fontSizeStaticArr}
-                    rotateHide={true}
                     colorClass="yAxisSet-label-color"
                     selectChange={(value, type) => {
                       let font =
@@ -1417,11 +987,67 @@ export default class GanttPlot extends Component {
                   />
                 </Panel>
                 <Panel
+                  key="dataLabelSet"
+                  header={
+                    <TooltipComponent
+                      content="数据标签设置"
+                      status={submitState}
+                    />
+                  }
+                  // disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <SingleCheckbox
+                    labelName="是否显示"
+                    checkedName="是"
+                    checked={data_label_visible}
+                    labelNameStyle={{
+                      marginRight: 11
+                    }}
+                    singleBoxStyle={{
+                      marginBottom: 25,
+                      paddingLeft: 25
+                    }}
+                    checkedChange={e =>
+                      this.selectChange(e.target.checked, "data_label_visible")
+                    }
+                  />
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    colorBg={data_label_color}
+                    sizeValue={data_label_size}
+                    familyValue={data_label_font}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    colorClass="dataLabelSet-label-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "data_label_size" : "data_label_font";
+                      this.selectChange(value, font, "dataLabelSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                </Panel>
+                <Panel
                   key="legendSet"
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     colorBg={legend_label_color}

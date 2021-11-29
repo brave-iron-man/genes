@@ -484,6 +484,7 @@ export default class MutualBoxplot extends Component {
         }
       ]
     };
+
     myEcharts.setOption(options);
     // echarts自适应
     window.onresize = myEcharts.resize;

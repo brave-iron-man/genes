@@ -1,9 +1,9 @@
 import React, { Component, lazy, Suspense } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
+import * as echarts from "echarts";
+import * as G2 from "@antv/g2";
+import * as DataSet from "@antv/data-set";
 import $ from "jquery";
-import Highcharts from "highcharts";
-import HighchartsMore from "highcharts/highcharts-more";
 
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
@@ -61,69 +61,14 @@ import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 const { Panel } = Collapse;
-HighchartsMore(Highcharts);
 
 let timer = null;
 let timerSelect = null;
-const lineRe = /^([1-9]|10)?$/;
-const areaRe = /^(0(\.[0-9]?)?|1)?$/;
+const radiusRe = /^(0(\.[0-9]?)?|1)?$/;
 const rotateArr = [0, 30, 45, 60, 90, 270];
 
-const typeArr = [
-  {
-    icon: "icon-polyline",
-    iconActive: "icon-g_polyline",
-    value: "line",
-    title: "线图"
-  },
-  {
-    icon: "icon-g_polyline_area",
-    iconActive: "icon-polyline_area",
-    value: "area",
-    title: "面积图"
-  }
-];
-
-const linestyleArr = [
-  {
-    name: (
-      <img
-        src={require("./../../image/plot_line.svg")}
-        style={{ width: 180 }}
-      />
-    ),
-    value: "solid"
-  },
-  {
-    name: (
-      <img src={require("./../../image/plot_dot.svg")} style={{ width: 180 }} />
-    ),
-    value: "dot"
-  },
-  {
-    name: (
-      <img
-        src={require("./../../image/plot_spacing.svg")}
-        style={{ width: 180 }}
-      />
-    ),
-    value: "dash"
-  },
-  {
-    name: (
-      <img
-        src={require("./../../image/long_dash.svg")}
-        style={{ width: 180 }}
-      />
-    ),
-    value: "dashdot"
-  }
-];
-
 const blurObj = {
-  line_width: 1,
-  symbol_radius: 4,
-  fillOpacity: 0.2
+  inner_radius: 0.5
 };
 
 export default class PolarBoxPlot extends Component {
@@ -142,39 +87,88 @@ export default class PolarBoxPlot extends Component {
     zoomIn: false,
     columns: [],
     dataSource: [],
-    plot_data: [],
+    plot_data: [
+      {
+        x: "Oceania",
+        low: -1.9,
+        q1: 1.5,
+        median: 2.7,
+        q3: 3.8,
+        high: 7.0
+      },
+      {
+        x: "East Europe",
+        low: 0.06,
+        q1: 2.3,
+        median: 3.0,
+        q3: 3.8,
+        high: 5.9
+      },
+      {
+        x: "Australia",
+        low: -0.41,
+        q1: 1.7,
+        median: 3.0,
+        q3: 3.8,
+        high: 6.8
+      },
+      {
+        x: "South America",
+        low: 0.7,
+        q1: 2.4,
+        median: 3.0,
+        q3: 3.6,
+        high: 5.1
+      },
+      {
+        x: "North Africa",
+        low: 0.1,
+        q1: 3.7,
+        median: 5.3,
+        q3: 7.1,
+        high: 11.6
+      },
+      {
+        x: "North America",
+        low: 0.05,
+        q1: 3.9,
+        median: 5.1,
+        q3: 6.5,
+        high: 10.5
+      },
+      {
+        x: "West Europe",
+        low: -0.3,
+        q1: 3.4,
+        median: 5.1,
+        q3: 6.4,
+        high: 9.1
+      },
+      {
+        x: "West Africa",
+        low: -2.5,
+        q1: 2.3,
+        median: 4.5,
+        q3: 6.26,
+        high: 10.7
+      }
+    ],
+
     category: [],
     legendColor: [],
     modalVisible: false,
     colorArr: discreteColorsCollection["NPG"],
 
     color_name: "NPG",
-    type: "line",
-    line_style: "solid",
-    line_width: 1,
-    symbol_radius: 4,
-    fillOpacity: 0.4,
+    inner_radius: 0.5,
 
-    main_title: "",
-    main_title_font: "Arial",
-    main_title_size: 14,
-    main_title_color: "#000000",
-    x_title: "",
-    x_title_font: "Arial",
-    x_title_size: 12,
-    x_title_color: "#000000",
-    x_label_font: "Arial",
-    x_label_size: 12,
-    x_label_color: "#000000",
-    x_label_rotate: 0,
+    inner_label_color: "#000000",
+    inner_label_font: "Arial",
+    inner_label_size: 12,
 
-    y_title: "",
-    y_title_font: "Arial",
-    y_title_size: 12,
-    y_title_color: "#000000",
-    y_label_font: "Arial",
-    y_label_size: 12,
-    y_label_color: "#000000",
+    outer_label_color: "#000000",
+    outer_label_font: "Arial",
+    outer_label_size: 12,
 
     legend_label_color: "#000000",
     legend_label_font: "Arial",
@@ -196,12 +190,14 @@ export default class PolarBoxPlot extends Component {
     //       zoomIn: false
     //     },
     //     () => {
-    //       this.highchartsFn();
+    //       this.g2Fn();
     //     }
     //   );
     // } else {
     //   this.sampleFn("default");
     // }
+
+    this.g2Fn();
   }
 
   componentDidUpdate() {
@@ -239,14 +235,13 @@ export default class PolarBoxPlot extends Component {
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path,
               plot_data: data.json.plot_data.node,
-              category: data.json.plot_data.category,
-              ...this.dataFn(data.json.plot_data.node, colorArr)
+              category: data.json.plot_data.category
             };
           }
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
-              this.highchartsFn();
+              this.g2Fn();
             }
           });
         } else {
@@ -355,11 +350,10 @@ export default class PolarBoxPlot extends Component {
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
               plot_data: data.plot_data.plot_data.node,
-              category: data.plot_data.plot_data.category,
-              ...this.dataFn(data.plot_data.plot_data.node, colorArr)
+              category: data.plot_data.plot_data.category
             },
             () => {
-              this.highchartsFn();
+              this.g2Fn();
               sessionStorage.setItem(
                 "PolarBoxPlot",
                 JSON.stringify(this.state)
@@ -377,6 +371,7 @@ export default class PolarBoxPlot extends Component {
 
   // 提交分析
   submitImg = () => {
+    return;
     const { colorArr, submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
@@ -408,8 +403,7 @@ export default class PolarBoxPlot extends Component {
             tab: 1,
             project_id: data.project_id,
             plot_data: data.plot_data.plot_data.node,
-            category: data.plot_data.plot_data.category,
-            ...this.dataFn(data.plot_data.plot_data.node, colorArr)
+            category: data.plot_data.plot_data.category
           };
           message.success("绘图成功！");
         } else {
@@ -423,7 +417,7 @@ export default class PolarBoxPlot extends Component {
           },
           () => {
             if (data.code === 2000) {
-              this.highchartsFn();
+              this.g2Fn();
               sessionStorage.setItem(
                 "PolarBoxPlot",
                 JSON.stringify(this.state)
@@ -442,6 +436,7 @@ export default class PolarBoxPlot extends Component {
 
   // 更新
   updateFn = () => {
+    return;
     const { project_id } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
@@ -482,26 +477,13 @@ export default class PolarBoxPlot extends Component {
     }
   };
 
-  dataFn = (arr, color) => {
-    let legendColor = [];
-    arr.forEach((item, index) => {
-      legendColor.push({
-        name: item.name,
-        selected: !index,
-        color: color[index % color.length]
-      });
-    });
-    return { legendColor };
-  };
-
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
     let { plot_data } = this.state;
     if (name === "color_name") {
       obj = {
-        colorArr: discreteColorsCollection[value],
-        ...this.dataFn(plot_data, discreteColorsCollection[value])
+        colorArr: discreteColorsCollection[value]
       };
     }
     this.setState(
@@ -510,7 +492,7 @@ export default class PolarBoxPlot extends Component {
         [name]: value
       },
       () => {
-        this.highchartsFn();
+        this.g2Fn();
         clearTimeout(timerSelect);
         timerSelect = setTimeout(() => {
           this.updateFn();
@@ -526,7 +508,7 @@ export default class PolarBoxPlot extends Component {
           [type]: blurObj[type]
         },
         () => {
-          this.highchartsFn();
+          this.g2Fn();
           clearTimeout(timerSelect);
           timerSelect = setTimeout(() => {
             this.updateFn();
@@ -537,17 +519,15 @@ export default class PolarBoxPlot extends Component {
   };
 
   inputChange = (value, type) => {
-    if (type === "line_width" || type === "symbol_radius") {
-      if (!lineRe.test(value)) return;
-    } else if (type === "fillOpacity") {
-      if (!areaRe.test(value)) return;
+    if (type === "inner_radius") {
+      if (!radiusRe.test(value)) return;
     }
     this.setState(
       {
         [type]: value
       },
       () => {
-        this.highchartsFn();
+        this.g2Fn();
         clearTimeout(timerSelect);
         timerSelect = setTimeout(() => {
           this.updateFn();
@@ -558,40 +538,21 @@ export default class PolarBoxPlot extends Component {
 
   // 图表展开折叠
   collapseChange = key => {
-    if (key.includes("themeSet")) {
+    if (key.includes("outerLabelSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#themeSet-title-color",
-          "themeSet",
-          "main_title_color"
+          "#outerLabelSet-label-color",
+          "outerLabelSet",
+          "outer_label_color"
         );
       });
     }
-    if (key.includes("xAxisSet")) {
+    if (key.includes("innerLabelSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#xAxisSet-title-color",
-          "xAxisSet",
-          "x_title_color"
-        );
-        this.bindColpickMethods(
-          "#xAxisSet-label-color",
-          "xAxisSet",
-          "x_label_color"
-        );
-      });
-    }
-    if (key.includes("yAxisSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#yAxisSet-title-color",
-          "yAxisSet",
-          "y_title_color"
-        );
-        this.bindColpickMethods(
-          "#yAxisSet-label-color",
-          "yAxisSet",
-          "y_label_color"
+          "#innerLabelSet-label-color",
+          "innerLabelSet",
+          "inner_label_color"
         );
       });
     }
@@ -618,7 +579,7 @@ export default class PolarBoxPlot extends Component {
             [name]: "#" + hex
           },
           () => {
-            this.highchartsFn();
+            this.g2Fn();
             this.updateFn();
           }
         );
@@ -635,7 +596,7 @@ export default class PolarBoxPlot extends Component {
         zoomIn: !zoomIn
       },
       () => {
-        this.highchartsFn();
+        this.g2Fn();
       }
     );
   };
@@ -676,7 +637,7 @@ export default class PolarBoxPlot extends Component {
       },
       () => {
         if (type === "ok") {
-          this.highchartsFn();
+          this.g2Fn();
           this.updateFn();
         }
       }
@@ -729,158 +690,121 @@ export default class PolarBoxPlot extends Component {
   };
 
   // 绘图方法
-  highchartsFn = () => {
+  g2Fn = () => {
     const {
       colorArr,
       category,
       plot_data,
 
       color_name,
-      type,
-      line_style,
-      line_width,
-      symbol_radius,
-      fillOpacity,
-      main_title,
-      main_title_font,
-      main_title_size,
-      main_title_color,
-      x_title,
-      x_title_font,
-      x_title_size,
-      x_title_color,
-      x_label_font,
-      x_label_size,
-      x_label_color,
-      x_label_rotate,
+      inner_radius,
 
-      y_title,
-      y_title_font,
-      y_title_size,
-      y_title_color,
-      y_label_font,
-      y_label_size,
-      y_label_color,
+      inner_label_color,
+      inner_label_font,
+      inner_label_size,
+
+      outer_label_color,
+      outer_label_font,
+      outer_label_size,
 
       legend_label_color,
       legend_label_font,
       legend_label_size
     } = this.state;
-    Highcharts.error = function (code) {
-      this.chartPlot = "failed";
-      Highcharts.charts[0].renderer
-        .text("绘图失败，请重新绘图！")
-        .attr({
-          fill: "#FF5050",
-          zIndex: 20
-        })
-        .css({
-          fontSize: 20
-        })
-        .add()
-        .align({
-          align: "center",
-          verticalAlign: "middle"
-        });
-    };
-    this.chartPlot = "successed";
-    this.chartInstance = Highcharts.chart("pci-img-bubble", {
-      chart: {
-        type: type
-      },
-      credits: {
-        enabled: false
-      },
-      colors: colorArr,
-      exporting: {
-        enabled: false
-      },
-      legend: {
-        enabled: true,
-        layout: "vertical",
-        align: "right",
-        verticalAlign: "middle",
-        itemStyle: {
-          color: legend_label_color,
-          fontSize: legend_label_size + "px",
-          fontFamily: legend_label_font
-        }
-      },
-      title: {
-        text: main_title,
-        style: {
-          color: main_title_color,
-          fontFamily: main_title_font,
-          fontSize: main_title_size + "px"
-        }
-      },
-      xAxis: {
-        categories: category,
-        title: {
-          text: x_title,
-          style: {
-            color: x_title_color,
-            fontFamily: x_title_font,
-            fontSize: x_title_size + "px"
-          }
-        },
-        labels: {
-          style: {
-            color: x_label_color,
-            fontFamily: x_label_font,
-            fontSize: x_label_size + "px"
-          },
-          rotation: x_label_rotate
-        },
-        tickWidth: 1,
-        tickColor: "#666",
-        lineWidth: 1,
-        lineColor: "#666"
-      },
-      yAxis: {
-        title: {
-          text: y_title,
-          style: {
-            color: y_title_color,
-            fontFamily: y_title_font,
-            fontSize: y_title_size + "px"
-          }
-        },
-        labels: {
-          style: {
-            color: y_label_color,
-            fontFamily: y_label_font,
-            fontSize: y_label_size + "px"
-          }
-        },
-        tickWidth: 1,
-        tickColor: "#666",
-        lineWidth: 1,
-        lineColor: "#666",
-        gridLineWidth: 0
-      },
-      plotOptions: {
-        series: {
-          fillOpacity: Number(fillOpacity),
-          dashStyle: line_style,
-          lineWidth: Number(line_width),
-          label: {
-            connectorAllowed: false
-          },
-          marker: {
-            radius: Number(symbol_radius)
-          }
-        }
-      },
-      series: plot_data,
-      noData: {
-        style: {
-          fontWeight: "bold",
-          fontSize: "15px",
-          color: "#303030"
+    document.querySelector("#pci-img-bubble").innerHTML = "";
+
+    G2.Global.colors = discreteColorsCollection[color_name];
+
+    let DataView = DataSet.DataView;
+    let dv = new DataView().source(plot_data);
+    dv.transform({
+      type: "map",
+      callback: function callback(obj) {
+        obj.range = [obj.low, obj.q1, obj.median, obj.q3, obj.high];
+        return obj;
+      }
+    });
+
+    let chart = new G2.Chart({
+      forceFit: true,
+      renderer: "svg",
+      container: "pci-img-bubble",
+      // height: window.innerHeight,
+      height: document.querySelector("#pci-img-bubble").offsetHeight
+    });
+
+    chart.source(dv, { range: {} });
+
+    chart.tooltip({
+      showTitle: false,
+      itemTpl:
+        '<li data-index={index} style="margin-bottom:4px;">' +
+        '<span style="background-color:{color};" class="g2-tooltip-marker"></span>' +
+        "{name}<br/>" +
+        '<span style="padding-left: 16px">最大值：{high}</span><br/>' +
+        '<span style="padding-left: 16px">上四分位数：{q3}</span><br/>' +
+        '<span style="padding-left: 16px">中位数：{median}</span><br/>' +
+        '<span style="padding-left: 16px">下四分位数：{q1}</span><br/>' +
+        '<span style="padding-left: 16px">最小值：{low}</span><br/>' +
+        "</li>"
+    });
+    chart.coord("polar", {
+      radius: 0.95,
+      // radius: 0.8,
+      innerRadius: inner_radius
+      // startAngle: -Math.PI / 6,
+      // endAngle: (7 * Math.PI) / 6
+    });
+
+    chart.axis("x", {
+      label: {
+        textStyle: {
+          fill: inner_label_color,
+          fontSize: inner_label_size,
+          fontFamily: inner_label_font
         }
       }
     });
+
+    chart.axis("range", {
+      label: {
+        textStyle: {
+          fill: outer_label_color,
+          fontSize: outer_label_size,
+          fontFamily: outer_label_font
+        }
+      }
+    });
+
+    chart.legend({
+      textStyle: {
+        fill: legend_label_color,
+        fontSize: legend_label_size,
+        fontFamily: legend_label_font
+      }
+    });
+
+    chart
+      .schema()
+      .position("x*range")
+      .shape("box")
+      .size(60)
+      .active(true)
+      .color("x")
+      .tooltip(
+        "x*low*q1*median*q3*high",
+        function (x, low, q1, median, q3, high) {
+          return {
+            name: x,
+            low: low,
+            q1: q1,
+            median: median,
+            q3: q3,
+            high: high
+          };
+        }
+      );
+    chart.render();
   };
 
   render() {
@@ -899,33 +823,15 @@ export default class PolarBoxPlot extends Component {
       dataSource,
 
       color_name,
-      type,
-      line_style,
-      line_width,
-      symbol_radius,
-      fillOpacity,
+      inner_radius,
 
-      main_title,
-      main_title_font,
-      main_title_size,
-      main_title_color,
+      outer_label_color,
+      outer_label_font,
+      outer_label_size,
 
-      x_title,
-      x_title_font,
-      x_title_size,
-      x_title_color,
-      x_label_font,
-      x_label_size,
-      x_label_color,
-      x_label_rotate,
-
-      y_title,
-      y_title_font,
-      y_title_size,
-      y_title_color,
-      y_label_font,
-      y_label_size,
-      y_label_color,
+      inner_label_color,
+      inner_label_font,
+      inner_label_size,
 
       legend_label_color,
       legend_label_font,
@@ -974,7 +880,8 @@ export default class PolarBoxPlot extends Component {
                   height: "80%",
                   top: "50%",
                   left: "50%",
-                  transform: "translate(-50%, -50%)"
+                  transform: "translate(-50%, -50%)",
+                  background: "#fff"
                 }}
               ></div>
             </div>
@@ -1027,7 +934,7 @@ export default class PolarBoxPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -1051,50 +958,23 @@ export default class PolarBoxPlot extends Component {
                       paddingLeft: 25
                     }}
                   />
-                  <MultiCheckedIconOtherComponent
-                    labelName="图形样式"
-                    iconArr={typeArr}
-                    checkedValue={type}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      minWidth: 86,
-                      marginRight: 10
-                    }}
-                    iconStyle={{
-                      fontSize: 40
-                    }}
-                    iconContainerStyle={{
-                      // marginBottom: 15,
-                      marginRight: 24
-                    }}
-                    multiCheckedIconStyle={{
-                      paddingLeft: 25,
-                      marginTop: 25,
-                      marginBottom: 0,
-                      alignItems: "center"
-                    }}
-                    multiChange={(value, index) =>
-                      this.selectChange(value, "type")
-                    }
-                  />
                   <NodeSizeInput
                     endMax={1}
                     step={0.1}
                     // startMin={0.1}
                     // sliderMin={0.1}
                     sliderMax={1}
-                    labelName="透明度"
-                    sliderValue={Number(fillOpacity)}
+                    labelName="内圆半径"
+                    sliderValue={Number(inner_radius)}
                     sliderChange={value =>
-                      this.selectChange(value, "fillOpacity", "slider")
+                      this.selectChange(value, "inner_radius", "slider")
                     }
-                    inputValue={fillOpacity.toString()}
+                    inputValue={inner_radius.toString()}
                     inputBlur={e => {
-                      this.inputBlur(e.target.value, "fillOpacity");
+                      this.inputBlur(e.target.value, "inner_radius");
                     }}
                     inputChange={e =>
-                      this.inputChange(e.target.value, "fillOpacity", "input")
+                      this.inputChange(e.target.value, "inner_radius", "input")
                     }
                     radioStyle={{
                       display: "none"
@@ -1103,7 +983,6 @@ export default class PolarBoxPlot extends Component {
                       display: "none"
                     }}
                     nodeSizeStyle={{
-                      display: type === "area" ? "flex" : "none",
                       marginTop: 30,
                       paddingLeft: 25
                     }}
@@ -1123,286 +1002,74 @@ export default class PolarBoxPlot extends Component {
                       width: 230
                     }}
                   />
-                  <SelectComponent
-                    labelName="线条样式"
-                    value={line_style}
-                    selectArr={linestyleArr}
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
-                      marginRight: 10
-                    }}
-                    selectStyle={{
-                      width: 210
-                    }}
-                    selectBox={{
-                      marginTop: 25,
-                      paddingLeft: 25
-                    }}
-                    selectChange={value =>
-                      this.selectChange(value, "line_style")
-                    }
-                  />
-                  <InputAddonComponent
-                    inputValue={line_width}
-                    labelName="线条粗细"
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
-                      paddingLeft: 25,
-                      marginRight: 25
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    inputAddonStyle={{
-                      marginTop: 25
-                    }}
-                    onBlur={e => this.inputBlur(e.target.value, "line_width")}
-                    onChange={e =>
-                      this.inputChange(e.target.value, "line_width")
-                    }
-                    placeholder="默认值为1，区间为[1-10]"
-                  />
-                  <InputAddonComponent
-                    inputValue={symbol_radius}
-                    labelName="点的大小"
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
-                      paddingLeft: 25,
-                      marginRight: 25
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    inputAddonStyle={{
-                      marginTop: 25
-                    }}
-                    onBlur={e =>
-                      this.inputBlur(e.target.value, "symbol_radius")
-                    }
-                    onChange={e =>
-                      this.inputChange(e.target.value, "symbol_radius")
-                    }
-                    placeholder="默认值为1，区间为[1-10]"
-                  />
                 </Panel>
                 <Panel
-                  key="themeSet"
+                  key="outerLabelSet"
                   header={
                     <TooltipComponent
-                      content="主标题设置"
+                      content="内标签设置"
                       status={submitState}
                     />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
-                  <ThemeSetComponent
-                    familyArr={familyStaticArr}
-                    sizeArr={fontSizeStaticArr}
-                    inputValue={main_title}
-                    colorBg={main_title_color}
-                    sizeValue={main_title_size}
-                    familyValue={main_title_font}
-                    colorClass="themeSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "main_title")
-                    }
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "main_title_size" : "main_title_font";
-                      this.selectChange(value, font, "themeSet");
-                    }}
-                    titleStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5,
-                      marginRight: 10
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
-                </Panel>
-                <Panel
-                  key="xAxisSet"
-                  header={
-                    <TooltipComponent content="X轴设置" status={submitState} />
-                  }
-                  disabled={storageFn("token") && submitState ? false : true}
-                >
-                  <ThemeSetComponent
-                    inputValue={x_title}
-                    colorBg={x_title_color}
-                    sizeValue={x_title_size}
-                    familyArr={familyStaticArr}
-                    familyValue={x_title_font}
-                    sizeArr={fontSizeStaticArr}
-                    colorClass="xAxisSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "x_title")
-                    }
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "x_title_size" : "x_title_font";
-                      this.selectChange(value, font, "xAxisSet");
-                    }}
-                    titleStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5,
-                      marginRight: 10
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
                   <ThemeSetRotateComponent
-                    rotateArr={rotateArr}
-                    colorBg={x_label_color}
-                    sizeValue={x_label_size}
-                    familyValue={x_label_font}
-                    familyArr={familyStaticArr}
-                    sizeArr={fontSizeStaticArr}
-                    rotateValue={x_label_rotate}
-                    colorClass="xAxisSet-label-color"
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size"
-                          ? "x_label_size"
-                          : type === "rotate"
-                          ? "x_label_rotate"
-                          : "x_label_font";
-                      this.selectChange(value, font, "xAxisSet");
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
-                </Panel>
-                <Panel
-                  key="yAxisSet"
-                  header={
-                    <TooltipComponent content="Y轴设置" status={submitState} />
-                  }
-                  disabled={storageFn("token") && submitState ? false : true}
-                >
-                  <ThemeSetComponent
-                    inputValue={y_title}
-                    colorBg={y_title_color}
-                    sizeValue={y_title_size}
-                    familyValue={y_title_font}
-                    colorClass="yAxisSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "y_title")
-                    }
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "y_title_size" : "y_title_font";
-                      this.selectChange(value, font, "yAxisSet");
-                    }}
-                    familyArr={familyStaticArr}
-                    sizeArr={fontSizeStaticArr}
-                    titleStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5,
-                      marginRight: 10
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
-                  <ThemeSetRotateComponent
-                    colorBg={y_label_color}
-                    sizeValue={y_label_size}
-                    familyValue={y_label_font}
-                    familyArr={familyStaticArr}
-                    sizeArr={fontSizeStaticArr}
                     rotateHide={true}
-                    colorClass="yAxisSet-label-color"
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    colorBg={outer_label_color}
+                    sizeValue={outer_label_size}
+                    familyValue={outer_label_font}
+                    colorClass="outerLabelSet-label-color"
                     selectChange={(value, type) => {
                       let font =
                         type === "size"
-                          ? "y_label_size"
-                          : type === "rotate"
-                          ? "y_label_rotate"
-                          : "y_label_font";
-                      this.selectChange(value, font, "yAxisSet");
+                          ? "outer_label_size"
+                          : "outer_label_font";
+                      this.selectChange(value, font, "outerLabelSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  key="innerLabelSet"
+                  header={
+                    <TooltipComponent
+                      content="外标签设置"
+                      status={submitState}
+                    />
+                  }
+                  // disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <ThemeSetRotateComponent
+                    rotateHide={true}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    colorBg={inner_label_color}
+                    sizeValue={inner_label_size}
+                    familyValue={inner_label_font}
+                    colorClass="innerLabelSet-label-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "inner_label_size"
+                          : "inner_label_font";
+                      this.selectChange(value, font, "innerLabelSet");
                     }}
                     labelNameStyle={{
                       marginLeft: -5
@@ -1427,15 +1094,15 @@ export default class PolarBoxPlot extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
+                    rotateHide={true}
                     colorBg={legend_label_color}
                     sizeValue={legend_label_size}
                     familyValue={legend_label_font}
                     familyArr={familyStaticArr}
                     sizeArr={fontSizeStaticArr}
-                    rotateHide={true}
                     colorClass="legendSet-label-color"
                     selectChange={(value, type) => {
                       let font =
