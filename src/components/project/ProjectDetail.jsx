@@ -162,7 +162,9 @@ const plotRoute = [
   "ColorBubblePlot",
   "MultiAngleRadar",
   "StepPlot",
-  "NestBarPlot"
+  "NestBarPlot",
+  "GanttPlot",
+  "PolarBoxPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

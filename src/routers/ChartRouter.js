@@ -296,6 +296,12 @@ const AsyncNestBarPlot = asyncComponent(() =>
 const AsyncRectbinSize = asyncComponent(() =>
   import("../components/plot/RectbinSize")
 );
+const AsyncRectbinSize = asyncComponent(() =>
+  import("../components/plot/GanttPlot")
+);
+const AsyncRectbinSize = asyncComponent(() =>
+  import("../components/plot/PolarBoxPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -554,6 +560,8 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/StepPlot" component={AsyncStepPlot} />
         <Route exact path="/chart/NestBarPlot" component={AsyncNestBarPlot} />
         <Route exact path="/chart/RectbinSize" component={AsyncRectbinSize} />
+        <Route exact path="/chart/GanttPlot" component={AsyncGanttPlot} />
+        <Route exact path="/chart/PolarBoxPlot" component={AsyncPolarBoxPlot} />
       </Switch>
     );
   }
