@@ -93,7 +93,7 @@ class RectangleBoxPlot extends Component {
       height: 0,
       category_color: [],
       modalVisible: false,
-      chartOpen: true,
+      chartOpen: false,
       old_obj: {}
     };
     this.timeOut = null;
@@ -134,7 +134,7 @@ class RectangleBoxPlot extends Component {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
-          chartData = res.data.plot_data.chartData;
+          chartData = res.data.plot_data.plot_data;
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
@@ -258,7 +258,7 @@ class RectangleBoxPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=HexagonHeatmap").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=RectangleBoxPlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -276,7 +276,7 @@ class RectangleBoxPlot extends Component {
               data: dataSource.data,
               error: "",
               submitState: 0,
-              chartData: res.data.json.chartData || []
+              chartData: res.data.json.plot_data || []
             },
             () => {
               this.resizeChange("color_name");
@@ -508,7 +508,7 @@ class RectangleBoxPlot extends Component {
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
-              chartData: res.data.plot_data.chartData || []
+              chartData: res.data.plot_data.plot_data || []
             },
             () => {
               this.saveArg();
@@ -545,7 +545,7 @@ class RectangleBoxPlot extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "HexagonHeatmap";
+      params.plot_name = "RectangleBoxPlot";
     } else {
       params.project_id = project_id;
     }
@@ -575,22 +575,22 @@ class RectangleBoxPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {

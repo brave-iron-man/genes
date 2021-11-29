@@ -786,7 +786,7 @@ class RoundedStackedColumn extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "矩形分箱图",
+      prefix: "圆角堆叠柱状图",
       type: value,
       size: [width, height]
     })
@@ -905,7 +905,7 @@ class RoundedStackedColumn extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="矩形分箱图"
+              title="圆角堆叠柱状图"
               helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
