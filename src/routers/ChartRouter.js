@@ -296,10 +296,10 @@ const AsyncNestBarPlot = asyncComponent(() =>
 const AsyncRectbinSize = asyncComponent(() =>
   import("../components/plot/RectbinSize")
 );
-const AsyncRectbinSize = asyncComponent(() =>
+const AsyncGanttPlot = asyncComponent(() =>
   import("../components/plot/GanttPlot")
 );
-const AsyncRectbinSize = asyncComponent(() =>
+const AsyncPolarBoxPlot = asyncComponent(() =>
   import("../components/plot/PolarBoxPlot")
 );
 
