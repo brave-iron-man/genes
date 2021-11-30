@@ -163,6 +163,8 @@ const plotRoute = [
   "MultiAngleRadar",
   "StepPlot",
   "NestBarPlot",
+  "RectangleBoxPlot",
+  "PriSecPiePlot",
   "GanttPlot",
   "PolarBoxPlot"
 ];

@@ -1,8 +1,6 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
-import { DataSet } from "@antv/data-set";
 import { message } from "antd";
-import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -12,19 +10,16 @@ import {
   debounceOther,
   setItem,
   getItem,
-  removeItem,
-  getOldMethod,
-  getCategoryMethod
+  removeItem
 } from "../../utils/tableMethods";
 import {
-  heatMapColor,
-  heatMapcoloArr,
-  TextStyleComponent,
-  TagStyleComponent,
-  ChartColorSelect,
-  ChartOpacity,
+  coloArr,
+  valueArr,
   getTokenFn,
-  downloadArr
+  downloadArr,
+  ChartColorSelect,
+  ChartSliderInputPlot,
+  TagStyleComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -38,7 +33,48 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-class RectbinSize extends Component {
+function getHexOpacityColor({ color = "#000", opacity = 0.5 }) {
+  opacity = Math.max(opacity, 0);
+  opacity = Math.min(opacity, 1);
+  color = color.replace(/\#/g, "").toUpperCase();
+  if (color.length === 3) {
+    let arr = color.split("");
+    color = "";
+    for (let i = 0; i < arr.length; i++) {
+      color += arr[i] + arr[i];
+    }
+  }
+  let num = Math.round(255 * opacity);
+  let str = "";
+  let arrHex = [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ];
+  while (num > 0) {
+    let mod = num % 16;
+    num = (num - mod) / 16;
+    str = arrHex[mod] + str;
+  }
+  if (str.length == 1) str = "0" + str;
+  if (str.length == 0) str = "00";
+  return `#${color + str}`;
+}
+
+class PriSecPiePlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -54,57 +90,93 @@ class RectbinSize extends Component {
       uploadState: false,
       columns: [],
       data: [],
-      chartData: [],
+      chartData: {
+        mainData: [
+          {
+            type: "微博",
+            value: 63.33
+          },
+          {
+            type: "快手",
+            value: 10
+          },
+          {
+            type: "微视",
+            value: 10
+          },
+          {
+            type: "抖音",
+            value: 10
+          },
+          {
+            type: "其他",
+            value: 6.67
+          }
+        ],
+        otherData: [
+          {
+            type: "论坛",
+            value: 1.77
+          },
+          {
+            type: "网站",
+            value: 1.44
+          },
+          {
+            type: "微信",
+            value: 1.12
+          },
+          {
+            type: "客户端",
+            value: 1.05
+          },
+          {
+            type: "新闻",
+            value: 0.81
+          },
+          {
+            type: "视频",
+            value: 0.39
+          },
+          {
+            type: "博客",
+            value: 0.37
+          },
+          {
+            type: "报刊",
+            value: 0.17
+          }
+        ]
+      },
       submitTxt: "提交绘图",
       isFontweight: false,
       chartState: false,
-      xaxisState: false,
-      yaxisState: false,
-      legendState: false,
+      labelState: false,
       chartParam: {
         color_name: "first_color",
-        x_box_number: 10,
-        y_box_number: 5
+        opacity: 1
       },
-      xaxisParam: {
-        x_title: "",
-        x_title_font: "Arial",
-        x_title_size: 12,
-        x_title_color: "#000000",
-        x_text_font: "Arial",
-        x_text_size: 12,
-        x_text_color: "#000000"
-      },
-      yaxisParam: {
-        y_title: "",
-        y_title_font: "Arial",
-        y_title_size: 12,
-        y_title_color: "#000000",
-        y_text_font: "Arial",
-        y_text_size: 12,
-        y_text_color: "#000000"
-      },
-      legendParam: {
-        legend_text_font: "Arial",
-        legend_text_size: 12,
-        legend_text_color: "#000000"
+      labelParam: {
+        main_label_color: "#ffffff",
+        main_label_size: 12,
+        main_label_font: "Arial",
+        other_label_color: "#000000",
+        other_label_size: 12,
+        other_label_font: "Arial"
       },
       width: 0,
       height: 0,
-      category_color: [],
-      modalVisible: false,
-      chartOpen: true,
-      old_obj: {}
+      chartOpen: false
     };
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("RectbinSize")) {
+    if (getItem("PriSecPiePlot")) {
       this.setState(
         {
-          ...getItem("RectbinSize")
+          ...getItem("PriSecPiePlot")
         },
         () => {
           this.resizeChange();
@@ -121,12 +193,10 @@ class RectbinSize extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    let { chartParam, labelParam } = this.state;
     let param = {
       chartParam: chartParam,
-      xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
-      legendParam: legendParam
+      labelParam: labelParam
     };
     handleFetchPostJson("/plottool/common_result/", {
       project_id: project_id
@@ -134,20 +204,14 @@ class RectbinSize extends Component {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
-          chartData = res.data.plot_data.chartData;
+          chartData = res.data.plot_data.plot_data;
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
             param.chartParam[key] = value;
           }
-          if (xaxisParam.hasOwnProperty(key)) {
-            param.xaxisParam[key] = value;
-          }
-          if (yaxisParam.hasOwnProperty(key)) {
-            param.yaxisParam[key] = value;
-          }
-          if (legendParam.hasOwnProperty(key)) {
-            param.legendParam[key] = value;
+          if (labelParam.hasOwnProperty(key)) {
+            param.labelParam[key] = value;
           }
         }
         let data = dataReorganization(data_file.show_data);
@@ -165,7 +229,7 @@ class RectbinSize extends Component {
             isFontweight: true
           },
           () => {
-            this.resizeChange("color_name");
+            this.resizeChange();
           }
         );
       } else {
@@ -174,43 +238,18 @@ class RectbinSize extends Component {
     });
   };
 
-  resizeChange = name => {
+  resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { category_color, chartParam, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        if (category_color.length == 0 || name == "color_name") {
-          if (name == "color_name" || category_color.length == 0) {
-            let backup_data = [...heatMapColor[chartParam.color_name]];
-            const category_color_arr = getCategoryMethod({}, backup_data, true);
-            const old_data = getOldMethod(
-              category_color_arr,
-              old_obj,
-              backup_data,
-              chartParam.color_name
-            );
-            this.setState(
-              {
-                category_color: category_color_arr,
-                resetColor: true,
-                old_obj: old_data
-              },
-              () => {
-                this.setState({
-                  resetColor: false
-                });
-              }
-            );
-          }
-        }
         this.setState(
           {
             width: clientWidth * 0.95,
             height: clientHeight * 0.95
           },
           () => {
-            this.createHexagon(true);
+            this.createPriSecPiePlot(true);
           }
         );
       }
@@ -253,12 +292,12 @@ class RectbinSize extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("RectbinSize");
+    removeItem("PriSecPiePlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=HexagonHeatmap").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=PriSecPiePlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -276,10 +315,10 @@ class RectbinSize extends Component {
               data: dataSource.data,
               error: "",
               submitState: 0,
-              chartData: res.data.json.chartData || []
+              chartData: res.data.json.plot_data || []
             },
             () => {
-              this.resizeChange("color_name");
+              this.resizeChange();
             }
           );
         } else {
@@ -334,21 +373,24 @@ class RectbinSize extends Component {
   formValueChange = (value, name, param) => {
     this.state[param][name] = value;
     this.forceUpdate();
-    if (name === "color_name") {
-      this.resizeChange("color_name");
-    } else {
-      this.createHexagon();
-    }
+    this.createPriSecPiePlot();
     this.updateFn();
   };
 
   colorSelectWrap = () => {
-    const { xaxisParam, yaxisParam, legendParam } = this.state;
-    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
-    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
-    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
-    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
-    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    const { labelParam } = this.state;
+    this.colorSelect(
+      labelParam,
+      "main_label_color",
+      ".main-label-color",
+      "labelParam"
+    );
+    this.colorSelect(
+      labelParam,
+      "other_label_color",
+      ".other-label-color",
+      "labelParam"
+    );
   };
 
   colorSelect = (param, key, val) => {
@@ -358,132 +400,170 @@ class RectbinSize extends Component {
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
         this.forceUpdate();
-        this.createHexagon();
+        this.createPriSecPiePlot();
         this.updateFn();
         $(val).colpickHide();
       }
     });
   };
 
-  createHexagon = isAnimate => {
+  createPriSecPiePlot = isAnimate => {
     document.getElementById("mountNode").innerHTML = "";
-    const {
-      height,
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      chartData,
-      legendParam,
-      category_color
-    } = this.state;
-
-    const color = [];
-    category_color.forEach(item => {
-      color.push(item.color);
-    });
-    var dv = new DataSet.View().source(chartData);
-    dv.transform({
-      sizeByCount: true,
-      type: "bin.rectangle",
-      fields: ["x", "y"],
-      bins: [chartParam.x_box_number, chartParam.y_box_number]
+    const { height, chartData, chartParam, labelParam } = this.state;
+    let otherValue = 0;
+    chartData.mainData.forEach(item => {
+      if (item.type == "其他") {
+        otherValue = item.value;
+      }
     });
 
-    var chart = new G2.Chart({
+    let colorArr = [],
+      otherData = chartData.otherData,
+      mainData = chartData.mainData,
+      colorLength = otherData.length,
+      maxOpacity = 0.9,
+      minOpacity = 0.2,
+      stepOpacity = (maxOpacity - minOpacity) / colorLength;
+    otherData.forEach((item, index) => {
+      colorArr.push(
+        getHexOpacityColor({
+          color: valueArr[chartParam.color_name][mainData.length - 1],
+          opacity: maxOpacity - (index + 1) * stepOpacity
+        })
+      );
+    });
+
+    let otherRatio = otherValue / 100;
+    let otherOffsetAngle = otherRatio * Math.PI;
+    let chart = new G2.Chart({
       container: "mountNode",
+      animate: isAnimate ? true : false,
       forceFit: true,
       height: height,
       renderer: "svg",
-      animate: isAnimate ? true : false,
-      padding: [50, 120, 70, 70]
+      padding: [0, 0, 0, 0]
     });
-    chart.source(dv);
-    chart.legend({
-      position: "right-center",
-      textStyle: {
-        fill: legendParam.legend_text_color,
-        fontSize: legendParam.legend_text_size,
-        fontFamily: legendParam.legend_text_font
-      }
-    });
+    chart.legend(false);
     chart.tooltip({
-      showTitle: false,
-      crosshairs: false
+      showTitle: false
     });
-    chart
-      .polygon()
-      .position("x*y")
-      .color("count", `${color[0]}-${color[1]}-${color[2]}`);
+    let view1 = chart.view({
+      start: {
+        x: 0,
+        y: 0
+      },
+      end: {
+        x: 0.5,
+        y: 1
+      }
+    });
+    view1.coord("theta", {
+      radius: 0.7,
+      startAngle: 0 + otherOffsetAngle,
+      endAngle: Math.PI * 2 + otherOffsetAngle
+    });
+    view1.source(chartData.mainData);
+    view1
+      .intervalStack()
+      .position("value")
+      .color("type", valueArr[chartParam.color_name])
+      .opacity(chartParam.opacity)
+      .label("value", {
+        offset: -10,
+        textStyle: {
+          fill: labelParam.main_label_color,
+          fontSize: labelParam.main_label_size,
+          fontFamily: labelParam.main_label_font
+        },
+        formatter: function (text, item) {
+          return item.point.type + ": " + text + "%";
+        }
+      });
 
-    chart.scale({
-      x: {
-        sync: true,
-        alias: xaxisParam.x_title
+    let view2 = chart.view({
+      start: {
+        x: 0.5,
+        y: 0.1
       },
-      y: {
-        sync: true,
-        alias: yaxisParam.y_title
+      end: {
+        x: 1,
+        y: 0.9
       }
     });
-    chart.axis("x", {
-      title:
-        xaxisParam.x_title.trim() == ""
-          ? null
-          : {
-              textStyle: {
-                fontSize: xaxisParam.x_title_size,
-                textAlign: "center",
-                fill: xaxisParam.x_title_color,
-                fontFamily: xaxisParam.x_title_font
-              }
-            },
-      label: {
-        textStyle: {
-          fontWeight: "normal",
-          fontSize: xaxisParam.x_text_size,
-          fill: xaxisParam.x_text_color,
-          fontFamily: xaxisParam.x_text_font
-        }
-      },
-      grid: null,
-      line: {
-        stroke: "#909090"
-      },
-      tickLine: {
-        alignWithLabel: false,
-        stroke: "#909090"
+    view2.axis(false);
+    view2.source(chartData.otherData, {
+      value: {
+        nice: false
       }
     });
-    chart.axis("y", {
-      title:
-        yaxisParam.y_title.trim() == ""
-          ? null
-          : {
-              textStyle: {
-                fontSize: yaxisParam.y_title_size,
-                textAlign: "center",
-                fill: yaxisParam.y_title_color,
-                fontFamily: yaxisParam.y_title_font
-              }
-            },
-      label: {
+    view2
+      .intervalStack()
+      .position("1*value")
+      .color("type", colorArr)
+      .label("value", {
+        position: "right",
+        offsetX: 5,
+        offsetY: 10,
         textStyle: {
-          fontWeight: "normal",
-          fontSize: yaxisParam.y_text_size,
-          fill: yaxisParam.y_text_color,
-          fontFamily: yaxisParam.y_text_font
+          fill: labelParam.other_label_color,
+          fontSize: labelParam.other_label_size,
+          fontFamily: labelParam.other_label_font
+        },
+        formatter: function formatter(text, item) {
+          var d = item.point;
+          return d.type + " " + d.value + "%";
         }
-      },
-      line: {
-        lineWidth: 0.8,
-        stroke: "#909090"
-      },
-      tickLine: {
-        stroke: "#909090"
-      },
-      grid: null
-    });
+      });
     chart.render();
+    drawLinkArea();
+    chart.on("afterpaint", function () {
+      drawLinkArea();
+    });
+
+    function drawLinkArea() {
+      var canvas = chart.get("canvas");
+      var container = chart.get("backPlot");
+      var view1_coord = view1.get("coord");
+      var center = view1_coord.center;
+      var radius = view1_coord.radius;
+      var interval_geom = chart.getAllGeoms()[1];
+      var interval_container = interval_geom.get("shapeContainer");
+      var interval_bbox = interval_container.getBBox();
+      var view2_coord = view2.get("coord");
+      var pie_start1 = {
+        x: center.x + Math.cos(Math.PI * 2 - otherOffsetAngle) * radius,
+        y: center.y + Math.sin(Math.PI * 2 - otherOffsetAngle) * radius
+      };
+      var pie_start2 = {
+        x: center.x + Math.cos(otherOffsetAngle) * radius,
+        y: center.y + Math.sin(otherOffsetAngle) * radius
+      };
+      var interval_end1 = {
+        x: interval_bbox.minX,
+        y: view2_coord.end.y
+      };
+      var interval_end2 = {
+        x: interval_bbox.minX,
+        y: view2_coord.start.y
+      };
+      var path = [
+        ["M", pie_start1.x, pie_start1.y],
+        ["L", pie_start2.x, pie_start2.y],
+        ["L", interval_end2.x, interval_end2.y],
+        ["L", interval_end1.x, interval_end1.y],
+        ["Z"]
+      ];
+      container.addShape("path", {
+        attrs: {
+          path: path,
+          fill: getHexOpacityColor({
+            color: valueArr[chartParam.color_name][mainData.length - 1],
+            opacity: 0.1
+          })
+        }
+      });
+      canvas.draw();
+    }
   };
 
   submitImg = () => {
@@ -508,11 +588,11 @@ class RectbinSize extends Component {
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
-              chartData: res.data.plot_data.chartData || []
+              chartData: res.data.plot_data.plot_data || []
             },
             () => {
               this.saveArg();
-              this.resizeChange("color_name");
+              this.resizeChange();
             }
           );
         } else {
@@ -528,24 +608,11 @@ class RectbinSize extends Component {
 
   paramsFn = submit => {
     const params = {};
-    const {
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      plot_file_path,
-      project_id
-    } = this.state;
-    params.plot_param = Object.assign(
-      {},
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    );
+    const { chartParam, plot_file_path, project_id } = this.state;
+    params.plot_param = Object.assign({}, chartParam);
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "HexagonHeatmap";
+      params.plot_name = "PriSecPiePlot";
     } else {
       params.project_id = project_id;
     }
@@ -557,9 +624,7 @@ class RectbinSize extends Component {
     const stateValue = this.state;
     const plotparams = {
       chartParam: stateValue.chartParam,
-      xaxisParam: stateValue.xaxisParam,
-      yaxisParam: stateValue.yaxisParam,
-      legendParam: stateValue.legendParam,
+      labelParam: stateValue.labelParam,
       data: stateValue.data,
       columns: stateValue.columns,
       fileState: stateValue.fileState,
@@ -568,29 +633,28 @@ class RectbinSize extends Component {
       chartData: stateValue.chartData,
       plot_file_path: stateValue.plot_file_path,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab,
-      old_obj: stateValue.old_obj
+      tab: stateValue.tab
     };
-    setItem("RectbinSize", plotparams);
+    setItem("PriSecPiePlot", plotparams);
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {
@@ -606,7 +670,7 @@ class RectbinSize extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "矩形分箱图",
+      prefix: "主次类目饼图",
       type: value,
       size: [width, height]
     })
@@ -653,28 +717,6 @@ class RectbinSize extends Component {
     }
   };
 
-  modalContent = value => {
-    this.setState({
-      modalVisible: value
-    });
-  };
-
-  handleOk = old_obj => {
-    const chartParam = this.state.chartParam;
-    chartParam.color_name = old_obj.color_name;
-    this.setState(
-      {
-        chartParam: chartParam,
-        modalVisible: false,
-        category_color: old_obj.category_color,
-        old_obj: old_obj
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
-  };
-
   render() {
     const {
       tab,
@@ -690,42 +732,21 @@ class RectbinSize extends Component {
       downloadUrl,
       isFontweight,
       chartParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
+      labelParam,
       chartOpen,
       chartState,
-      xaxisState,
-      yaxisState,
-      legendState,
-      old_obj,
-      category_color,
-      modalVisible,
-      resetColor,
+      labelState,
       width,
       height
     } = this.state;
 
     return (
       <div className="plot bar-plot">
-        <ColorModalComponent
-          {...{
-            modalVisible: modalVisible,
-            handleCancel: this.modalContent,
-            handleOk: this.handleOk,
-            category_color: category_color,
-            coloArr: heatMapcoloArr,
-            valueArr: heatMapColor,
-            color_name: chartParam.color_name,
-            reset: resetColor,
-            old_obj: old_obj
-          }}
-        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="矩形分箱图"
+              title="主次类目饼图"
               helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
@@ -778,129 +799,60 @@ class RectbinSize extends Component {
                     param_name: "chartParam",
                     name: "color_name",
                     formValueChange: this.formValueChange,
-                    modalContent: this.modalContent,
-                    isModal: true,
-                    selectList: heatMapcoloArr
+                    selectList: coloArr
                   }}
                 />
-
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "x_box_number",
-                    param_name: "chartParam",
                     param: chartParam,
-                    min: 5,
-                    max: 100,
-                    step: 1,
-                    formValueChange: this.formValueChange,
-                    element_name: "x轴分箱数目",
-                    isOther: true
-                  }}
-                />
-                <ChartOpacity
-                  {...{
-                    name: "y_box_number",
                     param_name: "chartParam",
-                    param: chartParam,
-                    min: 5,
-                    max: 100,
-                    step: 1,
+                    name: "opacity",
+                    element_name: "透明度",
                     formValueChange: this.formValueChange,
-                    element_name: "y轴分箱数目",
-                    isOther: true
+                    min: 0,
+                    max: 1,
+                    step: 0.1
                   }}
                 />
               </CommonSetList>
 
               <CommonSetList
                 {...{
-                  commonState: xaxisState,
+                  commonState: labelState,
                   diagramFn: () => {
-                    this.diagramFn("xaxisState");
+                    this.diagramFn("labelState");
                   },
                   chartOpen: chartOpen,
-                  name: "X轴设置"
+                  name: "标签设置"
                 }}
               >
-                <TextStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    title: "x_title",
-                    title_font: "x_title_font",
-                    title_size: "x_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "xaxis-color",
-                    color_key: "x_title_color"
-                  }}
-                />
+                <div className="third-title tag-common-plot">主图标签样式</div>
                 <TagStyleComponent
                   {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    text_font: "x_text_font",
-                    text_size: "x_text_size",
+                    param: labelParam,
+                    param_name: "labelParam",
+                    text_font: "main_label_font",
+                    text_size: "main_label_size",
                     formValueChange: this.formValueChange,
-                    classType: "xaxis-text-color",
-                    color_key: "x_text_color"
+                    classType: "main-label-color",
+                    color_key: "main_label_color",
+                    style: { display: "none" },
+                    styleOther: { marginTop: "20px" }
                   }}
                 />
-              </CommonSetList>
 
-              <CommonSetList
-                {...{
-                  commonState: yaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("yaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "Y轴设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    title: "y_title",
-                    title_font: "y_title_font",
-                    title_size: "y_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "yaxis-color",
-                    color_key: "y_title_color"
-                  }}
-                />
+                <div className="third-title tag-common-plot">副图标签样式</div>
                 <TagStyleComponent
                   {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    text_font: "y_text_font",
-                    text_size: "y_text_size",
+                    param: labelParam,
+                    param_name: "labelParam",
+                    text_font: "other_label_font",
+                    text_size: "other_label_size",
                     formValueChange: this.formValueChange,
-                    classType: "yaxis-text-color",
-                    color_key: "y_text_color"
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: legendState,
-                  diagramFn: () => {
-                    this.diagramFn("legendState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图例设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    text_font: "legend_text_font",
-                    text_size: "legend_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "legend-text-color",
-                    color_key: "legend_text_color"
+                    classType: "other-label-color",
+                    color_key: "other_label_color",
+                    style: { display: "none" },
+                    styleOther: { marginTop: "20px" }
                   }}
                 />
               </CommonSetList>
@@ -912,4 +864,4 @@ class RectbinSize extends Component {
   }
 }
 
-export default RectbinSize;
+export default PriSecPiePlot;

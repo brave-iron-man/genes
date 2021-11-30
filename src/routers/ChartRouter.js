@@ -293,8 +293,17 @@ const AsyncStepPlot = asyncComponent(() =>
 const AsyncNestBarPlot = asyncComponent(() =>
   import("../components/plot/NestBarPlot")
 );
-const AsyncRectbinSize = asyncComponent(() =>
-  import("../components/plot/RectbinSize")
+const AsyncRectangleBoxPlot = asyncComponent(() =>
+  import("../components/plot/RectangleBoxPlot")
+);
+const AsyncPriSecPiePlot = asyncComponent(() =>
+  import("../components/plot/PriSecPiePlot")
+);
+const AsyncParetoDiagramPlot = asyncComponent(() =>
+  import("../components/plot/ParetoDiagramPlot")
+);
+const AsyncRoundedStackedColumn = asyncComponent(() =>
+  import("../components/plot/RoundedStackedColumn")
 );
 const AsyncGanttPlot = asyncComponent(() =>
   import("../components/plot/GanttPlot")
@@ -559,7 +568,26 @@ class ChartRouter extends React.Component {
         />
         <Route exact path="/chart/StepPlot" component={AsyncStepPlot} />
         <Route exact path="/chart/NestBarPlot" component={AsyncNestBarPlot} />
-        <Route exact path="/chart/RectbinSize" component={AsyncRectbinSize} />
+        <Route
+          exact
+          path="/chart/RectangleBoxPlot"
+          component={AsyncRectangleBoxPlot}
+        />
+        <Route
+          exact
+          path="/chart/PriSecPiePlot"
+          component={AsyncPriSecPiePlot}
+        />
+        <Route
+          exact
+          path="/chart/ParetoDiagramPlot"
+          component={AsyncParetoDiagramPlot}
+        />
+        <Route
+          exact
+          path="/chart/RoundedStackedColumn"
+          component={AsyncRoundedStackedColumn}
+        />
         <Route exact path="/chart/GanttPlot" component={AsyncGanttPlot} />
         <Route exact path="/chart/PolarBoxPlot" component={AsyncPolarBoxPlot} />
       </Switch>

@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "26067870",
+      "name": "Nested_column_chart",
+      "font_class": "Nested_column_chart",
+      "unicode": "e944",
+      "unicode_decimal": 59716
+    },
+    {
       "icon_id": "25845326",
       "name": "ladder-406",
       "font_class": "ladder-406",
