@@ -1,7 +1,8 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
-import { Menu, Dropdown, Icon, message } from "antd";
+import { Menu, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import {
   removeColPickMethod,
@@ -21,7 +22,8 @@ import {
   ChartRadioComponent,
   ChartSelectPlot,
   ColorColpickComponent,
-  getTokenFn
+  getTokenFn,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -186,7 +188,7 @@ class WaterfallChart extends Component {
         this.setState(
           {
             width: clientWidth,
-            height: clientHeight * 0.9
+            height: clientHeight * 0.95
           },
           () => {
             this.createChart();
@@ -508,6 +510,7 @@ class WaterfallChart extends Component {
       forceFit: true,
       height: height,
       animate: false,
+      renderer: "svg",
       padding: [70, 70, 70, 70]
     });
     chart.source(chartDataFields);
@@ -643,12 +646,33 @@ class WaterfallChart extends Component {
     return attrs;
   };
 
-  downloadButton = () => {
-    let canvas = document.querySelector("canvas");
-    let a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = "瀑布图";
-    a.click();
+  downloadButton = value => {
+    const svg = document.querySelector("#mountNode").querySelector("svg");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "瀑布图",
+      type: value,
+      size: [width, height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
   };
 
   callBackFile = (obj, success) => {
@@ -702,44 +726,28 @@ class WaterfallChart extends Component {
       chartState,
       xaxisState,
       yaxisState,
-      downloadUrl
+      downloadUrl,
+      height,
+      width
     } = this.state;
-
-    const downMenu = (
-      <Menu>
-        <Menu.Item key="png">
-          <a onClick={() => this.downloadButton("png")}>下载 PNG 图片</a>
-        </Menu.Item>
-      </Menu>
-    );
 
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <div className="title">瀑布图</div>
-            <div
-              className="plot-content-img-box"
-              id="plot-content-img-box"
-              style={{ position: "relative" }}
-            >
-              <div className="menu-down-container">
-                <Dropdown overlay={downMenu} placement="bottomCenter">
-                  <Icon
-                    type="menu"
-                    style={{
-                      fontSize: "20px",
-                      cursor: "pointer"
-                    }}
-                  />
-                </Dropdown>
-              </div>
-              <div className="plot-content-img-download">
-                <div
-                  id="mountNode"
-                  style={{ width: "100%", height: "100%" }}
-                ></div>
-              </div>
+            <CloudTitleComponent
+              helpBool={true}
+              title="瀑布图"
+              helpTitle="查看帮助"
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
+            <div className="plot-content-img-box" id="plot-content-img-box">
+              <div
+                id="mountNode"
+                style={{ width: width, height: height }}
+              ></div>
             </div>
           </div>
 

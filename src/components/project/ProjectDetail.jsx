@@ -166,7 +166,9 @@ const plotRoute = [
   "RectangleBoxPlot",
   "PriSecPiePlot",
   "GanttPlot",
-  "PolarBoxPlot"
+  "PolarBoxPlot",
+  "RoundStackBarPlot",
+  "ParetoPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

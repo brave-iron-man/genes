@@ -38,7 +38,7 @@ import {
 import $ from "jquery";
 am4core.useTheme(am4themes_animated);
 
-class ParetoDiagramPlot extends Component {
+class ParetoPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -60,7 +60,6 @@ class ParetoDiagramPlot extends Component {
       chartState: false,
       xaxisState: false,
       yaxisState: false,
-      legendState: false,
       chartParam: {
         color_name: "first_color",
         line_color: "#000000",
@@ -88,17 +87,17 @@ class ParetoDiagramPlot extends Component {
       },
       width: 0,
       height: 0,
-      chartOpen: true
+      chartOpen: false
     };
     this.timeOut = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("ParetoDiagramPlot")) {
+    if (getItem("ParetoPlot")) {
       this.setState(
         {
-          ...getItem("ParetoDiagramPlot")
+          ...getItem("ParetoPlot")
         },
         () => {
           this.resizeChange();
@@ -218,12 +217,12 @@ class ParetoDiagramPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("ParetoDiagramPlot");
+    removeItem("ParetoPlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=PolarScatterPlot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=ParetoPlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -303,8 +302,8 @@ class ParetoDiagramPlot extends Component {
     this.updateFn();
   };
 
-  updateMethod = (param, name) => {
-    const { xaxisParam, yaxisParam, chartParam } = this.state;
+  updateMethod = param => {
+    const { xaxisParam, yaxisParam } = this.state;
     if (param == "xaxisParam") {
       this.labels_template_x.fill = xaxisParam.x_text_color;
       this.labels_template_x.fontSize = xaxisParam.x_text_size;
@@ -324,9 +323,13 @@ class ParetoDiagramPlot extends Component {
       this.title_template_y.fontSize = yaxisParam.y_title_size;
       this.title_template_y.fontFamily = yaxisParam.y_title_font;
     } else {
-      this.createChart();
+      this.updateChart();
     }
   };
+
+  updateChart = debounceOther(() => {
+    this.createChart();
+  });
 
   colorSelectWrap = () => {
     const { chartParam, xaxisParam, yaxisParam } = this.state;
@@ -375,67 +378,25 @@ class ParetoDiagramPlot extends Component {
   createChart = () => {
     const { chartParam, xaxisParam, yaxisParam, chartData } = this.state;
     let chart = am4core.create("chartdiv", am4charts.XYChart);
-    this.paretoSeriesLineBullet = null;
-    // Add data
-    chart.data = [
-      {
-        country: "USA",
-        visits: 3025
-      },
-      {
-        country: "China",
-        visits: 1882
-      },
-      {
-        country: "Japan",
-        visits: 1809
-      },
-      {
-        country: "Germany",
-        visits: 1322
-      },
-      {
-        country: "UK",
-        visits: 1122
-      },
-      {
-        country: "France",
-        visits: 1114
-      },
-      {
-        country: "India",
-        visits: 984
-      },
-      {
-        country: "Spain",
-        visits: 711
-      },
-      {
-        country: "Netherlands",
-        visits: 665
-      }
-    ];
-
+    chart.data = chartData;
     prepareParetoData();
 
     function prepareParetoData() {
       var total = 0;
-
       for (var i = 0; i < chart.data.length; i++) {
-        var value = chart.data[i].visits;
+        var value = chart.data[i].count;
         total += value;
       }
-
       var sum = 0;
       for (var i = 0; i < chart.data.length; i++) {
-        var value = chart.data[i].visits;
+        var value = chart.data[i].count;
         sum += value;
         chart.data[i].pareto = (sum / total) * 100;
       }
     }
 
-    var categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
-    categoryAxis.dataFields.category = "country";
+    let categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
+    categoryAxis.dataFields.category = "name";
     categoryAxis.renderer.grid.template.location = 0;
     categoryAxis.renderer.minGridDistance = 60;
     categoryAxis.tooltip.disabled = true;
@@ -451,7 +412,7 @@ class ParetoDiagramPlot extends Component {
     this.title_template_x.fontSize = xaxisParam.x_title_size;
     this.title_template_x.fontFamily = xaxisParam.x_title_font;
 
-    var valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
+    let valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
     valueAxis.renderer.minWidth = 50;
     valueAxis.min = 0;
     valueAxis.cursorTooltipEnabled = false;
@@ -467,28 +428,28 @@ class ParetoDiagramPlot extends Component {
     this.title_template_y.fontSize = yaxisParam.y_title_size;
     this.title_template_y.fontFamily = yaxisParam.y_title_font;
 
-    var series = chart.series.push(new am4charts.ColumnSeries());
+    let series = chart.series.push(new am4charts.ColumnSeries());
     series.sequencedInterpolation = true;
-    series.dataFields.valueY = "visits";
-    series.dataFields.categoryX = "country";
+    series.dataFields.valueY = "count";
+    series.dataFields.categoryX = "name";
     series.tooltipText = "[{categoryX}: bold]{valueY}[/]";
     series.columns.template.strokeWidth = 0;
     series.tooltip.pointerOrientation = "vertical";
-    series.columns.template.column.cornerRadiusTopLeft = 10;
-    series.columns.template.column.cornerRadiusTopRight = 10;
     this.column = series.columns.template.column;
+    this.column.cornerRadiusTopLeft = 10;
+    this.column.cornerRadiusTopRight = 10;
     this.column.fillOpacity = chartParam.opacity;
 
-    var hoverState = series.columns.template.column.states.create("hover");
+    let hoverState = series.columns.template.column.states.create("hover");
     hoverState.properties.cornerRadiusTopLeft = 0;
     hoverState.properties.cornerRadiusTopRight = 0;
     hoverState.properties.fillOpacity = 1;
 
-    series.columns.template.adapter.add("fill", function (fill, target) {
-      return valueArr[chartParam.color_name][target.dataItem.index];
+    series.columns.template.adapter.add("fill", function (...args) {
+      return valueArr[chartParam.color_name][args[1].dataItem.index];
     });
 
-    var paretoValueAxis = chart.yAxes.push(new am4charts.ValueAxis());
+    let paretoValueAxis = chart.yAxes.push(new am4charts.ValueAxis());
     paretoValueAxis.renderer.opposite = true;
     paretoValueAxis.min = 0;
     paretoValueAxis.max = 100;
@@ -503,19 +464,18 @@ class ParetoDiagramPlot extends Component {
     this.labels_template_other.fontSize = yaxisParam.y_text_size;
     this.labels_template_other.fontFamily = yaxisParam.y_text_font;
 
-    var paretoSeries = chart.series.push(new am4charts.LineSeries());
+    let paretoSeries = chart.series.push(new am4charts.LineSeries());
     this.paretoSeriesLine = paretoSeries;
     paretoSeries.dataFields.valueY = "pareto";
-    paretoSeries.dataFields.categoryX = "country";
+    paretoSeries.dataFields.categoryX = "name";
     paretoSeries.yAxis = paretoValueAxis;
     paretoSeries.tooltipText = "pareto: {valueY.formatNumber('#.0')}%[/]";
+    paretoSeries.strokeWidth = 2;
+    paretoSeries.strokeOpacity = 0.5;
     this.paretoSeriesLineBullet = paretoSeries.bullets.push(
       new am4charts.CircleBullet()
     );
     this.paretoSeriesLineBullet.circle.radius = chartParam.size;
-    paretoSeries.strokeWidth = 2;
-    paretoSeries.strokeOpacity = 0.5;
-
     this.paretoSeriesLine.stroke = chartParam.line_color;
     this.paretoSeriesLineBullet.fill = chartParam.point_color;
     this.paretoSeriesLineBullet.strokeOpacity = 0;
@@ -581,7 +541,7 @@ class ParetoDiagramPlot extends Component {
     params.plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "ParetoDiagramPlot";
+      params.plot_name = "ParetoPlot";
     } else {
       params.project_id = project_id;
     }
@@ -604,26 +564,26 @@ class ParetoDiagramPlot extends Component {
       tab: stateValue.tab,
       chartOpen: stateValue.chartOpen
     };
-    setItem("ParetoDiagramPlot", plotparams);
+    setItem("ParetoPlot", plotparams);
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {
@@ -872,4 +832,4 @@ class ParetoDiagramPlot extends Component {
   }
 }
 
-export default ParetoDiagramPlot;
+export default ParetoPlot;

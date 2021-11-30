@@ -3,8 +3,8 @@ import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
 import { message, InputNumber } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
-import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileViolin from "../common/plotCommon/UploadfileViolin";
 import {
   removeColPickMethod,
@@ -25,7 +25,8 @@ import {
   ChartOpacity,
   ChartCheckComponent,
   ChartSliderInputPlot,
-  getTokenFn
+  getTokenFn,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -34,13 +35,6 @@ import {
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import $ from "jquery";
-
-const downloadArr = [
-  {
-    type: "png",
-    txt: "下载 PNG 图片"
-  }
-];
 
 class ViolinPlot extends Component {
   constructor(...props) {
@@ -507,12 +501,33 @@ class ViolinPlot extends Component {
     );
   });
 
-  downloadButton = () => {
-    let canvas = document.querySelector("canvas");
-    let a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = "小提琴图";
-    a.click();
+  downloadButton = value => {
+    const svg = document.querySelector("#mountNode").querySelector("svg");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "小提琴图",
+      type: value,
+      size: [width, height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
   };
 
   createViolin = isRange => {
@@ -619,6 +634,7 @@ class ViolinPlot extends Component {
       height: height,
       padding: [70, 120, 70, 70],
       animate: false,
+      renderer: "svg",
       theme: {
         widthRatio: {
           column: 0.7
@@ -872,7 +888,9 @@ class ViolinPlot extends Component {
       yaxisState,
       resetColor,
       downloadUrl,
-      old_obj
+      old_obj,
+      width,
+      height
     } = this.state;
 
     return (
@@ -901,12 +919,10 @@ class ViolinPlot extends Component {
               downloadButton={this.downloadButton}
             />
             <div className="plot-content-img-box" id="plot-content-img-box">
-              <div className="plot-content-img-download">
-                <div
-                  id="mountNode"
-                  style={{ width: "100%", height: "100%" }}
-                ></div>
-              </div>
+              <div
+                id="mountNode"
+                style={{ width: width, height: height }}
+              ></div>
             </div>
           </div>
 

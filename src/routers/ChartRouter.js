@@ -299,11 +299,11 @@ const AsyncRectangleBoxPlot = asyncComponent(() =>
 const AsyncPriSecPiePlot = asyncComponent(() =>
   import("../components/plot/PriSecPiePlot")
 );
-const AsyncParetoDiagramPlot = asyncComponent(() =>
-  import("../components/plot/ParetoDiagramPlot")
+const AsyncParetoPlot = asyncComponent(() =>
+  import("../components/plot/ParetoPlot")
 );
-const AsyncRoundedStackedColumn = asyncComponent(() =>
-  import("../components/plot/RoundedStackedColumn")
+const AsyncRoundStackBarPlot = asyncComponent(() =>
+  import("../components/plot/RoundStackBarPlot")
 );
 const AsyncGanttPlot = asyncComponent(() =>
   import("../components/plot/GanttPlot")
@@ -578,15 +578,11 @@ class ChartRouter extends React.Component {
           path="/chart/PriSecPiePlot"
           component={AsyncPriSecPiePlot}
         />
+        <Route exact path="/chart/ParetoPlot" component={AsyncParetoPlot} />
         <Route
           exact
-          path="/chart/ParetoDiagramPlot"
-          component={AsyncParetoDiagramPlot}
-        />
-        <Route
-          exact
-          path="/chart/RoundedStackedColumn"
-          component={AsyncRoundedStackedColumn}
+          path="/chart/RoundStackBarPlot"
+          component={AsyncRoundStackBarPlot}
         />
         <Route exact path="/chart/GanttPlot" component={AsyncGanttPlot} />
         <Route exact path="/chart/PolarBoxPlot" component={AsyncPolarBoxPlot} />

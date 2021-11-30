@@ -181,28 +181,26 @@ class RectangleBoxPlot extends Component {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         if (category_color.length == 0 || name == "color_name") {
-          if (name == "color_name" || category_color.length == 0) {
-            let backup_data = [...heatMapColor[chartParam.color_name]];
-            const category_color_arr = getCategoryMethod({}, backup_data, true);
-            const old_data = getOldMethod(
-              category_color_arr,
-              old_obj,
-              backup_data,
-              chartParam.color_name
-            );
-            this.setState(
-              {
-                category_color: category_color_arr,
-                resetColor: true,
-                old_obj: old_data
-              },
-              () => {
-                this.setState({
-                  resetColor: false
-                });
-              }
-            );
-          }
+          let backup_data = [...heatMapColor[chartParam.color_name]];
+          const category_color_arr = getCategoryMethod({}, backup_data, true);
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            backup_data,
+            chartParam.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
         }
         this.setState(
           {

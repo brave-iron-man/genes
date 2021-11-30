@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
-import { DataSet } from "@antv/data-set";
-import { message } from "antd";
+import { message, Checkbox } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -22,7 +21,7 @@ import {
   TextStyleComponent,
   TagStyleComponent,
   ChartColorSelect,
-  ChartOpacity,
+  ChartSliderInputPlot,
   getTokenFn,
   downloadArr
 } from "../common/analysisCommon/FormComponent";
@@ -38,7 +37,7 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-class RoundedStackedColumn extends Component {
+class RoundStackBarPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -63,8 +62,9 @@ class RoundedStackedColumn extends Component {
       legendState: false,
       chartParam: {
         color_name: "first_color",
-        x_box_number: 10,
-        y_box_number: 5
+        add_grid: false,
+        chart_size: 30,
+        opacity: 1
       },
       xaxisParam: {
         x_title: "",
@@ -93,7 +93,7 @@ class RoundedStackedColumn extends Component {
       height: 0,
       category_color: [],
       modalVisible: false,
-      chartOpen: true,
+      chartOpen: false,
       old_obj: {}
     };
     this.timeOut = null;
@@ -101,10 +101,10 @@ class RoundedStackedColumn extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("RoundedStackedColumn")) {
+    if (getItem("RoundStackBarPlot")) {
       this.setState(
         {
-          ...getItem("RoundedStackedColumn")
+          ...getItem("RoundStackBarPlot")
         },
         () => {
           this.resizeChange();
@@ -134,7 +134,7 @@ class RoundedStackedColumn extends Component {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
-          chartData = res.data.plot_data.chartData;
+          chartData = res.data.plot_data.plot_data;
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
@@ -176,34 +176,42 @@ class RoundedStackedColumn extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
-    const { category_color, chartParam, old_obj } = this.state;
+    const { category_color, chartParam, old_obj, chartData } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        // if (category_color.length == 0 || name == "color_name") {
-        //   if (name == "color_name" || category_color.length == 0) {
-        //     let backup_data = [...heatMapColor[chartParam.color_name]];
-        //     const category_color_arr = getCategoryMethod({}, backup_data, true);
-        //     const old_data = getOldMethod(
-        //       category_color_arr,
-        //       old_obj,
-        //       backup_data,
-        //       chartParam.color_name
-        //     );
-        //     this.setState(
-        //       {
-        //         category_color: category_color_arr,
-        //         resetColor: true,
-        //         old_obj: old_data
-        //       },
-        //       () => {
-        //         this.setState({
-        //           resetColor: false
-        //         });
-        //       }
-        //     );
-        //   }
-        // }
+        if (category_color.length == 0 || name == "color_name") {
+          let new_chart = [];
+          chartData.forEach(item => {
+            new_chart.push(item.type);
+          });
+          let origin_data = [...new Set(new_chart)];
+          let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            origin_data,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth,
@@ -253,12 +261,12 @@ class RoundedStackedColumn extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("RoundedStackedColumn");
+    removeItem("RoundStackBarPlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=HexagonHeatmap").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=RoundStackBarPlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -276,7 +284,7 @@ class RoundedStackedColumn extends Component {
               data: dataSource.data,
               error: "",
               submitState: 0,
-              chartData: res.data.json.chartData || []
+              chartData: res.data.json.plot_data || []
             },
             () => {
               this.resizeChange("color_name");
@@ -377,6 +385,18 @@ class RoundedStackedColumn extends Component {
       category_color
     } = this.state;
 
+    let colorArr = [];
+    category_color.forEach(item => {
+      colorArr.push(item.color);
+    });
+    let origin = [];
+    chartData.forEach(item => {
+      item.name = item.name + "";
+      if (origin.indexOf(item.type) == -1) {
+        origin.push(item.type);
+      }
+    });
+
     var _G = G2,
       Chart = _G.Chart,
       Shape = _G.Shape,
@@ -385,9 +405,7 @@ class RoundedStackedColumn extends Component {
     function getFillAttrs(cfg) {
       let attrs = Util.mix({
         fill: cfg.color,
-        fillOpacity: cfg.opacity,
-        lineWidth: cfg.style.lineWidth,
-        stroke: cfg.style.stroke
+        fillOpacity: cfg.opacity
       });
       return attrs;
     }
@@ -406,12 +424,12 @@ class RoundedStackedColumn extends Component {
       path.push(["z"]);
       return path;
     }
-    // 顶边带圆角
+
     Shape.registerShape("interval", "top", {
       draw: function draw(cfg, container) {
         let attrs = getFillAttrs(cfg);
         let path = getRectPath(cfg.points);
-        path = this.parsePath(path); // 将 0 - 1 的值转换为画布坐标
+        path = this.parsePath(path);
         let radius = (path[2][1] - path[1][1]) / 2;
         let temp = [];
         temp.push(["M", path[0][1], path[0][2]]);
@@ -446,7 +464,7 @@ class RoundedStackedColumn extends Component {
         });
       }
     });
-    // 底边带圆角
+
     Shape.registerShape("interval", "bottom", {
       draw: function draw(cfg, container) {
         let attrs = getFillAttrs(cfg);
@@ -486,68 +504,7 @@ class RoundedStackedColumn extends Component {
         });
       }
     });
-    var data = [
-      {
-        year: "2014",
-        type: "Sales",
-        sales: 1000
-      },
-      {
-        year: "2015",
-        type: "Sales",
-        sales: 1170
-      },
-      {
-        year: "2016",
-        type: "Sales",
-        sales: 660
-      },
-      {
-        year: "2017",
-        type: "Sales",
-        sales: 1030
-      },
-      {
-        year: "2014",
-        type: "Expenses",
-        sales: 400
-      },
-      {
-        year: "2015",
-        type: "Expenses",
-        sales: 460
-      },
-      {
-        year: "2016",
-        type: "Expenses",
-        sales: 1120
-      },
-      {
-        year: "2017",
-        type: "Expenses",
-        sales: 540
-      },
-      {
-        year: "2014",
-        type: "Profit",
-        sales: 300
-      },
-      {
-        year: "2015",
-        type: "Profit",
-        sales: 300
-      },
-      {
-        year: "2016",
-        type: "Profit",
-        sales: 300
-      },
-      {
-        year: "2017",
-        type: "Profit",
-        sales: 350
-      }
-    ];
+
     var chart = new Chart({
       container: "mountNode",
       forceFit: true,
@@ -556,25 +513,19 @@ class RoundedStackedColumn extends Component {
       animate: isAnimate ? true : false,
       padding: [50, 120, 70, 70]
     });
-    chart.source(data, {
-      sales: {
-        max: 2400,
-        tickInterval: 600
-      }
-    });
-
+    chart.source(chartData);
     chart.scale({
-      x: {
+      name: {
         sync: true,
         alias: xaxisParam.x_title
       },
-      y: {
+      Count: {
         sync: true,
         alias: yaxisParam.y_title
       }
     });
 
-    chart.axis("year", {
+    chart.axis("name", {
       title:
         xaxisParam.x_title.trim() == ""
           ? null
@@ -594,7 +545,14 @@ class RoundedStackedColumn extends Component {
           fontFamily: xaxisParam.x_text_font
         }
       },
-      grid: null,
+      grid: chartParam.add_grid
+        ? {
+            lineStyle: {
+              lineDash: [0, 0],
+              stroke: "#909090"
+            }
+          }
+        : null,
       line: {
         stroke: "#909090"
       },
@@ -604,7 +562,7 @@ class RoundedStackedColumn extends Component {
       }
     });
 
-    chart.axis("sales", {
+    chart.axis("Count", {
       title:
         yaxisParam.y_title.trim() == ""
           ? null
@@ -631,7 +589,14 @@ class RoundedStackedColumn extends Component {
       tickLine: {
         stroke: "#909090"
       },
-      grid: null
+      grid: chartParam.add_grid
+        ? {
+            lineStyle: {
+              lineDash: [0, 0],
+              stroke: "#909090"
+            }
+          }
+        : null
     });
 
     chart.legend({
@@ -645,23 +610,18 @@ class RoundedStackedColumn extends Component {
 
     chart
       .intervalStack()
-      .position("year*sales")
-      .color("type")
-      .size(35)
+      .position("name*Count")
+      .color("type", colorArr)
+      .size(chartParam.chart_size)
+      .opacity(chartParam.opacity)
       .shape("type", function (val) {
-        if (val === "Profit") {
-          // 顶部圆角
+        if (val === origin[origin.length - 1]) {
           return "bottom";
-        } else if (val === "Sales") {
-          // 底部圆角
+        } else if (val === origin[0]) {
           return "top";
         } else {
-          return; // 其他默认
+          return;
         }
-      })
-      .style({
-        stroke: "#545454",
-        lineWidth: 2
       });
     chart.render();
   };
@@ -688,7 +648,7 @@ class RoundedStackedColumn extends Component {
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
-              chartData: res.data.plot_data.chartData || []
+              chartData: res.data.plot_data.plot_data || []
             },
             () => {
               this.saveArg();
@@ -725,7 +685,7 @@ class RoundedStackedColumn extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "HexagonHeatmap";
+      params.plot_name = "RoundStackBarPlot";
     } else {
       params.project_id = project_id;
     }
@@ -751,26 +711,26 @@ class RoundedStackedColumn extends Component {
       tab: stateValue.tab,
       old_obj: stateValue.old_obj
     };
-    setItem("RoundedStackedColumn", plotparams);
+    setItem("RoundStackBarPlot", plotparams);
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         project_id: res.data.project_id,
-    //         submitState: 1,
-    //         tab: 1
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   downloadButton = value => {
@@ -888,19 +848,19 @@ class RoundedStackedColumn extends Component {
 
     return (
       <div className="plot bar-plot">
-        {/* <ColorModalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.modalContent,
             handleOk: this.handleOk,
             category_color: category_color,
-            coloArr: heatMapcoloArr,
-            valueArr: heatMapColor,
+            coloArr: coloArr,
+            valueArr: valueArr,
             color_name: chartParam.color_name,
             reset: resetColor,
             old_obj: old_obj
           }}
-        /> */}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -958,38 +918,54 @@ class RoundedStackedColumn extends Component {
                     param_name: "chartParam",
                     name: "color_name",
                     formValueChange: this.formValueChange,
-                    // modalContent: this.modalContent,
-                    // isModal: true,
+                    modalContent: this.modalContent,
+                    isModal: true,
                     selectList: coloArr
                   }}
                 />
-
-                {/* <ChartOpacity
+                <div className="chart-style cancel-border-bottom chart-common-plot">
+                  <div className="chart-style-item1 new-chart-title">
+                    图表样式
+                  </div>
+                  <div className="chart-style-item2">
+                    <Checkbox
+                      checked={chartParam.add_grid}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.checked,
+                          "add_grid",
+                          "chartParam"
+                        )
+                      }
+                    >
+                      <span className="check-val">网格线</span>
+                    </Checkbox>
+                  </div>
+                </div>
+                <ChartSliderInputPlot
                   {...{
-                    name: "x_box_number",
-                    param_name: "chartParam",
                     param: chartParam,
-                    min: 5,
-                    max: 100,
-                    step: 1,
+                    param_name: "chartParam",
+                    name: "opacity",
+                    element_name: "透明度",
                     formValueChange: this.formValueChange,
-                    element_name: "x轴分箱数目",
-                    isOther: true
+                    min: 0,
+                    max: 1,
+                    step: 0.1
                   }}
                 />
-                <ChartOpacity
+                <ChartSliderInputPlot
                   {...{
-                    name: "y_box_number",
-                    param_name: "chartParam",
                     param: chartParam,
-                    min: 5,
-                    max: 100,
-                    step: 1,
+                    param_name: "chartParam",
+                    name: "chart_size",
+                    element_name: "柱形大小",
                     formValueChange: this.formValueChange,
-                    element_name: "y轴分箱数目",
-                    isOther: true
+                    min: 10,
+                    max: 100,
+                    step: 1
                   }}
-                /> */}
+                />
               </CommonSetList>
 
               <CommonSetList
@@ -1092,4 +1068,4 @@ class RoundedStackedColumn extends Component {
   }
 }
 
-export default RoundedStackedColumn;
+export default RoundStackBarPlot;
