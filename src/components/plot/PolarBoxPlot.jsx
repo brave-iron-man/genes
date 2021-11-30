@@ -1,6 +1,7 @@
 import React, { Component, lazy, Suspense } from "react";
 import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
 import * as echarts from "echarts";
+import "echarts/extension/dataTool";
 import * as G2 from "@antv/g2";
 import * as DataSet from "@antv/data-set";
 import $ from "jquery";
@@ -154,7 +155,6 @@ export default class PolarBoxPlot extends Component {
       }
     ],
 
-    category: [],
     legendColor: [],
     modalVisible: false,
     colorArr: discreteColorsCollection["NPG"],
@@ -177,27 +177,25 @@ export default class PolarBoxPlot extends Component {
 
   componentDidMount() {
     const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("PolarBoxPlot")) {
-    //   this.setState(
-    //     {
-    //       ...JSON.parse(sessionStorage.getItem("PolarBoxPlot")),
-    //       zoomIn: false
-    //     },
-    //     () => {
-    //       this.g2Fn();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn("default");
-    // }
-
-    this.g2Fn();
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("PolarBoxPlot")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("PolarBoxPlot")),
+          zoomIn: false
+        },
+        () => {
+          this.g2Fn();
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
   }
 
   componentDidUpdate() {
@@ -234,8 +232,7 @@ export default class PolarBoxPlot extends Component {
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path,
-              plot_data: data.json.plot_data.node,
-              category: data.json.plot_data.category
+              ...this.dataFn(data.json.plot_data, data.json.category, colorArr)
             };
           }
           obj.sample_path = data.data.data_path;
@@ -342,15 +339,18 @@ export default class PolarBoxPlot extends Component {
           this.setState(
             {
               tab: 1,
+              colorArr,
               project_id: id,
               submitState: 2,
               ...data.param_data,
-              colorArr: colorArr,
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
-              plot_data: data.plot_data.plot_data.node,
-              category: data.plot_data.plot_data.category
+              ...this.dataFn(
+                data.plot_data.plot_data,
+                data.plot_data.category,
+                colorArr
+              )
             },
             () => {
               this.g2Fn();
@@ -371,7 +371,6 @@ export default class PolarBoxPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    return;
     const { colorArr, submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
@@ -402,8 +401,11 @@ export default class PolarBoxPlot extends Component {
           obj = {
             tab: 1,
             project_id: data.project_id,
-            plot_data: data.plot_data.plot_data.node,
-            category: data.plot_data.plot_data.category
+            ...this.dataFn(
+              data.plot_data.plot_data,
+              data.plot_data.category,
+              colorArr
+            )
           };
           message.success("绘图成功！");
         } else {
@@ -436,7 +438,6 @@ export default class PolarBoxPlot extends Component {
 
   // 更新
   updateFn = () => {
-    return;
     const { project_id } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
@@ -458,6 +459,33 @@ export default class PolarBoxPlot extends Component {
       });
   };
 
+  dataFn = (data, category, color) => {
+    let plot_data = [];
+    let legendColor = [];
+    let obj = echarts.dataTool.prepareBoxplotData(data, {
+      layout: "horizontal"
+    });
+    obj.boxData.forEach((item, index) => {
+      legendColor.push({
+        name: category[index],
+        selected: !index,
+        color: color[index % color.length]
+      });
+      plot_data.push({
+        x: category[index],
+        low: item[0],
+        q1: item[1],
+        median: item[2],
+        q3: item[3],
+        high: item[4]
+      });
+    });
+
+    return {
+      plot_data,
+      legendColor
+    };
+  };
   // 右侧图表数据、图表调整
   tabFn = index => {
     this.setState({
@@ -480,10 +508,16 @@ export default class PolarBoxPlot extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    let { plot_data } = this.state;
+    let { legendColor } = this.state;
     if (name === "color_name") {
+      let colorArr = discreteColorsCollection[value];
+      legendColor.forEach((item, index) => {
+        item.selected = !index;
+        item.color = colorArr[index % colorArr.length];
+      });
       obj = {
-        colorArr: discreteColorsCollection[value]
+        colorArr,
+        legendColor
       };
     }
     this.setState(
@@ -627,7 +661,8 @@ export default class PolarBoxPlot extends Component {
       }
       obj = {
         colorArr,
-        color_name
+        color_name,
+        legendColor: category_color
       };
     }
     this.setState(
@@ -654,7 +689,6 @@ export default class PolarBoxPlot extends Component {
       colorArr,
       plot_data,
       cloudFile,
-      category,
       submitTxt,
       project_id,
       dataSource,
@@ -693,7 +727,6 @@ export default class PolarBoxPlot extends Component {
   g2Fn = () => {
     const {
       colorArr,
-      category,
       plot_data,
 
       color_name,
@@ -713,7 +746,7 @@ export default class PolarBoxPlot extends Component {
     } = this.state;
     document.querySelector("#pci-img-bubble").innerHTML = "";
 
-    G2.Global.colors = discreteColorsCollection[color_name];
+    G2.Global.colors = colorArr;
 
     let DataView = DataSet.DataView;
     let dv = new DataView().source(plot_data);
@@ -728,6 +761,7 @@ export default class PolarBoxPlot extends Component {
     let chart = new G2.Chart({
       forceFit: true,
       renderer: "svg",
+      padding: [60, 50, 100, 50],
       container: "pci-img-bubble",
       // height: window.innerHeight,
       height: document.querySelector("#pci-img-bubble").offsetHeight
@@ -749,7 +783,7 @@ export default class PolarBoxPlot extends Component {
         "</li>"
     });
     chart.coord("polar", {
-      radius: 0.95,
+      radius: 1,
       // radius: 0.8,
       innerRadius: inner_radius
       // startAngle: -Math.PI / 6,
@@ -875,9 +909,9 @@ export default class PolarBoxPlot extends Component {
                 }`}
                 style={{
                   position: "absolute",
-                  width: "80%",
+                  width: "90%",
                   minWidth: 500,
-                  height: "80%",
+                  height: "90%",
                   top: "50%",
                   left: "50%",
                   transform: "translate(-50%, -50%)",
@@ -934,7 +968,7 @@ export default class PolarBoxPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -1011,7 +1045,7 @@ export default class PolarBoxPlot extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}
@@ -1054,7 +1088,7 @@ export default class PolarBoxPlot extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}
@@ -1094,7 +1128,7 @@ export default class PolarBoxPlot extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}

@@ -181,27 +181,25 @@ export default class GanttPlot extends Component {
 
   componentDidMount() {
     const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("GanttPlot")) {
-    //   this.setState(
-    //     {
-    //       ...JSON.parse(sessionStorage.getItem("GanttPlot")),
-    //       zoomIn: false
-    //     },
-    //     () => {
-    //       this.g2Fn();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn("default");
-    // }
-
-    this.g2Fn();
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("GanttPlot")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("GanttPlot")),
+          zoomIn: false
+        },
+        () => {
+          this.g2Fn();
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
   }
 
   componentDidUpdate() {
@@ -236,8 +234,9 @@ export default class GanttPlot extends Component {
               submitState: 0,
               columns: tableObj.columns,
               dataSource: tableObj.data,
+              plot_data: data.json.plot_data,
               plot_file_path: data.data.data_path,
-              plot_data: data.json.plot_data.node
+              ...this.legendColorFn(data.json.plot_data)
             };
           }
           obj.sample_path = data.data.data_path;
@@ -350,8 +349,9 @@ export default class GanttPlot extends Component {
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
+              plot_data: data.plot_data.plot_data,
               plot_file_path: data.data_file.path,
-              plot_data: data.plot_data.plot_data.node
+              ...this.legendColorFn(data.plot_data.plot_data)
             },
             () => {
               this.g2Fn();
@@ -369,7 +369,6 @@ export default class GanttPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    return;
     const { submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
@@ -400,7 +399,8 @@ export default class GanttPlot extends Component {
           obj = {
             tab: 1,
             project_id: data.project_id,
-            plot_data: data.plot_data.plot_data.node
+            plot_data: data.plot_data.plot_data,
+            ...this.legendColorFn(data.plot_data.plot_data)
           };
           message.success("绘图成功！");
         } else {
@@ -430,7 +430,6 @@ export default class GanttPlot extends Component {
 
   // 更新
   updateFn = () => {
-    return;
     const { project_id } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
@@ -450,6 +449,24 @@ export default class GanttPlot extends Component {
       .catch(err => {
         message.error("更新失败！");
       });
+  };
+
+  legendColorFn = data => {
+    let arr = [];
+    let legendColor = [];
+    let { colorArr } = this.state;
+    data.forEach(item => {
+      arr.push(item.status);
+    });
+    arr = Array.from(new Set(arr));
+    arr.forEach((item, index) => {
+      legendColor.push({
+        name: item,
+        selected: !index,
+        color: colorArr[index % colorArr.length]
+      });
+    });
+    return { legendColor };
   };
 
   // 右侧图表数据、图表调整
@@ -474,10 +491,16 @@ export default class GanttPlot extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    let { plot_data } = this.state;
+    let { legendColor } = this.state;
     if (name === "color_name") {
+      let colorArr = discreteColorsCollection[value];
+      legendColor.forEach((item, index) => {
+        item.selected = !index;
+        item.color = colorArr[index % colorArr.length];
+      });
       obj = {
-        colorArr: discreteColorsCollection[value]
+        colorArr,
+        legendColor
       };
     }
 
@@ -596,7 +619,8 @@ export default class GanttPlot extends Component {
       }
       obj = {
         colorArr,
-        color_name
+        color_name,
+        legendColor: category_color
       };
     }
     this.setState(
@@ -689,7 +713,7 @@ export default class GanttPlot extends Component {
     var chart = new G2.Chart({
       forceFit: true,
       renderer: "svg",
-      padding: [20, 100, 50],
+      padding: [20, 100, 40],
       container: "pci-img-bubble",
       // height: window.innerHeight,
       height: document.querySelector("#pci-img-bubble").offsetHeight
@@ -871,7 +895,7 @@ export default class GanttPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -904,7 +928,7 @@ export default class GanttPlot extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}
@@ -949,7 +973,7 @@ export default class GanttPlot extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}
@@ -994,7 +1018,7 @@ export default class GanttPlot extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <SingleCheckbox
                     labelName="是否显示"
@@ -1047,7 +1071,7 @@ export default class GanttPlot extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     colorBg={legend_label_color}
