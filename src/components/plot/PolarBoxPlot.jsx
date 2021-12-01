@@ -745,7 +745,12 @@ export default class PolarBoxPlot extends Component {
       legend_label_size
     } = this.state;
     document.querySelector("#pci-img-bubble").innerHTML = "";
-
+    // if (chart) {
+    //   console.log(111);
+    //   chart.destroy();
+    //   chart.clear();
+    //   chart.clearInner();
+    // }
     G2.Global.colors = colorArr;
 
     let DataView = DataSet.DataView;
