@@ -311,6 +311,12 @@ const AsyncGanttPlot = asyncComponent(() =>
 const AsyncPolarBoxPlot = asyncComponent(() =>
   import("../components/plot/PolarBoxPlot")
 );
+const AsyncWafflePlot = asyncComponent(() =>
+  import("../components/plot/WafflePlot")
+);
+const AsyncColFacetPlot = asyncComponent(() =>
+  import("../components/plot/ColFacetPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -586,6 +592,8 @@ class ChartRouter extends React.Component {
         />
         <Route exact path="/chart/GanttPlot" component={AsyncGanttPlot} />
         <Route exact path="/chart/PolarBoxPlot" component={AsyncPolarBoxPlot} />
+        <Route exact path="/chart/WafflePlot" component={AsyncWafflePlot} />
+        <Route exact path="/chart/ColFacetPlot" component={AsyncColFacetPlot} />
       </Switch>
     );
   }

@@ -168,7 +168,9 @@ const plotRoute = [
   "GanttPlot",
   "PolarBoxPlot",
   "RoundStackBarPlot",
-  "ParetoPlot"
+  "ParetoPlot",
+  "ColFacetPlot",
+  "WafflePlot"
 ];
 // 绘图、云分析回退
 const goObj = {

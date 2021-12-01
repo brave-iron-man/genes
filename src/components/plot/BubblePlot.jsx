@@ -713,7 +713,7 @@ export default class BubblePlot extends Component {
     let svg = document.querySelector("#pci-img-bubble svg");
     downloadImg(
       svg,
-      "气泡图",
+      "3D气泡图",
       type,
       svg.clientWidth,
       svg.clientHeight,
@@ -1046,7 +1046,7 @@ export default class BubblePlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="气泡图"
+              title="3D气泡图"
               helpBool={true}
               helpTitle="查看帮助"
               downloadState={true}

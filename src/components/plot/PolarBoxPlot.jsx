@@ -88,72 +88,7 @@ export default class PolarBoxPlot extends Component {
     zoomIn: false,
     columns: [],
     dataSource: [],
-    plot_data: [
-      {
-        x: "Oceania",
-        low: -1.9,
-        q1: 1.5,
-        median: 2.7,
-        q3: 3.8,
-        high: 7.0
-      },
-      {
-        x: "East Europe",
-        low: 0.06,
-        q1: 2.3,
-        median: 3.0,
-        q3: 3.8,
-        high: 5.9
-      },
-      {
-        x: "Australia",
-        low: -0.41,
-        q1: 1.7,
-        median: 3.0,
-        q3: 3.8,
-        high: 6.8
-      },
-      {
-        x: "South America",
-        low: 0.7,
-        q1: 2.4,
-        median: 3.0,
-        q3: 3.6,
-        high: 5.1
-      },
-      {
-        x: "North Africa",
-        low: 0.1,
-        q1: 3.7,
-        median: 5.3,
-        q3: 7.1,
-        high: 11.6
-      },
-      {
-        x: "North America",
-        low: 0.05,
-        q1: 3.9,
-        median: 5.1,
-        q3: 6.5,
-        high: 10.5
-      },
-      {
-        x: "West Europe",
-        low: -0.3,
-        q1: 3.4,
-        median: 5.1,
-        q3: 6.4,
-        high: 9.1
-      },
-      {
-        x: "West Africa",
-        low: -2.5,
-        q1: 2.3,
-        median: 4.5,
-        q3: 6.26,
-        high: 10.7
-      }
-    ],
+    plot_data: [],
 
     legendColor: [],
     modalVisible: false,
