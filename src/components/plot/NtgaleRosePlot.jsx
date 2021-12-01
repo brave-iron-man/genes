@@ -77,20 +77,20 @@ class NtgaleRosePlot extends Component {
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "14",
+        main_title_size: 14,
         main_title_color: "#000000"
       },
       tagParam: {
         tag_font: "Arial",
         tag_color: "#000000",
-        tag_size: "14",
+        tag_size: 14,
         tag_enabled: true
       },
       legendParam: {
         legend_enabled: true,
         legend_text_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "14",
+        legend_text_size: 14,
         legend_pos: "right"
       },
       width: 0,

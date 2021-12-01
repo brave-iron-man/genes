@@ -92,41 +92,41 @@ class HeatMapPlot extends Component {
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xaxisParam: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: "12",
+        x_title_size: 12,
         x_title_color: "#000000",
         x_text_font: "Arial",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_color: "#000000"
       },
       yaxisParam: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: "12",
+        y_title_size: 12,
         y_title_color: "#000000",
         y_text_font: "Arial",
-        y_text_size: "12",
+        y_text_size: 12,
         y_text_color: "#000000"
       },
       legendParam: {
         legend_title: "",
         legend_title_font: "Arial",
-        legend_title_size: "12",
+        legend_title_size: 12,
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: 12,
         legend_text_color: "#000000",
         legend_title2: "Group",
         legend_title_font2: "Arial",
-        legend_title_size2: "12",
+        legend_title_size2: 12,
         legend_title_color2: "#000000",
         legend_text_font2: "Arial",
-        legend_text_size2: "12",
+        legend_text_size2: 12,
         legend_text_color2: "#000000"
       },
       width: 0,
@@ -873,8 +873,13 @@ class HeatMapPlot extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
-      this.state;
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       if (name == "show_name") {

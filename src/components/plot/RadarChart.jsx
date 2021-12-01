@@ -93,12 +93,12 @@ class RadarChart extends Component {
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xaxisParam: {
         x_text_font: "Arial",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_color: "#000000"
       },
       width: 0,

@@ -68,13 +68,13 @@ class InteSunPlot extends Component {
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "14",
+        main_title_size: 14,
         main_title_color: "#000000"
       },
       tagParam: {
         tag_font: "Arial",
         tag_color: "#ffffff",
-        tag_size: "14",
+        tag_size: 14,
         tag_enabled: true
       },
       width: 0,

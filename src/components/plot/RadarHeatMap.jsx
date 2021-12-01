@@ -121,21 +121,21 @@ class RadarHeatMap extends Component {
       },
       xaxisParam: {
         x_text_font: "Arial",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_color: "#000000",
-        rotate: "30"
+        rotate: 30
       },
       yaxisParam: {
         y_text_font: "Arial",
-        y_text_size: "12",
+        y_text_size: 12,
         y_text_color: "#000000"
       },
       legendParam: {
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: 12,
         legend_text_color: "#000000",
         legend_position: "right",
-        legend_width: "60"
+        legend_width: 60
       },
       width: 0,
       height: 0,

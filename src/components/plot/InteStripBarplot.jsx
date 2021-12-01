@@ -72,35 +72,35 @@ class InteStripBarplot extends Component {
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xaxisParam: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: "12",
+        x_title_size: 12,
         x_title_color: "#000000",
         x_text_font: "Arial",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_color: "#000000",
         x_text_rotate: 0
       },
       yaxisParam: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: "12",
+        y_title_size: 12,
         y_title_color: "#000000",
         y_text_font: "Arial",
-        y_text_size: "12",
+        y_text_size: 12,
         y_text_color: "#000000"
       },
       legendParam: {
         legend_title: "",
         legend_title_font: "Arial",
-        legend_title_size: "12",
+        legend_title_size: 12,
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: 12,
         legend_text_color: "#000000"
       },
       width: 0,

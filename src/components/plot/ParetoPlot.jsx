@@ -590,14 +590,26 @@ class ParetoPlot extends Component {
     const { width, height } = this.state;
     const svg = document.querySelector("#chartdiv").querySelector("svg");
     const xml = new XMLSerializer().serializeToString(svg);
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "排列图",
       type: value,
       size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
   };
 
   callBackFile = (obj, success) => {
