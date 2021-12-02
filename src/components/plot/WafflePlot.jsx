@@ -66,19 +66,71 @@ let timerSelect = null;
 
 const chartType = [
   {
-    name: <IconFontSymbol icon="icon-circle2" style={{ fontSize: 18 }} />,
+    name: (
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center"
+        }}
+      >
+        <IconFontSymbol
+          icon="icon-circle2"
+          style={{ fontSize: 18, marginRight: 5 }}
+        />
+        圆形
+      </span>
+    ),
     value: "circle"
   },
   {
-    name: <IconFontSymbol icon="icon-rect1" style={{ fontSize: 18 }} />,
+    name: (
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center"
+        }}
+      >
+        <IconFontSymbol
+          icon="icon-rect1"
+          style={{ fontSize: 18, marginRight: 5 }}
+        />
+        正方形
+      </span>
+    ),
     value: "square"
   },
   {
-    name: <IconFontSymbol icon="icon-triangle4" style={{ fontSize: 18 }} />,
+    name: (
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center"
+        }}
+      >
+        <IconFontSymbol
+          icon="icon-triangle4"
+          style={{ fontSize: 18, marginRight: 5 }}
+        />
+        三角形
+      </span>
+    ),
     value: "triangle"
   },
   {
-    name: <IconFontSymbol icon="icon-diamond2" style={{ fontSize: 18 }} />,
+    name: (
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center"
+        }}
+      >
+        <IconFontSymbol
+          icon="icon-diamond2"
+          style={{ fontSize: 18, marginRight: 5 }}
+        />
+        菱形
+      </span>
+    ),
     value: "diamond"
   }
 ];
@@ -106,7 +158,7 @@ export default class WafflePlot extends Component {
     colorArr: discreteColorsCollection["NPG"],
 
     color_name: "NPG",
-    chart_type: "circle",
+    chart_type: "square",
 
     label_size: 12,
     label_font: "Arial",
@@ -645,7 +697,7 @@ export default class WafflePlot extends Component {
       height: height,
       forceFit: true,
       renderer: "svg",
-      padding: [20, 20, 80, 50],
+      padding: [20, 30, 50, 90],
       container: "pci-img-bubble"
       // height: window.innerHeight,
     });
@@ -675,11 +727,21 @@ export default class WafflePlot extends Component {
       .shape(chart_type)
       // triangle、circle、diamond、square
       .size("_hStep", function (hStep) {
-        return Math.min(height * 0.3 * hStep, 5);
+        return Math.min((height - 150) * 0.3 * hStep, 4);
+        // return Math.min(height * 0.3 * hStep, 5);
         // return Math.min(window.innerHeight * 0.3 * hStep, 5);
         // return Math.min((window.innerHeight - 100) * 0.3 * hStep, 5);
       })
       .color("name", colorArr);
+
+    chart.tooltip({
+      showTitle: false,
+      itemTpl:
+        '<li data-index={index} style="margin-bottom:4px;">' +
+        '<span style="background-color:{color};" class="g2-tooltip-marker"></span>' +
+        "{name}" +
+        "</li>"
+    });
 
     let guideDv = new DataSet.View().source(dv).transform({
       fields: ["y"],

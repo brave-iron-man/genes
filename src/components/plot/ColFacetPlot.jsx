@@ -73,19 +73,71 @@ const blurObj = {
 
 const dotType = [
   {
-    name: <IconFontSymbol icon="icon-circle2" style={{ fontSize: 18 }} />,
+    name: (
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center"
+        }}
+      >
+        <IconFontSymbol
+          icon="icon-circle2"
+          style={{ fontSize: 18, marginRight: 5 }}
+        />
+        圆形
+      </span>
+    ),
     value: "circle"
   },
   {
-    name: <IconFontSymbol icon="icon-rect1" style={{ fontSize: 18 }} />,
+    name: (
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center"
+        }}
+      >
+        <IconFontSymbol
+          icon="icon-rect1"
+          style={{ fontSize: 18, marginRight: 5 }}
+        />
+        正方形
+      </span>
+    ),
     value: "square"
   },
   {
-    name: <IconFontSymbol icon="icon-triangle4" style={{ fontSize: 18 }} />,
+    name: (
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center"
+        }}
+      >
+        <IconFontSymbol
+          icon="icon-triangle4"
+          style={{ fontSize: 18, marginRight: 5 }}
+        />
+        三角形
+      </span>
+    ),
     value: "triangle"
   },
   {
-    name: <IconFontSymbol icon="icon-diamond2" style={{ fontSize: 18 }} />,
+    name: (
+      <span
+        style={{
+          display: "flex",
+          alignItems: "center"
+        }}
+      >
+        <IconFontSymbol
+          icon="icon-diamond2"
+          style={{ fontSize: 18, marginRight: 5 }}
+        />
+        菱形
+      </span>
+    ),
     value: "diamond"
   }
 ];
@@ -711,7 +763,7 @@ export default class ColFacetPlot extends Component {
     let chart = new G2.Chart({
       forceFit: true,
       renderer: "svg",
-      padding: [40, 80, 80, 80],
+      padding: [35, 50, 60, 80],
       container: "pci-img-bubble",
       // height: window.innerHeight,
       height: document.querySelector("#pci-img-bubble").offsetHeight
@@ -772,6 +824,16 @@ export default class ColFacetPlot extends Component {
       }
     });
 
+    chart.tooltip({
+      showTitle: false,
+      itemTpl:
+        '<li data-index={index} style="margin-bottom:4px;">' +
+        '<span style="background-color:{color};" class="g2-tooltip-marker"></span>' +
+        "{name}<br/>" +
+        '<span style="padding-left: 16px">X：{title}</span><br/>' +
+        '<span style="padding-left: 16px">Y：{value}</span><br/>' +
+        "</li>"
+    });
     chart.legend({
       textStyle: {
         fill: legend_label_color,

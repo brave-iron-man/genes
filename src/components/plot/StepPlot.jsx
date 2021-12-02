@@ -1093,7 +1093,7 @@ export default class StepPlot extends Component {
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      paddingLeft: 10
                     }}
                     selectFontStyle={{
                       width: 135
@@ -1101,6 +1101,9 @@ export default class StepPlot extends Component {
                     colorTemplateStyle={{
                       width: 210,
                       background: "#fff"
+                    }}
+                    themeBox={{
+                      marginTop: 25
                     }}
                   />
                 </Panel>
@@ -1177,7 +1180,7 @@ export default class StepPlot extends Component {
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      paddingLeft: 10
                     }}
                     selectFontStyle={{
                       width: 135
@@ -1185,6 +1188,9 @@ export default class StepPlot extends Component {
                     colorTemplateStyle={{
                       width: 210,
                       background: "#fff"
+                    }}
+                    themeBox={{
+                      marginTop: 25
                     }}
                   />
                 </Panel>

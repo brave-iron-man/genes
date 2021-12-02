@@ -20,6 +20,7 @@ import {
   storageFn,
   downloadImg,
   columnsData,
+  customToFixed,
   familyStaticArr,
   fontSizeStaticArr
 } from "../../utils/utils";
@@ -770,11 +771,11 @@ export default class PolarBoxPlot extends Component {
         function (x, low, q1, median, q3, high) {
           return {
             name: x,
-            low: low,
-            q1: q1,
-            median: median,
-            q3: q3,
-            high: high
+            low: customToFixed(low),
+            q1: customToFixed(q1),
+            median: customToFixed(median),
+            q3: customToFixed(q3),
+            high: customToFixed(high)
           };
         }
       );

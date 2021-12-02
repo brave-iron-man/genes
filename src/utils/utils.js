@@ -1312,3 +1312,12 @@ export const intelligentChapter = {
     route: "/transcriptomeProcess/tf/diffExpTf"
   }
 };
+
+// 保留有效位
+export const customToFixed = (str, n = 4) => {
+  if (!str) return;
+  if (typeof str !== "string" && typeof str !== "number") return;
+  str = str + "";
+  let arr = str.split(".");
+  return `${arr[0]}.${arr.length === 1 ? "0" : arr[1].slice(0, n)}`;
+};
