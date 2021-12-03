@@ -732,6 +732,12 @@ export default class PolarBoxPlot extends Component {
     });
 
     chart.axis("x", {
+      grid: {
+        type: "line",
+        lineStyle: {
+          stroke: "#C2C2C2"
+        }
+      },
       label: {
         textStyle: {
           fill: inner_label_color,
@@ -742,8 +748,15 @@ export default class PolarBoxPlot extends Component {
     });
 
     chart.axis("range", {
+      grid: {
+        lineStyle: {
+          stroke: "#C2C2C2",
+          lineWidth: 1
+        }
+      },
       label: {
         textStyle: {
+          // opacity: 0,
           fill: outer_label_color,
           fontSize: outer_label_size,
           fontFamily: outer_label_font
