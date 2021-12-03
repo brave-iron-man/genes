@@ -469,7 +469,7 @@ class ParetoPlot extends Component {
     paretoSeries.dataFields.valueY = "pareto";
     paretoSeries.dataFields.categoryX = "name";
     paretoSeries.yAxis = paretoValueAxis;
-    paretoSeries.tooltipText = "pareto: {valueY.formatNumber('#.0')}%[/]";
+    paretoSeries.tooltipText = "累积占比: {valueY.formatNumber('#.0')}%[/]";
     paretoSeries.strokeWidth = 2;
     paretoSeries.strokeOpacity = 0.5;
     this.paretoSeriesLineBullet = paretoSeries.bullets.push(
