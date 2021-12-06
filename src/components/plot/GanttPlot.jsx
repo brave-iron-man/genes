@@ -63,7 +63,7 @@ let timer = null;
 let timerSelect = null;
 const lineRe = /^([1-9]|10)?$/;
 const areaRe = /^(0(\.[0-9]?)?|1)?$/;
-const rotateArr = [0, 30, 45, 60, 90, 270];
+const rotateArr = [0, 30, 45, 60];
 
 export default class GanttPlot extends Component {
   state = {
@@ -91,6 +91,7 @@ export default class GanttPlot extends Component {
     x_label_font: "Arial",
     x_label_size: 12,
     x_label_color: "#000000",
+    x_label_rotate: 0,
 
     y_label_font: "Arial",
     y_label_size: 12,
@@ -618,6 +619,7 @@ export default class GanttPlot extends Component {
       x_label_font,
       x_label_size,
       x_label_color,
+      x_label_rotate,
 
       y_label_font,
       y_label_size,
@@ -640,7 +642,7 @@ export default class GanttPlot extends Component {
     var chart = new G2.Chart({
       forceFit: true,
       renderer: "svg",
-      padding: [20, 100, 40],
+      padding: [60, 100, 40],
       container: "pci-img-bubble",
       // height: window.innerHeight,
       height: document.querySelector("#pci-img-bubble").offsetHeight
@@ -650,18 +652,20 @@ export default class GanttPlot extends Component {
     chart.axis("task", {
       label: {
         textStyle: {
-          fill: x_label_color,
-          fontSize: x_label_size,
-          fontFamily: x_label_font
+          fill: y_label_color,
+          fontSize: y_label_size,
+          fontFamily: y_label_font
         }
       }
     });
     chart.axis("range", {
       label: {
+        offset: 30,
         textStyle: {
-          fill: y_label_color,
-          fontSize: y_label_size,
-          fontFamily: y_label_font
+          fill: x_label_color,
+          rotate: -x_label_rotate,
+          fontSize: x_label_size,
+          fontFamily: x_label_font
         }
       }
     });
@@ -711,6 +715,7 @@ export default class GanttPlot extends Component {
       x_label_font,
       x_label_size,
       x_label_color,
+      x_label_rotate,
 
       y_label_font,
       y_label_size,
@@ -858,12 +863,13 @@ export default class GanttPlot extends Component {
                   disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
-                    rotateHide={true}
+                    rotateArr={rotateArr}
                     colorBg={x_label_color}
                     sizeValue={x_label_size}
                     familyValue={x_label_font}
                     familyArr={familyStaticArr}
                     sizeArr={fontSizeStaticArr}
+                    rotateValue={x_label_rotate}
                     colorClass="xAxisSet-label-color"
                     selectChange={(value, type) => {
                       let font =

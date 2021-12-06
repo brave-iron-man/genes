@@ -65,6 +65,7 @@ let timer = null;
 let timerSelect = null;
 const sizeRe = /^([1-9]|10)?$/;
 const opacityRe = /^(0(\.[0-9]?)?|1)?$/;
+const rotateArr = [0, 30, 45, 60];
 
 const blurObj = {
   dot_size: 5,
@@ -172,6 +173,7 @@ export default class ColFacetPlot extends Component {
     x_label_color: "#000000",
     x_label_font: "Arial",
     x_label_size: 12,
+    x_label_rotate: 0,
 
     y_label_color: "#000000",
     y_label_font: "Arial",
@@ -745,6 +747,7 @@ export default class ColFacetPlot extends Component {
       x_label_color,
       x_label_font,
       x_label_size,
+      x_label_rotate,
 
       y_label_color,
       y_label_font,
@@ -804,8 +807,10 @@ export default class ColFacetPlot extends Component {
 
         view.axis("x", {
           label: {
+            // offset: 20,
             textStyle: {
               fill: x_label_color,
+              rotate: x_label_rotate,
               fontSize: x_label_size,
               fontFamily: x_label_font
             }
@@ -867,6 +872,7 @@ export default class ColFacetPlot extends Component {
       x_label_color,
       x_label_font,
       x_label_size,
+      x_label_rotate,
 
       y_label_color,
       y_label_font,
@@ -1094,16 +1100,21 @@ export default class ColFacetPlot extends Component {
                   disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
-                    rotateHide={true}
-                    familyArr={familyStaticArr}
-                    sizeArr={fontSizeStaticArr}
+                    rotateArr={rotateArr}
                     colorBg={x_label_color}
                     sizeValue={x_label_size}
                     familyValue={x_label_font}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    rotateValue={x_label_rotate}
                     colorClass="xAxisLabelSet-label-color"
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "x_label_size" : "x_label_font";
+                        type === "size"
+                          ? "x_label_size"
+                          : type === "rotate"
+                          ? "x_label_rotate"
+                          : "x_label_font";
                       this.selectChange(value, font, "xAxisLabelSet");
                     }}
                     labelNameStyle={{

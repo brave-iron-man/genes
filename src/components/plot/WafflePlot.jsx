@@ -158,7 +158,7 @@ export default class WafflePlot extends Component {
     colorArr: discreteColorsCollection["NPG"],
 
     color_name: "NPG",
-    chart_type: "square",
+    chart_type: "circle",
 
     label_size: 12,
     label_font: "Arial",
@@ -916,7 +916,7 @@ export default class WafflePlot extends Component {
                     }}
                   />
                   <SelectComponent
-                    labelName="格子样式"
+                    labelName="填充图案"
                     value={chart_type}
                     selectArr={chartType}
                     labelNameStyle={{

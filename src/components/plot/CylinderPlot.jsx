@@ -52,6 +52,8 @@ let timer = null;
 let timerInput = null;
 let re = /^(0|[1-9][0-9]?|100)$/;
 
+const rotateArr = [0, 30, 45, 60, 90];
+
 const downloadArr = [
   {
     type: "png",
@@ -111,6 +113,7 @@ export default class CylinderPlot extends Component {
     x_title_font: "Arial",
     x_title_size: "12",
     x_title_color: "#000000",
+    x_text_rotation: 0,
 
     y_title: "",
     y_text_font: "Arial",
@@ -433,7 +436,7 @@ export default class CylinderPlot extends Component {
   };
 
   dataFn = (arr, first, second) => {
-    let total = arr.reduce(function(prev, curr) {
+    let total = arr.reduce(function (prev, curr) {
       return prev + curr;
     });
     let one = Math.floor((arr[0] / total) * 100);
@@ -463,6 +466,7 @@ export default class CylinderPlot extends Component {
       x_title_font,
       x_title_size,
       x_title_color,
+      x_text_rotation,
 
       y_title,
       y_text_font,
@@ -499,6 +503,10 @@ export default class CylinderPlot extends Component {
     categoryAxis.renderer.labels.template.fontSize = x_text_size;
     categoryAxis.renderer.labels.template.fill = x_text_color;
     categoryAxis.renderer.labels.template.fontFamily = x_text_font;
+    categoryAxis.renderer.labels.template.rotation = x_text_rotation;
+    categoryAxis.renderer.labels.template.verticalCenter = "middle";
+    // categoryAxis.renderer.labels.template.dx = 15;
+    console.log(categoryAxis.renderer.labels.template);
 
     var valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
     valueAxis.renderer.grid.template.strokeOpacity = 0;
@@ -509,7 +517,7 @@ export default class CylinderPlot extends Component {
     valueAxis.min = -15;
     valueAxis.max = 115;
     valueAxis.strictMinMax = true;
-    valueAxis.renderer.labels.template.adapter.add("text", function(text) {
+    valueAxis.renderer.labels.template.adapter.add("text", function (text) {
       return text + "%";
     });
     valueAxis.renderer.baseGrid.disabled = true;
@@ -697,6 +705,7 @@ export default class CylinderPlot extends Component {
       x_title_font,
       x_title_size,
       x_title_color,
+      x_text_rotation,
 
       y_title,
       y_text_font,
@@ -918,14 +927,19 @@ export default class CylinderPlot extends Component {
                     }}
                   />
                   <ThemeSetRotateComponent
-                    rotateHide={true}
+                    rotateArr={rotateArr}
                     colorBg={x_text_color}
                     sizeValue={x_text_size}
                     familyValue={x_text_font}
+                    rotateValue={x_text_rotation}
                     colorClass="xAxisSet-text-color"
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "x_text_size" : "x_text_font";
+                        type === "size"
+                          ? "x_text_size"
+                          : type === "rotate"
+                          ? "x_text_rotation"
+                          : "x_text_font";
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     labelNameStyle={{

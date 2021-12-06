@@ -96,7 +96,7 @@ export default class PolarBoxPlot extends Component {
     colorArr: discreteColorsCollection["NPG"],
 
     color_name: "NPG",
-    inner_radius: 0.5,
+    inner_radius: 0.1,
 
     inner_label_color: "#000000",
     inner_label_font: "Arial",
