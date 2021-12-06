@@ -23,7 +23,8 @@ import {
   ChartSliderInputPlot,
   getTokenFn,
   downloadArr,
-  ColorColpickComponent
+  ColorColpickComponent,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -37,6 +38,23 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 am4core.useTheme(am4themes_animated);
+
+const imageArr = [
+  { img: "straigh_line", value: "0" },
+  { img: "short_straight_line", value: "10 10" },
+  { img: "point", value: "2 2" },
+  { img: "dash_dot", value: "10 10 2 2" },
+  { img: "long_dash", value: "2 10 2 2" }
+];
+const lineShapeArr = [];
+imageArr.forEach(item => {
+  let obj = {};
+  obj.name = (
+    <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
+  );
+  obj.value = item.value;
+  lineShapeArr.push(obj);
+});
 
 class ParetoPlot extends Component {
   constructor(...props) {
@@ -64,6 +82,8 @@ class ParetoPlot extends Component {
         color_name: "first_color",
         line_color: "#000000",
         point_color: "#1890ff",
+        line_style: "0",
+        border_width: 3,
         opacity: 0.5,
         size: 6
       },
@@ -74,7 +94,8 @@ class ParetoPlot extends Component {
         x_title: "",
         x_title_color: "#000000",
         x_title_font: "Arial",
-        x_title_size: 14
+        x_title_size: 14,
+        x_text_rotate: 0
       },
       yaxisParam: {
         y_text_font: "Arial",
@@ -308,6 +329,7 @@ class ParetoPlot extends Component {
       this.labels_template_x.fill = xaxisParam.x_text_color;
       this.labels_template_x.fontSize = xaxisParam.x_text_size;
       this.labels_template_x.fontFamily = xaxisParam.x_text_font;
+      this.labels_template_x.rotation = -xaxisParam.x_text_rotate;
 
       this.title_template_x.text = xaxisParam.x_title;
       this.title_template_x.fill = xaxisParam.x_title_color;
@@ -405,6 +427,7 @@ class ParetoPlot extends Component {
     this.labels_template_x.fill = xaxisParam.x_text_color;
     this.labels_template_x.fontSize = xaxisParam.x_text_size;
     this.labels_template_x.fontFamily = xaxisParam.x_text_font;
+    this.labels_template_x.rotation = -xaxisParam.x_text_rotate;
 
     this.title_template_x = categoryAxis.title;
     this.title_template_x.text = xaxisParam.x_title;
@@ -477,6 +500,8 @@ class ParetoPlot extends Component {
     );
     this.paretoSeriesLineBullet.circle.radius = chartParam.size;
     this.paretoSeriesLine.stroke = chartParam.line_color;
+    this.paretoSeriesLine.strokeDasharray = chartParam.line_style;
+    this.paretoSeriesLine.strokeWidth = chartParam.border_width;
     this.paretoSeriesLineBullet.fill = chartParam.point_color;
     this.paretoSeriesLineBullet.strokeOpacity = 0;
 
@@ -727,6 +752,16 @@ class ParetoPlot extends Component {
                     selectList: coloArr
                   }}
                 />
+                <ChartSelectPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "line_style",
+                    element_name: "线条样式",
+                    selectArr: lineShapeArr,
+                    formValueChange: this.formValueChange
+                  }}
+                />
                 <ColorColpickComponent
                   {...{
                     classType: "chartParam-chart-line-color",
@@ -739,6 +774,18 @@ class ParetoPlot extends Component {
                     classType: "chartParam-chart-point-color",
                     colpick_color: chartParam.point_color,
                     title: "圆点颜色"
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "border_width",
+                    element_name: "线条粗细",
+                    formValueChange: this.formValueChange,
+                    min: 1,
+                    max: 10,
+                    step: 1
                   }}
                 />
                 <ChartSliderInputPlot
@@ -798,6 +845,17 @@ class ParetoPlot extends Component {
                     formValueChange: this.formValueChange,
                     classType: "xaxis-text-color",
                     color_key: "x_text_color"
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    name: "x_text_rotate",
+                    element_name: "角度",
+                    selectArr: [0, 45, 60, 90],
+                    formValueChange: this.formValueChange,
+                    style: { paddingTop: 0 }
                   }}
                 />
               </CommonSetList>

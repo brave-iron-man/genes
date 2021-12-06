@@ -23,7 +23,8 @@ import {
   ChartColorSelect,
   ChartSliderInputPlot,
   getTokenFn,
-  downloadArr
+  downloadArr,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -73,7 +74,8 @@ class RoundStackBarPlot extends Component {
         x_title_color: "#000000",
         x_text_font: "Arial",
         x_text_size: 12,
-        x_text_color: "#000000"
+        x_text_color: "#000000",
+        x_text_rotate: 0
       },
       yaxisParam: {
         y_title: "",
@@ -538,6 +540,7 @@ class RoundStackBarPlot extends Component {
               }
             },
       label: {
+        rotate: xaxisParam.x_text_rotate,
         textStyle: {
           fontWeight: "normal",
           fontSize: xaxisParam.x_text_size,
@@ -959,7 +962,7 @@ class RoundStackBarPlot extends Component {
                     param: chartParam,
                     param_name: "chartParam",
                     name: "chart_size",
-                    element_name: "柱形大小",
+                    element_name: "柱形宽度",
                     formValueChange: this.formValueChange,
                     min: 10,
                     max: 100,
@@ -999,6 +1002,17 @@ class RoundStackBarPlot extends Component {
                     formValueChange: this.formValueChange,
                     classType: "xaxis-text-color",
                     color_key: "x_text_color"
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: xaxisParam,
+                    param_name: "xaxisParam",
+                    name: "x_text_rotate",
+                    element_name: "角度",
+                    selectArr: [0, 45, 60, 90],
+                    formValueChange: this.formValueChange,
+                    style: { paddingTop: 0 }
                   }}
                 />
               </CommonSetList>
