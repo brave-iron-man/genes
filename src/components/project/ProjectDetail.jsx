@@ -170,7 +170,11 @@ const plotRoute = [
   "RoundStackBarPlot",
   "ParetoPlot",
   "ColFacetPlot",
-  "WafflePlot"
+  "WafflePlot",
+  "ParetoPlot",
+  "PriSecPiePlot",
+  "RectangleBoxPlot",
+  "RoundStackBarPlot"
 ];
 // 绘图、云分析回退
 const goObj = {

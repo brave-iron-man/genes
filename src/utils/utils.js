@@ -461,7 +461,15 @@ export const fontIconSymbolArr = [
   "ColorBubblePlot",
   "MultiAngleRadar",
   "StepPlot",
-  "NestBarPlot"
+  "NestBarPlot",
+  "PolarBoxPlot",
+  "GanttPlot",
+  "ColFacetPlot",
+  "WafflePlot",
+  "ParetoPlot",
+  "PriSecPiePlot",
+  "RectangleBoxPlot",
+  "RoundStackBarPlot"
 ];
 
 // 字体库名转换
@@ -573,11 +581,15 @@ export const fontTransform = {
   ColorBubblePlot: "icon-color_axis_bubbles",
   MultiAngleRadar: "icon-multi-angle_radar-403",
   StepPlot: "icon-ladder-406",
-  PolarBoxPlot: "",
-  GanttPlot: "",
+  PolarBoxPlot: "icon-polar_coordinate_box_line_1",
+  GanttPlot: "icon-gantt_chart",
   NestBarPlot: "icon-Nested_column_chart",
-  ColFacetPlot: "",
-  WafflePlot: ""
+  ColFacetPlot: "icon-column_facet",
+  WafflePlot: "icon-waffle_diagram",
+  ParetoPlot: "icon-pareto_chart-432",
+  PriSecPiePlot: "icon-polar_coordinate_box_line",
+  RectangleBoxPlot: "icon-Rectangular_box",
+  RoundStackBarPlot: "icon-rounded_histogram"
 };
 
 // 匹配h1、h2标签、属性、内容

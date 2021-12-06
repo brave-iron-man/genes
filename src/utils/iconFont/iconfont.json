@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "26261434",
+      "name": "polar_coordinate_box_line_1",
+      "font_class": "polar_coordinate_box_line_1",
+      "unicode": "e953",
+      "unicode_decimal": 59731
+    },
+    {
+      "icon_id": "26261212",
+      "name": "rounded_histogram",
+      "font_class": "rounded_histogram",
+      "unicode": "e951",
+      "unicode_decimal": 59729
+    },
+    {
+      "icon_id": "26261213",
+      "name": "polar_coordinate_box_line",
+      "font_class": "polar_coordinate_box_line",
+      "unicode": "e952",
+      "unicode_decimal": 59730
+    },
+    {
+      "icon_id": "26261210",
+      "name": "pareto_chart-432",
+      "font_class": "pareto_chart-432",
+      "unicode": "e948",
+      "unicode_decimal": 59720
+    },
+    {
+      "icon_id": "26261211",
+      "name": "Rectangular_box ",
+      "font_class": "Rectangular_box",
+      "unicode": "e950",
+      "unicode_decimal": 59728
+    },
+    {
+      "icon_id": "26261154",
+      "name": "gantt_chart",
+      "font_class": "gantt_chart",
+      "unicode": "e945",
+      "unicode_decimal": 59717
+    },
+    {
+      "icon_id": "26261155",
+      "name": "column_facet",
+      "font_class": "column_facet",
+      "unicode": "e946",
+      "unicode_decimal": 59718
+    },
+    {
+      "icon_id": "26261156",
+      "name": "waffle_diagram",
+      "font_class": "waffle_diagram",
+      "unicode": "e947",
+      "unicode_decimal": 59719
+    },
+    {
       "icon_id": "26067870",
       "name": "Nested_column_chart",
       "font_class": "Nested_column_chart",
