@@ -64,7 +64,7 @@ class RectangleBoxPlot extends Component {
       chartParam: {
         color_name: "first_color",
         x_box_number: 10,
-        y_box_number: 5
+        y_box_number: 30
       },
       xaxisParam: {
         x_title: "",

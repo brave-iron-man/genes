@@ -355,7 +355,7 @@ class PriSecPiePlot extends Component {
     const { height, chartData, chartParam, labelParam } = this.state;
     let otherValue = 0;
     chartData.mainData.forEach(item => {
-      if (item.type == "其他") {
+      if (item.type == "Others") {
         otherValue = item.value;
       }
     });
@@ -750,7 +750,7 @@ class PriSecPiePlot extends Component {
                     param: chartParam,
                     param_name: "chartParam",
                     name: "opacity",
-                    element_name: "透明度",
+                    element_name: "主图透明度",
                     formValueChange: this.formValueChange,
                     min: 0,
                     max: 1,
