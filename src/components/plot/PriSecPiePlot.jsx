@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import {
@@ -10,7 +11,9 @@ import {
   debounceOther,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   coloArr,
@@ -19,7 +22,9 @@ import {
   downloadArr,
   ChartColorSelect,
   ChartSliderInputPlot,
-  TagStyleComponent
+  TagStyleComponent,
+  ChartRadioComponent,
+  ChartInputNumberPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -97,7 +102,9 @@ class PriSecPiePlot extends Component {
       labelState: false,
       chartParam: {
         color_name: "first_color",
-        opacity: 1
+        opacity: 1,
+        point_num: 2,
+        data_type: "data_percent"
       },
       labelParam: {
         main_label_color: "#ffffff",
@@ -109,7 +116,10 @@ class PriSecPiePlot extends Component {
       },
       width: 0,
       height: 0,
-      chartOpen: false
+      chartOpen: false,
+      category_color: [],
+      modalVisible: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -172,7 +182,7 @@ class PriSecPiePlot extends Component {
             isFontweight: true
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -181,15 +191,47 @@ class PriSecPiePlot extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { category_color, chartParam, old_obj, chartData } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let new_chart = [];
+          chartData.mainData.forEach(item => {
+            new_chart.push(item.type);
+          });
+          let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            new_chart,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+
         this.setState(
           {
-            width: clientWidth * 0.95,
-            height: clientHeight * 0.95
+            width: clientWidth * 0.98,
+            height: clientHeight * 0.96
           },
           () => {
             this.createPriSecPiePlot(true);
@@ -261,7 +303,7 @@ class PriSecPiePlot extends Component {
               chartData: res.data.json.plot_data || []
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -316,7 +358,11 @@ class PriSecPiePlot extends Component {
   formValueChange = (value, name, param) => {
     this.state[param][name] = value;
     this.forceUpdate();
-    this.createPriSecPiePlot();
+    if (name == "color_name") {
+      this.resizeChange("color_name");
+    } else {
+      this.createPriSecPiePlot();
+    }
     this.updateFn();
   };
 
@@ -352,12 +398,23 @@ class PriSecPiePlot extends Component {
 
   createPriSecPiePlot = isAnimate => {
     document.getElementById("mountNode").innerHTML = "";
-    const { height, chartData, chartParam, labelParam } = this.state;
+    const {
+      height,
+      chartData,
+      chartParam,
+      labelParam,
+      category_color
+    } = this.state;
     let otherValue = 0;
     chartData.mainData.forEach(item => {
       if (item.type == "Others") {
-        otherValue = item.value;
+        otherValue = item.percent;
       }
+    });
+
+    let new_color = [];
+    category_color.forEach(item => {
+      new_color.push(item.color);
     });
 
     let colorArr = [],
@@ -370,7 +427,7 @@ class PriSecPiePlot extends Component {
     otherData.forEach((item, index) => {
       colorArr.push(
         getHexOpacityColor({
-          color: valueArr[chartParam.color_name][mainData.length - 1],
+          color: new_color[mainData.length - 1],
           opacity: maxOpacity - (index + 1) * stepOpacity
         })
       );
@@ -409,7 +466,7 @@ class PriSecPiePlot extends Component {
     view1
       .intervalStack()
       .position("value")
-      .color("type", valueArr[chartParam.color_name])
+      .color("type", new_color)
       .opacity(chartParam.opacity)
       .label("value", {
         offset: -10,
@@ -419,7 +476,13 @@ class PriSecPiePlot extends Component {
           fontFamily: labelParam.main_label_font
         },
         formatter: function (text, item) {
-          return item.point.type + ": " + text + "%";
+          return (
+            item.point.type +
+            ": " +
+            item.point.percent.toFixed(chartParam.point_num) +
+            "%" +
+            (chartParam.data_type == "data_percent" ? " + " + text : "")
+          );
         }
       });
 
@@ -454,7 +517,13 @@ class PriSecPiePlot extends Component {
         },
         formatter: function formatter(text, item) {
           var d = item.point;
-          return d.type + " " + d.value + "%";
+          return (
+            d.type +
+            ": " +
+            d.percent.toFixed(chartParam.point_num) +
+            "%" +
+            (chartParam.data_type == "data_percent" ? " + " + d.value : "")
+          );
         }
       });
     chart.render();
@@ -500,7 +569,7 @@ class PriSecPiePlot extends Component {
         attrs: {
           path: path,
           fill: getHexOpacityColor({
-            color: valueArr[chartParam.color_name][mainData.length - 1],
+            color: new_color[mainData.length - 1],
             opacity: 0.1
           })
         }
@@ -535,7 +604,7 @@ class PriSecPiePlot extends Component {
             },
             () => {
               this.saveArg();
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -576,7 +645,8 @@ class PriSecPiePlot extends Component {
       chartData: stateValue.chartData,
       plot_file_path: stateValue.plot_file_path,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      old_obj: stateValue.old_obj
     };
     setItem("PriSecPiePlot", plotparams);
   };
@@ -660,6 +730,28 @@ class PriSecPiePlot extends Component {
     }
   };
 
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -680,11 +772,28 @@ class PriSecPiePlot extends Component {
       chartState,
       labelState,
       width,
-      height
+      height,
+      old_obj,
+      category_color,
+      modalVisible,
+      resetColor
     } = this.state;
 
     return (
       <div className="plot bar-plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -742,7 +851,9 @@ class PriSecPiePlot extends Component {
                     param_name: "chartParam",
                     name: "color_name",
                     formValueChange: this.formValueChange,
-                    selectList: coloArr
+                    selectList: coloArr,
+                    modalContent: this.modalContent,
+                    isModal: true
                   }}
                 />
                 <ChartSliderInputPlot
@@ -755,6 +866,32 @@ class PriSecPiePlot extends Component {
                     min: 0,
                     max: 1,
                     step: 0.1
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    name: "data_type",
+                    param: chartParam,
+                    param_name: "chartParam",
+                    element_name: "数据类型",
+                    radioArr: [
+                      { name: "百分比+数值", value: "data_percent" },
+                      { name: "百分比", value: "percent" }
+                    ],
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartInputNumberPlot
+                  {...{
+                    name: "point_num",
+                    param_name: "chartParam",
+                    param: chartParam,
+                    element_name: "小数位数",
+                    min: 0,
+                    max: 10,
+                    step: 1,
+                    formValueChange: this.formValueChange,
+                    placeholder: ""
                   }}
                 />
               </CommonSetList>
@@ -783,7 +920,6 @@ class PriSecPiePlot extends Component {
                     styleOther: { marginTop: "20px" }
                   }}
                 />
-
                 <div className="third-title tag-common-plot">副图标签样式</div>
                 <TagStyleComponent
                   {...{
