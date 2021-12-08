@@ -333,8 +333,8 @@ class NestBarPlot extends Component {
       this.labels_template_legend.fontFamily = legendParam.legend_text_font;
     } else {
       if (name == "opacity") {
-        this.series_template.fillOpacity = chartParam.opacity;
-        this.series2_template.fillOpacity = chartParam.opacity;
+        this.series_template0.fillOpacity = chartParam.opacity;
+        this.series_template1.fillOpacity = chartParam.opacity;
       } else {
         this.createChart();
       }
@@ -430,30 +430,44 @@ class NestBarPlot extends Component {
     this.yTitle.fontSize = yaxisParam.y_title_size;
     this.yTitle.fontFamily = yaxisParam.y_title_font;
 
-    let series = chart.series.push(new am4charts.ColumnSeries());
-    series.dataFields.valueY = "value1";
-    series.dataFields.categoryX = "name";
-    series.clustered = false;
-    this.series_template = series.columns.template;
-    this.series_template.stroke = am4core.color(chartParam.bottomColor);
-    this.series_template.fill = am4core.color(chartParam.bottomColor);
-    series.tooltipText = "value1: [bold]{valueY}[/]";
-    series.legendSettings.labelText = "value1";
-    this.series_template.fillOpacity = chartParam.opacity;
-    this.series_template.strokeOpacity = 0;
+    let key_arr = [];
+    for (let key in chartData[0]) {
+      if (key !== "name") {
+        key_arr.push(key);
+      }
+    }
 
-    let series2 = chart.series.push(new am4charts.ColumnSeries());
-    series2.dataFields.valueY = "value2";
-    series2.dataFields.categoryX = "name";
-    series2.clustered = false;
-    this.series2_template = series2.columns.template;
-    this.series2_template.stroke = am4core.color(chartParam.topColor);
-    this.series2_template.fill = am4core.color(chartParam.topColor);
-    this.series2_template.width = am4core.percent(50);
-    series2.tooltipText = "value2: [bold]{valueY}[/]";
-    series2.legendSettings.labelText = "value2";
-    this.series2_template.fillOpacity = chartParam.opacity;
-    this.series2_template.strokeOpacity = 0;
+    this.series_obj = {};
+    key_arr.forEach((item, index) => {
+      this.series_obj[`series${index}`] = chart.series.push(
+        new am4charts.ColumnSeries()
+      );
+      this.series_obj[`series${index}`].dataFields.valueY = item;
+      this.series_obj[`series${index}`].dataFields.categoryX = "name";
+      this.series_obj[`series${index}`].clustered = false;
+      this[`series_template${index}`] = this.series_obj[
+        `series${index}`
+      ].columns.template;
+      this[`series_template${index}`].stroke =
+        index == 0
+          ? am4core.color(chartParam.bottomColor)
+          : am4core.color(chartParam.topColor);
+      this[`series_template${index}`].fill =
+        index == 0
+          ? am4core.color(chartParam.bottomColor)
+          : am4core.color(chartParam.topColor);
+      this[`series_template${index}`].fillOpacity = chartParam.opacity;
+      this[`series_template${index}`].strokeOpacity = 0;
+
+      this.series_obj[
+        `series${index}`
+      ].tooltipText = `${item}: [bold]{valueY}[/]`;
+      this.series_obj[`series${index}`].legendSettings.labelText = item;
+
+      if (index == 1) {
+        this[`series_template${index}`].width = am4core.percent(50);
+      }
+    });
 
     chart.cursor = new am4charts.XYCursor();
     chart.cursor.lineX.disabled = false;
