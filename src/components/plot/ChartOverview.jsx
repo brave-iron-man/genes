@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import $ from "jquery";
 import { Input, Icon, Tooltip, Carousel } from "antd";
 import { connect } from "react-redux";
 import {
@@ -129,9 +130,17 @@ class ChartOverview extends Component {
   getImageList = () => {
     handleFetchGet("banner/carmap/?type=plot").then(res => {
       if (res.data.code === 2000) {
-        this.setState({
-          bannerList: res.data.banner_list
-        });
+        this.setState(
+          {
+            bannerList: res.data.banner_list
+          },
+          () => {
+            let _this = this;
+            $(".top-carousel .slick-dots li").mouseenter(function () {
+              _this.carousel.goTo($(this).index());
+            });
+          }
+        );
       }
     });
   };
@@ -308,7 +317,11 @@ class ChartOverview extends Component {
             >
               <Icon type="right" className="tc-right-icon" />
             </div>
-            <Carousel autoplay ref={el => (this.carousel = el)}>
+            <Carousel
+              autoplay
+              pauseOnDotsHover={true}
+              ref={el => (this.carousel = el)}
+            >
               {bannerList.map(item => {
                 return (
                   <div
