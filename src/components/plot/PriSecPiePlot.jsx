@@ -481,7 +481,7 @@ class PriSecPiePlot extends Component {
             ": " +
             item.point.percent.toFixed(chartParam.point_num) +
             "%" +
-            (chartParam.data_type == "data_percent" ? " + " + text : "")
+            (chartParam.data_type == "data_percent" ? " , " + text : "")
           );
         }
       });
@@ -522,7 +522,7 @@ class PriSecPiePlot extends Component {
             ": " +
             d.percent.toFixed(chartParam.point_num) +
             "%" +
-            (chartParam.data_type == "data_percent" ? " + " + d.value : "")
+            (chartParam.data_type == "data_percent" ? " , " + d.value : "")
           );
         }
       });
