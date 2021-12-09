@@ -752,16 +752,6 @@ class ParetoPlot extends Component {
                     selectList: coloArr
                   }}
                 />
-                <ChartSelectPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "line_style",
-                    element_name: "线条样式",
-                    selectArr: lineShapeArr,
-                    formValueChange: this.formValueChange
-                  }}
-                />
                 <ColorColpickComponent
                   {...{
                     classType: "chartParam-chart-line-color",
@@ -774,6 +764,16 @@ class ParetoPlot extends Component {
                     classType: "chartParam-chart-point-color",
                     colpick_color: chartParam.point_color,
                     title: "圆点颜色"
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "line_style",
+                    element_name: "线条样式",
+                    selectArr: lineShapeArr,
+                    formValueChange: this.formValueChange
                   }}
                 />
                 <ChartSliderInputPlot
