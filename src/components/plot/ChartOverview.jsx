@@ -116,10 +116,6 @@ class ChartOverview extends Component {
       {
         value: "转录组",
         checked: false
-      },
-      {
-        value: "单细胞",
-        checked: false
       }
     ],
     hotRecentArr: [
