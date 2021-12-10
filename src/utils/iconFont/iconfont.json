@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "26388472",
+      "name": "annotation",
+      "font_class": "annotation",
+      "unicode": "e95b",
+      "unicode_decimal": 59739
+    },
+    {
+      "icon_id": "26388473",
+      "name": "enrichment",
+      "font_class": "enrichment1",
+      "unicode": "e95c",
+      "unicode_decimal": 59740
+    },
+    {
       "icon_id": "26329152",
       "name": "record_empty",
       "font_class": "record_empty",
