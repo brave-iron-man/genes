@@ -40,7 +40,7 @@ const consultArr = [
 ];
 
 const routeObj = {
-  chart: "/chart/",
+  chart: "/chart/chartOverview",
   cloudClassroom: "/cloudClassroom",
   analysis: "/analysis/diversityAnalysis",
   transcriptome: "/analysis/transcriptome"

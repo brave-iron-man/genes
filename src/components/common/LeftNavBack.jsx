@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "antd";
-import { history } from "../../App";
 import { IconFont, IconFontSymbol } from "./IconFontComponent";
 import "../../style/leftNav";
 
@@ -78,23 +77,12 @@ export default class LeftNav extends Component {
   //左侧跳转
   menuFn = obj => {
     let path = "";
-    // if (this.props.navType === "analysis") {
-    //   path = `/${obj.keyPath[0]}`;
-    // } else {
     if (obj.keyPath[1]) {
       path = `/${obj.keyPath[1]}/${obj.keyPath[0]}`;
     } else {
       path = `/${obj.keyPath[0]}`;
     }
-    // }
     sessionStorage.setItem(this.state.openKeys, JSON.stringify([obj.key]));
-    // if (this.props.navType === "backend") {
-    //   history.replace("/backend" + path);
-    // } else if (this.props.navType === "analysis") {
-    //   history.replace("/analysis" + path);
-    // } else {
-    //   history.replace("/analysisProcess" + path);
-    // }
   };
 
   openChange = arr => {
@@ -105,7 +93,7 @@ export default class LeftNav extends Component {
   };
 
   render() {
-    const { backendRoutes, defaultOpenKeys } = this.state;
+    const { defaultOpenKeys } = this.state;
     const { defaultOpenKeysBool } = this.props;
     return (
       <div className="left-nav">
@@ -140,7 +128,6 @@ export default class LeftNav extends Component {
                         icon={icon[val.key].icon}
                         style={icon[val.key].style}
                       />
-                      // <div className={`left-img ${val.key}`}></div>
                     )}
                     <span>
                       {this.props.navType !== "backend" && (
@@ -175,7 +162,6 @@ export default class LeftNav extends Component {
                         icon={icon[val.key].icon}
                         style={icon[val.key].style}
                       />
-                      // <div className={`left-img ${val.key}`}></div>
                     )}
                     <span>
                       {this.props.navType !== "backend" && (

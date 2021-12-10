@@ -49,7 +49,7 @@ class ChartOverviewContainer extends Component {
   }
 
   componentDidMount() {
-    if (location.pathname !== "/chart/") {
+    if (location.pathname !== "/chart/chartOverview") {
       this.dashboardFn(`func=&mode=&product=&order=count`);
       this.dashboardFn(`func=&mode=&product=&order=ctime`, "time");
     }
@@ -61,7 +61,7 @@ class ChartOverviewContainer extends Component {
     this.floatReload(location.pathname);
     $(window).scroll(() => {
       var scroH = $(document).scrollTop();
-      if (scroH >= 650 && location.pathname === "/chart/") {
+      if (scroH >= 650 && location.pathname === "/chart/chartOverview") {
         backTop = true;
       } else {
         backTop = false;
@@ -74,7 +74,7 @@ class ChartOverviewContainer extends Component {
 
   floatReload = pathname => {
     let floatState = false;
-    if (pathname === "/chart/") {
+    if (pathname === "/chart/chartOverview") {
       floatState = false;
     } else {
       floatState = true;

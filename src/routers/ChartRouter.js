@@ -322,7 +322,11 @@ class ChartRouter extends React.Component {
   render() {
     return (
       <Switch>
-        <Route path="/chart/" exact component={AsyncChartOverview} />
+        <Route
+          path="/chart/chartOverview"
+          exact
+          component={AsyncChartOverview}
+        />
         <Route path="/chart/BoxPlot" exact component={AsyncBoxplot} />
         <Route path="/chart/HeatMap" exact component={AsyncHeatmap} />
         <Route path="/chart/FlowerPlot" exact component={AsyncFlowerplot} />

@@ -146,7 +146,7 @@ class HomeNav extends React.Component {
           {this.props.isClassroom ? (
             <div className="classroom-button-list">
               <Link
-                to="/chart"
+                to="/chart/chartOverview"
                 className={`h-nav-link${isColor ? " h-nav-link-color" : ""}`}
               >
                 云图汇
