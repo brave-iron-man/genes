@@ -1,26 +1,47 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "antd";
-import { history } from "../../App";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
-import { fontTransform, fontIconSymbolArr } from "../../utils/utils";
+import { IconFont } from "../common/IconFontComponent";
+import { fontTransform, fontFatherArr } from "../../utils/utils";
 import "../../style/leftNav";
+
+const { SubMenu } = Menu;
 
 class LeftNav extends Component {
   constructor(props) {
     super(props);
+    let open = "",
+      defaultOpenKeys;
+    let keys = props.props.location.pathname.split("/")[
+      props.props.location.pathname.split("/").length - 1
+    ];
+    props.data.forEach(item => {
+      if (keys == item.plot_en_name) {
+        open = item.tool_type;
+      }
+    });
+    if (open === "undefiend") {
+      defaultOpenKeys = ["chartOverview"];
+    } else {
+      defaultOpenKeys = [open];
+    }
     this.state = {
-      chartArr: [
-        //图表工具总览
-        { plot_en_name: "chartOverview", plot_name: "图表总览" }
-      ]
+      chartArr: [{ plot_en_name: "chartOverview", plot_name: "图表总览" }],
+      routerContainer: [],
+      openKeysArr: defaultOpenKeys,
+      openKeys: "chart_plot",
+      openMenus: "menuChange_chart_plot"
     };
   }
   componentDidMount() {
-    // 合并图表
-    this.setState({
-      chartArr: [...this.state.chartArr, ...this.props.data]
-    });
+    this.setState(
+      {
+        chartArr: [...this.state.chartArr, ...this.props.data]
+      },
+      () => {
+        this.getTool();
+      }
+    );
   }
 
   componentDidUpdate() {
@@ -29,58 +50,167 @@ class LeftNav extends Component {
       this.props.data.length &&
       this.state.chartArr.length <= 1
     ) {
+      this.setState(
+        {
+          chartArr: [...this.state.chartArr, ...this.props.data]
+        },
+        () => {
+          this.getTool();
+        }
+      );
+    }
+  }
+
+  componentWillReceiveProps(props) {
+    let { chartArr } = this.state;
+    let path_key = props.props.location.pathname.split("/")[
+      props.props.location.pathname.split("/").length - 1
+    ];
+    if (path_key == "chartOverview") {
       this.setState({
-        chartArr: [...this.state.chartArr, ...this.props.data]
+        openKeysArr: []
+      });
+    } else {
+      let open = "";
+      chartArr.forEach(item => {
+        if (item.plot_en_name == path_key) {
+          open = item.tool_type;
+        }
+      });
+      this.setState({
+        openKeysArr: [open]
       });
     }
   }
 
-  //图表切换
-  menuFn = value => {
-    history.replace(value.key);
+  getTool = () => {
+    const chartArr = this.state.chartArr;
+    let tool_arr = [];
+    chartArr.forEach(item => {
+      if (item.tool_type) {
+        tool_arr.push(item.tool_type);
+      }
+    });
+    let new_tool_arr = [...new Set(tool_arr)];
+    let routerContainer = [];
+    new_tool_arr.forEach(item => {
+      let obj = {};
+      obj.key = item;
+      obj.name = item;
+      obj.icon = "";
+      routerContainer.push(obj);
+    });
+    routerContainer.forEach(item => {
+      item.childRoutes = [];
+      chartArr.forEach(data => {
+        let obj = {};
+        obj.key = data.plot_en_name;
+        obj.name = data.plot_name;
+        obj.path = data.plot_en_name;
+        obj.selected = false;
+        obj.icon = fontTransform[data.plot_en_name];
+        if (data.tool_type == item.key) {
+          item.childRoutes.push(obj);
+        }
+      });
+    });
+    let chartOverview_obj = {
+      key: "chartOverview",
+      name: "图表总览",
+      icon: "icon-chart",
+      selected: true
+    };
+    routerContainer.unshift(chartOverview_obj);
+    this.setState({
+      routerContainer: routerContainer
+    });
+  };
+
+  openChange = arr => {
+    let new_arr = [arr[arr.length - 1]];
+    this.setState({
+      openKeysArr: new_arr
+    });
   };
 
   render() {
     return (
       <div className="left-nav">
-        {/* 图表工具总览 */}
         <Menu
           mode="inline"
           theme="dark"
-          selectedKeys={[this.props.props.location.pathname]}
-          // onClick={this.menuFn}
+          selectedKeys={[
+            this.props.props.location.pathname.split("/")[
+              this.props.props.location.pathname.split("/").length - 1
+            ]
+          ]}
+          openKeys={this.state.openKeysArr}
+          onOpenChange={this.openChange}
         >
-          {this.state.chartArr.map((val, index) => (
-            <Menu.Item
-              key={"/chart/" + (!index ? "" : val.plot_en_name)}
-              className="nopadding"
-            >
-              {/* <div className="padding" style={{ display: "flex" }}> */}
-              <Link
-                to={`/chart/${!index ? "" : val.plot_en_name}`}
-                style={{
-                  color: "#fff",
-                  display: "flex",
-                  paddingLeft: "20px"
-                }}
-              >
-                {fontIconSymbolArr.indexOf(val.plot_en_name) === -1 ? (
-                  <IconFont
-                    icon={fontTransform[val.plot_en_name]}
-                    style={{ fontSize: 26, marginRight: 10 }}
-                  />
-                ) : (
-                  <IconFontSymbol
-                    icon={fontTransform[val.plot_en_name]}
-                    style={{ fontSize: 26, marginTop: 11, marginRight: 10 }}
-                  />
-                )}
+          {this.state.routerContainer.map(val =>
+            !val.childRoutes ? (
+              <Menu.Item key={val.key}>
+                <div style={{ marginLeft: -4 }}>
+                  <Link
+                    to="/chart/chartOverview"
+                    style={{
+                      color: "#fff",
+                      display: "flex"
+                    }}
+                  >
+                    <span>
+                      <IconFont
+                        icon={val.icon}
+                        style={{ marginRight: "7px", fontSize: 26 }}
+                      />
+                    </span>
+                    <span className="chart-txt">{val.name}</span>
+                  </Link>
+                </div>
+              </Menu.Item>
+            ) : (
+              <SubMenu
+                key={val.key}
+                title={
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      color: "#fff"
+                    }}
+                  >
+                    <IconFont
+                      icon={fontFatherArr[val.key]}
+                      style={{
+                        fontSize: 26,
+                        marginRight: 10
+                      }}
+                    />
 
-                <span className="chart-txt">{val.plot_name}</span>
-              </Link>
-              {/* </div> */}
-            </Menu.Item>
-          ))}
+                    {val.name}
+                  </div>
+                }
+                inlineCollapsed={true}
+              >
+                {val.childRoutes.map(value => (
+                  <Menu.Item key={value.key} style={{ paddingLeft: "40px" }}>
+                    <div className={`sub-menu-item`}>
+                      <Link
+                        to={`/chart/${value.path}`}
+                        style={{
+                          color: "#fff",
+                          display: "flex",
+                          alignItems: "center"
+                        }}
+                      >
+                        <small style={{ fontSize: 12 }}>{value.name}</small>
+                      </Link>
+                    </div>
+                  </Menu.Item>
+                ))}
+              </SubMenu>
+            )
+          )}
         </Menu>
       </div>
     );

@@ -727,7 +727,7 @@ export default class OverviewInfo extends Component {
               />
               <div className="prn-block-content">
                 <div
-                  onClick={() => this.forward("/chart/")}
+                  onClick={() => this.forward("/chart/chartOverview")}
                   className="prnb-content-item1"
                 >
                   前往云图汇

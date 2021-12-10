@@ -113,7 +113,7 @@ class BackendNav extends Component {
               <div
               // onClick={() => this.topNav("/chart/")}
               >
-                <Link to="/chart/">云图汇</Link>
+                <Link to="/chart/chartOverview">云图汇</Link>
               </div>
               <div
               // onClick={() => this.topNav("/analysis/diversityAnalysis")}
