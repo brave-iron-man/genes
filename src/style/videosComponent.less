@@ -1,3 +1,4 @@
+@import "../style/cloudPlotCommonImg.less";
 // 单个视频列表样式
 .single-video-component-style {
   display: flex;
@@ -147,13 +148,12 @@
 // 视频一级筛选样式
 .condition-component-style {
   display: flex;
-  margin-bottom: 24px;
   .condition-component-style-title {
-    position: relative;
-    top: 3px;
+    line-height: 28px;
     font-size: 14px;
     font-family: "PingFang";
     color: rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
   }
   .cc-style-title-type {
     display: flex;
@@ -161,9 +161,10 @@
     margin-left: 15px;
   }
   .ccs-title-type-li {
-    padding: 0 15px;
-    margin-left: 5px;
-    margin-right: 15px;
+    padding: 0 25px;
+    // margin-left: 5px;
+    // margin-right: 15px;
+    margin-bottom: 15px;
     line-height: 28px;
     font-size: 14px;
     font-family: "PingFang";
@@ -258,5 +259,141 @@
     width: 240px;
     height: 40px;
     border-radius: 2px;
+  }
+}
+
+// 云图汇列表
+.chart-list-ul {
+  li {
+    position: relative;
+    width: 23.1%;
+    height: 140px;
+    margin-right: 1.9%;
+    margin-bottom: 1.9%;
+    border-radius: 2px;
+    border: 1px solid #fff;
+    background: #fff;
+    cursor: pointer;
+    transition: border 0.5s;
+    box-shadow: 0px 3px 6px rgba(29, 106, 242, 0.1);
+  }
+  li:nth-child(4n) {
+    margin-right: 0;
+  }
+  li:hover {
+    border-color: #1d6af2;
+  }
+  @media screen and (max-width: 1700px) {
+    .title-margin {
+      margin-right: 70px;
+    }
+    li {
+      width: 31.2%;
+      min-width: 300px;
+      // margin-right: 1.9%;
+      // margin-bottom: 1.9%;
+    }
+    li:nth-child(4n) {
+      margin-right: 1.9%;
+    }
+    li:nth-child(3n) {
+      margin-right: 0;
+    }
+  }
+
+  .flex {
+    display: flex;
+    height: 100%;
+    align-items: center;
+  }
+  .left {
+    width: 29.6%;
+  }
+  .left-item {
+    width: 70px;
+    height: 80px;
+    margin: 0 auto;
+    // margin-left: ~"calc((100% - 70px) * 0.6) ";
+  }
+
+  .cloud-cloud-img();
+
+  .right {
+    width: 67.7%;
+  }
+  .right-item1 {
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-family: "PingFang";
+    font-weight: bold;
+    line-height: 20px;
+    color: rgba(41, 36, 35, 1);
+  }
+
+  .right-item1-time {
+    margin-left: 10px;
+    font-size: 14px;
+    color: #666666;
+    line-height: 20px;
+    font-weight: normal;
+    font-family: "PingFang";
+  }
+  .right-item2 {
+    font-size: 12px;
+    font-family: "PingFang";
+    line-height: 17px;
+    color: rgba(131, 132, 134, 0.8);
+  }
+  .right-item3 {
+    margin-top: 5px;
+  }
+  .right-item3,
+  .right-item3-use,
+  .right-item3-thumbs {
+    display: flex;
+    align-items: flex-end;
+  }
+  .right-item3-use,
+  .right-item3-thumbs {
+    font-size: 14px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.25);
+  }
+  .right-item3-use-active {
+    color: #53a9ff;
+  }
+  .right-item3-thumbs {
+    margin-left: 15px;
+  }
+  .right-item3-thumbs-active {
+    color: #ff8331;
+  }
+  .ri-use-txt,
+  .ri-thumbs-txt {
+    margin-left: 5px;
+  }
+}
+
+// 暂无数据
+.chart-overview-nodata {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 266px;
+  // height: calc(100% - 268px);
+  height: 100%;
+  text-align: center;
+  .cod-inner-img {
+    width: 200px;
+  }
+  .cod-innner-txt {
+    margin-top: 20px;
+    font-size: 16px;
+    font-family: "PingFang";
+    color: rgba(0, 0, 0, 0.4);
+    span {
+      cursor: pointer;
+      color: #53a9ff;
+    }
   }
 }

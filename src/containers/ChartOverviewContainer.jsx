@@ -30,7 +30,7 @@ class ChartOverviewContainer extends Component {
     this.state = {
       data: [], //绘图工具总览数据
       plotData: [],
-      dataVisible: true,
+      dataVisible: false,
       cloudState: false, //云端文件
       visibleState: false, //在未登录状态下显示弹出框
       notify: false, //显示通知弹框false：隐藏，true：显示
@@ -98,7 +98,7 @@ class ChartOverviewContainer extends Component {
           } else {
             obj = {
               plotData: res.data,
-              dataVisible: !!res.data.length
+              dataVisible: !res.data.length
             };
           }
           if (type === "search") {
@@ -135,7 +135,7 @@ class ChartOverviewContainer extends Component {
         } else {
           obj = {
             plotData: [],
-            dataVisible: fale
+            dataVisible: false
           };
         }
         this.setState(obj);

@@ -1,9 +1,16 @@
 import React, { Component, PureComponent, Fragment } from "react";
-import { message, ConfigProvider, Pagination, Icon, Input } from "antd";
+import {
+  message,
+  Icon,
+  Input,
+  Tooltip,
+  Pagination,
+  ConfigProvider
+} from "antd";
 import { Link } from "react-router-dom";
 import zhCN from "antd/es/locale/zh_CN";
+import { unitConversion, storageFn } from "../../utils/utils";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
-import { unitConversion } from "../../utils/utils";
 import "../../style/videosComponent";
 
 // 单个视频
@@ -233,7 +240,7 @@ class SubjectVideo extends Component {
 
 // 筛选条件组件
 const ScreenComponent = props => {
-  const { title, arr, type, fn } = props;
+  const { title, arr, type, fn, liStyle } = props;
   return (
     <div className="condition-component-style">
       <div className="condition-component-style-title">{title}:</div>
@@ -244,6 +251,7 @@ const ScreenComponent = props => {
               className={`ccs-title-type-li ${
                 item.checked ? " ccst-type-li-active" : ""
               }`}
+              style={{ ...liStyle }}
               key={index}
               onClick={() =>
                 fn(type, index, item && item.checked, item && item.value)
@@ -385,12 +393,137 @@ const VideoSearchComponent = props => {
   );
 };
 
+// 云图汇列表
+const ChartListComponent = props => {
+  let {
+    data,
+    goChart,
+    thumbsUp,
+    showPopup,
+    searchValue,
+    funClassValue,
+    productValue,
+    hotRecenValue,
+    countIconStatus
+  } = props;
+  return (
+    <ul className={`chart-list-ul clear ${data.length ? "" : " hide"}`}>
+      {!!data.length &&
+        data.map(val => (
+          <li
+            className="fl"
+            key={val.plot_en_name || val.icon_tag}
+            onClick={() => goChart(val.plot_en_name || val.icon_tag)}
+          >
+            <div className="flex" style={{ position: "relative" }}>
+              {val.is_new && hotRecenValue === "ctime" ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "-10px",
+                    right: "-1px"
+                  }}
+                >
+                  <img src={require("../../image/new_plot_img.png")} />
+                </div>
+              ) : null}
+              <div className="left">
+                <div
+                  className={`left-item ${val.plot_en_name || val.icon_tag}`}
+                ></div>
+              </div>
+              <div className="right">
+                <div className="right-item1">
+                  {val.plot_name}
+                  <span className="right-item1-time">{val.plot_ctime}</span>
+                </div>
+                <div className="right-item2">{val.plot_instro}</div>
+                <div
+                  className={`right-item3 ${countIconStatus ? "" : " hide"}`}
+                >
+                  <Tooltip title="使用次数" placement="bottom">
+                    <div
+                      className={`right-item3-use${
+                        val.plot_count ? " right-item3-use-active" : ""
+                      }`}
+                    >
+                      <IconFont
+                        icon="icon-statistics"
+                        iconClass="ri-use-icon"
+                      />
+                      <span className="ri-use-txt">{val.plot_count}</span>
+                    </div>
+                  </Tooltip>
+                  <Tooltip title="点赞人数" placement="bottom">
+                    <div
+                      className={`right-item3-thumbs${
+                        val.favor_state ? " right-item3-thumbs-active" : ""
+                      }`}
+                      onClick={e => {
+                        let search;
+                        e.stopPropagation();
+                        if (!storageFn("token")) {
+                          showPopup(1);
+                          return;
+                        }
+                        if (searchValue) {
+                          search = `name=${searchValue}&order=${hotRecenValue}`;
+                        } else {
+                          search = `tool_type${
+                            funClassValue === "全部" ? "=" : "=" + funClassValue
+                          }&product${
+                            productValue === "全部" ? "=" : "=" + productValue
+                          }&order=${hotRecenValue}`;
+                        }
+                        thumbsUp(
+                          {
+                            tool: val.plot_name
+                          },
+                          search
+                        );
+                      }}
+                    >
+                      <IconFont icon="icon-like" iconClass="ri-thumbs-icon" />
+                      <span className="ri-thumbs-txt">{val.favor_count}</span>
+                    </div>
+                  </Tooltip>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+    </ul>
+  );
+};
+
+// 暂无数据
+const NodataComponent = props => {
+  let { img, txt, icon, type, visible, boxStyle, iconStyle } = props;
+  return (
+    <div
+      style={{ ...boxStyle }}
+      className={`chart-overview-nodata${visible ? "" : " hide"}`}
+    >
+      <div className="co-nodata-inner">
+        {type === "img" ? (
+          <img src={img} alt="暂无数据" className="cod-inner-img" />
+        ) : (
+          <IconFontSymbol icon={icon} style={{ ...iconStyle }} />
+        )}
+        <div className="cod-innner-txt">{txt || "没有搜索到相关图表"}</div>
+      </div>
+    </div>
+  );
+};
+
 export {
   SingleVideo,
   SubjectVideo,
+  TitleIconMore,
   ScreenComponent,
+  NodataComponent,
+  ChartListComponent,
   SecondScreenComponent,
   VideoNodataComponent,
-  TitleIconMore,
   VideoSearchComponent
 };

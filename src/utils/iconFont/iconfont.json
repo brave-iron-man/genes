@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "26329152",
+      "name": "record_empty",
+      "font_class": "record_empty",
+      "unicode": "e95a",
+      "unicode_decimal": 59738
+    },
+    {
       "icon_id": "26261434",
       "name": "polar_coordinate_box_line_1",
       "font_class": "polar_coordinate_box_line_1",

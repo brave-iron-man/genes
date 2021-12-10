@@ -23,8 +23,13 @@
       button {
         height: 4px;
       }
+      .slick-active button {
+        background: #ff8331 !important;
+      }
+      .slick-dots-bottom li:hover {
+        background: #ff8331 !important;
+      }
     }
-
     .top-carousel-left,
     .top-carousel-right {
       display: none;
@@ -76,6 +81,37 @@
     color: rgba(41, 36, 35, 1);
     margin-right: 30px;
   }
+
+  .title-left {
+    display: flex;
+  }
+  .title-left-all,
+  .title-left-recent {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 121px;
+    height: 44px;
+    font-size: 20px;
+    font-weight: 500;
+    color: #53a9ff;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.1s;
+  }
+
+  .title-left-all {
+    border-radius: 4px 0 0 4px;
+  }
+
+  .title-left-recent {
+    border-radius: 0 4px 4px 0;
+  }
+
+  .title-left-active {
+    color: #fff;
+    background: #53a9ff;
+  }
   .title-right {
     position: relative;
   }
@@ -106,223 +142,16 @@
     align-items: center;
   }
 
+  .chart-overview-recent {
+    position: relative;
+    height: calc(100% - 315px);
+  }
   @media screen and (max-width: 1700px) {
     .title-margin,
+    .chart-overview-recent,
     .chart-overview-condition {
       margin-right: 30px;
     }
-  }
-
-  .list {
-    li {
-      position: relative;
-      width: 23.1%;
-      height: 140px;
-      margin-right: 1.9%;
-      margin-bottom: 1.9%;
-      border-radius: 2px;
-      border: 1px solid #fff;
-      background: #fff;
-      cursor: pointer;
-      transition: border 0.5s;
-      box-shadow: 0px 3px 6px rgba(29, 106, 242, 0.1);
-    }
-    li:nth-child(4n) {
-      margin-right: 0;
-    }
-    li:hover {
-      border-color: #1d6af2;
-    }
-    @media screen and (max-width: 1700px) {
-      .title-margin {
-        margin-right: 70px;
-      }
-      li {
-        width: 31.2%;
-        min-width: 300px;
-        // margin-right: 1.9%;
-        // margin-bottom: 1.9%;
-      }
-      li:nth-child(4n) {
-        margin-right: 1.9%;
-      }
-      li:nth-child(3n) {
-        margin-right: 0;
-      }
-    }
-
-    .flex {
-      display: flex;
-      height: 100%;
-      align-items: center;
-    }
-    .left {
-      width: 29.6%;
-    }
-    .left-item {
-      width: 70px;
-      height: 80px;
-      margin: 0 auto;
-      // margin-left: ~"calc((100% - 70px) * 0.6) ";
-    }
-
-    .cloud-cloud-img();
-
-    // .BoxPlot {
-    //   background: url(../image/chart_box.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .HeatMap {
-    //   background: url(../image/chart_heat.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .FlowerPlot {
-    //   background: url(../image/chart_flower.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .TreePlot {
-    //   background: url(../image/chart_tree.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .BarPlot {
-    //   background: url(../image/p_histogram.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .PiePlot {
-    //   background: url(../image/Interactive_pie.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .VennPlot {
-    //   background: url(../image/Interaction_venn.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .NetWorkPlot {
-    //   background: url(../image/Interactive_network.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .ChordPlot {
-    //   background: url(../image/Interactive_chords.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .PCAPlot {
-    //   background: url(../image/chart_pca.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .PCA3DPlot {
-    //   background: url(../image/chart_3dpca.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .PieNetWorkPlot {
-    //   background: url(../image/chart_pienetwork.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .MutuBoxPlot {
-    //   background: url(../image/Interactive_box.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .NMDSPlot {
-    //   background: url(../image/chart_nmds.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .AbundancePlot {
-    //   background: url(../image/chart_abundance.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .ScatterPlot {
-    //   background: url(../image/chart_scatter.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .InteAbundancePlot {
-    //   background: url(../image/chart_interact_abundance.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .InteStripBarplot {
-    //   background: url(../image/chart_strip_barplot.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .InteHeatMap {
-    //   background: url(../image/heat_map.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    .right {
-      width: 67.7%;
-    }
-    .right-item1 {
-      margin-bottom: 10px;
-      font-size: 14px;
-      font-family: "PingFang";
-      font-weight: bold;
-      line-height: 20px;
-      color: rgba(41, 36, 35, 1);
-    }
-    .right-item2 {
-      font-size: 12px;
-      font-family: "PingFang";
-      line-height: 17px;
-      color: rgba(131, 132, 134, 0.8);
-    }
-    .right-item3 {
-      margin-top: 5px;
-    }
-    .right-item3,
-    .right-item3-use,
-    .right-item3-thumbs {
-      display: flex;
-      align-items: flex-end;
-    }
-    .right-item3-use,
-    .right-item3-thumbs {
-      font-size: 14px;
-      font-family: "PingFang";
-      color: rgba(0, 0, 0, 0.25);
-    }
-    .right-item3-use-active {
-      color: #53a9ff;
-    }
-    .right-item3-thumbs {
-      margin-left: 15px;
-    }
-    .right-item3-thumbs-active {
-      color: #ff8331;
-    }
-    .ri-use-txt,
-    .ri-thumbs-txt {
-      margin-left: 5px;
-    }
-  }
-  .chart-overview-nodata {
-    height: calc(100% - 268px);
-    min-height: 266px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-  .cod-inner-img {
-    // display: block;
-    width: 200px;
-  }
-  .cod-innner-txt {
-    // display: inline-block;
-    // width: 128px;
-    // height: 40px;
-    // line-height: 40px;
-    margin-top: 20px;
-    font-size: 16px;
-    font-family: "PingFang";
-    color: rgba(0, 0, 0, 0.4);
-    span {
-      cursor: pointer;
-      color: #53a9ff;
-    }
-    // cursor: pointer;
-    // background: linear-gradient(
-    //   90deg,
-    //   rgba(0, 166, 251, 1) 0%,
-    //   rgba(68, 129, 235, 1) 100%
-    // );
-    // box-shadow: 0px 3px 6px rgba(3, 126, 228, 0.5);
-    // border-radius: 2px;
   }
 }
 
@@ -383,84 +212,6 @@
     }
 
     .cloud-cloud-img();
-
-    // .BoxPlot {
-    //   background: url(../image/chart_box.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .HeatMap {
-    //   background: url(../image/chart_heat.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .FlowerPlot {
-    //   background: url(../image/chart_flower.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .TreePlot {
-    //   background: url(../image/chart_tree.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .BarPlot {
-    //   background: url(../image/p_histogram.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .PiePlot {
-    //   background: url(../image/Interactive_pie.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .VennPlot {
-    //   background: url(../image/Interaction_venn.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .NetWorkPlot {
-    //   background: url(../image/Interactive_network.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .ChordPlot {
-    //   background: url(../image/Interactive_chords.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .PCAPlot {
-    //   background: url(../image/chart_pca.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .PCA3DPlot {
-    //   background: url(../image/chart_3dpca.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .PieNetWorkPlot {
-    //   background: url(../image/chart_pienetwork.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .MutuBoxPlot {
-    //   background: url(../image/Interactive_box.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .NMDSPlot {
-    //   background: url(../image/chart_nmds.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .AbundancePlot {
-    //   background: url(../image/chart_abundance.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .ScatterPlot {
-    //   background: url(../image/chart_scatter.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .InteAbundancePlot {
-    //   background: url(../image/chart_interact_abundance.png) no-repeat center;
-    //   background-size: cover;
-    // }
-
-    // .InteStripBarplot {
-    //   background: url(../image/chart_strip_barplot.png) no-repeat center;
-    //   background-size: cover;
-    // }
-    // .InteHeatMap {
-    //   background: url(../image/heat_map.png) no-repeat center;
-    //   background-size: cover;
-    // }
 
     .right {
       width: 67.7%;
