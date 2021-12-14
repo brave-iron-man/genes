@@ -939,7 +939,7 @@ class RdaAnalysis extends Component {
       } else {
         const second_group = [];
         dataSource.data.forEach(item => {
-          second_group.push(item[dataSource.columns[1].title]);
+          second_group.push(item[dataSource.columns[1].dataIndex]);
         });
         const { parameterParam } = this.state;
         parameterParam.select_group = [...new Set(second_group)].toString();

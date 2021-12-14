@@ -7,6 +7,25 @@ import "../../style/leftNav";
 
 const { SubMenu } = Menu;
 
+const menuOrder = [
+  "热图",
+  "降维分析",
+  "箱线图",
+  "关系图",
+  "韦恩图",
+  "密度图",
+  "富集分析",
+  "柱状图",
+  "散点图",
+  "面积图",
+  "饼状图",
+  "折线图",
+  "树状图",
+  "桑基图",
+  "词云图",
+  "注释类"
+];
+
 class LeftNav extends Component {
   constructor(props) {
     super(props);
@@ -91,7 +110,7 @@ class LeftNav extends Component {
         tool_arr.push(item.tool_type);
       }
     });
-    let new_tool_arr = [...new Set(tool_arr)];
+    let new_tool_arr = menuOrder; //[...new Set(tool_arr)];
     let routerContainer = [];
     new_tool_arr.forEach(item => {
       let obj = {};

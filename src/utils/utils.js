@@ -592,18 +592,18 @@ export const fontFatherArr = {
   散点图: "icon-scatter_plot",
   面积图: "icon-area_chart",
   柱状图: "icon-drawing-pieplot",
-  饼图: "icon-pieplot",
+  饼状图: "icon-pieplot",
   箱线图: "icon-boxplot",
-  线图: "icon-line_chart",
+  折线图: "icon-line_chart",
   密度图: "icon-combination_1",
-  树图: "icon-tree",
+  树状图: "icon-tree",
   词云图: "icon-word_cloud",
   热图: "icon-heatmap",
   桑基图: "icon-SankeyPlot",
   关系图: "icon-ArcDiagram",
   注释类: "icon-annotation",
   富集分析: "icon-enrichment1",
-  PCA: "icon-cca",
+  降维分析: "icon-cca",
   韦恩图: "icon-venn"
 };
 
