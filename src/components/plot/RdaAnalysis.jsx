@@ -943,7 +943,6 @@ class RdaAnalysis extends Component {
         });
         const { parameterParam } = this.state;
         parameterParam.select_group = [...new Set(second_group)].toString();
-
         this.setState(
           {
             submitState: 0,

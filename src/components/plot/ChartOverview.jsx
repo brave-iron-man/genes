@@ -36,6 +36,34 @@ class ChartOverview extends Component {
         checked: true
       },
       {
+        value: "热图",
+        checked: false
+      },
+      {
+        value: "降维分析",
+        checked: false
+      },
+      {
+        value: "箱线图",
+        checked: false
+      },
+      {
+        value: "关系图",
+        checked: false
+      },
+      {
+        value: "韦恩图",
+        checked: false
+      },
+      {
+        value: "密度图",
+        checked: false
+      },
+      {
+        value: "富集分析",
+        checked: false
+      },
+      {
         value: "柱状图",
         checked: false
       },
@@ -44,39 +72,19 @@ class ChartOverview extends Component {
         checked: false
       },
       {
-        value: "线图",
-        checked: false
-      },
-      {
         value: "面积图",
         checked: false
       },
       {
-        value: "箱线图",
+        value: "饼状图",
         checked: false
       },
       {
-        value: "热图",
+        value: "折线图",
         checked: false
       },
       {
-        value: "关系图",
-        checked: false
-      },
-      {
-        value: "饼图",
-        checked: false
-      },
-      {
-        value: "PCA",
-        checked: false
-      },
-      {
-        value: "树图",
-        checked: false
-      },
-      {
-        value: "注释类",
+        value: "树状图",
         checked: false
       },
       {
@@ -84,19 +92,11 @@ class ChartOverview extends Component {
         checked: false
       },
       {
-        value: "韦恩图",
-        checked: false
-      },
-      {
-        value: "富集分析",
-        checked: false
-      },
-      {
-        value: "密度图",
-        checked: false
-      },
-      {
         value: "词云图",
+        checked: false
+      },
+      {
+        value: "注释类",
         checked: false
       }
     ],
