@@ -45,17 +45,15 @@ class LeftNav extends Component {
       defaultOpenKeys = [open];
     }
     this.state = {
-      chartArr: [{ plot_en_name: "chartOverview", plot_name: "图表总览" }],
+      chartArr: [],
       routerContainer: [],
-      openKeysArr: defaultOpenKeys,
-      openKeys: "chart_plot",
-      openMenus: "menuChange_chart_plot"
+      openKeysArr: defaultOpenKeys
     };
   }
   componentDidMount() {
     this.setState(
       {
-        chartArr: [...this.state.chartArr, ...this.props.data]
+        chartArr: this.props.data
       },
       () => {
         this.getTool();
@@ -71,7 +69,7 @@ class LeftNav extends Component {
     ) {
       this.setState(
         {
-          chartArr: [...this.state.chartArr, ...this.props.data]
+          chartArr: this.props.data
         },
         () => {
           this.getTool();
@@ -104,15 +102,8 @@ class LeftNav extends Component {
 
   getTool = () => {
     const chartArr = this.state.chartArr;
-    let tool_arr = [];
-    chartArr.forEach(item => {
-      if (item.tool_type) {
-        tool_arr.push(item.tool_type);
-      }
-    });
-    let new_tool_arr = menuOrder; //[...new Set(tool_arr)];
     let routerContainer = [];
-    new_tool_arr.forEach(item => {
+    menuOrder.forEach(item => {
       let obj = {};
       obj.key = item;
       obj.name = item;
@@ -133,13 +124,36 @@ class LeftNav extends Component {
         }
       });
     });
-    let chartOverview_obj = {
+    routerContainer.unshift({
       key: "chartOverview",
       name: "图表总览",
       icon: "icon-chart",
       selected: true
-    };
-    routerContainer.unshift(chartOverview_obj);
+    });
+    routerContainer.forEach(item => {
+      if (item.childRoutes) {
+        let arr = [];
+        item.childRoutes.forEach(data => {
+          arr.push(data.name);
+        });
+        item.arr = arr;
+        item.arr.sort();
+      }
+    });
+    routerContainer.forEach(item => {
+      if (item.childRoutes) {
+        item.childRoutes.forEach(data => {
+          data.index = item.arr.indexOf(data.name);
+        });
+      }
+    });
+    routerContainer.forEach(item => {
+      if (item.childRoutes) {
+        item.childRoutes.sort((prev, next) => {
+          return prev.index - next.index;
+        });
+      }
+    });
     this.setState({
       routerContainer: routerContainer
     });
@@ -205,7 +219,6 @@ class LeftNav extends Component {
                         marginRight: 10
                       }}
                     />
-
                     {val.name}
                   </div>
                 }
