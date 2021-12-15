@@ -117,7 +117,6 @@ class LeftNav extends Component {
         obj.key = data.plot_en_name;
         obj.name = data.plot_name;
         obj.path = data.plot_en_name;
-        obj.selected = false;
         obj.icon = fontTransform[data.plot_en_name];
         if (data.tool_type == item.key) {
           item.childRoutes.push(obj);
@@ -127,8 +126,7 @@ class LeftNav extends Component {
     routerContainer.unshift({
       key: "chartOverview",
       name: "图表总览",
-      icon: "icon-chart",
-      selected: true
+      icon: "icon-chart"
     });
     routerContainer.forEach(item => {
       if (item.childRoutes) {
@@ -137,7 +135,9 @@ class LeftNav extends Component {
           arr.push(data.name);
         });
         item.arr = arr;
-        item.arr.sort();
+        item.arr.sort((a, b) => {
+          return a.localeCompare(b);
+        });
       }
     });
     routerContainer.forEach(item => {
