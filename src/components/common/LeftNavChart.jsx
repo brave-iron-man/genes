@@ -135,7 +135,9 @@ class LeftNav extends Component {
           arr.push(data.name);
         });
         item.arr = arr;
-        item.arr.sort();
+        item.arr.sort((a, b) => {
+          return a.localeCompare(b);
+        });
       }
     });
     routerContainer.forEach(item => {
