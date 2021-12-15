@@ -502,7 +502,7 @@ class HomePage extends Component {
             </div>
           </Popover>
           <div className="h-modules-bottom">
-            2019-2021 genescloud.cn 版权所有
+            2019-2021 派森诺基因云 版权所有
             <a
               style={{ color: "rgba(255, 255, 255, 0.8)" }}
               href="https://beian.miit.gov.cn/#/Integrated/index"
@@ -511,7 +511,7 @@ class HomePage extends Component {
             </a>
             <a
               style={{ color: "rgba(255, 255, 255, 0.8)" }}
-              href="http://www.beian.gov.cn/portal/registerSystemInfo?spm=5176.12825654.7y9jhqsfz.111.3dbd2c4aAmpuAf&aly_as=HZpuohYS "
+              href="http://www.beian.gov.cn/portal/registerSystemInfo?spm=5176.12825654.7y9jhqsfz.111.3dbd2c4aAmpuAf&aly_as=HZpuohYS"
             >
               <img
                 src={require("./../image/police.png")}

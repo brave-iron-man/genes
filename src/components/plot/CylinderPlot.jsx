@@ -510,6 +510,7 @@ export default class CylinderPlot extends Component {
 
     var valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
     valueAxis.renderer.grid.template.strokeOpacity = 0;
+
     valueAxis.title.text = y_title;
     valueAxis.title.fontSize = y_title_size;
     valueAxis.title.fill = y_title_color;
@@ -544,12 +545,12 @@ export default class CylinderPlot extends Component {
     series2.dataFields.valueY_second = t_value_two;
     series2.dataFields.categoryX = "category";
     series2.stacked = chartType[0].checked;
+    series2.columns.template.fillOpacity = 0.2;
+    series2.columns.template.strokeWidth = 2;
+    series2.columns.template.strokeOpacity = 0.2;
     series2.columns.template.width = am4core.percent(barWidth);
     series2.columns.template.fill = am4core.color(barTopColor);
-    series2.columns.template.fillOpacity = 0.2;
     series2.columns.template.stroke = am4core.color(barBorderColor);
-    series2.columns.template.strokeOpacity = 0.2;
-    series2.columns.template.strokeWidth = 2;
     series2.name = t_value_two;
     series2.tooltipText = "[bold]{name}[/]: [bold]{valueY_second}[/]";
 
