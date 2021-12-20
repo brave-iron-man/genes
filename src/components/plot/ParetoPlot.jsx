@@ -6,13 +6,16 @@ import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import {
   removeColPickMethod,
   dataReorganization,
   debounceOther,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   coloArr,
@@ -108,7 +111,10 @@ class ParetoPlot extends Component {
       },
       width: 0,
       height: 0,
-      chartOpen: false
+      category_color: [],
+      modalVisible: false,
+      chartOpen: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -175,7 +181,7 @@ class ParetoPlot extends Component {
             isFontweight: true
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -184,11 +190,43 @@ class ParetoPlot extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const { chartData, category_color, chartParam, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let color_arr = valueArr[chartParam.color_name];
+          let seriesArr = [];
+          chartData.forEach(item => {
+            seriesArr.push(item.name);
+          });
+          const category_color_arr = getCategoryMethod(
+            seriesArr,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth,
@@ -264,7 +302,7 @@ class ParetoPlot extends Component {
               chartData: res.data.json.plot_data || []
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -323,7 +361,7 @@ class ParetoPlot extends Component {
     this.updateFn();
   };
 
-  updateMethod = param => {
+  updateMethod = (param, name) => {
     const { xaxisParam, yaxisParam } = this.state;
     if (param == "xaxisParam") {
       this.labels_template_x.fill = xaxisParam.x_text_color;
@@ -345,13 +383,17 @@ class ParetoPlot extends Component {
       this.title_template_y.fontSize = yaxisParam.y_title_size;
       this.title_template_y.fontFamily = yaxisParam.y_title_font;
     } else {
-      this.updateChart();
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.updateChart();
+      }
     }
   };
 
   updateChart = debounceOther(() => {
     this.createChart();
-  });
+  }, 100);
 
   colorSelectWrap = () => {
     const { chartParam, xaxisParam, yaxisParam } = this.state;
@@ -398,7 +440,17 @@ class ParetoPlot extends Component {
   };
 
   createChart = () => {
-    const { chartParam, xaxisParam, yaxisParam, chartData } = this.state;
+    const {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      chartData,
+      category_color
+    } = this.state;
+    let colorArr = [];
+    category_color.forEach(item => {
+      colorArr.push(item.color);
+    });
     let chart = am4core.create("chartdiv", am4charts.XYChart);
     chart.data = chartData;
     prepareParetoData();
@@ -469,7 +521,7 @@ class ParetoPlot extends Component {
     hoverState.properties.fillOpacity = 1;
 
     series.columns.template.adapter.add("fill", function (...args) {
-      return valueArr[chartParam.color_name][args[1].dataItem.index];
+      return colorArr[args[1].dataItem.index];
     });
 
     let paretoValueAxis = chart.yAxes.push(new am4charts.ValueAxis());
@@ -540,7 +592,7 @@ class ParetoPlot extends Component {
             },
             () => {
               this.saveArg();
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -587,7 +639,8 @@ class ParetoPlot extends Component {
       chartData: stateValue.chartData,
       plot_file_path: stateValue.plot_file_path,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen
+      chartOpen: stateValue.chartOpen,
+      old_obj: stateValue.old_obj
     };
     setItem("ParetoPlot", plotparams);
   };
@@ -668,6 +721,28 @@ class ParetoPlot extends Component {
     }
   };
 
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       height,
@@ -690,11 +765,28 @@ class ParetoPlot extends Component {
       chartOpen,
       chartState,
       xaxisState,
-      yaxisState
+      yaxisState,
+      category_color,
+      modalVisible,
+      resetColor,
+      old_obj
     } = this.state;
 
     return (
       <div className="plot bar-plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -749,7 +841,9 @@ class ParetoPlot extends Component {
                     param_name: "chartParam",
                     name: "color_name",
                     formValueChange: this.formValueChange,
-                    selectList: coloArr
+                    selectList: coloArr,
+                    modalContent: this.modalContent,
+                    isModal: true
                   }}
                 />
                 <ColorColpickComponent
