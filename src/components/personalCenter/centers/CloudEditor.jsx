@@ -49,7 +49,6 @@ export default class CloudEditor extends Component {
   }
 
   componentDidMount() {
-    console.log(this.props);
     const { state } = this.props.location;
     this.setState(PreState => ({
       title: state.title ? state.title : PreState.title,
@@ -81,6 +80,7 @@ export default class CloudEditor extends Component {
   getMd = () => {
     handleFetchGet(this.props.location.state.url)
       .then(res => {
+        console.log(res.data);
         this.setState({
           md: res.data.toString()
         });
@@ -172,6 +172,7 @@ export default class CloudEditor extends Component {
     } else if (!this.state.md) {
       message.error("内容不能为空！");
     } else {
+      console.log(this.state.md);
       // let params = {};
       // if (type === "editor") {
       //   params.id = id;
