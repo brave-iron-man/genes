@@ -251,7 +251,7 @@ class LineHistPlot extends Component {
         for (let key in param_data) {
           let value = param_data[key];
           if (chartParam.hasOwnProperty(key)) {
-            para.chartParam[key] = value;
+            param.chartParam[key] = value;
           }
           if (themeParam.hasOwnProperty(key)) {
             param.themeParam[key] = value;

@@ -15,20 +15,18 @@ import {
   getItem,
   removeItem,
   getOldMethod,
-  getCategoryMethod
+  getCategoryMethod,
+  deepcopy
 } from "../../utils/tableMethods";
 import {
+  heatMapColor,
+  heatMapcoloArr,
   coloArr,
   valueArr,
-  TextStyleComponent,
   TagStyleComponent,
   ChartColorSelect,
-  ChartSelectPlotType,
-  ChartRadioComponent,
   ChartSelectPlot,
-  ChartSliderInputPlot,
-  getTokenFn,
-  downloadArr
+  getTokenFn
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -42,7 +40,34 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-const dataSource = require("./RadarTimelineData.json");
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  }
+];
+const imageArr = [
+  { img: "straigh_line", value: "0" },
+  { img: "short_straight_line", value: "10,10" },
+  { img: "point", value: "2,2" },
+  { img: "dash_dot", value: "10,10,2,2" },
+  { img: "long_dash", value: "2,10,2,2" }
+];
+const lineShapeArr = [];
+imageArr.forEach(item => {
+  let obj = {};
+  obj.name = (
+    <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
+  );
+  obj.value = item.value;
+  lineShapeArr.push(obj);
+});
+const fontsize_list = [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+
+let new_heatMapColor = deepcopy(heatMapColor);
+for (let key in new_heatMapColor) {
+  new_heatMapColor[key].pop();
+}
 
 class RingBarPlot extends Component {
   constructor(...props) {
@@ -66,15 +91,42 @@ class RingBarPlot extends Component {
       chartState: false,
       xaxisState: false,
       yaxisState: false,
-      chartParam: {},
-      xaxisParam: {},
-      yaxisParam: {},
+      groupState: false,
+      labelState: false,
+      chartParam: {
+        color_name: "first_color",
+        color_name_bar: "fourth_color",
+        grid_style: "2,2"
+      },
+      xaxisParam: {
+        x_text_color: "#000000",
+        x_text_font: "Arial",
+        x_text_size: 12
+      },
+      yaxisParam: {
+        y_text_color: "#000000",
+        y_text_font: "Arial",
+        y_text_size: 12
+      },
+      groupParam: {
+        group_color: "#ffffff",
+        group_size: 12,
+        group_font: "Arial"
+      },
+      labelParam: {
+        label_color: "#673ab7",
+        label_size: 25,
+        label_font: "Arial"
+      },
       width: 0,
       height: 0,
+      chartOpen: false,
       category_color: [],
       modalVisible: false,
-      chartOpen: false,
-      old_obj: {}
+      old_obj: {},
+      category_color_bar: [],
+      modalVisible_bar: false,
+      old_obj_bar: {}
     };
     this.timeOut = null;
   }
@@ -101,11 +153,19 @@ class RingBarPlot extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, xaxisParam, yaxisParam } = this.state;
+    let {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      labelParam,
+      groupParam
+    } = this.state;
     let param = {
       chartParam: chartParam,
       xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam
+      yaxisParam: yaxisParam,
+      labelParam: labelParam,
+      groupParam: groupParam
     };
     handleFetchPostJson("/plottool/common_result/", {
       project_id: project_id
@@ -124,6 +184,12 @@ class RingBarPlot extends Component {
           }
           if (yaxisParam.hasOwnProperty(key)) {
             param.yaxisParam[key] = value;
+          }
+          if (labelParam.hasOwnProperty(key)) {
+            param.labelParam[key] = value;
+          }
+          if (groupParam.hasOwnProperty(key)) {
+            param.groupParam[key] = value;
           }
         }
         let data = dataReorganization(data_file.show_data);
@@ -152,9 +218,79 @@ class RingBarPlot extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const {
+      chartData,
+      chartParam,
+      category_color,
+      old_obj,
+      category_color_bar,
+      old_obj_bar
+    } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let color_arr = valueArr[chartParam.color_name];
+          let category_arr = [];
+          chartData.data.forEach(item => {
+            for (let key in item) {
+              category_arr.push(key);
+            }
+          });
+          const category_color_arr = getCategoryMethod(
+            category_arr,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+
+        if (category_color_bar.length == 0 || name == "color_name_bar") {
+          let backup_data = new_heatMapColor[chartParam.color_name_bar];
+          let category_color_bar_arr = [
+            { name: "lower", color: "", selected: true },
+            { name: "high", color: "", selected: false }
+          ];
+          category_color_bar_arr.forEach((item, index) => {
+            item.color = backup_data[index];
+          });
+          const old_data = getOldMethod(
+            category_color_bar_arr,
+            old_obj_bar,
+            backup_data,
+            chartParam.color_name_bar
+          );
+          this.setState(
+            {
+              category_color_bar: category_color_bar_arr,
+              resetColor_bar: true,
+              old_obj_bar: old_data
+            },
+            () => {
+              this.setState({
+                resetColor_bar: false
+              });
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth,
@@ -227,11 +363,10 @@ class RingBarPlot extends Component {
               data: dataSource.data,
               error: "",
               submitState: 0,
-              // chartParam: chartParam,
               chartData: res.data.json.plot_data || []
             },
             () => {
-              this.resizeChange("color_name");
+              this.resizeChange();
             }
           );
         } else {
@@ -290,15 +425,36 @@ class RingBarPlot extends Component {
     this.updateFn();
   };
 
-  updateMethod = (param, name) => {
-    const { xaxisParam, yaxisParam, chartParam } = this.state;
-    if (param == "xaxisParam") {
-    } else if (param == "yaxisParam") {
+  updateMethod = (param_name, name) => {
+    const { yaxisParam, xaxisParam, chartParam } = this.state;
+    if (param_name == "xaxisParam") {
+      this.xRenderer.labels.template.setAll({
+        radius: 10,
+        textType: "radial",
+        centerY: am5.p50,
+        fontSize: xaxisParam.x_text_size + "px",
+        fontFamily: xaxisParam.x_text_font,
+        fill: xaxisParam.x_text_color
+      });
+    } else if (param_name == "yaxisParam") {
+      this.yRenderer.labels.template.setAll({
+        centerX: am5.p50,
+        fontSize: yaxisParam.y_text_size + "px",
+        fontFamily: yaxisParam.y_text_font,
+        fill: yaxisParam.y_text_color
+      });
     } else {
-      if (name == "color_name") {
-        this.resizeChange("color_name");
+      if (name == "color_name" || name == "color_name_bar") {
+        this.resizeChange(name);
       } else {
-        if (name == "opacity") {
+        if (name == "grid_style") {
+          this.xRenderer.grid.template.setAll({
+            location: 0.5,
+            strokeDasharray: chartParam.grid_style.split(",")
+          });
+          this.yRenderer.grid.template.setAll({
+            strokeDasharray: chartParam.grid_style.split(",")
+          });
         } else {
           this.createChart();
         }
@@ -307,9 +463,7 @@ class RingBarPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    const { xaxisParam, yaxisParam } = this.state;
-    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
-    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    const { xaxisParam, yaxisParam, groupParam, labelParam } = this.state;
     this.colorSelect(
       xaxisParam,
       "x_text_color",
@@ -321,6 +475,18 @@ class RingBarPlot extends Component {
       "y_text_color",
       ".yaxis-text-color",
       "yaxisParam"
+    );
+    this.colorSelect(
+      groupParam,
+      "group_color",
+      ".group-text-color",
+      "groupParam"
+    );
+    this.colorSelect(
+      labelParam,
+      "label_color",
+      ".label-text-color",
+      "labelParam"
     );
   };
 
@@ -339,16 +505,33 @@ class RingBarPlot extends Component {
   };
 
   createChart = () => {
-    const { chartParam, xaxisParam, yaxisParam, category_color } = this.state;
+    const {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      groupParam,
+      labelParam,
+      category_color,
+      category_color_bar,
+      chartData
+    } = this.state;
 
     am5.disposeAllRootElements();
     let root = am5.Root.new("chartdiv");
 
-    let startYear = 1973,
-      endYear = 2016,
-      currentYear = 1973;
+    let startYear = Number(chartData.time[0]),
+      endYear = Number(chartData.time[chartData.time.length - 1]),
+      currentYear = Number(chartData.time[0]);
 
-    let colorSet = am5.ColorSet.new(root, {});
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+
+    let colors_bar = [];
+    category_color_bar.forEach(item => {
+      colors_bar.push(item.color);
+    });
 
     let chart = root.container.children.push(
       am5radar.RadarChart.new(root, {
@@ -363,38 +546,44 @@ class RingBarPlot extends Component {
       })
     );
 
-    let xRenderer = am5radar.AxisRendererCircular.new(root, {
+    this.xRenderer = am5radar.AxisRendererCircular.new(root, {
       minGridDistance: 10
     });
 
-    xRenderer.labels.template.setAll({
+    this.xRenderer.labels.template.setAll({
       radius: 10,
       textType: "radial",
-      centerY: am5.p50
+      centerY: am5.p50,
+      fontSize: xaxisParam.x_text_size + "px",
+      fontFamily: xaxisParam.x_text_font,
+      fill: xaxisParam.x_text_color
     });
 
-    xRenderer.grid.template.setAll({
+    this.xRenderer.grid.template.setAll({
       location: 0.5,
-      strokeDasharray: [2, 2]
+      strokeDasharray: chartParam.grid_style.split(",")
     });
 
-    let yRenderer = am5radar.AxisRendererRadial.new(root, {
+    this.yRenderer = am5radar.AxisRendererRadial.new(root, {
       axisAngle: 90
     });
 
-    yRenderer.labels.template.setAll({
-      centerX: am5.p50
+    this.yRenderer.labels.template.setAll({
+      centerX: am5.p50,
+      fontSize: yaxisParam.y_text_size + "px",
+      fontFamily: yaxisParam.y_text_font,
+      fill: yaxisParam.y_text_color
     });
 
-    yRenderer.grid.template.setAll({
-      strokeDasharray: [2, 2]
+    this.yRenderer.grid.template.setAll({
+      strokeDasharray: chartParam.grid_style.split(",")
     });
 
     let categoryAxis = chart.xAxes.push(
       am5xy.CategoryAxis.new(root, {
         maxDeviation: 0,
         categoryField: "country",
-        renderer: xRenderer
+        renderer: this.xRenderer
       })
     );
 
@@ -403,7 +592,7 @@ class RingBarPlot extends Component {
         min: -3,
         max: 6,
         // extraMax: 0.1,
-        renderer: yRenderer
+        renderer: this.yRenderer
       })
     );
 
@@ -424,43 +613,44 @@ class RingBarPlot extends Component {
       {
         target: series.columns.template,
         key: "fill",
-        min: am5.color(0x673ab7),
-        max: am5.color(0xf44336),
+        min: am5.color(colors_bar[0]),
+        max: am5.color(colors_bar[1]),
         dataField: "valueY"
       }
     ]);
 
     let yearLabel = chart.radarContainer.children.push(
       am5.Label.new(root, {
-        fontSize: "2em",
+        fontSize: labelParam.label_size,
+        fontFamily: labelParam.label_font,
         text: currentYear.toString(),
         centerX: am5.p50,
         centerY: am5.p50,
-        fill: am5.color(0x673ab7)
+        fill: am5.color(labelParam.label_color)
       })
     );
+
     let data = generateRadarData();
     series.data.setAll(data);
     categoryAxis.data.setAll(data);
 
-    series.appear(1000);
-    chart.appear(1000, 100);
-
     function generateRadarData() {
       let data = [];
       let i = 0;
-      for (let continent in dataSource.plot_data.data) {
-        let continentData = dataSource.plot_data.data[continent];
-        continentData.forEach(country => {
-          let rawDataItem = { country: country[0] };
-          for (let y = 1; y < country.length; y++) {
-            rawDataItem["value" + (startYear + y - 1)] = country[y];
-          }
-          data.push(rawDataItem);
-        });
-        createRange(continent, continentData, i);
-        i++;
-      }
+      chartData.data.forEach(item => {
+        for (let continent in item) {
+          let continentData = item[continent];
+          continentData.forEach(country => {
+            let rawDataItem = { country: country[0] };
+            for (let y = 1; y < country.length; y++) {
+              rawDataItem["value" + (startYear + y - 1)] = country[y];
+            }
+            data.push(rawDataItem);
+          });
+          createRange(continent, continentData, i);
+          i++;
+        }
+      });
       return data;
     }
 
@@ -475,7 +665,7 @@ class RingBarPlot extends Component {
       fill.setAll({
         toggleKey: "active",
         cursorOverStyle: "pointer",
-        fill: colorSet.getIndex(index * 3),
+        fill: colors[index],
         visible: true,
         innerRadius: -25
       });
@@ -483,7 +673,9 @@ class RingBarPlot extends Component {
 
       let label = axisRange.get("label");
       label.setAll({
-        fill: am5.color(0xffffff),
+        fill: am5.color(groupParam.group_color),
+        fontSize: groupParam.group_size + "px",
+        fontFamily: groupParam.group_font,
         textType: "circular",
         radius: -16
       });
@@ -618,10 +810,19 @@ class RingBarPlot extends Component {
       chartParam,
       xaxisParam,
       yaxisParam,
+      labelParam,
+      groupParam,
       plot_file_path,
       project_id
     } = this.state;
-    params.plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      labelParam,
+      groupParam
+    );
     if (submit) {
       params.data_file = plot_file_path;
       params.plot_name = "RingBarPlot";
@@ -637,6 +838,8 @@ class RingBarPlot extends Component {
       chartParam: stateValue.chartParam,
       xaxisParam: stateValue.xaxisParam,
       yaxisParam: stateValue.yaxisParam,
+      labelParam: stateValue.labelParam,
+      groupParam: stateValue.groupParam,
       data: stateValue.data,
       columns: stateValue.columns,
       fileState: stateValue.fileState,
@@ -670,18 +873,16 @@ class RingBarPlot extends Component {
     });
   });
 
-  downloadButton = value => {
-    // const { width, height } = this.state;
-    // const svg = document.querySelector("#chartdiv").querySelector("svg");
-    // const xml = new XMLSerializer().serializeToString(svg);
-    // handleFetchPostJson("transformer/svg", {
-    //   source: xml,
-    //   prefix: "交互面积图",
-    //   type: value,
-    //   size: [width, height]
-    // }).then(res => {
-    //   window.location.href = res.data.file_url;
-    // });
+  downloadButton = () => {
+    let canvas = document.querySelector("#chartdiv canvas");
+    if (!canvas) {
+      message.warning("暂无数据！");
+      return;
+    }
+    let a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "环形分组柱状图";
+    a.click();
   };
 
   callBackFile = (obj, success) => {
@@ -737,6 +938,28 @@ class RingBarPlot extends Component {
     );
   };
 
+  modalContent_bar = value => {
+    this.setState({
+      modalVisible_bar: value
+    });
+  };
+
+  handleOk_bar = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name_bar = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible_bar: false,
+        category_color_bar: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       height,
@@ -756,19 +979,27 @@ class RingBarPlot extends Component {
       chartParam,
       xaxisParam,
       yaxisParam,
+      groupParam,
+      labelParam,
       category_color,
       modalVisible,
       resetColor,
+      category_color_bar,
+      modalVisible_bar,
+      resetColor_bar,
       chartOpen,
       chartState,
       xaxisState,
       yaxisState,
-      old_obj
+      groupState,
+      labelState,
+      old_obj,
+      old_obj_bar
     } = this.state;
 
     return (
       <div className="plot bar-plot">
-        {/* <ColorModalComponent
+        <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.modalContent,
@@ -780,7 +1011,20 @@ class RingBarPlot extends Component {
             reset: resetColor,
             old_obj: old_obj
           }}
-        /> */}
+        />
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible_bar,
+            handleCancel: this.modalContent_bar,
+            handleOk: this.handleOk_bar,
+            category_color: category_color_bar,
+            coloArr: heatMapcoloArr,
+            valueArr: new_heatMapColor,
+            color_name: chartParam.color_name_bar,
+            reset: resetColor_bar,
+            old_obj: old_obj_bar
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -795,7 +1039,10 @@ class RingBarPlot extends Component {
               className="plot-content-img-box pci-img-am5"
               id="plot-content-img-box"
             >
-              <div id="chartdiv" style={{ height: height, width: width }}></div>
+              <div
+                id="chartdiv"
+                style={{ height: height, width: width, paddingTop: "20px" }}
+              ></div>
             </div>
           </div>
 
@@ -832,53 +1079,40 @@ class RingBarPlot extends Component {
                   name: "图表设置"
                 }}
               >
-                {/* <ChartColorSelect
+                <ChartColorSelect
                   {...{
                     param: chartParam,
                     param_name: "chartParam",
                     name: "color_name",
+                    element_name: "分组颜色",
                     formValueChange: this.formValueChange,
                     modalContent: this.modalContent,
                     isModal: true,
                     selectList: coloArr
                   }}
                 />
-                <ChartSelectPlotType
-                  {...{
-                    imageTypeArr: imageTypeArr,
-                    name: "type",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartSliderInputPlot
+                <ChartColorSelect
                   {...{
                     param: chartParam,
                     param_name: "chartParam",
-                    name: "opacity",
-                    element_name: "透明度",
+                    name: "color_name_bar",
+                    element_name: "柱形颜色",
                     formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 1,
-                    step: 0.1,
-                    style: { marginTop: 0 }
+                    modalContent: this.modalContent_bar,
+                    isModal: true,
+                    selectList: heatMapcoloArr
                   }}
                 />
-                <ChartRadioComponent
+                <ChartSelectPlot
                   {...{
-                    name: "orderBy",
                     param: chartParam,
                     param_name: "chartParam",
-                    element_name: "排序方式",
-                    radioArr: [
-                      { name: "不排序", value: "none" },
-                      { name: "按数值", value: "number" },
-                      { name: "按名称", value: "name" }
-                    ],
+                    name: "grid_style",
+                    element_name: "网格线样式",
+                    selectArr: lineShapeArr,
                     formValueChange: this.formValueChange
                   }}
-                /> */}
+                />
               </CommonSetList>
 
               <CommonSetList
@@ -891,18 +1125,6 @@ class RingBarPlot extends Component {
                   name: "X轴设置"
                 }}
               >
-                {/* <TextStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    title: "x_title",
-                    title_font: "x_title_font",
-                    title_size: "x_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "xaxis-color",
-                    color_key: "x_title_color"
-                  }}
-                />
                 <TagStyleComponent
                   {...{
                     param: xaxisParam,
@@ -914,17 +1136,6 @@ class RingBarPlot extends Component {
                     color_key: "x_text_color"
                   }}
                 />
-                <ChartSelectPlot
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    name: "rotate",
-                    element_name: "角度",
-                    formValueChange: this.formValueChange,
-                    style: { paddingTop: 0 },
-                    selectArr: ["0", "30", "45", "60", "90"]
-                  }}
-                /> */}
               </CommonSetList>
 
               <CommonSetList
@@ -937,18 +1148,6 @@ class RingBarPlot extends Component {
                   name: "Y轴设置"
                 }}
               >
-                {/* <TextStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    title: "y_title",
-                    title_font: "y_title_font",
-                    title_size: "y_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "yaxis-color",
-                    color_key: "y_title_color"
-                  }}
-                />
                 <TagStyleComponent
                   {...{
                     param: yaxisParam,
@@ -959,7 +1158,54 @@ class RingBarPlot extends Component {
                     classType: "yaxis-text-color",
                     color_key: "y_text_color"
                   }}
-                /> */}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: groupState,
+                  diagramFn: () => {
+                    this.diagramFn("groupState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "分组设置"
+                }}
+              >
+                <TagStyleComponent
+                  {...{
+                    param: groupParam,
+                    param_name: "groupParam",
+                    text_font: "group_font",
+                    text_size: "group_size",
+                    formValueChange: this.formValueChange,
+                    classType: "group-text-color",
+                    color_key: "group_color"
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: labelState,
+                  diagramFn: () => {
+                    this.diagramFn("labelState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "中心标签设置"
+                }}
+              >
+                <TagStyleComponent
+                  {...{
+                    param: labelParam,
+                    param_name: "labelParam",
+                    text_font: "label_font",
+                    text_size: "label_size",
+                    formValueChange: this.formValueChange,
+                    classType: "label-text-color",
+                    color_key: "label_color",
+                    fontsize_list: fontsize_list
+                  }}
+                />
               </CommonSetList>
             </AdjustmentListContainer>
           </div>

@@ -174,7 +174,9 @@ const plotRoute = [
   "ParetoPlot",
   "PriSecPiePlot",
   "RectangleBoxPlot",
-  "RoundStackBarPlot"
+  "RoundStackBarPlot",
+  "RingBarPlot",
+  "RadarAreaPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
