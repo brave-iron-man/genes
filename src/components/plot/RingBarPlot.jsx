@@ -518,7 +518,6 @@ class RingBarPlot extends Component {
 
     am5.disposeAllRootElements();
     let root = am5.Root.new("chartdiv");
-
     let startYear = Number(chartData.time[0]),
       endYear = Number(chartData.time[chartData.time.length - 1]),
       currentYear = Number(chartData.time[0]);
@@ -527,7 +526,6 @@ class RingBarPlot extends Component {
     category_color.forEach(item => {
       colors.push(item.color);
     });
-
     let colors_bar = [];
     category_color_bar.forEach(item => {
       colors_bar.push(item.color);
@@ -545,11 +543,9 @@ class RingBarPlot extends Component {
         endAngle: 270 + 170
       })
     );
-
     this.xRenderer = am5radar.AxisRendererCircular.new(root, {
       minGridDistance: 10
     });
-
     this.xRenderer.labels.template.setAll({
       radius: 10,
       textType: "radial",
@@ -558,27 +554,22 @@ class RingBarPlot extends Component {
       fontFamily: xaxisParam.x_text_font,
       fill: xaxisParam.x_text_color
     });
-
     this.xRenderer.grid.template.setAll({
       location: 0.5,
       strokeDasharray: chartParam.grid_style.split(",")
     });
-
     this.yRenderer = am5radar.AxisRendererRadial.new(root, {
       axisAngle: 90
     });
-
     this.yRenderer.labels.template.setAll({
       centerX: am5.p50,
       fontSize: yaxisParam.y_text_size + "px",
       fontFamily: yaxisParam.y_text_font,
       fill: yaxisParam.y_text_color
     });
-
     this.yRenderer.grid.template.setAll({
       strokeDasharray: chartParam.grid_style.split(",")
     });
-
     let categoryAxis = chart.xAxes.push(
       am5xy.CategoryAxis.new(root, {
         maxDeviation: 0,
@@ -587,15 +578,33 @@ class RingBarPlot extends Component {
       })
     );
 
+    let all_arr = [],
+      all_data = [];
+    chartData.data.forEach(item => {
+      for (let key in item) {
+        item[key].forEach(data => {
+          all_arr.push(data);
+        });
+      }
+    });
+    all_arr.forEach(item => {
+      item.forEach(data => {
+        if (!isNaN(data)) {
+          all_data.push(data);
+        }
+      });
+    });
+    let max_value = Math.max.apply(null, all_data);
+    let min_value = Math.min.apply(null, all_data);
+
     let valueAxis = chart.yAxes.push(
       am5xy.ValueAxis.new(root, {
-        min: -3,
-        max: 6,
+        min: min_value,
+        max: max_value,
         // extraMax: 0.1,
         renderer: this.yRenderer
       })
     );
-
     let series = chart.series.push(
       am5radar.RadarColumnSeries.new(root, {
         calculateAggregates: true,
