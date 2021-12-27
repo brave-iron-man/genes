@@ -317,6 +317,12 @@ const AsyncWafflePlot = asyncComponent(() =>
 const AsyncColFacetPlot = asyncComponent(() =>
   import("../components/plot/ColFacetPlot")
 );
+const AsyncRingBarPlot = asyncComponent(() =>
+  import("../components/plot/RingBarPlot")
+);
+const AsyncRadarAreaPlot = asyncComponent(() =>
+  import("../components/plot/RadarAreaPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -598,6 +604,12 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/PolarBoxPlot" component={AsyncPolarBoxPlot} />
         <Route exact path="/chart/WafflePlot" component={AsyncWafflePlot} />
         <Route exact path="/chart/ColFacetPlot" component={AsyncColFacetPlot} />
+        <Route exact path="/chart/RingBarPlot" component={AsyncRingBarPlot} />
+        <Route
+          exact
+          path="/chart/RadarAreaPlot"
+          component={AsyncRadarAreaPlot}
+        />
       </Switch>
     );
   }

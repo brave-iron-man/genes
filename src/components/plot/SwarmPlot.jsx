@@ -1177,7 +1177,8 @@ class SwarmPlot extends Component {
                     name: "theme",
                     param: chartParam,
                     param_name: "chartParam",
-                    formValueChange: this.formValueChange
+                    formValueChange: this.formValueChange,
+                    element_name: "主题类型"
                   }}
                 />
               </CommonSetList>
