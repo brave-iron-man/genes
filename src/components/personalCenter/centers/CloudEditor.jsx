@@ -162,7 +162,7 @@ export default class CloudEditor extends Component {
     history.push(this.props.location.state.route);
   };
   publish = () => {
-    const { type, id, page, route } = this.props.location.state;
+    const { type, id, page, route, is_public } = this.props.location.state;
     if (!this.state.title) {
       message.error("标题不能为空！");
     } else if (this.state.error) {
@@ -189,7 +189,7 @@ export default class CloudEditor extends Component {
         .then(res => {
           if (res.data.code === 2000) {
             message.success(
-              `${type === "editor" ? "保存成功！" : "发布成功！"}`,
+              `${type === "editor" && is_public ? "更新成功！" : "保存成功！"}`,
               0.5,
               () => {
                 history.push({
@@ -205,7 +205,7 @@ export default class CloudEditor extends Component {
     }
   };
   render() {
-    const { type } = this.props.location.state;
+    const { type, is_public } = this.props.location.state;
     return (
       <div className="cloud-editor">
         <div className="cloud-editor-bread">
@@ -267,7 +267,7 @@ export default class CloudEditor extends Component {
             onClick={this.publish}
             className="ce-main-btn linear-gradient-btn-hover"
           >
-            {type === "editor" ? "更新" : "保存"}
+            {type === "editor" && is_public ? "更新" : "保存"}
           </div>
         </div>
       </div>

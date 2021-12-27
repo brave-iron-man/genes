@@ -111,8 +111,9 @@ export default class CloudCenter extends PureComponent {
               this.goDetail({
                 id: item.id,
                 title: item.title,
+                url: item.doc_addr,
                 tag: item.sub_class,
-                url: item.doc_addr
+                is_public: item.is_public
               })
             }
           >
@@ -149,10 +150,11 @@ export default class CloudCenter extends PureComponent {
               onClick={() =>
                 this.goEditor({
                   id: item.id,
-                  tag: item.sub_class,
+                  type: "editor",
                   title: item.title,
                   url: item.doc_addr,
-                  type: "editor",
+                  tag: item.sub_class,
+                  is_public: item.is_public,
                   bread: this.props.editorBread
                 })
               }
