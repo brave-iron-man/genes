@@ -3,6 +3,7 @@ import * as am5 from "@amcharts/amcharts5";
 import * as am5radar from "@amcharts/amcharts5/radar";
 import * as am5xy from "@amcharts/amcharts5/xy";
 import { message } from "antd";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -12,14 +13,18 @@ import {
   debounceOther,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
+  coloArr,
+  valueArr,
   TagStyleComponent,
   ChartSelectPlot,
   getTokenFn,
   ChartSliderInputPlot,
-  ColorColpickComponent
+  ChartColorSelect
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -80,10 +85,9 @@ class RadarAreaPlot extends Component {
       yaxisState: false,
       legendState: false,
       chartParam: {
-        outside_color: "#6794dc",
-        inside_color: "#67b7dc",
         grid_style: "2,2",
-        opacity_scale: 0.5
+        opacity_scale: 0.8,
+        color_name: "second_color"
       },
       xaxisParam: {
         x_text_color: "#000000",
@@ -102,7 +106,10 @@ class RadarAreaPlot extends Component {
       },
       width: 0,
       height: 0,
-      chartOpen: false
+      category_color: [],
+      modalVisible: false,
+      chartOpen: false,
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -182,11 +189,45 @@ class RadarAreaPlot extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
+    const { chartData, chartParam, category_color, old_obj } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let color_arr = valueArr[chartParam.color_name];
+          let category_arr = [];
+          for (let key in chartData[0]) {
+            if (key != "name") {
+              category_arr.push(key);
+            }
+          }
+          const category_color_arr = getCategoryMethod(
+            category_arr,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth,
@@ -262,7 +303,7 @@ class RadarAreaPlot extends Component {
               chartData: res.data.json.plot_data || []
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -356,20 +397,13 @@ class RadarAreaPlot extends Component {
           strokeDasharray: chartParam.grid_style.split(",")
         });
       } else {
-        this.createChart();
+        this.resizeChange("color_name");
       }
     }
   };
 
   colorSelectWrap = () => {
-    const { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    this.colorSelect(
-      chartParam,
-      "outside_color",
-      ".outside-color",
-      "chartParam"
-    );
-    this.colorSelect(chartParam, "inside_color", ".inside-color", "chartParam");
+    const { xaxisParam, yaxisParam, legendParam } = this.state;
     this.colorSelect(
       xaxisParam,
       "x_text_color",
@@ -410,7 +444,8 @@ class RadarAreaPlot extends Component {
       xaxisParam,
       yaxisParam,
       legendParam,
-      chartData
+      chartData,
+      category_color
     } = this.state;
     let series_arr = [];
     for (let key in chartData[0]) {
@@ -418,6 +453,10 @@ class RadarAreaPlot extends Component {
         series_arr.push(key);
       }
     }
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
     am5.disposeAllRootElements();
     let root = am5.Root.new("chartdiv");
     let chart = root.container.children.push(
@@ -480,11 +519,8 @@ class RadarAreaPlot extends Component {
           yAxis: yAxis,
           valueYField: item,
           categoryXField: "name",
-          stacked: index == 1 ? true : false,
-          fill:
-            index == 0
-              ? am5.color(chartParam.inside_color)
-              : am5.color(chartParam.outside_color)
+          stacked: index == 0 ? false : true,
+          fill: am5.color(colors[index])
         })
       );
       series_obj[`series${index}`].strokes.template.setAll({
@@ -509,7 +545,13 @@ class RadarAreaPlot extends Component {
       fill: legendParam.legend_text_color,
       fontFamily: legendParam.legend_text_font
     });
-    this.legend.data.setAll([series_obj[`series0`], series_obj[`series1`]]);
+
+    let legend_arr = [];
+    for (let key in series_obj) {
+      legend_arr.push(series_obj[key]);
+    }
+
+    this.legend.data.setAll(legend_arr);
     xAxis.data.setAll(chartData);
   };
 
@@ -594,7 +636,8 @@ class RadarAreaPlot extends Component {
       chartData: stateValue.chartData,
       plot_file_path: stateValue.plot_file_path,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen
+      chartOpen: stateValue.chartOpen,
+      old_obj: stateValue.old_obj
     };
     setItem("RadarAreaPlot", plotparams);
   };
@@ -661,6 +704,28 @@ class RadarAreaPlot extends Component {
     }
   };
 
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       height,
@@ -685,11 +750,28 @@ class RadarAreaPlot extends Component {
       chartState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      category_color,
+      modalVisible,
+      resetColor,
+      old_obj
     } = this.state;
 
     return (
       <div className="plot bar-plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
@@ -744,18 +826,15 @@ class RadarAreaPlot extends Component {
                   name: "图表设置"
                 }}
               >
-                <ColorColpickComponent
+                <ChartColorSelect
                   {...{
-                    classType: "outside-color",
-                    colpick_color: chartParam.outside_color,
-                    title: "外层颜色"
-                  }}
-                />
-                <ColorColpickComponent
-                  {...{
-                    classType: "inside-color",
-                    colpick_color: chartParam.inside_color,
-                    title: "内层颜色"
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "color_name",
+                    formValueChange: this.formValueChange,
+                    modalContent: this.modalContent,
+                    isModal: true,
+                    selectList: coloArr
                   }}
                 />
                 <ChartSelectPlot

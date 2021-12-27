@@ -8,8 +8,11 @@ import Highcharts3D from "highcharts/highcharts-3d";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import { diffExpTf_data } from "../../../utils/collapseData";
-import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
-import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
+import {
+  IconFont
+  //IconFontSymbol
+} from "../../common/IconFontComponent";
+// import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -23,23 +26,24 @@ import {
   MultiCheckboxComponent,
   SelectComponent,
   IconFoldComponent,
-  valueArr,
-  coloArr,
+  // valueArr,
+  // coloArr,
   RadioWordwrap,
-  SelectIconColumnComponent,
+  // SelectIconColumnComponent,
   SelectOwnComponent,
   AlternativeScheme,
   InputAddonComponent,
-  ChartSwitch
+  ChartSwitch,
+  ColpickComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
   debounce,
-  removeColPickMethod,
-  getOldMethod,
-  getCategoryMethod
+  removeColPickMethod
+  // getOldMethod,
+  // getCategoryMethod
 } from "../../../utils/tableMethods";
 import {
   StorageReport,
@@ -205,8 +209,10 @@ const plotStyle = [
 ];
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 const chartSet = {
-  color_name: "first_color",
+  // color_name: "first_color",
   index: 0,
+  down_color: "#0000FF",
+  up_color: "#FF0000",
   // option3d: false,
   // inverted: false,
   // legendEnable: true,
@@ -314,10 +320,10 @@ class InDel extends Component {
       treat: "",
       resultArr: [],
       isFold: false,
-      runBool: false,
-      category_color: [],
-      modalVisible: false,
-      old_obj: {}
+      runBool: false
+      // category_color: [],
+      // modalVisible: false,
+      // old_obj: {}
     };
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
@@ -608,13 +614,13 @@ class InDel extends Component {
       yAxisSet,
       legendSet,
       categories,
-      plotData,
-      category_color
+      plotData
+      // category_color
     } = this.state;
-    let colors = [];
-    category_color.forEach(item => {
-      colors.push(item.color);
-    });
+    let colors = [chartSet.up_color, chartSet.down_color];
+    // category_color.forEach(item => {
+    //   colors.push(item.color);
+    // });
     Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -843,12 +849,26 @@ class InDel extends Component {
     });
   };
   collapseChange = key => {
+    // if (key.includes("chartSet")) {
+    //   this.setState({}, () => {
+    //     this.bindColpickMethods(
+    //       "#color-button-chartSet-type",
+    //       "chartSet",
+    //       "chartBg"
+    //     );
+    //   });
+    // }
     if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-chartSet-type",
+          "#color-button-chartSet",
           "chartSet",
-          "chartBg"
+          "down_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet3",
+          "chartSet",
+          "up_color"
         );
       });
     }
@@ -922,13 +942,14 @@ class InDel extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         if (obj_name === "chartSet") {
           chartSet[name] = `#${hex}`;
-          params = {
-            plotOptions: {
-              series: {
-                color: `#${hex}`
-              }
-            }
-          };
+          // params = {
+          //   plotOptions: {
+          //     series: {
+          //       color: `#${hex}`
+          //     }
+          //   }
+          // };
+          this.highchartsFn();
         } else if (obj_name === "themeSet") {
           themeSet[name] = `#${hex}`;
           params = {
@@ -1011,9 +1032,10 @@ class InDel extends Component {
           yAxisSet,
           legendSet
         });
-
-        if (plotData.length) {
-          this.chartInstance.update(params);
+        if (obj_name !== "chartSet") {
+          if (plotData.length) {
+            this.chartInstance.update(params);
+          }
         }
       }
     });
@@ -1077,10 +1099,10 @@ class InDel extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
-        this.setState({
-          chartSet: chartSet
-        });
-        this.resizeChange("color_name");
+        // this.setState({
+        //   chartSet: chartSet
+        // });
+        // this.resizeChange("color_name");
       } else {
         params = {
           plotOptions: {
@@ -1350,44 +1372,47 @@ class InDel extends Component {
   };
 
   resizeChange = name => {
-    const { plotData, chartSet, category_color, old_obj } = this.state;
-    let category_arr = [];
-    if (plotData !== undefined) {
-      plotData.forEach(item => {
-        category_arr.push(item.name);
-      });
-    }
+    const {
+      plotData
+      // chartSet, category_color, old_obj
+    } = this.state;
+    // let category_arr = [];
+    // if (plotData !== undefined) {
+    //   plotData.forEach(item => {
+    //     category_arr.push(item.name);
+    //   });
+    // }
 
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        if (category_color.length == 0 || name == "color_name") {
-          let color_arr = valueArr[chartSet.color_name];
-          const category_color_arr = getCategoryMethod(
-            category_arr,
-            color_arr,
-            false
-          );
-          const old_data = getOldMethod(
-            category_color_arr,
-            old_obj,
-            color_arr,
-            chartSet.color_name
-          );
-          this.setState(
-            {
-              category_color: category_color_arr,
-              resetColor: true,
-              old_obj: old_data
-            },
-            () => {
-              this.setState({
-                resetColor: false
-              });
-            }
-          );
-        }
+        // if (category_color.length == 0 || name == "color_name") {
+        //   let color_arr = valueArr[chartSet.color_name];
+        //   const category_color_arr = getCategoryMethod(
+        //     category_arr,
+        //     color_arr,
+        //     false
+        //   );
+        //   const old_data = getOldMethod(
+        //     category_color_arr,
+        //     old_obj,
+        //     color_arr,
+        //     chartSet.color_name
+        //   );
+        //   this.setState(
+        //     {
+        //       category_color: category_color_arr,
+        //       resetColor: true,
+        //       old_obj: old_data
+        //     },
+        //     () => {
+        //       this.setState({
+        //         resetColor: false
+        //       });
+        //     }
+        //   );
+        // }
         this.setState(
           {
             width: clientWidth * 1.0,
@@ -1443,27 +1468,27 @@ class InDel extends Component {
     storageRequest(params);
   };
 
-  modalContent = value => {
-    this.setState({
-      modalVisible: value
-    });
-  };
+  // modalContent = value => {
+  //   this.setState({
+  //     modalVisible: value
+  //   });
+  // };
 
-  handleOk = old_obj => {
-    const chartSet = this.state.chartSet;
-    chartSet.color_name = old_obj.color_name;
-    this.setState(
-      {
-        chartSet: chartSet,
-        modalVisible: false,
-        category_color: old_obj.category_color,
-        old_obj: old_obj
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
-  };
+  // handleOk = old_obj => {
+  //   const chartSet = this.state.chartSet;
+  //   chartSet.color_name = old_obj.color_name;
+  //   this.setState(
+  //     {
+  //       chartSet: chartSet,
+  //       modalVisible: false,
+  //       category_color: old_obj.category_color,
+  //       old_obj: old_obj
+  //     },
+  //     () => {
+  //       this.resizeChange();
+  //     }
+  //   );
+  // };
 
   render() {
     const {
@@ -1493,15 +1518,15 @@ class InDel extends Component {
       newPlan,
       recordValue,
       runBool,
-      compareArr,
-      modalVisible,
-      category_color,
-      old_obj,
-      resetColor
+      compareArr
+      // modalVisible,
+      // category_color,
+      // old_obj,
+      // resetColor
     } = this.state;
     return (
       <div className="analysis-container">
-        <ColorModalComponent
+        {/* <ColorModalComponent
           {...{
             modalVisible: modalVisible,
             handleCancel: this.modalContent,
@@ -1513,7 +1538,7 @@ class InDel extends Component {
             reset: resetColor,
             old_obj: old_obj
           }}
-        />
+        /> */}
         <TranscriptomeHeaderComponent
           firstTitle="转录因子分析"
           secondTitle="差异表达转录因子分布"
@@ -1740,7 +1765,18 @@ class InDel extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <div className="modal-content-new-container">
+                          <ColpickComponent
+                            bg_color={chartSet.up_color}
+                            color_button={"color-button-chartSet3"}
+                            label_name="Up"
+                          />
+
+                          <ColpickComponent
+                            bg_color={chartSet.down_color}
+                            color_button={"color-button-chartSet"}
+                            label_name="Down"
+                          />
+                          {/* <div className="modal-content-new-container">
                             <SelectIconColumnComponent
                               value={chartSet.color_name}
                               labelName="图表颜色"
@@ -1757,7 +1793,7 @@ class InDel extends Component {
                               iconClass="icon-new-svg"
                               onClick={() => this.modalContent(true)}
                             />
-                          </div>
+                          </div> */}
                           {/* <div className="form-details">
                             <span
                               className="form-label"
