@@ -323,6 +323,9 @@ const AsyncRingBarPlot = asyncComponent(() =>
 const AsyncRadarAreaPlot = asyncComponent(() =>
   import("../components/plot/RadarAreaPlot")
 );
+const AsyncAreaStackGradient = asyncComponent(() =>
+  import("../components/plot/AreaStackGradient")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -609,6 +612,11 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/RadarAreaPlot"
           component={AsyncRadarAreaPlot}
+        />
+        <Route
+          exact
+          path="/chart/AreaStackGradient"
+          component={AsyncAreaStackGradient}
         />
       </Switch>
     );
