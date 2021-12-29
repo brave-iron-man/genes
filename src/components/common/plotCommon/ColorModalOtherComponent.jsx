@@ -43,10 +43,12 @@ class ColorModalOtherComponent extends Component {
     if (modalVisible && color_name && state.switch) {
       let scheme_color = state.scheme_color;
       let colorValueObj = props.colorValueObj
-        ? colorValueObj
+        ? props.colorValueObj
         : discreteColorsCollection;
 
-      let colorIconArr = props.colorIconArr ? colorIconArr : discreteColorsArr;
+      let colorIconArr = props.colorIconArr
+        ? props.colorIconArr
+        : discreteColorsArr;
       let selectedIndex = category_color.findIndex(
         item => item.selected === true
       );
