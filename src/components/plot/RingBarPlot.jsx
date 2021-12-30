@@ -616,8 +616,6 @@ class RingBarPlot extends Component {
       })
     );
 
-    console.log(Number(chartParam.start_number));
-
     let valueAxis = chart.yAxes.push(
       am5xy.ValueAxis.new(root, {
         min: Number(chartParam.start_number),
