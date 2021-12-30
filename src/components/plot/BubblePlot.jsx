@@ -951,6 +951,8 @@ export default class BubblePlot extends Component {
       plotOptions: {
         series: {
           dataLabels: {
+            useHTML: true,
+            // allowOverlap: true,
             enabled: data_enable,
             format: "{point.name}",
             // inside: false,
