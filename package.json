@@ -1,7 +1,6 @@
 {
   "name": "cloudplatform",
   "version": "1.0.0",
-  "homepage": "./",
   "private": true,
   "dependencies": {
     "@amcharts/amcharts4": "^4.10.13",
