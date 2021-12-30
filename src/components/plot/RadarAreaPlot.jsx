@@ -1,7 +1,7 @@
 import React, { Component } from "react";
-import * as am5 from "@amcharts/amcharts5";
-import * as am5radar from "@amcharts/amcharts5/radar";
-import * as am5xy from "@amcharts/amcharts5/xy";
+import * as am4core from "@amcharts/amcharts4/core";
+import * as am4charts from "@amcharts/amcharts4/charts";
+import am4themes_animated from "@amcharts/amcharts4/themes/animated";
 import { message } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -24,7 +24,8 @@ import {
   ChartSelectPlot,
   getTokenFn,
   ChartSliderInputPlot,
-  ChartColorSelect
+  ChartColorSelect,
+  downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -38,12 +39,6 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-const downloadArr = [
-  {
-    type: "png",
-    txt: "下载 PNG 图片"
-  }
-];
 const imageArr = [
   { img: "straigh_line", value: "0" },
   { img: "short_straight_line", value: "10,10" },
@@ -60,6 +55,8 @@ imageArr.forEach(item => {
   obj.value = item.value;
   lineShapeArr.push(obj);
 });
+
+am4core.useTheme(am4themes_animated);
 
 class RadarAreaPlot extends Component {
   constructor(...props) {
@@ -86,10 +83,13 @@ class RadarAreaPlot extends Component {
       legendState: false,
       chartParam: {
         grid_style: "2,2",
-        opacity_scale: 0.8,
-        color_name: "second_color"
+        opacity_scale: 0.6,
+        color_name: "second_color",
+        inner_size: 40,
+        out_size: 80
       },
       xaxisParam: {
+        inner_size: 40,
         x_text_color: "#000000",
         x_text_font: "Arial",
         x_text_size: 12
@@ -363,39 +363,49 @@ class RadarAreaPlot extends Component {
   };
 
   updateMethod = (param_name, name) => {
-    const { yaxisParam, xaxisParam, chartParam, legendParam } = this.state;
+    const {
+      yaxisParam,
+      xaxisParam,
+      chartParam,
+      legendParam,
+      chartData
+    } = this.state;
     if (param_name == "xaxisParam") {
-      this.xRenderer.labels.template.setAll({
-        textType: "radial",
-        radius: 10,
-        paddingTop: 0,
-        paddingBottom: 0,
-        centerY: am5.p50,
-        fontSize: xaxisParam.x_text_size + "px",
-        fontFamily: xaxisParam.x_text_font,
-        fill: xaxisParam.x_text_color
-      });
+      this.categoryAxisRenderer.labels.template.fontSize =
+        xaxisParam.x_text_size;
+      this.categoryAxisRenderer.labels.template.fontFamily =
+        xaxisParam.x_text_font;
+      this.categoryAxisRenderer.labels.template.fill = xaxisParam.x_text_color;
     } else if (param_name == "yaxisParam") {
-      this.yRenderer.labels.template.setAll({
-        fontSize: yaxisParam.y_text_size + "px",
-        fontFamily: yaxisParam.y_text_font,
-        fill: yaxisParam.y_text_color
-      });
+      this.valueAxisRenderer.labels.template.fontSize = yaxisParam.y_text_size;
+      this.valueAxisRenderer.labels.template.fontFamily =
+        yaxisParam.y_text_font;
+      this.valueAxisRenderer.labels.template.fill = yaxisParam.y_text_color;
     } else if (param_name == "legendParam") {
-      this.legend.labels.template.setAll({
-        fontSize: legendParam.legend_text_size + "px",
-        fill: legendParam.legend_text_color,
-        fontFamily: legendParam.legend_text_font
-      });
+      this.legend_element.labels.template.fill = legendParam.legend_text_color;
+      this.legend_element.labels.template.fontSize =
+        legendParam.legend_text_size;
+      this.legend_element.labels.template.fontFamily =
+        legendParam.legend_text_font;
     } else {
       if (name == "grid_style") {
-        this.xRenderer.grid.template.setAll({
-          location: 0.5,
-          strokeDasharray: chartParam.grid_style.split(",")
+        this.categoryAxisRenderer.grid.template.strokeDasharray =
+          chartParam.grid_style;
+        this.valueAxisRenderer.grid.template.strokeDasharray =
+          chartParam.grid_style;
+      } else if (name == "opacity_scale") {
+        let series_arr = [];
+        for (let key in chartData[0]) {
+          if (key !== "name") {
+            series_arr.push(key);
+          }
+        }
+        series_arr.forEach((...args) => {
+          this.series_obj[`series${args[1]}`].fillOpacity =
+            chartParam.opacity_scale;
         });
-        this.yRenderer.grid.template.setAll({
-          strokeDasharray: chartParam.grid_style.split(",")
-        });
+      } else if (name == "inner_size" || name == "out_size") {
+        this.createChart();
       } else {
         this.resizeChange("color_name");
       }
@@ -457,102 +467,73 @@ class RadarAreaPlot extends Component {
     category_color.forEach(item => {
       colors.push(item.color);
     });
-    am5.disposeAllRootElements();
-    let root = am5.Root.new("chartdiv");
-    let chart = root.container.children.push(
-      am5radar.RadarChart.new(root, {
-        panX: false,
-        panY: false,
-        wheelX: "panX",
-        wheelY: "zoomX",
-        innerRadius: am5.percent(40),
-        radius: am5.percent(75),
-        arrangeTooltips: false
-      })
-    );
-    this.xRenderer = am5radar.AxisRendererCircular.new(root, {
-      minGridDistance: 30
-    });
-    this.xRenderer.labels.template.setAll({
-      textType: "radial",
-      radius: 10,
-      paddingTop: 0,
-      paddingBottom: 0,
-      centerY: am5.p50,
-      fontSize: xaxisParam.x_text_size + "px",
-      fontFamily: xaxisParam.x_text_font,
-      fill: xaxisParam.x_text_color
-    });
-    this.xRenderer.grid.template.setAll({
-      location: 0.5,
-      strokeDasharray: chartParam.grid_style.split(",")
-    });
-    let xAxis = chart.xAxes.push(
-      am5xy.CategoryAxis.new(root, {
-        maxDeviation: 0,
-        categoryField: "name",
-        renderer: this.xRenderer
-      })
-    );
-    this.yRenderer = am5radar.AxisRendererRadial.new(root, {
-      minGridDistance: 30
-    });
-    this.yRenderer.labels.template.setAll({
-      fontSize: yaxisParam.y_text_size + "px",
-      fontFamily: yaxisParam.y_text_font,
-      fill: yaxisParam.y_text_color
-    });
-    let yAxis = chart.yAxes.push(
-      am5xy.ValueAxis.new(root, {
-        renderer: this.yRenderer
-      })
-    );
-    this.yRenderer.grid.template.setAll({
-      strokeDasharray: chartParam.grid_style.split(",")
-    });
-    let series_obj = {};
+
+    let chart = am4core.create("chartdiv", am4charts.RadarChart);
+
+    chart.data = chartData;
+    chart.innerRadius = am4core.percent(chartParam.inner_size);
+    chart.radius = am4core.percent(chartParam.out_size);
+
+    let categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
+    categoryAxis.dataFields.category = "name";
+
+    this.categoryAxisRenderer = categoryAxis.renderer;
+    this.categoryAxisRenderer.grid.template.disabled = false;
+    this.categoryAxisRenderer.grid.template.strokeDasharray =
+      chartParam.grid_style;
+    this.categoryAxisRenderer.labels.template.fontSize = xaxisParam.x_text_size;
+    this.categoryAxisRenderer.labels.template.fontFamily =
+      xaxisParam.x_text_font;
+    this.categoryAxisRenderer.labels.template.fill = xaxisParam.x_text_color;
+    this.categoryAxisRenderer.tooltip.disabled = true;
+
+    let valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
+    this.valueAxisRenderer = valueAxis.renderer;
+    this.valueAxisRenderer.grid.template.disabled = false;
+    this.valueAxisRenderer.grid.template.strokeDasharray =
+      chartParam.grid_style;
+    this.valueAxisRenderer.labels.template.fontSize = yaxisParam.y_text_size;
+    this.valueAxisRenderer.labels.template.fontFamily = yaxisParam.y_text_font;
+    this.valueAxisRenderer.labels.template.fill = yaxisParam.y_text_color;
+
+    this.series_obj = {};
+    let tips = "";
     series_arr.forEach((item, index) => {
-      series_obj[`series${index}`] = chart.series.push(
-        am5radar.RadarLineSeries.new(root, {
-          name: item,
-          xAxis: xAxis,
-          yAxis: yAxis,
-          valueYField: item,
-          categoryXField: "name",
-          stacked: index == 0 ? false : true,
-          fill: am5.color(colors[index])
-        })
+      this.series_obj[`series${index}`] = chart.series.push(
+        new am4charts.RadarSeries()
       );
-      series_obj[`series${index}`].strokes.template.setAll({
-        strokeOpacity: 0
-      });
-      series_obj[`series${index}`].fills.template.setAll({
-        visible: true,
-        fillOpacity: chartParam.opacity_scale
-      });
-      series_obj[`series${index}`].data.setAll(chartData);
+      this.series_obj[`series${index}`].name = item;
+      this.series_obj[`series${index}`].dataFields.categoryX = "name";
+      this.series_obj[`series${index}`].dataFields.valueY = item;
+      this.series_obj[`series${index}`].stacked = true;
+      this.series_obj[`series${index}`].fillOpacity = chartParam.opacity_scale;
+      this.series_obj[`series${index}`].fill = colors[index];
+      this.series_obj[`series${index}`].strokeOpacity = 0;
+      this.series_obj[`series${index}`].sequencedInterpolation = true;
+      this.series_obj[`series${index}`].sequencedInterpolationDelay = 20;
+      this.series_obj[`series${index}`].legendSettings.labelText = item;
+      tips += `\n${item}: {${item}}`;
     });
 
-    this.legend = chart.radarContainer.children.push(
-      am5.Legend.new(root, {
-        width: 150,
-        x: am5.percent(50),
-        y: -30
-      })
-    );
-    this.legend.labels.template.setAll({
-      fontSize: legendParam.legend_text_size + "px",
-      fill: legendParam.legend_text_color,
-      fontFamily: legendParam.legend_text_font
+    this.series_obj[`series${series_arr.length - 1}`].tooltipText =
+      "[bold]{categoryX}[/]" + tips;
+
+    chart.cursor = new am4charts.RadarCursor();
+    chart.cursor.lineX.strokeOpacity = 1;
+    chart.cursor.lineY.strokeOpacity = 0;
+
+    chart.legend = new am4charts.Legend();
+    this.legend_element = chart.legend;
+    this.legend_element.position = "right";
+    this.legend_element.labels.template.fill = legendParam.legend_text_color;
+    this.legend_element.labels.template.fontSize = legendParam.legend_text_size;
+    this.legend_element.labels.template.fontFamily =
+      legendParam.legend_text_font;
+
+    let eles = document.querySelectorAll("[aria-labelledby$=-title]");
+    eles.forEach(ele => {
+      ele.style.visibility = "hidden";
     });
-
-    let legend_arr = [];
-    for (let key in series_obj) {
-      legend_arr.push(series_obj[key]);
-    }
-
-    this.legend.data.setAll(legend_arr);
-    xAxis.data.setAll(chartData);
   };
 
   submitImg = () => {
@@ -661,16 +642,18 @@ class RadarAreaPlot extends Component {
     });
   });
 
-  downloadButton = () => {
-    let canvas = document.querySelector("#chartdiv canvas");
-    if (!canvas) {
-      message.warning("暂无数据！");
-      return;
-    }
-    let a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = "雷达面积图";
-    a.click();
+  downloadButton = value => {
+    const { width, height } = this.state;
+    const svg = document.querySelector("#chartdiv").querySelector("svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "雷达面积图",
+      type: value,
+      size: [width, height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
   };
 
   callBackFile = (obj, success) => {
@@ -782,10 +765,7 @@ class RadarAreaPlot extends Component {
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
-            <div
-              className="plot-content-img-box pci-img-am5"
-              id="plot-content-img-box"
-            >
+            <div className="plot-content-img-box" id="plot-content-img-box">
               <div
                 id="chartdiv"
                 style={{ height: height, width: width, paddingTop: "20px" }}
@@ -837,6 +817,18 @@ class RadarAreaPlot extends Component {
                     selectList: coloArr
                   }}
                 />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "opacity_scale",
+                    element_name: "透明度",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 1,
+                    step: 0.1
+                  }}
+                />
                 <ChartSelectPlot
                   {...{
                     param: chartParam,
@@ -851,12 +843,24 @@ class RadarAreaPlot extends Component {
                   {...{
                     param: chartParam,
                     param_name: "chartParam",
-                    name: "opacity_scale",
-                    element_name: "透明度",
+                    name: "inner_size",
+                    element_name: "内径大小",
                     formValueChange: this.formValueChange,
                     min: 0,
-                    max: 1,
-                    step: 0.1
+                    max: 100,
+                    step: 10
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "out_size",
+                    element_name: "外径大小",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 100,
+                    step: 10
                   }}
                 />
               </CommonSetList>

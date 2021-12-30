@@ -3,7 +3,7 @@ import * as am5 from "@amcharts/amcharts5";
 import * as am5radar from "@amcharts/amcharts5/radar";
 import * as am5xy from "@amcharts/amcharts5/xy";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
-import { message } from "antd";
+import { message, Input, Button } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
@@ -26,7 +26,8 @@ import {
   TagStyleComponent,
   ChartColorSelect,
   ChartSelectPlot,
-  getTokenFn
+  getTokenFn,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -96,7 +97,12 @@ class RingBarPlot extends Component {
       chartParam: {
         color_name: "first_color",
         color_name_bar: "fourth_color",
-        grid_style: "2,2"
+        grid_style: "2,2",
+        grid_opacity: 0.5,
+        inner_size: 40,
+        out_size: 65,
+        start_number: 0,
+        end_number: 0
       },
       xaxisParam: {
         x_text_color: "#000000",
@@ -126,7 +132,8 @@ class RingBarPlot extends Component {
       old_obj: {},
       category_color_bar: [],
       modalVisible_bar: false,
-      old_obj_bar: {}
+      old_obj_bar: {},
+      old_obj: {}
     };
     this.timeOut = null;
   }
@@ -348,12 +355,33 @@ class RingBarPlot extends Component {
     handleFetchGet("/plottool/common_sample/?plot_type=RingBarPlot").then(
       res => {
         if (res.data.code === 2000) {
+          const chartParam = this.state.chartParam;
           const data = res.data.data;
           const dataSource = dataReorganization(
             data.show_data.length > 51
               ? data.show_data.slice(0, 51)
               : data.show_data
           );
+          let all_arr = [],
+            all_data = [];
+          res.data.json.plot_data.data.forEach(item => {
+            for (let key in item) {
+              item[key].forEach(data => {
+                all_arr.push(data);
+              });
+            }
+          });
+          all_arr.forEach(item => {
+            item.forEach(data => {
+              if (!isNaN(data)) {
+                all_data.push(data);
+              }
+            });
+          });
+          let max_value = Math.max.apply(null, all_data);
+          let min_value = Math.min.apply(null, all_data);
+          chartParam.end_number = max_value;
+          chartParam.start_number = min_value;
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -363,6 +391,7 @@ class RingBarPlot extends Component {
               data: dataSource.data,
               error: "",
               submitState: 0,
+              chartParam: chartParam,
               chartData: res.data.json.plot_data || []
             },
             () => {
@@ -450,16 +479,23 @@ class RingBarPlot extends Component {
         if (name == "grid_style") {
           this.xRenderer.grid.template.setAll({
             location: 0.5,
-            strokeDasharray: chartParam.grid_style.split(",")
+            strokeDasharray: chartParam.grid_style.split(","),
+            strokeOpacity: chartParam.grid_opacity
           });
           this.yRenderer.grid.template.setAll({
-            strokeDasharray: chartParam.grid_style.split(",")
+            strokeDasharray: chartParam.grid_style.split(","),
+            strokeOpacity: chartParam.grid_opacity
           });
+        } else if (name == "start_number" || name == "end_number") {
         } else {
           this.createChart();
         }
       }
     }
+  };
+
+  submitClick = () => {
+    this.createChart();
   };
 
   colorSelectWrap = () => {
@@ -537,8 +573,8 @@ class RingBarPlot extends Component {
         panY: false,
         wheelX: "panX",
         wheelY: "zoomX",
-        innerRadius: am5.percent(40),
-        radius: am5.percent(65),
+        innerRadius: am5.percent(chartParam.inner_size),
+        radius: am5.percent(chartParam.out_size),
         startAngle: 270 - 170,
         endAngle: 270 + 170
       })
@@ -556,7 +592,8 @@ class RingBarPlot extends Component {
     });
     this.xRenderer.grid.template.setAll({
       location: 0.5,
-      strokeDasharray: chartParam.grid_style.split(",")
+      strokeDasharray: chartParam.grid_style.split(","),
+      strokeOpacity: chartParam.grid_opacity
     });
     this.yRenderer = am5radar.AxisRendererRadial.new(root, {
       axisAngle: 90
@@ -568,7 +605,8 @@ class RingBarPlot extends Component {
       fill: yaxisParam.y_text_color
     });
     this.yRenderer.grid.template.setAll({
-      strokeDasharray: chartParam.grid_style.split(",")
+      strokeDasharray: chartParam.grid_style.split(","),
+      strokeOpacity: chartParam.grid_opacity
     });
     let categoryAxis = chart.xAxes.push(
       am5xy.CategoryAxis.new(root, {
@@ -578,29 +616,12 @@ class RingBarPlot extends Component {
       })
     );
 
-    let all_arr = [],
-      all_data = [];
-    chartData.data.forEach(item => {
-      for (let key in item) {
-        item[key].forEach(data => {
-          all_arr.push(data);
-        });
-      }
-    });
-    all_arr.forEach(item => {
-      item.forEach(data => {
-        if (!isNaN(data)) {
-          all_data.push(data);
-        }
-      });
-    });
-    let max_value = Math.max.apply(null, all_data);
-    let min_value = Math.min.apply(null, all_data);
+    console.log(Number(chartParam.start_number));
 
     let valueAxis = chart.yAxes.push(
       am5xy.ValueAxis.new(root, {
-        min: min_value,
-        max: max_value,
+        min: Number(chartParam.start_number),
+        max: Number(chartParam.end_number),
         // extraMax: 0.1,
         renderer: this.yRenderer
       })
@@ -788,6 +809,27 @@ class RingBarPlot extends Component {
     handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
+          let all_arr = [],
+            all_data = [],
+            chartParam = this.state.chartParam;
+          res.data.plot_data.plot_data.data.forEach(item => {
+            for (let key in item) {
+              item[key].forEach(data => {
+                all_arr.push(data);
+              });
+            }
+          });
+          all_arr.forEach(item => {
+            item.forEach(data => {
+              if (!isNaN(data)) {
+                all_data.push(data);
+              }
+            });
+          });
+          let max_value = Math.max.apply(null, all_data);
+          let min_value = Math.min.apply(null, all_data);
+          chartParam.end_number = max_value;
+          chartParam.start_number = min_value;
           this.setState(
             {
               submitState: 1,
@@ -795,6 +837,7 @@ class RingBarPlot extends Component {
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
+              chartParam: chartParam,
               chartData: res.data.plot_data.plot_data || []
             },
             () => {
@@ -858,7 +901,8 @@ class RingBarPlot extends Component {
       plot_file_path: stateValue.plot_file_path,
       tab: stateValue.tab,
       chartOpen: stateValue.chartOpen,
-      old_obj: stateValue.old_obj
+      old_obj: stateValue.old_obj,
+      old_obj_bar: stateValue.old_obj_bar
     };
     setItem("RingBarPlot", plotparams);
   };
@@ -961,7 +1005,7 @@ class RingBarPlot extends Component {
         chartParam: chartParam,
         modalVisible_bar: false,
         category_color_bar: old_obj.category_color,
-        old_obj: old_obj
+        old_obj_bar: old_obj
       },
       () => {
         this.resizeChange();
@@ -1122,6 +1166,85 @@ class RingBarPlot extends Component {
                     formValueChange: this.formValueChange
                   }}
                 />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "grid_opacity",
+                    element_name: "网格线透明度",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 1,
+                    step: 0.1
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "inner_size",
+                    element_name: "内径大小",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 100,
+                    step: 10
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "out_size",
+                    element_name: "外径大小",
+                    formValueChange: this.formValueChange,
+                    min: 0,
+                    max: 100,
+                    step: 10
+                  }}
+                />
+                <div
+                  className="chart-color cancel-border-bottom"
+                  style={{ marginTop: "30px", paddingBottom: 0 }}
+                >
+                  <div className="chart-style-item1 new-chart-title">
+                    Y轴范围
+                  </div>
+                  <div className="chart-style-item2">
+                    <Input
+                      value={chartParam.start_number}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "start_number",
+                          "chartParam"
+                        )
+                      }
+                      style={{ width: "70px", fontSize: "12px" }}
+                      className="caption-item2"
+                    />
+                    <span style={{ marginRight: "10px", marginLeft: "10px" }}>
+                      —
+                    </span>
+                    <Input
+                      value={chartParam.end_number}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "end_number",
+                          "chartParam"
+                        )
+                      }
+                      style={{ width: "70px", fontSize: "12px" }}
+                      className="caption-item2"
+                    />
+                    <Button
+                      style={{ marginLeft: "5px", height: "35px" }}
+                      onClick={this.submitClick}
+                    >
+                      确定
+                    </Button>
+                  </div>
+                </div>
               </CommonSetList>
 
               <CommonSetList
