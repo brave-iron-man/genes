@@ -180,12 +180,13 @@ const auditObj = {
   TR: [
     { name: "徐晶晶" },
     { name: "马培培" },
-    { name: "陈元美" },
-    { name: "李天然" },
-    { name: "鲁甜" },
+    // { name: "陈元美" },
+    // { name: "李天然" },
+    // { name: "鲁甜" },
     { name: "陈晓婷" },
-    { name: "焦秋实" },
-    { name: "康兴宇" }
+    { name: "王杰" }
+    // { name: "焦秋实" },
+    // { name: "康兴宇" }
   ]
 };
 const NewProject = props => {
