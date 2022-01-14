@@ -622,7 +622,7 @@ class MetabolicPathway extends Component {
       .text(xAxisSet.x_title)
       .attr("text-anchor", "middle")
       .attr("fill", xAxisSet.x_title_color)
-      .attr("font-family", themeSet.x_title_font)
+      .attr("font-family", xAxisSet.x_title_font)
       .attr("font-size", xAxisSet.x_title_size);
 
     svg
@@ -636,9 +636,9 @@ class MetabolicPathway extends Component {
       .text(yAxisSet.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     //纵向的白色线条
     const line_arr = [];
@@ -700,7 +700,7 @@ class MetabolicPathway extends Component {
       .attr("y", 0 + 15)
       .attr("text-anchor", "middle")
       .attr("fill", xAxisSet.x_text_color)
-      .attr("font-family", xAxisSet.x_title_font)
+      .attr("font-family", xAxisSet.x_text_font)
       .attr("font-size", `${xAxisSet.x_text_size}`);
 
     svg
