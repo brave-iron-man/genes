@@ -36,6 +36,8 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
+const MetabolicPathwayPlotData = require("./MetabolicPathwayPlotData.json");
+console.log(MetabolicPathwayPlotData.plot_data);
 
 class MetabolicPathwayPlot extends Component {
   constructor(...props) {
@@ -59,13 +61,13 @@ class MetabolicPathwayPlot extends Component {
       themeState: false,
       xaxisState: false,
       yaxisState: false,
-      translate_num: 10, //第一条竖线距左端的距离
+      translate_num: 10,
       scale: 5,
       lineHeight: 2,
       cellHeight: 15,
       newChartData: [],
       maxLength_num: 6,
-      method: "counts", //abund counts
+      methods: "abund",
       chartParam: {
         color_name: "first_color",
         panel_color: "#cccccc"
@@ -104,113 +106,114 @@ class MetabolicPathwayPlot extends Component {
         left: 50,
         right: 10
       },
-      plot_data: [
-        {
-          group: "A",
-          detail: [
-            {
-              name: "one",
-              value: 2
-            },
-            {
-              name: "two",
-              value: 3
-            },
-            {
-              name: "three",
-              value: 2
-            },
-            {
-              name: "four",
-              value: 4
-            }
-          ]
-        },
-        {
-          group: "B",
-          detail: [
-            {
-              name: "five",
-              value: 6
-            },
-            {
-              name: "six",
-              value: 8
-            },
-            {
-              name: "seven",
-              value: 3
-            },
-            {
-              name: "eight",
-              value: 4
-            }
-          ]
-        },
-        {
-          group: "C",
-          detail: [
-            {
-              name: "five-ff",
-              value: 4
-            },
-            {
-              name: "six-32",
-              value: 1
-            },
-            {
-              name: "seven-12",
-              value: 5
-            },
-            {
-              name: "eight-44",
-              value: 2
-            }
-          ]
-        },
-        {
-          group: "D",
-          detail: [
-            {
-              name: "sasfive-ff",
-              value: 10
-            },
-            {
-              name: "sixas-32",
-              value: 9
-            },
-            {
-              name: "sevenasa-12",
-              value: 6
-            },
-            {
-              name: "eight-44assa",
-              value: 5
-            }
-          ]
-        },
-        {
-          group: "E",
-          detail: [
-            {
-              name: "121212-ff",
-              value: 7
-            },
-            {
-              name: "six1212as-32",
-              value: 14
-            },
-            {
-              name: "seven1221asa-12",
-              value: 12
-            },
-            {
-              name: "eig121ht-44assa",
-              value: 10
-            }
-          ]
-        }
-      ],
+      plot_data: MetabolicPathwayPlotData.plot_data,
+      // [
+      //   {
+      //     group: "A",
+      //     detail: [
+      //       {
+      //         name: "one",
+      //         value: 2
+      //       },
+      //       {
+      //         name: "two",
+      //         value: 3
+      //       },
+      //       {
+      //         name: "three",
+      //         value: 2
+      //       },
+      //       {
+      //         name: "four",
+      //         value: 4
+      //       }
+      //     ]
+      //   },
+      //   {
+      //     group: "B",
+      //     detail: [
+      //       {
+      //         name: "five",
+      //         value: 6
+      //       },
+      //       {
+      //         name: "six",
+      //         value: 8
+      //       },
+      //       {
+      //         name: "seven",
+      //         value: 3
+      //       },
+      //       {
+      //         name: "eight",
+      //         value: 4
+      //       }
+      //     ]
+      //   },
+      //   {
+      //     group: "C",
+      //     detail: [
+      //       {
+      //         name: "five-ff",
+      //         value: 4
+      //       },
+      //       {
+      //         name: "six-32",
+      //         value: 1
+      //       },
+      //       {
+      //         name: "seven-12",
+      //         value: 5
+      //       },
+      //       {
+      //         name: "eight-44",
+      //         value: 2
+      //       }
+      //     ]
+      //   },
+      //   {
+      //     group: "D",
+      //     detail: [
+      //       {
+      //         name: "sasfive-ff",
+      //         value: 10
+      //       },
+      //       {
+      //         name: "sixas-32",
+      //         value: 9
+      //       },
+      //       {
+      //         name: "sevenasa-12",
+      //         value: 6
+      //       },
+      //       {
+      //         name: "eight-44assa",
+      //         value: 5
+      //       }
+      //     ]
+      //   },
+      //   {
+      //     group: "E",
+      //     detail: [
+      //       {
+      //         name: "121212-ff",
+      //         value: 7
+      //       },
+      //       {
+      //         name: "six1212as-32",
+      //         value: 14
+      //       },
+      //       {
+      //         name: "seven1221asa-12",
+      //         value: 12
+      //       },
+      //       {
+      //         name: "eig121ht-44assa",
+      //         value: 10
+      //       }
+      //     ]
+      //   }
+      // ],
       chartOpen: true,
       category_color: [],
       modalVisible: false,
@@ -466,7 +469,7 @@ class MetabolicPathwayPlot extends Component {
     } else {
       this.updateMethod(param, name);
     }
-    this.updateFn(name);
+    this.updateFn();
   };
 
   updateMethodTag = type => {
@@ -570,14 +573,12 @@ class MetabolicPathwayPlot extends Component {
   updateFn = debounceOther(() => {
     // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
     //   if (res.data.code === 2000) {
-    //     const plot_data = res.data.plot_data;
     //     this.setState(
     //       {
     //         submitState: 1,
     //         submitTxt: "提交绘图",
     //         tab: 1,
     //         project_id: res.data.project_id,
-    //         plot_data: plot_data
     //       },
     //       () => {
     //         this.saveArg();
@@ -750,7 +751,7 @@ class MetabolicPathwayPlot extends Component {
     }
 
     const plotWidth =
-      (scale_arr.length <= 5 ? width * 0.15 : width * 0.06) * scale_arr.length +
+      (scale_arr.length <= 5 ? width * 0.09 : width * 0.06) * scale_arr.length +
       margin.left +
       margin.right +
       maxLength * maxLength_num +
@@ -767,7 +768,7 @@ class MetabolicPathwayPlot extends Component {
     this.state.plotWidth = plotWidth;
     this.state.plotHeight = plotHeight;
 
-    const scale_num = methods == "abund" ? width * 0.09 : width * 0.15;
+    const scale_num = methods == "abund" ? width * 0.05 : width * 0.15;
     const rect_height =
       newChartData.length * lineHeight +
       newChartData.length * cellHeight +
@@ -903,7 +904,7 @@ class MetabolicPathwayPlot extends Component {
       .attr("x", (d, i) => {
         return translate_num + i * scale_num;
       })
-      .attr("y", 0 + 15)
+      .attr("y", 15)
       .attr("text-anchor", "middle")
       .attr("fill", xaxisParam.x_text_color)
       .attr("font-family", xaxisParam.x_text_font)
@@ -934,10 +935,10 @@ class MetabolicPathwayPlot extends Component {
       .style("stroke-width", "2px");
 
     let sum_length = 0;
-    plot_data.forEach((item, index) => {
-      item["detailLength"] = item.detail.length;
+    plot_data.forEach(item => {
+      item.detailLength = item.detail.length;
       sum_length += item.detail.length;
-      item["prevLength"] = sum_length - item.detail.length;
+      item.prevLength = sum_length - item.detail.length;
     });
 
     let leftLineArr = [],
@@ -945,24 +946,24 @@ class MetabolicPathwayPlot extends Component {
     plot_data.forEach((item, index) => {
       let obj = {},
         rightRectObj = {};
-      item["prevSum"] =
+      item.prevSum =
         item.prevLength * (cellHeight + lineHeight) + index * cellHeight * 2;
-      obj["x"] = 0;
+      obj.x = 0;
       if (index > 0) {
-        obj["y"] =
+        obj.y =
           item.prevLength * (cellHeight + lineHeight) +
           (2 * index - 1) * cellHeight;
       } else {
-        obj["y"] = 0;
+        obj.y = 0;
       }
 
-      rightRectObj["rectOriginX"] = scale_arr.length * scale_num;
-      rightRectObj["rectOriginY"] =
+      rightRectObj.rectOriginX = scale_arr.length * scale_num;
+      rightRectObj.rectOriginY =
         item.prevLength * (cellHeight + lineHeight) + index * cellHeight * 2;
-      rightRectObj["rectWidth"] = scale_num;
-      rightRectObj["rectHeight"] =
+      rightRectObj.rectWidth = scale_num;
+      rightRectObj.rectHeight =
         item.detail.length * (cellHeight + lineHeight) + cellHeight;
-      rightRectObj["text"] = item.group;
+      rightRectObj.text = item.group;
 
       leftLineArr.push(obj);
       rightRectArr.push(rightRectObj);
@@ -998,23 +999,22 @@ class MetabolicPathwayPlot extends Component {
       item.detail.forEach((data, i) => {
         let obj = {},
           objScale = {};
-        obj["x"] = 0;
-        obj["y"] =
-          item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight;
-        obj["value"] = data.value;
-        obj["rectOriginX"] = translate_num;
-        obj["rectOriginY"] =
+        obj.x = 0;
+        obj.y = item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight;
+        obj.value = data.value;
+        obj.rectOriginX = translate_num;
+        obj.rectOriginY =
           item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight - 3;
-        obj["rectHeight"] = 8;
-        obj["rectWidth"] =
+        obj.rectHeight = 8;
+        obj.rectWidth =
           (data.value / scale_max) * (scale_num * (scale_arr.length - 1));
-        obj["colorIndex"] = index;
-        obj["name"] = data.name;
+        obj.colorIndex = index;
+        obj.name = data.name;
 
-        objScale["x"] = -scale;
-        objScale["y"] =
+        objScale.x = -scale;
+        objScale.y =
           item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight;
-        objScale["text"] = data.name;
+        objScale.text = data.name;
         leftLineArrOther.push(obj);
         leftScaleArr.push(objScale);
       });
@@ -1113,7 +1113,7 @@ class MetabolicPathwayPlot extends Component {
         return category_color[d.colorIndex].color;
       })
       .style("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .on("mouseover", e => {
         d3.select(".tip-new-container")
           .style("display", "block")
           .style("background", category_color[e.colorIndex].color)
@@ -1135,7 +1135,7 @@ class MetabolicPathwayPlot extends Component {
         d3.select(".name-tips").text(e.name);
         d3.select(".value-tips").text(e.value);
       })
-      .on("mouseout", function () {
+      .on("mouseout", () => {
         d3.select(".tip-new-container").style("display", "none");
       })
       .transition()

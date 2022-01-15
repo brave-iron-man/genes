@@ -332,6 +332,9 @@ const AsyncStackAreaPlot = asyncComponent(() =>
 const AsyncMetabolicPathwayPlot = asyncComponent(() =>
   import("../components/plot/MetabolicPathwayPlot")
 );
+const AsyncDifferentialPathwayPlot = asyncComponent(() =>
+  import("../components/plot/DifferentialPathwayPlot")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -633,6 +636,11 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/MetabolicPathwayPlot"
           component={AsyncMetabolicPathwayPlot}
+        />
+        <Route
+          exact
+          path="/chart/DifferentialPathwayPlot"
+          component={AsyncDifferentialPathwayPlot}
         />
       </Switch>
     );
