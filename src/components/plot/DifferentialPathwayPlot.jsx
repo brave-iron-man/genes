@@ -574,31 +574,23 @@ class DifferentialPathwayPlot extends Component {
         .attr("font-family", xaxisParam.x_text_font);
       if (name == "x_text_rotate") {
         const value = xaxisParam.x_text_rotate;
+        const element_constiner = d3
+          .select(".xAxis-container")
+          .selectAll("text");
+        const element_xAxis =
+          rotate_value === 0
+            ? element_constiner.attr("text-anchor", "middle")
+            : element_constiner.attr("text-anchor", "start");
         if (value === 45) {
-          d3.select(".xAxis-container")
-            .selectAll("text")
-            .attr("text-anchor", "start")
-            .attr("transform", `rotate(${value} ${0} ${0})`);
+          element_xAxis.attr("transform", `rotate(45 0 0)`);
         } else if (value === 0) {
-          d3.select(".xAxis-container")
-            .selectAll("text")
-            .attr("text-anchor", "middle")
-            .attr("transform", `rotate(${value} ${0} ${0})`);
+          element_xAxis.attr("transform", `rotate(0 0 0)`);
         } else if (value === 90) {
-          d3.select(".xAxis-container")
-            .selectAll("text")
-            .attr("text-anchor", "start")
-            .attr("transform", `rotate(${value} 2 32)`);
+          element_xAxis.attr("transform", `rotate(90 2 32)`);
         } else if (value === 30) {
-          d3.select(".xAxis-container")
-            .selectAll("text")
-            .attr("text-anchor", "start")
-            .attr("transform", `rotate(${value} 0 26)`);
+          element_xAxis.attr("transform", `rotate(30 0 26)`);
         } else {
-          d3.select(".xAxis-container")
-            .selectAll("text")
-            .attr("text-anchor", "start")
-            .attr("transform", `rotate(${value} 0 30)`);
+          element_xAxis.attr("transform", `rotate(${value} 0 30)`);
         }
       }
     } else if (type == "yaxisParam") {
@@ -962,31 +954,23 @@ class DifferentialPathwayPlot extends Component {
           .attr("font-family", xaxisParam.x_title_font);
       });
 
-    if (xaxisParam.x_text_rotate === 45) {
-      d3.select(".xAxis-container")
-        .selectAll("text")
-        .attr("text-anchor", "start")
-        .attr("transform", `rotate(${xaxisParam.x_text_rotate} ${0} ${0})`);
-    } else if (xaxisParam.x_text_rotate === 0) {
-      d3.select(".xAxis-container")
-        .selectAll("text")
-        .attr("text-anchor", "middle")
-        .attr("transform", `rotate(${xaxisParam.x_text_rotate} ${0} ${0})`);
-    } else if (xaxisParam.x_text_rotate === 90) {
-      d3.select(".xAxis-container")
-        .selectAll("text")
-        .attr("text-anchor", "start")
-        .attr("transform", `rotate(${xaxisParam.x_text_rotate} 2 32)`);
-    } else if (xaxisParam.x_text_rotate === 30) {
-      d3.select(".xAxis-container")
-        .selectAll("text")
-        .attr("text-anchor", "start")
-        .attr("transform", `rotate(${xaxisParam.x_text_rotate} 0 26)`);
+    const element_constiner = d3.select(".xAxis-container").selectAll("text");
+    const rotate_value = xaxisParam.x_text_rotate;
+    const element_xAxis =
+      rotate_value === 0
+        ? element_constiner.attr("text-anchor", "middle")
+        : element_constiner.attr("text-anchor", "start");
+
+    if (rotate_value === 45) {
+      element_xAxis.attr("transform", `rotate(45 0 0)`);
+    } else if (rotate_value === 0) {
+      element_xAxis.attr("transform", `rotate(0 0 0)`);
+    } else if (rotate_value === 90) {
+      element_xAxis.attr("transform", `rotate(90 2 32)`);
+    } else if (rotate_value === 30) {
+      element_xAxis.attr("transform", `rotate(30 0 26)`);
     } else {
-      d3.select(".xAxis-container")
-        .selectAll("text")
-        .attr("text-anchor", "start")
-        .attr("transform", `rotate(${xaxisParam.x_text_rotate} 0 30)`);
+      element_xAxis.attr("transform", `rotate(${rotate_value} 0 30)`);
     }
 
     svg
