@@ -177,7 +177,8 @@ const plotRoute = [
   "RoundStackBarPlot",
   "RingBarPlot",
   "RadarAreaPlot",
-  "BackgroundBarplot"
+  "BackgroundBarplot",
+  "ProvincialBubbleMap"
 ];
 // 绘图、云分析回退
 const goObj = {

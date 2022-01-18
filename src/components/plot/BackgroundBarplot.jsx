@@ -84,6 +84,36 @@ const singleLinear = [
   }
 ];
 
+const sortArr = [
+  {
+    name: "不排序",
+    value: "no"
+  },
+  {
+    name: "按数值",
+    value: "number"
+  },
+  {
+    name: "按名称",
+    value: "name"
+  }
+];
+
+const sortMethod = (data, value) => {
+  let category = [];
+  let plot_data = [];
+  data.sort((a, b) => {
+    return a[value] - b[value];
+  });
+  data.forEach(item => {
+    category.push(item.name);
+    plot_data.push(item.value);
+  });
+  return {
+    category,
+    plot_data
+  };
+};
 export default class BackgroundBarplot extends Component {
   state = {
     tab: 0,
@@ -100,10 +130,12 @@ export default class BackgroundBarplot extends Component {
 
     zoomIn: false,
     columns: [],
+    plotData: [],
     plot_data: [],
     category: [],
     linearArr: [],
     dataSource: [],
+    categoryOrigin: [],
     modalVisible: false,
 
     color_type: "single",
@@ -111,6 +143,7 @@ export default class BackgroundBarplot extends Component {
     linear_color: "first_color",
     bg_color: "#000",
     bg_opacity: 0.05,
+    sort_type: "no",
 
     main_title: "",
     main_title_size: 14,
@@ -197,8 +230,10 @@ export default class BackgroundBarplot extends Component {
               dataSource: tableObj.data,
               ...this.dataFn(linear_color),
               plot_file_path: data.data.data_path,
+              plotData: data.json.plot_data.data,
               plot_data: data.json.plot_data.data,
-              category: data.json.plot_data.category
+              category: data.json.plot_data.category,
+              categoryOrigin: data.json.plot_data.category
             };
           }
           obj.sample_path = data.data.data_path;
@@ -310,9 +345,11 @@ export default class BackgroundBarplot extends Component {
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
+              plotData: data.plot_data.plot_data.data,
               plot_data: data.plot_data.plot_data.data,
               ...this.dataFn(data.param_data.linear_color),
-              category: data.plot_data.plot_data.category
+              category: data.plot_data.plot_data.category,
+              categoryOrigin: data.plot_data.plot_data.category
             },
             () => {
               this.bgBarChart();
@@ -348,6 +385,7 @@ export default class BackgroundBarplot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
+
     handleFetchPostJson(api.common_plot, {
       data_file: plot_file_path,
       plot_name: "BackgroundBarplot",
@@ -362,8 +400,10 @@ export default class BackgroundBarplot extends Component {
           obj = {
             tab: 1,
             project_id: data.project_id,
+            plotData: data.plot_data.plot_data.data,
             plot_data: data.plot_data.plot_data.data,
-            category: data.plot_data.plot_data.category
+            category: data.plot_data.plot_data.category,
+            categoryOrigin: data.plot_data.plot_data.category
           };
           message.success("绘图成功！");
         } else {
@@ -443,7 +483,7 @@ export default class BackgroundBarplot extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    let { color_type } = this.state;
+    let { color_type, plotData, categoryOrigin } = this.state;
     if (color_type === "linear" && name === "linear_color") {
       let colors = heatMapColor[value];
       let linearArr = this.state.linearArr;
@@ -452,6 +492,24 @@ export default class BackgroundBarplot extends Component {
       obj = {
         linearArr
       };
+    } else if (name === "sort_type") {
+      let data = [];
+      plotData.forEach((item, index) => {
+        data.push({
+          name: categoryOrigin[index],
+          value: item
+        });
+      });
+      if (value === "no") {
+        obj = {
+          plot_data: JSON.parse(JSON.stringify(plotData)),
+          category: JSON.parse(JSON.stringify(categoryOrigin))
+        };
+      } else if (value === "number") {
+        obj = sortMethod(data, "value");
+      } else {
+        obj = sortMethod(data, "name");
+      }
     }
 
     this.setState(
@@ -815,6 +873,11 @@ export default class BackgroundBarplot extends Component {
         {
           ...obj,
           type: "bar",
+          label: {
+            show: true,
+            color: "#666",
+            position: "top"
+          },
           showBackground: true,
           backgroundStyle: {
             color: bg_color,
@@ -850,6 +913,7 @@ export default class BackgroundBarplot extends Component {
       linear_color,
       bg_color,
       bg_opacity,
+      sort_type,
 
       main_title,
       main_title_font,
@@ -1095,6 +1159,21 @@ export default class BackgroundBarplot extends Component {
                     inputWrapStyle={{
                       width: 225
                     }}
+                  />
+                  <RadioWordwrap
+                    value={sort_type}
+                    labelName="排序方式"
+                    radioArr={sortArr}
+                    radioStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value => this.selectChange(value, "sort_type")}
                   />
                 </Panel>
                 <Panel
