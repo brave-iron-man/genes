@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Button, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -47,7 +47,6 @@ class SequentialDenoising extends Component {
     super(props);
     this.state = {
       project_id: "",
-      // downloadOptions: [],
       downloadUrl: "",
       searchValue: "",
       plainOptions: [],
@@ -68,14 +67,14 @@ class SequentialDenoising extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "sans",
-        main_title_size: "14",
+        main_title_size: 14,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "",
         x_title_font: "sans",
-        x_title_size: "14",
-        x_text_size: "14",
+        x_title_size: 14,
+        x_text_size: 14,
         x_text_font: "sans",
         x_text_rotate: "0",
         x_title_color: "#000000",
@@ -84,8 +83,8 @@ class SequentialDenoising extends Component {
       yAxisSet: {
         y_title: "",
         y_title_font: "sans",
-        y_title_size: "14",
-        y_text_size: "14",
+        y_title_size: 14,
+        y_text_size: 14,
         y_text_font: "sans",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -119,7 +118,6 @@ class SequentialDenoising extends Component {
               originalData: originalResponse.data,
               columns_backend: originalResponse.columns,
               plainOptions: originalResponse.plainOptions,
-              // downloadOptions: res.data.table.down_table,
               dataSource: originalResponse.data,
               loading: false,
               reSet: true
@@ -182,7 +180,7 @@ class SequentialDenoising extends Component {
         selected[i] = false;
       }
     }
-    chartSet["type"] = selectedVale[selected.indexOf(true)];
+    chartSet.type = selectedVale[selected.indexOf(true)];
     this.setState({
       selected: selected,
       chartSet: chartSet
@@ -202,7 +200,7 @@ class SequentialDenoising extends Component {
 
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
-    chartSet["add_grid"] = value;
+    chartSet.add_grid = value;
     this.setState({
       chartSet: chartSet
     });
@@ -228,27 +226,27 @@ class SequentialDenoising extends Component {
 
     if (obj_name === "themeSet") {
       type === "font"
-        ? (themeSet["main_title_font"] = value)
-        : (themeSet["main_title_size"] = value);
+        ? (themeSet.main_title_font = value)
+        : (themeSet.main_title_size = value);
     } else if (obj_name === "xAxisSet") {
       style === "title"
         ? type === "font"
-          ? (xAxisSet["x_title_font"] = value)
-          : (xAxisSet["x_title_size"] = value)
+          ? (xAxisSet.x_title_font = value)
+          : (xAxisSet.x_title_size = value)
         : style === "tag"
         ? type === "font"
-          ? (xAxisSet["x_text_font"] = value)
-          : (xAxisSet["x_text_size"] = value)
+          ? (xAxisSet.x_text_font = value)
+          : (xAxisSet.x_text_size = value)
         : "";
     } else {
       style === "title"
         ? type === "font"
-          ? (yAxisSet["y_title_font"] = value)
-          : (yAxisSet["y_title_size"] = value)
+          ? (yAxisSet.y_title_font = value)
+          : (yAxisSet.y_title_size = value)
         : style === "tag"
         ? type === "font"
-          ? (yAxisSet["y_text_font"] = value)
-          : (yAxisSet["y_text_size"] = value)
+          ? (yAxisSet.y_text_font = value)
+          : (yAxisSet.y_text_size = value)
         : "";
     }
   };
@@ -338,7 +336,6 @@ class SequentialDenoising extends Component {
       columns,
       plainOptions,
       dataSource,
-      // downloadOptions,
       loading,
       reSet,
       selected,
@@ -353,53 +350,10 @@ class SequentialDenoising extends Component {
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="序列去噪或聚类"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    图(Figures)
-                  </span>
-                }
-                key="firstTab"
-              >
-                <div className="project-overview"> */}
-              {/* <div className="image-container">
-                  <div
-                    className="no-image-container"
-                  >
-                    <img
-                      className="no-image"
-                      src={require("../../../image/no_image.png")}
-                    />
-                    <div className="bottom-text">暂无图片</div>
-                  </div>
-                  </div> */}
-
-              {/* <div
-                    style={{
-                      position: "absolute",
-                      left: "50%",
-                      top: "50%",
-                      transform: "translate(-50%, -50%)",
-                      textAlign: "center"
-                    }}
-                  >
-                    <img
-                      style={{ width: 200 }}
-                      src={require("../../../image/no_image.png")}
-                    />
-                    <div>暂无图片</div>
-                  </div>
-                </div>
-              </TabPane> */}
               <TabPane
                 tab={
                   <span>
@@ -418,7 +372,6 @@ class SequentialDenoising extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
@@ -456,15 +409,6 @@ class SequentialDenoising extends Component {
                     暂无设置
                   </div>
                 </div>
-                {/* <div className="button-container"> */}
-                {/* <Button
-                    disabled
-                    className="form-content-button"
-                    onClick={this.submitClick}
-                  >
-                    运行
-                  </Button> */}
-                {/* </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
@@ -655,14 +599,6 @@ class SequentialDenoising extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div className="update-chart-container">
-                    <div className="button-element">
-                      <Icon type="loading" /> 绘图中
-                    </div>
-                    <div className="button-element" >
-                      更新绘图
-                    </div>
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

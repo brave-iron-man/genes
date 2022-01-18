@@ -70,14 +70,14 @@ class AbundanceGradeCurve extends Component {
       themeSet: {
         main_title: "Rank Abundance Curve",
         main_title_font: "Arial",
-        main_title_size: "13",
+        main_title_size: 13,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "OTU Rank",
         x_title_font: "Arial",
-        x_title_size: "13",
-        x_text_size: "13",
+        x_title_size: 13,
+        x_text_size: 13,
         x_text_font: "Arial",
         x_text_rotate: "0",
         x_title_color: "#000000",
@@ -86,8 +86,8 @@ class AbundanceGradeCurve extends Component {
       yAxisSet: {
         y_title: "OTU Abundance",
         y_title_font: "Arial",
-        y_title_size: "13",
-        y_text_size: "13",
+        y_title_size: 13,
+        y_text_size: 13,
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -274,7 +274,7 @@ class AbundanceGradeCurve extends Component {
 
   radioChartChange = value => {
     const { chartSet, margin, colorGroupArr, samplesArr } = this.state;
-    chartSet["display_method"] = value;
+    chartSet.display_method = value;
 
     let groupDetail, columnLength, legend_max_length;
     if (value === "group") {
@@ -309,14 +309,14 @@ class AbundanceGradeCurve extends Component {
     groupDetail.arr.forEach((item, index) => {
       if (index == 0) {
         if (columnLength <= item.all) {
-          margin["right"] = item.marginRight + 25;
+          margin.right = item.marginRight + 25;
         }
       } else {
         if (
           columnLength > groupDetail.arr[index - 1].all &&
           columnLength <= item.all
         ) {
-          margin["right"] = item.marginRight + 25;
+          margin.right = item.marginRight + 25;
         }
       }
     });
@@ -336,7 +336,7 @@ class AbundanceGradeCurve extends Component {
 
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
-    chartSet["add_grid"] = value;
+    chartSet.add_grid = value;
     this.setState(
       {
         chartSet: chartSet,
@@ -379,29 +379,29 @@ class AbundanceGradeCurve extends Component {
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         main_title_text.attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         main_title_text.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
         let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xAxis_text.attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xAxis_text.attr("font-size", value);
         }
       }
@@ -409,19 +409,19 @@ class AbundanceGradeCurve extends Component {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yAxis_title_text.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yAxis_title_text.attr("font-size", value);
         }
       } else {
         let yAxis_text = d3.selectAll(".yAxis-text");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yAxis_text.attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yAxis_text.attr("font-size", value);
         }
       }
@@ -571,7 +571,7 @@ class AbundanceGradeCurve extends Component {
           .attr("class", "xAxis-text")
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
-          .attr("font-family", xAxisSet.x_title_font);
+          .attr("font-family", xAxisSet.x_text_font);
         g.selectAll(".tick").selectAll("line").attr("stroke", grid_color);
       });
     svg
@@ -618,9 +618,9 @@ class AbundanceGradeCurve extends Component {
       .text(xAxisSet.x_title)
       .attr("class", "xAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", xAxisSet.x_title_color)
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font);
 
     svg
       .append("g")
@@ -644,9 +644,9 @@ class AbundanceGradeCurve extends Component {
       })
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     let lineGenOrigin = d3
       .line()
@@ -935,14 +935,14 @@ class AbundanceGradeCurve extends Component {
             groupArr = [],
             samplesArr = [];
           chartData.forEach(item => {
-            item["spot"] = [];
+            item.spot = [];
             groupArr.push(item.group);
             samplesArr.push(item.name);
             item.data.forEach((data, index) => {
               const obj = {};
-              obj["x"] = index;
-              obj["y"] = data;
-              item["spot"].push(obj);
+              obj.x = index;
+              obj.y = data;
+              item.spot.push(obj);
               newChartData.push(data);
             });
           });
@@ -987,14 +987,14 @@ class AbundanceGradeCurve extends Component {
           groupDetail.arr.forEach((item, index) => {
             if (index == 0) {
               if (columnLength <= item.all) {
-                margin["right"] = item.marginRight + 25;
+                margin.right = item.marginRight + 25;
               }
             } else {
               if (
                 columnLength > groupDetail.arr[index - 1].all &&
                 columnLength <= item.all
               ) {
-                margin["right"] = item.marginRight + 25;
+                margin.right = item.marginRight + 25;
               }
             }
           });

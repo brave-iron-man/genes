@@ -415,7 +415,7 @@ class AlphaIndex extends Component {
 
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
-    chartSet["add_grid"] = value;
+    chartSet.add_grid = value;
     this.setState({
       chartSet: chartSet
     });
@@ -437,41 +437,41 @@ class AlphaIndex extends Component {
     if (obj_name === "themeSet") {
       if (style === "title") {
         if (type === "font") {
-          themeSet["main_title_font"] = value;
+          themeSet.main_title_font = value;
         } else {
-          themeSet["main_title_size"] = value;
+          themeSet.main_title_size = value;
         }
       } else {
         if (type === "font") {
-          themeSet["subtitle_font"] = value;
+          themeSet.subtitle_font = value;
         } else {
-          themeSet["subtitle_size"] = value;
+          themeSet.subtitle_size = value;
         }
       }
     } else if (obj_name === "xAxisSet") {
       if (type === "font") {
-        xAxisSet["x_text_font"] = value;
+        xAxisSet.x_text_font = value;
       } else {
-        xAxisSet["x_text_size"] = value;
+        xAxisSet.x_text_size = value;
       }
     } else if (obj_name === "yAxisSet") {
       if (type === "font") {
-        yAxisSet["y_text_font"] = value;
+        yAxisSet.y_text_font = value;
       } else {
-        yAxisSet["y_text_size"] = value;
+        yAxisSet.y_text_size = value;
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
+          legendSet.legend_title_font = value;
         } else {
-          legendSet["legend_title_size"] = value;
+          legendSet.legend_title_size = value;
         }
       } else {
         if (type === "font") {
-          legendSet["legend_text_font"] = value;
+          legendSet.legend_text_font = value;
         } else {
-          legendSet["legend_text_size"] = value;
+          legendSet.legend_text_size = value;
         }
       }
     }
@@ -612,10 +612,10 @@ class AlphaIndex extends Component {
       isGroup = true;
     }
     arr.forEach(item => {
-      item["statusArr"] = [];
+      item.statusArr = [];
       item.list.forEach(data => {
         if (data.status) {
-          item["statusArr"].push(true);
+          item.statusArr.push(true);
         }
       });
     });
@@ -624,7 +624,7 @@ class AlphaIndex extends Component {
     });
 
     const chartSetBack_up = { ...chartSet };
-    chartSetBack_up["color_name"] = colorArr[chartSet["color_name"]];
+    chartSetBack_up.color_name = colorArr[chartSet["color_name"]];
     let chartObj = Object.assign(
       {},
       chartSetBack_up,
@@ -793,7 +793,7 @@ class AlphaIndex extends Component {
     });
 
     const chartSetBack_up = { ...chartSet };
-    chartSetBack_up["color_name"] = colorArr[chartSet["color_name"]];
+    chartSetBack_up.color_name = colorArr[chartSet["color_name"]];
     let params = {
       project_id: this.state.project_id,
       record: recordValue === "origin" ? null : recordValue,

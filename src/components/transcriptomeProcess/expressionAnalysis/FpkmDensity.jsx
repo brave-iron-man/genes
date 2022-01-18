@@ -418,43 +418,43 @@ class FpkmDensity extends Component {
     if (obj_name === "themeSet") {
       if (style === "title") {
         if (type === "font") {
-          themeSet["main_title_font"] = value;
+          themeSet.main_title_font = value;
         } else {
-          themeSet["main_title_size"] = value;
+          themeSet.main_title_size = value;
         }
       } else {
         if (type === "font") {
-          themeSet["subtitle_font"] = value;
+          themeSet.subtitle_font = value;
         } else {
-          themeSet["subtitle_size"] = value;
+          themeSet.subtitle_size = value;
         }
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
         }
       } else {
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
         }
       } else {
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
         }
       }
     }

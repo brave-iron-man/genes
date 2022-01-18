@@ -83,14 +83,14 @@ class SparseCurve extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "13",
+        main_title_size: 13,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: "13",
-        x_text_size: "13",
+        x_title_size: 13,
+        x_text_size: 13,
         x_text_font: "Arial",
         x_text_rotate: "0",
         x_title_color: "#000000",
@@ -99,8 +99,8 @@ class SparseCurve extends Component {
       yAxisSet: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: "13",
-        y_text_size: "13",
+        y_title_size: 13,
+        y_text_size: 13,
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -109,10 +109,10 @@ class SparseCurve extends Component {
         legend_title: "",
         legend_title_color: "#000000",
         legend_title_font: "Arial",
-        legend_title_size: "12",
+        legend_title_size: 12,
         legend_text_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12"
+        legend_text_size: 12
       },
       width: 0,
       height: 0,
@@ -290,7 +290,7 @@ class SparseCurve extends Component {
 
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
-    chartSet["add_border"] = value;
+    chartSet.add_border = value;
     this.setState(
       {
         chartSet: chartSet
@@ -336,29 +336,29 @@ class SparseCurve extends Component {
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         main_title_text.attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         main_title_text.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
         let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xAxis_text.attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xAxis_text.attr("font-size", value);
         }
       }
@@ -366,37 +366,37 @@ class SparseCurve extends Component {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yAxis_title_text.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yAxis_title_text.attr("font-size", value);
         }
       } else {
         let yAxis_text = d3.selectAll(".yAxis-text");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yAxis_text.attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yAxis_text.attr("font-size", value);
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
+          legendSet.legend_title_font = value;
           d3.select(".legend-title").attr("font-family", value);
         } else {
-          legendSet["legend_title_size"] = value;
+          legendSet.legend_title_size = value;
           d3.select(".legend-title").attr("font-size", value);
         }
       } else {
         if (type === "font") {
-          legendSet["legend_text_font"] = value;
+          legendSet.legend_text_font = value;
           d3.selectAll(".legend-text-details").attr("font-family", value);
         } else {
-          legendSet["legend_text_size"] = value;
+          legendSet.legend_text_size = value;
           d3.selectAll(".legend-text-details").attr("font-size", value);
         }
       }
@@ -524,14 +524,14 @@ class SparseCurve extends Component {
       groupDetail.arr.forEach((item, index) => {
         if (index == 0) {
           if (columnLength <= item.all) {
-            margin["right"] = item.marginRight + 30;
+            margin.right = item.marginRight + 30;
           }
         } else {
           if (
             columnLength > groupDetail.arr[index - 1].all &&
             columnLength <= item.all
           ) {
-            margin["right"] = item.marginRight + 30;
+            margin.right = item.marginRight + 30;
           }
         }
       });
@@ -656,9 +656,9 @@ class SparseCurve extends Component {
       .text(xAxisSet.x_title)
       .attr("class", "xAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", xAxisSet.x_title_color)
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font);
 
     svg
       .append("g")
@@ -673,9 +673,9 @@ class SparseCurve extends Component {
       .text(yAxisSet.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     let lineGenOrigin = d3
       .line()
@@ -715,16 +715,16 @@ class SparseCurve extends Component {
     });
 
     chartData.forEach(item => {
-      item["boxSpot"] = [];
+      item.boxSpot = [];
       item.boxValue.forEach(data => {
         const obj = {};
-        obj["x"] = xScale(data.x);
-        obj["y1"] = yScale(data.y1);
-        obj["y2"] = yScale(data.y2);
-        obj["y3"] = yScale(data.y3);
-        obj["y4"] = yScale(data.y4);
-        obj["y5"] = yScale(data.y5);
-        item["boxSpot"].push(obj);
+        obj.x = xScale(data.x);
+        obj.y1 = yScale(data.y1);
+        obj.y2 = yScale(data.y2);
+        obj.y3 = yScale(data.y3);
+        obj.y4 = yScale(data.y4);
+        obj.y5 = yScale(data.y5);
+        item.boxSpot.push(obj);
       });
     });
 
@@ -1156,22 +1156,22 @@ class SparseCurve extends Component {
           const depthArr = [],
             valueArr = [];
           chartData.forEach(item => {
-            item["lineValue"] = [];
-            item["boxValue"] = [];
+            item.lineValue = [];
+            item.boxValue = [];
             item.matrix.forEach(data => {
               const obj = {},
                 box_obj = {};
-              obj["x"] = data[0];
-              obj["y"] = data[3];
-              box_obj["x"] = data[0];
-              box_obj["y1"] = data[5];
-              box_obj["y2"] = data[4];
-              box_obj["y3"] = data[3];
-              box_obj["y4"] = data[2];
-              box_obj["y5"] = data[1];
+              obj.x = data[0];
+              obj.y = data[3];
+              box_obj.x = data[0];
+              box_obj.y1 = data[5];
+              box_obj.y2 = data[4];
+              box_obj.y3 = data[3];
+              box_obj.y4 = data[2];
+              box_obj.y5 = data[1];
 
-              item["lineValue"].push(obj);
-              item["boxValue"].push(box_obj);
+              item.lineValue.push(obj);
+              item.boxValue.push(box_obj);
               depthArr.push(data[0]);
               data.forEach((d, index) => {
                 if (index !== 0) {
@@ -1204,20 +1204,19 @@ class SparseCurve extends Component {
             legend_max_length //addRight 每组加上一个right
           );
           const columnLength = chartData.length;
-          console.log(groupDetail);
           groupDetail.arr.forEach((item, index) => {
             if (index == 0) {
               if (columnLength <= item.all) {
-                margin["right"] = item.marginRight + 30;
+                margin.right = item.marginRight + 30;
               } else {
-                margin["right"] = item.marginRight + 30;
+                margin.right = item.marginRight + 30;
               }
             } else {
               if (
                 columnLength > groupDetail.arr[index - 1].all &&
                 columnLength <= item.all
               ) {
-                margin["right"] = item.marginRight + 30;
+                margin.right = item.marginRight + 30;
               }
             }
           });

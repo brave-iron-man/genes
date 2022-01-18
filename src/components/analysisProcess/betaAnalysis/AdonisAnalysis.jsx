@@ -174,7 +174,6 @@ class AdonisAnalysis extends Component {
         <HeaderComponent
           firstTitle="Beta多样性分析"
           secondTitle="Adonis差异分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

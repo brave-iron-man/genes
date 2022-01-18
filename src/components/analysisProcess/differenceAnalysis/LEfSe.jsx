@@ -353,7 +353,7 @@ class LEfSe extends Component {
 
   radioChartChangeFirst = value => {
     const chartSet_first = this.state.chartSet_first;
-    chartSet_first["taxa_italic"] = value;
+    chartSet_first.taxa_italic = value;
     this.setState({
       chartSet_first: chartSet_first
     });
@@ -361,7 +361,7 @@ class LEfSe extends Component {
 
   radioChartChangeSecond = value => {
     const chartSet_second = this.state.chartSet_second;
-    chartSet_second["taxa_italic"] = value;
+    chartSet_second.taxa_italic = value;
     this.setState({
       chartSet_second: chartSet_second
     });
@@ -404,29 +404,29 @@ class LEfSe extends Component {
     if (obj_name === "themeSet_first") {
       if (style === "title") {
         if (type === "font") {
-          themeSet_first["main_title_font"] = value;
+          themeSet_first.main_title_font = value;
         } else {
-          themeSet_first["main_title_size"] = value;
+          themeSet_first.main_title_size = value;
         }
       } else {
         if (type === "font") {
-          themeSet_first["subtitle_font"] = value;
+          themeSet_first.subtitle_font = value;
         } else {
-          themeSet_first["subtitle_size"] = value;
+          themeSet_first.subtitle_size = value;
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet_first["legend_title_font"] = value;
+          legendSet_first.legend_title_font = value;
         } else {
-          legendSet_first["legend_title_size"] = value;
+          legendSet_first.legend_title_size = value;
         }
       } else {
         if (type === "font") {
-          legendSet_first["legend_text_font"] = value;
+          legendSet_first.legend_text_font = value;
         } else {
-          legendSet_first["legend_text_size"] = value;
+          legendSet_first.legend_text_size = value;
         }
       }
     }
@@ -437,29 +437,29 @@ class LEfSe extends Component {
     if (obj_name === "themeSet_second") {
       if (style === "title") {
         if (type === "font") {
-          themeSet_second["main_title_font"] = value;
+          themeSet_second.main_title_font = value;
         } else {
-          themeSet_second["main_title_size"] = value;
+          themeSet_second.main_title_size = value;
         }
       } else {
         if (type === "font") {
-          themeSet_second["subtitle_font"] = value;
+          themeSet_second.subtitle_font = value;
         } else {
-          themeSet_second["subtitle_size"] = value;
+          themeSet_second.subtitle_size = value;
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet_second["legend_title_font"] = value;
+          legendSet_second.legend_title_font = value;
         } else {
-          legendSet_second["legend_title_size"] = value;
+          legendSet_second.legend_title_size = value;
         }
       } else {
         if (type === "font") {
-          legendSet_second["legend_text_font"] = value;
+          legendSet_second.legend_text_font = value;
         } else {
-          legendSet_second["legend_text_size"] = value;
+          legendSet_second.legend_text_size = value;
         }
       }
     }
@@ -479,29 +479,29 @@ class LEfSe extends Component {
     if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
         }
       } else {
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
         }
       } else {
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
         }
       }
     }
@@ -588,7 +588,6 @@ class LEfSe extends Component {
         );
       });
     }
-
     if (key.includes("legendSet_first")) {
       this.setState({}, () => {
         this.bindColpickMethodsFirst(
@@ -732,8 +731,8 @@ class LEfSe extends Component {
       runBool
     } = this.state;
     if (runBool) return;
-    chartSet_first["lda"] = lda;
-    chartSet_second["lda"] = lda;
+    chartSet_first.lda = lda;
+    chartSet_second.lda = lda;
     let arr1 = [],
       arr2 = [];
     if (resultArr1 !== undefined) {
@@ -875,8 +874,7 @@ class LEfSe extends Component {
     }
 
     const chartSetBack_up_second = { ...chartSet_second };
-    chartSetBack_up_second["color_name"] =
-      colorArr[chartSet_second["color_name"]];
+    chartSetBack_up_second.color_name = colorArr[chartSet_second.color_name];
     const bar_plot = Object.assign(
       {},
       chartSetBack_up_second,
@@ -887,8 +885,7 @@ class LEfSe extends Component {
     );
 
     const chartSetBack_up_first = { ...chartSet_first };
-    chartSetBack_up_first["color_name"] =
-      colorArr[chartSet_first["color_name"]];
+    chartSetBack_up_first.color_name = colorArr[chartSet_first.color_name];
     const branch_plot = Object.assign(
       {},
       chartSetBack_up_first,
@@ -1085,7 +1082,7 @@ class LEfSe extends Component {
       params.record = value;
     }
     this.state.recordValue = value;
-    params["plot_type"] = this.state.selectValue == "first_image" ? 0 : 1;
+    params.plot_type = this.state.selectValue == "first_image" ? 0 : 1;
     this.sequence(params);
   };
 
@@ -1123,8 +1120,7 @@ class LEfSe extends Component {
     } = this.state;
 
     const chartSetBack_up_second = { ...chartSet_second };
-    chartSetBack_up_second["color_name"] =
-      colorArr[chartSet_second["color_name"]];
+    chartSetBack_up_second.color_name = colorArr[chartSet_second.color_name];
     const bar_plot = Object.assign(
       {},
       chartSetBack_up_second,
@@ -1135,8 +1131,7 @@ class LEfSe extends Component {
     );
 
     const chartSetBack_up_first = { ...chartSet_first };
-    chartSetBack_up_first["color_name"] =
-      colorArr[chartSet_first["color_name"]];
+    chartSetBack_up_first.color_name = colorArr[chartSet_first.color_name];
     const branch_plot = Object.assign(
       {},
       chartSetBack_up_first,
@@ -1249,7 +1244,7 @@ class LEfSe extends Component {
 
     const menuChart = (
       <Menu>
-        {chartList.map((item, index) => (
+        {chartList.map(item => (
           <Menu.Item key={item.value}>
             <div
               style={{
@@ -1270,7 +1265,6 @@ class LEfSe extends Component {
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="LEfSe分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -1300,7 +1294,6 @@ class LEfSe extends Component {
                       spinTime: 1000,
                       long_chapter: long_chapter,
                       chapter: chapter,
-                      // newPlan: newPlan,
                       recordValue: recordValue,
                       project_id: this.state.project_id,
                       recordSelect: this.recordSelect,
@@ -1313,10 +1306,10 @@ class LEfSe extends Component {
                       analysisType: "diversity",
                       reload: () => {
                         let params = {};
-                        params["project_id"] = this.state.project_id;
-                        params["record"] =
+                        params.project_id = this.state.project_id;
+                        params.record =
                           recordValue === "origin" ? null : recordValue;
-                        params["plot_type"] =
+                        params.plot_type =
                           this.state.selectValue == "first_image" ? 0 : 1;
                         this.sequence(params, "reload");
                       }

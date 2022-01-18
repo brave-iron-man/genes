@@ -94,14 +94,14 @@ class Volcano extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: "12",
-        x_text_size: "12",
+        x_title_size: 12,
+        x_text_size: 12,
         x_text_font: "Arial",
         x_title_color: "#000000",
         x_text_color: "#000000"
@@ -109,8 +109,8 @@ class Volcano extends Component {
       yAxisSet: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: "12",
-        y_text_size: "12",
+        y_title_size: 12,
+        y_text_size: 12,
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -118,10 +118,10 @@ class Volcano extends Component {
       legendSet: {
         legend_title: "",
         legend_title_font: "Arial",
-        legend_title_size: "12",
+        legend_title_size: 12,
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: 12,
         legend_text_color: "#000000"
       },
       chartData: [],
@@ -256,14 +256,14 @@ class Volcano extends Component {
             const { yAxisSet, selectValue, sigMethod, xAxisSet } = this.state;
             if (selectValue == "first-image") {
               if (sigMethod == "pvalue") {
-                yAxisSet["y_title"] = "-log10(pvalue)";
+                yAxisSet.y_title = "-log10(pvalue)";
               } else {
-                yAxisSet["y_title"] = "-log10(padjust)";
+                yAxisSet.y_title = "-log10(padjust)";
               }
-              xAxisSet["x_title"] = "log2(FoldChange)";
+              xAxisSet.x_title = "log2(FoldChange)";
             } else {
-              yAxisSet["y_title"] = "M";
-              xAxisSet["x_title"] = "A";
+              yAxisSet.y_title = "M";
+              xAxisSet.x_title = "A";
             }
             this.setState({
               yAxisSet: yAxisSet,
@@ -278,8 +278,8 @@ class Volcano extends Component {
   };
 
   getCompareDetail = params => {
-    params["project_id"] = this.state.project_id;
-    params["long_chapter"] = long_chapter;
+    params.project_id = this.state.project_id;
+    params.long_chapter = long_chapter;
     handleFetchPostJson("trans/volcano_rlist/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         this.setState({
@@ -316,14 +316,14 @@ class Volcano extends Component {
     });
     if (selectValue == "first-image") {
       if (sigMethod == "pvalue") {
-        yAxisSet["y_title"] = "-log10(pvalue)";
+        yAxisSet.y_title = "-log10(pvalue)";
       } else {
-        yAxisSet["y_title"] = "-log10(padjust)";
+        yAxisSet.y_title = "-log10(padjust)";
       }
-      xAxisSet["x_title"] = "log2(FoldChange)";
+      xAxisSet.x_title = "log2(FoldChange)";
     } else {
-      yAxisSet["y_title"] = "M";
-      xAxisSet["x_title"] = "A";
+      yAxisSet.y_title = "M";
+      xAxisSet.x_title = "A";
     }
 
     this.setState({
@@ -340,14 +340,14 @@ class Volcano extends Component {
     const { xAxisSet, yAxisSet, sigMethod } = this.state;
     if (value == "first-image") {
       if (sigMethod == "pvalue") {
-        yAxisSet["y_title"] = "-log10(pvalue)";
+        yAxisSet.y_title = "-log10(pvalue)";
       } else {
-        yAxisSet["y_title"] = "-log10(padjust)";
+        yAxisSet.y_title = "-log10(padjust)";
       }
-      xAxisSet["x_title"] = "log2(FoldChange)";
+      xAxisSet.x_title = "log2(FoldChange)";
     } else {
-      yAxisSet["y_title"] = "M";
-      xAxisSet["x_title"] = "A";
+      yAxisSet.y_title = "M";
+      xAxisSet.x_title = "A";
     }
     this.setState(
       {
@@ -363,7 +363,7 @@ class Volcano extends Component {
 
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
-    chartSet["add_border"] = value;
+    chartSet.add_border = value;
     this.setState(
       {
         chartSet: chartSet
@@ -408,29 +408,29 @@ class Volcano extends Component {
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         main_title_text.attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         main_title_text.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
         let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xAxis_text.attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xAxis_text.attr("font-size", value);
         }
       }
@@ -438,37 +438,37 @@ class Volcano extends Component {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yAxis_title_text.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yAxis_title_text.attr("font-size", value);
         }
       } else {
         let yAxis_text = d3.selectAll(".yAxis-text");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yAxis_text.attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yAxis_text.attr("font-size", value);
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
+          legendSet.legend_title_font = value;
           d3.select(".legend-title").attr("font-family", value);
         } else {
-          legendSet["legend_title_size"] = value;
+          legendSet.legend_title_size = value;
           d3.select(".legend-title").attr("font-size", value);
         }
       } else {
         if (type === "font") {
-          legendSet["legend_text_font"] = value;
+          legendSet.legend_text_font = value;
           d3.selectAll(".legend-text").attr("font-family", value);
         } else {
-          legendSet["legend_text_size"] = value;
+          legendSet.legend_text_size = value;
           d3.selectAll(".legend-text").attr("font-size", value);
         }
       }
@@ -718,7 +718,7 @@ class Volcano extends Component {
           .attr("class", "xAxis-text")
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
-          .attr("font-family", xAxisSet.x_title_font);
+          .attr("font-family", xAxisSet.x_text_font);
       });
     svg
       .append("g")
@@ -1063,11 +1063,11 @@ class Volcano extends Component {
           regulationArr = [];
         for (let key in dataSource) {
           let obj = {};
-          obj["name"] = key;
-          obj["A"] = dataSource[key]["A"];
-          obj["X"] = dataSource[key]["x"];
-          obj["Y"] = dataSource[key]["y"];
-          obj["Regu"] = dataSource[key]["Regu"];
+          obj.name = key;
+          obj.A = dataSource[key]["A"];
+          obj.X = dataSource[key]["x"];
+          obj.Y = dataSource[key]["y"];
+          obj.Regu = dataSource[key]["Regu"];
           regulationArr.push(dataSource[key]["Regu"]);
           chartData.push(obj);
         }

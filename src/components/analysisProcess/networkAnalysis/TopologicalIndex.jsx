@@ -225,7 +225,6 @@ class TopologicalIndex extends Component {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
             recordValue: res.data.rnumber
-            // updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,
@@ -390,11 +389,7 @@ class TopologicalIndex extends Component {
 
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="关联网络分析"
-          secondTitle="拓扑指数"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="关联网络分析" secondTitle="拓扑指数" />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <StorageReport

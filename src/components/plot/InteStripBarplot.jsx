@@ -1169,22 +1169,22 @@ class InteStripBarplot extends Component {
         let y4_detail = [...backup1];
 
         group_obj[group_detail] = {};
-        group_obj[group_detail]["x1"] = item;
-        group_obj[group_detail]["y1"] = backup1;
-        group_obj[group_detail]["x2"] = rightXArr[index];
-        group_obj[group_detail]["y2"] = backup2;
-        group_obj[group_detail]["x3"] = rightXArr[index];
-        group_obj[group_detail]["y3"] = y3_detail;
-        group_obj[group_detail]["x4"] = item;
-        group_obj[group_detail]["y4"] = y4_detail;
+        group_obj[group_detail].x1 = item;
+        group_obj[group_detail].y1 = backup1;
+        group_obj[group_detail].x2 = rightXArr[index];
+        group_obj[group_detail].y2 = backup2;
+        group_obj[group_detail].x3 = rightXArr[index];
+        group_obj[group_detail].y3 = y3_detail;
+        group_obj[group_detail].x4 = item;
+        group_obj[group_detail].y4 = y4_detail;
       });
 
       leftXArr.forEach((item, index) => {
         let group_detail = group_obj[`group${index + 1}`];
-        group_detail["y3"].shift();
-        group_detail["y4"].shift();
-        group_detail["y3"].push(params.y(0));
-        group_detail["y4"].push(params.y(0));
+        group_detail.y3.shift();
+        group_detail.y4.shift();
+        group_detail.y3.push(params.y(0));
+        group_detail.y4.push(params.y(0));
       });
 
       leftXArr.forEach((item, index) => {

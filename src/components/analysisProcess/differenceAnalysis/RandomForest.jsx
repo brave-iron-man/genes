@@ -387,7 +387,7 @@ class RandomForest extends Component {
 
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
-    chartSet["add_grid"] = value;
+    chartSet.add_grid = value;
     this.setState({
       chartSet: chartSet
     });
@@ -414,10 +414,10 @@ class RandomForest extends Component {
     const themeSet = this.state.themeSet;
     if (obj_name === "themeSet") {
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         d3.selectAll(".main-title-text").attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         d3.selectAll(".main-title-text").attr("font-size", value);
       }
     }
@@ -438,7 +438,7 @@ class RandomForest extends Component {
 
   radioChartChange = value => {
     const chartSet = this.state.chartSet;
-    chartSet["latin_italics"] = value;
+    chartSet.latin_italics = value;
     this.setState({
       chartSet: chartSet
     });
@@ -823,7 +823,7 @@ class RandomForest extends Component {
       .attr("transform", `translate(${width / 2} 25)`)
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
-      .attr("font-size", themeSet.main_title_size + "px")
+      .attr("font-size", themeSet.main_title_size)
       .attr("font-family", themeSet.main_title_font)
       .attr("fill", themeSet.main_title_color);
 
@@ -1048,7 +1048,7 @@ class RandomForest extends Component {
           let rectScaleMax = d3.max(dataMap.importanceData, d => {
             return d.value;
           });
-          margin["left"] = max * 10;
+          margin.left = max * 10;
           this.setState(
             {
               yLines: dataMap.yLabel,
@@ -1147,7 +1147,7 @@ class RandomForest extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };

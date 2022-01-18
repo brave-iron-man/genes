@@ -1522,12 +1522,12 @@ class KeggEnrichmentPlot extends Component {
 
     Pathway.forEach((item, index) => {
       let obj = {};
-      obj["y"] = yScale(item);
-      obj["x"] = xScale(rich[index]);
-      obj["color"] = colorScale(
+      obj.y = yScale(item);
+      obj.x = xScale(rich[index]);
+      obj.color = colorScale(
         chartParam.isPvalue ? Pvalue[index] : adjustPvalue[index]
       );
-      obj["number"] = (number[index] * point_size) / number_tip[2];
+      obj.number = (number[index] * point_size) / number_tip[2];
       point_data.push(obj);
     });
 

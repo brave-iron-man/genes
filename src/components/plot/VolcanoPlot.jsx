@@ -596,7 +596,7 @@ class VolcanoPlot extends Component {
     );
     plot_param.ylimit =
       parameterParam.ylimit === "" ? "None" : parameterParam.ylimit;
-    params["plot_param"] = plot_param;
+    params.plot_param = plot_param;
     handleFetchPut("/plottool/volcano/", params).then(res => {
       if (res.data.code === 2000) {
         const resource = res.data.plot_data;
@@ -730,11 +730,11 @@ class VolcanoPlot extends Component {
       regulationArr_other = [];
     for (let key in plot_data) {
       let obj = {};
-      obj["name"] = key;
-      obj["A"] = plot_data[key]["A"];
-      obj["X"] = plot_data[key]["x"];
-      obj["Y"] = plot_data[key]["y"];
-      obj["Regu"] = plot_data[key]["Regu"];
+      obj.name = key;
+      obj.A = plot_data[key]["A"];
+      obj.X = plot_data[key]["x"];
+      obj.Y = plot_data[key]["y"];
+      obj.Regu = plot_data[key]["Regu"];
       regulationArr_other.push(plot_data[key]["Regu"]);
       chartData.push(obj);
     }

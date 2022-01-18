@@ -676,7 +676,7 @@ class HeatMapPlot extends Component {
           margin.right = max_length * 10 + group_max_length * 16 + 100;
           margin.bottom = max_x_length * 10 + 80;
           let chartParam = this.state.chartParam;
-          chartParam["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+          chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
           this.setState(
             {
               yLines: data.yLabel,
@@ -1286,8 +1286,8 @@ class HeatMapPlot extends Component {
     let newXlinesArr = [];
     this.state.renameArr.forEach((item, index) => {
       let obj = {};
-      obj["old"] = xLines[index];
-      obj["new"] = item;
+      obj.old = xLines[index];
+      obj.new = item;
       newXlinesArr.push(obj);
     });
 
@@ -1313,7 +1313,7 @@ class HeatMapPlot extends Component {
       .attr("text-anchor", "end")
       .attr("fill", xaxisParam.x_text_color)
       .attr("font-family", xaxisParam.x_text_font)
-      .attr("font-size", xaxisParam.x_text_size + "px")
+      .attr("font-size", xaxisParam.x_text_size)
       .attr(
         "opacity",
         chartParam.show_name === "cols" || chartParam.show_name === "cols_rows"
@@ -1632,7 +1632,7 @@ class HeatMapPlot extends Component {
       .attr("text-anchor", "start")
       .attr("fill", legendParam.legend_text_color2)
       .attr("font-size", legendParam.legend_text_size2)
-      .attr("font-family", legendParam.legend_title_font2);
+      .attr("font-family", legendParam.legend_text_font2);
 
     svg
       .append("g")
@@ -1773,7 +1773,7 @@ class HeatMapPlot extends Component {
       for (let j = 0; j < outsideX1.length; j++) {
         let data = outsideX1[j];
         if (item.data.name === data.name) {
-          item["x"] = data.x;
+          item.x = data.x;
         }
       }
     }
@@ -1785,7 +1785,7 @@ class HeatMapPlot extends Component {
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
-            item["x"] =
+            item.x =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
                 2 +
               childrenArr[0]["x"];
@@ -1903,7 +1903,7 @@ class HeatMapPlot extends Component {
       for (let j = 0; j < outsideX2.length; j++) {
         let data = outsideX2[j];
         if (item.data.name === data.name) {
-          item["x"] = data.x;
+          item.x = data.x;
         }
       }
     }
@@ -1915,7 +1915,7 @@ class HeatMapPlot extends Component {
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
-            item["x"] =
+            item.x =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
                 2 +
               childrenArr[0]["x"];
@@ -2022,7 +2022,7 @@ class HeatMapPlot extends Component {
     });
     const resArr = all_arr.filter(item => !set.includes(item.id));
     resArr.forEach(item => {
-      item["isClick"] = false;
+      item.isClick = false;
     });
 
     let { xSelectedArr, ySelectedArr } = this.state;
@@ -2137,7 +2137,7 @@ class HeatMapPlot extends Component {
         item.children.forEach(d => {
           if (d.depth > 1 && d.children) {
             d.parent.children.forEach(data => {
-              data["isChildren"] = true;
+              data.isChildren = true;
             });
           }
         });

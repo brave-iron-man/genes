@@ -1258,8 +1258,8 @@ class CorrelationPlot extends Component {
     let newXlinesArr = [];
     this.state.renameArr.forEach((item, index) => {
       let obj = {};
-      obj["old"] = xLines[index];
-      obj["new"] = item;
+      obj.old = xLines[index];
+      obj.new = item;
       newXlinesArr.push(obj);
     });
 
@@ -1787,7 +1787,7 @@ class CorrelationPlot extends Component {
       for (let j = 0; j < outsideX1.length; j++) {
         let data = outsideX1[j];
         if (item.data.name === data.name) {
-          item["x"] = data.x;
+          item.x = data.x;
         }
       }
     }
@@ -1799,7 +1799,7 @@ class CorrelationPlot extends Component {
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
-            item["x"] =
+            item.x =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
                 2 +
               childrenArr[0]["x"];
@@ -1917,7 +1917,7 @@ class CorrelationPlot extends Component {
       for (let j = 0; j < outsideX2.length; j++) {
         let data = outsideX2[j];
         if (item.data.name === data.name) {
-          item["x"] = data.x;
+          item.x = data.x;
         }
       }
     }
@@ -1929,7 +1929,7 @@ class CorrelationPlot extends Component {
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
-            item["x"] =
+            item.x =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
                 2 +
               childrenArr[0]["x"];
@@ -2036,7 +2036,7 @@ class CorrelationPlot extends Component {
     });
     const resArr = all_arr.filter(item => !set.includes(item.id));
     resArr.forEach(item => {
-      item["isClick"] = false;
+      item.isClick = false;
     });
 
     let { xSelectedArr, ySelectedArr } = this.state;

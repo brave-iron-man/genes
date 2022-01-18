@@ -236,7 +236,6 @@ class ErrorLinePlot extends Component {
           plot_data.line.forEach(item => {
             originGroup.push(item.name);
           });
-          console.log(plot_data);
           let color_arr = valueArr[chartParam.color_name];
           const category_color_arr = getCategoryMethod(
             originGroup,

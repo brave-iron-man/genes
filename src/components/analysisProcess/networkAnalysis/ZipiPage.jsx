@@ -77,14 +77,14 @@ class ZipiPage extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "Among-module connectivity(Pi)",
         x_title_font: "Arial",
-        x_title_size: "12",
-        x_text_size: "12",
+        x_title_size: 12,
+        x_text_size: 12,
         x_text_font: "Arial",
         x_title_color: "#000000",
         x_text_color: "#000000"
@@ -92,8 +92,8 @@ class ZipiPage extends Component {
       yAxisSet: {
         y_title: "Within-module connectivity(Zi)",
         y_title_font: "Arial",
-        y_title_size: "12",
-        y_text_size: "12",
+        y_title_size: 12,
+        y_text_size: 12,
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -369,29 +369,29 @@ class ZipiPage extends Component {
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         main_title_text.attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         main_title_text.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
         let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xAxis_text.attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xAxis_text.attr("font-size", value);
         }
       }
@@ -399,19 +399,19 @@ class ZipiPage extends Component {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yAxis_title_text.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yAxis_title_text.attr("font-size", value);
         }
       } else {
         let yAxis_text = d3.selectAll(".yAxis-text");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yAxis_text.attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yAxis_text.attr("font-size", value);
         }
       }
@@ -564,7 +564,7 @@ class ZipiPage extends Component {
           .attr("class", "xAxis-text")
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
-          .attr("font-family", xAxisSet.x_title_font);
+          .attr("font-family", xAxisSet.x_text_font);
       });
     svg
       .append("g")
@@ -609,9 +609,9 @@ class ZipiPage extends Component {
       .text(xAxisSet.x_title)
       .attr("class", "xAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", xAxisSet.x_title_color)
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font);
 
     svg
       .append("g")
@@ -626,9 +626,9 @@ class ZipiPage extends Component {
       .text(yAxisSet.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     svg
       .append("g")
@@ -670,14 +670,14 @@ class ZipiPage extends Component {
     const lineArr = [];
     lineArr[0] = {};
     lineArr[1] = {};
-    lineArr[0]["x1"] = xScale(line[0]);
-    lineArr[0]["y1"] = height - margin.bottom;
-    lineArr[0]["x2"] = xScale(line[0]);
-    lineArr[0]["y2"] = margin.top;
-    lineArr[1]["x1"] = margin.left;
-    lineArr[1]["y1"] = yScale(line[1]);
-    lineArr[1]["x2"] = width - margin.right;
-    lineArr[1]["y2"] = yScale(line[1]);
+    lineArr[0].x1 = xScale(line[0]);
+    lineArr[0].y1 = height - margin.bottom;
+    lineArr[0].x2 = xScale(line[0]);
+    lineArr[0].y2 = margin.top;
+    lineArr[1].x1 = margin.left;
+    lineArr[1].y1 = yScale(line[1]);
+    lineArr[1].x2 = width - margin.right;
+    lineArr[1].y2 = yScale(line[1]);
 
     svg
       .append("g")
@@ -710,14 +710,14 @@ class ZipiPage extends Component {
     wordsArr[2] = {};
     wordsArr[3] = {};
 
-    wordsArr[0]["x"] = margin.left + 10;
-    wordsArr[0]["y"] = margin.top + 20;
-    wordsArr[1]["x"] = width - margin.right - 10;
-    wordsArr[1]["y"] = margin.top + 20;
-    wordsArr[2]["x"] = margin.left + 10;
-    wordsArr[2]["y"] = height - margin.bottom - 10;
-    wordsArr[3]["x"] = width - margin.right - 10;
-    wordsArr[3]["y"] = height - margin.bottom - 10;
+    wordsArr[0].x = margin.left + 10;
+    wordsArr[0].y = margin.top + 20;
+    wordsArr[1].x = width - margin.right - 10;
+    wordsArr[1].y = margin.top + 20;
+    wordsArr[2].x = margin.left + 10;
+    wordsArr[2].y = height - margin.bottom - 10;
+    wordsArr[3].x = width - margin.right - 10;
+    wordsArr[3].y = height - margin.bottom - 10;
 
     svg
       .append("g")
@@ -838,7 +838,7 @@ class ZipiPage extends Component {
           let index = store
             .getState()
             .paramData.param_record.findIndex(
-              (item, i) => item.record === res.data.rnumber
+              item => item.record === res.data.rnumber
             );
           if (
             res.data.is_async ||
