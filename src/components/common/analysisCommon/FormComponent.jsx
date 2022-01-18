@@ -757,8 +757,14 @@ class SelectIconColumnComponent extends Component {
   };
 
   render() {
-    const { value, labelName, disabled, colorsArr, labelClass, isValue } =
-      this.props;
+    const {
+      value,
+      labelName,
+      disabled,
+      colorsArr,
+      labelClass,
+      isValue
+    } = this.props;
     const colors = colorsArr && colorsArr.length ? colorsArr : coloArr;
     return (
       <div className="form-details">
@@ -1322,8 +1328,13 @@ class SelectOtherComponent extends Component {
 
 class ColpickComponent extends Component {
   render() {
-    const { bg_color, color_button, label_name, disabled, labelClass } =
-      this.props;
+    const {
+      bg_color,
+      color_button,
+      label_name,
+      disabled,
+      labelClass
+    } = this.props;
     return (
       <div className="form-details">
         <span
@@ -1530,8 +1541,13 @@ class RadioAnalysisComponent extends Component {
   };
 
   render() {
-    const { radioList, radioValue, labelName, isValue, isOtherStyle } =
-      this.props;
+    const {
+      radioList,
+      radioValue,
+      labelName,
+      isValue,
+      isOtherStyle
+    } = this.props;
     return (
       <div
         className={
@@ -1595,8 +1611,13 @@ class InputAddonAnalysisComponent extends Component {
   };
 
   render() {
-    const { inputValue, labelName, placeholder, leftTip, isDisabled } =
-      this.props;
+    const {
+      inputValue,
+      labelName,
+      placeholder,
+      leftTip,
+      isDisabled
+    } = this.props;
 
     return (
       <div className="element-detail">
@@ -3004,7 +3025,9 @@ class TextStyleComponent extends Component {
       : fontsize_list;
     return (
       <div>
-        <div className="third-title tag-common-plot">文本样式</div>
+        <div className="third-title tag-common-plot">
+          {this.props.element_title ? this.props.element_title : "文本样式"}
+        </div>
         <div className="caption">
           <div className="caption-item1 new-chart-title">标题</div>
           <Input
@@ -3077,7 +3100,7 @@ class TagStyleComponent extends Component {
     return (
       <div>
         <div className="third-title tag-common-plot" style={this.props.style}>
-          标签样式
+          {this.props.element_title ? this.props.element_title : "标签样式"}
         </div>
         <div className="family" style={this.props.styleOther}>
           <div className="family-item1 new-chart-title">字体</div>

@@ -939,9 +939,9 @@ class DifferentialPathway extends Component {
       .text(xAxisSet.x_title)
       .attr("class", "xAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", xAxisSet.x_title_color)
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font);
 
     svg
       .append("g")
@@ -956,9 +956,9 @@ class DifferentialPathway extends Component {
       .text(yAxisSet.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     svg
       .append("g")
@@ -1199,7 +1199,7 @@ class DifferentialPathway extends Component {
       .attr("class", "legend-group-title")
       .append("text")
       .text(legendSet.legend_title2)
-      .attr("fill", legendSet.legend_text_color2)
+      .attr("fill", legendSet.legend_title_color2)
       .attr("font-family", legendSet.legend_title_font2)
       .attr("font-size", legendSet.legend_title_size2);
 

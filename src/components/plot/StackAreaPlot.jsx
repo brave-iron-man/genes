@@ -3,6 +3,7 @@ import * as echarts from "echarts";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
 import {
   debounceOther,
@@ -10,7 +11,9 @@ import {
   dataReorganization,
   setItem,
   getItem,
-  removeItem
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
 } from "../../utils/tableMethods";
 import {
   TextStyleComponent,
@@ -33,7 +36,7 @@ import {
 } from "../../request/request";
 import $ from "jquery";
 
-class AreaStackGradient extends Component {
+class StackAreaPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -91,7 +94,11 @@ class AreaStackGradient extends Component {
       width: 0,
       height: 0,
       plot_data: [],
-      chartOpen: true
+      chartOpen: false,
+      category_color: [],
+      modalVisible: false,
+      old_obj: {},
+      gradientColor: []
     };
     this.timeOut = null;
     this.myChart = null;
@@ -99,10 +106,10 @@ class AreaStackGradient extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("AreaStackGradient")) {
+    if (getItem("StackAreaPlot")) {
       this.setState(
         {
-          ...getItem("AreaStackGradient")
+          ...getItem("StackAreaPlot")
         },
         () => {
           this.resizeChange();
@@ -173,7 +180,7 @@ class AreaStackGradient extends Component {
             plot_data: plot_data
           },
           () => {
-            this.resizeChange();
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -182,18 +189,63 @@ class AreaStackGradient extends Component {
     });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
+    let { plot_data, chartParam, category_color, old_obj } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            plot_data.lineData,
+            color_arr,
+            false,
+            "name"
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
         this.setState(
           {
             width: clientWidth,
             height: clientHeight
           },
           () => {
-            this.createChart();
+            const category_color = this.state.category_color;
+            let colorArr = [];
+            category_color.forEach(item => {
+              colorArr.push(item.color);
+            });
+            handleFetchPostJson("plottool/linear_gradient/", {
+              rgb_list: colorArr
+            }).then(res => {
+              this.setState(
+                {
+                  gradientColor: res.data
+                },
+                () => {
+                  this.createChart();
+                }
+              );
+            });
           }
         );
       }
@@ -236,12 +288,12 @@ class AreaStackGradient extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("AreaStackGradient");
+    removeItem("StackAreaPlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=RectangleTreePlot").then(
+    handleFetchGet("/plottool/common_sample/?plot_type=StackAreaPlot").then(
       res => {
         if (res.data.code === 2000) {
           const data = res.data.data;
@@ -263,7 +315,7 @@ class AreaStackGradient extends Component {
               plot_data: plot_data
             },
             () => {
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -323,16 +375,10 @@ class AreaStackGradient extends Component {
   };
 
   updateMethod = (type, name) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (type == "chartParam") {
       if (name == "color_name") {
-        this.createChart();
+        this.resizeChange("color_name");
       }
     } else if (type == "themeParam") {
       this.myChart.setOption({
@@ -459,7 +505,7 @@ class AreaStackGradient extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "AreaStackGradient";
+      params.plot_name = "StackAreaPlot";
     } else {
       params.project_id = project_id;
     }
@@ -493,7 +539,7 @@ class AreaStackGradient extends Component {
             },
             () => {
               this.saveArg();
-              this.resizeChange();
+              this.resizeChange("color_name");
             }
           );
         } else {
@@ -508,23 +554,23 @@ class AreaStackGradient extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   saveArg = () => {
@@ -543,21 +589,64 @@ class AreaStackGradient extends Component {
       plot_file_path: stateValue.plot_file_path,
       plot_data: stateValue.plot_data,
       chartOpen: stateValue.chartOpen,
-      tab: stateValue.tab
+      tab: stateValue.tab,
+      old_obj: stateValue.old_obj
     };
-    setItem("AreaStackGradient", plotparams);
+    setItem("StackAreaPlot", plotparams);
   };
 
   createChart = () => {
     const {
-      chartParam,
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam
+      legendParam,
+      plot_data,
+      category_color,
+      gradientColor
     } = this.state;
+    let colorArr = [],
+      lineArr = [],
+      seriesArr = [];
+    category_color.forEach(item => {
+      colorArr.push(item.color);
+      lineArr.push(item.name);
+    });
+    plot_data.lineData.forEach((item, index) => {
+      let obj = {
+        name: item.name,
+        type: "line",
+        stack: "Total",
+        smooth: true,
+        lineStyle: {
+          width: 0
+        },
+        showSymbol: false,
+        areaStyle: {
+          opacity: 1,
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            {
+              offset: 0,
+              color: gradientColor[index][1]
+            },
+            {
+              offset: 1,
+              color: gradientColor[index][0]
+            }
+          ])
+        },
+        emphasis: {
+          focus: "series"
+        },
+        data: item.data
+      };
+      seriesArr.push(obj);
+    });
+
+    const chartDom = document.getElementById("StackAreaPlot");
+    this.myChart = echarts.init(chartDom, null, { renderer: "svg" });
     let option = {
-      color: ["#80FFA5", "#00DDFF", "#37A2FF", "#FF0087", "#FFBF00"],
+      color: colorArr,
       tooltip: {
         trigger: "axis",
         axisPointer: {
@@ -579,7 +668,7 @@ class AreaStackGradient extends Component {
         }
       },
       legend: {
-        data: ["Line 1", "Line 2", "Line 3", "Line 4", "Line 5"],
+        data: lineArr,
         show: true,
         top: "middle",
         right: "10",
@@ -597,7 +686,7 @@ class AreaStackGradient extends Component {
         {
           type: "category",
           boundaryGap: false,
-          data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+          data: plot_data.category,
           name: xaxisParam.x_title,
           nameLocation: "middle",
           nameGap: 30,
@@ -632,157 +721,15 @@ class AreaStackGradient extends Component {
           }
         }
       ],
-      series: [
-        {
-          name: "Line 1",
-          type: "line",
-          stack: "Total",
-          smooth: true,
-          lineStyle: {
-            width: 0
-          },
-          showSymbol: false,
-          areaStyle: {
-            opacity: 0.8,
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              {
-                offset: 0,
-                color: "rgb(128, 255, 165)"
-              },
-              {
-                offset: 1,
-                color: "rgb(1, 191, 236)"
-              }
-            ])
-          },
-          emphasis: {
-            focus: "series"
-          },
-          data: [140, 232, 101, 264, 90, 340, 250]
-        },
-        {
-          name: "Line 2",
-          type: "line",
-          stack: "Total",
-          smooth: true,
-          lineStyle: {
-            width: 0
-          },
-          showSymbol: false,
-          areaStyle: {
-            opacity: 0.8,
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              {
-                offset: 0,
-                color: "rgb(0, 221, 255)"
-              },
-              {
-                offset: 1,
-                color: "rgb(77, 119, 255)"
-              }
-            ])
-          },
-          emphasis: {
-            focus: "series"
-          },
-          data: [120, 282, 111, 234, 220, 340, 310]
-        },
-        {
-          name: "Line 3",
-          type: "line",
-          stack: "Total",
-          smooth: true,
-          lineStyle: {
-            width: 0
-          },
-          showSymbol: false,
-          areaStyle: {
-            opacity: 0.8,
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              {
-                offset: 0,
-                color: "rgb(55, 162, 255)"
-              },
-              {
-                offset: 1,
-                color: "rgb(116, 21, 219)"
-              }
-            ])
-          },
-          emphasis: {
-            focus: "series"
-          },
-          data: [320, 132, 201, 334, 190, 130, 220]
-        },
-        {
-          name: "Line 4",
-          type: "line",
-          stack: "Total",
-          smooth: true,
-          lineStyle: {
-            width: 0
-          },
-          showSymbol: false,
-          areaStyle: {
-            opacity: 0.8,
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              {
-                offset: 0,
-                color: "rgb(255, 0, 135)"
-              },
-              {
-                offset: 1,
-                color: "rgb(135, 0, 157)"
-              }
-            ])
-          },
-          emphasis: {
-            focus: "series"
-          },
-          data: [220, 402, 231, 134, 190, 230, 120]
-        },
-        {
-          name: "Line 5",
-          type: "line",
-          stack: "Total",
-          smooth: true,
-          lineStyle: {
-            width: 0
-          },
-          showSymbol: false,
-          label: {
-            show: true,
-            position: "top"
-          },
-          areaStyle: {
-            opacity: 0.8,
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              {
-                offset: 0,
-                color: "rgb(255, 191, 0)"
-              },
-              {
-                offset: 1,
-                color: "rgb(224, 62, 76)"
-              }
-            ])
-          },
-          emphasis: {
-            focus: "series"
-          },
-          data: [220, 302, 181, 234, 210, 290, 150]
-        }
-      ]
+      series: seriesArr
     };
-    const chartDom = document.getElementById("AreaStackGradient");
-    this.myChart = echarts.init(chartDom, null, { renderer: "svg" });
+
     this.myChart.setOption(option);
+    this.myChart.resize();
   };
 
   downloadButton = value => {
-    const svg = document
-      .querySelector("#AreaStackGradient")
-      .querySelector("svg");
+    const svg = document.querySelector("#StackAreaPlot").querySelector("svg");
     svg.removeAttribute("style");
     const width = svg.clientWidth;
     const height = svg.clientHeight;
@@ -793,7 +740,7 @@ class AreaStackGradient extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "渐变堆叠图",
+      prefix: "渐变堆叠面积图",
       type: value,
       size: [width, height]
     }).then(res => {
@@ -832,6 +779,28 @@ class AreaStackGradient extends Component {
     }
   };
 
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -858,16 +827,33 @@ class AreaStackGradient extends Component {
       xaxisState,
       yaxisState,
       legendState,
-      downloadUrl
+      downloadUrl,
+      category_color,
+      modalVisible,
+      resetColor,
+      old_obj
     } = this.state;
 
     return (
       <div className="plot bar-plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="渐变堆叠图"
+              title="渐变堆叠面积图"
               helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
@@ -876,8 +862,8 @@ class AreaStackGradient extends Component {
 
             <div className="plot-content-img-box" id="plot-content-img-box">
               <div
-                className="AreaStackGradient"
-                id="AreaStackGradient"
+                className="StackAreaPlot"
+                id="StackAreaPlot"
                 style={{ width: width, height: height }}
               ></div>
             </div>
@@ -922,7 +908,9 @@ class AreaStackGradient extends Component {
                     param_name: "chartParam",
                     name: "color_name",
                     selectList: coloArr,
-                    formValueChange: this.formValueChange
+                    formValueChange: this.formValueChange,
+                    modalContent: this.modalContent,
+                    isModal: true
                   }}
                 />
               </CommonSetList>
@@ -1051,4 +1039,4 @@ class AreaStackGradient extends Component {
   }
 }
 
-export default AreaStackGradient;
+export default StackAreaPlot;

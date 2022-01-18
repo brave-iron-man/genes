@@ -323,15 +323,22 @@ const AsyncRingBarPlot = asyncComponent(() =>
 const AsyncRadarAreaPlot = asyncComponent(() =>
   import("../components/plot/RadarAreaPlot")
 );
-const AsyncAreaStackGradient = asyncComponent(() =>
-  import("../components/plot/AreaStackGradient")
-);
 const AsyncBackgroundBarplot = asyncComponent(() =>
   import("../components/plot/BackgroundBarplot")
 );
 const AsyncProvincialBubbleMap = asyncComponent(() =>
   import("../components/plot/ProvincialBubbleMap")
 );
+const AsyncStackAreaPlot = asyncComponent(() =>
+  import("../components/plot/StackAreaPlot")
+);
+const AsyncMetabolicPathwayPlot = asyncComponent(() =>
+  import("../components/plot/MetabolicPathwayPlot")
+);
+const AsyncDifferentialPathwayPlot = asyncComponent(() =>
+  import("../components/plot/DifferentialPathwayPlot")
+);
+
 class ChartRouter extends React.Component {
   render() {
     return (
@@ -620,13 +627,23 @@ class ChartRouter extends React.Component {
         />
         <Route
           exact
-          path="/chart/AreaStackGradient"
-          component={AsyncAreaStackGradient}
+          path="/chart/BackgroundBarplot"
+          component={AsyncBackgroundBarplot}
         />
         <Route
           exact
-          path="/chart/BackgroundBarplot"
-          component={AsyncBackgroundBarplot}
+          path="/chart/StackAreaPlot"
+          component={AsyncStackAreaPlot}
+        />
+        <Route
+          exact
+          path="/chart/MetabolicPathwayPlot"
+          component={AsyncMetabolicPathwayPlot}
+        />
+        <Route
+          exact
+          path="/chart/DifferentialPathwayPlot"
+          component={AsyncDifferentialPathwayPlot}
         />
         <Route
           exact

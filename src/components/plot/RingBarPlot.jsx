@@ -380,8 +380,8 @@ class RingBarPlot extends Component {
           });
           let max_value = Math.max.apply(null, all_data);
           let min_value = Math.min.apply(null, all_data);
-          chartParam.end_number = max_value;
-          chartParam.start_number = min_value;
+          chartParam.end_number = max_value + max_value * 0.1;
+          chartParam.start_number = min_value - min_value * 0.1;
           this.setState(
             {
               plot_file_path: data.data_path,
@@ -551,12 +551,9 @@ class RingBarPlot extends Component {
       category_color_bar,
       chartData
     } = this.state;
-
     am5.disposeAllRootElements();
     let root = am5.Root.new("chartdiv");
-    let startYear = Number(chartData.time[0]),
-      endYear = Number(chartData.time[chartData.time.length - 1]),
-      currentYear = Number(chartData.time[0]);
+    let currentYear = chartData.time;
 
     let colors = [];
     category_color.forEach(item => {
@@ -646,12 +643,11 @@ class RingBarPlot extends Component {
         dataField: "valueY"
       }
     ]);
-
-    let yearLabel = chart.radarContainer.children.push(
+    chart.radarContainer.children.push(
       am5.Label.new(root, {
         fontSize: labelParam.label_size,
         fontFamily: labelParam.label_font,
-        text: currentYear.toString(),
+        text: currentYear,
         centerX: am5.p50,
         centerY: am5.p50,
         fill: am5.color(labelParam.label_color)
@@ -671,7 +667,7 @@ class RingBarPlot extends Component {
           continentData.forEach(country => {
             let rawDataItem = { country: country[0] };
             for (let y = 1; y < country.length; y++) {
-              rawDataItem["value" + (startYear + y - 1)] = country[y];
+              rawDataItem["value" + currentYear] = country[y];
             }
             data.push(rawDataItem);
           });
@@ -720,76 +716,6 @@ class RingBarPlot extends Component {
         }
       });
     }
-
-    // Create controls
-    let container = chart.children.push(
-      am5.Container.new(root, {
-        y: am5.percent(1),
-        centerX: am5.p50,
-        x: am5.p50,
-        width: am5.percent(80),
-        layout: root.horizontalLayout
-      })
-    );
-
-    let playButton = container.children.push(
-      am5.Button.new(root, {
-        themeTags: ["play"],
-        centerY: am5.p50,
-        marginRight: 15,
-        icon: am5.Graphics.new(root, {
-          themeTags: ["icon"]
-        })
-      })
-    );
-
-    playButton.events.on("click", () => {
-      if (playButton.get("active")) {
-        slider.set("start", slider.get("start") + 0.0001);
-      } else {
-        slider.animate({
-          key: "start",
-          to: 1,
-          duration: 15000 * (1 - slider.get("start"))
-        });
-      }
-    });
-
-    let slider = container.children.push(
-      am5.Slider.new(root, {
-        orientation: "horizontal",
-        start: 0,
-        centerY: am5.p50
-      })
-    );
-
-    slider.on("start", start => {
-      if (start === 1) {
-        playButton.set("active", false);
-      }
-    });
-
-    slider.events.on("rangechanged", () => {
-      updateRadarData(
-        startYear + Math.round(slider.get("start", 0) * (endYear - startYear))
-      );
-    });
-
-    const updateRadarData = year => {
-      if (currentYear != year) {
-        currentYear = year;
-        yearLabel.set("text", currentYear.toString());
-        am5.array.each(series.dataItems, dataItem => {
-          let newValue = dataItem.dataContext["value" + year];
-          dataItem.set("valueY", newValue);
-          dataItem.animate({
-            key: "valueYWorking",
-            to: newValue,
-            duration: 500
-          });
-        });
-      }
-    };
   };
 
   submitImg = () => {
@@ -826,8 +752,8 @@ class RingBarPlot extends Component {
           });
           let max_value = Math.max.apply(null, all_data);
           let min_value = Math.min.apply(null, all_data);
-          chartParam.end_number = max_value;
-          chartParam.start_number = min_value;
+          chartParam.end_number = max_value + max_value * 0.1;
+          chartParam.start_number = min_value - min_value * 0.1;
           this.setState(
             {
               submitState: 1,
