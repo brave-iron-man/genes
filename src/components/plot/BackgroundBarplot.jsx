@@ -714,6 +714,7 @@ export default class BackgroundBarplot extends Component {
       zoomIn,
       columns,
       update,
+      plotData,
       category,
       linearArr,
       line_style,
@@ -730,6 +731,7 @@ export default class BackgroundBarplot extends Component {
       uploadState,
       isFontweight,
       plot_file_path,
+      categoryOrigin,
 
       ...other
     } = this.state;
