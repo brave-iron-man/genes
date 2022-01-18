@@ -203,8 +203,14 @@ class TranscriptomeOverview extends Component {
     const { state } = this.props.location;
     return (
       <div className="analysis-container">
-        <TranscriptomeHeaderComponent firstTitle="项目概况"  project_id={state && state.project_id} />
-        <div className="analysis-content tabs-transcriptome">
+        <TranscriptomeHeaderComponent
+          firstTitle="项目概况"
+          project_id={state && state.project_id}
+        />
+        <div
+          className="analysis-content tabs-transcriptome"
+          style={{ paddingLeft: "30px" }}
+        >
           <Tabs defaultActiveKey="1">
             <TabPane tab="项目信息" key="1">
               <div className="project-overview other-table-container">
@@ -266,7 +272,7 @@ class TranscriptomeOverview extends Component {
                     this.downLoadFile();
                   }}
                 >
-                  点击下载参考基因组序列文件
+                  点击下载注释文件
                 </a>
               </div>
             </TabPane>

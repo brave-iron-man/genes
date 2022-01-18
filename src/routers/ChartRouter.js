@@ -332,11 +332,11 @@ const AsyncProvincialBubbleMap = asyncComponent(() =>
 const AsyncStackAreaPlot = asyncComponent(() =>
   import("../components/plot/StackAreaPlot")
 );
-const AsyncMetabolicPathwayPlot = asyncComponent(() =>
-  import("../components/plot/MetabolicPathwayPlot")
+const AsyncHorizontalGroupBarPlot = asyncComponent(() =>
+  import("../components/plot/HorizontalGroupBarPlot")
 );
-const AsyncDifferentialPathwayPlot = asyncComponent(() =>
-  import("../components/plot/DifferentialPathwayPlot")
+const AsyncVerticalGroupBarPlot = asyncComponent(() =>
+  import("../components/plot/VerticalGroupBarPlot")
 );
 
 class ChartRouter extends React.Component {
@@ -637,13 +637,13 @@ class ChartRouter extends React.Component {
         />
         <Route
           exact
-          path="/chart/MetabolicPathwayPlot"
-          component={AsyncMetabolicPathwayPlot}
+          path="/chart/HorizontalGroupBarPlot"
+          component={AsyncHorizontalGroupBarPlot}
         />
         <Route
           exact
-          path="/chart/DifferentialPathwayPlot"
-          component={AsyncDifferentialPathwayPlot}
+          path="/chart/VerticalGroupBarPlot"
+          component={AsyncVerticalGroupBarPlot}
         />
         <Route
           exact
