@@ -40,9 +40,7 @@ import {
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 
-const DifferentialPathwayPlotData = require("./DifferentialPathwayPlotData.json");
-
-class DifferentialPathwayPlot extends Component {
+class VerticalGroupBarPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
@@ -120,7 +118,7 @@ class DifferentialPathwayPlot extends Component {
         left: 120
       },
       plot_data: [],
-      chartOpen: true,
+      chartOpen: false,
       category_color: [],
       category_color_group: [],
       modalVisible: false,
@@ -135,13 +133,13 @@ class DifferentialPathwayPlot extends Component {
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    if (getItem("DifferentialPathwayPlot")) {
+    if (getItem("VerticalGroupBarPlot")) {
       this.setState(
         {
-          ...getItem("DifferentialPathwayPlot")
+          ...getItem("VerticalGroupBarPlot")
         },
         () => {
-          this.dataProcessing(getItem("DifferentialPathwayPlot").plot_data);
+          this.dataProcessing(getItem("VerticalGroupBarPlot").plot_data);
         }
       );
     } else {
@@ -175,7 +173,7 @@ class DifferentialPathwayPlot extends Component {
     }).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
-          plot_data = res.data.plot_data,
+          plot_data = res.data.plot_data.plot_data,
           param_data = res.data.param_data;
         for (let key in param_data) {
           let value = param_data[key];
@@ -420,43 +418,43 @@ class DifferentialPathwayPlot extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem("DifferentialPathwayPlot");
+    removeItem("VerticalGroupBarPlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=ErrorLinePlot").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          const plot_data = res.data.json.plot_data;
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0
-            },
-            () => {
-              this.dataProcessing(DifferentialPathwayPlotData.plot_data);
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet(
+      "/plottool/common_sample/?plot_type=VerticalGroupBarPlot"
+    ).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        const plot_data = res.data.json.plot_data;
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0
+          },
+          () => {
+            this.dataProcessing(plot_data);
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   dataProcessing = plot_data => {
@@ -578,7 +576,7 @@ class DifferentialPathwayPlot extends Component {
           .select(".xAxis-container")
           .selectAll("text");
         const element_xAxis =
-          rotate_value === 0
+          value === 0
             ? element_constiner.attr("text-anchor", "middle")
             : element_constiner.attr("text-anchor", "start");
         if (value === 45) {
@@ -734,23 +732,23 @@ class DifferentialPathwayPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    // handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-    //   if (res.data.code === 2000) {
-    //     this.setState(
-    //       {
-    //         submitState: 1,
-    //         submitTxt: "提交绘图",
-    //         tab: 1,
-    //         project_id: res.data.project_id,
-    //       },
-    //       () => {
-    //         this.saveArg();
-    //       }
-    //     );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            project_id: res.data.project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   });
 
   paramsFn = submit => {
@@ -774,7 +772,7 @@ class DifferentialPathwayPlot extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "DifferentialPathwayPlot";
+      params.plot_name = "VerticalGroupBarPlot";
     } else {
       params.project_id = project_id;
     }
@@ -796,7 +794,7 @@ class DifferentialPathwayPlot extends Component {
     handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
-          const plot_data = res.data.plot_data;
+          const plot_data = res.data.plot_data.plot_data;
           this.setState(
             {
               submitState: 1,
@@ -841,7 +839,7 @@ class DifferentialPathwayPlot extends Component {
       old_obj1: stateValue.old_obj1,
       old_obj2: stateValue.old_obj2
     };
-    setItem("DifferentialPathwayPlot", plotparams);
+    setItem("VerticalGroupBarPlot", plotparams);
   };
 
   createChart = () => {
@@ -869,11 +867,11 @@ class DifferentialPathwayPlot extends Component {
       category_color_group
     } = this.state;
 
-    d3.selectAll(".DifferentialPathwayPlot").select("svg").remove();
+    d3.selectAll(".VerticalGroupBarPlot").select("svg").remove();
     const svg = d3
-      .select(".DifferentialPathwayPlot")
+      .select(".VerticalGroupBarPlot")
       .append("svg")
-      .attr("id", "DifferentialPathwayPlot")
+      .attr("id", "VerticalGroupBarPlot")
       .attr("width", width)
       .attr("height", height);
 
@@ -1342,7 +1340,7 @@ class DifferentialPathwayPlot extends Component {
 
   downloadButton = value => {
     const { width, height } = this.state;
-    const svg = document.querySelector("#DifferentialPathwayPlot");
+    const svg = document.querySelector("#VerticalGroupBarPlot");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
@@ -1521,7 +1519,7 @@ class DifferentialPathwayPlot extends Component {
               id="plot-content-img-box"
               style={{ position: "relative" }}
             >
-              <div className="DifferentialPathwayPlot"></div>
+              <div className="VerticalGroupBarPlot"></div>
               <div className="tool-tips" style={{ display: "none" }}>
                 <div>
                   <div className="tips-title"></div>
@@ -1786,4 +1784,4 @@ class DifferentialPathwayPlot extends Component {
   }
 }
 
-export default DifferentialPathwayPlot;
+export default VerticalGroupBarPlot;

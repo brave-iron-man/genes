@@ -178,7 +178,9 @@ const plotRoute = [
   "RingBarPlot",
   "RadarAreaPlot",
   "BackgroundBarplot",
-  "StackAreaPlot"
+  "StackAreaPlot",
+  "VerticalGroupBarPlot",
+  "HorizontalGroupBarPlot"
 ];
 // 绘图、云分析回退
 const goObj = {
