@@ -1356,3 +1356,19 @@ export const customToFixed = (str, n = 4) => {
   let arr = str.split(".");
   return `${arr[0]}.${arr.length === 1 ? "0" : arr[1].slice(0, n)}`;
 };
+
+export const getSvgElBox = (fontSize, text) => {
+  var text;
+  try {
+    text = d3
+      .select("body")
+      .append("svg")
+      .attr("class", "get-fontsize-wh")
+      .append("text")
+      .attr("font-size", fontSize + "px")
+      .text(text || "M");
+    return text.node().getBBox();
+  } finally {
+    if (text) d3.select(".get-fontsize-wh").remove();
+  }
+};

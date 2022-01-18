@@ -178,6 +178,7 @@ const plotRoute = [
   "RingBarPlot",
   "RadarAreaPlot",
   "BackgroundBarplot",
+  "ProvincialBubbleMap",
   "StackAreaPlot",
   "VerticalGroupBarPlot",
   "HorizontalGroupBarPlot"

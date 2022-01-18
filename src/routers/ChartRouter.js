@@ -326,6 +326,9 @@ const AsyncRadarAreaPlot = asyncComponent(() =>
 const AsyncBackgroundBarplot = asyncComponent(() =>
   import("../components/plot/BackgroundBarplot")
 );
+const AsyncProvincialBubbleMap = asyncComponent(() =>
+  import("../components/plot/ProvincialBubbleMap")
+);
 const AsyncStackAreaPlot = asyncComponent(() =>
   import("../components/plot/StackAreaPlot")
 );
@@ -641,6 +644,11 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/VerticalGroupBarPlot"
           component={AsyncVerticalGroupBarPlot}
+        />
+        <Route
+          exact
+          path="/chart/ProvincialBubbleMap"
+          component={AsyncProvincialBubbleMap}
         />
       </Switch>
     );
