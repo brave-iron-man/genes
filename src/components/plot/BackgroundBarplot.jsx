@@ -167,7 +167,12 @@ export default class BackgroundBarplot extends Component {
 
     y_label_size: 14,
     y_label_font: "Arial",
-    y_label_color: "#999999"
+    y_label_color: "#999999",
+
+    label_size: 14,
+    label_rotate: 0,
+    label_font: "Arial",
+    label_color: "#999999"
   };
 
   componentDidMount() {
@@ -610,6 +615,15 @@ export default class BackgroundBarplot extends Component {
         );
       });
     }
+    if (key.includes("labelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#labelSet-label-color",
+          "labelSet",
+          "label_color"
+        );
+      });
+    }
   };
 
   bindColpickMethods = (type, obj_name, name) => {
@@ -775,7 +789,12 @@ export default class BackgroundBarplot extends Component {
       y_title_color,
       y_label_font,
       y_label_size,
-      y_label_color
+      y_label_color,
+
+      label_font,
+      label_size,
+      label_color,
+      label_rotate
     } = this.state;
 
     if (!plot_data.length) return;
@@ -875,8 +894,13 @@ export default class BackgroundBarplot extends Component {
           type: "bar",
           label: {
             show: true,
-            color: "#666",
-            position: "top"
+            align: "center",
+            position: "top",
+            color: label_color,
+            verticalAlign: "middle",
+            rotate: -label_rotate,
+            fontSize: label_size,
+            fontFamily: label_font
           },
           showBackground: true,
           backgroundStyle: {
@@ -936,6 +960,11 @@ export default class BackgroundBarplot extends Component {
       y_label_font,
       y_label_size,
       y_label_color,
+
+      label_size,
+      label_font,
+      label_color,
+      label_rotate,
 
       modalVisible
     } = this.state;
@@ -1409,6 +1438,49 @@ export default class BackgroundBarplot extends Component {
                     }}
                     themeBox={{
                       marginTop: 25
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  key="labelSet"
+                  header={
+                    <TooltipComponent content="标签设置" status={submitState} />
+                  }
+                  disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <ThemeSetRotateComponent
+                    rotateArr={rotateArr}
+                    colorBg={label_color}
+                    sizeValue={label_size}
+                    familyValue={label_font}
+                    rotateValue={label_rotate}
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    colorClass="labelSet-label-color"
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "label_size"
+                          : type === "rotate"
+                          ? "label_rotate"
+                          : "label_font";
+                      this.selectChange(value, font, "labelSet");
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      paddingLeft: 10
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
                     }}
                   />
                 </Panel>
