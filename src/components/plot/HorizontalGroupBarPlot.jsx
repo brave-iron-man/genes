@@ -1267,7 +1267,7 @@ class HorizontalGroupBarPlot extends Component {
                   {...{
                     classType: "panel-color",
                     colpick_color: chartParam.panel_color,
-                    title: "面板颜色"
+                    title: "分组颜色"
                   }}
                 />
               </CommonSetList>

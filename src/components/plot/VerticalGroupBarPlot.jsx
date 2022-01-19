@@ -1574,7 +1574,7 @@ class VerticalGroupBarPlot extends Component {
                     formValueChange: this.formValueChange,
                     selectList: coloArr,
                     isModal: true,
-                    element: "图表颜色",
+                    element_name: "图表颜色",
                     modalContent: this.modalContent
                   }}
                 />
@@ -1586,7 +1586,7 @@ class VerticalGroupBarPlot extends Component {
                     formValueChange: this.formValueChange,
                     selectList: coloArr,
                     isModal: true,
-                    element: "分组颜色",
+                    element_name: "分组颜色",
                     modalContent: this.modalContentGroup
                   }}
                 />
