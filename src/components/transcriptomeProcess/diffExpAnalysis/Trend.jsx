@@ -937,9 +937,7 @@ class Trend extends Component {
             dataSource: originalResponse.data,
             xls_url: res.data.res.cluster_file.down_link || "",
             renameArr: renameArr,
-
             isSpin: false,
-
             FC: response.FC,
             base_record:
               response.base_record === null ? "origin" : response.base_record,

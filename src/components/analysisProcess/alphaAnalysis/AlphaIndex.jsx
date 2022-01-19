@@ -224,14 +224,14 @@ class AlphaIndex extends Component {
         let flatArr1 = [];
         if (res.data.tag) {
           let obj = {};
-          obj["name"] = "Faith_pd事后检验表";
-          obj["type"] = "Faith_pd_poc-test_Pvalue";
+          obj.name = "Faith_pd事后检验表";
+          obj.type = "Faith_pd_poc-test_Pvalue";
           flatArr.push(obj);
           flatArr1 = flatArr;
         } else {
           flatArr1 = flatArr;
         }
-        optionsWithDisabled[1]["disabled"] = !res.data.tag;
+        optionsWithDisabled[1].disabled = !res.data.tag;
         optionsWithDisabled.forEach(item => {
           if (!item.disabled) {
             checkGroup.push(item.value);
@@ -538,7 +538,6 @@ class AlphaIndex extends Component {
         );
       });
     }
-
     if (key.includes("legendSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -624,7 +623,7 @@ class AlphaIndex extends Component {
     });
 
     const chartSetBack_up = { ...chartSet };
-    chartSetBack_up.color_name = colorArr[chartSet["color_name"]];
+    chartSetBack_up.color_name = colorArr[chartSet.color_name];
     let chartObj = Object.assign(
       {},
       chartSetBack_up,
@@ -793,7 +792,7 @@ class AlphaIndex extends Component {
     });
 
     const chartSetBack_up = { ...chartSet };
-    chartSetBack_up.color_name = colorArr[chartSet["color_name"]];
+    chartSetBack_up.color_name = colorArr[chartSet.color_name];
     let params = {
       project_id: this.state.project_id,
       record: recordValue === "origin" ? null : recordValue,

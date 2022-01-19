@@ -1132,13 +1132,14 @@ class RandomForest extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    const { width, height } = this.state;
     const svg = document.querySelector("#heatmap_chart");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "随机森林分析",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {

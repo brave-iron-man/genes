@@ -492,7 +492,7 @@ class DiffStats extends Component {
       selected[i] = false;
     }
     selected[index] = true;
-    chartSet["type"] = selectedValue[selected.indexOf(true)];
+    chartSet.type = selectedValue[selected.indexOf(true)];
     this.setState(
       {
         selected,

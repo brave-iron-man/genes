@@ -543,9 +543,9 @@ class CreateNetwork extends Component {
       .text(yAxisSet.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", xAxisSet.y_title_color)
-      .attr("font-size", xAxisSet.y_title_size)
-      .attr("font-family", xAxisSet.y_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     let lineGen = d3
       .line()
@@ -923,6 +923,7 @@ class CreateNetwork extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    const { width, height } = this.state;
     const svg = document.querySelector("#createNetwork");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -933,7 +934,7 @@ class CreateNetwork extends Component {
       source: xml,
       prefix: "关联网格",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {

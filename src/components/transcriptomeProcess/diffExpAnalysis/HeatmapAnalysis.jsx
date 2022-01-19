@@ -136,7 +136,6 @@ class HeatmapAnalysis extends Component {
       pdf_url: "",
       svg_url: "",
       drawing: false,
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -145,14 +144,12 @@ class HeatmapAnalysis extends Component {
       originalData: [],
       loading: false,
       xls_url: "",
-
       recordValue: "origin",
       newPlan: true,
       renameVisible: false,
       refresh: true,
       treat: "",
       treat_detail: [],
-
       FC: "",
       sigMethod: "",
       sigLevel: "",
@@ -344,7 +341,7 @@ class HeatmapAnalysis extends Component {
         isTag: value
       });
     } else if (type == "angle_col") {
-      tagSet["angle_col"] = value;
+      tagSet.angle_col = value;
       this.setState({
         tagSet: tagSet
       });
@@ -476,7 +473,7 @@ class HeatmapAnalysis extends Component {
       legendSet,
       parameterSet
     );
-    plot_param["analysis"] = true;
+    plot_param.analysis = true;
     this.setState({
       updateing: true
     });

@@ -188,9 +188,7 @@ class SequentialDenoising extends Component {
   };
 
   selectChartChange = (value, obj_name, name) => {
-    const chartSet = this.state.chartSet;
-    const xAxisSet = this.state.xAxisSet;
-
+    const { chartSet, xAxisSet } = this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
     } else if (obj_name === "xAxisSet") {
@@ -207,9 +205,7 @@ class SequentialDenoising extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
@@ -220,10 +216,7 @@ class SequentialDenoising extends Component {
   };
 
   selecteOtherChange = (value, type, obj_name, style) => {
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
-
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet.main_title_font = value)
@@ -253,9 +246,7 @@ class SequentialDenoising extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const themeSet = this.state.themeSet;
-    const xAxisSet = this.state.xAxisSet;
-    const yAxisSet = this.state.yAxisSet;
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,

@@ -132,7 +132,6 @@ class ZipiPage extends Component {
       treat_detail: [],
       isFold: false,
       runBool: false,
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -984,6 +983,7 @@ class ZipiPage extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    const { width, height } = this.state;
     const svg = document.querySelector("#metabolicPathway");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -994,7 +994,7 @@ class ZipiPage extends Component {
       source: xml,
       prefix: "ZIPI图",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {

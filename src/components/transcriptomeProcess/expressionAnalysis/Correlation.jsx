@@ -1716,6 +1716,7 @@ class Correlation extends Component {
   };
 
   exportFile = type => {
+    const { width, height, toRight, toBottom } = this.state;
     const svg = document.querySelector("#heatmap_chart");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -1726,10 +1727,7 @@ class Correlation extends Component {
       source: xml,
       prefix: "相关性",
       type: type,
-      size: [
-        this.state.width + this.state.toRight,
-        this.state.height + this.state.toBottom
-      ]
+      size: [width + toRight, height + toBottom]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -2139,7 +2137,7 @@ class Correlation extends Component {
             this.state.chartSet.latin_italics ? "italic" : "normal"
           )
           .attr("font-family", this.state.yAxisSet.y_text_font)
-          .attr("font-size", this.state.yAxisSet.y_text_size + "px")
+          .attr("font-size", this.state.yAxisSet.y_text_size)
           .attr(
             "opacity",
             this.state.chartSet.show_name === "rows" ||

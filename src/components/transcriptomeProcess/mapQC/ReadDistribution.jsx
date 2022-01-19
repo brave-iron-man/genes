@@ -127,9 +127,9 @@ class ReadDistribution extends Component {
           key_arr.forEach(item => {
             let arr = [];
             arr[0] = item;
-            arr[1] = plot_data[value][item]["num"];
+            arr[1] = plot_data[value][item].num;
             series.push(arr);
-            series_other[item] = plot_data[value][item]["percent"];
+            series_other[item] = plot_data[value][item].percent;
           });
           this.setState(
             {
@@ -158,9 +158,9 @@ class ReadDistribution extends Component {
     key_arr.forEach(item => {
       let arr = [];
       arr[0] = item;
-      arr[1] = plot_data[value][item]["num"];
+      arr[1] = plot_data[value][item].num;
       series.push(arr);
-      series_other[item] = plot_data[value][item]["percent"];
+      series_other[item] = plot_data[value][item].percent;
     });
     this.setState(
       {

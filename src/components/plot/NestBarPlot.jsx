@@ -473,8 +473,6 @@ class NestBarPlot extends Component {
     chart.cursor.lineX.disabled = false;
     chart.cursor.lineY.disabled = false;
 
-    // chart.scrollbarX = new am4core.Scrollbar();
-
     chart.legend = new am4charts.Legend();
     chart.legend.position = "right";
     this.labels_template_legend = chart.legend.labels.template;

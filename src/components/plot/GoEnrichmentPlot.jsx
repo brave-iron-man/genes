@@ -358,7 +358,7 @@ class GoEnrichmentPlot extends Component {
           },
           () => {
             if (imageType) {
-              if (this.state.chartParam.type === "h") {
+              if (chartParam.type === "h") {
                 bar_margin.left = maxWidth;
                 bar_margin.right = maxCategoryWidth + 100;
                 bar_margin.top = 50;
@@ -1487,8 +1487,6 @@ class GoEnrichmentPlot extends Component {
       .attr("id", "chart-second")
       .attr("width", widthSecond)
       .attr("height", heightSecond);
-    const offsetX =
-      $("#chart-second").offset().left - $(".charts2").offset().left;
 
     let xScale = d3
         .scaleLinear()
@@ -1719,7 +1717,7 @@ class GoEnrichmentPlot extends Component {
       .data(number_tip)
       .enter()
       .append("circle")
-      .attr("cx", d => {
+      .attr("cx", () => {
         return 5;
       })
       .attr("cy", (d, i) => {

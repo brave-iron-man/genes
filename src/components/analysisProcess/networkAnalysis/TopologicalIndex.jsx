@@ -255,7 +255,7 @@ class TopologicalIndex extends Component {
             loading: false
           });
         } else {
-          const network_topo = res.data.table["network_topo"];
+          const network_topo = res.data.table.network_topo;
           const originalResponse = dataReorganization(network_topo);
           this.setState(
             {

@@ -67,19 +67,19 @@ class AbundanceComponent extends Component {
       themeParam: {
         maintitle: "",
         maintitle_font: "Arial",
-        maintitle_fontsize: "12",
+        maintitle_fontsize: 12,
         maintitle_color: "#000000"
       },
       xaxisParam: {
         x_axis_title: "",
         x_axis_font: "Arial",
-        x_axis_fontsize: "12",
+        x_axis_fontsize: 12,
         x_axis_color: "#000000"
       },
       yaxisParam: {
         y_axis_title: "",
         y_axis_font: "Arial",
-        y_axis_fontsize: "12",
+        y_axis_fontsize: 12,
         y_axis_color: "#000000"
       }
     };
@@ -329,7 +329,7 @@ class AbundanceComponent extends Component {
 
   plotStyleFn = e => {
     const chartParam = this.state.chartParam;
-    chartParam["style"] = e.target.checked ? "1" : "0";
+    chartParam.style = e.target.checked ? "1" : "0";
     this.setState({
       chartParam: chartParam
     });
@@ -564,9 +564,9 @@ class AbundanceComponent extends Component {
       xaxisParam,
       yaxisParam
     );
-    params["style"] = params.style;
-    params["plot_filepath"] = plot_file_path;
-    params["project_state"] = "successed";
+    params.style = params.style;
+    params.plot_filepath = plot_file_path;
+    params.project_state = "successed";
     return params;
   };
 

@@ -144,7 +144,6 @@ class SparseCurve extends Component {
       isFold: false,
       legend_max_length: 0,
       delGroup: "",
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -1287,6 +1286,7 @@ class SparseCurve extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    const { width, height, margin } = this.state;
     if (type == "table") {
       handleFetchPostJson("/imdiv/rare_table/", {
         project_id: this.state.project_id
@@ -1306,7 +1306,7 @@ class SparseCurve extends Component {
         source: xml,
         prefix: "稀疏曲线",
         type: type,
-        size: [this.state.width + this.state.margin.right, this.state.height]
+        size: [width + margin.right, height]
       })
         .then(res => {
           if (res.data.errMsg === "ok") {
@@ -1315,7 +1315,7 @@ class SparseCurve extends Component {
             message.error("下载失败！");
           }
         })
-        .catch(err => {
+        .catch(() => {
           message.error("下载失败！");
         });
     }

@@ -109,7 +109,6 @@ class Heatmap extends Component {
         legend_text_size: 12,
         legend_text_color: "#000000"
       },
-
       width: 0,
       height: 0,
       margin: {
@@ -138,7 +137,6 @@ class Heatmap extends Component {
       renameArr: [],
       is_group: false,
       isFold: false,
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -147,7 +145,6 @@ class Heatmap extends Component {
       originalData: [],
       loading: false,
       xls_url: "",
-
       recordValue: "origin",
       newPlan: true,
       renameVisible: false,
@@ -155,13 +152,11 @@ class Heatmap extends Component {
       refresh: true,
       treat: "",
       treat_detail: [],
-
       FC: "",
       sigMethod: "",
       sigLevel: "",
       base_record: "",
       recordArr: [],
-
       scale: "none",
       group: false,
       clustering_method_rows: "complete",
@@ -1486,6 +1481,7 @@ class Heatmap extends Component {
   };
 
   exportFile = type => {
+    const { width, height, toBottom, toRight } = this.state;
     const svg = document.querySelector("#heatmap_chart");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -1496,10 +1492,7 @@ class Heatmap extends Component {
       source: xml,
       prefix: "聚类分析",
       type: type,
-      size: [
-        this.state.width + this.state.toRight,
-        this.state.height + this.state.toBottom
-      ]
+      size: [width + toRight, height + toBottom]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {

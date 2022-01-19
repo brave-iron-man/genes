@@ -105,14 +105,14 @@ class ClassificationAnalysis extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "13",
+        main_title_size: 13,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "Sample",
         x_title_font: "Arial",
-        x_title_size: "13",
-        x_text_size: "10",
+        x_title_size: 13,
+        x_text_size: 10,
         x_text_font: "Arial",
         x_text_rotate: "0",
         x_title_color: "#000000",
@@ -121,8 +121,8 @@ class ClassificationAnalysis extends Component {
       yAxisSet: {
         y_title: "Relative Abundance (%)",
         y_title_font: "Arial",
-        y_title_size: "13",
-        y_text_size: "12",
+        y_title_size: 13,
+        y_text_size: 12,
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -130,10 +130,10 @@ class ClassificationAnalysis extends Component {
       legendSet: {
         legend_title: "",
         legend_title_font: "Arial",
-        legend_title_size: "12",
+        legend_title_size: 12,
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: 12,
         legend_text_color: "#000000"
       },
       treat: "",
@@ -166,7 +166,6 @@ class ClassificationAnalysis extends Component {
       max_length: 0,
       legend_max_length: 0,
       delGroup: "",
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -245,12 +244,12 @@ class ClassificationAnalysis extends Component {
           let color = getRepeatColor(samples, valueArr[chartSet.color_name]);
           samples.forEach((item, index) => {
             let obj = {};
-            obj["color"] = color[index];
-            obj["name"] = item;
+            obj.color = color[index];
+            obj.name = item;
             if (index == 0) {
-              obj["selected"] = true;
+              obj.selected = true;
             } else {
-              obj["selected"] = false;
+              obj.selected = false;
             }
             category_color1.push(obj);
           });
@@ -367,14 +366,13 @@ class ClassificationAnalysis extends Component {
       xAxisSet[name] = value;
       if (name === "x_text_rotate") {
         this.drawChart(true);
-        // this.rotateMethods(this.state.params_other, value);
       }
     }
   };
 
   checkboxChartChange = value => {
     const chartSet = this.state.chartSet;
-    chartSet["style"] = value;
+    chartSet.style = value;
     this.setState({
       chartSet: chartSet
     });
@@ -412,29 +410,29 @@ class ClassificationAnalysis extends Component {
     if (obj_name === "themeSet") {
       let mainTitleText = d3.selectAll(".main-title-text");
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         mainTitleText.attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         mainTitleText.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         let xTitleText = d3.selectAll(".x-title-text");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xTitleText.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xTitleText.attr("font-size", value);
         }
       } else {
         let xaxisContainer = d3.selectAll(".xaxis-container");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xaxisContainer.selectAll("text").attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xaxisContainer.selectAll("text").attr("font-size", value);
         }
       }
@@ -442,19 +440,19 @@ class ClassificationAnalysis extends Component {
       if (style === "title") {
         let yTitleText = d3.selectAll(".y-title-text");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yTitleText.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yTitleText.attr("font-size", value);
         }
       } else {
         let yaxisContainer = d3.selectAll(".yaxis-container");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yaxisContainer.selectAll("text").attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yaxisContainer.selectAll("text").attr("font-size", value);
         }
       }
@@ -462,19 +460,19 @@ class ClassificationAnalysis extends Component {
       if (style === "title") {
         let legend_title = d3.selectAll(".legend-title");
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
+          legendSet.legend_title_font = value;
           legend_title.attr("font-family", value);
         } else {
-          legendSet["legend_title_size"] = value;
+          legendSet.legend_title_size = value;
           legend_title.attr("font-size", value);
         }
       } else {
         let legend_text = d3.selectAll(".legend-text-details");
         if (type === "font") {
-          legendSet["legend_text_font"] = value;
+          legendSet.legend_text_font = value;
           legend_text.attr("font-family", value);
         } else {
-          legendSet["legend_text_size"] = value;
+          legendSet.legend_text_size = value;
           legend_text.attr("font-size", value);
         }
       }
@@ -509,14 +507,14 @@ class ClassificationAnalysis extends Component {
         groupDetail.arr.forEach((item, index) => {
           if (index == 0) {
             if (columnLength <= item.all) {
-              margin["right"] = item.marginRight + 10;
+              margin.right = item.marginRight + 10;
             }
           } else {
             if (
               columnLength > groupDetail.arr[index - 1].all &&
               columnLength <= item.all
             ) {
-              margin["right"] = item.marginRight + 10;
+              margin.right = item.marginRight + 10;
             }
           }
         });
@@ -576,14 +574,14 @@ class ClassificationAnalysis extends Component {
         groupDetail.arr.forEach((item, index) => {
           if (index == 0) {
             if (columnLength <= item.all) {
-              margin["right"] = item.marginRight + 10;
+              margin.right = item.marginRight + 10;
             }
           } else {
             if (
               columnLength > groupDetail.arr[index - 1].all &&
               columnLength <= item.all
             ) {
-              margin["right"] = item.marginRight + 10;
+              margin.right = item.marginRight + 10;
             }
           }
         });
@@ -1201,34 +1199,34 @@ class ClassificationAnalysis extends Component {
         let y4_detail = [...backup1];
 
         group_obj[group_detail] = {};
-        group_obj[group_detail]["x1"] = item;
-        group_obj[group_detail]["y1"] = backup1;
-        group_obj[group_detail]["x2"] = rightXArr[index];
-        group_obj[group_detail]["y2"] = backup2;
-        group_obj[group_detail]["x3"] = rightXArr[index];
-        group_obj[group_detail]["y3"] = y3_detail;
-        group_obj[group_detail]["x4"] = item;
-        group_obj[group_detail]["y4"] = y4_detail;
+        group_obj[group_detail].x1 = item;
+        group_obj[group_detail].y1 = backup1;
+        group_obj[group_detail].x2 = rightXArr[index];
+        group_obj[group_detail].y2 = backup2;
+        group_obj[group_detail].x3 = rightXArr[index];
+        group_obj[group_detail].y3 = y3_detail;
+        group_obj[group_detail].x4 = item;
+        group_obj[group_detail].y4 = y4_detail;
       });
 
       leftXArr.forEach((item, index) => {
         let group_detail = group_obj[`group${index + 1}`];
-        group_detail["y3"].shift();
-        group_detail["y4"].shift();
-        group_detail["y3"].push(params.y(0));
-        group_detail["y4"].push(params.y(0));
+        group_detail.y3.shift();
+        group_detail.y4.shift();
+        group_detail.y3.push(params.y(0));
+        group_detail.y4.push(params.y(0));
       });
 
       leftXArr.forEach((item, index) => {
         let group_detail = group_obj[`group${index + 1}`];
-        let y1_arr = group_detail["y1"],
-          y2_arr = group_detail["y2"],
-          y3_arr = group_detail["y3"],
-          y4_arr = group_detail["y4"],
-          x1 = group_detail["x1"],
-          x2 = group_detail["x2"],
-          x3 = group_detail["x3"],
-          x4 = group_detail["x4"];
+        let y1_arr = group_detail.y1,
+          y2_arr = group_detail.y2,
+          y3_arr = group_detail.y3,
+          y4_arr = group_detail.y4,
+          x1 = group_detail.x1,
+          x2 = group_detail.x2,
+          x3 = group_detail.x3,
+          x4 = group_detail.x4;
         y1_arr.forEach((items, i) => {
           let y1 = items,
             y2 = y2_arr[i],
@@ -1406,7 +1404,7 @@ class ClassificationAnalysis extends Component {
           let dataSource_chart = dataConversion([...plot_data1]);
           let down_table = res.data.table.down_table;
           let qzv_url;
-          this.state.chartSet["isOthers"] = true;
+          this.state.chartSet.isOthers = true;
           down_table.forEach(item => {
             if (item.down_format === "qzv") {
               qzv_url = item.down_url;
@@ -1432,14 +1430,14 @@ class ClassificationAnalysis extends Component {
           groupDetail.arr.forEach((item, index) => {
             if (index == 0) {
               if (columnLength <= item.all) {
-                margin["right"] = item.marginRight + 10;
+                margin.right = item.marginRight + 10;
               }
             } else {
               if (
                 columnLength > groupDetail.arr[index - 1].all &&
                 columnLength <= item.all
               ) {
-                margin["right"] = item.marginRight + 10;
+                margin.right = item.marginRight + 10;
               }
             }
           });
@@ -1537,6 +1535,7 @@ class ClassificationAnalysis extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    const { width, height, margin } = this.state;
     const svg = document.querySelector("#svg");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -1547,7 +1546,7 @@ class ClassificationAnalysis extends Component {
       source: xml,
       prefix: "分类学组成分析",
       type: type,
-      size: [this.state.width + this.state.margin.right, this.state.height]
+      size: [width + margin.right, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1647,7 +1646,6 @@ class ClassificationAnalysis extends Component {
   render() {
     const {
       classificationLevelOption,
-      outsort,
       level,
       top,
       process,
@@ -1830,19 +1828,7 @@ class ClassificationAnalysis extends Component {
                       tipContents="展示相对丰度最高的n个物种，其余物种的相对丰度合并，并归为Others。"
                       placeholder="[1,50] 正整数"
                     />
-                    {/* <RadioAnalysisComponent
-                      labelName="柱形排序"
-                      radioValue={outsort}
-                      radioList={[
-                        { value: "inc", name: "按丰度升序" },
-                        {
-                          value: "dcr",
-                          name: "按丰度降序"
-                        }
-                      ]}
-                      radioChange={value => this.radioChange(value, "outsort")}
-                      isValue={true}
-                    /> */}
+
                     <RadioAnalysisComponent
                       labelName="数据处理"
                       radioValue={process}
@@ -1942,17 +1928,7 @@ class ClassificationAnalysis extends Component {
                               this.radioChartChange(value, "isOthers");
                             }}
                           />
-                          {/* <RadioComponent
-                            radioArr={[
-                              // { value: "bottom", name: "下" },
-                              { value: "right", name: "右" }
-                            ]}
-                            value={chartSet.legend_pos}
-                            labelName="图注位置"
-                            radioChartChange={value => {
-                              this.radioChartChange(value, "legend_pos");
-                            }}
-                          /> */}
+
                           <SelectComponent
                             labelName="条形间距"
                             selectOptionsArr={[

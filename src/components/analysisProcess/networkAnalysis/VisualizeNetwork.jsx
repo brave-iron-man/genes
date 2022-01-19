@@ -237,7 +237,7 @@ class VisualizeNetwork extends Component {
 
   radioChartChange = value => {
     const { chartSet } = this.state;
-    chartSet["anno_col"] = value;
+    chartSet.anno_col = value;
     this.setState({
       chartSet: chartSet
     });

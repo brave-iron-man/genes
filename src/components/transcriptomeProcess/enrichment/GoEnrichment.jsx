@@ -594,7 +594,7 @@ class GoEnrichment extends Component {
           },
           () => {
             if (selectValue === "first-image") {
-              if (this.state.chartSet.type === "h") {
+              if (chartSet.type === "h") {
                 bar_margin.left = maxWidth;
                 bar_margin.right = maxCategoryWidth + 100;
                 bar_margin.top = 50;
@@ -825,9 +825,6 @@ class GoEnrichment extends Component {
       .data(point_data)
       .enter()
       .append("circle")
-      // .attr("class", d => {
-      //   return `circle-details-${stripscript(d.Regu)}`;
-      // })
       .attr("cx", d => {
         return d.x;
       })

@@ -123,10 +123,8 @@ class VolcanoPlot extends Component {
     window.addEventListener("resize", this.resizeChange);
     if (getItem("VolcanoPlot")) {
       const plot = getItem("VolcanoPlot");
-      plot.parameterParam["ylimit"] =
-        plot.parameterParam["ylimit"] == "None"
-          ? ""
-          : plot.parameterParam["ylimit"];
+      plot.parameterParam.ylimit =
+        plot.parameterParam.ylimit == "None" ? "" : plot.parameterParam.ylimit;
       this.setState(
         {
           ...plot
@@ -731,11 +729,11 @@ class VolcanoPlot extends Component {
     for (let key in plot_data) {
       let obj = {};
       obj.name = key;
-      obj.A = plot_data[key]["A"];
-      obj.X = plot_data[key]["x"];
-      obj.Y = plot_data[key]["y"];
-      obj.Regu = plot_data[key]["Regu"];
-      regulationArr_other.push(plot_data[key]["Regu"]);
+      obj.A = plot_data[key].A;
+      obj.X = plot_data[key].x;
+      obj.Y = plot_data[key].y;
+      obj.Regu = plot_data[key].Regu;
+      regulationArr_other.push(plot_data[key].Regu);
       chartData.push(obj);
     }
     let regulationArr = [...new Set(regulationArr_other)];

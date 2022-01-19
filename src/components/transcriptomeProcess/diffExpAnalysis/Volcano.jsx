@@ -943,6 +943,7 @@ class Volcano extends Component {
   };
 
   exportFile = type => {
+    const { selectValue, width, height } = this.state;
     const svg = document.querySelector(
       this.state.selectValue == "first-image"
         ? "#volcano-chart-first"
@@ -955,9 +956,9 @@ class Volcano extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: this.state.selectValue == "first-image" ? "火山图" : "MA图",
+      prefix: selectValue == "first-image" ? "火山图" : "MA图",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1064,11 +1065,11 @@ class Volcano extends Component {
         for (let key in dataSource) {
           let obj = {};
           obj.name = key;
-          obj.A = dataSource[key]["A"];
-          obj.X = dataSource[key]["x"];
-          obj.Y = dataSource[key]["y"];
-          obj.Regu = dataSource[key]["Regu"];
-          regulationArr.push(dataSource[key]["Regu"]);
+          obj.A = dataSource[key].A;
+          obj.X = dataSource[key].x;
+          obj.Y = dataSource[key].y;
+          obj.Regu = dataSource[key].Regu;
+          regulationArr.push(dataSource[key].Regu);
           chartData.push(obj);
         }
         const A_max = d3.max(chartData, d => {

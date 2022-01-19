@@ -947,9 +947,7 @@ class HeatMapPlot extends Component {
   };
 
   updateMethodTag = (type, group) => {
-    const xaxisParam = this.state.xaxisParam,
-      yaxisParam = this.state.yaxisParam,
-      legendParam = this.state.legendParam;
+    const { xaxisParam, yaxisParam, legendParam } = this.state;
     if (type == "xaxisParam") {
       d3.select(".xLabels-container")
         .selectAll("text")
@@ -978,11 +976,7 @@ class HeatMapPlot extends Component {
   };
 
   updateMethod = (type, group) => {
-    const themeParam = this.state.themeParam,
-      xaxisParam = this.state.xaxisParam,
-      yaxisParam = this.state.yaxisParam,
-      legendParam = this.state.legendParam;
-
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (type == "themeParam") {
       d3.select(".main-title-container")
         .selectAll("text")
@@ -1232,7 +1226,7 @@ class HeatMapPlot extends Component {
     /*
      正式绘图 
     */
-    const colors = []; //heatMapColor[chartParam.color_name];
+    const colors = [];
     category_color.forEach(item => {
       colors.push(item.color);
     });
@@ -1275,7 +1269,7 @@ class HeatMapPlot extends Component {
       .attr("fill", yaxisParam.y_text_color)
       .attr("font-style", chartParam.latin_italics ? "italic" : "normal")
       .attr("font-family", yaxisParam.y_text_font)
-      .attr("font-size", yaxisParam.y_text_size + "px")
+      .attr("font-size", yaxisParam.y_text_size)
       .attr(
         "opacity",
         chartParam.show_name === "rows" || chartParam.show_name === "cols_rows"
@@ -1647,7 +1641,7 @@ class HeatMapPlot extends Component {
       )
       .attr("text-anchor", "middle")
       .text(themeParam.main_title)
-      .attr("font-size", themeParam.main_title_size + "px")
+      .attr("font-size", themeParam.main_title_size)
       .attr("font-family", themeParam.main_title_font)
       .attr("fill", themeParam.main_title_color);
 
@@ -1664,7 +1658,7 @@ class HeatMapPlot extends Component {
       )
       .attr("text-anchor", "middle")
       .text(xaxisParam.x_title)
-      .attr("font-size", xaxisParam.x_title_size + "px")
+      .attr("font-size", xaxisParam.x_title_size)
       .attr("font-family", xaxisParam.x_title_font)
       .attr("fill", xaxisParam.x_title_color);
 
@@ -1681,7 +1675,7 @@ class HeatMapPlot extends Component {
       )
       .attr("text-anchor", "middle")
       .text(yaxisParam.y_title)
-      .attr("font-size", yaxisParam.y_title_size + "px")
+      .attr("font-size", yaxisParam.y_title_size)
       .attr("font-family", yaxisParam.y_title_font)
       .attr("fill", yaxisParam.y_title_color);
     /*

@@ -128,7 +128,6 @@ class AbundanceGradeCurve extends Component {
       isFold: false,
       legend_max_length: 0,
       delGroup: "",
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -1064,6 +1063,7 @@ class AbundanceGradeCurve extends Component {
   };
 
   exportFile = type => {
+    const { width, height, margin } = this.state;
     const svg = document.querySelector("#svg");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -1074,7 +1074,7 @@ class AbundanceGradeCurve extends Component {
       source: xml,
       prefix: "丰度等级曲线",
       type: type,
-      size: [this.state.width + this.state.margin.right, this.state.height]
+      size: [width + margin.right, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {

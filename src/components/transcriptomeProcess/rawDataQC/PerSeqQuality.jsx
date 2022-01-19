@@ -105,7 +105,7 @@ class PerSeqQuality extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {

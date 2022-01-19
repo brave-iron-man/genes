@@ -540,6 +540,7 @@ class FpkmDensityViolin extends Component {
   };
 
   exportFile = type => {
+    const { width, height } = this.state;
     const svg = document.querySelector(".chart-area");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -550,7 +551,7 @@ class FpkmDensityViolin extends Component {
       source: xml,
       prefix: "小提琴图",
       type: type,
-      size: [this.state.width + 50, this.state.height + 50]
+      size: [width + 50, height + 50]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {

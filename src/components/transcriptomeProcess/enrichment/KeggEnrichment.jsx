@@ -336,7 +336,7 @@ class KeggEnrichment extends Component {
   };
 
   getCompareDetail = param => {
-    param["chapter"] = chapter;
+    param.chapter = chapter;
     handleFetchPostJson("trans/PPI_group/", param).then(res => {
       if (res.data && res.data.code === 2000) {
         const compare_detail = res.data.compare_detail;
@@ -605,7 +605,7 @@ class KeggEnrichment extends Component {
           },
           () => {
             if (selectValue === "first-image") {
-              if (this.state.chartSet.type === "h") {
+              if (chartSet.type === "h") {
                 bar_margin.left = maxWidth;
                 bar_margin.right = maxCategoryWidth + 100;
                 bar_margin.top = 50;

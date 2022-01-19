@@ -70,7 +70,7 @@ class MetabolicPathwayAnalysis extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "13",
+        main_title_size: 13,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -1341,18 +1341,7 @@ class MetabolicPathwayAnalysis extends Component {
                   <div className="charts">
                     <div className="tips-content1">
                       <div>
-                        <span
-                          className="data-tips1"
-                          style={
-                            {
-                              // width: "150px",
-                              // display: "inline-block"
-                              // overflow: "hidden",
-                              // textOverflow: "ellipsis",
-                              // whiteSpace: "nowrap"
-                            }
-                          }
-                        ></span>
+                        <span className="data-tips1"></span>
                       </div>
                       <div>
                         <span>logFC :</span>
@@ -1429,12 +1418,10 @@ class MetabolicPathwayAnalysis extends Component {
                       isdropdownMatchSelectWidth={true}
                       tipContents='该分析数据来自于"PICRUSt2分析"章节分析记录，若对应分析记录被删除，本章节将不能进行分析。'
                     />
-
                     <AnalysisSetComponentNot
                       base_record={base_record}
                       treat_detail={this.state.treat_detail}
                     />
-
                     <SelectAnalysisComponent
                       value={grp_up}
                       selectOptionsArr={grp_up_arr}
@@ -1444,7 +1431,6 @@ class MetabolicPathwayAnalysis extends Component {
                       }
                       isValue={true}
                     />
-
                     <div
                       style={{
                         display: "inline-block",

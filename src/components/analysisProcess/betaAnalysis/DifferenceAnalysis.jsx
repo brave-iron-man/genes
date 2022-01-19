@@ -688,16 +688,16 @@ class DifferenceAnalysis extends Component {
     const circleSpotArr = [];
     chartData.forEach(item => {
       let obj = {};
-      obj.x = xScale(item.boxValue["x"]) + xScale.bandwidth() / 2;
-      obj.y1 = yScale(item.boxValue["y1"]);
-      obj.y2 = yScale(item.boxValue["y2"]);
-      obj.y3 = yScale(item.boxValue["y3"]);
-      obj.y4 = yScale(item.boxValue["y4"]);
-      obj.y5 = yScale(item.boxValue["y5"]);
+      obj.x = xScale(item.boxValue.x) + xScale.bandwidth() / 2;
+      obj.y1 = yScale(item.boxValue.y1);
+      obj.y2 = yScale(item.boxValue.y2);
+      obj.y3 = yScale(item.boxValue.y3);
+      obj.y4 = yScale(item.boxValue.y4);
+      obj.y5 = yScale(item.boxValue.y5);
       item.boxSpot = obj;
       item.otherSpot.forEach(data => {
         let circle_obj = {};
-        circle_obj.x = xScale(item.boxValue["x"]) + xScale.bandwidth() / 2;
+        circle_obj.x = xScale(item.boxValue.x) + xScale.bandwidth() / 2;
         circle_obj.y = yScale(data);
         circleSpotArr.push(circle_obj);
       });
@@ -1201,6 +1201,7 @@ class DifferenceAnalysis extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    const { width, height } = this.state;
     const svg = document.querySelector("#createNetwork");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -1211,7 +1212,7 @@ class DifferenceAnalysis extends Component {
       source: xml,
       prefix: "组间差异分析",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1232,7 +1233,7 @@ class DifferenceAnalysis extends Component {
   };
 
   storageButton = () => {
-    const { project_id, recordValue } = this.state;
+    const { project_id, recordValue, height, width } = this.state;
     const svg = document.querySelector("#createNetwork");
     if (svg == null) {
       message.info("存入报告失败");
@@ -1248,7 +1249,7 @@ class DifferenceAnalysis extends Component {
       args_info: {
         source: xml,
         prefix: "组间差异分析",
-        size: [this.state.width, this.state.height]
+        size: [width, height]
       },
       method: "add_svg"
     };

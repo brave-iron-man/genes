@@ -1189,14 +1189,14 @@ class InteStripBarplot extends Component {
 
       leftXArr.forEach((item, index) => {
         let group_detail = group_obj[`group${index + 1}`];
-        let y1_arr = group_detail["y1"],
-          y2_arr = group_detail["y2"],
-          y3_arr = group_detail["y3"],
-          y4_arr = group_detail["y4"],
-          x1 = group_detail["x1"],
-          x2 = group_detail["x2"],
-          x3 = group_detail["x3"],
-          x4 = group_detail["x4"];
+        let y1_arr = group_detail.y1,
+          y2_arr = group_detail.y2,
+          y3_arr = group_detail.y3,
+          y4_arr = group_detail.y4,
+          x1 = group_detail.x1,
+          x2 = group_detail.x2,
+          x3 = group_detail.x3,
+          x4 = group_detail.x4;
         y1_arr.forEach((items, i) => {
           let y1 = items,
             y2 = y2_arr[i],

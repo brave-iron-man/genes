@@ -1207,7 +1207,7 @@ class CorrelationPlot extends Component {
     /*
      正式绘图 
     */
-    const colors = []; //heatMapColor[chartParam.color_name];
+    const colors = [];
     category_color.forEach(item => {
       colors.push(item.color);
     });
@@ -1247,7 +1247,7 @@ class CorrelationPlot extends Component {
       .attr("fill", yaxisParam.y_text_color)
       .attr("font-style", chartParam.latin_italics ? "italic" : "normal")
       .attr("font-family", yaxisParam.y_text_font)
-      .attr("font-size", yaxisParam.y_text_size + "px")
+      .attr("font-size", yaxisParam.y_text_size)
       .attr(
         "opacity",
         chartParam.show_name === "rows" || chartParam.show_name === "cols_rows"
@@ -1285,7 +1285,7 @@ class CorrelationPlot extends Component {
       .attr("text-anchor", "end")
       .attr("fill", xaxisParam.x_text_color)
       .attr("font-family", xaxisParam.x_text_font)
-      .attr("font-size", xaxisParam.x_text_size + "px")
+      .attr("font-size", xaxisParam.x_text_size)
       .attr(
         "opacity",
         chartParam.show_name === "cols" || chartParam.show_name === "cols_rows"
@@ -1450,7 +1450,7 @@ class CorrelationPlot extends Component {
         .attr("cursor", "pointer")
         .attr("fill", chartParam.text_color)
         .attr("font-family", "Arial")
-        .attr("font-size", chartParam.text_font_size + "px")
+        .attr("font-size", chartParam.text_font_size)
         .attr("visibility", chartParam.number == "1" ? "visible" : "hidden");
     }
 
@@ -1661,7 +1661,7 @@ class CorrelationPlot extends Component {
       )
       .attr("text-anchor", "middle")
       .text(themeParam.main_title)
-      .attr("font-size", themeParam.main_title_size + "px")
+      .attr("font-size", themeParam.main_title_size)
       .attr("font-family", themeParam.main_title_font)
       .attr("fill", themeParam.main_title_color);
 
@@ -1678,7 +1678,7 @@ class CorrelationPlot extends Component {
       )
       .attr("text-anchor", "middle")
       .text(xaxisParam.x_title)
-      .attr("font-size", xaxisParam.x_title_size + "px")
+      .attr("font-size", xaxisParam.x_title_size)
       .attr("font-family", xaxisParam.x_title_font)
       .attr("fill", xaxisParam.x_title_color);
 
@@ -1695,7 +1695,7 @@ class CorrelationPlot extends Component {
       )
       .attr("text-anchor", "middle")
       .text(yaxisParam.y_title)
-      .attr("font-size", yaxisParam.y_title_size + "px")
+      .attr("font-size", yaxisParam.y_title_size)
       .attr("font-family", yaxisParam.y_title_font)
       .attr("fill", yaxisParam.y_title_color);
     /*
@@ -2151,7 +2151,7 @@ class CorrelationPlot extends Component {
         item.children.forEach(d => {
           if (d.depth > 1 && d.children) {
             d.parent.children.forEach(data => {
-              data["isChildren"] = true;
+              data.isChildren = true;
             });
           }
         });
@@ -2366,7 +2366,6 @@ class CorrelationPlot extends Component {
             old_obj: old_obj1
           }}
         />
-
         <ColorModalComponent
           {...{
             modalVisible: modalVisible_group,
@@ -2380,7 +2379,6 @@ class CorrelationPlot extends Component {
             old_obj: old_obj2
           }}
         />
-
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent

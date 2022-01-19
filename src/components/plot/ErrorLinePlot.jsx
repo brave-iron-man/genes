@@ -718,8 +718,8 @@ class ErrorLinePlot extends Component {
       .select(".ErrorLinePlot")
       .append("svg")
       .attr("id", "ErrorLinePlot")
-      .attr("width", this.state.width)
-      .attr("height", this.state.height);
+      .attr("width", width)
+      .attr("height", height);
 
     const xScale = d3
       .scaleBand()

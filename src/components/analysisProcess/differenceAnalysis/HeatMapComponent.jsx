@@ -204,34 +204,34 @@ class HeatMapComponent extends Component {
         x_title: "",
         x_title_color: "#000000",
         x_title_font: "Arial",
-        x_title_size: "12",
+        x_title_size: 12,
         x_text_color: "#000000",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_font: "Arial"
       },
       yAxisSet: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: "12",
+        y_title_size: 12,
         y_title_color: "#000000",
-        y_text_size: "12",
+        y_text_size: 12,
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
       legendSet: {
         legend_title: "",
         legend_title_font: "Arial",
-        legend_title_size: "12",
+        legend_title_size: 12,
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: 12,
         legend_text_color: "#000000",
         legend_title2: "Group",
         legend_title_font2: "Arial",
-        legend_title_size2: "12",
+        legend_title_size2: 12,
         legend_title_color2: "#000000",
         legend_text_font2: "Arial",
-        legend_text_size2: "12",
+        legend_text_size2: 12,
         legend_text_color2: "#000000"
       },
       recordValue: "origin",
@@ -818,7 +818,6 @@ class HeatMapComponent extends Component {
         );
       });
     }
-
     if (key.includes("xAxisSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -847,7 +846,6 @@ class HeatMapComponent extends Component {
         );
       });
     }
-
     if (key.includes("legendSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -1010,13 +1008,13 @@ class HeatMapComponent extends Component {
       .attr("font-style", chartSet.latin_italics ? "italic" : "normal")
       .attr("fill", yAxisSet.y_text_color)
       .attr("font-family", yAxisSet.y_text_font)
-      .attr("font-size", yAxisSet.y_text_size + "px");
+      .attr("font-size", yAxisSet.y_text_size);
 
     let newXlinesArr = [];
     this.state.renameArr.forEach((item, index) => {
       let obj = {};
-      obj["old"] = xLines[index];
-      obj["new"] = item;
+      obj.old = xLines[index];
+      obj.new = item;
       newXlinesArr.push(obj);
     });
     svg
@@ -1041,7 +1039,7 @@ class HeatMapComponent extends Component {
       .attr("text-anchor", "end")
       .attr("fill", xAxisSet.x_text_color)
       .attr("font-family", xAxisSet.x_text_font)
-      .attr("font-size", xAxisSet.x_text_size + "px");
+      .attr("font-size", xAxisSet.x_text_size);
     //数据的三个重要的值
     const data_tip = [
       d3.min(heatMapData, d => {
@@ -1252,7 +1250,7 @@ class HeatMapComponent extends Component {
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
-      .attr("font-size", themeSet.main_title_size + "px")
+      .attr("font-size", themeSet.main_title_size)
       .attr("font-family", themeSet.main_title_font)
       .attr("fill", themeSet.main_title_color);
 
@@ -1269,7 +1267,7 @@ class HeatMapComponent extends Component {
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
-      .attr("font-size", xAxisSet.x_title_size + "px")
+      .attr("font-size", xAxisSet.x_title_size)
       .attr("font-family", xAxisSet.x_title_font)
       .attr("fill", xAxisSet.x_title_color);
 
@@ -1286,7 +1284,7 @@ class HeatMapComponent extends Component {
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
-      .attr("font-size", yAxisSet.y_title_size + "px")
+      .attr("font-size", yAxisSet.y_title_size)
       .attr("font-family", yAxisSet.y_title_font)
       .attr("fill", yAxisSet.y_title_color);
 
@@ -1309,7 +1307,7 @@ class HeatMapComponent extends Component {
       .append("g")
       .attr("class", "group-container")
       .attr("transform", `translate(${margin.left},${margin.top})`)
-      .style("display", this.state.chartSet.isGroup ? "block" : "none");
+      .style("display", chartSet.isGroup ? "block" : "none");
 
     group_container
       .selectAll(".group-rect")
@@ -1341,7 +1339,7 @@ class HeatMapComponent extends Component {
           this.state.max_length * 8
         },${margin.top + toBottom})`
       )
-      .style("display", this.state.chartSet.isGroup ? "block" : "none");
+      .style("display", chartSet.isGroup ? "block" : "none");
 
     for (let i = 0; i < uniqueArr.length; i++) {
       let rect_details = group_legend_container
@@ -2195,6 +2193,7 @@ class HeatMapComponent extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    const { width, height, toRight, toBottom } = this.state;
     const svg = document.querySelector("#heatmap_chart");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -2205,10 +2204,7 @@ class HeatMapComponent extends Component {
       source: xml,
       prefix: "物种组成热图",
       type: type,
-      size: [
-        this.state.width + this.state.toRight,
-        this.state.height + this.state.toBottom
-      ]
+      size: [width + toRight, height + toBottom]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -2437,7 +2433,6 @@ class HeatMapComponent extends Component {
             old_obj: old_obj1
           }}
         />
-
         <ColorModalComponent
           {...{
             modalVisible: modalVisible_group,
@@ -2451,7 +2446,6 @@ class HeatMapComponent extends Component {
             old_obj: old_obj2
           }}
         />
-
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="物种组成热图"
