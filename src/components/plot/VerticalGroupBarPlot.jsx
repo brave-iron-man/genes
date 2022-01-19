@@ -230,8 +230,8 @@ class VerticalGroupBarPlot extends Component {
     } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
-      const { clientWidth } = resize_node;
-      if (clientWidth != null) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
         let legend_max_length1, legend_max_length2;
         legend_max_length1 =
           d3.max(chart_columns, d => {
@@ -356,19 +356,20 @@ class VerticalGroupBarPlot extends Component {
             }
           }
         });
-
         this.setState(
           {
             width: clientWidth * 0.9 + margin.right,
             height:
-              margin.top +
-              margin.bottom +
-              (chart_columns.length <= 20
-                ? chart_columns.length * 15
-                : 20 * 15) +
-              30 +
-              (groupArr.length <= 20 ? groupArr.length * 15 : 20 * 15) +
-              10,
+              chart_columns.length + groupArr.length < 20
+                ? clientHeight * 0.95
+                : margin.top +
+                  margin.bottom +
+                  (chart_columns.length <= 20
+                    ? chart_columns.length * 15
+                    : 20 * 15) +
+                  30 +
+                  (groupArr.length <= 20 ? groupArr.length * 15 : 20 * 15) +
+                  10,
             groupDetail1: groupDetail1,
             groupDetail2: groupDetail2,
             legend_max_length1: legend_max_length1,
