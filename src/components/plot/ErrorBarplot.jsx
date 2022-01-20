@@ -61,7 +61,7 @@ import {
 import {
   discreteColors_first,
   discreteColors_second
-} from "../../utils/colorSet";
+} from "../../utils/colorsSet";
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";

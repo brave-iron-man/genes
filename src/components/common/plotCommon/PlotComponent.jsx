@@ -29,7 +29,7 @@ import {
   gradientColor_first,
   discreteColors_first,
   discreteColors_second
-} from "./../../../utils/colorSet";
+} from "./../../../utils/colorsSet";
 
 import "../../../style/plotComponent";
 

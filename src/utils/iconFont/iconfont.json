@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "27342841",
+      "name": "Naturals",
+      "font_class": "Naturals",
+      "unicode": "e95d",
+      "unicode_decimal": 59741
+    },
+    {
+      "icon_id": "27342842",
+      "name": "Life_green",
+      "font_class": "Life_green",
+      "unicode": "e95e",
+      "unicode_decimal": 59742
+    },
+    {
+      "icon_id": "27342843",
+      "name": "Cyan",
+      "font_class": "Cyan",
+      "unicode": "e95f",
+      "unicode_decimal": 59743
+    },
+    {
+      "icon_id": "27342844",
+      "name": "yellow_green",
+      "font_class": "yellow_green",
+      "unicode": "e960",
+      "unicode_decimal": 59744
+    },
+    {
+      "icon_id": "27342845",
+      "name": "Red_orange",
+      "font_class": "Red_orange",
+      "unicode": "e961",
+      "unicode_decimal": 59745
+    },
+    {
+      "icon_id": "27342846",
+      "name": "Vitality_blue",
+      "font_class": "Vitality_blue",
+      "unicode": "e962",
+      "unicode_decimal": 59746
+    },
+    {
+      "icon_id": "27342847",
+      "name": "Pink_purple",
+      "font_class": "Pink_purple",
+      "unicode": "e963",
+      "unicode_decimal": 59747
+    },
+    {
       "icon_id": "26388472",
       "name": "annotation",
       "font_class": "annotation",

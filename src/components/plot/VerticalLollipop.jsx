@@ -16,7 +16,7 @@ import {
 import {
   discreteColors_first,
   discreteColors_second
-} from "../../utils/colorSet";
+} from "../../utils/colorsSet";
 import {
   storageFn,
   columnsData,

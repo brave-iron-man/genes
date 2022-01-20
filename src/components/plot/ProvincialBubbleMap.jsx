@@ -9,6 +9,7 @@ import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
 
+import { mapColors, mapColorsIcon } from "./../../utils/colorsSet";
 import {
   handleFetchGet,
   handleFetchPut,
@@ -70,6 +71,23 @@ let timerResize = null;
 let timerSelect = null;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 
+const colorRule = {
+  3: [0, 4, 7],
+  4: [1, 3, 5, 7],
+  5: [0, 2, 4, 6, 7],
+  6: [0, 1, 3, 4, 6, 7],
+  7: [0, 1, 2, 4, 5, 6, 7],
+  8: [0, 1, 2, 3, 4, 5, 6, 7]
+};
+
+function getColorRule(color, rule) {
+  let arr = [];
+  colorRule[rule].forEach(item => {
+    arr.push(color[item]);
+  });
+  return;
+}
+
 function bubbleDragMove(d) {
   d3.select(this)
     .select("circle")
@@ -89,6 +107,22 @@ let zoom = d3.zoom().scaleExtent([0.5, 10]).on("zoom", zoomed);
 
 function zoomed() {
   d3.selectAll(".bm-svg-zoom").attr("transform", d3.event.transform);
+}
+function tooltipInfo(
+  province,
+  value,
+  top,
+  left,
+  el = ".pcii-bullet-tooltip",
+  removeClass = "hide"
+) {
+  $(el)
+    .removeClass(removeClass)
+    .text(province + " " + value)
+    .css({
+      top: top + 10 + "px",
+      left: left + 10 + "px"
+    });
 }
 
 const bubbleDefaultSize = 20;
@@ -511,11 +545,14 @@ export default class ProvincialBubbleMap extends Component {
     gradientColors,
     minMaxRange
   ) => {
+    console.log(minMaxRange);
+    console.log(gradientColors);
     if (!obj.data) return;
     let arr = [];
     let colors;
     if (pattern === "gradient") {
       colors = d3.scaleLinear().domain(minMaxRange).range(gradientColors);
+      console.log(colors(85));
     }
     obj.data.forEach((item, index) => {
       arr.push({
@@ -604,7 +641,11 @@ export default class ProvincialBubbleMap extends Component {
       map_single_color,
       mapMultiColor,
       mapGradientColor,
-      [provinceObj.minValue, provinceObj.maxValue]
+      [
+        provinceObj.minValue,
+        (provinceObj.minValue + provinceObj.maxValue) / 2,
+        provinceObj.maxValue
+      ]
     );
     obj.bubble_data = this.dataFn(
       { data: provinceObj.bubble_data },
@@ -612,7 +653,11 @@ export default class ProvincialBubbleMap extends Component {
       bubble_single_color,
       bubbleMultiColor,
       bubbleGradientColor,
-      [provinceObj.minValue, provinceObj.maxValue]
+      [
+        provinceObj.minValue,
+        (provinceObj.minValue + provinceObj.maxValue) / 2,
+        provinceObj.maxValue
+      ]
     );
     return obj;
   };
@@ -671,7 +716,7 @@ export default class ProvincialBubbleMap extends Component {
         name === "map_pattern" ? map_single_color : bubble_single_color,
         name === "map_pattern" ? mapMultiColor : bubbleMultiColor,
         name === "map_pattern" ? mapGradientColor : bubbleGradientColor,
-        [minValue, maxValue]
+        [minValue, (minValue + maxValue) / 2, maxValue]
       );
     } else if (name === "map_multi_color" || name === "bubble_multi_color") {
       obj[name === "map_multi_color" ? "map_data" : "bubble_data"] =
@@ -683,7 +728,7 @@ export default class ProvincialBubbleMap extends Component {
           name === "map_multi_color" ? map_single_color : bubble_single_color,
           discreteColorsCollection[value],
           name === "map_multi_color" ? mapGradientColor : bubbleGradientColor,
-          [minValue, maxValue]
+          [minValue, (minValue + maxValue) / 2, maxValue]
         );
       obj[name === "map_multi_color" ? "mapMultiColor" : "bubbleMultiColor"] =
         discreteColorsCollection[value];
@@ -702,7 +747,7 @@ export default class ProvincialBubbleMap extends Component {
             : bubble_single_color,
           name === "map_gradient_color" ? mapMultiColor : bubbleMultiColor,
           heatMapColor[value],
-          [minValue, maxValue]
+          [minValue, (minValue + maxValue) / 2, maxValue]
         );
       obj[
         name === "map_gradient_color"
@@ -916,7 +961,7 @@ export default class ProvincialBubbleMap extends Component {
             map_single_color,
             map_multi_color,
             obj.mapGradientColor,
-            [minValue, maxValue]
+            [minValue, (minValue + maxValue) / 2, maxValue]
           );
         }
       } else {
@@ -937,7 +982,7 @@ export default class ProvincialBubbleMap extends Component {
             bubble_single_color,
             bubble_multi_color,
             obj.bubbleGradientColor,
-            [minValue, maxValue]
+            [minValue, (minValue + maxValue) / 2, maxValue]
           );
         }
       }
@@ -1130,17 +1175,20 @@ export default class ProvincialBubbleMap extends Component {
       .style("fill", (d, i) => map_data[i].color)
       .style("stroke", map_sideline_color)
       .on("mousemove", function (d, i) {
-        console.log(d);
-        $(".pcii-bullet-tooltip")
-          .removeClass("hide")
-          .text(111)
-          .css({
-            top: d3.event.pageY + 10 + "px",
-            left: d3.event.pageX + 10 + "px"
-          });
+        tooltipInfo(
+          map_data[i].name,
+          map_data[i].value,
+          d3.event.pageY,
+          d3.event.pageX
+        );
+        d3.select(this).style("fill-opacity", map_opacity == 0.5 ? 0.7 : 0.5);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function (d, i) {
         $(".pcii-bullet-tooltip").addClass("hide");
+        d3.select(this).style(
+          "fill-opacity",
+          map_pattern === "single" ? map_opacity : 1
+        );
       });
 
     let bubble = svg
@@ -1152,14 +1200,7 @@ export default class ProvincialBubbleMap extends Component {
       .enter()
       .append("g")
       .on("mousemove", function (d, i) {
-        console.log(d);
-        $(".pcii-bullet-tooltip")
-          .removeClass("hide")
-          .text(d.name + " " + d.value)
-          .css({
-            top: d3.event.pageY + 10 + "px",
-            left: d3.event.pageX + 10 + "px"
-          });
+        tooltipInfo(d.name, d.value, d3.event.pageY, d3.event.pageX);
       })
       .on("mouseout", function () {
         $(".pcii-bullet-tooltip").addClass("hide");

@@ -70,4 +70,122 @@ const discreteColors_second = [
   { name: "terrain", icon: "icon-terrain", value: "terrain" },
   { name: "turbo", icon: "icon-turbo1", value: "turbo" }
 ];
-export { gradientColor_first, discreteColors_first, discreteColors_second };
+
+const mapColors = {
+  Pink_purple: [
+    "#FDD7D5",
+    "#FBC2C5",
+    "#EB7AAA",
+    "#E04B9B",
+    "#CF268F",
+    "#A81183",
+    "#810277",
+    "#60006F"
+  ],
+  Naturals: [
+    "#FBD1BB",
+    "#FBCFBB",
+    "#F9C190",
+    "#F58F42",
+    "#F37E21",
+    "#D28019",
+    "#C06815",
+    "#A1510D"
+  ],
+  Red_orange: [
+    "#ffd998",
+    "#ffb770",
+    "#FD8B3D",
+    "#f35f2f",
+    "#e83222",
+    "#d41717",
+    "#b40f0f",
+    "#950707"
+  ],
+  Life_green: [
+    "#ffac20",
+    "#fecf6e",
+    "#fce49d",
+    "#fbf8cb",
+    "#e1f0d2",
+    "#a6de93",
+    "#50c343",
+    "#20ac5b"
+  ],
+  Yellow_green: [
+    "#dddf00",
+    "#d4d700",
+    "#bfd200",
+    "#AACC00",
+    "#80B918",
+    "#55a630",
+    "#2b9348",
+    "#007F5F"
+  ],
+  Vitality_blue: [
+    "#C1E8FF",
+    "#65C8FF",
+    "#27B2FF",
+    "#0097FF",
+    "#007CFF",
+    "#005EFF",
+    "#003CFF",
+    "#001AFB"
+  ],
+  Cyan: [
+    "#72efdd",
+    "#64dfdf",
+    "#56cfe1",
+    "#48bfe3",
+    "#5390d9",
+    "#5e60ce",
+    "#6930c3",
+    "#7400B8"
+  ]
+};
+
+const mapColorsIcon = [
+  {
+    name: "Pink_purple",
+    value: "Pink_purple",
+    icon: "icon-Pink_purple"
+  },
+  {
+    name: "Naturals",
+    value: "Naturals",
+    icon: "icon-Naturals"
+  },
+  {
+    name: "Red_orange",
+    value: "Red_orange",
+    icon: "icon-Red_orange"
+  },
+  {
+    name: "Life_green",
+    value: "Life_green",
+    icon: "icon-Life_green"
+  },
+  {
+    name: "Yellow_green",
+    value: "Yellow_green",
+    icon: "icon-yellow_green"
+  },
+  {
+    name: "Vitality_blue",
+    value: "Vitality_blue",
+    icon: "icon-Vitality_blue"
+  },
+  {
+    name: "Cyan",
+    value: "Cyan",
+    icon: "icon-Cyan"
+  }
+];
+
+export {
+  gradientColor_first,
+  discreteColors_first,
+  discreteColors_second,
+  mapColors,
+  mapColorsIcon
+};
