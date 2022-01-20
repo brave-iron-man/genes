@@ -1366,7 +1366,7 @@ export const getSvgElBox = (fontSize, text) => {
       .attr("class", "get-fontsize-wh")
       .append("text")
       .attr("font-size", fontSize + "px")
-      .text(text || "M");
+      .text(text || "");
     return text.node().getBBox();
   } finally {
     if (text) d3.select(".get-fontsize-wh").remove();

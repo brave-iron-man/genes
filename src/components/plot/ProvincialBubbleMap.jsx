@@ -47,6 +47,8 @@ import {
   valueArr,
   SlideSwitch,
   RadioWordwrap,
+  heatMapColor,
+  heatMapcoloArr,
   InputAddonComponent,
   MultiSelectComponent,
   SelectIconColumnStyle
@@ -57,8 +59,7 @@ import {
   AdjustmentContainer
 } from "../common/plotCommon/AdjustmentContainer";
 
-import chinaGeoJson from "../../utils/chinaGeoJson";
-import proviceData from "../../utils/provinceData";
+import { chinaGeoJson, provinceData } from "./../../utils/chinaMap";
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
@@ -67,7 +68,6 @@ const { Panel } = Collapse;
 let timer = null;
 let timerResize = null;
 let timerSelect = null;
-const rotateArr = [0, 30, 45, 60, 90];
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 
 function bubbleDragMove(d) {
@@ -80,23 +80,41 @@ function bubbleDragMove(d) {
     .attr("x", d3.event.x)
     .attr("y", d3.event.y + 2);
 }
+
 function labelDragMove(d) {
   d3.select(this).attr("x", d3.event.x).attr("y", d3.event.y);
 }
 
-let zoom = d3.zoom().scaleExtent([1, 10]).on("zoom", zoomed);
+let zoom = d3.zoom().scaleExtent([0.5, 10]).on("zoom", zoomed);
 
 function zoomed() {
   d3.selectAll(".bm-svg-zoom").attr("transform", d3.event.transform);
 }
 
-const bubbleTypeArr = ["2d", "3d"];
+const bubbleDefaultSize = 20;
+const bubbleTypeArr = ["2D", "3D"];
+
+const blurObj = {
+  bubble_opacity: 0.4
+};
+const gradientObj = {
+  0: "lower",
+  1: "middle",
+  2: "high"
+};
+
+const bubbleSizeType = [
+  {
+    name: "当前值",
+    value: "value"
+  },
+  {
+    name: "默认大小",
+    value: "default"
+  }
+];
 
 const mapBubbleArr = [
-  {
-    name: "单色",
-    value: "single"
-  },
   {
     name: "渐变",
     value: "gradient"
@@ -104,6 +122,10 @@ const mapBubbleArr = [
   {
     name: "多色",
     value: "multi"
+  },
+  {
+    name: "单色",
+    value: "single"
   }
 ];
 
@@ -122,29 +144,37 @@ export default class ProvincialBubbleMap extends Component {
     submitTxt: "提交绘图",
 
     zoomIn: false,
-    legendArr: [],
     columns: [],
     dataSource: [],
-    plot_data: [],
+    map_data: [],
+    bubble_data: [],
+    map_data_color: [],
+    bubble_data_color: [],
     modalVisible: false,
+    maxValue: 0,
+    minValue: 0,
+    scale: 0.65,
 
-    opactiy: 1,
-    color_name: "JAMA",
-    tick_enable: true,
-    colorsArr: discreteColorsCollection["JAMA"],
+    mapGradientColor: heatMapColor["eighth_color"],
+    mapMultiColor: discreteColorsCollection["report"],
+    bubbleMultiColor: discreteColorsCollection["DEF"],
+    bubbleGradientColor: heatMapColor["second_color"],
 
-    map_pattern: "single",
-    map_multi_color: "",
-    map_single_color: "",
-    map_gradient_color: "",
+    map_bubble_type: "map",
+    map_pattern: "gradient",
+    map_multi_color: "report",
+    map_single_color: "#7cb5ec",
+    map_sideline_color: "#999",
+    map_gradient_color: "eighth_color",
 
-    bubble_type: "2d",
+    bubble_type: "2D",
     bubble_opacity: 0.4,
     bubble_enable: true,
-    bubble_pattern: "single",
-    bubble_multi_color: "",
-    bubble_single_color: "",
-    bubble_gradient_color: "",
+    bubble_size_type: "value",
+    bubble_pattern: "gradient",
+    bubble_multi_color: "DEF",
+    bubble_single_color: "#005eff",
+    bubble_gradient_color: "second_color",
 
     main_title: "",
     main_title_font: "Arial",
@@ -152,38 +182,38 @@ export default class ProvincialBubbleMap extends Component {
     main_title_color: "#000000",
 
     label_size: 12,
-    label_enable: false,
+    label_enable: true,
     label_font: "Arial",
     label_color: "#000000",
 
     number_size: 12,
     number_font: "Arial",
-    number_enable: false,
+    number_enable: true,
     number_color: "#ffffff"
   };
 
   componentDidMount() {
-    this.container = document.querySelector(".pc-item1-img");
+    this.container = document.querySelector("#pci-img-bullet");
     const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (sessionStorage.getItem("ProvincialBubbleMap")) {
-    //   this.setState(
-    //     {
-    //       ...JSON.parse(sessionStorage.getItem("ProvincialBubbleMap")),
-    //       zoomIn: false
-    //     },
-    //     () => {
-    //       this.bulletChart();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn("default");
-    // }
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id
+      });
+    } else if (sessionStorage.getItem("ProvincialBubbleMap")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("ProvincialBubbleMap")),
+          zoomIn: false
+        },
+        () => {
+          this.bulletChart();
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
     // $(window).bind("resize", this.resizeFn);
   }
 
@@ -212,7 +242,7 @@ export default class ProvincialBubbleMap extends Component {
 
   // 示例接口
   sampleFn = type => {
-    let { colorsArr } = this.state;
+    let { mapGradientColor, bubbleGradientColor } = this.state;
     handleFetchGet(api.common_sample + "?plot_type=ProvincialBubbleMap")
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -223,10 +253,11 @@ export default class ProvincialBubbleMap extends Component {
               submitState: 0,
               columns: tableObj.columns,
               dataSource: tableObj.data,
-              plot_data: data.json.plot_data,
               plot_file_path: data.data.data_path,
-              legendArr: this.legendFn(data.json.plot_data, colorsArr)
+              ...this.dataInit(data.json.plot_data, this.state)
             };
+            obj.map_data_color = this.dataColorFn(mapGradientColor);
+            obj.bubble_data_color = this.dataColorFn(bubbleGradientColor);
           }
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
@@ -328,19 +359,22 @@ export default class ProvincialBubbleMap extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
-          let colorsArr = discreteColorsCollection[data.param_data.color_name];
           this.setState(
             {
               tab: 1,
-              colorsArr,
               project_id: id,
               submitState: 2,
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
-              plot_data: data.plot_data.plot_data,
               plot_file_path: data.data_file.path,
-              legendArr: this.legendFn(data.plot_data.plot_data, colorsArr)
+              ...this.dataInit(data.plot_data.plot_data, data.param_data),
+              map_data_color: this.dataColorFn(
+                data.param_data.mapGradientColor
+              ),
+              bubble_data_color: this.dataColorFn(
+                data.param_data.bubbleGradientColor
+              )
             },
             () => {
               this.bulletChart();
@@ -361,8 +395,7 @@ export default class ProvincialBubbleMap extends Component {
 
   // 提交分析
   submitImg = () => {
-    return;
-    const { colorsArr, submitState, plot_file_path } = this.state;
+    const { submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -391,8 +424,7 @@ export default class ProvincialBubbleMap extends Component {
           obj = {
             tab: 1,
             project_id: data.project_id,
-            plot_data: data.plot_data.plot_data,
-            legendArr: this.legendFn(data.plot_data.plot_data, colorsArr)
+            ...this.dataInit(data.plot_data.plot_data, this.state)
           };
           message.success("绘图成功！");
         } else {
@@ -426,7 +458,6 @@ export default class ProvincialBubbleMap extends Component {
 
   // 更新
   updateFn = () => {
-    return;
     const { project_id } = this.state;
     if (!project_id) return;
     handleFetchPut(api.common_plot, {
@@ -470,32 +501,118 @@ export default class ProvincialBubbleMap extends Component {
     }, 1000);
   };
 
-  legendFn = (arr, colorsArr) => {
-    let legendArr = [];
-    arr.forEach((item, index) => {
-      if (!index) {
-        legendArr.push(
-          {
-            selected: true,
-            name: item.targetName,
-            color: colorsArr[0]
-          },
-          {
-            selected: false,
-            name: item.realName,
-            color: colorsArr[1]
-          }
-        );
-        item.ranges.forEach((val, j) => {
-          legendArr.push({
-            name: val.name,
-            selected: false,
-            color: colorsArr[(j % colorsArr.length) + 2]
-          });
-        });
-      }
+  dataFn = (
+    obj = {},
+    pattern,
+    singleColor,
+    multiColors,
+    gradientColors,
+    minMaxRange
+  ) => {
+    if (!obj.data) return;
+    let arr = [];
+    let colors;
+    if (pattern === "gradient") {
+      colors = d3.scaleLinear().domain(minMaxRange).range(gradientColors);
+    }
+    obj.data.forEach((item, index) => {
+      arr.push({
+        ...item,
+        selected: obj.fixed ? item.selected : !index,
+        color:
+          pattern === "single"
+            ? singleColor
+            : pattern === "multi"
+            ? multiColors[index % multiColors.length]
+            : colors(item.value)
+      });
     });
-    return legendArr;
+    return arr;
+  };
+
+  provinceDataFn = data => {
+    let arr = [];
+    provinceData.forEach((item, index) => {
+      let i = data.findIndex(val => item.name.indexOf(val.name) !== -1);
+      arr.push({
+        ...item,
+        value: i === -1 ? 0 : data[i].count
+      });
+    });
+
+    let maxValue = d3.max(arr, function (d) {
+      return d.value;
+    });
+    let minValue = d3.min(arr, function (d) {
+      return d.value;
+    });
+
+    return {
+      maxValue,
+      minValue,
+      map_data: JSON.parse(JSON.stringify(arr)),
+      bubble_data: JSON.parse(JSON.stringify(arr))
+    };
+  };
+
+  dataColorFn = (colors, data) => {
+    let arr = [];
+    let bool = data && data.length;
+    colors.forEach((item, index) => {
+      if (index > 2) return;
+      arr.push({
+        name: gradientObj[index],
+        color: item,
+        selected: bool ? data[index].selected : !index
+      });
+    });
+    return arr;
+  };
+
+  getColorFn = colors => {
+    let arr = [];
+    colors.forEach(item => {
+      arr.push(item.color);
+    });
+    return arr;
+  };
+
+  dataInit = (data, params = {}) => {
+    let obj = {};
+    let {
+      map_pattern,
+      mapMultiColor,
+      map_single_color,
+      mapGradientColor,
+
+      bubble_pattern,
+      bubbleMultiColor,
+      bubble_single_color,
+      bubbleGradientColor
+    } = params;
+    let provinceObj = this.provinceDataFn(data);
+
+    obj = {
+      ...provinceObj
+    };
+
+    obj.map_data = this.dataFn(
+      { data: provinceObj.map_data },
+      map_pattern,
+      map_single_color,
+      mapMultiColor,
+      mapGradientColor,
+      [provinceObj.minValue, provinceObj.maxValue]
+    );
+    obj.bubble_data = this.dataFn(
+      { data: provinceObj.bubble_data },
+      bubble_pattern,
+      bubble_single_color,
+      bubbleMultiColor,
+      bubbleGradientColor,
+      [provinceObj.minValue, provinceObj.maxValue]
+    );
+    return obj;
   };
 
   // 右侧图表数据、图表调整
@@ -520,15 +637,83 @@ export default class ProvincialBubbleMap extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    let { plot_data } = this.state;
-    if (name === "color_name") {
-      let colorsArr = discreteColorsCollection[value];
-      obj = {
-        colorsArr,
-        legendArr: this.legendFn(plot_data, colorsArr)
-      };
-    }
+    let {
+      map_data,
+      bubble_data,
 
+      map_single_color,
+      bubble_single_color,
+
+      mapMultiColor,
+      bubbleMultiColor,
+
+      mapGradientColor,
+      bubbleGradientColor,
+
+      maxValue,
+      minValue,
+
+      map_data_color,
+      bubble_data_color,
+
+      map_pattern,
+      bubble_pattern
+    } = this.state;
+    if (name === "map_pattern" || name === "bubble_pattern") {
+      obj[name === "map_pattern" ? "map_data" : "bubble_data"] = this.dataFn(
+        {
+          data: name === "map_pattern" ? map_data : bubble_data,
+          fixed: true
+        },
+        value,
+        name === "map_pattern" ? map_single_color : bubble_single_color,
+        name === "map_pattern" ? mapMultiColor : bubbleMultiColor,
+        name === "map_pattern" ? mapGradientColor : bubbleGradientColor,
+        [maxValue, minValue]
+      );
+    } else if (name === "map_multi_color" || name === "bubble_multi_color") {
+      obj[name === "map_multi_color" ? "map_data" : "bubble_data"] =
+        this.dataFn(
+          {
+            data: name === "map_multi_color" ? map_data : bubble_data
+          },
+          name === "map_multi_color" ? map_pattern : bubble_pattern,
+          name === "map_multi_color" ? map_single_color : bubble_single_color,
+          discreteColorsCollection[value],
+          name === "map_multi_color" ? mapGradientColor : bubbleGradientColor,
+          [maxValue, minValue]
+        );
+      obj[name === "map_multi_color" ? "mapMultiColor" : "bubbleMultiColor"] =
+        discreteColorsCollection[value];
+    } else if (
+      name === "map_gradient_color" ||
+      name === "bubble_gradient_color"
+    ) {
+      obj[name === "map_gradient_color" ? "map_data" : "bubble_data"] =
+        this.dataFn(
+          {
+            data: name === "map_gradient_color" ? map_data : bubble_data
+          },
+          name === "map_gradient_color" ? map_pattern : bubble_pattern,
+          name === "map_gradient_color"
+            ? map_single_color
+            : bubble_single_color,
+          name === "map_gradient_color" ? mapMultiColor : bubbleMultiColor,
+          heatMapColor[value],
+          [maxValue, minValue]
+        );
+      obj[
+        name === "map_gradient_color"
+          ? "mapGradientColor"
+          : "bubbleGradientColor"
+      ] = heatMapColor[value];
+      obj[
+        name === "map_gradient_color" ? "map_data_color" : "bubble_data_color"
+      ] = this.dataColorFn(
+        heatMapColor[value],
+        name === "map_gradient_color" ? map_data_color : bubble_data_color
+      );
+    }
     this.setState(
       {
         ...obj,
@@ -554,6 +739,7 @@ export default class ProvincialBubbleMap extends Component {
       () => {
         clearTimeout(timerSelect);
         timerSelect = setTimeout(() => {
+          this.updateFn();
           this.bulletChart();
           clearTimeout(timerSelect);
         }, 500);
@@ -561,19 +747,38 @@ export default class ProvincialBubbleMap extends Component {
     );
   };
 
+  inputBlur = (value, type) => {
+    if (!this.state[type]) {
+      this.setState(
+        {
+          [type]: blurObj[type]
+        },
+        () => {
+          this.updateFn();
+          this.bulletChart();
+        }
+      );
+    }
+  };
+
   // 图表展开折叠
   collapseChange = key => {
-    if (key.includes("numberSet")) {
+    if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#numberSet-real-color",
-          "numberSet",
-          "number_real_color"
+          "#chartSet-map-color",
+          "chartSet",
+          "map_single_color"
         );
         this.bindColpickMethods(
-          "#numberSet-target-color",
-          "numberSet",
-          "number_target_color"
+          "#chartSet-bubble-color",
+          "chartSet",
+          "bubble_single_color"
+        );
+        this.bindColpickMethods(
+          "#chartSet-map-sideline-color",
+          "chartSet",
+          "map_sideline_color"
         );
       });
     }
@@ -586,30 +791,21 @@ export default class ProvincialBubbleMap extends Component {
         );
       });
     }
-    if (key.includes("xAxisSet")) {
+    if (key.includes("labelSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#xAxisSet-label-color",
-          "xAxisSet",
-          "x_label_color"
+          "#labelSet-label-color",
+          "labelSet",
+          "label_color"
         );
       });
     }
-    if (key.includes("yAxisSet")) {
+    if (key.includes("numberSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#yAxisSet-label-color",
-          "yAxisSet",
-          "y_label_color"
-        );
-      });
-    }
-    if (key.includes("legendSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#lgendSet-label-color",
-          "legendSet",
-          "legend_label_color"
+          "#numberSet-label-color",
+          "numberSet",
+          "number_color"
         );
       });
     }
@@ -622,8 +818,20 @@ export default class ProvincialBubbleMap extends Component {
       livePreview: true,
       color: obj[name],
       onSubmit: (hsb, hex, rgb, el) => {
+        let stateObj = {};
+        if (name === "map_single_color" || name === "bubble_single_color") {
+          let data = name === "map_single_color" ? "map_data" : "bubble_data";
+          stateObj[data] = this.dataFn(
+            { data: obj[data], fixed: true },
+            name === "map_single_color"
+              ? this.state.map_pattern
+              : this.state.bubble_pattern,
+            "#" + hex
+          );
+        }
         this.setState(
           {
+            ...stateObj,
             [name]: "#" + hex
           },
           () => {
@@ -641,7 +849,8 @@ export default class ProvincialBubbleMap extends Component {
     let { zoomIn } = this.state;
     this.setState(
       {
-        zoomIn: !zoomIn
+        zoomIn: !zoomIn,
+        scale: zoomIn ? 0.65 : 0.45
       },
       () => {
         this.bulletChart();
@@ -665,32 +874,71 @@ export default class ProvincialBubbleMap extends Component {
     );
   };
 
-  customColorChange = () => {
+  customColorChange = value => {
     this.setState({
-      modalVisible: true
+      modalVisible: true,
+      map_bubble_type: value
     });
   };
 
-  selectColorCallback = (type, legendArr, color_name) => {
+  selectColorCallback = (type, colors, color_name) => {
     let obj = {};
+    let {
+      map_bubble_type,
+      map_pattern,
+      bubble_pattern,
+      map_data,
+      bubble_data,
+      maxValue,
+      minValue,
+
+      map_single_color,
+      map_multi_color,
+
+      bubble_single_color,
+      bubble_multi_color
+    } = this.state;
     if (type === "ok") {
-      let colorsArr = [];
-      if (legendArr.length >= discreteColorsCollection[color_name].length) {
-        legendArr.forEach(item => {
-          colorsArr.push(item.color);
-        });
-      } else {
-        discreteColorsCollection[color_name].forEach((item, index) => {
-          colorsArr.push(
-            legendArr.length - 1 >= index ? legendArr[index].color : item
+      if (map_bubble_type === "map") {
+        obj = {
+          [map_pattern === "multi" ? "map_data" : "map_data_color"]: colors,
+          [map_pattern === "multi" ? "map_multi_color" : "map_gradient_color"]:
+            color_name,
+          [map_pattern === "multi" ? "mapMultiColor" : "mapGradientColor"]:
+            this.getColorFn(colors)
+        };
+        if (map_pattern === "gradient") {
+          obj.map_data = this.dataFn(
+            { data: map_data, fixed: true },
+            "gradient",
+            map_single_color,
+            map_multi_color,
+            obj.mapGradientColor,
+            [minValue, maxValue]
           );
-        });
+        }
+      } else {
+        obj = {
+          [bubble_pattern === "multi" ? "bubble_data" : "bubble_data_color"]:
+            colors,
+          [bubble_pattern === "multi"
+            ? "bubble_multi_color"
+            : "bubble_gradient_color"]: color_name,
+          [bubble_pattern === "multi"
+            ? "bubbleMultiColor"
+            : "bubbleGradientColor"]: this.getColorFn(colors)
+        };
+        if (bubble_pattern === "gradient") {
+          obj.bubble_data = this.dataFn(
+            { data: bubble_data, fixed: true },
+            "gradient",
+            bubble_single_color,
+            bubble_multi_color,
+            obj.bubbleGradientColor,
+            [minValue, maxValue]
+          );
+        }
       }
-      obj = {
-        colorsArr,
-        color_name,
-        legendArr
-      };
     }
     this.setState(
       {
@@ -712,21 +960,24 @@ export default class ProvincialBubbleMap extends Component {
       tab,
       error,
       zoomIn,
-      columns,
       update,
-      colorsArr,
-      plot_data,
+      columns,
+      maxValue,
+      minValue,
+      map_data,
       cloudFile,
-      legendArr,
       submitTxt,
       project_id,
       dataSource,
+      bubble_data,
       submitState,
       modalVisible,
       sample_path,
       uploadState,
       isFontweight,
       plot_file_path,
+      map_data_color,
+      bubble_data_color,
 
       ...other
     } = this.state;
@@ -738,13 +989,9 @@ export default class ProvincialBubbleMap extends Component {
   // 绘图方法
   bulletChart = () => {
     let {
-      plot_data,
-      legendArr,
-      colorsArr,
-
-      opactiy,
-      color_name,
-      tick_enable,
+      scale,
+      map_data,
+      bubble_data,
 
       map_pattern,
       map_multi_color,
@@ -755,7 +1002,9 @@ export default class ProvincialBubbleMap extends Component {
       bubble_enable,
       bubble_opacity,
       bubble_pattern,
+      bubble_size_type,
       bubble_multi_color,
+      map_sideline_color,
       bubble_single_color,
       bubble_gradient_color,
 
@@ -774,31 +1023,47 @@ export default class ProvincialBubbleMap extends Component {
       number_color,
       number_enable
     } = this.state;
-
-    if (!plot_data.length) return;
+    if (!map_data.length) return;
+    let svg;
     let width = this.container.offsetWidth;
     let height = this.container.offsetHeight;
-    let bubbleType = bubble_type === "2d" ? true : false;
-
-    let colors = ["red", "blue", "green", "yellow", "pink", "lightblue"];
-
-    let linearColors = d3
-      .scaleLinear()
-      .domain([0, 100])
-      .range(["#B58929", "#C61C6F", "#268BD2", "#85992C"]);
-
+    let bubbleType = bubble_type === "2D" ? true : false;
+    let titleH = getSvgElBox(main_title_size, main_title);
+    let titleSpace = main_title ? titleH.height + 10 : 0;
     let projection = d3
       .geoMercator()
       .center([105, 38])
-      .scale(width * 0.8)
+      .scale(width * scale)
       .translate([width / 2, height / 2]);
 
     let path = d3.geoPath().projection(projection);
 
-    let svg = d3
+    if (!d3.select(".bubble-map-svg").empty()) {
+      d3.select(".bubble-map-svg").remove();
+    }
+    svg = d3
       .select("#pci-img-bullet")
       .append("svg")
+      .attr("width", width)
+      .attr("height", height)
+      .attr("viewBox", `0, 0, ${width}, ${height}`)
       .attr("class", "bubble-map-svg");
+
+    if (main_title) {
+      svg
+        .append("g")
+        .attr("class", "bm-svg-zoom")
+        .append("text")
+        .text(main_title)
+        .style("cursor", "pointer")
+        .attr("text-anchor", "middle")
+        .attr("fill", main_title_color)
+        .attr("font-size", main_title_size)
+        .attr("font-family", main_title_font)
+        .attr("x", width / 2)
+        .attr("y", titleH.height + 40)
+        .call(d3.drag().on("drag", labelDragMove).on(".drag", null));
+    }
 
     if (!bubbleType) {
       if (bubble_pattern === "single") {
@@ -826,11 +1091,11 @@ export default class ProvincialBubbleMap extends Component {
         let defs = svg
           .append("g")
           .selectAll("defs")
-          .data(provinceData)
+          .data(bubble_data)
           .enter()
           .append("defs")
           .append("radialGradient")
-          .attr("id", (d, i) => i + d.color)
+          .attr("id", (d, i) => d.name)
           .attr("cx", "50%")
           .attr("cy", "50%")
           .attr("r", "50%")
@@ -858,14 +1123,15 @@ export default class ProvincialBubbleMap extends Component {
       .enter()
       .append("path")
       .attr("d", path)
-      .style("fill", (d, i) => colors[i % colors.length])
-      .style("stroke", "#999");
+      .style("fill", (d, i) => map_data[i].color)
+      .style("stroke", map_sideline_color);
 
     let bubble = svg
       .append("g")
       .attr("class", "bm-svg-zoom")
+      .style("cursor", "pointer")
       .selectAll(".circle-text")
-      .data(provinceData)
+      .data(bubble_data)
       .enter()
       .append("g")
       .call(d3.drag().on("drag", bubbleDragMove).on(".drag", null));
@@ -875,20 +1141,22 @@ export default class ProvincialBubbleMap extends Component {
       .attr("class", `${bubble_enable ? "" : " hide"}`)
       .attr("cx", d => projection([d.long, d.lat])[0])
       .attr("cy", d => projection([d.long, d.lat])[1])
-      .attr("r", d => Math.sqrt(d.value) * 3)
+      .attr(
+        "r",
+        d =>
+          Math.sqrt(
+            bubble_size_type === "default" ? bubbleDefaultSize : d.value
+          ) * 3
+      )
       .attr("stroke-width", bubbleType ? 1 : 0)
       .attr("fill-opacity", bubbleType ? Number(bubble_opacity) : 1)
-      .attr("stroke", d => {
-        return bubble_pattern === "single" ? bubble_single_color : d.color;
-      })
+      .attr("stroke", d => d.color)
       .style("fill", (d, i) => {
         return bubbleType
-          ? bubble_pattern === "single"
-            ? bubble_single_color
-            : d.color
+          ? d.color
           : bubble_pattern === "single"
           ? "url(#bubble-radial-gradient)"
-          : `url(#${i + d.color})`;
+          : `url(#${d.name})`;
       });
 
     bubble
@@ -907,26 +1175,29 @@ export default class ProvincialBubbleMap extends Component {
       .append("g")
       .attr("class", `bm-svg-zoom ${label_enable ? "" : " hide"}`)
       .selectAll("text")
-      .data(provinceData)
+      .data(bubble_data)
       .enter()
       .append("text")
-      .text(d => d.province)
+      .text(d => d.name)
       .attr("x", d => projection([d.long, d.lat])[0])
       .attr("y", d => {
         let y;
-        let n = getSvgElBox(14, "00").height;
-        let p = getSvgElBox(14, "安徽").height;
-        let r = Math.sqrt(d.value) * 3;
+        let n = getSvgElBox(number_size, "00").height;
+        let l = getSvgElBox(label_size, "安徽").height;
+        let r =
+          Math.sqrt(
+            bubble_size_type === "default" ? bubbleDefaultSize : d.value
+          ) * 3;
         y =
           !bubble_enable && !number_enable
             ? 0
             : bubble_enable && number_enable
             ? r
-              ? r + p / 2
+              ? r + l / 2
               : n
             : bubble_enable
             ? r
-              ? r + p / 2
+              ? r + l / 2
               : 0
             : number_enable
             ? n
@@ -934,7 +1205,7 @@ export default class ProvincialBubbleMap extends Component {
         return projection([d.long, d.lat])[1] + y;
       })
       .attr("fill", label_color)
-      .attr("cursor", "pointer")
+      .style("cursor", "pointer")
       .attr("font-size", label_size)
       .attr("text-anchor", "middle")
       .attr("font-family", label_font)
@@ -965,10 +1236,12 @@ export default class ProvincialBubbleMap extends Component {
       zoomIn,
       columns,
       dataSource,
+      map_data,
+      bubble_data,
+      map_data_color,
+      bubble_data_color,
 
-      opactiy,
-      color_name,
-      tick_enable,
+      map_bubble_type,
 
       map_pattern,
       map_multi_color,
@@ -979,6 +1252,8 @@ export default class ProvincialBubbleMap extends Component {
       bubble_enable,
       bubble_opacity,
       bubble_pattern,
+      bubble_size_type,
+      map_sideline_color,
       bubble_multi_color,
       bubble_single_color,
       bubble_gradient_color,
@@ -1013,12 +1288,46 @@ export default class ProvincialBubbleMap extends Component {
           </div>
         </div>
         <div className="plot-content">
-          {/* <ColorModalOtherComponent
-            color_name={color_name}
+          <ColorModalOtherComponent
+            color_name={
+              map_bubble_type === "map"
+                ? map_pattern === "multi"
+                  ? map_multi_color
+                  : map_gradient_color
+                : bubble_pattern === "multi"
+                ? bubble_multi_color
+                : bubble_gradient_color
+            }
             modalVisible={modalVisible}
-            category_color={legendArr}
+            category_color={
+              map_bubble_type === "map"
+                ? map_pattern === "multi"
+                  ? map_data
+                  : map_data_color
+                : bubble_pattern === "multi"
+                ? bubble_data
+                : bubble_data_color
+            }
+            colorIconArr={
+              map_bubble_type === "map"
+                ? map_pattern === "multi"
+                  ? discreteColorsArr
+                  : heatMapcoloArr
+                : bubble_pattern === "multi"
+                ? discreteColorsArr
+                : heatMapcoloArr
+            }
+            colorValueObj={
+              map_bubble_type === "map"
+                ? map_pattern === "multi"
+                  ? discreteColorsCollection
+                  : heatMapColor
+                : bubble_pattern === "multi"
+                ? discreteColorsCollection
+                : heatMapColor
+            }
             selectColorCallback={this.selectColorCallback}
-          /> */}
+          />
           <ZoomOutComponent zoomOut={zoomIn} zoomOutFn={this.zoomInFn} />
           <div
             className="plot-content-item1"
@@ -1050,11 +1359,13 @@ export default class ProvincialBubbleMap extends Component {
                   display: "flex",
                   alignItems: "center",
                   position: "absolute",
-                  width: "80%",
+                  width: "100%",
+                  height: "100%",
                   minWidth: 500,
                   top: "50%",
                   left: "50%",
-                  transform: "translate(-50%, -50%)"
+                  transform: "translate(-50%, -50%)",
+                  background: "#fff"
                 }}
               ></div>
             </div>
@@ -1107,17 +1418,76 @@ export default class ProvincialBubbleMap extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
+                  <div
+                    style={{
+                      marginLeft: 25,
+                      marginBottom: 15,
+                      fontWeight: "bold",
+                      color: "rgba(0, 0, 0, 0.6)"
+                    }}
+                  >
+                    地图
+                  </div>
+                  <RadioWordwrap
+                    value={map_pattern}
+                    labelName="颜色模式"
+                    radioArr={mapBubbleArr}
+                    radioStyle={{
+                      paddingLeft: 25,
+                      marginBottom: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value =>
+                      this.selectChange(value, "map_pattern")
+                    }
+                  />
+                  <CustomColorComponent
+                    colorBg={map_single_color}
+                    labelName="图表颜色"
+                    colorClass="chartSet-map-color"
+                    customColorStyle={{
+                      display: map_pattern === "single" ? "flex" : "none",
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
                   <ChartColorsComponent
                     labelName="图表颜色"
                     customColor={true}
-                    selectValue={color_name}
-                    colorArrIcon={discreteColorsArr}
-                    selectChange={value =>
-                      this.selectChange(value, "color_name")
+                    selectValue={
+                      map_pattern === "multi"
+                        ? map_multi_color
+                        : map_gradient_color
                     }
-                    customColorChange={this.customColorChange}
+                    colorArrIcon={
+                      map_pattern === "multi"
+                        ? discreteColorsArr
+                        : heatMapcoloArr
+                    }
+                    selectChange={value =>
+                      this.selectChange(
+                        value,
+                        map_pattern === "multi"
+                          ? "map_multi_color"
+                          : "map_gradient_color"
+                      )
+                    }
+                    customColorChange={() => this.customColorChange("map")}
                     selectStyle={{
                       width: 210,
                       background: "#fff"
@@ -1128,6 +1498,158 @@ export default class ProvincialBubbleMap extends Component {
                       marginRight: 10
                     }}
                     chartColorsBox={{
+                      display: map_pattern === "single" ? "none" : "flex",
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={map_sideline_color}
+                    labelName="边线颜色"
+                    colorClass="chartSet-map-sideline-color"
+                    customColorStyle={{
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                  <div
+                    style={{
+                      marginLeft: 25,
+                      marginTop: 15,
+                      fontWeight: "bold",
+                      color: "rgba(0, 0, 0, 0.6)"
+                    }}
+                  >
+                    气泡
+                  </div>
+                  <SingleCheckbox
+                    labelName="气泡"
+                    checkedName="显示"
+                    checked={bubble_enable}
+                    labelNameStyle={{
+                      marginRight: 10
+                    }}
+                    singleBoxStyle={{
+                      marginTop: 25,
+                      marginBottom: 25
+                    }}
+                    checkedChange={e =>
+                      this.selectChange(e.target.checked, "bubble_enable")
+                    }
+                  />
+                  <RadioWordwrap
+                    value={bubble_type}
+                    labelName="气泡类型"
+                    radioArr={bubbleTypeArr}
+                    radioStyle={{
+                      paddingLeft: 25,
+                      marginBottom: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value =>
+                      this.selectChange(value, "bubble_type")
+                    }
+                  />
+                  <RadioWordwrap
+                    value={bubble_size_type}
+                    labelName="气泡大小"
+                    radioArr={bubbleSizeType}
+                    radioStyle={{
+                      paddingLeft: 25,
+                      marginBottom: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value =>
+                      this.selectChange(value, "bubble_size_type")
+                    }
+                  />
+                  <RadioWordwrap
+                    value={bubble_pattern}
+                    labelName="颜色模式"
+                    radioArr={mapBubbleArr}
+                    radioStyle={{
+                      paddingLeft: 25,
+                      marginBottom: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value =>
+                      this.selectChange(value, "bubble_pattern")
+                    }
+                  />
+                  <CustomColorComponent
+                    colorBg={bubble_single_color}
+                    labelName="汽包颜色"
+                    colorClass="chartSet-bubble-color"
+                    customColorStyle={{
+                      display: bubble_pattern === "single" ? "flex" : "none",
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                  <ChartColorsComponent
+                    labelName="汽包颜色"
+                    customColor={true}
+                    selectValue={
+                      bubble_pattern === "multi"
+                        ? bubble_multi_color
+                        : bubble_gradient_color
+                    }
+                    colorArrIcon={
+                      bubble_pattern === "multi"
+                        ? discreteColorsArr
+                        : heatMapcoloArr
+                    }
+                    selectChange={value =>
+                      this.selectChange(
+                        value,
+                        bubble_pattern === "multi"
+                          ? "bubble_multi_color"
+                          : "bubble_gradient_color"
+                      )
+                    }
+                    customColorChange={() => this.customColorChange("bubble")}
+                    selectStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    chartColorsBox={{
+                      display: bubble_pattern === "single" ? "none" : "flex",
+                      marginTop: 25,
                       paddingLeft: 25
                     }}
                   />
@@ -1136,13 +1658,20 @@ export default class ProvincialBubbleMap extends Component {
                     step={0.1}
                     sliderMax={1}
                     labelName="透明度"
-                    sliderValue={Number(opactiy)}
+                    sliderValue={Number(bubble_opacity)}
                     sliderChange={value =>
-                      this.selectChange(value, "opactiy", "slider")
+                      this.selectChange(value, "bubble_opacity", "slider")
                     }
-                    inputValue={opactiy.toString()}
+                    inputValue={bubble_opacity.toString()}
+                    inputBlur={e =>
+                      this.inputBlur(e.target.value, "bubble_opacity")
+                    }
                     inputChange={e =>
-                      this.inputChange(e.target.value, "opactiy", "input")
+                      this.inputChange(
+                        e.target.value,
+                        "bubble_opacity",
+                        "input"
+                      )
                     }
                     radioStyle={{
                       display: "none"
@@ -1151,6 +1680,7 @@ export default class ProvincialBubbleMap extends Component {
                       display: "none"
                     }}
                     nodeSizeStyle={{
+                      display: bubble_type === "2D" ? "flex" : "none",
                       marginTop: 25,
                       paddingLeft: 25
                     }}
@@ -1169,21 +1699,6 @@ export default class ProvincialBubbleMap extends Component {
                       width: 210
                     }}
                   />
-
-                  <SingleCheckbox
-                    labelName="刻度线"
-                    checkedName="显示"
-                    checked={tick_enable}
-                    labelNameStyle={{
-                      marginRight: 10
-                    }}
-                    singleBoxStyle={{
-                      marginTop: 25
-                    }}
-                    checkedChange={e =>
-                      this.selectChange(e.target.checked, "tick_enable")
-                    }
-                  />
                 </Panel>
                 <Panel
                   key="themeSet"
@@ -1193,7 +1708,7 @@ export default class ProvincialBubbleMap extends Component {
                       status={submitState}
                     />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     familyArr={familyStaticArr}
@@ -1247,7 +1762,7 @@ export default class ProvincialBubbleMap extends Component {
                   header={
                     <TooltipComponent content="标签设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <SingleCheckbox
                     labelName="标签"
@@ -1305,7 +1820,7 @@ export default class ProvincialBubbleMap extends Component {
                   header={
                     <TooltipComponent content="数值设置" status={submitState} />
                   }
-                  // disabled={storageFn("token") && submitState ? false : true}
+                  disabled={storageFn("token") && submitState ? false : true}
                 >
                   <SingleCheckbox
                     labelName="数值"
@@ -1358,53 +1873,6 @@ export default class ProvincialBubbleMap extends Component {
                       paddingLeft: 10
                     }}
                   />
-
-                  {/* <div
-                    style={{
-                      marginLeft: 25,
-                      marginTop: 20,
-                      fontWeight: "bold",
-                      color: "rgba(0, 0, 0, 0.6)"
-                    }}
-                  >
-                    颜色
-                  </div>
-                  <CustomColorComponent
-                    colorBg={number_real_color}
-                    labelName="实际值"
-                    colorClass="numberSet-real-color"
-                    customColorStyle={{
-                      marginTop: 25,
-                      paddingLeft: 35
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={number_target_color}
-                    labelName="目标值"
-                    colorClass="numberSet-target-color"
-                    customColorStyle={{
-                      marginTop: 25,
-                      paddingLeft: 35
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                  /> */}
                 </Panel>
               </Collapse>
             </AdjustmentContainer>

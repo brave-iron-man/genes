@@ -1,11 +1,11 @@
-const chinaGeoJson = {
+let chinaGeoJson = {
   type: "FeatureCollection",
   features: [
     {
       type: "Feature",
       properties: {
         id: 1,
-        name: "甘肃"
+        name: "甘肃省"
       },
       geometry: {
         type: "Polygon",
@@ -374,7 +374,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 2,
-        name: "青海"
+        name: "青海省"
       },
       geometry: {
         type: "Polygon",
@@ -685,7 +685,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 3,
-        name: "广西"
+        name: "广西壮族自治区"
       },
       geometry: {
         type: "Polygon",
@@ -902,7 +902,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 4,
-        name: "贵州"
+        name: "贵州省"
       },
       geometry: {
         type: "Polygon",
@@ -1092,7 +1092,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 5,
-        name: "重庆"
+        name: "重庆市"
       },
       geometry: {
         type: "Polygon",
@@ -1239,7 +1239,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 6,
-        name: "北京"
+        name: "北京市"
       },
       geometry: {
         type: "Polygon",
@@ -1299,7 +1299,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 7,
-        name: "福建"
+        name: "福建省"
       },
       geometry: {
         type: "MultiPolygon",
@@ -1473,7 +1473,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 8,
-        name: "安徽"
+        name: "安徽省"
       },
       geometry: {
         type: "Polygon",
@@ -1647,7 +1647,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 9,
-        name: "广东"
+        name: "广东省"
       },
       geometry: {
         type: "MultiPolygon",
@@ -1894,7 +1894,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 10,
-        name: "西藏"
+        name: "西藏自治区"
       },
       geometry: {
         type: "Polygon",
@@ -2316,7 +2316,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 11,
-        name: "新疆"
+        name: "新疆维吾尔自治区"
       },
       geometry: {
         type: "Polygon",
@@ -2716,7 +2716,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 12,
-        name: "海南"
+        name: "海南省"
       },
       geometry: {
         type: "Polygon",
@@ -2788,7 +2788,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 13,
-        name: "宁夏"
+        name: "宁夏回族自治区"
       },
       geometry: {
         type: "Polygon",
@@ -2894,7 +2894,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 14,
-        name: "陕西"
+        name: "陕西省"
       },
       geometry: {
         type: "Polygon",
@@ -3116,7 +3116,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 15,
-        name: "山西"
+        name: "山西省"
       },
       geometry: {
         type: "Polygon",
@@ -3256,7 +3256,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 16,
-        name: "湖北"
+        name: "湖北省"
       },
       geometry: {
         type: "Polygon",
@@ -3449,7 +3449,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 17,
-        name: "湖南"
+        name: "湖南省"
       },
       geometry: {
         type: "Polygon",
@@ -3650,7 +3650,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 18,
-        name: "四川"
+        name: "四川省"
       },
       geometry: {
         type: "Polygon",
@@ -3987,7 +3987,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 19,
-        name: "云南"
+        name: "云南省"
       },
       geometry: {
         type: "Polygon",
@@ -4325,7 +4325,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 20,
-        name: "河北"
+        name: "河北省"
       },
       geometry: {
         type: "MultiPolygon",
@@ -4585,7 +4585,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 21,
-        name: "河南"
+        name: "河南省"
       },
       geometry: {
         type: "Polygon",
@@ -4766,7 +4766,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 22,
-        name: "辽宁"
+        name: "辽宁省"
       },
       geometry: {
         type: "MultiPolygon",
@@ -4942,7 +4942,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 23,
-        name: "山东"
+        name: "山东省"
       },
       geometry: {
         type: "Polygon",
@@ -5107,7 +5107,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 24,
-        name: "天津"
+        name: "天津市"
       },
       geometry: {
         type: "Polygon",
@@ -5157,7 +5157,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 25,
-        name: "江西"
+        name: "江西省"
       },
       geometry: {
         type: "Polygon",
@@ -5330,7 +5330,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 26,
-        name: "江苏"
+        name: "江苏省"
       },
       geometry: {
         type: "Polygon",
@@ -5499,7 +5499,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 27,
-        name: "上海"
+        name: "上海市"
       },
       geometry: {
         type: "MultiPolygon",
@@ -5549,7 +5549,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 28,
-        name: "浙江"
+        name: "浙江省"
       },
       geometry: {
         type: "MultiPolygon",
@@ -5709,7 +5709,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 29,
-        name: "吉林"
+        name: "吉林省"
       },
       geometry: {
         type: "Polygon",
@@ -5907,7 +5907,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 30,
-        name: "内蒙古"
+        name: "内蒙古自治区"
       },
       geometry: {
         type: "Polygon",
@@ -6455,7 +6455,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 31,
-        name: "黑龙江"
+        name: "黑龙江省"
       },
       geometry: {
         type: "Polygon",
@@ -6765,7 +6765,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 32,
-        name: "香港"
+        name: "香港特别行政区"
       },
       geometry: {
         type: "MultiPolygon",
@@ -6799,7 +6799,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 33,
-        name: "澳门"
+        name: "澳门特别行政区"
       },
       geometry: {
         type: "MultiPolygon",
@@ -6912,7 +6912,7 @@ const chinaGeoJson = {
       type: "Feature",
       properties: {
         id: 34,
-        name: "台湾"
+        name: "台湾省"
       },
       geometry: {
         type: "Polygon",
@@ -6973,4 +6973,177 @@ const chinaGeoJson = {
   ]
 };
 
-export default chinaGeoJson;
+let provinceData = [
+  {
+    name: "辽宁省",
+    long: "123.515929",
+    lat: "41.320793"
+  },
+  {
+    name: "吉林省",
+    long: "126.780264",
+    lat: "43.422812"
+  },
+  {
+    name: "黑龙江省",
+    long: "128.399226",
+    lat: "46.959618"
+  },
+  {
+    name: "北京市",
+    long: "116.549639",
+    lat: "40.285562"
+  },
+  {
+    name: "天津市",
+    long: "117.303928",
+    lat: "39.349207"
+  },
+  {
+    name: "内蒙古自治区",
+    long: "118.389369",
+    lat: "44.404898"
+  },
+  {
+    name: "宁夏回族自治区",
+    long: "105.897604",
+    lat: "37.335354"
+  },
+  {
+    name: "山西省",
+    long: "112.279096",
+    lat: "37.613954"
+  },
+  {
+    name: "河北省",
+    long: "115.390609",
+    lat: "38.544666"
+  },
+  {
+    name: "山东省",
+    long: "117.819052",
+    lat: "36.433846"
+  },
+  {
+    name: "河南省",
+    long: "113.403701",
+    lat: "33.972755"
+  },
+  {
+    name: "陕西省",
+    long: "108.546815",
+    lat: "33.572755"
+  },
+  {
+    name: "湖北省",
+    long: "112.279096",
+    lat: "31.032322"
+  },
+  {
+    name: "江苏省",
+    long: "120.026728",
+    lat: "32.784243"
+  },
+  {
+    name: "安徽省",
+    long: "117.247517",
+    lat: "31.673935"
+  },
+  {
+    name: "上海市",
+    long: "121.44332",
+    lat: "31.105761"
+  },
+  {
+    name: "湖南省",
+    long: "111.416793",
+    lat: "27.756522"
+  },
+  {
+    name: "江西省",
+    long: "115.564198",
+    lat: "27.687381"
+  },
+  {
+    name: "浙江省",
+    long: "120.100317",
+    lat: "29.057868"
+  },
+  {
+    name: "福建省",
+    long: "118.019052",
+    lat: "26.173949"
+  },
+  {
+    name: "广东省",
+    long: "113.845236",
+    lat: "23.591348"
+  },
+  {
+    name: "台湾省",
+    long: "120.936209",
+    lat: "23.729764"
+  },
+  {
+    name: "海南省",
+    long: "109.650653",
+    lat: "19.144747"
+  },
+  {
+    name: "广西壮族自治区",
+    long: "109.061939",
+    lat: "23.826822"
+  },
+  {
+    name: "重庆市",
+    long: "107.295799",
+    lat: "29.602424"
+  },
+  {
+    name: "云南省",
+    long: "101.408664",
+    lat: "24.232382"
+  },
+  {
+    name: "贵州省",
+    long: "106.780674",
+    lat: "26.636083"
+  },
+  {
+    name: "四川省",
+    long: "102.365323",
+    lat: "30.470408"
+  },
+  {
+    name: "甘肃省",
+    long: "104.278642",
+    lat: "34.887421"
+  },
+  {
+    name: "青海省",
+    long: "96.110242",
+    lat: "35.911754"
+  },
+  {
+    name: "西藏自治区",
+    long: "87.868253",
+    lat: "31.358712"
+  },
+  {
+    name: "新疆维吾尔自治区",
+    long: "87.27954",
+    lat: "41.776172"
+  },
+  {
+    name: "香港特别行政区",
+    long: "114.16029",
+    lat: "22.375952"
+  },
+  {
+    name: "澳门特别行政区",
+    long: "113.596873",
+    lat: "22.155469"
+  }
+];
+
+export { chinaGeoJson, provinceData };
