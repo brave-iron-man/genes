@@ -6975,6 +6975,11 @@ let chinaGeoJson = {
 
 let provinceData = [
   {
+    name: "甘肃省",
+    long: "104.278642",
+    lat: "34.887421"
+  },
+  {
     name: "辽宁省",
     long: "123.515929",
     lat: "41.320793"
@@ -7114,11 +7119,7 @@ let provinceData = [
     long: "102.365323",
     lat: "30.470408"
   },
-  {
-    name: "甘肃省",
-    long: "104.278642",
-    lat: "34.887421"
-  },
+
   {
     name: "青海省",
     long: "96.110242",

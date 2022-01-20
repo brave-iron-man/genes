@@ -95,6 +95,7 @@ const bubbleDefaultSize = 20;
 const bubbleTypeArr = ["2D", "3D"];
 
 const blurObj = {
+  map_opacity: 1,
   bubble_opacity: 0.4
 };
 const gradientObj = {
@@ -160,6 +161,7 @@ export default class ProvincialBubbleMap extends Component {
     bubbleMultiColor: discreteColorsCollection["DEF"],
     bubbleGradientColor: heatMapColor["second_color"],
 
+    map_opacity: 1,
     map_bubble_type: "map",
     map_pattern: "gradient",
     map_multi_color: "report",
@@ -669,7 +671,7 @@ export default class ProvincialBubbleMap extends Component {
         name === "map_pattern" ? map_single_color : bubble_single_color,
         name === "map_pattern" ? mapMultiColor : bubbleMultiColor,
         name === "map_pattern" ? mapGradientColor : bubbleGradientColor,
-        [maxValue, minValue]
+        [minValue, maxValue]
       );
     } else if (name === "map_multi_color" || name === "bubble_multi_color") {
       obj[name === "map_multi_color" ? "map_data" : "bubble_data"] =
@@ -681,7 +683,7 @@ export default class ProvincialBubbleMap extends Component {
           name === "map_multi_color" ? map_single_color : bubble_single_color,
           discreteColorsCollection[value],
           name === "map_multi_color" ? mapGradientColor : bubbleGradientColor,
-          [maxValue, minValue]
+          [minValue, maxValue]
         );
       obj[name === "map_multi_color" ? "mapMultiColor" : "bubbleMultiColor"] =
         discreteColorsCollection[value];
@@ -700,7 +702,7 @@ export default class ProvincialBubbleMap extends Component {
             : bubble_single_color,
           name === "map_gradient_color" ? mapMultiColor : bubbleMultiColor,
           heatMapColor[value],
-          [maxValue, minValue]
+          [minValue, maxValue]
         );
       obj[
         name === "map_gradient_color"
@@ -998,6 +1000,7 @@ export default class ProvincialBubbleMap extends Component {
       map_single_color,
       map_gradient_color,
 
+      map_opacity,
       bubble_type,
       bubble_enable,
       bubble_opacity,
@@ -1123,8 +1126,22 @@ export default class ProvincialBubbleMap extends Component {
       .enter()
       .append("path")
       .attr("d", path)
+      .style("fill-opacity", map_pattern === "single" ? map_opacity : 1)
       .style("fill", (d, i) => map_data[i].color)
-      .style("stroke", map_sideline_color);
+      .style("stroke", map_sideline_color)
+      .on("mousemove", function (d, i) {
+        console.log(d);
+        $(".pcii-bullet-tooltip")
+          .removeClass("hide")
+          .text(111)
+          .css({
+            top: d3.event.pageY + 10 + "px",
+            left: d3.event.pageX + 10 + "px"
+          });
+      })
+      .on("mouseout", function () {
+        $(".pcii-bullet-tooltip").addClass("hide");
+      });
 
     let bubble = svg
       .append("g")
@@ -1134,6 +1151,19 @@ export default class ProvincialBubbleMap extends Component {
       .data(bubble_data)
       .enter()
       .append("g")
+      .on("mousemove", function (d, i) {
+        console.log(d);
+        $(".pcii-bullet-tooltip")
+          .removeClass("hide")
+          .text(d.name + " " + d.value)
+          .css({
+            top: d3.event.pageY + 10 + "px",
+            left: d3.event.pageX + 10 + "px"
+          });
+      })
+      .on("mouseout", function () {
+        $(".pcii-bullet-tooltip").addClass("hide");
+      })
       .call(d3.drag().on("drag", bubbleDragMove).on(".drag", null));
 
     bubble
@@ -1244,6 +1274,7 @@ export default class ProvincialBubbleMap extends Component {
       map_bubble_type,
 
       map_pattern,
+      map_opacity,
       map_multi_color,
       map_single_color,
       map_gradient_color,
@@ -1369,6 +1400,16 @@ export default class ProvincialBubbleMap extends Component {
                 }}
               ></div>
             </div>
+            <div
+              className="pcii-bullet-tooltip hide"
+              style={{
+                position: "fixed",
+                padding: "4px 6px",
+                borderRadius: 4,
+                color: "#fff",
+                background: "rgba(0, 0, 0, 0.5)"
+              }}
+            ></div>
           </div>
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
@@ -1501,6 +1542,48 @@ export default class ProvincialBubbleMap extends Component {
                       display: map_pattern === "single" ? "none" : "flex",
                       marginTop: 25,
                       paddingLeft: 25
+                    }}
+                  />
+                  <NodeSizeInput
+                    endMax={1}
+                    step={0.1}
+                    sliderMax={1}
+                    labelName="透明度"
+                    sliderValue={Number(map_opacity)}
+                    sliderChange={value =>
+                      this.selectChange(value, "map_opacity", "slider")
+                    }
+                    inputValue={map_opacity.toString()}
+                    inputBlur={e =>
+                      this.inputBlur(e.target.value, "map_opacity")
+                    }
+                    inputChange={e =>
+                      this.inputChange(e.target.value, "map_opacity", "input")
+                    }
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeStyle={{
+                      display: map_pattern === "single" ? "flex" : "none",
+                      marginTop: 25,
+                      paddingLeft: 25
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7,
+                      marginLeft: -10
+                    }}
+                    labelNameStyle={{
+                      marginRight: 7
+                    }}
+                    inputStyle={{ width: 62 }}
+                    sliderStyle={{
+                      width: 210
+                    }}
+                    inputWrapStyle={{
+                      width: 210
                     }}
                   />
                   <CustomColorComponent
