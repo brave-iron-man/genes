@@ -85,14 +85,14 @@ class MetabolicPathway extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "13",
+        main_title_size: 13,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: "13",
-        x_text_size: "13",
+        x_title_size: 13,
+        x_text_size: 13,
         x_text_font: "Arial",
         x_text_rotate: "0",
         x_title_color: "#000000",
@@ -101,8 +101,8 @@ class MetabolicPathway extends Component {
       yAxisSet: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: "13",
-        y_text_size: "13",
+        y_title_size: 13,
+        y_text_size: 13,
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -405,29 +405,29 @@ class MetabolicPathway extends Component {
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         main_title_text.attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         main_title_text.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
         let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xAxis_text.attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xAxis_text.attr("font-size", value);
         }
       }
@@ -435,19 +435,19 @@ class MetabolicPathway extends Component {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yAxis_title_text.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yAxis_title_text.attr("font-size", value);
         }
       } else {
         let yAxis_text = d3.selectAll(".yAxis-text");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yAxis_text.attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yAxis_text.attr("font-size", value);
         }
       }
@@ -644,10 +644,10 @@ class MetabolicPathway extends Component {
     const line_arr = [];
     scale_arr.forEach((item, index) => {
       let obj = {};
-      obj["x1"] = translate_num + index * scale_num;
-      obj["y1"] = 0;
-      obj["x2"] = translate_num + index * scale_num;
-      obj["y2"] = rect_height;
+      obj.x1 = translate_num + index * scale_num;
+      obj.y1 = 0;
+      obj.x2 = translate_num + index * scale_num;
+      obj.y2 = rect_height;
       line_arr.push(obj);
     });
 
@@ -701,7 +701,7 @@ class MetabolicPathway extends Component {
       .attr("text-anchor", "middle")
       .attr("fill", xAxisSet.x_text_color)
       .attr("font-family", xAxisSet.x_text_font)
-      .attr("font-size", `${xAxisSet.x_text_size}`);
+      .attr("font-size", xAxisSet.x_text_size);
 
     svg
       .append("g")
@@ -728,10 +728,10 @@ class MetabolicPathway extends Component {
       .style("stroke-width", "2px");
 
     let sum_length = 0;
-    chartData.forEach((item, index) => {
-      item["detailLength"] = item.detail.length;
+    chartData.forEach(item => {
+      item.detailLength = item.detail.length;
       sum_length += item.detail.length;
-      item["prevLength"] = sum_length - item.detail.length;
+      item.prevLength = sum_length - item.detail.length;
     });
 
     let leftLineArr = [],
@@ -739,24 +739,24 @@ class MetabolicPathway extends Component {
     chartData.forEach((item, index) => {
       let obj = {},
         rightRectObj = {};
-      item["prevSum"] =
+      item.prevSum =
         item.prevLength * (cellHeight + lineHeight) + index * cellHeight * 2;
-      obj["x"] = 0;
+      obj.x = 0;
       if (index > 0) {
-        obj["y"] =
+        obj.y =
           item.prevLength * (cellHeight + lineHeight) +
           (2 * index - 1) * cellHeight;
       } else {
-        obj["y"] = 0;
+        obj.y = 0;
       }
 
-      rightRectObj["rectOriginX"] = scale_arr.length * scale_num;
-      rightRectObj["rectOriginY"] =
+      rightRectObj.rectOriginX = scale_arr.length * scale_num;
+      rightRectObj.rectOriginY =
         item.prevLength * (cellHeight + lineHeight) + index * cellHeight * 2;
-      rightRectObj["rectWidth"] = scale_num;
-      rightRectObj["rectHeight"] =
+      rightRectObj.rectWidth = scale_num;
+      rightRectObj.rectHeight =
         item.detail.length * (cellHeight + lineHeight) + cellHeight;
-      rightRectObj["text"] = item.group;
+      rightRectObj.text = item.group;
 
       leftLineArr.push(obj);
       rightRectArr.push(rightRectObj);
@@ -792,23 +792,22 @@ class MetabolicPathway extends Component {
       item.detail.forEach((data, i) => {
         let obj = {},
           objScale = {};
-        obj["x"] = 0;
-        obj["y"] =
-          item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight;
-        obj["value"] = data.value;
-        obj["rectOriginX"] = translate_num;
-        obj["rectOriginY"] =
+        obj.x = 0;
+        obj.y = item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight;
+        obj.value = data.value;
+        obj.rectOriginX = translate_num;
+        obj.rectOriginY =
           item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight - 3;
-        obj["rectHeight"] = 8;
-        obj["rectWidth"] =
+        obj.rectHeight = 8;
+        obj.rectWidth =
           (data.value / scale_max) * (scale_num * (scale_arr.length - 1));
-        obj["colorIndex"] = index;
-        obj["name"] = data.name;
+        obj.colorIndex = index;
+        obj.name = data.name;
 
-        objScale["x"] = -scale;
-        objScale["y"] =
+        objScale.x = -scale;
+        objScale.y =
           item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight;
-        objScale["text"] = data.name;
+        objScale.text = data.name;
         leftLineArrOther.push(obj);
         leftScaleArr.push(objScale);
       });
@@ -880,7 +879,7 @@ class MetabolicPathway extends Component {
       .attr("text-anchor", "end")
       .attr("fill", yAxisSet.y_text_color)
       .attr("font-family", yAxisSet.y_text_font)
-      .attr("font-size", `${yAxisSet.y_text_size}px`);
+      .attr("font-size", yAxisSet.y_text_size);
 
     svg
       .append("g")
@@ -904,7 +903,7 @@ class MetabolicPathway extends Component {
         return d.rectHeight;
       })
       .attr("fill", d => {
-        return category_color[d.colorIndex].color; //color[d.colorIndex];
+        return category_color[d.colorIndex].color;
       })
       .style("cursor", "pointer")
       .on("mouseover", function (e) {
@@ -1024,7 +1023,6 @@ class MetabolicPathway extends Component {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
             recordValue: res.data.rnumber
-            // updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,
@@ -1106,10 +1104,10 @@ class MetabolicPathway extends Component {
           }
 
           if (res.data.method == "abund") {
-            xAxisSet["x_title"] = "Relative Abundance";
+            xAxisSet.x_title = "Relative Abundance";
             this.state.types = "abund";
           } else {
-            xAxisSet["x_title"] = "Count";
+            xAxisSet.x_title = "Count";
             this.state.types = "counts";
           }
 
@@ -1181,6 +1179,7 @@ class MetabolicPathway extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    const { width, height } = this.state;
     const svg = document.querySelector("#metabolicPathway");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -1191,7 +1190,7 @@ class MetabolicPathway extends Component {
       source: xml,
       prefix: "代谢通路统计",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1200,7 +1199,7 @@ class MetabolicPathway extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };

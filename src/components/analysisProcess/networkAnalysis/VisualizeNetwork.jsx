@@ -237,7 +237,7 @@ class VisualizeNetwork extends Component {
 
   radioChartChange = value => {
     const { chartSet } = this.state;
-    chartSet["anno_col"] = value;
+    chartSet.anno_col = value;
     this.setState({
       chartSet: chartSet
     });
@@ -262,22 +262,22 @@ class VisualizeNetwork extends Component {
     const { themeSet, legendSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
-        themeSet["m_title_family"] = value;
+        themeSet.m_title_family = value;
       } else {
-        themeSet["m_title_size"] = value;
+        themeSet.m_title_size = value;
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["l_title_family"] = value;
+          legendSet.l_title_family = value;
         } else {
-          legendSet["l_title_size"] = value;
+          legendSet.l_title_size = value;
         }
       } else {
         if (type === "font") {
-          legendSet["l_label_family"] = value;
+          legendSet.l_label_family = value;
         } else {
-          legendSet["l_label_size"] = value;
+          legendSet.l_label_size = value;
         }
       }
     }
@@ -311,7 +311,6 @@ class VisualizeNetwork extends Component {
         this.bindColpickMethods("#color-button", "themeSet", "m_title_col");
       });
     }
-
     if (key.includes("legendSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -337,14 +336,14 @@ class VisualizeNetwork extends Component {
     const { chartSet, themeSet, legendSet, runBool } = this.state;
     if (runBool) return;
     const chartSet_backup = {};
-    chartSet_backup["node_col"] = colorArr[chartSet.node_col];
-    chartSet_backup["edge_col"] = colorArr1[chartSet.edge_col];
-    chartSet_backup["anno_col"] = chartSet.anno_col;
+    chartSet_backup.node_col = colorArr[chartSet.node_col];
+    chartSet_backup.edge_col = colorArr1[chartSet.edge_col];
+    chartSet_backup.anno_col = chartSet.anno_col;
     if (chartSet.anno_col === "module") {
-      chartSet_backup["top_mod"] = chartSet.top_mod;
+      chartSet_backup.top_mod = chartSet.top_mod;
     } else if (chartSet.anno_col === "taxon") {
-      chartSet_backup["level"] = chartSet.level;
-      chartSet_backup["top_tax"] = chartSet.top_tax;
+      chartSet_backup.level = chartSet.level;
+      chartSet_backup.top_tax = chartSet.top_tax;
     }
     const plot_data = Object.assign({}, themeSet, legendSet, chartSet_backup);
 
@@ -396,7 +395,7 @@ class VisualizeNetwork extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });
@@ -452,14 +451,14 @@ class VisualizeNetwork extends Component {
   updateChart = () => {
     const { chartSet, themeSet, legendSet } = this.state;
     const chartSet_backup = {};
-    chartSet_backup["node_col"] = colorArr[chartSet.node_col];
-    chartSet_backup["edge_col"] = colorArr1[chartSet.edge_col];
-    chartSet_backup["anno_col"] = chartSet.anno_col;
+    chartSet_backup.node_col = colorArr[chartSet.node_col];
+    chartSet_backup.edge_col = colorArr1[chartSet.edge_col];
+    chartSet_backup.anno_col = chartSet.anno_col;
     if (chartSet.anno_col === "module") {
-      chartSet_backup["top_mod"] = chartSet.top_mod;
+      chartSet_backup.top_mod = chartSet.top_mod;
     } else if (chartSet.anno_col === "taxon") {
-      chartSet_backup["level"] = chartSet.level;
-      chartSet_backup["top_tax"] = chartSet.top_tax;
+      chartSet_backup.level = chartSet.level;
+      chartSet_backup.top_tax = chartSet.top_tax;
     }
     const plot_data = Object.assign({}, themeSet, legendSet, chartSet_backup);
 

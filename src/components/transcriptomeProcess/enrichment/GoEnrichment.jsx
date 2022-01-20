@@ -127,24 +127,24 @@ class GoEnrichment extends Component {
       themeSet: {
         main_title: "GO Enrichment",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "GO Term",
         x_title_font: "Arial",
-        x_title_size: "12",
+        x_title_size: 12,
         x_title_color: "#000000",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_font: "Arial",
         x_text_color: "#000000"
       },
       yAxisSet: {
         y_title: "-log10(P value)",
         y_title_font: "Arial",
-        y_title_size: "12",
+        y_title_size: 12,
         y_title_color: "#000000",
-        y_text_size: "12",
+        y_text_size: 12,
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
@@ -155,15 +155,15 @@ class GoEnrichment extends Component {
       themeSetSecond: {
         main_title: "GO Enrichment",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSetSecond: {
         x_title: "Rich factor",
         x_title_font: "Arial",
-        x_title_size: "12",
+        x_title_size: 12,
         x_title_color: "#000000",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_font: "Arial",
         x_text_rotate: "-60",
         x_text_color: "#000000"
@@ -171,19 +171,19 @@ class GoEnrichment extends Component {
       yAxisSetSecond: {
         y_title: "GO Term",
         y_title_font: "Arial",
-        y_title_size: "12",
+        y_title_size: 12,
         y_title_color: "#000000",
-        y_text_size: "12",
+        y_text_size: 12,
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
       legendSetSecond: {
         legend_title: "FDR",
         legend_title_font: "Arial",
-        legend_title_size: "15",
+        legend_title_size: 15,
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: 12,
         legend_text_color: "#000000"
       },
 
@@ -460,7 +460,6 @@ class GoEnrichment extends Component {
         const originalResponse = dataReorganization(table_data);
         const term = plot_data.term,
           Pvalue = plot_data.Pvalue,
-          category = plot_data.category,
           number = plot_data.number,
           adjustPvalue = plot_data.adjustPvalue,
           rich = plot_data.rich;
@@ -549,9 +548,9 @@ class GoEnrichment extends Component {
       let new_category = [...new Set([...plot_data.category])];
       new_color_arr.forEach((item, index) => {
         let obj = {};
-        obj["color"] = item;
-        obj["name"] = new_category[index];
-        obj["selected"] = index == 0 ? true : false;
+        obj.color = item;
+        obj.name = new_category[index];
+        obj.selected = index == 0 ? true : false;
         category_color1.push(obj);
       });
 
@@ -595,7 +594,7 @@ class GoEnrichment extends Component {
           },
           () => {
             if (selectValue === "first-image") {
-              if (this.state.chartSet.type === "h") {
+              if (chartSet.type === "h") {
                 bar_margin.left = maxWidth;
                 bar_margin.right = maxCategoryWidth + 100;
                 bar_margin.top = 50;
@@ -720,14 +719,14 @@ class GoEnrichment extends Component {
         .rangeRound([margin.top, height - margin.bottom]);
     term.forEach((item, index) => {
       let obj = {};
-      obj["y"] = yScale(item);
-      obj["x"] = xScale(rich[index]);
-      obj["color"] = colorScale(
+      obj.y = yScale(item);
+      obj.x = xScale(rich[index]);
+      obj.color = colorScale(
         chartSetSecond.isPvalue === "Pvalue"
           ? Pvalue[index]
           : adjustPvalue[index]
       );
-      obj["number"] = (number[index] * point_size) / number_tip[2];
+      obj.number = (number[index] * point_size) / number_tip[2];
       point_data.push(obj);
     });
 
@@ -753,7 +752,7 @@ class GoEnrichment extends Component {
           .attr("class", "xAxis-text")
           .attr("fill", xAxisSetSecond.x_text_color)
           .attr("font-size", xAxisSetSecond.x_text_size)
-          .attr("font-family", xAxisSetSecond.x_title_font);
+          .attr("font-family", xAxisSetSecond.x_text_font);
       });
     svg
       .append("g")
@@ -826,9 +825,6 @@ class GoEnrichment extends Component {
       .data(point_data)
       .enter()
       .append("circle")
-      // .attr("class", d => {
-      //   return `circle-details-${stripscript(d.Regu)}`;
-      // })
       .attr("cx", d => {
         return d.x;
       })
@@ -1041,10 +1037,10 @@ class GoEnrichment extends Component {
       category.forEach((data, index) => {
         if (item === data) {
           let obj = {};
-          obj["category_tips"] = data;
-          obj["Pvalue"] = Pvalue[index];
-          obj["logPvalue"] = logPvalue[index];
-          obj["term"] = term[index];
+          obj.category_tips = data;
+          obj.Pvalue = Pvalue[index];
+          obj.logPvalue = logPvalue[index];
+          obj.term = term[index];
           obj_other[item].push(obj);
         }
       });
@@ -1459,8 +1455,8 @@ class GoEnrichment extends Component {
       selected[i] = false;
     }
     selected[index] = true;
-    chartSet["type"] = selectedValue[selected.indexOf(true)];
-    chartSet["coefficient2"] =
+    chartSet.type = selectedValue[selected.indexOf(true)];
+    chartSet.coefficient2 =
       selectedValue[selected.indexOf(true)] === "h" ? 0.75 : 0.9;
     this.setState(
       {
@@ -1589,10 +1585,10 @@ class GoEnrichment extends Component {
             .select(".bar-main-title-container")
             .selectAll("text");
           if (type === "font") {
-            themeSet["main_title_font"] = value;
+            themeSet.main_title_font = value;
             bar_main_title_text.attr("font-family", value);
           } else {
-            themeSet["main_title_size"] = value;
+            themeSet.main_title_size = value;
             bar_main_title_text.attr("font-size", value);
           }
         }
@@ -1602,10 +1598,10 @@ class GoEnrichment extends Component {
             .select(".bar-xAxis-title-container")
             .selectAll("text");
           if (type === "font") {
-            xAxisSet["x_title_font"] = value;
+            xAxisSet.x_title_font = value;
             bar_xAxis_title.attr("font-family", value);
           } else {
-            xAxisSet["x_title_size"] = value;
+            xAxisSet.x_title_size = value;
             bar_xAxis_title.attr("font-size", value);
           }
         } else {
@@ -1613,10 +1609,10 @@ class GoEnrichment extends Component {
             .select(".bar-xAxis-container")
             .selectAll("text");
           if (type === "font") {
-            xAxisSet["x_text_font"] = value;
+            xAxisSet.x_text_font = value;
             bar_xAxis_text.attr("font-family", value);
           } else {
-            xAxisSet["x_text_size"] = value;
+            xAxisSet.x_text_size = value;
             bar_xAxis_text.attr("font-size", value);
           }
         }
@@ -1626,10 +1622,10 @@ class GoEnrichment extends Component {
             .select(".bar-yAxis-title-container")
             .selectAll("text");
           if (type === "font") {
-            yAxisSet["y_title_font"] = value;
+            yAxisSet.y_title_font = value;
             bar_yAxis_title.attr("font-family", value);
           } else {
-            yAxisSet["y_title_size"] = value;
+            yAxisSet.y_title_size = value;
             bar_yAxis_title.attr("font-size", value);
           }
         } else {
@@ -1637,10 +1633,10 @@ class GoEnrichment extends Component {
             .select(".bar-yAxis-container")
             .selectAll("text");
           if (type === "font") {
-            yAxisSet["y_text_font"] = value;
+            yAxisSet.y_text_font = value;
             bar_yAxis_text.attr("font-family", value);
           } else {
-            yAxisSet["y_text_size"] = value;
+            yAxisSet.y_text_size = value;
             bar_yAxis_text.attr("font-size", value);
           }
         }
@@ -1649,29 +1645,29 @@ class GoEnrichment extends Component {
       if (obj_name === "themeSetSecond") {
         let main_title_text = d3.select(".main-title-text");
         if (type === "font") {
-          themeSetSecond["main_title_font"] = value;
+          themeSetSecond.main_title_font = value;
           main_title_text.attr("font-family", value);
         } else {
-          themeSetSecond["main_title_size"] = value;
+          themeSetSecond.main_title_size = value;
           main_title_text.attr("font-size", value);
         }
       } else if (obj_name === "xAxisSetSecond") {
         if (style === "title") {
           let xAxis_title_text = d3.select(".xAxis-title-text");
           if (type === "font") {
-            xAxisSetSecond["x_title_font"] = value;
+            xAxisSetSecond.x_title_font = value;
             xAxis_title_text.attr("font-family", value);
           } else {
-            xAxisSetSecond["x_title_size"] = value;
+            xAxisSetSecond.x_title_size = value;
             xAxis_title_text.attr("font-size", value);
           }
         } else {
           let xAxis_text = d3.selectAll(".xAxis-text");
           if (type === "font") {
-            xAxisSetSecond["x_text_font"] = value;
+            xAxisSetSecond.x_text_font = value;
             xAxis_text.attr("font-family", value);
           } else {
-            xAxisSetSecond["x_text_size"] = value;
+            xAxisSetSecond.x_text_size = value;
             xAxis_text.attr("font-size", value);
           }
         }
@@ -1679,37 +1675,37 @@ class GoEnrichment extends Component {
         if (style === "title") {
           let yAxis_title_text = d3.select(".yAxis-title-text");
           if (type === "font") {
-            yAxisSetSecond["y_title_font"] = value;
+            yAxisSetSecond.y_title_font = value;
             yAxis_title_text.attr("font-family", value);
           } else {
-            yAxisSetSecond["y_title_size"] = value;
+            yAxisSetSecond.y_title_size = value;
             yAxis_title_text.attr("font-size", value);
           }
         } else {
           let yAxis_text = d3.selectAll(".yAxis-text");
           if (type === "font") {
-            yAxisSetSecond["y_text_font"] = value;
+            yAxisSetSecond.y_text_font = value;
             yAxis_text.attr("font-family", value);
           } else {
-            yAxisSetSecond["y_text_size"] = value;
+            yAxisSetSecond.y_text_size = value;
             yAxis_text.attr("font-size", value);
           }
         }
       } else {
         if (style === "title") {
           if (type === "font") {
-            legendSetSecond["legend_title_font"] = value;
+            legendSetSecond.legend_title_font = value;
             d3.select(".legend-title").attr("font-family", value);
           } else {
-            legendSetSecond["legend_title_size"] = value;
+            legendSetSecond.legend_title_size = value;
             d3.select(".legend-title").attr("font-size", value);
           }
         } else {
           if (type === "font") {
-            legendSetSecond["legend_text_font"] = value;
+            legendSetSecond.legend_text_font = value;
             d3.selectAll(".legend-text").attr("font-family", value);
           } else {
-            legendSetSecond["legend_text_size"] = value;
+            legendSetSecond.legend_text_size = value;
             d3.selectAll(".legend-text").attr("font-size", value);
           }
         }
@@ -1886,20 +1882,6 @@ class GoEnrichment extends Component {
           );
         });
       }
-      // if (key.includes("legendSet")) {
-      //   this.setState({}, () => {
-      //     // this.bindColpickMethods(
-      //     //   "#color-button-legend-title",
-      //     //   "legendSet",
-      //     //   "legend_title_color"
-      //     // );
-      //     this.bindColpickMethods(
-      //       "#color-button-legend-text",
-      //       "legendSet",
-      //       "legend_text_color"
-      //     );
-      //   });
-      // }
     }
   };
 

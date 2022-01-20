@@ -72,24 +72,24 @@ class HorizontalGroupBarPlot extends Component {
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: 16,
+        main_title_size: 14,
         main_title_color: "#000000"
       },
       xaxisParam: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: 14,
+        x_title_size: 12,
         x_title_color: "#000000",
-        x_text_size: 14,
+        x_text_size: 12,
         x_text_font: "Arial",
         x_text_color: "#000000"
       },
       yaxisParam: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: 14,
+        y_title_size: 12,
         y_title_color: "#000000",
-        y_text_size: 14,
+        y_text_size: 12,
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
@@ -737,10 +737,10 @@ class HorizontalGroupBarPlot extends Component {
     const line_arr = [];
     scale_arr.forEach((item, index) => {
       let obj = {};
-      obj["x1"] = translate_num + index * scale_num;
-      obj["y1"] = 0;
-      obj["x2"] = translate_num + index * scale_num;
-      obj["y2"] = rect_height;
+      obj.x1 = translate_num + index * scale_num;
+      obj.y1 = 0;
+      obj.x2 = translate_num + index * scale_num;
+      obj.y2 = rect_height;
       line_arr.push(obj);
     });
 
@@ -1267,7 +1267,7 @@ class HorizontalGroupBarPlot extends Component {
                   {...{
                     classType: "panel-color",
                     colpick_color: chartParam.panel_color,
-                    title: "面板颜色"
+                    title: "分组颜色"
                   }}
                 />
               </CommonSetList>

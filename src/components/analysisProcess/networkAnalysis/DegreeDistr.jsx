@@ -137,14 +137,14 @@ class DegreeDistr extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "Degrees",
         x_title_font: "Arial",
-        x_title_size: "12",
-        x_text_size: "12",
+        x_title_size: 12,
+        x_text_size: 12,
         x_text_font: "Arial",
         x_title_color: "#000000",
         x_text_color: "#000000"
@@ -152,8 +152,8 @@ class DegreeDistr extends Component {
       yAxisSet: {
         y_title: "Node Counts",
         y_title_font: "Arial",
-        y_title_size: "12",
-        y_text_size: "12",
+        y_title_size: 12,
+        y_text_size: 12,
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -224,7 +224,6 @@ class DegreeDistr extends Component {
         this.setState({
           submitDisable: true
         });
-        // message.error(res.data.message);
       }
     });
     this.degreePubSub = PubSub.subscribe("delRecordTask", (type, data) => {
@@ -232,7 +231,6 @@ class DegreeDistr extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -262,7 +260,6 @@ class DegreeDistr extends Component {
         ...requestParams,
         project_id: this.state.project_id
       });
-      // }
     });
   }
 
@@ -337,7 +334,7 @@ class DegreeDistr extends Component {
   selectLeftChange = value => {
     const { chartSet, legendColor } = this.state;
     let shapeColor = "";
-    chartSet["selectLeftValue"] = value;
+    chartSet.selectLeftValue = value;
     legendColor.forEach(item => {
       if (item.name === value) {
         shapeColor = item.color;
@@ -351,8 +348,8 @@ class DegreeDistr extends Component {
 
   radioChartChange = value => {
     const { chartSet, margin } = this.state;
-    chartSet["legend_pos"] = value;
-    margin["right"] = value == "outside" ? 160 : 10;
+    chartSet.legend_pos = value;
+    margin.right = value == "outside" ? 160 : 10;
     this.setState(
       {
         chartSet: chartSet
@@ -365,7 +362,7 @@ class DegreeDistr extends Component {
 
   selectRightChange = value => {
     const { chartSet, shapeArr } = this.state;
-    chartSet["selectRightValue"] = value;
+    chartSet.selectRightValue = value;
     shapeArr.forEach(item => {
       if (chartSet.selectLeftValue === item.name) {
         item.shape = value;
@@ -406,29 +403,29 @@ class DegreeDistr extends Component {
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         main_title_text.attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         main_title_text.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
         let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xAxis_text.attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xAxis_text.attr("font-size", value);
         }
       }
@@ -436,19 +433,19 @@ class DegreeDistr extends Component {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yAxis_title_text.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yAxis_title_text.attr("font-size", value);
         }
       } else {
         let yAxis_text = d3.selectAll(".yAxis-text");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yAxis_text.attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yAxis_text.attr("font-size", value);
         }
       }
@@ -621,7 +618,7 @@ class DegreeDistr extends Component {
           .attr("class", "xAxis-text")
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
-          .attr("font-family", xAxisSet.x_title_font);
+          .attr("font-family", xAxisSet.x_text_font);
       });
 
     svg
@@ -667,9 +664,9 @@ class DegreeDistr extends Component {
       .text(xAxisSet.x_title)
       .attr("class", "xAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", xAxisSet.x_title_color)
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font);
 
     svg
       .append("g")
@@ -684,9 +681,9 @@ class DegreeDistr extends Component {
       .text(yAxisSet.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     chartData.forEach(item => {
       shapeArr.forEach(data => {
@@ -880,7 +877,6 @@ class DegreeDistr extends Component {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
             recordValue: res.data.rnumber
-            // updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,
@@ -935,15 +931,15 @@ class DegreeDistr extends Component {
           const yScale_min = d3.min(yScaleArr, d => {
             return d;
           });
-          chartSet["selectLeftValue"] = [...new Set(groupArr)][0];
+          chartSet.selectLeftValue = [...new Set(groupArr)][0];
           const newGroup = [...new Set(groupArr)];
           newGroup.forEach((item, index) => {
             const obj = {},
               colorObj = {};
-            obj["name"] = item;
-            obj["shape"] = "circle";
-            colorObj["name"] = item;
-            colorObj["color"] = colorArr[index];
+            obj.name = item;
+            obj.shape = "circle";
+            colorObj.name = item;
+            colorObj.color = colorArr[index];
             shapeArr.push(obj);
             legendColor.push(colorObj);
           });
@@ -1084,11 +1080,7 @@ class DegreeDistr extends Component {
 
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="关联网络分析"
-          secondTitle="度分布"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="关联网络分析" secondTitle="度分布" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
             <StorageReport

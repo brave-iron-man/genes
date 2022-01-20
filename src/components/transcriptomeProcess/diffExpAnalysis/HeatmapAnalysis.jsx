@@ -136,7 +136,6 @@ class HeatmapAnalysis extends Component {
       pdf_url: "",
       svg_url: "",
       drawing: false,
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -145,14 +144,12 @@ class HeatmapAnalysis extends Component {
       originalData: [],
       loading: false,
       xls_url: "",
-
       recordValue: "origin",
       newPlan: true,
       renameVisible: false,
       refresh: true,
       treat: "",
       treat_detail: [],
-
       FC: "",
       sigMethod: "",
       sigLevel: "",
@@ -257,7 +254,7 @@ class HeatmapAnalysis extends Component {
 
   selectChartChange = value => {
     const chartSet = this.state.chartSet;
-    chartSet["heatmap_fil"] = color_content[value];
+    chartSet.heatmap_fil = color_content[value];
     this.setState({
       color_name: value,
       chartSet: chartSet
@@ -344,7 +341,7 @@ class HeatmapAnalysis extends Component {
         isTag: value
       });
     } else if (type == "angle_col") {
-      tagSet["angle_col"] = value;
+      tagSet.angle_col = value;
       this.setState({
         tagSet: tagSet
       });
@@ -435,15 +432,15 @@ class HeatmapAnalysis extends Component {
       let groupArrOther = [];
       newArr.forEach(item => {
         let obj = {};
-        obj["list"] = [];
-        obj["group"] = Object.keys(item)[0];
-        obj["status"] = true;
+        obj.list = [];
+        obj.group = Object.keys(item)[0];
+        obj.status = true;
         groupArrOther.push(obj);
         item[Object.keys(item)[0]].forEach(items => {
           let objs = {};
-          objs["value"] = items;
-          objs["status"] = true;
-          obj["list"].push(objs);
+          objs.value = items;
+          objs.status = true;
+          obj.list.push(objs);
         });
       });
       planValue = keys[0];
@@ -476,7 +473,7 @@ class HeatmapAnalysis extends Component {
       legendSet,
       parameterSet
     );
-    plot_param["analysis"] = true;
+    plot_param.analysis = true;
     this.setState({
       updateing: true
     });
@@ -586,7 +583,7 @@ class HeatmapAnalysis extends Component {
       tagSet,
       legendSet
     );
-    paramSet["analysis"] = false;
+    paramSet.analysis = false;
     this.setState({
       drawing: true
     });
@@ -811,22 +808,18 @@ class HeatmapAnalysis extends Component {
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
                     />
-
                     <AnalysisSetComponentNotDiff treat_detail={treat_detail} />
-
                     <SelectAnalysisComponent
                       value={sigMethod}
                       labelName="显著性检验"
                       selectOptionsArr={[]}
                       isDisabled={true}
                     />
-
                     <InputAnalysisComponent
                       inputValue={sigLevel}
                       labelName="显著性水平"
                       isDisabled={true}
                     />
-
                     <InputAnalysisComponent
                       inputValue={FC}
                       labelName="差异倍数"

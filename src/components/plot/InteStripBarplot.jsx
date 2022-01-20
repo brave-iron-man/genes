@@ -1169,34 +1169,34 @@ class InteStripBarplot extends Component {
         let y4_detail = [...backup1];
 
         group_obj[group_detail] = {};
-        group_obj[group_detail]["x1"] = item;
-        group_obj[group_detail]["y1"] = backup1;
-        group_obj[group_detail]["x2"] = rightXArr[index];
-        group_obj[group_detail]["y2"] = backup2;
-        group_obj[group_detail]["x3"] = rightXArr[index];
-        group_obj[group_detail]["y3"] = y3_detail;
-        group_obj[group_detail]["x4"] = item;
-        group_obj[group_detail]["y4"] = y4_detail;
+        group_obj[group_detail].x1 = item;
+        group_obj[group_detail].y1 = backup1;
+        group_obj[group_detail].x2 = rightXArr[index];
+        group_obj[group_detail].y2 = backup2;
+        group_obj[group_detail].x3 = rightXArr[index];
+        group_obj[group_detail].y3 = y3_detail;
+        group_obj[group_detail].x4 = item;
+        group_obj[group_detail].y4 = y4_detail;
       });
 
       leftXArr.forEach((item, index) => {
         let group_detail = group_obj[`group${index + 1}`];
-        group_detail["y3"].shift();
-        group_detail["y4"].shift();
-        group_detail["y3"].push(params.y(0));
-        group_detail["y4"].push(params.y(0));
+        group_detail.y3.shift();
+        group_detail.y4.shift();
+        group_detail.y3.push(params.y(0));
+        group_detail.y4.push(params.y(0));
       });
 
       leftXArr.forEach((item, index) => {
         let group_detail = group_obj[`group${index + 1}`];
-        let y1_arr = group_detail["y1"],
-          y2_arr = group_detail["y2"],
-          y3_arr = group_detail["y3"],
-          y4_arr = group_detail["y4"],
-          x1 = group_detail["x1"],
-          x2 = group_detail["x2"],
-          x3 = group_detail["x3"],
-          x4 = group_detail["x4"];
+        let y1_arr = group_detail.y1,
+          y2_arr = group_detail.y2,
+          y3_arr = group_detail.y3,
+          y4_arr = group_detail.y4,
+          x1 = group_detail.x1,
+          x2 = group_detail.x2,
+          x3 = group_detail.x3,
+          x4 = group_detail.x4;
         y1_arr.forEach((items, i) => {
           let y1 = items,
             y2 = y2_arr[i],

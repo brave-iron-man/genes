@@ -70,14 +70,14 @@ class MetabolicPathwayAnalysis extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "13",
+        main_title_size: 13,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: "13",
-        x_text_size: "13",
+        x_title_size: 13,
+        x_text_size: 13,
         x_text_font: "Arial",
         x_text_rotate: "0",
         x_title_color: "#000000",
@@ -86,8 +86,8 @@ class MetabolicPathwayAnalysis extends Component {
       yAxisSet: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: "13",
-        y_text_size: "10",
+        y_title_size: 13,
+        y_text_size: 10,
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -95,10 +95,10 @@ class MetabolicPathwayAnalysis extends Component {
       legendSet: {
         legend_title: "Significance",
         legend_title_font: "Arial",
-        legend_title_size: "13",
+        legend_title_size: 13,
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "13",
+        legend_text_size: 13,
         legend_text_color: "#000000"
       },
       width: 0,
@@ -456,29 +456,29 @@ class MetabolicPathwayAnalysis extends Component {
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         main_title_text.attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         main_title_text.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
         let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xAxis_text.attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xAxis_text.attr("font-size", value);
         }
       }
@@ -486,19 +486,19 @@ class MetabolicPathwayAnalysis extends Component {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yAxis_title_text.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yAxis_title_text.attr("font-size", value);
         }
       } else {
         let yAxis_text = d3.selectAll(".yAxis-text");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yAxis_text.attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yAxis_text.attr("font-size", value);
         }
       }
@@ -506,19 +506,19 @@ class MetabolicPathwayAnalysis extends Component {
       if (style === "title") {
         let legend_title_text = d3.select(".legend-title-text");
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
+          legendSet.legend_title_font = value;
           legend_title_text.attr("font-family", value);
         } else {
-          legendSet["legend_title_size"] = value;
+          legendSet.legend_title_size = value;
           legend_title_text.attr("font-size", value);
         }
       } else {
         let legend_text = d3.selectAll(".legend-text");
         if (type === "font") {
-          legendSet["legend_text_font"] = value;
+          legendSet.legend_text_font = value;
           legend_text.attr("font-family", value);
         } else {
-          legendSet["legend_text_size"] = value;
+          legendSet.legend_text_size = value;
           legend_text.attr("font-size", value);
         }
       }
@@ -638,7 +638,6 @@ class MetabolicPathwayAnalysis extends Component {
       allNameArr,
       allValueArr,
       groupArr,
-      chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
@@ -697,7 +696,7 @@ class MetabolicPathwayAnalysis extends Component {
           .attr("class", "xAxis-text")
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
-          .attr("font-family", xAxisSet.x_title_font);
+          .attr("font-family", xAxisSet.x_text_font);
       });
 
     svg
@@ -771,7 +770,7 @@ class MetabolicPathwayAnalysis extends Component {
       .text(xAxisSet.x_title)
       .attr("text-anchor", "middle")
       .attr("fill", xAxisSet.x_title_color)
-      .attr("font-family", themeSet.x_title_font)
+      .attr("font-family", xAxisSet.x_title_font)
       .attr("font-size", xAxisSet.x_title_size);
 
     svg
@@ -785,24 +784,24 @@ class MetabolicPathwayAnalysis extends Component {
       .text(yAxisSet.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     const rectArr = [];
     allValueArr.forEach((item, index) => {
       let obj = {};
-      obj["x"] = item.value < 0 ? xScale(item.value) : xScale(0);
-      obj["y"] = index * barHeight;
-      obj["width"] =
+      obj.x = item.value < 0 ? xScale(item.value) : xScale(0);
+      obj.y = index * barHeight;
+      obj.width =
         item.value > 0
           ? xScale(item.value) - xScale(0)
           : xScale(0) - xScale(item.value);
-      obj["height"] = barHeight;
-      obj["group"] = item.group;
-      obj["name"] = item.name;
-      obj["value"] = item.value;
-      obj["description"] = item.description;
+      obj.height = barHeight;
+      obj.group = item.group;
+      obj.name = item.name;
+      obj.value = item.value;
+      obj.description = item.description;
       rectArr.push(obj);
     });
 
@@ -1040,7 +1039,6 @@ class MetabolicPathwayAnalysis extends Component {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
             recordValue: res.data.rnumber
-            // updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,
@@ -1090,10 +1088,10 @@ class MetabolicPathwayAnalysis extends Component {
             let obj = {};
             allNameLengthArr.push(item.name ? item.name.length : 0);
             allNameArr.push(item.name);
-            obj["group"] = item.group;
-            obj["value"] = item.value;
-            obj["name"] = item.name;
-            obj["description"] = item.description ? item.description : "";
+            obj.group = item.group;
+            obj.value = item.value;
+            obj.name = item.name;
+            obj.description = item.description ? item.description : "";
             allValueArr.push(obj);
             groupArr.push(item.group);
           });
@@ -1101,11 +1099,9 @@ class MetabolicPathwayAnalysis extends Component {
           leftWidth = d3.max(allNameLengthArr, d => {
             return d;
           });
-
           minScale = d3.min(allValueArr, d => {
             return d.value;
           });
-
           maxScale = d3.max(allValueArr, d => {
             return d.value;
           });
@@ -1345,18 +1341,7 @@ class MetabolicPathwayAnalysis extends Component {
                   <div className="charts">
                     <div className="tips-content1">
                       <div>
-                        <span
-                          className="data-tips1"
-                          style={
-                            {
-                              // width: "150px",
-                              // display: "inline-block"
-                              // overflow: "hidden",
-                              // textOverflow: "ellipsis",
-                              // whiteSpace: "nowrap"
-                            }
-                          }
-                        ></span>
+                        <span className="data-tips1"></span>
                       </div>
                       <div>
                         <span>logFC :</span>
@@ -1433,12 +1418,10 @@ class MetabolicPathwayAnalysis extends Component {
                       isdropdownMatchSelectWidth={true}
                       tipContents='该分析数据来自于"PICRUSt2分析"章节分析记录，若对应分析记录被删除，本章节将不能进行分析。'
                     />
-
                     <AnalysisSetComponentNot
                       base_record={base_record}
                       treat_detail={this.state.treat_detail}
                     />
-
                     <SelectAnalysisComponent
                       value={grp_up}
                       selectOptionsArr={grp_up_arr}
@@ -1448,7 +1431,6 @@ class MetabolicPathwayAnalysis extends Component {
                       }
                       isValue={true}
                     />
-
                     <div
                       style={{
                         display: "inline-block",

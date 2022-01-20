@@ -3,16 +3,10 @@ import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
 import Highcharts from "highcharts";
 import { history } from "./../../../App";
-import {
-  IconFont //IconFontSymbol
-} from "../../common/IconFontComponent";
-// import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
+import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {
-  // SelectIconColumnComponent,
   IconFoldComponent,
-  // valueArr,
-  // coloArr,
   SelectAnalysisComponent,
   InputAnalysisComponent,
   ColpickComponent
@@ -24,8 +18,6 @@ import {
   searchMethod,
   debounce,
   dataReorganization
-  // getOldMethod,
-  // getCategoryMethod
 } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -103,7 +95,6 @@ class DiffStats extends Component {
       selected: [true, false, false, false],
       selectedValue: ["v", "h", "v", "h"],
       chartSet: {
-        // color_name: "first_color",
         type: "v",
         add_grid: true,
         number: true,
@@ -114,15 +105,15 @@ class DiffStats extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: "12",
+        x_title_size: 12,
         x_title_color: "#000000",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_font: "Arial",
         x_text_rotate: "0",
         x_text_color: "#000000"
@@ -130,19 +121,19 @@ class DiffStats extends Component {
       yAxisSet: {
         y_title: "Number of gene",
         y_title_font: "Arial",
-        y_title_size: "12",
+        y_title_size: 12,
         y_title_color: "#000000",
-        y_text_size: "12",
+        y_text_size: 12,
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
       legendSet: {
         legend_title: "",
         legend_title_font: "Arial",
-        legend_title_size: "12",
+        legend_title_size: 12,
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: 12,
         legend_text_color: "#000000"
       },
       width: 0,
@@ -178,9 +169,6 @@ class DiffStats extends Component {
       renameVisible: false,
       refresh: true,
       updateing: false
-      // category_color: [],
-      // modalVisible: false,
-      // old_obj: {}
     };
   }
 
@@ -267,42 +255,11 @@ class DiffStats extends Component {
     });
   };
 
-  resizeChange = name => {
+  resizeChange = () => {
     const resize_node = document.getElementById("left-process-content-stats");
-    // const { series, chartSet, category_color, old_obj } = this.state;
-    // let category_arr = [];
-    // series.forEach(item => {
-    //   category_arr.push(item.name);
-    // });
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        // if (category_color.length == 0 || name == "color_name") {
-        //   let color_arr = valueArr[chartSet.color_name];
-        //   const category_color_arr = getCategoryMethod(
-        //     category_arr,
-        //     color_arr,
-        //     false
-        //   );
-        //   const old_data = getOldMethod(
-        //     category_color_arr,
-        //     old_obj,
-        //     color_arr,
-        //     chartSet.color_name
-        //   );
-        //   this.setState(
-        //     {
-        //       category_color: category_color_arr,
-        //       resetColor: true,
-        //       old_obj: old_data
-        //     },
-        //     () => {
-        //       this.setState({
-        //         resetColor: false
-        //       });
-        //     }
-        //   );
-        // }
         this.setState(
           {
             width: clientWidth * 0.95,
@@ -333,12 +290,8 @@ class DiffStats extends Component {
       categories,
       series,
       chart_type
-      // category_color
     } = this.state;
     let colors = [chartSet.up_color, chartSet.down_color];
-    // category_color.forEach(item => {
-    //   colors.push(item.color);
-    // });
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
       chart: {
         type: "column",
@@ -539,7 +492,7 @@ class DiffStats extends Component {
       selected[i] = false;
     }
     selected[index] = true;
-    chartSet["type"] = selectedValue[selected.indexOf(true)];
+    chartSet.type = selectedValue[selected.indexOf(true)];
     this.setState(
       {
         selected,
@@ -593,57 +546,57 @@ class DiffStats extends Component {
     if (obj_name === "themeSet") {
       if (style === "title") {
         if (type === "font") {
-          themeSet["main_title_font"] = value;
+          themeSet.main_title_font = value;
         } else {
-          themeSet["main_title_size"] = value;
+          themeSet.main_title_size = value;
         }
       } else {
         if (type === "font") {
-          themeSet["subtitle_font"] = value;
+          themeSet.subtitle_font = value;
         } else {
-          themeSet["subtitle_size"] = value;
+          themeSet.subtitle_size = value;
         }
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
         }
       } else {
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
         }
       }
     } else if (obj_name === "yAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
         }
       } else {
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
+          legendSet.legend_title_font = value;
         } else {
-          legendSet["legend_title_size"] = value;
+          legendSet.legend_title_size = value;
         }
       } else {
         if (type === "font") {
-          legendSet["legend_text_font"] = value;
+          legendSet.legend_text_font = value;
         } else {
-          legendSet["legend_text_size"] = value;
+          legendSet.legend_text_size = value;
         }
       }
     }
@@ -814,7 +767,6 @@ class DiffStats extends Component {
         );
       });
     }
-
     if (key.includes("legendSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -829,7 +781,6 @@ class DiffStats extends Component {
         );
       });
     }
-
     if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -941,15 +892,15 @@ class DiffStats extends Component {
       let groupArrOther = [];
       newArr.forEach(item => {
         let obj = {};
-        obj["list"] = [];
-        obj["group"] = Object.keys(item)[0];
-        obj["status"] = true;
+        obj.list = [];
+        obj.group = Object.keys(item)[0];
+        obj.status = true;
         groupArrOther.push(obj);
         item[Object.keys(item)[0]].forEach((items, index) => {
           let objs = {};
-          objs["value"] = items;
-          objs["status"] = true;
-          obj["list"].push(objs);
+          objs.value = items;
+          objs.status = true;
+          obj.list.push(objs);
         });
       });
       planValue = keys[0];
@@ -1039,10 +990,10 @@ class DiffStats extends Component {
         let first_key = categories[0];
         for (let key in plot_data[first_key]) {
           let obj = {};
-          obj["name"] = key;
-          obj["data"] = [];
+          obj.name = key;
+          obj.data = [];
           for (let keys in plot_data) {
-            obj["data"].push(plot_data[keys][key]);
+            obj.data.push(plot_data[keys][key]);
           }
           series.push(obj);
         }
@@ -1062,7 +1013,6 @@ class DiffStats extends Component {
             sigLevel: resource.sigLevel,
             sigMethod: resource.sigMethod,
             FC: resource.FC,
-
             loading: false,
             reSet: true,
             columns: originalResponse.columns,
@@ -1155,28 +1105,6 @@ class DiffStats extends Component {
     });
   };
 
-  // modalContent = value => {
-  //   this.setState({
-  //     modalVisible: value
-  //   });
-  // };
-
-  // handleOk = old_obj => {
-  //   const chartSet = this.state.chartSet;
-  //   chartSet.color_name = old_obj.color_name;
-  //   this.setState(
-  //     {
-  //       chartSet: chartSet,
-  //       modalVisible: false,
-  //       category_color: old_obj.category_color,
-  //       old_obj: old_obj
-  //     },
-  //     () => {
-  //       this.resizeChange();
-  //     }
-  //   );
-  // };
-
   render() {
     const {
       chartSet,
@@ -1207,26 +1135,9 @@ class DiffStats extends Component {
       updateing,
       categories,
       renameVisible
-      // modalVisible,
-      // category_color,
-      // old_obj,
-      // resetColor
     } = this.state;
     return (
       <div className="analysis-container">
-        {/* <ColorModalComponent
-          {...{
-            modalVisible: modalVisible,
-            handleCancel: this.modalContent,
-            handleOk: this.handleOk,
-            category_color: category_color,
-            coloArr: coloArr,
-            valueArr: valueArr,
-            color_name: chartSet.color_name,
-            reset: resetColor,
-            old_obj: old_obj
-          }}
-        /> */}
         <TranscriptomeHeaderComponent
           firstTitle="表达差异分析"
           secondTitle="差异表达结果统计"
@@ -1378,20 +1289,17 @@ class DiffStats extends Component {
                       isSplitParams={true}
                       isdropdownMatchSelectWidth={true}
                     />
-
                     <AnalysisSetComponentNotDiff
                       treat_detail={treat_detail}
                       compare_name={compare_name}
                       compare_detail={compare_detail}
                     />
-
                     <SelectAnalysisComponent
                       value={method}
                       selectOptionsArr={[]}
                       labelName="分析方法"
                       isDisabled={true}
                     />
-
                     <SelectAnalysisComponent
                       value={sigMethod}
                       selectOptionsArr={sigMethod_option}
@@ -1401,7 +1309,6 @@ class DiffStats extends Component {
                       }
                       isValue={true}
                     />
-
                     <InputAnalysisComponent
                       inputValue={sigLevel}
                       inputAnalysisChange={value =>
@@ -1410,7 +1317,6 @@ class DiffStats extends Component {
                       labelName="显著性水平"
                       placeholder="[0,1] 最多三位小数"
                     />
-
                     <InputAnalysisComponent
                       inputValue={FC}
                       inputAnalysisChange={value =>
@@ -1465,25 +1371,6 @@ class DiffStats extends Component {
                             color_button={"color-button-chartSet"}
                             label_name="Down"
                           />
-                          {/* <div className="modal-content-new-container">
-                            <SelectIconColumnComponent
-                              value={chartSet.color_name}
-                              isValue={true}
-                              labelName="图表颜色"
-                              selectChartChange={value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "color_name"
-                                )
-                              }
-                            />
-                            <IconFontSymbol
-                              icon={"icon-add_group"}
-                              iconClass="icon-new-svg"
-                              onClick={() => this.modalContent(true)}
-                            />
-                          </div> */}
                           <div
                             className="form-details"
                             style={{ paddingTop: 10, paddingBottom: 10 }}
@@ -1502,7 +1389,6 @@ class DiffStats extends Component {
                               />
                             </div>
                           </div>
-
                           <div className="form-details">
                             <span className="form-label">图表样式</span>
                             <div className="form-element">

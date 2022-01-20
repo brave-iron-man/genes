@@ -113,15 +113,15 @@ class GeneBodyCoverage extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "Gene body percentile",
         x_title_font: "Arial",
-        x_title_size: "12",
+        x_title_size: 12,
         x_title_color: "#000000",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_font: "Arial",
         x_text_color: "#000000",
         x_text_rotate: "0"
@@ -129,9 +129,9 @@ class GeneBodyCoverage extends Component {
       yAxisSet: {
         y_title: "Coverage",
         y_title_font: "Arial",
-        y_title_size: "12",
+        y_title_size: 12,
         y_title_color: "#000000",
-        y_text_size: "12",
+        y_text_size: 12,
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
@@ -170,8 +170,8 @@ class GeneBodyCoverage extends Component {
           let dataSource = [];
           for (let key in plot_data) {
             let obj = {};
-            obj["name"] = key;
-            obj["data"] = plot_data[key];
+            obj.name = key;
+            obj.data = plot_data[key];
             dataSource.push(obj);
           }
           dataSource.forEach(item => {
@@ -206,15 +206,15 @@ class GeneBodyCoverage extends Component {
     if (value == "All") {
       for (let key in plot_data) {
         let obj = {};
-        obj["name"] = key;
-        obj["data"] = plot_data[key];
+        obj.name = key;
+        obj.data = plot_data[key];
         dataSource.push(obj);
       }
     } else {
       let data = plot_data[value];
       let obj = {};
-      obj["name"] = "value";
-      obj["data"] = data;
+      obj.name = "value";
+      obj.data = data;
       dataSource.push(obj);
     }
     dataSource.forEach(item => {
@@ -491,43 +491,43 @@ class GeneBodyCoverage extends Component {
     if (obj_name === "themeSet") {
       if (style === "title") {
         if (type === "font") {
-          themeSet["main_title_font"] = value;
+          themeSet.main_title_font = value;
         } else {
-          themeSet["main_title_size"] = value;
+          themeSet.main_title_size = value;
         }
       } else {
         if (type === "font") {
-          themeSet["subtitle_font"] = value;
+          themeSet.subtitle_font = value;
         } else {
-          themeSet["subtitle_size"] = value;
+          themeSet.subtitle_size = value;
         }
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
         }
       } else {
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
         }
       } else {
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
         }
       }
     }
@@ -729,7 +729,6 @@ class GeneBodyCoverage extends Component {
     const params = {
       project_info: {
         project_id: project_id,
-        // record_id: "origin",
         record_id: this.state.selectValue,
         chapter: long_chapter
       },

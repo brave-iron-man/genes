@@ -230,8 +230,8 @@ class VerticalGroupBarPlot extends Component {
     } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
-      const { clientWidth } = resize_node;
-      if (clientWidth != null) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
         let legend_max_length1, legend_max_length2;
         legend_max_length1 =
           d3.max(chart_columns, d => {
@@ -356,19 +356,20 @@ class VerticalGroupBarPlot extends Component {
             }
           }
         });
-
         this.setState(
           {
             width: clientWidth * 0.9 + margin.right,
             height:
-              margin.top +
-              margin.bottom +
-              (chart_columns.length <= 20
-                ? chart_columns.length * 15
-                : 20 * 15) +
-              30 +
-              (groupArr.length <= 20 ? groupArr.length * 15 : 20 * 15) +
-              10,
+              chart_columns.length + groupArr.length < 20
+                ? clientHeight * 0.95
+                : margin.top +
+                  margin.bottom +
+                  (chart_columns.length <= 20
+                    ? chart_columns.length * 15
+                    : 20 * 15) +
+                  30 +
+                  (groupArr.length <= 20 ? groupArr.length * 15 : 20 * 15) +
+                  10,
             groupDetail1: groupDetail1,
             groupDetail2: groupDetail2,
             legend_max_length1: legend_max_length1,
@@ -949,7 +950,7 @@ class VerticalGroupBarPlot extends Component {
           .attr("class", "xAxis-text")
           .attr("fill", xaxisParam.x_text_color)
           .attr("font-size", xaxisParam.x_text_size)
-          .attr("font-family", xaxisParam.x_title_font);
+          .attr("font-family", xaxisParam.x_text_font);
       });
 
     const element_constiner = d3.select(".xAxis-container").selectAll("text");
@@ -1574,7 +1575,7 @@ class VerticalGroupBarPlot extends Component {
                     formValueChange: this.formValueChange,
                     selectList: coloArr,
                     isModal: true,
-                    element: "图表颜色",
+                    element_name: "图表颜色",
                     modalContent: this.modalContent
                   }}
                 />
@@ -1586,7 +1587,7 @@ class VerticalGroupBarPlot extends Component {
                     formValueChange: this.formValueChange,
                     selectList: coloArr,
                     isModal: true,
-                    element: "分组颜色",
+                    element_name: "分组颜色",
                     modalContent: this.modalContentGroup
                   }}
                 />

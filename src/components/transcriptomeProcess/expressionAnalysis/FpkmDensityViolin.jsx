@@ -173,8 +173,8 @@ class FpkmDensityViolin extends Component {
         dataSource.forEach(item => {
           item.y.forEach(items => {
             let obj = {};
-            obj["date"] = item.x;
-            obj["value"] = items;
+            obj.date = item.x;
+            obj.value = items;
             chartData.push(obj);
           });
           samplesArr.push(item.x);
@@ -264,7 +264,7 @@ class FpkmDensityViolin extends Component {
       selected[i] = false;
     }
     selected[index] = true;
-    chartSet["type"] = selectedValue[selected.indexOf(true)];
+    chartSet.type = selectedValue[selected.indexOf(true)];
     this.setState(
       {
         selected,
@@ -418,37 +418,37 @@ class FpkmDensityViolin extends Component {
     if (obj_name === "themeSet") {
       if (style === "title") {
         if (type === "font") {
-          themeSet["main_title_font"] = value;
+          themeSet.main_title_font = value;
         } else {
-          themeSet["main_title_size"] = value;
+          themeSet.main_title_size = value;
         }
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
         }
       } else {
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
         }
       }
     } else if (obj_name === "yAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
         }
       } else {
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
         }
       }
     }
@@ -540,6 +540,7 @@ class FpkmDensityViolin extends Component {
   };
 
   exportFile = type => {
+    const { width, height } = this.state;
     const svg = document.querySelector(".chart-area");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -550,7 +551,7 @@ class FpkmDensityViolin extends Component {
       source: xml,
       prefix: "小提琴图",
       type: type,
-      size: [this.state.width + 50, this.state.height + 50]
+      size: [width + 50, height + 50]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {

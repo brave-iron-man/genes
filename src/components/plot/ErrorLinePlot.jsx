@@ -236,7 +236,6 @@ class ErrorLinePlot extends Component {
           plot_data.line.forEach(item => {
             originGroup.push(item.name);
           });
-          console.log(plot_data);
           let color_arr = valueArr[chartParam.color_name];
           const category_color_arr = getCategoryMethod(
             originGroup,
@@ -719,8 +718,8 @@ class ErrorLinePlot extends Component {
       .select(".ErrorLinePlot")
       .append("svg")
       .attr("id", "ErrorLinePlot")
-      .attr("width", this.state.width)
-      .attr("height", this.state.height);
+      .attr("width", width)
+      .attr("height", height);
 
     const xScale = d3
       .scaleBand()

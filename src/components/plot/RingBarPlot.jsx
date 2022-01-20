@@ -617,7 +617,6 @@ class RingBarPlot extends Component {
       am5xy.ValueAxis.new(root, {
         min: Number(chartParam.start_number),
         max: Number(chartParam.end_number),
-        // extraMax: 0.1,
         renderer: this.yRenderer
       })
     );

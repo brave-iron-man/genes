@@ -879,7 +879,7 @@ class DensityMap extends Component {
       legendParam[name] = value;
     } else if (param == "themeMainParam") {
       if (contentsParam == "regMain" && name == "s") {
-        themeMainParam["s"] =
+        themeMainParam.s =
           numberKey.indexOf(name) >= 0
             ? value == ""
               ? ""
@@ -1076,10 +1076,10 @@ class DensityMap extends Component {
   colorSelect = (param, key, val, color) => {
     $(val).colpick({
       layout: "rgbhex",
-      color: color ? param[key]["color"] : param[key],
+      color: color ? param[key].color : param[key],
       onSubmit: (...args) => {
         if (color) {
-          param[key]["color"] = "#" + args[1];
+          param[key].color = "#" + args[1];
         } else {
           param[key] = "#" + args[1];
         }
@@ -1363,8 +1363,8 @@ class DensityMap extends Component {
         } else {
           message.success("绘图成功");
           const download_obj = { png: "", pdf: "" };
-          download_obj["pdf"] = res.data.plot_data.pdf;
-          download_obj["png"] = res.data.plot_data.png;
+          download_obj.pdf = res.data.plot_data.pdf;
+          download_obj.png = res.data.plot_data.png;
           this.setState(
             {
               project_path:

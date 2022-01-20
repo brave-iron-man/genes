@@ -305,44 +305,44 @@ class MetagenomeSeq extends Component {
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
         }
       } else {
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
         }
       }
     } else if (obj_name === "yAxisSet") {
       if (style === "title") {
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
         }
       } else {
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          chartSet["top_text_font"] = value;
+          chartSet.top_text_font = value;
         } else {
-          chartSet["top_text_size"] = value;
+          chartSet.top_text_size = value;
         }
       }
     }
@@ -499,7 +499,7 @@ class MetagenomeSeq extends Component {
     }
 
     const chartSetBack_up = { ...chartSet };
-    chartSetBack_up["color_name"] = colorArr[chartSet["color_name"]];
+    chartSetBack_up.color_name = colorArr[chartSet.color_name];
     const plot_data = Object.assign(
       {},
       chartSetBack_up,
@@ -673,7 +673,7 @@ class MetagenomeSeq extends Component {
   updateChart = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, recordValue } = this.state;
     const chartSetBack_up = { ...chartSet };
-    chartSetBack_up["color_name"] = colorArr[chartSet["color_name"]];
+    chartSetBack_up.color_name = colorArr[chartSet.color_name];
     const plot_data = Object.assign(
       {},
       themeSet,

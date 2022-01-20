@@ -261,9 +261,9 @@ class DiffExp extends Component {
       if (treat === item.tname) {
         item.compare_list.forEach(items => {
           let obj = {};
-          obj["name"] = items.compare_name;
-          obj["value"] = items.compare_name;
-          obj["data"] = items.compare_detail;
+          obj.name = items.compare_name;
+          obj.value = items.compare_name;
+          obj.data = items.compare_detail;
           newArr.push(obj);
         });
       }

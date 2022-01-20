@@ -8,7 +8,6 @@ const SequenceIntroduce = () => {
       <HeaderComponent
         firstTitle="序列处理分析"
         secondTitle="序列处理分析介绍"
-        // detail={{ ...this.props.param_data.callbackParams }}
       />
       <div className="analysis-content">
         <div className="modal-content">
@@ -179,7 +178,7 @@ const SequenceIntroduce = () => {
             </div>
             <div>
               2) 对于真核微生物18S rRNA基因，默认选用本地化的nt(2019.8下载，
-                <a
+              <a
                 target="_blank"
                 rel="noopener noreferrer"
                 href="ftp://ftp.ncbi.nih.gov/blast/db/"

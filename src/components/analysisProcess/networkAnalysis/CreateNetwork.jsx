@@ -60,14 +60,14 @@ class CreateNetwork extends Component {
       themeSet: {
         main_title: "Chi-Square vs. Threshold",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "Threshold",
         x_title_font: "Arial",
-        x_title_size: "12",
-        x_text_size: "12",
+        x_title_size: 12,
+        x_text_size: 12,
         x_text_font: "Arial",
         x_title_color: "#000000",
         x_text_color: "#000000"
@@ -75,8 +75,8 @@ class CreateNetwork extends Component {
       yAxisSet: {
         y_title: "Chi-Square",
         y_title_font: "Arial",
-        y_title_size: "12",
-        y_text_size: "12",
+        y_title_size: 12,
+        y_text_size: 12,
         y_text_font: "Arial",
         y_title_color: "#000000",
         y_text_color: "#000000"
@@ -217,8 +217,8 @@ class CreateNetwork extends Component {
 
   radioChartChange = value => {
     const { chartSet, margin } = this.state;
-    chartSet["legend_pos"] = value;
-    margin["right"] = value == "outside" ? 140 : 10;
+    chartSet.legend_pos = value;
+    margin.right = value == "outside" ? 140 : 10;
     this.setState(
       {
         chartSet: chartSet
@@ -253,29 +253,29 @@ class CreateNetwork extends Component {
     if (obj_name === "themeSet") {
       let main_title_text = d3.select(".main-title-text");
       if (type === "font") {
-        themeSet["main_title_font"] = value;
+        themeSet.main_title_font = value;
         main_title_text.attr("font-family", value);
       } else {
-        themeSet["main_title_size"] = value;
+        themeSet.main_title_size = value;
         main_title_text.attr("font-size", value);
       }
     } else if (obj_name === "xAxisSet") {
       if (style === "title") {
         let xAxis_title_text = d3.select(".xAxis-title-text");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
         let xAxis_text = d3.selectAll(".xAxis-text");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xAxis_text.attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xAxis_text.attr("font-size", value);
         }
       }
@@ -283,19 +283,19 @@ class CreateNetwork extends Component {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yAxis-title-text");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yAxis_title_text.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yAxis_title_text.attr("font-size", value);
         }
       } else {
         let yAxis_text = d3.selectAll(".yAxis-text");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yAxis_text.attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yAxis_text.attr("font-size", value);
         }
       }
@@ -480,7 +480,7 @@ class CreateNetwork extends Component {
           .attr("class", "xAxis-text")
           .attr("fill", xAxisSet.x_text_color)
           .attr("font-size", xAxisSet.x_text_size)
-          .attr("font-family", xAxisSet.x_title_font);
+          .attr("font-family", xAxisSet.x_text_font);
       });
 
     svg
@@ -526,9 +526,9 @@ class CreateNetwork extends Component {
       .text(xAxisSet.x_title)
       .attr("class", "xAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", xAxisSet.x_title_color)
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font);
 
     svg
       .append("g")
@@ -543,9 +543,9 @@ class CreateNetwork extends Component {
       .text(yAxisSet.y_title)
       .attr("class", "yAxis-title-text")
       .attr("text-anchor", "middle")
-      .attr("fill", themeSet.main_title_color)
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font);
+      .attr("fill", yAxisSet.y_title_color)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font);
 
     let lineGen = d3
       .line()
@@ -923,6 +923,7 @@ class CreateNetwork extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
+    const { width, height } = this.state;
     const svg = document.querySelector("#createNetwork");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -933,7 +934,7 @@ class CreateNetwork extends Component {
       source: xml,
       prefix: "关联网格",
       type: type,
-      size: [this.state.width, this.state.height]
+      size: [width, height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {

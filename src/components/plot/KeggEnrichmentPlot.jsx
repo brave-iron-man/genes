@@ -1522,12 +1522,12 @@ class KeggEnrichmentPlot extends Component {
 
     Pathway.forEach((item, index) => {
       let obj = {};
-      obj["y"] = yScale(item);
-      obj["x"] = xScale(rich[index]);
-      obj["color"] = colorScale(
+      obj.y = yScale(item);
+      obj.x = xScale(rich[index]);
+      obj.color = colorScale(
         chartParam.isPvalue ? Pvalue[index] : adjustPvalue[index]
       );
-      obj["number"] = (number[index] * point_size) / number_tip[2];
+      obj.number = (number[index] * point_size) / number_tip[2];
       point_data.push(obj);
     });
 
@@ -1626,9 +1626,6 @@ class KeggEnrichmentPlot extends Component {
       .data(point_data)
       .enter()
       .append("circle")
-      // .attr("class", d => {
-      //   return `circle-details-${stripscript(d.Regu)}`;
-      // })
       .attr("cx", d => {
         return d.x;
       })
@@ -1812,11 +1809,13 @@ class KeggEnrichmentPlot extends Component {
       rectWidth,
       rectHeight,
       bar_height,
-      bar_width
+      bar_width,
+      chartParam,
+      imageType
     } = this.state;
-    if (this.state.imageType) {
+    if (imageType) {
       svg = document.querySelector("#goenrich");
-      if (this.state.chartParam.type === "h") {
+      if (chartParam.type === "h") {
         width = bar_margin.left + rectWidth + bar_margin.right;
         height = bar_height;
       } else {

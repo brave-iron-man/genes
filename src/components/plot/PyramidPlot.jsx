@@ -67,30 +67,30 @@ class PyramidPlot extends Component {
       themeParam: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "14",
+        main_title_size: 14,
         main_title_color: "#000000"
       },
       numberParam: {
         number: false,
         pos: false,
         number_font: "Arial",
-        number_size: "14",
+        number_size: 14,
         number_color: "#000000"
       },
       xaxisParam: {
         x_text_font: "Arial",
         x_text_color: "#000000",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_rotate: "0"
       },
       legendParam: {
         legend_title: "",
         legend_title_color: "#000000",
-        legend_title_size: "14",
+        legend_title_size: 14,
         legend_title_font: "Arial",
         legend_text_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "14"
+        legend_text_size: 14
       },
       width: 0,
       height: 0,

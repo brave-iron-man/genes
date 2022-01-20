@@ -333,8 +333,8 @@ class RadialBarChart extends Component {
       let obj = {};
       chartDataBackOther.series.forEach(data => {
         if (data.name == item) {
-          obj["name"] = item;
-          obj["data"] = data.data;
+          obj.name = item;
+          obj.data = data.data;
         }
       });
       newOtherSeries.push(obj);
@@ -360,8 +360,8 @@ class RadialBarChart extends Component {
         return prev + total;
       }, 0);
       let obj = {};
-      obj["State"] = item.name;
-      obj["total"] = total;
+      obj.State = item.name;
+      obj.total = total;
       item.data.forEach((value, index) => {
         obj[stripscript(categories[index])] = value;
       });

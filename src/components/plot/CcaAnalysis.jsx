@@ -1121,7 +1121,6 @@ class CcaAnalysis extends Component {
                     selectList: colorsList
                   }}
                 />
-
                 <ChartSelectPlotType
                   {...{
                     imageTypeArr: imageTypeArr,

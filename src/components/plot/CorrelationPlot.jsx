@@ -1207,7 +1207,7 @@ class CorrelationPlot extends Component {
     /*
      正式绘图 
     */
-    const colors = []; //heatMapColor[chartParam.color_name];
+    const colors = [];
     category_color.forEach(item => {
       colors.push(item.color);
     });
@@ -1247,7 +1247,7 @@ class CorrelationPlot extends Component {
       .attr("fill", yaxisParam.y_text_color)
       .attr("font-style", chartParam.latin_italics ? "italic" : "normal")
       .attr("font-family", yaxisParam.y_text_font)
-      .attr("font-size", yaxisParam.y_text_size + "px")
+      .attr("font-size", yaxisParam.y_text_size)
       .attr(
         "opacity",
         chartParam.show_name === "rows" || chartParam.show_name === "cols_rows"
@@ -1258,8 +1258,8 @@ class CorrelationPlot extends Component {
     let newXlinesArr = [];
     this.state.renameArr.forEach((item, index) => {
       let obj = {};
-      obj["old"] = xLines[index];
-      obj["new"] = item;
+      obj.old = xLines[index];
+      obj.new = item;
       newXlinesArr.push(obj);
     });
 
@@ -1285,7 +1285,7 @@ class CorrelationPlot extends Component {
       .attr("text-anchor", "end")
       .attr("fill", xaxisParam.x_text_color)
       .attr("font-family", xaxisParam.x_text_font)
-      .attr("font-size", xaxisParam.x_text_size + "px")
+      .attr("font-size", xaxisParam.x_text_size)
       .attr(
         "opacity",
         chartParam.show_name === "cols" || chartParam.show_name === "cols_rows"
@@ -1450,7 +1450,7 @@ class CorrelationPlot extends Component {
         .attr("cursor", "pointer")
         .attr("fill", chartParam.text_color)
         .attr("font-family", "Arial")
-        .attr("font-size", chartParam.text_font_size + "px")
+        .attr("font-size", chartParam.text_font_size)
         .attr("visibility", chartParam.number == "1" ? "visible" : "hidden");
     }
 
@@ -1661,7 +1661,7 @@ class CorrelationPlot extends Component {
       )
       .attr("text-anchor", "middle")
       .text(themeParam.main_title)
-      .attr("font-size", themeParam.main_title_size + "px")
+      .attr("font-size", themeParam.main_title_size)
       .attr("font-family", themeParam.main_title_font)
       .attr("fill", themeParam.main_title_color);
 
@@ -1678,7 +1678,7 @@ class CorrelationPlot extends Component {
       )
       .attr("text-anchor", "middle")
       .text(xaxisParam.x_title)
-      .attr("font-size", xaxisParam.x_title_size + "px")
+      .attr("font-size", xaxisParam.x_title_size)
       .attr("font-family", xaxisParam.x_title_font)
       .attr("fill", xaxisParam.x_title_color);
 
@@ -1695,7 +1695,7 @@ class CorrelationPlot extends Component {
       )
       .attr("text-anchor", "middle")
       .text(yaxisParam.y_title)
-      .attr("font-size", yaxisParam.y_title_size + "px")
+      .attr("font-size", yaxisParam.y_title_size)
       .attr("font-family", yaxisParam.y_title_font)
       .attr("fill", yaxisParam.y_title_color);
     /*
@@ -1787,7 +1787,7 @@ class CorrelationPlot extends Component {
       for (let j = 0; j < outsideX1.length; j++) {
         let data = outsideX1[j];
         if (item.data.name === data.name) {
-          item["x"] = data.x;
+          item.x = data.x;
         }
       }
     }
@@ -1799,7 +1799,7 @@ class CorrelationPlot extends Component {
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
-            item["x"] =
+            item.x =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
                 2 +
               childrenArr[0]["x"];
@@ -1917,7 +1917,7 @@ class CorrelationPlot extends Component {
       for (let j = 0; j < outsideX2.length; j++) {
         let data = outsideX2[j];
         if (item.data.name === data.name) {
-          item["x"] = data.x;
+          item.x = data.x;
         }
       }
     }
@@ -1929,7 +1929,7 @@ class CorrelationPlot extends Component {
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
-            item["x"] =
+            item.x =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
                 2 +
               childrenArr[0]["x"];
@@ -2036,7 +2036,7 @@ class CorrelationPlot extends Component {
     });
     const resArr = all_arr.filter(item => !set.includes(item.id));
     resArr.forEach(item => {
-      item["isClick"] = false;
+      item.isClick = false;
     });
 
     let { xSelectedArr, ySelectedArr } = this.state;
@@ -2151,7 +2151,7 @@ class CorrelationPlot extends Component {
         item.children.forEach(d => {
           if (d.depth > 1 && d.children) {
             d.parent.children.forEach(data => {
-              data["isChildren"] = true;
+              data.isChildren = true;
             });
           }
         });
@@ -2366,7 +2366,6 @@ class CorrelationPlot extends Component {
             old_obj: old_obj1
           }}
         />
-
         <ColorModalComponent
           {...{
             modalVisible: modalVisible_group,
@@ -2380,7 +2379,6 @@ class CorrelationPlot extends Component {
             old_obj: old_obj2
           }}
         />
-
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent

@@ -93,34 +93,34 @@ class Correlation extends Component {
       themeSet: {
         main_title: "",
         main_title_font: "Arial",
-        main_title_size: "12",
+        main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {
         x_title: "",
         x_title_font: "Arial",
-        x_title_size: "12",
+        x_title_size: 12,
         x_title_color: "#000000",
-        x_text_size: "12",
+        x_text_size: 12,
         x_text_font: "Arial",
         x_text_color: "#000000"
       },
       yAxisSet: {
         y_title: "",
         y_title_font: "Arial",
-        y_title_size: "12",
+        y_title_size: 12,
         y_title_color: "#000000",
-        y_text_size: "12",
+        y_text_size: 12,
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
       legendSet: {
         legend_title: "",
         legend_title_font: "Arial",
-        legend_title_size: "12",
+        legend_title_size: 12,
         legend_title_color: "#000000",
         legend_text_font: "Arial",
-        legend_text_size: "12",
+        legend_text_size: 12,
         legend_text_color: "#000000"
       },
 
@@ -453,10 +453,10 @@ class Correlation extends Component {
       let main_title_text = d3.select(".main-title-text");
       if (style === "title") {
         if (type === "font") {
-          themeSet["main_title_font"] = value;
+          themeSet.main_title_font = value;
           main_title_text.attr("font-family", value);
         } else {
-          themeSet["main_title_size"] = value;
+          themeSet.main_title_size = value;
           main_title_text.attr("font-size", value);
         }
       }
@@ -464,19 +464,19 @@ class Correlation extends Component {
       if (style === "title") {
         let xAxis_title_text = d3.select(".xaxis-title");
         if (type === "font") {
-          xAxisSet["x_title_font"] = value;
+          xAxisSet.x_title_font = value;
           xAxis_title_text.attr("font-family", value);
         } else {
-          xAxisSet["x_title_size"] = value;
+          xAxisSet.x_title_size = value;
           xAxis_title_text.attr("font-size", value);
         }
       } else {
         let xAxis_text = d3.select(".xLabels-container").selectAll("text");
         if (type === "font") {
-          xAxisSet["x_text_font"] = value;
+          xAxisSet.x_text_font = value;
           xAxis_text.attr("font-family", value);
         } else {
-          xAxisSet["x_text_size"] = value;
+          xAxisSet.x_text_size = value;
           xAxis_text.attr("font-size", value);
         }
       }
@@ -484,37 +484,37 @@ class Correlation extends Component {
       if (style === "title") {
         let yAxis_title_text = d3.select(".yaxis-title");
         if (type === "font") {
-          yAxisSet["y_title_font"] = value;
+          yAxisSet.y_title_font = value;
           yAxis_title_text.attr("font-family", value);
         } else {
-          yAxisSet["y_title_size"] = value;
+          yAxisSet.y_title_size = value;
           yAxis_title_text.attr("font-size", value);
         }
       } else {
         let yAxis_text = d3.select(".yLabels-container").selectAll("text");
         if (type === "font") {
-          yAxisSet["y_text_font"] = value;
+          yAxisSet.y_text_font = value;
           yAxis_text.attr("font-family", value);
         } else {
-          yAxisSet["y_text_size"] = value;
+          yAxisSet.y_text_size = value;
           yAxis_text.attr("font-size", value);
         }
       }
     } else {
       if (style === "title") {
         if (type === "font") {
-          legendSet["legend_title_font"] = value;
+          legendSet.legend_title_font = value;
           d3.select(".legend-title").attr("font-family", value);
         } else {
-          legendSet["legend_title_size"] = value;
+          legendSet.legend_title_size = value;
           d3.select(".legend-title").attr("font-size", value);
         }
       } else {
         if (type === "font") {
-          legendSet["legend_text_font"] = value;
+          legendSet.legend_text_font = value;
           d3.selectAll(".legend-text").attr("font-family", value);
         } else {
-          legendSet["legend_text_size"] = value;
+          legendSet.legend_text_size = value;
           d3.selectAll(".legend-text").attr("font-size", value);
         }
       }
@@ -752,8 +752,8 @@ class Correlation extends Component {
     let newYlinesArr = [];
     this.state.renameArr2.forEach((item, index) => {
       let obj = {};
-      obj["old"] = yLines[index];
-      obj["new"] = item;
+      obj.old = yLines[index];
+      obj.new = item;
       newYlinesArr.push(obj);
     });
 
@@ -780,7 +780,7 @@ class Correlation extends Component {
       .attr("fill", yAxisSet.y_text_color)
       .attr("font-style", chartSet.latin_italics ? "italic" : "normal")
       .attr("font-family", yAxisSet.y_text_font)
-      .attr("font-size", yAxisSet.y_text_size + "px")
+      .attr("font-size", yAxisSet.y_text_size)
       .attr(
         "opacity",
         chartSet.show_name === "rows" || chartSet.show_name === "cols_rows"
@@ -818,7 +818,7 @@ class Correlation extends Component {
       .attr("text-anchor", "end")
       .attr("fill", xAxisSet.x_text_color)
       .attr("font-family", xAxisSet.x_text_font)
-      .attr("font-size", xAxisSet.x_text_size + "px")
+      .attr("font-size", xAxisSet.x_text_size)
       .attr(
         "opacity",
         chartSet.show_name === "cols" || chartSet.show_name === "cols_rows"
@@ -985,7 +985,7 @@ class Correlation extends Component {
         .attr("cursor", "pointer")
         .attr("fill", chartSet.text_color)
         .attr("font-family", "Arial")
-        .attr("font-size", chartSet.text_font_size + "px")
+        .attr("font-size", chartSet.text_font_size)
         .attr("visibility", chartSet.number ? "visible" : "hidden");
     }
 
@@ -1190,7 +1190,7 @@ class Correlation extends Component {
       )
       .attr("text-anchor", "middle")
       .text(themeSet.main_title)
-      .attr("font-size", themeSet.main_title_size + "px")
+      .attr("font-size", themeSet.main_title_size)
       .attr("font-family", themeSet.main_title_font)
       .attr("fill", themeSet.main_title_color);
 
@@ -1207,7 +1207,7 @@ class Correlation extends Component {
       )
       .attr("text-anchor", "middle")
       .text(xAxisSet.x_title)
-      .attr("font-size", xAxisSet.x_title_size + "px")
+      .attr("font-size", xAxisSet.x_title_size)
       .attr("font-family", xAxisSet.x_title_font)
       .attr("fill", xAxisSet.x_title_color);
 
@@ -1224,7 +1224,7 @@ class Correlation extends Component {
       )
       .attr("text-anchor", "middle")
       .text(yAxisSet.y_title)
-      .attr("font-size", yAxisSet.y_title_size + "px")
+      .attr("font-size", yAxisSet.y_title_size)
       .attr("font-family", yAxisSet.y_title_font)
       .attr("fill", yAxisSet.y_title_color);
     /*
@@ -1316,7 +1316,7 @@ class Correlation extends Component {
       for (let j = 0; j < outsideX1.length; j++) {
         let data = outsideX1[j];
         if (item.data.name === data.name) {
-          item["x"] = data.x;
+          item.x = data.x;
         }
       }
     }
@@ -1328,7 +1328,7 @@ class Correlation extends Component {
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
-            item["x"] =
+            item.x =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
                 2 +
               childrenArr[0]["x"];
@@ -1446,7 +1446,7 @@ class Correlation extends Component {
       for (let j = 0; j < outsideX2.length; j++) {
         let data = outsideX2[j];
         if (item.data.name === data.name) {
-          item["x"] = data.x;
+          item.x = data.x;
         }
       }
     }
@@ -1458,7 +1458,7 @@ class Correlation extends Component {
         if (item.children) {
           if (data === item.depth) {
             let childrenArr = item.children;
-            item["x"] =
+            item.x =
               (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
                 2 +
               childrenArr[0]["x"];
@@ -1559,7 +1559,7 @@ class Correlation extends Component {
     });
     const resArr = all_arr.filter(item => !set.includes(item.id));
     resArr.forEach(item => {
-      item["isClick"] = false;
+      item.isClick = false;
     });
 
     let { xSelectedArr, ySelectedArr } = this.state;
@@ -1674,7 +1674,7 @@ class Correlation extends Component {
         item.children.forEach(d => {
           if (d.depth > 1 && d.children) {
             d.parent.children.forEach(data => {
-              data["isChildren"] = true;
+              data.isChildren = true;
             });
           }
         });
@@ -1716,6 +1716,7 @@ class Correlation extends Component {
   };
 
   exportFile = type => {
+    const { width, height, toRight, toBottom } = this.state;
     const svg = document.querySelector("#heatmap_chart");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -1726,10 +1727,7 @@ class Correlation extends Component {
       source: xml,
       prefix: "相关性",
       type: type,
-      size: [
-        this.state.width + this.state.toRight,
-        this.state.height + this.state.toBottom
-      ]
+      size: [width + toRight, height + toBottom]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1958,7 +1956,7 @@ class Correlation extends Component {
         this.state.margin.right = max_length * 10 + group_max_length * 16 + 100;
         this.state.margin.bottom = max_x_length * 10 + 50;
         let chartSet = this.state.chartSet;
-        chartSet["show_group"] = dataJson.group.length == 0 ? "0" : "1";
+        chartSet.show_group = dataJson.group.length == 0 ? "0" : "1";
 
         this.setState(
           {
@@ -2057,8 +2055,8 @@ class Correlation extends Component {
 
         obj.renameArr.forEach((item, index) => {
           let obj = {};
-          obj["old"] = xLines[index];
-          obj["new"] = item;
+          obj.old = xLines[index];
+          obj.new = item;
           newXlinesArr.push(obj);
         });
 
@@ -2102,8 +2100,8 @@ class Correlation extends Component {
 
         obj.renameArr.forEach((item, index) => {
           let obj = {};
-          obj["old"] = yLines[index];
-          obj["new"] = item;
+          obj.old = yLines[index];
+          obj.new = item;
           newYlinesArr.push(obj);
         });
 
@@ -2139,7 +2137,7 @@ class Correlation extends Component {
             this.state.chartSet.latin_italics ? "italic" : "normal"
           )
           .attr("font-family", this.state.yAxisSet.y_text_font)
-          .attr("font-size", this.state.yAxisSet.y_text_size + "px")
+          .attr("font-size", this.state.yAxisSet.y_text_size)
           .attr(
             "opacity",
             this.state.chartSet.show_name === "rows" ||

@@ -369,7 +369,7 @@ class Ridgeline extends Component {
           )
           .attr("fill", xaxisParam.x_text_color)
           .attr("font-size", xaxisParam.x_text_size)
-          .attr("font-family", xaxisParam.x_title_font);
+          .attr("font-family", xaxisParam.x_text_font);
       });
 
     svg
