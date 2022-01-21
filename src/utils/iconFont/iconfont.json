@@ -6,6 +6,48 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "27372148",
+      "name": "Smooth_area_chart",
+      "font_class": "Smooth_area_chart",
+      "unicode": "e964",
+      "unicode_decimal": 59748
+    },
+    {
+      "icon_id": "27372149",
+      "name": "Stacked_column_chart",
+      "font_class": "Stacked_column_chart",
+      "unicode": "e965",
+      "unicode_decimal": 59749
+    },
+    {
+      "icon_id": "27372150",
+      "name": "g_Line_area_chart ",
+      "font_class": "g_Line_area_chart",
+      "unicode": "e966",
+      "unicode_decimal": 59750
+    },
+    {
+      "icon_id": "27372151",
+      "name": "g_Smooth_area_chart ",
+      "font_class": "g_Smooth_area_chart",
+      "unicode": "e967",
+      "unicode_decimal": 59751
+    },
+    {
+      "icon_id": "27372152",
+      "name": "g_Line_area_chart",
+      "font_class": "g_Line_area_chart1",
+      "unicode": "e968",
+      "unicode_decimal": 59752
+    },
+    {
+      "icon_id": "27372153",
+      "name": "Line_area_chart",
+      "font_class": "Line_area_chart",
+      "unicode": "e969",
+      "unicode_decimal": 59753
+    },
+    {
       "icon_id": "27342841",
       "name": "Naturals",
       "font_class": "Naturals",
