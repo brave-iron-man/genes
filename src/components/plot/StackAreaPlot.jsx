@@ -22,7 +22,8 @@ import {
   coloArr,
   ChartColorSelect,
   downloadArr,
-  getTokenFn
+  getTokenFn,
+  ChartSelectPlotType
 } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentListContainer,
@@ -35,6 +36,27 @@ import {
   handleFetchPut
 } from "../../request/request";
 import $ from "jquery";
+
+const imageTypeArr = [
+  {
+    icon: "icon-g_Smooth_area_chart",
+    selectIcon: "icon-Smooth_area_chart",
+    name: "平滑面积图",
+    value: "smoothArea"
+  },
+  {
+    icon: "icon-g_Line_area_chart1",
+    selectIcon: "icon-Line_area_chart",
+    name: "折线面积图",
+    value: "lineArea"
+  },
+  {
+    icon: "icon-g_Line_area_chart",
+    selectIcon: "icon-Stacked_column_chart",
+    name: "堆叠柱状图",
+    value: "barArea"
+  }
+];
 
 class StackAreaPlot extends Component {
   constructor(...props) {
@@ -60,7 +82,8 @@ class StackAreaPlot extends Component {
       yaxisState: false,
       legendState: false,
       chartParam: {
-        color_name: "second_color"
+        color_name: "second_color",
+        type: "smoothArea"
       },
       themeParam: {
         main_title: "",
@@ -380,6 +403,9 @@ class StackAreaPlot extends Component {
       if (name == "color_name") {
         this.resizeChange("color_name");
       }
+      if (name == "type") {
+        this.createChart();
+      }
     } else if (type == "themeParam") {
       this.myChart.setOption({
         title: {
@@ -597,6 +623,7 @@ class StackAreaPlot extends Component {
 
   createChart = () => {
     const {
+      chartParam,
       themeParam,
       xaxisParam,
       yaxisParam,
@@ -615,31 +642,36 @@ class StackAreaPlot extends Component {
     plot_data.lineData.forEach((item, index) => {
       let obj = {
         name: item.name,
-        type: "line",
+        type: chartParam.type == "barArea" ? "bar" : "line",
         stack: "Total",
-        smooth: true,
+        smooth: !(chartParam.type == "lineArea"),
         lineStyle: {
           width: 0
         },
         showSymbol: false,
-        areaStyle: {
-          opacity: 1,
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            {
-              offset: 0,
-              color: gradientColor[index][1]
-            },
-            {
-              offset: 1,
-              color: gradientColor[index][0]
-            }
-          ])
-        },
         emphasis: {
           focus: "series"
         },
         data: item.data
       };
+      let style = {
+        opacity: 1,
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          {
+            offset: 0,
+            color: gradientColor[index][1]
+          },
+          {
+            offset: 1,
+            color: gradientColor[index][0]
+          }
+        ])
+      };
+      if (chartParam.type == "barArea") {
+        obj.itemStyle = style;
+      } else {
+        obj.areaStyle = style;
+      }
       seriesArr.push(obj);
     });
 
@@ -685,7 +717,7 @@ class StackAreaPlot extends Component {
       xAxis: [
         {
           type: "category",
-          boundaryGap: false,
+          boundaryGap: chartParam.type == "barArea",
           data: plot_data.category,
           name: xaxisParam.x_title,
           nameLocation: "middle",
@@ -911,6 +943,15 @@ class StackAreaPlot extends Component {
                     formValueChange: this.formValueChange,
                     modalContent: this.modalContent,
                     isModal: true
+                  }}
+                />
+                <ChartSelectPlotType
+                  {...{
+                    imageTypeArr: imageTypeArr,
+                    name: "type",
+                    param: chartParam,
+                    param_name: "chartParam",
+                    formValueChange: this.formValueChange
                   }}
                 />
               </CommonSetList>
