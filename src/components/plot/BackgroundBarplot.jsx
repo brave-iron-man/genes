@@ -172,6 +172,7 @@ export default class BackgroundBarplot extends Component {
     label_size: 14,
     label_rotate: 0,
     label_font: "Arial",
+    label_enable: true,
     label_color: "#999999"
   };
 
@@ -796,7 +797,8 @@ export default class BackgroundBarplot extends Component {
       label_font,
       label_size,
       label_color,
-      label_rotate
+      label_rotate,
+      label_enable
     } = this.state;
 
     if (!plot_data.length) return;
@@ -895,7 +897,7 @@ export default class BackgroundBarplot extends Component {
           ...obj,
           type: "bar",
           label: {
-            show: true,
+            show: label_enable,
             align: "center",
             position: "top",
             color: label_color,
@@ -963,6 +965,7 @@ export default class BackgroundBarplot extends Component {
       y_label_size,
       y_label_color,
 
+      label_enable,
       label_size,
       label_font,
       label_color,
@@ -1450,6 +1453,20 @@ export default class BackgroundBarplot extends Component {
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
+                  <SingleCheckbox
+                    labelName="标签"
+                    checkedName="显示"
+                    checked={label_enable}
+                    labelNameStyle={{
+                      marginRight: 10
+                    }}
+                    singleBoxStyle={{
+                      marginBottom: 25
+                    }}
+                    checkedChange={e =>
+                      this.selectChange(e.target.checked, "label_enable")
+                    }
+                  />
                   <ThemeSetRotateComponent
                     rotateArr={rotateArr}
                     colorBg={label_color}

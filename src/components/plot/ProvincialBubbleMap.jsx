@@ -125,6 +125,7 @@ function zoomed() {
   console.log(d3.event);
   d3.selectAll(".bm-svg-zoom").attr("transform", d3.event.transform);
 }
+
 function tooltipInfo(
   province,
   value,
@@ -147,7 +148,7 @@ const bubbleTypeArr = ["2D", "3D"];
 
 const blurObj = {
   map_opacity: 1,
-  bubble_opacity: 0.4
+  bubble_opacity: 0.6
 };
 const gradientObj = {
   0: "lower",
@@ -224,7 +225,7 @@ export default class ProvincialBubbleMap extends Component {
     map_gradient_color: "Life_green",
 
     bubble_type: "2D",
-    bubble_opacity: 0.4,
+    bubble_opacity: 0.6,
     bubble_color_rule: 5,
     bubble_enable: true,
     bubble_size_type: "value",
@@ -1304,7 +1305,8 @@ export default class ProvincialBubbleMap extends Component {
           ) * 3
       )
       .attr("stroke-width", bubbleType ? 1 : 0)
-      .attr("fill-opacity", bubbleType ? Number(bubble_opacity) : 1)
+      .attr("fill-opacity", bubble_opacity)
+      // .attr("fill-opacity", bubbleType ? Number(bubble_opacity) : 1)
       .attr("stroke", d => d.color)
       .style("fill", (d, i) => {
         return bubbleType
@@ -1925,7 +1927,6 @@ export default class ProvincialBubbleMap extends Component {
                       display: "none"
                     }}
                     nodeSizeStyle={{
-                      display: bubble_type === "2D" ? "flex" : "none",
                       marginTop: 25,
                       paddingLeft: 25
                     }}
