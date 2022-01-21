@@ -3,7 +3,6 @@ import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
 
 import $ from "jquery";
 import * as d3 from "d3";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -64,6 +63,7 @@ import { chinaGeoJson, provinceData } from "./../../utils/chinaMap";
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
+import { map } from "d3";
 const { Panel } = Collapse;
 
 let timer = null;
@@ -150,11 +150,6 @@ const blurObj = {
   map_opacity: 1,
   bubble_opacity: 0.6
 };
-const gradientObj = {
-  0: "lower",
-  1: "middle",
-  2: "high"
-};
 
 const bubbleSizeType = [
   {
@@ -204,9 +199,7 @@ export default class ProvincialBubbleMap extends Component {
     map_data_color: [],
     bubble_data_color: [],
     modalVisible: false,
-    maxValue: 0,
-    minValue: 0,
-    scale: 0.65,
+    scale: 0.5,
 
     map_range: [],
     bubble_range: [],
@@ -240,7 +233,7 @@ export default class ProvincialBubbleMap extends Component {
     main_title_color: "#000000",
 
     label_size: 12,
-    label_enable: true,
+    label_enable: false,
     label_font: "Arial",
     label_color: "#000000",
 
@@ -608,16 +601,7 @@ export default class ProvincialBubbleMap extends Component {
       });
     });
 
-    // let maxValue = d3.max(arr, function (d) {
-    //   return d.count;
-    // });
-    // let minValue = d3.min(arr, function (d) {
-    //   return d.count;
-    // });
-
     return {
-      // maxValue,
-      // minValue,
       map_data: JSON.parse(JSON.stringify(arr)),
       bubble_data: JSON.parse(JSON.stringify(arr))
     };
@@ -633,15 +617,6 @@ export default class ProvincialBubbleMap extends Component {
         selected: type ? item.selected : !index
       });
     });
-    // let bool = data && data.length;
-    // colors.forEach((item, index) => {
-    //   if (index > 2) return;
-    //   arr.push({
-    //     name: gradientObj[index],
-    //     color: item,
-    //     selected: bool ? data[index].selected : !index
-    //   });
-    // });
     return arr;
   };
 
@@ -970,7 +945,7 @@ export default class ProvincialBubbleMap extends Component {
     this.setState(
       {
         zoomIn: !zoomIn,
-        scale: zoomIn ? 0.65 : 0.45
+        scale: zoomIn ? 0.5 : 0.45
       },
       () => {
         this.bulletChart();
@@ -1163,7 +1138,7 @@ export default class ProvincialBubbleMap extends Component {
     let titleSpace = main_title ? titleH.height + 10 : 0;
     let projection = d3
       .geoMercator()
-      .center([105, 38])
+      .center([105, 32])
       .scale(width * scale)
       .translate([width / 2, height / 2]);
 
@@ -1256,9 +1231,11 @@ export default class ProvincialBubbleMap extends Component {
       .attr("d", path)
       .style("fill-opacity", map_opacity)
       // .style("fill-opacity", map_pattern === "single" ? map_opacity : 1)
-      .style("fill", (d, i) => map_data[i].color)
+      .style("fill", (d, i) => (i === map_data.length ? "" : map_data[i].color))
       .style("stroke", map_sideline_color)
       .on("mousemove", function (d, i) {
+        if (i === map_data.length) return;
+        console.log(i);
         tooltipInfo(
           map_data[i].name,
           map_data[i].count,
@@ -1268,6 +1245,8 @@ export default class ProvincialBubbleMap extends Component {
         d3.select(this).style("fill-opacity", map_opacity == 0.5 ? 0.7 : 0.5);
       })
       .on("mouseout", function (d, i) {
+        if (i === map_data.length) return;
+        console.log(i, 22);
         $(".pcii-bullet-tooltip").addClass("hide");
         d3.select(this).style(
           "fill-opacity",
@@ -1319,7 +1298,7 @@ export default class ProvincialBubbleMap extends Component {
     bubble
       .append("text")
       .attr("class", `${number_enable ? "" : " hide"}`)
-      .text(d => d.count)
+      .text(d => d.count || "10")
       .attr("x", d => projection([d.long, d.lat])[0])
       .attr("y", d => projection([d.long, d.lat])[1] + 2)
       .attr("fill", number_color)
