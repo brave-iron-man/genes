@@ -340,7 +340,7 @@ class ColorModalOtherComponent extends Component {
               >
                 {scheme_color.map((item, index) => {
                   return (
-                    <div key={index}>
+                    <div key={index} className="list-container">
                       {!item.selected ? (
                         <div
                           className="list-details"

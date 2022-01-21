@@ -112,7 +112,7 @@ const mapColors = {
     "#50c343",
     "#20ac5b"
   ],
-  Yellow_green: [
+  Yellow_gre: [
     "#dddf00",
     "#d4d700",
     "#bfd200",
@@ -122,7 +122,7 @@ const mapColors = {
     "#2b9348",
     "#007F5F"
   ],
-  Vitality_blue: [
+  Vitality_bl: [
     "#C1E8FF",
     "#65C8FF",
     "#27B2FF",
@@ -166,13 +166,13 @@ const mapColorsIcon = [
     icon: "icon-Life_green"
   },
   {
-    name: "Yellow_green",
-    value: "Yellow_green",
+    name: "Yellow_gre",
+    value: "Yellow_gre",
     icon: "icon-yellow_green"
   },
   {
-    name: "Vitality_blue",
-    value: "Vitality_blue",
+    name: "Vitality_bl",
+    value: "Vitality_bl",
     icon: "icon-Vitality_blue"
   },
   {
