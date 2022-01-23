@@ -65,10 +65,10 @@ import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 import { map } from "d3";
 const { Panel } = Collapse;
-
 let timer = null;
 let timerResize = null;
 let timerSelect = null;
+let currentProvince = null;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 
 const mapBubbleColorArr = [3, 4, 5, 6, 7, 8];
@@ -121,8 +121,14 @@ function labelDragMove(d) {
 let zoom = d3.zoom().scaleExtent([0.5, 10]).on("zoom", zoomed);
 
 function zoomed() {
-  console.log(d3.event.transform);
-  console.log(d3.event);
+  if (currentProvince && d3.event.sourceEvent) {
+    tooltipInfo(
+      currentProvince.name,
+      currentProvince.count,
+      d3.event.sourceEvent.pageY,
+      d3.event.sourceEvent.pageX
+    );
+  }
   d3.selectAll(".bm-svg-zoom").attr("transform", d3.event.transform);
 }
 
@@ -673,7 +679,6 @@ export default class ProvincialBubbleMap extends Component {
       bubbleGradientColor,
       obj.bubble_range
     );
-    console.log(obj);
     return obj;
   };
 
@@ -1235,7 +1240,6 @@ export default class ProvincialBubbleMap extends Component {
       .style("stroke", map_sideline_color)
       .on("mousemove", function (d, i) {
         if (i === map_data.length) return;
-        console.log(i);
         tooltipInfo(
           map_data[i].name,
           map_data[i].count,
@@ -1243,10 +1247,11 @@ export default class ProvincialBubbleMap extends Component {
           d3.event.pageX
         );
         d3.select(this).style("fill-opacity", map_opacity == 0.5 ? 0.7 : 0.5);
+        currentProvince = map_data[i];
       })
       .on("mouseout", function (d, i) {
         if (i === map_data.length) return;
-        console.log(i, 22);
+        currentProvince = null;
         $(".pcii-bullet-tooltip").addClass("hide");
         d3.select(this).style(
           "fill-opacity",
@@ -1264,9 +1269,11 @@ export default class ProvincialBubbleMap extends Component {
       .enter()
       .append("g")
       .on("mousemove", function (d, i) {
+        currentProvince = d;
         tooltipInfo(d.name, d.count, d3.event.pageY, d3.event.pageX);
       })
       .on("mouseout", function () {
+        currentProvince = null;
         $(".pcii-bullet-tooltip").addClass("hide");
       })
       .call(d3.drag().on("drag", bubbleDragMove).on(".drag", null));
@@ -1298,7 +1305,7 @@ export default class ProvincialBubbleMap extends Component {
     bubble
       .append("text")
       .attr("class", `${number_enable ? "" : " hide"}`)
-      .text(d => d.count || "10")
+      .text(d => d.count || "")
       .attr("x", d => projection([d.long, d.lat])[0])
       .attr("y", d => projection([d.long, d.lat])[1] + 2)
       .attr("fill", number_color)
@@ -1318,7 +1325,7 @@ export default class ProvincialBubbleMap extends Component {
       .attr("x", d => projection([d.long, d.lat])[0])
       .attr("y", d => {
         let y;
-        let n = getSvgElBox(number_size, "00").height;
+        let n = d.count ? getSvgElBox(number_size, "00").height : 0;
         let l = getSvgElBox(label_size, "安徽").height;
         let r =
           Math.sqrt(
