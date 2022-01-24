@@ -602,11 +602,11 @@ class HorizontalGroupBarPlot extends Component {
     const groupTextMaxLength =
       d3.max(groupText, d => {
         return d;
-      }) < 10
-        ? 200
+      }) < 6
+        ? 100
         : d3.max(groupText, d => {
             return d;
-          }) * 8;
+          }) * 10;
 
     let scale_other = 0;
     if (num > 100000) {
@@ -638,7 +638,7 @@ class HorizontalGroupBarPlot extends Component {
     }
 
     const plotWidth =
-      width * 0.08 * scale_arr.length +
+      width * 0.1 * scale_arr.length +
       margin.left +
       margin.right +
       maxLength * maxLength_num +
@@ -655,7 +655,7 @@ class HorizontalGroupBarPlot extends Component {
     this.state.plotWidth = plotWidth;
     this.state.plotHeight = plotHeight;
 
-    const scale_num = width * 0.08;
+    const scale_num = width * 0.1;
     const rect_height =
       newChartData.length * lineHeight +
       newChartData.length * cellHeight +
