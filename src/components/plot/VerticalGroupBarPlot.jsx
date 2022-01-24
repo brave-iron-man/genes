@@ -1591,19 +1591,6 @@ class VerticalGroupBarPlot extends Component {
                     modalContent: this.modalContentGroup
                   }}
                 />
-                <ChartRadioComponent
-                  {...{
-                    name: "latin_italics",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    element_name: "变量名斜体",
-                    radioArr: [
-                      { name: "是", value: "italic" },
-                      { name: "否", value: "normal" }
-                    ],
-                    formValueChange: this.formValueChange
-                  }}
-                />
               </CommonSetList>
 
               <CommonSetList
@@ -1748,6 +1735,19 @@ class VerticalGroupBarPlot extends Component {
                     color_key: "legend_text_color",
                     isTag: true,
                     element_title: "变量图例标签"
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    name: "latin_italics",
+                    param: chartParam,
+                    param_name: "chartParam",
+                    element_name: "斜体",
+                    radioArr: [
+                      { name: "是", value: "italic" },
+                      { name: "否", value: "normal" }
+                    ],
+                    formValueChange: this.formValueChange
                   }}
                 />
                 <TextStyleComponent
