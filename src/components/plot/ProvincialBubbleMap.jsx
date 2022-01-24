@@ -71,6 +71,8 @@ let timerSelect = null;
 let currentProvince = null;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 
+const southchinasea = require("./../../image/svgFile/southchinasea.svg");
+
 const mapBubbleColorArr = [3, 4, 5, 6, 7, 8];
 
 const colorRule = {
@@ -205,7 +207,7 @@ export default class ProvincialBubbleMap extends Component {
     map_data_color: [],
     bubble_data_color: [],
     modalVisible: false,
-    scale: 0.5,
+    scale: 0.65,
 
     map_range: [],
     bubble_range: [],
@@ -950,7 +952,7 @@ export default class ProvincialBubbleMap extends Component {
     this.setState(
       {
         zoomIn: !zoomIn,
-        scale: zoomIn ? 0.5 : 0.45
+        scale: zoomIn ? 0.65 : 0.45
       },
       () => {
         this.bulletChart();
@@ -1143,7 +1145,7 @@ export default class ProvincialBubbleMap extends Component {
     let titleSpace = main_title ? titleH.height + 10 : 0;
     let projection = d3
       .geoMercator()
-      .center([105, 32])
+      .center([105, 37])
       .scale(width * scale)
       .translate([width / 2, height / 2]);
 
@@ -1236,10 +1238,9 @@ export default class ProvincialBubbleMap extends Component {
       .attr("d", path)
       .style("fill-opacity", map_opacity)
       // .style("fill-opacity", map_pattern === "single" ? map_opacity : 1)
-      .style("fill", (d, i) => (i === map_data.length ? "" : map_data[i].color))
+      .style("fill", (d, i) => map_data[i].color)
       .style("stroke", map_sideline_color)
       .on("mousemove", function (d, i) {
-        if (i === map_data.length) return;
         tooltipInfo(
           map_data[i].name,
           map_data[i].count,
@@ -1250,7 +1251,6 @@ export default class ProvincialBubbleMap extends Component {
         currentProvince = map_data[i];
       })
       .on("mouseout", function (d, i) {
-        if (i === map_data.length) return;
         currentProvince = null;
         $(".pcii-bullet-tooltip").addClass("hide");
         d3.select(this).style(
@@ -1354,6 +1354,22 @@ export default class ProvincialBubbleMap extends Component {
       .attr("font-family", label_font)
       .attr("dominant-baseline", "middle")
       .call(d3.drag().on("drag", labelDragMove).on(".drag", null));
+
+    let southSeaLocation = projection(["120.936209", "23.729764"]);
+    let southSea = svg.append("g").attr("class", "bm-svg-zoom");
+    d3.xml(southchinasea).then(function (_svg) {
+      southSea.node().append(_svg.getElementsByTagName("g")[0]);
+      d3.select("#southsea")
+        .style("fill", "#ccc")
+        .style("stroke", "#666")
+        .style("stroke-width", "1px")
+        .attr(
+          "transform",
+          `translate(${southSeaLocation[0] + 20}, ${
+            southSeaLocation[1] + 20
+          }) scale(0.5)`
+        );
+    });
 
     svg.call(zoom);
     //直接缩放
