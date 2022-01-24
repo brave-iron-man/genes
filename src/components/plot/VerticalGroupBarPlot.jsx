@@ -94,7 +94,7 @@ class VerticalGroupBarPlot extends Component {
         y_text_color: "#000000"
       },
       legendParam: {
-        legend_title: "Stratifications",
+        legend_title: "Variable",
         legend_title_font: "Arial",
         legend_title_size: 12,
         legend_title_color: "#000000",
@@ -1734,7 +1734,7 @@ class VerticalGroupBarPlot extends Component {
                     formValueChange: this.formValueChange,
                     classType: "legend-color",
                     color_key: "legend_title_color",
-                    element_title: "物种图例"
+                    element_title: "变量图例"
                   }}
                 />
                 <TagStyleComponent
@@ -1747,7 +1747,7 @@ class VerticalGroupBarPlot extends Component {
                     classType: "legend-text-color",
                     color_key: "legend_text_color",
                     isTag: true,
-                    element_title: "物种图例标签"
+                    element_title: "变量图例标签"
                   }}
                 />
                 <TextStyleComponent
