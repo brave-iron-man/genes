@@ -1596,7 +1596,7 @@ class VerticalGroupBarPlot extends Component {
                     name: "latin_italics",
                     param: chartParam,
                     param_name: "chartParam",
-                    element_name: "物种名斜体",
+                    element_name: "变量名斜体",
                     radioArr: [
                       { name: "是", value: "italic" },
                       { name: "否", value: "normal" }
