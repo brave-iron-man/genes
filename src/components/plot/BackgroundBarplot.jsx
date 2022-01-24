@@ -807,12 +807,14 @@ export default class BackgroundBarplot extends Component {
     if (color_type === "single") {
       obj = {
         itemStyle: {
+          opacity: 1,
           color: single_color
         }
       };
     } else {
       obj = {
         itemStyle: {
+          opacity: 1,
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: linearArr[0].color },
             { offset: 0.7, color: linearArr[1].color },
@@ -821,6 +823,7 @@ export default class BackgroundBarplot extends Component {
         },
         emphasis: {
           itemStyle: {
+            opacity: 1,
             color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
               { offset: 1, color: linearArr[0].color },
               { offset: 1, color: linearArr[1].color },
@@ -911,6 +914,7 @@ export default class BackgroundBarplot extends Component {
             color: bg_color,
             opacity: Number(bg_opacity)
           },
+
           data: plot_data
         }
       ]
