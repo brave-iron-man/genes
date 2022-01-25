@@ -1122,7 +1122,7 @@ class HorizontalGroupBarPlot extends Component {
         return d.rectOriginX + panelParam.panel_width / 2;
       })
       .attr("y", d => {
-        return d.rectOriginY + d.rectHeight / 2 + (panelParam.rotate ? 5 : 0);
+        return d.rectOriginY + d.rectHeight / 2 + (panelParam.rotate ? 5 : -5);
       })
       .attr("rotate", panelParam.rotate ? 0 : 90)
       .attr("text-anchor", "middle")
