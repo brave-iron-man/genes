@@ -1372,3 +1372,8 @@ export const getSvgElBox = (fontSize, text) => {
     if (text) d3.select(".get-fontsize-wh").remove();
   }
 };
+
+export const parseIntToFixed = (value, e = 10) => {
+  if (!["number", "string"].includes(typeof value)) return;
+  return parseInt(value * e) / e;
+};

@@ -20,6 +20,7 @@ import {
   downloadImg,
   columnsData,
   familyStaticArr,
+  parseIntToFixed,
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
@@ -63,7 +64,6 @@ import { chinaGeoJson, provinceData } from "./../../utils/chinaMap";
 import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
-import { map } from "d3";
 const { Panel } = Collapse;
 let timer = null;
 let timerResize = null;
@@ -91,6 +91,15 @@ function getColorRule(color, rule) {
   });
   return arr;
 }
+const getPercentFn = (rule = 3) => {
+  let arr = [];
+  let range = parseIntToFixed(100 / (rule - 1));
+  for (let i = 0; i < rule; i++) {
+    let value = range * i;
+    arr.push(i === rule - 1 ? 100 : value);
+  }
+  return arr;
+};
 
 const getRangeFn = (data, rule) => {
   let range = [];
@@ -119,6 +128,70 @@ function bubbleDragMove(d) {
 function labelDragMove(d) {
   d3.select(this).attr("x", d3.event.x).attr("y", d3.event.y);
 }
+function linearDragMove(d) {
+  console.log(d3.event);
+  let currentObj = d3.select(this).node().getBBox();
+  d3.select(this).attr(
+    "transform",
+    `translate(${d3.event.x - currentObj.width / 2 + d3.event.dx}, ${
+      d3.event.y - currentObj.height / 2 + d3.event.dy
+    })`
+  );
+}
+
+const getElWH = selector => {
+  if (d3.select(selector).empty()) return;
+  return d3.select(selector).node().getBBox();
+};
+
+const createDefs = (svg, id, selector, data, colors) => {
+  let defs = svg
+    .append("defs")
+    .append("linearGradient")
+    .attr("x1", "0%")
+    .attr("y1", "0%")
+    .attr("x2", "0%")
+    .attr("y2", "100%")
+    .attr("id", id);
+
+  defs
+    .selectAll(selector)
+    .data(data)
+    .enter()
+    .append("stop")
+    .style("stop-opacity", 1)
+    .style("stop-color", (d, i) => colors[i].color)
+    .attr("offset", (d, i) => `${data[i]}%`);
+};
+
+const createLinear = (svg, type, data, linear) => {
+  let linearEl = svg
+    .append("g")
+    .style("cursor", "pointer")
+    .attr("class", type === "map" ? "map-g-linear" : "bubble-g-linear")
+    .call(d3.drag().on("drag", linearDragMove).on(".drag", null));
+
+  linearEl
+    .append("text")
+    .text(type === "map" ? "地图图例" : "气泡图例")
+    .attr("y", 15);
+  linearEl
+    .append("rect")
+    .attr("width", 20)
+    .attr("height", 100)
+    .attr("y", 30)
+    .style("fill", `url(#${type === "map" ? "mapLinear" : "bubbleLinear"})`);
+
+  linearEl
+    .selectAll(`${type === "map" ? ".map-linear" : ".bubble-linear"}`)
+    .data(data)
+    .enter()
+    .append("text")
+    .text(d => d.name)
+    .attr("x", 25)
+    .attr("y", (d, i) => linear[i] + 30)
+    .attr("dominant-baseline", "middle");
+};
 
 let zoom = d3.zoom().scaleExtent([0.5, 10]).on("zoom", zoomed);
 
@@ -209,15 +282,17 @@ export default class ProvincialBubbleMap extends Component {
     modalVisible: false,
     scale: 0.65,
 
+    map_linear: [],
     map_range: [],
     bubble_range: [],
+    bubble_linear: [],
     mapMultiColor: discreteColorsCollection["DEF"],
     bubbleMultiColor: discreteColorsCollection["AAAS"],
-    mapGradientColor: getColorRule(mapColors["Life_green"], 5),
+    mapGradientColor: getColorRule(mapColors["Life_green"], 8),
     bubbleGradientColor: getColorRule(mapColors["Vitality_bl"], 5),
 
     map_opacity: 1,
-    map_color_rule: 5,
+    map_color_rule: 8,
     map_bubble_type: "map",
     map_pattern: "gradient",
     map_multi_color: "DEF",
@@ -655,6 +730,8 @@ export default class ProvincialBubbleMap extends Component {
 
     obj = {
       ...provinceObj,
+      map_linear: getPercentFn(map_color_rule),
+      bubble_linear: getPercentFn(bubble_color_rule),
       map_range: getRangeFn(provinceObj.map_data, map_color_rule),
       bubble_range: getRangeFn(provinceObj.bubble_data, bubble_color_rule)
     };
@@ -797,6 +874,8 @@ export default class ProvincialBubbleMap extends Component {
       let colorArr = getColorRule(mapColors[colorName], value);
       obj = {
         [name === "map_color_rule" ? "map_range" : "bubble_range"]: range,
+        [name === "map_color_rule" ? "map_linear" : "bubble_linear"]:
+          getPercentFn(value),
         [name === "map_color_rule"
           ? "mapGradientColor"
           : "bubbleGradientColor"]: colorArr,
@@ -1105,13 +1184,17 @@ export default class ProvincialBubbleMap extends Component {
       map_data,
       bubble_data,
 
+      map_linear,
       map_pattern,
       map_multi_color,
       map_single_color,
       map_gradient_color,
 
+      map_data_color,
+      bubble_data_color,
       map_opacity,
       bubble_type,
+      bubble_linear,
       bubble_enable,
       bubble_opacity,
       bubble_pattern,
@@ -1145,7 +1228,7 @@ export default class ProvincialBubbleMap extends Component {
     let titleSpace = main_title ? titleH.height + 10 : 0;
     let projection = d3
       .geoMercator()
-      .center([105, 37])
+      .center([104, 37])
       .scale(width * scale)
       .translate([width / 2, height / 2]);
 
@@ -1154,6 +1237,7 @@ export default class ProvincialBubbleMap extends Component {
     if (!d3.select(".bubble-map-svg").empty()) {
       d3.select(".bubble-map-svg").remove();
     }
+
     svg = d3
       .select("#pci-img-bullet")
       .append("svg")
@@ -1161,22 +1245,6 @@ export default class ProvincialBubbleMap extends Component {
       .attr("height", height)
       .attr("viewBox", `0, 0, ${width}, ${height}`)
       .attr("class", "bubble-map-svg");
-
-    if (main_title) {
-      svg
-        .append("g")
-        .attr("class", "bm-svg-zoom")
-        .append("text")
-        .text(main_title)
-        .style("cursor", "pointer")
-        .attr("text-anchor", "middle")
-        .attr("fill", main_title_color)
-        .attr("font-size", main_title_size)
-        .attr("font-family", main_title_font)
-        .attr("x", width / 2)
-        .attr("y", titleH.height + 40)
-        .call(d3.drag().on("drag", labelDragMove).on(".drag", null));
-    }
 
     if (!bubbleType) {
       if (bubble_pattern === "single") {
@@ -1228,9 +1296,51 @@ export default class ProvincialBubbleMap extends Component {
       }
     }
 
+    if (map_pattern === "gradient") {
+      createDefs(
+        svg,
+        "mapLinear",
+        ".map-linear-stop",
+        map_linear,
+        map_data_color
+      );
+      createDefs(
+        svg,
+        "bubbleLinear",
+        ".bubble-linear-stop",
+        bubble_linear,
+        bubble_data_color
+      );
+    }
+    if (bubble_pattern === "gradient") {
+      createDefs(
+        svg,
+        "bubbleLinear",
+        ".bubble-linear-stop",
+        bubble_linear,
+        bubble_data_color
+      );
+    }
+
+    if (main_title) {
+      svg
+        .append("g")
+        .attr("class", "bm-svg-zoom")
+        .append("text")
+        .text(main_title)
+        .style("cursor", "pointer")
+        .attr("text-anchor", "middle")
+        .attr("fill", main_title_color)
+        .attr("font-size", main_title_size)
+        .attr("font-family", main_title_font)
+        .attr("x", width / 2)
+        .attr("y", titleH.height + 40)
+        .call(d3.drag().on("drag", labelDragMove).on(".drag", null));
+    }
+
     svg
       .append("g")
-      .attr("class", "bm-svg-zoom")
+      .attr("class", "bm-svg-zoom bm-svg-map")
       .selectAll("path")
       .data(chinaGeoJson.features)
       .enter()
@@ -1355,7 +1465,7 @@ export default class ProvincialBubbleMap extends Component {
       .attr("dominant-baseline", "middle")
       .call(d3.drag().on("drag", labelDragMove).on(".drag", null));
 
-    let southSeaLocation = projection(["120.936209", "23.729764"]);
+    let southSeaLocation = projection([map_data[31].long, map_data[31].lat]);
     let southSea = svg.append("g").attr("class", "bm-svg-zoom");
     d3.xml(southchinasea).then(function (_svg) {
       southSea.node().append(_svg.getElementsByTagName("g")[0]);
@@ -1367,10 +1477,52 @@ export default class ProvincialBubbleMap extends Component {
           "transform",
           `translate(${southSeaLocation[0] + 20}, ${
             southSeaLocation[1] + 20
-          }) scale(0.5)`
+          }) scale(0.7)`
         );
+      d3.selectAll(".figule_hainan").attr("fill", map_data[20].color);
+      d3.selectAll(".figule_taiwan").attr("fill", map_data[31].color);
+      d3.selectAll(".figule_guangdong").attr("fill", map_data[18].color);
     });
 
+    if (map_pattern === "gradient" || bubble_pattern === "gradient") {
+      if (map_pattern === "gradient") {
+        createLinear(svg, "map", map_data_color, map_linear);
+      }
+      if (bubble_pattern === "gradient") {
+        createLinear(svg, "bubble", bubble_data_color, bubble_linear);
+      }
+      const map = d3.select(".bm-svg-map").node().getBBox();
+      const current = getElWH(
+        `.${map_pattern === "gradient" ? "map" : "bubble"}-g-linear`
+      );
+
+      let left = (this.container.offsetWidth - map.width) / 2;
+      let top = (this.container.offsetHeight - map.height) / 2;
+      let tX = left > current.width + 5 ? left - current.width - 5 : 5;
+      let tY = this.container.offsetHeight - top - current.height;
+
+      if (map_pattern === "gradient") {
+        d3.select(".map-g-linear").attr(
+          "transform",
+          `translate(${tX},
+            ${
+              bubble_pattern === "gradient"
+                ? tY - getElWH(".bubble-g-linear").height - 10
+                : tY
+            }
+          )`
+        );
+      }
+
+      if (bubble_pattern === "gradient") {
+        d3.select(".bubble-g-linear").attr(
+          "transform",
+          `translate(${tX},
+            ${tY}
+          )`
+        );
+      }
+    }
     svg.call(zoom);
     //直接缩放
     svg.call(zoom.transform, d3.zoomIdentity.translate(0, 0));
@@ -1524,6 +1676,7 @@ export default class ProvincialBubbleMap extends Component {
                   width: "100%",
                   height: "100%",
                   minWidth: 500,
+                  minHeight: 300,
                   top: "50%",
                   left: "50%",
                   transform: "translate(-50%, -50%)",
