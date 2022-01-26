@@ -65,7 +65,6 @@ class HorizontalGroupBarPlot extends Component {
       translate_num: 10,
       scale: 5,
       lineHeight: 2,
-      cellHeight: 15,
       newChartData: [],
       maxLength_num: 6,
       chartParam: {
