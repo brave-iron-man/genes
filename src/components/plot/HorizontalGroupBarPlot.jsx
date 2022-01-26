@@ -319,13 +319,13 @@ class HorizontalGroupBarPlot extends Component {
           });
         });
         const groupTextMaxLength =
-          d3.max(groupText, d => {
-            return d;
-          }) < 6
-            ? 30
-            : d3.max(groupText, d => {
-                return d;
-              }) * 10;
+          // d3.max(groupText, d => {
+          //   return d;
+          // }) < 6
+          30;
+        // : d3.max(groupText, d => {
+        //     return d;
+        //   }) * 10;
         panelParam.panel_width = groupTextMaxLength;
         this.setState(
           {
@@ -580,13 +580,14 @@ class HorizontalGroupBarPlot extends Component {
             });
           });
           const groupTextMaxLength =
-            d3.max(groupText, d => {
-              return d;
-            }) < 6
-              ? 30
-              : d3.max(groupText, d => {
-                  return d;
-                }) * 10;
+            // d3.max(groupText, d => {
+            //   return d;
+            // }) < 6
+            //   ?
+            30;
+          // : d3.max(groupText, d => {
+          //     return d;
+          //   }) * 10;
           panelParam.panel_width = groupTextMaxLength;
           this.setState(
             {
