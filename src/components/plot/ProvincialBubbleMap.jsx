@@ -129,7 +129,6 @@ function labelDragMove(d) {
   d3.select(this).attr("x", d3.event.x).attr("y", d3.event.y);
 }
 function linearDragMove(d) {
-  console.log(d3.event);
   let currentObj = d3.select(this).node().getBBox();
   d3.select(this).attr(
     "transform",
