@@ -71,7 +71,7 @@ class HorizontalGroupBarPlot extends Component {
         color_name: "first_color",
         cellHeight: 15,
         bar_height: 8,
-        width_coefficient: 0.13
+        width_coefficient: 0.24
       },
       themeParam: {
         main_title: "",
