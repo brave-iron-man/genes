@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "27443216",
+      "name": "right_quadrilateral ",
+      "font_class": "right_quadrilateral",
+      "unicode": "e96d",
+      "unicode_decimal": 59757
+    },
+    {
+      "icon_id": "27443220",
+      "name": "left_quadrilateral",
+      "font_class": "left_quadrilateral",
+      "unicode": "e96e",
+      "unicode_decimal": 59758
+    },
+    {
+      "icon_id": "27443251",
+      "name": "friend",
+      "font_class": "friend",
+      "unicode": "e96f",
+      "unicode_decimal": 59759
+    },
+    {
+      "icon_id": "27443252",
+      "name": "link",
+      "font_class": "link",
+      "unicode": "e970",
+      "unicode_decimal": 59760
+    },
+    {
+      "icon_id": "27443253",
+      "name": "share",
+      "font_class": "share1",
+      "unicode": "e971",
+      "unicode_decimal": 59761
+    },
+    {
+      "icon_id": "27442809",
+      "name": "right_decoration ",
+      "font_class": "right_decoration",
+      "unicode": "e96c",
+      "unicode_decimal": 59756
+    },
+    {
+      "icon_id": "27442792",
+      "name": "left_decoration",
+      "font_class": "left_decoration",
+      "unicode": "e96a",
+      "unicode_decimal": 59754
+    },
+    {
+      "icon_id": "27442793",
+      "name": "invite",
+      "font_class": "invite",
+      "unicode": "e96b",
+      "unicode_decimal": 59755
+    },
+    {
       "icon_id": "27372148",
       "name": "Smooth_area_chart",
       "font_class": "Smooth_area_chart",

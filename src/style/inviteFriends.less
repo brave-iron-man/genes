@@ -1,0 +1,187 @@
+// 邀请有礼
+.invite-friend-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  padding-top: 60px;
+  overflow: auto;
+  background: linear-gradient(360deg, #fd6900 0%, #fff6ea 100%);
+
+  // 内容
+  .if-container-content {
+    position: relative;
+    width: 1200px;
+
+    .ifc-content-header {
+      position: relative;
+      margin-top: 10px;
+      .ifcc-header-img {
+        width: 100%;
+      }
+
+      .ifcc-header-title {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        top: 77px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .ifcch-title-txt {
+        margin-left: 12px;
+        margin-right: 12px;
+        font-size: 36px;
+        color: #ff854f;
+      }
+    }
+
+    .ifc-content-award,
+    .ifc-content-step {
+      width: 814px;
+    }
+
+    .ifc-content-step {
+      margin-top: 25px;
+      .ifcc-step-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .ifccs-header-link,
+      .ifccs-header-share,
+      .ifccs-header-friend {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #fff4ef;
+      }
+
+      .ifccs-header-dashed {
+        width: 228px;
+        height: 2px;
+        border: 1px dashed #ffa053;
+      }
+
+      .ifcc-step-title {
+        display: flex;
+        margin-top: 15px;
+        font-size: 18px;
+        font-weight: 500;
+        color: rgba(0, 0, 0, 0.6);
+      }
+      .ifccs-title-txt {
+        flex: 1;
+        text-align: center;
+      }
+
+      .ifcc-step-way {
+        display: flex;
+        align-items: center;
+        margin-top: 20px;
+      }
+
+      .ifccs-way-code {
+        width: 160px;
+        height: 160px;
+        border-radius: 5px;
+        background: #f3f3f3;
+      }
+
+      .ifccs-way-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 564px;
+        height: 60px;
+        margin-left: 20px;
+        padding-left: 30px;
+        padding-right: 12px;
+        border-radius: 38px;
+        font-size: 24px;
+        font-weight: 500;
+        color: #53a9ff;
+        border: 1px solid #53a9ff;
+      }
+
+      .ifccsw-link-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 145px;
+        height: 48px;
+        font-size: 24px;
+        font-weight: 500;
+        color: #ffffff;
+        cursor: pointer;
+        border-radius: 28px;
+        background: #53a9ff;
+        box-shadow: inset 0px 1px 3px 0px #8ffbff;
+      }
+    }
+
+    .ifc-content-honor,
+    .ifcc-success-table {
+      width: 1040px;
+    }
+
+    .ifc-content-honor,
+    .ifc-content-award,
+    .ifcc-success-table {
+      margin-top: 25px;
+      .ant-table-align-center {
+        background: #ffefe3;
+      }
+    }
+
+    .ifcc-success-table {
+      .ifcc-success-title {
+        display: block;
+        margin-top: 30px;
+        font-size: 24px;
+        color: rgba(0, 0, 0, 0.5);
+        text-align: center;
+      }
+
+      .ifcc-success-remark {
+        display: block;
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: 500;
+        color: rgba(0, 0, 0, 0.6);
+        text-align: center;
+      }
+
+      .ifccs-remark-star {
+        color: #fa6400;
+      }
+    }
+
+    .ifc-content-honor {
+      .ifcc-honor-medal {
+        width: 34px;
+        margin-right: 10px;
+      }
+
+      .ifcc-honor-index {
+        display: inline-block;
+        width: 34px;
+        margin-right: 10px;
+        text-align: center;
+      }
+    }
+
+    .ifc-content-activity {
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 2;
+      color: rgba(0, 0, 0, 0.6);
+    }
+  }
+}

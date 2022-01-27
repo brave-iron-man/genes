@@ -3164,6 +3164,22 @@ class ZoomOutComponent extends Component {
     );
   }
 }
+
+// 邀请框
+class InviteBorderComponent extends Component {
+  render() {
+    const { title, children, inviteBoxStyle } = this.props;
+    return (
+      <div className="invite-border-component" style={{...inviteBoxStyle}}>
+        <div className="ib-component-title">
+          <div className="ibc-title-trapezoidal"></div>
+          <span className="ibc-title-txt">{title}</span>
+        </div>
+        <div className="ib-component-content">{children}</div>
+      </div>
+    );
+  }
+}
 export {
   MultiCheckedIconOtherComponent,
   gradientColorsCollectionOther,
@@ -3179,6 +3195,7 @@ export {
   disGraColorsCollection,
   DecimalDigitsComponent,
   DownloadMenuComponent,
+  InviteBorderComponent,
   ChartColorsComponent,
   CloudUpdateComponent,
   CustomColorComponent,

@@ -19,6 +19,7 @@ import PrintPreview from "./components/analysisProcess/PrintPreview";
 import TransPrintPreview from "./components/transcriptomeProcess/TransPrintPreview";
 import ProjectManageContainer from "./containers/ProjectManageContainer";
 import VideoContainer from "./containers/VideoContainer";
+import InviteFriendsContainer from "./containers/InviteFriends";
 import "./style/base";
 import "./style/appendixPage";
 import { Provider } from "react-redux";
@@ -31,7 +32,7 @@ message.config({
 });
 
 // 页面刷新操作，防止store 数据丢失
-window.onbeforeunload = function() {
+window.onbeforeunload = function () {
   if (window.event === undefined) {
     return;
   } else {
@@ -96,6 +97,7 @@ class App extends Component {
             <Route path="/video" component={VideoContainer} />
             {/* <Route path="/UpdateSuccess" component={UpdateSuccess} /> */}
             <Route path="/sportContainer" component={SportContainer} />
+            <Route path="/invite" component={InviteFriendsContainer} />
             <Redirect to="/home" />
           </Switch>
         </Router>
