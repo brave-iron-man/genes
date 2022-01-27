@@ -65,11 +65,13 @@ class HorizontalGroupBarPlot extends Component {
       translate_num: 10,
       scale: 5,
       lineHeight: 2,
-      cellHeight: 15,
       newChartData: [],
       maxLength_num: 6,
       chartParam: {
-        color_name: "first_color"
+        color_name: "first_color",
+        cellHeight: 15,
+        bar_height: 8,
+        width_coefficient: 0.24
       },
       themeParam: {
         main_title: "",
@@ -97,14 +99,13 @@ class HorizontalGroupBarPlot extends Component {
       },
       panelParam: {
         panel_color: "#cccccc",
-        panel_width: 0,
-        rotate: true
+        panel_width: 30,
+        rotate: false
       },
       width: 0,
       height: 0,
       plotWidth: 0,
       plotHeight: 0,
-      max_width: 0,
       margin: {
         top: 60,
         bottom: 100,
@@ -125,9 +126,7 @@ class HorizontalGroupBarPlot extends Component {
     if (getItem("HorizontalGroupBarPlot")) {
       this.setState(
         {
-          ...getItem("HorizontalGroupBarPlot"),
-          max_width:
-            getItem("HorizontalGroupBarPlot").panelParam.panel_width + 100
+          ...getItem("HorizontalGroupBarPlot")
         },
         () => {
           this.resizeChange();
@@ -197,8 +196,7 @@ class HorizontalGroupBarPlot extends Component {
             tab: 1,
             chartOpen: true,
             isFontweight: true,
-            plot_data: plot_data,
-            max_width: param_data.panel_width + 100
+            plot_data: plot_data
           },
           () => {
             this.resizeChange("color_name");
@@ -246,7 +244,7 @@ class HorizontalGroupBarPlot extends Component {
 
         this.setState(
           {
-            width: clientWidth,
+            width: clientWidth * 0.9,
             height: clientHeight
           },
           () => {
@@ -308,23 +306,7 @@ class HorizontalGroupBarPlot extends Component {
             ? data.show_data.slice(0, 51)
             : data.show_data
         );
-        const plot_data = res.data.json.plot_data,
-          panelParam = this.state.panelParam;
-        let groupText = [];
-        plot_data.forEach(item => {
-          item.data.forEach(() => {
-            groupText.push(item.group ? item.group.length : 0);
-          });
-        });
-        const groupTextMaxLength =
-          d3.max(groupText, d => {
-            return d;
-          }) < 6
-            ? 100
-            : d3.max(groupText, d => {
-                return d;
-              }) * 10;
-        panelParam.panel_width = groupTextMaxLength;
+        const plot_data = res.data.json.plot_data;
         this.setState(
           {
             plot_file_path: data.data_path,
@@ -334,9 +316,7 @@ class HorizontalGroupBarPlot extends Component {
             data: dataSource.data,
             error: "",
             submitState: 0,
-            plot_data: plot_data,
-            panelParam: panelParam,
-            max_width: groupTextMaxLength + 100
+            plot_data: plot_data
           },
           () => {
             this.resizeChange("color_name");
@@ -417,7 +397,13 @@ class HorizontalGroupBarPlot extends Component {
   };
 
   updateMethod = (type, name) => {
-    const { themeParam, xaxisParam, yaxisParam, chartParam } = this.state;
+    const {
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      chartParam,
+      panelParam
+    } = this.state;
     if (type == "themeParam") {
       d3.select(".main-title-text")
         .text(themeParam.main_title)
@@ -446,15 +432,17 @@ class HorizontalGroupBarPlot extends Component {
           .selectAll("text")
           .attr(
             "fill",
-            chartParam.panel_color === "#cccccc" ? "#000000" : "#FFFFFF"
+            panelParam.panel_color === "#cccccc" ? "#000000" : "#FFFFFF"
           );
         d3.select(".right-rect-container")
           .selectAll("rect")
-          .attr("fill", chartParam.panel_color);
+          .attr("fill", panelParam.panel_color);
       }
     } else {
       if (name == "color_name") {
         this.resizeChange("color_name");
+      } else {
+        this.createChart();
       }
     }
   };
@@ -567,23 +555,7 @@ class HorizontalGroupBarPlot extends Component {
     handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
-          const plot_data = res.data.plot_data.plot_data,
-            panelParam = this.state.panelParam;
-          let groupText = [];
-          plot_data.forEach(item => {
-            item.data.forEach(() => {
-              groupText.push(item.group ? item.group.length : 0);
-            });
-          });
-          const groupTextMaxLength =
-            d3.max(groupText, d => {
-              return d;
-            }) < 6
-              ? 100
-              : d3.max(groupText, d => {
-                  return d;
-                }) * 10;
-          panelParam.panel_width = groupTextMaxLength;
+          const plot_data = res.data.plot_data.plot_data;
           this.setState(
             {
               submitState: 1,
@@ -591,9 +563,7 @@ class HorizontalGroupBarPlot extends Component {
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
-              plot_data: plot_data,
-              panelParam: panelParam,
-              max_width: groupTextMaxLength + 100
+              plot_data: plot_data
             },
             () => {
               this.saveArg();
@@ -636,19 +606,20 @@ class HorizontalGroupBarPlot extends Component {
   createChart = () => {
     const {
       plot_data,
+      chartParam,
       themeParam,
       xaxisParam,
       yaxisParam,
       panelParam,
       width,
       margin,
-      cellHeight,
       maxLength_num,
       lineHeight,
       translate_num,
       scale,
       category_color
     } = this.state;
+    const cellHeight = chartParam.cellHeight;
     const newChartData = [],
       allValueArr = [];
     plot_data.forEach(item => {
@@ -693,7 +664,7 @@ class HorizontalGroupBarPlot extends Component {
     }
 
     const plotWidth =
-      width * 0.1 * scale_arr.length +
+      width * chartParam.width_coefficient * scale_arr.length +
       margin.left +
       margin.right +
       maxLength * maxLength_num +
@@ -710,7 +681,7 @@ class HorizontalGroupBarPlot extends Component {
     this.state.plotWidth = plotWidth;
     this.state.plotHeight = plotHeight;
 
-    const scale_num = width * 0.1;
+    const scale_num = width * chartParam.width_coefficient;
     const rect_height =
       newChartData.length * lineHeight +
       newChartData.length * cellHeight +
@@ -931,7 +902,6 @@ class HorizontalGroupBarPlot extends Component {
 
     let leftLineArrOther = [],
       leftScaleArr = [];
-
     plot_data.forEach((item, index) => {
       item.data.forEach((data, i) => {
         let obj = {},
@@ -941,8 +911,11 @@ class HorizontalGroupBarPlot extends Component {
         obj.value = data.value;
         obj.rectOriginX = translate_num;
         obj.rectOriginY =
-          item.prevSum + (cellHeight + cellHeight * i) + i * lineHeight - 3;
-        obj.rectHeight = 8;
+          item.prevSum +
+          (cellHeight + cellHeight * i) +
+          i * lineHeight -
+          (chartParam.bar_height - lineHeight) / 2;
+        obj.rectHeight = chartParam.bar_height;
         obj.rectWidth =
           (data.value / scale_max) * (scale_num * (scale_arr.length - 1));
         obj.colorIndex = index;
@@ -1099,7 +1072,7 @@ class HorizontalGroupBarPlot extends Component {
         return d.rectOriginY;
       })
       .attr("height", d => {
-        return d.rectHeight + "px";
+        return d.rectHeight;
       })
       .attr("width", panelParam.panel_width)
       .attr("fill", panelParam.panel_color);
@@ -1229,7 +1202,9 @@ class HorizontalGroupBarPlot extends Component {
       category_color,
       modalVisible,
       resetColor,
-      old_obj
+      old_obj,
+      width,
+      height
     } = this.state;
 
     return (
@@ -1263,7 +1238,10 @@ class HorizontalGroupBarPlot extends Component {
               id="plot-content-img-box"
               style={{ position: "relative" }}
             >
-              <div className="HorizontalGroupBarPlot"></div>
+              <div
+                className="HorizontalGroupBarPlot"
+                style={{ width: width, height: height }}
+              ></div>
               <div className="tip-new-container">
                 <div>
                   <span>name</span>
@@ -1319,6 +1297,42 @@ class HorizontalGroupBarPlot extends Component {
                     selectList: coloArr,
                     isModal: true,
                     modalContent: this.modalContent
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "width_coefficient",
+                    element_name: "宽度系数",
+                    formValueChange: this.formValueChange,
+                    min: 0.01,
+                    max: 0.5,
+                    step: 0.01
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "cellHeight",
+                    element_name: "高度系数",
+                    formValueChange: this.formValueChange,
+                    min: 10,
+                    max: 50,
+                    step: 1
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "bar_height",
+                    element_name: "柱形高度",
+                    formValueChange: this.formValueChange,
+                    min: 5,
+                    max: 40,
+                    step: 1
                   }}
                 />
               </CommonSetList>
@@ -1444,7 +1458,7 @@ class HorizontalGroupBarPlot extends Component {
                     element_name: "面板宽度",
                     formValueChange: this.formValueChange,
                     min: 0,
-                    max: this.state.max_width,
+                    max: 300,
                     step: 10
                   }}
                 />
