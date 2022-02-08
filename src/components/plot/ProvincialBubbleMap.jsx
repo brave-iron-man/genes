@@ -164,7 +164,7 @@ const createDefs = (svg, id, selector, data, colors) => {
     .attr("offset", (d, i) => `${data[i]}%`);
 };
 
-const createLinear = (svg, type, data, linear) => {
+const createLinear = (svg, type, data, linear, opacity) => {
   let linearEl = svg
     .append("g")
     .style("cursor", "pointer")
@@ -180,6 +180,7 @@ const createLinear = (svg, type, data, linear) => {
     .attr("width", 20)
     .attr("height", 100)
     .attr("y", 30)
+    .attr("fill-opacity", opacity)
     .style("fill", `url(#${type === "map" ? "mapLinear" : "bubbleLinear"})`);
 
   linearEl
@@ -1478,7 +1479,9 @@ export default class ProvincialBubbleMap extends Component {
           `translate(${southSeaLocation[0] + 20}, ${
             southSeaLocation[1] + 20
           }) scale(0.7)`
-        );
+        )
+        .selectAll("path")
+        .attr("fill-opacity", map_opacity);
       d3.selectAll(".figule_hainan").attr("fill", map_data[20].color);
       d3.selectAll(".figule_taiwan").attr("fill", map_data[31].color);
       d3.selectAll(".figule_guangdong").attr("fill", map_data[18].color);
@@ -1486,10 +1489,16 @@ export default class ProvincialBubbleMap extends Component {
 
     if (map_pattern === "gradient" || bubble_pattern === "gradient") {
       if (map_pattern === "gradient") {
-        createLinear(svg, "map", map_data_color, map_linear);
+        createLinear(svg, "map", map_data_color, map_linear, map_opacity);
       }
       if (bubble_pattern === "gradient") {
-        createLinear(svg, "bubble", bubble_data_color, bubble_linear);
+        createLinear(
+          svg,
+          "bubble",
+          bubble_data_color,
+          bubble_linear,
+          bubble_opacity
+        );
       }
       const map = d3.select(".bm-svg-map").node().getBBox();
       const current = getElWH(
