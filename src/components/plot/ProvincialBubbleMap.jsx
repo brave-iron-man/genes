@@ -349,7 +349,7 @@ export default class ProvincialBubbleMap extends Component {
     } else {
       this.sampleFn("default");
     }
-    // $(window).bind("resize", this.resizeFn);
+    $(window).bind("resize", this.resizeFn);
   }
 
   componentDidUpdate() {
