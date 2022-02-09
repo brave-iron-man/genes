@@ -67,7 +67,7 @@ class VerticalGroupBarPlot extends Component {
         color_name: "first_color",
         group_color_name: "seventh_color",
         latin_italics: "italic",
-        padding: 0.1
+        padding: 0.05
       },
       themeParam: {
         main_title: "",
