@@ -195,7 +195,7 @@ export default class InviteFriends extends Component {
               className="ifcc-header-img"
               src={require("./../image/invite.png")}
             />
-            <div className="ifcc-header-title">
+            {/* <div className="ifcc-header-title">
               <IconFontSymbol
                 style={iconFontStyle}
                 icon="icon-left_quadrilateral"
@@ -205,16 +205,21 @@ export default class InviteFriends extends Component {
                 style={iconFontStyle}
                 icon="icon-right_quadrilateral"
               />
-            </div>
+            </div> */}
           </div>
 
           <InviteBorderComponent title="激励规则">
-            <Table
-              pagination={false}
-              columns={awardColumn}
-              dataSource={awardDataSource}
-              className="ifc-content-award"
-            />
+            <div className="ifc-content-award">
+              <Table
+                pagination={false}
+                columns={awardColumn}
+                dataSource={awardDataSource}
+                className="ifcc-award-table"
+              />
+              <div className="ifcc-award-tooltip">
+                依此类推，多邀多得，越邀请越刺激！
+              </div>
+            </div>
           </InviteBorderComponent>
           <InviteBorderComponent
             title="邀请步骤"
