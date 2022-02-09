@@ -66,7 +66,8 @@ class VerticalGroupBarPlot extends Component {
       chartParam: {
         color_name: "first_color",
         group_color_name: "seventh_color",
-        latin_italics: "italic"
+        latin_italics: "italic",
+        padding: 0.05
       },
       themeParam: {
         main_title: "",
@@ -659,6 +660,9 @@ class VerticalGroupBarPlot extends Component {
           chartParam.latin_italics
         );
       }
+      if (name == "padding") {
+        this.createChart();
+      }
     }
   };
 
@@ -883,7 +887,8 @@ class VerticalGroupBarPlot extends Component {
     const xScale = d3
       .scaleBand()
       .domain(samples)
-      .rangeRound([margin.left, width - margin.right]);
+      .rangeRound([margin.left, width - margin.right])
+      .padding(Number(chartParam.padding));
 
     const yAxis = d3
       .axisLeft(yScale)
@@ -1589,6 +1594,16 @@ class VerticalGroupBarPlot extends Component {
                     isModal: true,
                     element_name: "分组颜色",
                     modalContent: this.modalContentGroup
+                  }}
+                />
+                <ChartSelectPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "padding",
+                    element_name: "条形间距",
+                    selectArr: [0, 0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
+                    formValueChange: this.formValueChange
                   }}
                 />
               </CommonSetList>
