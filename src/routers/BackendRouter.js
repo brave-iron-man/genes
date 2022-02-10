@@ -26,9 +26,6 @@ const AsyncEmailBind = asyncBackendComponent(() =>
 const AsyncDrawProjectWrap = asyncBackendComponent(() =>
   import("../components/personalCenter/items/DrawProject")
 );
-// const AsyncProjectDetail = asyncBackendComponent(() =>
-//   import("../components/personalCenter/items/DrawProjectItem/ProjectDetail")
-// );
 const AsyncAnalyseProject = asyncBackendComponent(() =>
   import("../components/personalCenter/items/AnalyseProject")
 );
@@ -83,6 +80,9 @@ const AsyncSourceMaterial = asyncBackendComponent(() =>
 const AsyncEditMaterial = asyncBackendComponent(() =>
   import("../components/personalCenter/source/EditMaterial")
 );
+const AsyncYunbeiDetail = asyncBackendComponent(() =>
+  import("../components/personalCenter/yunbei/YunbeiDetail")
+);
 
 class BackendRouter extends React.Component {
   render() {
@@ -128,11 +128,6 @@ class BackendRouter extends React.Component {
           exact
           component={AsyncDrawProjectWrap}
         />
-        {/* <Route
-          path="/backend/itemWrap/drawProjectWrap/projectDetail"
-          exact
-          component={AsyncProjectDetail}
-        /> */}
         <Route
           path="/backend/itemWrap/analyseProject"
           exact
@@ -218,6 +213,11 @@ class BackendRouter extends React.Component {
           path="/backend/source/editMaterial"
           exact
           component={AsyncEditMaterial}
+        />
+        <Route
+          path="/backend/yunbei/yunbeiDetail"
+          exact
+          component={AsyncYunbeiDetail}
         />
       </Switch>
     );
