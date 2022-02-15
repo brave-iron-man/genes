@@ -1244,7 +1244,7 @@ export default class ProvincialBubbleMap extends Component {
       .append("svg")
       .attr("width", width)
       .attr("height", height)
-      .attr("viewBox", `0, 0, ${width}, ${height}`)
+      .attr("viewBox", `0 0 ${width} ${height}`)
       .attr("class", "bubble-map-svg");
 
     if (!bubbleType) {

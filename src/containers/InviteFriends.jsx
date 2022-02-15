@@ -1,5 +1,7 @@
 import React, { Component } from "react";
-import { Table } from "antd";
+
+import { Table, Input, message } from "antd";
+import { CopyToClipboard } from "react-copy-to-clipboard";
 
 import { history } from "../App";
 import HomeNav from "../components/home/HomeNav";
@@ -84,7 +86,7 @@ export default class InviteFriends extends Component {
       {
         key: "coin",
         align: "center",
-        title: "获得金币",
+        title: "获得云贝",
         dataIndex: "coin"
       }
     ],
@@ -125,7 +127,7 @@ export default class InviteFriends extends Component {
       {
         key: "coin",
         align: "center",
-        title: "获得金币",
+        title: "获得云贝",
         dataIndex: "coin"
       }
     ],
@@ -247,10 +249,23 @@ export default class InviteFriends extends Component {
               <div className="ifcc-step-way">
                 <div className="ifccs-way-code"></div>
                 <div className="ifccs-way-link">
-                  <div className="ifccsw-link-url">
+                  <Input
+                    disabled
+                    className="ifccsw-link-input"
+                    value="https://www.genescloud.cn"
+                    suffix={
+                      <CopyToClipboard
+                        text="https://www.genescloud.cn"
+                        onCopy={() => message.success("复制成功！")}
+                      >
+                        <div className="ifcssw-link-btn">复制链接</div>
+                      </CopyToClipboard>
+                    }
+                  />
+                  {/* <div className="ifccsw-link-url">
                     https://www.genescloud.cn
                   </div>
-                  <div className="ifccsw-link-btn">复制链接</div>
+                  <div className="ifccsw-link-btn">复制链接</div> */}
                 </div>
               </div>
             </div>
@@ -261,7 +276,7 @@ export default class InviteFriends extends Component {
           >
             <div className="ifc-content-success">
               <div className="ifcc-success-title">
-                【成功邀请10个人，获得125个金币】
+                【成功邀请10个人，获得125个云贝】
               </div>
               <Table
                 pagination={false}
