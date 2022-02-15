@@ -174,7 +174,8 @@ const createLinear = (svg, type, data, linear, opacity) => {
   linearEl
     .append("text")
     .text(type === "map" ? "地图图例" : "气泡图例")
-    .attr("y", 15);
+    .attr("y", 15)
+    .attr("font-family", "宋体");
   linearEl
     .append("rect")
     .attr("width", 20)
@@ -313,12 +314,12 @@ export default class ProvincialBubbleMap extends Component {
 
     main_title: "",
     main_title_size: 14,
-    main_title_font: "Arial",
+    main_title_font: "宋体",
     main_title_color: "#000000",
 
     label_size: 12,
     label_enable: false,
-    label_font: "Arial",
+    label_font: "宋体",
     label_color: "#000000",
 
     number_size: 12,
