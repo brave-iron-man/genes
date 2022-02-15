@@ -38,8 +38,6 @@ class BackendContainer extends Component {
     };
   }
 
-  componentDidMount() {}
-
   //显示隐藏通知弹框
   notifyFn = index => {
     if (index === 1) {
@@ -57,7 +55,6 @@ class BackendContainer extends Component {
         notify: false
       });
       history.push("/backend/personWrap/securitySetWrap");
-      // this.props.router.goBack();
     }
   };
   //设置用户信息
@@ -79,16 +76,14 @@ class BackendContainer extends Component {
   //签到
   signFn = e => {
     if (this.state.sign) return;
-    handleFetchGet(api.sign)
-      .then(res => {
-        this.setState({
-          sign: res.data.sign_tag,
-          money: res.data.user_yb,
-          day: res.data.sign_count,
-          level: res.data.user_level
-        });
-      })
-      .catch(err => {});
+    handleFetchGet(api.sign).then(res => {
+      this.setState({
+        sign: res.data.sign_tag,
+        money: res.data.user_yb,
+        day: res.data.sign_count,
+        level: res.data.user_level
+      });
+    });
   };
 
   // 头像弹出框
@@ -124,7 +119,6 @@ class BackendContainer extends Component {
           />
         </div>
         {/* 左侧导航栏 */}
-
         <div className="left-nav-box">
           {localStorage.getItem("admin") == "true" ? (
             <LeftNavBack

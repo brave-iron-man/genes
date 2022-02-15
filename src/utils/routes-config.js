@@ -30,31 +30,6 @@ const backendRoutes = [
       }
     ]
   },
-  // {
-  //   path: "/itemWrap",
-  //   name: "项目中心",
-  //   key: "itemWrap",
-  //   childRoutes: [
-  //     {
-  //       path: "/drawProjectWrap",
-  //       name: "绘图项目",
-  //       key: "drawProjectWrap",
-  //       selected: false
-  //     },
-  //     {
-  //       path: "/analyseProject",
-  //       name: "分析项目",
-  //       key: "analyseProject",
-  //       selected: false
-  //     },
-  //     {
-  //       path: "/projectData",
-  //       name: "项目数据",
-  //       key: "projectData",
-  //       selected: false
-  //     }
-  //   ]
-  // },
   {
     path: "/applyWrap",
     name: "应用中心",
@@ -97,14 +72,21 @@ const backendRoutes = [
         key: "feedbackList",
         selected: false
       }
-      // {
-      //   path: "/feedback",
-      //   name: "反馈",
-      //   key: "feedback",
-      //   selected: false
-      // }
     ]
   }
+  // {
+  //   path: "/yunbei",
+  //   name: "云贝中心",
+  //   key: "yunbei",
+  //   childRoutes: [
+  //     {
+  //       path: "/yunbeiDetail",
+  //       name: "云贝明细",
+  //       key: "yunbeiDetail",
+  //       selected: false
+  //     }
+  //   ]
+  // }
 ];
 const center = {
   path: "/center",
@@ -150,34 +132,7 @@ const sourceMaterial = {
 const backendRoutesAdmin = [...backendRoutes, center];
 const backendRoutesAdminSource = [...backendRoutes, center, sourceMaterial];
 const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
-// backendRoutesManage[2].childRoutes.push({
-//   path: "/projectManage",
-//   name: "项目管理",
-//   key: "projectManage",
-//   selected: false
-// });
-
 const AnalysisRoutes = [
-  // {
-  //   path: "/analysisOverview",
-  //   name: "总览",
-  //   key: "analysisOverview",
-  //   selected: false
-  // },
-  // {
-  //   path: "/microbiologicalAnalysis",
-  //   name: "微生物基因组分析",
-  //   key: "microbiologicalAnalysis",
-  //   icon: "icon-microbio",
-  //   childRoutes: [
-  //     {
-  //       path: "/diversityAnalysis",
-  //       name: "微生物多样性分析",
-  //       key: "diversityAnalysis",
-  //       selected: false
-  //     }
-  //   ]
-  // },
   {
     path: "/diversityAnalysis",
     name: "微生物多样性分析",
@@ -278,10 +233,8 @@ const AnalysisProcessRoutes = [
       },
       {
         path: "/phyloTree",
-        // path: "/graPhlAn",
         name: "进化树图",
         key: "phyloTree",
-        // key: "graPhlAn",
         selected: false
       },
       {
@@ -356,10 +309,8 @@ const AnalysisProcessRoutes = [
       },
       {
         path: "/hclust",
-        // path: "/UPGMA",
         name: "层次聚类分析",
         key: "hclust",
-        // key: "UPGMA",
         selected: false
       },
       {
@@ -368,12 +319,6 @@ const AnalysisProcessRoutes = [
         key: "differenceAnalysis",
         selected: false
       }
-      // {
-      //   path: "/adonisAnalysis",
-      //   name: "Adonis差异分析",
-      //   key: "adonisAnalysis",
-      //   selected: false
-      // }
     ]
   },
   {

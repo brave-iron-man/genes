@@ -55,6 +55,13 @@ const icon = {
       fontSize: 16,
       marginRight: 8
     }
+  },
+  yunbei: {
+    icon: "icon-sucai",
+    style: {
+      fontSize: 16,
+      marginRight: 8
+    }
   }
 };
 export default class LeftNav extends Component {
