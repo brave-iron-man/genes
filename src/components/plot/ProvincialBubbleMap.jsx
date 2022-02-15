@@ -1392,7 +1392,7 @@ export default class ProvincialBubbleMap extends Component {
 
     bubble
       .append("circle")
-      .attr("class", `${bubble_enable ? "" : " hide"}`)
+      .attr("visibility", `${bubble_enable ? "visible" : " hidden"}`)
       .attr("cx", d => projection([d.long, d.lat])[0])
       .attr("cy", d => projection([d.long, d.lat])[1])
       .attr(
@@ -1416,7 +1416,7 @@ export default class ProvincialBubbleMap extends Component {
 
     bubble
       .append("text")
-      .attr("class", `${number_enable ? "" : " hide"}`)
+      .attr("visibility", `${number_enable ? "visible" : " hidden"}`)
       .text(d => d.count || "")
       .attr("x", d => projection([d.long, d.lat])[0])
       .attr("y", d => projection([d.long, d.lat])[1] + 2)
@@ -1428,7 +1428,8 @@ export default class ProvincialBubbleMap extends Component {
 
     svg
       .append("g")
-      .attr("class", `bm-svg-zoom ${label_enable ? "" : " hide"}`)
+      .attr("class", "bm-svg-zoom")
+      .attr("visibility", `${label_enable ? "visible" : " hidden"}`)
       .selectAll("text")
       .data(bubble_data)
       .enter()
