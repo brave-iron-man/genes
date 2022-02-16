@@ -38,6 +38,7 @@ import {
   SelectInputComponent,
   TableSubmitComponent,
   DownloadMenuComponent,
+  TitleTooltipFnComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
   PureFileUploadComponent,
@@ -75,6 +76,8 @@ const southchinasea = require("./../../image/svgFile/southchinasea.svg");
 
 const mapBubbleColorArr = [3, 4, 5, 6, 7, 8];
 
+const titleTooltipStyle = { marginTop: 25 };
+
 const colorRule = {
   3: [0, 4, 7],
   4: [1, 3, 5, 7],
@@ -91,12 +94,13 @@ function getColorRule(color, rule) {
   });
   return arr;
 }
+
 const getPercentFn = (rule = 3) => {
   let arr = [];
-  let range = parseIntToFixed(100 / (rule - 1));
+  let range = parseIntToFixed(120 / (rule - 1));
   for (let i = 0; i < rule; i++) {
     let value = range * i;
-    arr.push(i === rule - 1 ? 100 : value);
+    arr.push(i === rule - 1 ? 120 : value);
   }
   return arr;
 };
@@ -164,33 +168,41 @@ const createDefs = (svg, id, selector, data, colors) => {
     .attr("offset", (d, i) => `${data[i]}%`);
 };
 
-const createLinear = (svg, type, data, linear, opacity) => {
-  let linearEl = svg
+const createLinear = params => {
+  let linearEl = params.svg
     .append("g")
     .style("cursor", "pointer")
-    .attr("class", type === "map" ? "map-g-linear" : "bubble-g-linear")
+    .style("display", params.enable ? "block" : "none")
+    .attr("class", params.type === "map" ? "map-g-linear" : "bubble-g-linear")
     .call(d3.drag().on("drag", linearDragMove).on(".drag", null));
 
   linearEl
     .append("text")
-    .text(type === "map" ? "地图图例" : "气泡图例")
-    .attr("y", 15);
+    .text(params.title)
+    .attr("y", 15)
+    .attr("fill", params.fontColor)
+    .attr("font-size", params.fontSize)
+    .attr("font-family", params.fontFamily);
+
   linearEl
     .append("rect")
     .attr("width", 20)
-    .attr("height", 100)
+    .attr("height", 120)
     .attr("y", 30)
-    .attr("fill-opacity", opacity)
-    .style("fill", `url(#${type === "map" ? "mapLinear" : "bubbleLinear"})`);
+    .attr("fill-opacity", params.opacity)
+    .style(
+      "fill",
+      `url(#${params.type === "map" ? "mapLinear" : "bubbleLinear"})`
+    );
 
   linearEl
-    .selectAll(`${type === "map" ? ".map-linear" : ".bubble-linear"}`)
-    .data(data)
+    .selectAll(`${params.type === "map" ? ".map-linear" : ".bubble-linear"}`)
+    .data(params.data)
     .enter()
     .append("text")
     .text(d => d.name)
     .attr("x", 25)
-    .attr("y", (d, i) => linear[i] + 30)
+    .attr("y", (d, i) => params.linear[i] + 30)
     .attr("dominant-baseline", "middle");
 };
 
@@ -313,18 +325,30 @@ export default class ProvincialBubbleMap extends Component {
 
     main_title: "",
     main_title_size: 14,
-    main_title_font: "Arial",
+    main_title_font: "宋体",
     main_title_color: "#000000",
 
     label_size: 12,
     label_enable: false,
-    label_font: "Arial",
+    label_font: "宋体",
     label_color: "#000000",
 
     number_size: 12,
     number_font: "Arial",
     number_enable: true,
-    number_color: "#000000"
+    number_color: "#000000",
+
+    legend_map_enable: true,
+    legend_map_title_size: 12,
+    legend_map_title: "地图图例",
+    legend_map_title_font: "宋体",
+    legend_map_title_color: "#000000",
+
+    legend_bubble_enable: true,
+    legend_bubble_title_size: 12,
+    legend_bubble_title: "气泡图例",
+    legend_bubble_title_font: "宋体",
+    legend_bubble_title_color: "#000000"
   };
 
   componentDidMount() {
@@ -377,7 +401,6 @@ export default class ProvincialBubbleMap extends Component {
 
   // 示例接口
   sampleFn = type => {
-    let { mapGradientColor, bubbleGradientColor } = this.state;
     handleFetchGet(api.common_sample + "?plot_type=ProvincialBubbleMap")
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -391,8 +414,6 @@ export default class ProvincialBubbleMap extends Component {
               plot_file_path: data.data.data_path,
               ...this.dataInit(data.json.plot_data, this.state)
             };
-            // obj.map_data_color = this.dataColorFn(mapGradientColor);
-            // obj.bubble_data_color = this.dataColorFn(bubbleGradientColor);
           }
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
@@ -504,12 +525,6 @@ export default class ProvincialBubbleMap extends Component {
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
               ...this.dataInit(data.plot_data.plot_data, data.param_data)
-              // map_data_color: this.dataColorFn(
-              //   data.param_data.mapGradientColor
-              // ),
-              // bubble_data_color: this.dataColorFn(
-              //   data.param_data.bubbleGradientColor
-              // )
             },
             () => {
               this.bulletChart();
@@ -727,6 +742,7 @@ export default class ProvincialBubbleMap extends Component {
       bubble_single_color,
       bubbleGradientColor
     } = params;
+
     let provinceObj = this.provinceDataFn(data);
 
     obj = {
@@ -991,6 +1007,20 @@ export default class ProvincialBubbleMap extends Component {
         );
       });
     }
+    if (key.includes("legendSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#legendSet-map-title-color",
+          "legendSet",
+          "legend_map_title_color"
+        );
+        this.bindColpickMethods(
+          "#legendSet-bubble-title-color",
+          "legendSet",
+          "legend_bubble_title_color"
+        );
+      });
+    }
   };
 
   bindColpickMethods = (type, obj_name, name) => {
@@ -1218,7 +1248,19 @@ export default class ProvincialBubbleMap extends Component {
       number_font,
       number_size,
       number_color,
-      number_enable
+      number_enable,
+
+      legend_map_title,
+      legend_map_enable,
+      legend_map_title_size,
+      legend_map_title_font,
+      legend_map_title_color,
+
+      legend_bubble_title,
+      legend_bubble_enable,
+      legend_bubble_title_size,
+      legend_bubble_title_font,
+      legend_bubble_title_color
     } = this.state;
     if (!map_data.length) return;
     let svg;
@@ -1226,7 +1268,7 @@ export default class ProvincialBubbleMap extends Component {
     let height = this.container.offsetHeight;
     let bubbleType = bubble_type === "2D" ? true : false;
     let titleH = getSvgElBox(main_title_size, main_title);
-    let titleSpace = main_title ? titleH.height + 10 : 0;
+    // let titleSpace = main_title ? titleH.height + 10 : 0;
     let projection = d3
       .geoMercator()
       .center([104, 37])
@@ -1244,57 +1286,35 @@ export default class ProvincialBubbleMap extends Component {
       .append("svg")
       .attr("width", width)
       .attr("height", height)
-      .attr("viewBox", `0, 0, ${width}, ${height}`)
-      .attr("class", "bubble-map-svg");
+      .attr("class", "bubble-map-svg")
+      .attr("viewBox", `0 0 ${width} ${height}`);
 
     if (!bubbleType) {
-      if (bubble_pattern === "single") {
-        let defs = svg
-          .append("defs")
-          .append("radialGradient")
-          .attr("id", "bubble-radial-gradient")
-          .attr("cx", "50%")
-          .attr("cy", "50%")
-          .attr("r", "50%")
-          .attr("fx", "50%")
-          .attr("fy", "50%");
-
-        defs
-          .append("stop")
-          .attr("offset", "0")
-          .style("stop-color", bubble_single_color)
-          .style("stop-opacity", "0");
-        defs
-          .append("stop")
-          .attr("offset", "1")
-          .style("stop-color", bubble_single_color)
-          .style("stop-opacity", "1");
-      } else {
-        let defs = svg
-          .append("g")
-          .selectAll("defs")
-          .data(bubble_data)
-          .enter()
-          .append("defs")
-          .append("radialGradient")
-          .attr("id", (d, i) => d.name)
-          .attr("cx", "50%")
-          .attr("cy", "50%")
-          .attr("r", "50%")
-          .attr("fx", "50%")
-          .attr("fy", "50%");
-
-        defs
-          .append("stop")
-          .attr("offset", "0")
-          .style("stop-color", d => d.color)
-          .style("stop-opacity", "0");
-        defs
-          .append("stop")
-          .attr("offset", "1")
-          .style("stop-color", d => d.color)
-          .style("stop-opacity", "1");
+      let defs = svg;
+      let bubbleBool = bubble_pattern === "single";
+      if (!bubbleBool) {
+        defs = svg.append("g").selectAll("defs").data(bubble_data).enter();
       }
+      defs
+        .append("defs")
+        .append("radialGradient")
+        .attr("id", (d, i) => (bubbleBool ? "bubble-radial-gradient" : d.name))
+        .attr("cx", "50%")
+        .attr("cy", "50%")
+        .attr("r", "50%")
+        .attr("fx", "50%")
+        .attr("fy", "50%");
+
+      defs
+        .append("stop")
+        .attr("offset", "0")
+        .style("stop-color", d => (bubbleBool ? bubble_single_color : d.color))
+        .style("stop-opacity", "0");
+      defs
+        .append("stop")
+        .attr("offset", "1")
+        .style("stop-color", d => (bubbleBool ? bubble_single_color : d.color))
+        .style("stop-opacity", "1");
     }
 
     if (map_pattern === "gradient") {
@@ -1348,7 +1368,6 @@ export default class ProvincialBubbleMap extends Component {
       .append("path")
       .attr("d", path)
       .style("fill-opacity", map_opacity)
-      // .style("fill-opacity", map_pattern === "single" ? map_opacity : 1)
       .style("fill", (d, i) => map_data[i].color)
       .style("stroke", map_sideline_color)
       .on("mousemove", function (d, i) {
@@ -1391,7 +1410,7 @@ export default class ProvincialBubbleMap extends Component {
 
     bubble
       .append("circle")
-      .attr("class", `${bubble_enable ? "" : " hide"}`)
+      .style("display", `${bubble_enable ? "block" : " none"}`)
       .attr("cx", d => projection([d.long, d.lat])[0])
       .attr("cy", d => projection([d.long, d.lat])[1])
       .attr(
@@ -1403,7 +1422,6 @@ export default class ProvincialBubbleMap extends Component {
       )
       .attr("stroke-width", bubbleType ? 1 : 0)
       .attr("fill-opacity", bubble_opacity)
-      // .attr("fill-opacity", bubbleType ? Number(bubble_opacity) : 1)
       .attr("stroke", d => d.color)
       .style("fill", (d, i) => {
         return bubbleType
@@ -1415,7 +1433,7 @@ export default class ProvincialBubbleMap extends Component {
 
     bubble
       .append("text")
-      .attr("class", `${number_enable ? "" : " hide"}`)
+      .style("display", `${number_enable ? "block" : " none"}`)
       .text(d => d.count || "")
       .attr("x", d => projection([d.long, d.lat])[0])
       .attr("y", d => projection([d.long, d.lat])[1] + 2)
@@ -1427,7 +1445,8 @@ export default class ProvincialBubbleMap extends Component {
 
     svg
       .append("g")
-      .attr("class", `bm-svg-zoom ${label_enable ? "" : " hide"}`)
+      .attr("class", "bm-svg-zoom")
+      .style("display", `${label_enable ? "block" : " none"}`)
       .selectAll("text")
       .data(bubble_data)
       .enter()
@@ -1489,16 +1508,32 @@ export default class ProvincialBubbleMap extends Component {
 
     if (map_pattern === "gradient" || bubble_pattern === "gradient") {
       if (map_pattern === "gradient") {
-        createLinear(svg, "map", map_data_color, map_linear, map_opacity);
+        createLinear({
+          svg,
+          type: "map",
+          data: map_data_color,
+          linear: map_linear,
+          opacity: map_opacity,
+          title: legend_map_title,
+          enable: legend_map_enable,
+          fontSize: legend_map_title_size,
+          fontFamily: legend_map_title_font,
+          fontColor: legend_map_title_color
+        });
       }
       if (bubble_pattern === "gradient") {
-        createLinear(
+        createLinear({
           svg,
-          "bubble",
-          bubble_data_color,
-          bubble_linear,
-          bubble_opacity
-        );
+          type: "bubble",
+          data: bubble_data_color,
+          linear: bubble_linear,
+          opacity: bubble_opacity,
+          title: legend_bubble_title,
+          enable: legend_bubble_enable,
+          fontSize: legend_bubble_title_size,
+          fontFamily: legend_bubble_title_font,
+          fontColor: legend_bubble_title_color
+        });
       }
       const map = d3.select(".bm-svg-map").node().getBBox();
       const current = getElWH(
@@ -1595,6 +1630,18 @@ export default class ProvincialBubbleMap extends Component {
       number_size,
       number_color,
       number_enable,
+
+      legend_map_title,
+      legend_map_enable,
+      legend_map_title_size,
+      legend_map_title_font,
+      legend_map_title_color,
+
+      legend_bubble_title,
+      legend_bubble_enable,
+      legend_bubble_title_size,
+      legend_bubble_title_font,
+      legend_bubble_title_color,
 
       modalVisible
     } = this.state;
@@ -2180,7 +2227,7 @@ export default class ProvincialBubbleMap extends Component {
                     checked={label_enable}
                     labelNameStyle={{
                       width: 100,
-                      marginRight: 20
+                      marginRight: 5
                     }}
                     singleBoxStyle={{
                       marginBottom: 25
@@ -2238,7 +2285,7 @@ export default class ProvincialBubbleMap extends Component {
                     checked={number_enable}
                     labelNameStyle={{
                       width: 100,
-                      marginRight: 20
+                      marginRight: 5
                     }}
                     singleBoxStyle={{
                       marginBottom: 25
@@ -2281,6 +2328,160 @@ export default class ProvincialBubbleMap extends Component {
                     }}
                     colorWrapStyle={{
                       paddingLeft: 10
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  key="legendSet"
+                  header={
+                    <TooltipComponent content="图例设置" status={submitState} />
+                  }
+                  disabled={storageFn("token") && submitState ? false : true}
+                >
+                  <TitleTooltipFnComponent
+                    title="地图"
+                    tooltip="仅在渐变下有效"
+                  />
+                  <SingleCheckbox
+                    labelName="图例"
+                    checkedName="显示"
+                    checked={legend_map_enable}
+                    disabled={map_pattern !== "gradient"}
+                    labelNameStyle={{
+                      width: 100,
+                      marginRight: 5
+                    }}
+                    singleBoxStyle={{
+                      marginBottom: 25
+                    }}
+                    checkedChange={e =>
+                      this.selectChange(e.target.checked, "legend_map_enable")
+                    }
+                  />
+                  <ThemeSetComponent
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    inputValue={legend_map_title}
+                    colorBg={legend_map_title_color}
+                    sizeValue={legend_map_title_size}
+                    familyValue={legend_map_title_font}
+                    colorClass="legendSet-map-title-color"
+                    inputDisabled={map_pattern !== "gradient"}
+                    selectDisabled={map_pattern !== "gradient"}
+                    colorDisabled={map_pattern !== "gradient"}
+                    inputChange={e =>
+                      this.selectChange(e.target.value, "legend_map_title")
+                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "legend_map_title_size"
+                          : "legend_map_title_font";
+                      this.selectChange(value, font, "legendSet");
+                    }}
+                    titleStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5,
+                      marginRight: 10
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    colorWrapStyle={{
+                      paddingLeft: 10
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
+                    }}
+                  />
+                  <TitleTooltipFnComponent
+                    title="汽包"
+                    tooltip="仅在渐变下有效"
+                    titleTooltipStyle={titleTooltipStyle}
+                  />
+                  <SingleCheckbox
+                    labelName="图例"
+                    checkedName="显示"
+                    checked={legend_bubble_enable}
+                    disabled={bubble_pattern !== "gradient"}
+                    labelNameStyle={{
+                      width: 100,
+                      marginRight: 5
+                    }}
+                    singleBoxStyle={{
+                      marginBottom: 25
+                    }}
+                    checkedChange={e =>
+                      this.selectChange(
+                        e.target.checked,
+                        "legend_bubble_enable"
+                      )
+                    }
+                  />
+                  <ThemeSetComponent
+                    familyArr={familyStaticArr}
+                    sizeArr={fontSizeStaticArr}
+                    inputValue={legend_bubble_title}
+                    colorBg={legend_bubble_title_color}
+                    sizeValue={legend_bubble_title_size}
+                    familyValue={legend_bubble_title_font}
+                    colorClass="legendSet-bubble-title-color"
+                    inputDisabled={bubble_pattern !== "gradient"}
+                    selectDisabled={bubble_pattern !== "gradient"}
+                    colorDisabled={bubble_pattern !== "gradient"}
+                    inputChange={e =>
+                      this.selectChange(e.target.value, "legend_bubble_title")
+                    }
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "legend_bubble_title_size"
+                          : "legend_bubble_title_font";
+                      this.selectChange(value, font, "legendSet");
+                    }}
+                    titleStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameStyle={{
+                      marginLeft: -5,
+                      marginRight: 10
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10
+                    }}
+                    labelNameOtherStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                      marginLeft: -5
+                    }}
+                    selectFontStyle={{
+                      width: 135
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    colorWrapStyle={{
+                      paddingLeft: 10
+                    }}
+                    colorTemplateStyle={{
+                      width: 210,
+                      background: "#fff"
                     }}
                   />
                 </Panel>

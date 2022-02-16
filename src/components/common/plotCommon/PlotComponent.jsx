@@ -1667,6 +1667,8 @@ class ThemeSetComponent extends Component {
       selectChange,
       familyDefault,
       colorDisabled,
+      inputDisabled,
+      selectDisabled,
       colorWrapStyle,
       labelNameStyle,
       selectFontStyle,
@@ -1711,6 +1713,7 @@ class ThemeSetComponent extends Component {
           </span>
           <Input
             {...inputValueObj}
+            disabled={inputDisabled}
             className="tsc-style-title-input"
             onChange={inputChange}
             style={{ ...inputStyle }}
@@ -1726,6 +1729,7 @@ class ThemeSetComponent extends Component {
           <div className="tsc-style-select-wrap">
             <Select
               {...familyValueObj}
+              disabled={selectDisabled}
               style={{ ...selectFontStyle }}
               className="tscs-select-wrap-first"
               onChange={value => selectChange(value, "family")}
@@ -1741,6 +1745,7 @@ class ThemeSetComponent extends Component {
             </Select>
             <Select
               {...sizeValueObj}
+              disabled={selectDisabled}
               style={{ ...selectSizeStyle }}
               className="tscs-select-wrap-second"
               onChange={value => selectChange(value, "size")}
@@ -3170,7 +3175,7 @@ class InviteBorderComponent extends Component {
   render() {
     const { title, children, inviteBoxStyle } = this.props;
     return (
-      <div className="invite-border-component" style={{...inviteBoxStyle}}>
+      <div className="invite-border-component" style={{ ...inviteBoxStyle }}>
         <div className="ib-component-title">
           <div className="ibc-title-trapezoidal"></div>
           <span className="ibc-title-txt">{title}</span>
@@ -3180,6 +3185,25 @@ class InviteBorderComponent extends Component {
     );
   }
 }
+
+// 标题
+const TitleTooltipFnComponent = React.memo(props => {
+  return (
+    <div
+      className="title-tooltip-fn-component"
+      style={{ ...props.titleTooltipStyle }}
+    >
+      <span className="tt-fn-component-title">{props.title}</span>
+      <Tooltip title={props.tooltip} placement={props.placement || "top"}>
+        <Icon
+          type="question-circle"
+          className={`tt-fn-component-icon ${props.tooltip ? "" : " hide"}`}
+        />
+      </Tooltip>
+    </div>
+  );
+});
+
 export {
   MultiCheckedIconOtherComponent,
   gradientColorsCollectionOther,
@@ -3191,6 +3215,7 @@ export {
   gradientColorsCollection,
   MoreFileUploadComponent,
   PureFileUploadComponent,
+  TitleTooltipFnComponent,
   ThemeSetRotateComponent,
   disGraColorsCollection,
   DecimalDigitsComponent,
