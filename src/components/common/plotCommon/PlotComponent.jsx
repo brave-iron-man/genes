@@ -3187,7 +3187,7 @@ class InviteBorderComponent extends Component {
 }
 
 // 标题
-const TitleTooltipFnComponent = props => {
+const TitleTooltipFnComponent = React.memo(props => {
   return (
     <div
       className="title-tooltip-fn-component"
@@ -3202,7 +3202,8 @@ const TitleTooltipFnComponent = props => {
       </Tooltip>
     </div>
   );
-};
+});
+
 export {
   MultiCheckedIconOtherComponent,
   gradientColorsCollectionOther,
