@@ -97,10 +97,10 @@ function getColorRule(color, rule) {
 
 const getPercentFn = (rule = 3) => {
   let arr = [];
-  let range = parseIntToFixed(100 / (rule - 1));
+  let range = parseIntToFixed(120 / (rule - 1));
   for (let i = 0; i < rule; i++) {
     let value = range * i;
-    arr.push(i === rule - 1 ? 100 : value);
+    arr.push(i === rule - 1 ? 120 : value);
   }
   return arr;
 };
@@ -187,7 +187,7 @@ const createLinear = params => {
   linearEl
     .append("rect")
     .attr("width", 20)
-    .attr("height", 100)
+    .attr("height", 120)
     .attr("y", 30)
     .attr("fill-opacity", params.opacity)
     .style(
