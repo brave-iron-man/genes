@@ -94,6 +94,7 @@ function getColorRule(color, rule) {
   });
   return arr;
 }
+
 const getPercentFn = (rule = 3) => {
   let arr = [];
   let range = parseIntToFixed(100 / (rule - 1));
@@ -400,7 +401,6 @@ export default class ProvincialBubbleMap extends Component {
 
   // 示例接口
   sampleFn = type => {
-    let { mapGradientColor, bubbleGradientColor } = this.state;
     handleFetchGet(api.common_sample + "?plot_type=ProvincialBubbleMap")
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -414,8 +414,6 @@ export default class ProvincialBubbleMap extends Component {
               plot_file_path: data.data.data_path,
               ...this.dataInit(data.json.plot_data, this.state)
             };
-            // obj.map_data_color = this.dataColorFn(mapGradientColor);
-            // obj.bubble_data_color = this.dataColorFn(bubbleGradientColor);
           }
           obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
@@ -527,12 +525,6 @@ export default class ProvincialBubbleMap extends Component {
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
               ...this.dataInit(data.plot_data.plot_data, data.param_data)
-              // map_data_color: this.dataColorFn(
-              //   data.param_data.mapGradientColor
-              // ),
-              // bubble_data_color: this.dataColorFn(
-              //   data.param_data.bubbleGradientColor
-              // )
             },
             () => {
               this.bulletChart();
@@ -750,6 +742,7 @@ export default class ProvincialBubbleMap extends Component {
       bubble_single_color,
       bubbleGradientColor
     } = params;
+
     let provinceObj = this.provinceDataFn(data);
 
     obj = {
@@ -1275,7 +1268,7 @@ export default class ProvincialBubbleMap extends Component {
     let height = this.container.offsetHeight;
     let bubbleType = bubble_type === "2D" ? true : false;
     let titleH = getSvgElBox(main_title_size, main_title);
-    let titleSpace = main_title ? titleH.height + 10 : 0;
+    // let titleSpace = main_title ? titleH.height + 10 : 0;
     let projection = d3
       .geoMercator()
       .center([104, 37])
@@ -1293,57 +1286,35 @@ export default class ProvincialBubbleMap extends Component {
       .append("svg")
       .attr("width", width)
       .attr("height", height)
-      .attr("viewBox", `0 0 ${width} ${height}`)
-      .attr("class", "bubble-map-svg");
+      .attr("class", "bubble-map-svg")
+      .attr("viewBox", `0 0 ${width} ${height}`);
 
     if (!bubbleType) {
-      if (bubble_pattern === "single") {
-        let defs = svg
-          .append("defs")
-          .append("radialGradient")
-          .attr("id", "bubble-radial-gradient")
-          .attr("cx", "50%")
-          .attr("cy", "50%")
-          .attr("r", "50%")
-          .attr("fx", "50%")
-          .attr("fy", "50%");
-
-        defs
-          .append("stop")
-          .attr("offset", "0")
-          .style("stop-color", bubble_single_color)
-          .style("stop-opacity", "0");
-        defs
-          .append("stop")
-          .attr("offset", "1")
-          .style("stop-color", bubble_single_color)
-          .style("stop-opacity", "1");
-      } else {
-        let defs = svg
-          .append("g")
-          .selectAll("defs")
-          .data(bubble_data)
-          .enter()
-          .append("defs")
-          .append("radialGradient")
-          .attr("id", (d, i) => d.name)
-          .attr("cx", "50%")
-          .attr("cy", "50%")
-          .attr("r", "50%")
-          .attr("fx", "50%")
-          .attr("fy", "50%");
-
-        defs
-          .append("stop")
-          .attr("offset", "0")
-          .style("stop-color", d => d.color)
-          .style("stop-opacity", "0");
-        defs
-          .append("stop")
-          .attr("offset", "1")
-          .style("stop-color", d => d.color)
-          .style("stop-opacity", "1");
+      let defs = svg;
+      let bubbleBool = bubble_pattern === "single";
+      if (!bubbleBool) {
+        defs = svg.append("g").selectAll("defs").data(bubble_data).enter();
       }
+      defs
+        .append("defs")
+        .append("radialGradient")
+        .attr("id", (d, i) => (bubbleBool ? "bubble-radial-gradient" : d.name))
+        .attr("cx", "50%")
+        .attr("cy", "50%")
+        .attr("r", "50%")
+        .attr("fx", "50%")
+        .attr("fy", "50%");
+
+      defs
+        .append("stop")
+        .attr("offset", "0")
+        .style("stop-color", d => (bubbleBool ? bubble_single_color : d.color))
+        .style("stop-opacity", "0");
+      defs
+        .append("stop")
+        .attr("offset", "1")
+        .style("stop-color", d => (bubbleBool ? bubble_single_color : d.color))
+        .style("stop-opacity", "1");
     }
 
     if (map_pattern === "gradient") {
