@@ -500,7 +500,7 @@ class ClassificationAnalysis extends Component {
           15;
         const groupDetail = getGroupMethod(
           backupEventsArr.length,
-          (height - margin.top - margin.bottom) / 16,
+          (height - margin.top - margin.bottom) / 18,
           legend_max_length,
           legend_max_length
         );
@@ -567,7 +567,7 @@ class ClassificationAnalysis extends Component {
           15;
         const groupDetail = getGroupMethod(
           backupEventsArr1.length,
-          (height - margin.top - margin.bottom) / 16,
+          (height - margin.top - margin.bottom) / 18,
           legend_max_length,
           legend_max_length
         );
@@ -1425,7 +1425,7 @@ class ClassificationAnalysis extends Component {
             (clientHeight * 0.78 -
               this.state.margin.top -
               this.state.margin.bottom) /
-              16,
+              18,
             legend_max_length,
             legend_max_length
           );
