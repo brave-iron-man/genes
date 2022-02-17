@@ -488,7 +488,8 @@ class ClassificationAnalysis extends Component {
         backupSamples,
         backupDataSource_chart,
         plot_data_backup,
-        margin
+        margin,
+        height
       } = this.state;
       if (value) {
         const legend_max_length =
@@ -499,7 +500,7 @@ class ClassificationAnalysis extends Component {
           15;
         const groupDetail = getGroupMethod(
           backupEventsArr.length,
-          21,
+          (height - margin.top - margin.bottom) / 16,
           legend_max_length,
           legend_max_length
         );
@@ -566,7 +567,7 @@ class ClassificationAnalysis extends Component {
           15;
         const groupDetail = getGroupMethod(
           backupEventsArr1.length,
-          21,
+          (height - margin.top - margin.bottom) / 16,
           legend_max_length,
           legend_max_length
         );
@@ -1417,9 +1418,14 @@ class ClassificationAnalysis extends Component {
             }) *
               7.5 +
             15;
+          const resize_node = document.getElementById("left-process-content");
+          const { clientHeight } = resize_node;
           const groupDetail = getGroupMethod(
             res.data.table.plot_data.columns.length,
-            21,
+            (clientHeight * 0.78 -
+              this.state.margin.top -
+              this.state.margin.bottom) /
+              16,
             legend_max_length,
             legend_max_length
           );
