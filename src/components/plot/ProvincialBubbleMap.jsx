@@ -203,7 +203,11 @@ const createLinear = params => {
     .text(d => d.name)
     .attr("x", 25)
     .attr("y", (d, i) => params.linear[i] + 30)
-    .attr("dominant-baseline", "middle");
+    .attr("dy", () => {
+      let elBox = getSvgElBox(12, 12);
+      return elBox.height + elBox.y;
+    });
+  // .attr("dominant-baseline", "middle");
 };
 
 let zoom = d3.zoom().scaleExtent([0.5, 10]).on("zoom", zoomed);
@@ -1441,7 +1445,11 @@ export default class ProvincialBubbleMap extends Component {
       .attr("text-anchor", "middle")
       .attr("font-size", number_size)
       .attr("font-family", number_font)
-      .attr("dominant-baseline", "middle");
+      .attr("dy", (d, i) => {
+        let elBox = getSvgElBox(number_size, 100);
+        return elBox.height + elBox.y;
+      });
+    // .attr("dominant-baseline", "middle");
 
     svg
       .append("g")
@@ -1480,9 +1488,13 @@ export default class ProvincialBubbleMap extends Component {
       .attr("fill", label_color)
       .style("cursor", "pointer")
       .attr("font-size", label_size)
+      .attr("dy", (d, i) => {
+        let elBox = getSvgElBox(label_size, "d.name");
+        return elBox.height + elBox.y;
+      })
       .attr("text-anchor", "middle")
       .attr("font-family", label_font)
-      .attr("dominant-baseline", "middle")
+      // .attr("dominant-baseline", "middle")
       .call(d3.drag().on("drag", labelDragMove).on(".drag", null));
 
     let southSeaLocation = projection([map_data[31].long, map_data[31].lat]);
