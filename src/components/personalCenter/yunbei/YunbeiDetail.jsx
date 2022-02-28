@@ -95,7 +95,7 @@ class YunbeiDetail extends Component {
       },
       () => {
         const { date, s } = this.state;
-        let url = `user/yb_record/${this.state.page}&ps=${this.state.pageSize}${
+        let url = `user/yb_record/${this.state.page}?ps=${this.state.pageSize}${
           date[0] == "" ? "" : "&r=" + date[0] + "," + date[1]
         }${s == "all" ? "" : "&s=" + s}`;
         this.getDataList(url);
@@ -111,7 +111,7 @@ class YunbeiDetail extends Component {
         });
       }
     });
-    let url = `user/yb_record/${this.state.page}&ps=${this.state.pageSize}`;
+    let url = `user/yb_record/${this.state.page}?ps=${this.state.pageSize}`;
     this.getDataList(url);
   }
 
@@ -119,9 +119,6 @@ class YunbeiDetail extends Component {
     handleFetchGet(url).then(res => {
       if (res.data.code == 2000) {
         let yb_list = res.data.yb_list;
-        yb_list.forEach((item, index) => {
-          item.key = index;
-        });
         this.setState({
           total: res.data.total,
           yb_list: yb_list
