@@ -90,6 +90,12 @@ const backendRoutes = [
       //   name: "充值明细",
       //   key: "rechargeDetail",
       //   selected: false
+      // },
+      // {
+      //   path: "/rechargeCenter",
+      //   name: "充值中心",
+      //   key: "rechargeCenter",
+      //   selected: false
       // }
     ]
   }

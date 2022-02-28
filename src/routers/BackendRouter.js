@@ -86,6 +86,9 @@ const AsyncYunbeiDetail = asyncBackendComponent(() =>
 const AsyncRechargeDetail = asyncBackendComponent(() =>
   import("../components/personalCenter/yunbei/RechargeDetail")
 );
+const AsyncRechargeCenter = asyncBackendComponent(() =>
+  import("../components/personalCenter/yunbei/RechargeCenter")
+);
 
 class BackendRouter extends React.Component {
   render() {
@@ -226,6 +229,11 @@ class BackendRouter extends React.Component {
           path="/backend/yunbei/rechargeDetail"
           exact
           component={AsyncRechargeDetail}
+        />
+        <Route
+          path="/backend/yunbei/rechargeCenter"
+          exact
+          component={AsyncRechargeCenter}
         />
       </Switch>
     );

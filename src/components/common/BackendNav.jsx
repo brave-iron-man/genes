@@ -88,6 +88,10 @@ class BackendNav extends Component {
     });
   };
 
+  inviteClick = () => {
+    history.push("/invite");
+  };
+
   modalClick = value => {
     this.setState({ visible: value });
   };
@@ -144,7 +148,10 @@ class BackendNav extends Component {
               this.state.login ? "" : " hide"
             }`}
           >
-            <div style={{ marginRight: 15, cursor: "pointer", marginTop: -2 }}>
+            <div
+              style={{ marginRight: 15, cursor: "pointer", marginTop: -2 }}
+              onClick={this.inviteClick}
+            >
               <img src={yao_img} style={{ width: "32px", height: "32px" }} />
               <span
                 style={{

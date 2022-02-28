@@ -50,6 +50,10 @@ class HomeNav extends React.Component {
       });
   }
 
+  inviteClick = () => {
+    history.push("/invite");
+  };
+
   // 重新加载
   reloadFn = () => {
     history.push("/home");
@@ -206,11 +210,12 @@ class HomeNav extends React.Component {
                 cursor: "pointer",
                 marginTop: -2
               }}
+              onClick={this.inviteClick}
             >
               <img src={yao_img} style={{ width: "32px", height: "32px" }} />
               <span
                 style={{
-                  color: "#ffffff",
+                  color: isColor ? "#999999" : "#ffffff",
                   opacity: 0.8,
                   position: "relative",
                   top: 5,
@@ -233,7 +238,7 @@ class HomeNav extends React.Component {
               />
               <span
                 style={{
-                  color: "#ffffff",
+                  color: isColor ? "#999999" : "#ffffff",
                   opacity: 0.8,
                   marginLeft: 5,
                   position: "relative",
