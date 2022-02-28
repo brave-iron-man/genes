@@ -1,25 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import echarts from "echarts/lib/echarts";
 import "echarts/lib/chart/graph";
 import "echarts/lib/component/tooltip";
 import "echarts/lib/component/toolbox";
 import "echarts/lib/component/title";
 import "echarts/lib/component/legend";
-// import 'zrender/lib/svg/svg';
-// import "echarts/extension/dataTool";
-import $ from "jquery";
-
 import Uploadfile from "../common/plotCommon/Uploadfile";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import {
-  storageFn,
-  storageDel,
-  colorPrefix,
-  downloadImg,
-  columnsData,
-  cloudPlotMsgSuccess
-} from "../../utils/utils";
+import { storageFn, columnsData } from "../../utils/utils";
 import {
   NodeSizeInput,
   TooltipComponent,
@@ -27,7 +16,6 @@ import {
   discreteColorsArr,
   LineStyleComponent,
   CloudTitleComponent,
-  FileUploadComponent,
   CustomColorComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
@@ -35,21 +23,16 @@ import {
   discreteColorsCollection,
   MultiCheckedIconComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  RadioWordwrap,
-  MultiCheckboxComponent
-} from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -105,6 +88,7 @@ const lineShapeArr = [
 
 export default class ArcDiagram extends Component {
   state = {
+    yunbei_count: 2,
     tab: 0,
     error: "",
     error2: "",
@@ -253,7 +237,6 @@ export default class ArcDiagram extends Component {
         {
           submitState: 0,
           cloudFile2: false,
-          // plot_file_path: "",
           plot_file_path2: this.props.args.path
         },
         () => {
@@ -273,7 +256,7 @@ export default class ArcDiagram extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.circle_sample)
+    handleFetchGet(cloudApi.CircleCorPlot)
       .then(({ data }) => {
         let nodes = [];
         let stateObj = {};
@@ -309,7 +292,6 @@ export default class ArcDiagram extends Component {
               nodes,
               categories: data.json.categories,
               links: data.json.links,
-              // nodes: data.json.nodes,
               columns: dataObj.columns,
               dataSource: dataObj.data,
               columns2: groupObj.columns,
@@ -414,9 +396,7 @@ export default class ArcDiagram extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.circle_previw, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.CircleCorPlot}/${id}`)
       .then(({ data }) => {
         let nodes = [];
         if (data.code === 2000) {
@@ -569,7 +549,6 @@ export default class ArcDiagram extends Component {
         nodes
       },
       () => {
-        // this.echartsFn();
         if (
           name === "nodeValue" ||
           name === "lineValue" ||
@@ -598,7 +577,6 @@ export default class ArcDiagram extends Component {
         nodeShapeArr
       },
       () => {
-        // this.echartsFn();
         this.updateFn();
       }
     );
@@ -654,7 +632,6 @@ export default class ArcDiagram extends Component {
           },
           () => {
             this.updateFn();
-            // this.echartsFn();
           }
         );
         $(el).colpickHide();
@@ -699,7 +676,7 @@ export default class ArcDiagram extends Component {
     } else {
       if (!categories.length) {
         nodeObj = {
-          color: function(params) {
+          color: function (params) {
             return colorsArr[params.dataIndex % colorsArr.length];
           }
         };
@@ -781,12 +758,7 @@ export default class ArcDiagram extends Component {
       ]
     };
     this.myEcharts.setOption(options);
-    // echarts自适应
     window.onresize = this.myEcharts.resize;
-    // 下面写法可以让多个图例自适应
-    // window.onresize = function(){
-    //     myEcharts.resize();
-    // }
   };
 
   // 下载
@@ -858,7 +830,7 @@ export default class ArcDiagram extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.circle, {
+    handleFetchPostJson(cloudApi.CircleCorPlot, {
       link_file: plot_file_path,
       node_file: plot_file_path2,
       plot_param: this.saveArg()
@@ -878,7 +850,6 @@ export default class ArcDiagram extends Component {
             nodes,
             tab: 1,
             links: data.plot_data.links,
-            // ...data.plot_data,
             project_id: data.project_id,
             categories: data.plot_data.categories
           };
@@ -914,7 +885,7 @@ export default class ArcDiagram extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.circle, {
+    handleFetchPut(cloudApi.CircleCorPlot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -1094,16 +1065,11 @@ export default class ArcDiagram extends Component {
               fileTab={this.fileTab}
               uploadState={uploadState}
               downloadUrl={downloadUrl}
-              // uploadProps={uploadProps}
               submitState={submitState}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               showUpload={this.showUpload}
               plot_file_path={plot_file_path}
-              /*********** 
-               这是分割线
-                
-                *************/
               error2={error2}
               select2={select2}
               columns2={columns2}
@@ -1112,11 +1078,11 @@ export default class ArcDiagram extends Component {
               fileTab2={this.fileTab2}
               downloadUrl2={downloadUrl2}
               uploadState2={uploadState2}
-              // uploadProps2={uploadProps2}
               isFontweight2={isFontweight2}
               showUpload2={this.showUpload2}
               callBackFile={this.callBackFile}
               plot_file_path2={plot_file_path2}
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
@@ -1263,24 +1229,13 @@ export default class ArcDiagram extends Component {
                   <NodeSizeInput
                     iconType="symbol"
                     labelName="线条粗细"
-                    // radioArr={radioArr}
                     iconLeft="icon-fine"
                     iconRight="icon-Crude"
-                    // radioValue={lineRadioValue}
-                    // radioChange={e =>
-                    //   this.selectChange(
-                    //     e.target.value,
-                    //     "lineRadioValue",
-                    //     "chartSet"
-                    //   )
-                    // }
                     sliderValue={Number(lineValue)}
-                    // sliderDisabled={lineSliderInputDisabled}
                     sliderChange={value =>
                       this.selectChange(value, "lineValue", "slider")
                     }
                     inputValue={lineValue.toString()}
-                    // inputDisabled={lineSliderInputDisabled}
                     inputChange={e =>
                       this.selectChange(e.target.value, "lineValue", "input")
                     }

@@ -1,7 +1,6 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import Zmage from "react-zmage";
-
 import Uploadfile from "../common/plotCommon/Uploadfile";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { storageFn, columnsData } from "../../utils/utils";
@@ -19,17 +18,14 @@ import {
   InputAddonComponent,
   MultiSelectComponent
 } from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 const { Panel } = Collapse;
 let timer = null;
@@ -73,6 +69,7 @@ const downloadArr = [
 
 export default class AssoNetWorkPlot extends Component {
   state = {
+    yunbei_count: 5,
     tab: 0,
     error: "",
     error2: "",
@@ -163,7 +160,6 @@ export default class AssoNetWorkPlot extends Component {
         {
           submitState: 0,
           cloudFile2: false,
-          // plot_file_path: "",
           plot_file_path2: this.props.args.path
         },
         () => {
@@ -180,7 +176,7 @@ export default class AssoNetWorkPlot extends Component {
 
   // 获取示例
   sampleFn = type => {
-    handleFetchGet(api.asso_sample)
+    handleFetchGet(cloudApi.AssoNetWorkPlot)
       .then(({ data }) => {
         let stateObj = {};
         if (data.code === 2000) {
@@ -311,9 +307,7 @@ export default class AssoNetWorkPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.asso_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.AssoNetWorkPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -534,7 +528,7 @@ export default class AssoNetWorkPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.asso_net, {
+    handleFetchPostJson(cloudApi.AssoNetWorkPlot, {
       data_file: plot_file_path,
       group_file: plot_file_path2,
       plot_param: this.saveArg()
@@ -587,7 +581,7 @@ export default class AssoNetWorkPlot extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut(api.asso_net, {
+    handleFetchPut(cloudApi.AssoNetWorkPlot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -771,16 +765,11 @@ export default class AssoNetWorkPlot extends Component {
               fileTab={this.fileTab}
               uploadState={uploadState}
               downloadUrl={downloadUrl}
-              // uploadProps={uploadProps}
               submitState={submitState}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               showUpload={this.showUpload}
               plot_file_path={plot_file_path}
-              /*********** 
-               这是分割线
-                
-                *************/
               error2={error2}
               select2={select2}
               columns2={columns2}
@@ -789,11 +778,11 @@ export default class AssoNetWorkPlot extends Component {
               fileTab2={this.fileTab2}
               downloadUrl2={downloadUrl2}
               uploadState2={uploadState2}
-              // uploadProps2={uploadProps2}
               isFontweight2={isFontweight2}
               showUpload2={this.showUpload2}
               callBackFile={this.callBackFile}
               plot_file_path2={plot_file_path2}
+              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

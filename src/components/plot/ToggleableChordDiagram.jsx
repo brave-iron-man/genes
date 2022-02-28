@@ -1,59 +1,34 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
-import am4themes_dark from "@amcharts/amcharts4/themes/dark";
 import am4themes_kelly from "@amcharts/amcharts4/themes/kelly";
 import am4themes_frozen from "@amcharts/amcharts4/themes/frozen";
-import am4themes_dataviz from "@amcharts/amcharts4/themes/dataviz";
 import am4themes_amcharts from "@amcharts/amcharts4/themes/amcharts";
-import am4themes_animated from "@amcharts/amcharts4/themes/animated";
 import am4themes_material from "@amcharts/amcharts4/themes/material";
-import am4themes_patterns from "@amcharts/amcharts4/themes/patterns";
-import am4themes_microchart from "@amcharts/amcharts4/themes/microchart";
-import am4themes_amchartsdark from "@amcharts/amcharts4/themes/amchartsdark";
 import am4themes_spiritedaway from "@amcharts/amcharts4/themes/spiritedaway";
 import am4themes_moonrisekingdom from "@amcharts/amcharts4/themes/moonrisekingdom";
 import $ from "jquery";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import {
-  storageFn,
-  storageDel,
-  colorPrefix,
-  downloadImg,
-  columnsData,
-  cloudPlotMsgSuccess
-} from "../../utils/utils";
+import { storageFn, downloadImg, columnsData } from "../../utils/utils";
 import {
   NodeSizeInput,
-  heatMapColors,
-  SliderComponent,
-  heatMapColorsArr,
   TooltipComponent,
-  ThemeSetComponent,
   ChartTypeComponent,
   CloudTitleComponent,
   FileUploadComponent,
-  WidthHeightComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  RadioWordwrap,
-  InputAddonComponent,
-  MultiCheckboxComponent
-} from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 
@@ -109,16 +84,10 @@ const linkArr = [
 ];
 
 const colorsName = {
-  // dark: am4themes_dark,
   kelly: am4themes_kelly,
   frozen: am4themes_frozen,
-  // dataviz: am4themes_dataviz,
   amcharts: am4themes_amcharts,
-  // animated: am4themes_animated,
   material: am4themes_material,
-  // patterns: am4themes_patterns,
-  // microchart: am4themes_microchart,
-  // amchartsdark: am4themes_amchartsdark,
   spirit: am4themes_spiritedaway,
   moon: am4themes_moonrisekingdom
 };
@@ -152,6 +121,7 @@ const colorArr = [
 
 export default class ToggleableChordDiagram extends Component {
   state = {
+    yunbei_count: 6,
     tab: 0,
     error: "",
     project_id: "",
@@ -238,8 +208,7 @@ export default class ToggleableChordDiagram extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=ActiveChordPlot")
-      // handleFetchGet(api.arc_sample )
+    handleFetchGet(cloudApi.ActiveChordPlot_other)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -313,10 +282,7 @@ export default class ToggleableChordDiagram extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      // handleFetchPostJson(api.arc_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.ActiveChordPlot_other}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -480,16 +446,11 @@ export default class ToggleableChordDiagram extends Component {
       l_text_size,
       l_text_opacity
     } = this.state;
-    // $("#pc-img-box-diagram svg").remove();
     am4core.unuseAllThemes();
     am4core.useTheme(colorsName[chartColor]);
     let chart = am4core.create("pc-img-box-diagram", am4charts.ChordDiagram);
-    // var container = am4core.create("container", am4core.Container);
-    // container.width = am4core.percent(110);
-    // container.height = am4core.percent(200);
     chart.colors.saturation = 0.45;
     chart.colors.step = 3;
-    // chart.innerRadius = -innerRadius * 2.5;
     if (innerRadius === 100) {
       chart.innerRadius = -0.1;
     } else {
@@ -516,15 +477,15 @@ export default class ToggleableChordDiagram extends Component {
     nodeTemplate.tooltipText = "{name}: {total}";
 
     // when rolled over the node, make all the links rolled-over
-    nodeTemplate.events.on("over", function(event) {
+    nodeTemplate.events.on("over", function (event) {
       let node = event.target;
-      node.outgoingDataItems.each(function(dataItem) {
+      node.outgoingDataItems.each(function (dataItem) {
         if (dataItem.toNode) {
           dataItem.link.isHover = true;
           dataItem.toNode.label.isHover = true;
         }
       });
-      node.incomingDataItems.each(function(dataItem) {
+      node.incomingDataItems.each(function (dataItem) {
         if (dataItem.fromNode) {
           dataItem.link.isHover = true;
           dataItem.fromNode.label.isHover = true;
@@ -535,15 +496,15 @@ export default class ToggleableChordDiagram extends Component {
     });
 
     // when rolled out from the node, make all the links rolled-out
-    nodeTemplate.events.on("out", function(event) {
+    nodeTemplate.events.on("out", function (event) {
       let node = event.target;
-      node.outgoingDataItems.each(function(dataItem) {
+      node.outgoingDataItems.each(function (dataItem) {
         if (dataItem.toNode) {
           dataItem.link.isHover = false;
           dataItem.toNode.label.isHover = false;
         }
       });
-      node.incomingDataItems.each(function(dataItem) {
+      node.incomingDataItems.each(function (dataItem) {
         if (dataItem.fromNode) {
           dataItem.link.isHover = false;
           dataItem.fromNode.label.isHover = false;
@@ -589,7 +550,7 @@ export default class ToggleableChordDiagram extends Component {
       bullet.locationX = 0.5;
 
       // create animations
-      chart.events.on("ready", function() {
+      chart.events.on("ready", function () {
         for (var i = 0; i < chart.links.length; i++) {
           let link = chart.links.getIndex(i);
           let bullet = link.bullets.getIndex(0);
@@ -604,7 +565,7 @@ export default class ToggleableChordDiagram extends Component {
           [{ property: "locationX", from: 0, to: 1 }],
           duration
         );
-        animation.events.on("animationended", function(event) {
+        animation.events.on("animationended", function (event) {
           animateBullet(event.target.object);
         });
       }
@@ -668,9 +629,7 @@ export default class ToggleableChordDiagram extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
-      // handleFetchPostJson(api.arc, {
-      plot_name: "ActiveChordPlot",
+    handleFetchPostJson(cloudApi.ActiveChordPlot_other, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -714,10 +673,10 @@ export default class ToggleableChordDiagram extends Component {
   };
 
   // 更新
-  updateFn = value => {
+  updateFn = () => {
     const { project_id, plot_data } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.ActiveChordPlot_other, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -820,6 +779,7 @@ export default class ToggleableChordDiagram extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

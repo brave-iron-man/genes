@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { saveAs } from "file-saver";
-import { Input, Icon, Select, Checkbox, message } from "antd";
+import { Input, Select, Checkbox, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -29,8 +29,13 @@ import {
   ZaxisSet
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/pca3d";
 
@@ -68,6 +73,7 @@ export default class Pca3d extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      yunbei_count: 0,
       downloadUrl: "",
       cloudFile: false,
       fileIndex: -1, //下载文件类型
@@ -215,34 +221,32 @@ export default class Pca3d extends Component {
         () => {
           handleFetchPostJson(api.select_pdata, {
             select_path: this.props.args.path
-          })
-            .then(res => {
-              if (res.data.code === 2000) {
-                if (this.ready) {
-                  var data = columnsData(res.data);
-                  this.setState(
-                    {
-                      plot_file_path: res.data.data_path,
-                      isFontweight: true,
-                      columns: data.columns,
-                      data: data.data,
-                      error: "文件上传成功",
-                      submitState: 0,
-                      uploadState: true
-                    },
-                    () => {
-                      timer = setTimeout(() => {
-                        this.setState({
-                          uploadState: false,
-                          error: ""
-                        });
-                      }, 3000);
-                    }
-                  );
-                }
+          }).then(res => {
+            if (res.data.code === 2000) {
+              if (this.ready) {
+                var data = columnsData(res.data);
+                this.setState(
+                  {
+                    plot_file_path: res.data.data_path,
+                    isFontweight: true,
+                    columns: data.columns,
+                    data: data.data,
+                    error: "文件上传成功",
+                    submitState: 0,
+                    uploadState: true
+                  },
+                  () => {
+                    timer = setTimeout(() => {
+                      this.setState({
+                        uploadState: false,
+                        error: ""
+                      });
+                    }, 3000);
+                  }
+                );
               }
-            })
-            .catch(err => {});
+            }
+          });
         }
       );
     }
@@ -351,33 +355,28 @@ export default class Pca3d extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    var param = {
-      plot_type: "PCA3DPlot"
-    };
-    handleFetchGet(`${api.samplefile}?plot_type=PCA3DPlot`, param)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            this.setState({
-              error: "",
-              submitState: 0,
-              data: data.data,
-              columns: data.columns,
-              downloadUrl: res.data.sample_file_path,
-              project_path: res.data.sample_png_path,
-              plot_file_path: res.data.sample_file_path,
-              isFontweight: isFontweight
-            });
-          }
-        } else {
+    handleFetchGet(cloudApi.PCA3DPlot_other).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var data = columnsData(res.data);
           this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
+            error: "",
+            submitState: 0,
+            data: data.data,
+            columns: data.columns,
+            downloadUrl: res.data.sample_file_path,
+            project_path: res.data.sample_png_path,
+            plot_file_path: res.data.sample_file_path,
+            isFontweight: isFontweight
           });
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   // 图标数据
@@ -798,7 +797,7 @@ export default class Pca3d extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.pcaplot3d, this.paramsFn())
+    handleFetchPostJson(cloudApi.PCA3DPlot_other, this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -811,7 +810,6 @@ export default class Pca3d extends Component {
           } else {
             message.error(res.data.message);
           }
-          // this.props.args.notifyFn(1, res.data.message);
         } else {
           if (this.ready) {
             storageFn("tab3d", 1);
@@ -856,36 +854,34 @@ export default class Pca3d extends Component {
       { project_path: this.state.project_path },
       this.paramsFn()
     );
-    handleFetchPostJson(api.update3dpca, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var d = new Date();
-            this.setState(
-              {
-                updateState: 2,
-                zoomInState: true,
-                updateTxt: "更新绘图",
-                project_path:
-                  res.data.output_filepath + "?random=" + d.toUTCString()
-              },
-              () => {
-                this.saveArg();
-              }
-            );
-            this.props.args.zoomInFn(
-              1,
-              res.data.output_filepath + "?random=" + d.toUTCString()
-            );
-          }
-        } else {
-          this.setState({
-            updateState: 2,
-            updateTxt: "更新绘图"
-          });
+    handleFetchPut(cloudApi.PCA3DPlot_other, params).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var d = new Date();
+          this.setState(
+            {
+              updateState: 2,
+              zoomInState: true,
+              updateTxt: "更新绘图",
+              project_path:
+                res.data.output_filepath + "?random=" + d.toUTCString()
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+          this.props.args.zoomInFn(
+            1,
+            res.data.output_filepath + "?random=" + d.toUTCString()
+          );
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          updateState: 2,
+          updateTxt: "更新绘图"
+        });
+      }
+    });
   };
 
   render() {
@@ -909,80 +905,65 @@ export default class Pca3d extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (
-                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
-                storageAll
-              ) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.uploadlocal, formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      if (this.ready) {
-                        var data = columnsData(res.data);
-                        this.setState(
-                          {
-                            plot_file_path: res.data.file_save_path,
-                            isFontweight: true,
-                            columns: data.columns,
-                            data: data.data,
-                            error: "文件上传成功",
-                            submitState: 0,
-                            uploadState: true
-                          },
-                          () => {
-                            timer = setTimeout(() => {
-                              this.setState({
-                                uploadState: false,
-                                error: ""
-                              });
-                            }, 3000);
-                          }
-                        );
-                      }
-                    } else {
-                      this.setState({
-                        error:
-                          (res &&
-                            res.data &&
-                            (res.data.message ||
-                              (res.data.non_field_errors &&
-                                res.data.non_field_errors[0]))) ||
-                          "文件格式有问题，请重新上传！"
-                      });
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson(api.uploadlocal, formData)
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    if (this.ready) {
+                      var data = columnsData(res.data);
+                      this.setState(
+                        {
+                          plot_file_path: res.data.file_save_path,
+                          isFontweight: true,
+                          columns: data.columns,
+                          data: data.data,
+                          error: "文件上传成功",
+                          submitState: 0,
+                          uploadState: true
+                        },
+                        () => {
+                          timer = setTimeout(() => {
+                            this.setState({
+                              uploadState: false,
+                              error: ""
+                            });
+                          }, 3000);
+                        }
+                      );
                     }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
+                  } else {
+                    this.setState({
+                      error:
+                        (res &&
+                          res.data &&
+                          (res.data.message ||
+                            (res.data.non_field_errors &&
+                              res.data.non_field_errors[0]))) ||
+                        "文件格式有问题，请重新上传！"
+                    });
+                  }
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
       }
     };
     return (
@@ -990,9 +971,6 @@ export default class Pca3d extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            {/* <div className="title">
-              3D主成分图
-            </div> */}
             <CloudTitleComponent
               helpBool={true}
               title="3D主成分图"
@@ -1032,7 +1010,6 @@ export default class Pca3d extends Component {
             {/* 图表头部切换 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab3d} />
             {/* 文件上传 */}
-            {/* 文件上传 */}
             <UploadfileComponent
               downloadUrl={this.state.downloadUrl}
               tab={this.state.tab3d}
@@ -1040,8 +1017,6 @@ export default class Pca3d extends Component {
               showUpload={this.showUpload}
               select={this.state.select}
               fileTab={this.fileTab}
-              // beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
               uploadProps={uploadProps}
               fileState={this.state.fileState}
               uploadState={this.state.uploadState}
@@ -1052,9 +1027,8 @@ export default class Pca3d extends Component {
               submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
+              yunbei_count={this.state.yunbei_count}
             />
-
-            {/*分界线*/}
             <AdjustmentContainer tab={this.state.tab3d}>
               <ul className="tab-right-ul">
                 <ChartSet

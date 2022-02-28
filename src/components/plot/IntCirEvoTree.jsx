@@ -1,53 +1,34 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import * as d3 from "d3";
-import $ from "jquery";
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   parseNewickBox,
-  parseNewick,
   symbolIcon,
   storageFn,
-  storageDel,
-  downloadImg,
-  colorPrefix,
-  columnsData,
-  cloudPlotMsgSuccess
+  downloadImg
 } from "../../utils/utils";
-
 import {
   NodeSizeInput,
-  SliderComponent,
   TooltipComponent,
-  ThemeSetComponent,
   ChartWidthComponent,
   CloudTitleComponent,
   FileUploadComponent,
-  ChartColorsComponent,
   CustomColorComponent,
   DownloadMenuComponent,
-  DecimalDigitsComponent,
   ThemeSetRotateComponent,
   MultiCheckedIconComponent
 } from "./../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  Transparency,
-  RadioWordwrap,
-  InputAddonComponent,
-  MultiCheckboxComponent
-} from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
 import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 let timer = null;
@@ -82,6 +63,7 @@ const reNumber = /^[0-9]+$/;
 const re = /^([0-9]{0,1}|10)$/;
 export default class IntCirEvoTree extends Component {
   state = {
+    yunbei_count: 0,
     tab: 0,
     error: "",
     textarea: "",
@@ -202,8 +184,7 @@ export default class IntCirEvoTree extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.cirtree_sample)
-      // handleFetchGet(api.sankey_sample)
+    handleFetchGet(cloudApi.CirclePhyTree)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -275,10 +256,7 @@ export default class IntCirEvoTree extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.cirtree_preview, {
-      // handleFetchPostJson(api.sankey_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.CirclePhyTree}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           let parseObj = parseNewickBox(data.plot_data[0]);
@@ -598,10 +576,7 @@ export default class IntCirEvoTree extends Component {
       .join("path")
       .attr(
         "d",
-        d3
-          .symbol()
-          .type(symbolIcon[topShapeArr[index].symbol])
-          .size(20)
+        d3.symbol().type(symbolIcon[topShapeArr[index].symbol]).size(20)
       )
       .attr(
         "transform",
@@ -630,7 +605,7 @@ export default class IntCirEvoTree extends Component {
       .data(root.links().filter(d => !d.target.children))
       .join("path")
       .attr("stroke-width", branchWidth)
-      .each(function(d) {
+      .each(function (d) {
         d.target.linkExtensionNode = this;
       })
       .attr("d", this.linkExtensionConstant);
@@ -643,7 +618,7 @@ export default class IntCirEvoTree extends Component {
       .data(root.links())
       .join("path")
       .attr("stroke-width", branchWidth)
-      .each(function(d) {
+      .each(function (d) {
         d.target.linkNode = this;
       })
       .attr("d", this.linkConstant)
@@ -675,10 +650,7 @@ export default class IntCirEvoTree extends Component {
 
     var textWidth = 0;
     d3.selectAll(".tree-text text")._groups[0].forEach((item, index) => {
-      var eleObj = d3
-        .select(item)
-        .node()
-        .getBBox();
+      var eleObj = d3.select(item).node().getBBox();
       textWidth =
         eleObj.width > eleObj.height
           ? eleObj.width > textWidth
@@ -689,10 +661,7 @@ export default class IntCirEvoTree extends Component {
           : textWidth;
     });
     let svgW = treeWidth + textWidth;
-    svg
-      .attr("width", svgW)
-      .attr("height", svgW)
-      .style("position", "absolute");
+    svg.attr("width", svgW).attr("height", svgW).style("position", "absolute");
     this.update(branchLength);
 
     let parentsEl = document.querySelector("#tree-of-life");
@@ -775,15 +744,12 @@ export default class IntCirEvoTree extends Component {
     );
   };
   mouseovered = active => {
-    return function(d) {
+    return function (d) {
       d3.select(this).classed("label--active", active);
       d3.select(d.linkExtensionNode)
         .classed("link-extension--active", active)
         .raise();
-      do
-        d3.select(d.linkNode)
-          .classed("link--active", active)
-          .raise();
+      do d3.select(d.linkNode).classed("link--active", active).raise();
       while ((d = d.parent));
     };
   };
@@ -838,9 +804,7 @@ export default class IntCirEvoTree extends Component {
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson(api.cirtree, {
-      // handleFetchPostJson(api.sankey, {
-      plot_name: "CirclePhyTree",
+    handleFetchPostJson(cloudApi.CirclePhyTree, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -900,8 +864,7 @@ export default class IntCirEvoTree extends Component {
   updateFn = () => {
     const { project_id, plotData } = this.state;
     if (!project_id || !Object.keys(plotData).length) return;
-    handleFetchPut(api.cirtree, {
-      // handleFetchPut(api.sankey, {
+    handleFetchPut(cloudApi.CirclePhyTree, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -1000,6 +963,7 @@ export default class IntCirEvoTree extends Component {
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
               acceptTypeArr={[".tre", ".nwk"]}
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

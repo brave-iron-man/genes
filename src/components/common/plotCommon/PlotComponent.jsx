@@ -30,6 +30,7 @@ import {
   discreteColors_first,
   discreteColors_second
 } from "./../../../utils/colorsSet";
+import YunbeiCountContainer from "./YunbeiCountContainer";
 
 import "../../../style/plotComponent";
 
@@ -954,6 +955,7 @@ class FileUploadComponent extends Component {
         <div
           className={`fu-component-style-submit ${submitHide ? " hide" : ""}`}
         >
+          <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
           <div
             onClick={submitImg}
             className={`fuc-style-submit-btn ${this.submitClass[submitState]}`}
@@ -1083,6 +1085,7 @@ class TableSubmitComponent extends Component {
         <div
           className={`fu-component-style-submit ${submitHide ? " hide" : ""}`}
         >
+          <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
           <div
             onClick={submitImg}
             className={`fuc-style-submit-btn ${this.submitClass[submitState]}`}

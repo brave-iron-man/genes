@@ -83,6 +83,9 @@ const AsyncEditMaterial = asyncBackendComponent(() =>
 const AsyncYunbeiDetail = asyncBackendComponent(() =>
   import("../components/personalCenter/yunbei/YunbeiDetail")
 );
+const AsyncRechargeDetail = asyncBackendComponent(() =>
+  import("../components/personalCenter/yunbei/RechargeDetail")
+);
 
 class BackendRouter extends React.Component {
   render() {
@@ -218,6 +221,11 @@ class BackendRouter extends React.Component {
           path="/backend/yunbei/yunbeiDetail"
           exact
           component={AsyncYunbeiDetail}
+        />
+        <Route
+          path="/backend/yunbei/rechargeDetail"
+          exact
+          component={AsyncRechargeDetail}
         />
       </Switch>
     );

@@ -34,6 +34,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 
@@ -41,6 +42,7 @@ class VolcanoPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      yunbei_count: 8,
       downloadUrl: "",
       project_id: "",
       tab: 0,
@@ -161,9 +163,7 @@ class VolcanoPlot extends Component {
       parameterParam: parameterParam
     };
 
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.Volcano}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           resource = res.data.plot_data,
@@ -275,7 +275,7 @@ class VolcanoPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=Volcano").then(res => {
+    handleFetchGet(cloudApi.Volcano).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
         const dataSource = dataReorganization(
@@ -595,7 +595,7 @@ class VolcanoPlot extends Component {
     plot_param.ylimit =
       parameterParam.ylimit === "" ? "None" : parameterParam.ylimit;
     params.plot_param = plot_param;
-    handleFetchPut("/plottool/volcano/", params).then(res => {
+    handleFetchPut(cloudApi.Volcano, params).then(res => {
       if (res.data.code === 2000) {
         const resource = res.data.plot_data;
         this.setState(
@@ -658,7 +658,7 @@ class VolcanoPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/volcano/", this.paramsFn()).then(res => {
+    handleFetchPostJson(cloudApi.Volcano, this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         const resource = res.data.plot_data;
         this.setState(
@@ -1238,6 +1238,7 @@ class VolcanoPlot extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               isVolcan={true}
+              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

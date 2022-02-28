@@ -1,16 +1,8 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import * as G2 from "@antv/g2";
-import $ from "jquery";
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import {
-  storageFn,
-  storageDel,
-  colorPrefix,
-  columnsData,
-  cloudPlotMsgSuccess
-} from "../../utils/utils";
+import { storageFn, columnsData } from "../../utils/utils";
 import {
   disGraColorsArr,
   SliderComponent,
@@ -27,17 +19,15 @@ import {
   RadioWordwrap,
   MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -69,6 +59,7 @@ const radioArr = [
 
 export default class FancyPie extends Component {
   state = {
+    yunbei_count: 2,
     tab: 0,
     width: 0,
     height: 0,
@@ -80,11 +71,9 @@ export default class FancyPie extends Component {
     uploadState: false,
     isFontweight: false,
     submitTxt: "提交绘图",
-
     columns: [],
     plotData: [],
     dataSource: [],
-
     iconArr: [
       {
         checked: true,
@@ -99,27 +88,19 @@ export default class FancyPie extends Component {
         iconActive: "icon-triangle1"
       }
     ],
-
     chartStyleArr: [
-      // {
-      //   txt: "显示数值",
-      //   checked: true
-      // },
       {
         txt: "显示标签",
         checked: true
       }
     ],
-
     flowerR: 0.8,
     flowerShape: 0.5,
     flowerSpace: 0.005,
     chartColors: "DEF",
-
     l_title_size: "12",
     l_title_font: "Arial",
     l_title_color: "#000000",
-
     legend_pos: "right-center"
   };
 
@@ -176,8 +157,7 @@ export default class FancyPie extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=PlateletsPie")
-      // handleFetchGet(api.plate_sample)
+    handleFetchGet(cloudApi.PlateletsPie)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -250,10 +230,7 @@ export default class FancyPie extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      // handleFetchPostJson(api.plate_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.PlateletsPie}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -364,7 +341,6 @@ export default class FancyPie extends Component {
       obj[name] = value;
     }
     this.setState(obj, () => {
-      // this.drawFn();
       this.updateFn();
     });
   };
@@ -387,7 +363,6 @@ export default class FancyPie extends Component {
         chartStyleArr
       },
       () => {
-        // this.drawFn();
         this.updateFn();
       }
     );
@@ -402,7 +377,6 @@ export default class FancyPie extends Component {
       },
       () => {
         clearTimeout(timerInput);
-        // this.drawFn();
         timerInput = setTimeout(() => {
           this.updateFn();
         }, 1000);
@@ -436,7 +410,6 @@ export default class FancyPie extends Component {
           },
           () => {
             this.updateFn();
-            // this.drawFn();
           }
         );
         $(el).colpickHide();
@@ -447,21 +420,17 @@ export default class FancyPie extends Component {
   // 绘图
   drawFn = () => {
     const {
-      width,
       height,
       plotData,
-
       iconArr,
       flowerR,
       chartColors,
       flowerSpace,
       flowerShape,
       chartStyleArr,
-
       l_title_size,
       l_title_font,
       l_title_color,
-
       legend_pos
     } = this.state;
     document.getElementById("pc-img-box-svg").innerHTML = "";
@@ -525,8 +494,6 @@ export default class FancyPie extends Component {
             attrs: {
               fill: cfg.color,
               path: path
-              // lineWidth: 1,
-              // stroke: "white"
             }
           });
         }
@@ -536,9 +503,7 @@ export default class FancyPie extends Component {
     this.drawInstance = new G2.Chart({
       container: "pc-img-box-svg",
       forceFit: true,
-      // width: width,
       height: height,
-      // padding: 100,
       padding: "auto",
       options: {
         legends: {
@@ -560,18 +525,12 @@ export default class FancyPie extends Component {
       .color("type", disGraColorsCollectionOther[chartColors])
       .shape(iconArr[0].checked ? "platelet" : "triangleShape")
       .label("type", {
-        // labelLine: {
-        //   lineWidth: 1, // 线的粗细
-        //   stroke: "#ff8800", // 线的颜色
-        //   lineDash: [2, 1] // 虚线样式
-        // },
         textStyle: {
           fill: l_title_color, // 文本的颜色
           fontSize: l_title_size, // 文本大小
           fontFamily: l_title_font
-          // fontWeight: "bold" // 文本粗细
         },
-        formatter: function(value) {
+        formatter: function (value) {
           return chartStyleArr[0].checked ? value : null;
         }
       });
@@ -630,9 +589,7 @@ export default class FancyPie extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
-      // handleFetchPostJson(api.plate, {
-      plot_name: "PlateletsPie",
+    handleFetchPostJson(cloudApi.PlateletsPie, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -676,8 +633,7 @@ export default class FancyPie extends Component {
   updateFn = () => {
     const { project_id, plotData } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
-      // handleFetchPut(api.plate, {
+    handleFetchPut(cloudApi.PlateletsPie, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -707,21 +663,17 @@ export default class FancyPie extends Component {
       submitState,
       isFontweight,
       plot_file_path,
-
       columns,
       dataSource,
-
       iconArr,
       flowerR,
       chartColors,
       flowerSpace,
       flowerShape,
       chartStyleArr,
-
       l_title_size,
       l_title_font,
       l_title_color,
-
       legend_pos
     } = this.state;
     return (
@@ -751,7 +703,6 @@ export default class FancyPie extends Component {
                   position: "absolute",
                   top: 40,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 60px)"
                 }}
               ></div>
@@ -779,6 +730,7 @@ export default class FancyPie extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
@@ -839,9 +791,6 @@ export default class FancyPie extends Component {
                   />
 
                   <SliderComponent
-                    // min={0}
-                    // max={1}
-                    // step={0.1}
                     labelName="花瓣形状"
                     lastIcon="icon-Sleek"
                     lastIconType="symbol"
@@ -853,9 +802,6 @@ export default class FancyPie extends Component {
                     }
                   />
                   <SliderComponent
-                    // min={0}
-                    // max={1}
-                    // step={0.1}
                     labelName="半径大小"
                     lastIcon="icon-big"
                     lastIconType="symbol"
@@ -871,9 +817,6 @@ export default class FancyPie extends Component {
                     }}
                   />
                   <SliderComponent
-                    // min={0}
-                    // max={0.01}
-                    // step={0.001}
                     labelName="形状间隙"
                     lastIconType="symbol"
                     firstIconType="symbol"

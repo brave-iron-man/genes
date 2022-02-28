@@ -1,28 +1,15 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "./../common/IconFontComponent";
+import { IconFont } from "./../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import {
-  discreteColors_first,
-  discreteColors_second
-} from "../../utils/colorsSet";
-import {
-  storageFn,
-  columnsData,
-  familyStaticArr,
-  fontSizeStaticArr
-} from "../../utils/utils";
+import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
   TableModal,
   NodeSizeInput,
@@ -36,7 +23,6 @@ import {
   DownloadMenuComponent,
   ThemeSetRotateComponent,
   PureFileUploadComponent,
-  DiscreteGradientComponent,
   MultiCheckedIconComponent
 } from "../common/plotCommon/PlotComponent";
 import {
@@ -45,14 +31,10 @@ import {
   InputAddonComponent,
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -243,6 +225,7 @@ const colorValue = {
 
 export default class CloudRain extends Component {
   state = {
+    yunbei_count: 5,
     tab: 0,
     error: "",
     updateState: 0,
@@ -389,7 +372,7 @@ export default class CloudRain extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.cloudrain_sample)
+    handleFetchGet(cloudApi.CloudRain)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -499,9 +482,7 @@ export default class CloudRain extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.cloudrain_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.CloudRain}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -553,7 +534,7 @@ export default class CloudRain extends Component {
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson(api.cloudrain, {
+    handleFetchPostJson(cloudApi.CloudRain, {
       data_file: plot_file_path,
       plot_param: params
     })
@@ -608,7 +589,7 @@ export default class CloudRain extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut(api.cloudrain, {
+    handleFetchPut(cloudApi.CloudRain, {
       project_id: project_id,
       plot_param: params
     })
@@ -995,6 +976,7 @@ export default class CloudRain extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             <TableModal
               title="示例数据"

@@ -18,8 +18,13 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { ChartSet, ThemeSet, TagSet } from "../common/plotCommon/SetComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/flowerplot";
 
@@ -29,6 +34,7 @@ export default class Flowerplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      yunbei_count: 5,
       downloadUrl: "",
       cloudFile: false,
       fileIndex: -1, //下载文件类型
@@ -218,34 +224,32 @@ export default class Flowerplot extends Component {
         () => {
           handleFetchPostJson(api.select_pdata, {
             select_path: this.props.args.path
-          })
-            .then(res => {
-              if (res.data.code === 2000) {
-                if (this.ready) {
-                  var data = columnsData(res.data);
-                  this.setState(
-                    {
-                      plot_file_path: res.data.data_path,
-                      isFontweight: true,
-                      columns: data.columns,
-                      data: data.data,
-                      error: "文件上传成功",
-                      submitState: 0,
-                      uploadState: true
-                    },
-                    () => {
-                      this.state.timer = setTimeout(() => {
-                        this.setState({
-                          uploadState: false,
-                          error: ""
-                        });
-                      }, 3000);
-                    }
-                  );
-                }
+          }).then(res => {
+            if (res.data.code === 2000) {
+              if (this.ready) {
+                var data = columnsData(res.data);
+                this.setState(
+                  {
+                    plot_file_path: res.data.data_path,
+                    isFontweight: true,
+                    columns: data.columns,
+                    data: data.data,
+                    error: "文件上传成功",
+                    submitState: 0,
+                    uploadState: true
+                  },
+                  () => {
+                    this.state.timer = setTimeout(() => {
+                      this.setState({
+                        uploadState: false,
+                        error: ""
+                      });
+                    }, 3000);
+                  }
+                );
               }
-            })
-            .catch(err => {});
+            }
+          });
         }
       );
     }
@@ -290,7 +294,6 @@ export default class Flowerplot extends Component {
     $(val).colpick({
       layout: "rgbhex",
       color: this.fixColor(val),
-      // height: 178,
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
@@ -354,33 +357,28 @@ export default class Flowerplot extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    var param = {
-      plot_type: "FlowerPlot"
-    };
-    handleFetchGet(`${api.samplefile}?plot_type=FlowerPlot`, param)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            this.setState({
-              downloadUrl: res.data.sample_file_path,
-              plot_file_path: res.data.sample_file_path,
-              isFontweight: isFontweight,
-              columns: data.columns,
-              data: data.data,
-              error: "",
-              submitState: 0,
-              project_path: res.data.sample_png_path
-            });
-          }
-        } else {
+    handleFetchGet(cloudApi.FlowerPlot_other).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var data = columnsData(res.data);
           this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
+            downloadUrl: res.data.sample_file_path,
+            plot_file_path: res.data.sample_file_path,
+            isFontweight: isFontweight,
+            columns: data.columns,
+            data: data.data,
+            error: "",
+            submitState: 0,
+            project_path: res.data.sample_png_path
           });
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   // 图标数据
@@ -411,7 +409,7 @@ export default class Flowerplot extends Component {
   };
 
   // 显示上传文件下拉
-  showUpload = state => {
+  showUpload = () => {
     if (this.state.select) {
       this.setState({
         select: false,
@@ -591,73 +589,6 @@ export default class Flowerplot extends Component {
     });
   };
 
-  //判断文件类型及大小
-  beforeUpload = file => {
-    var arr = [".txt", ".tsv", ".csv"];
-    var name = file.name.substr(file.name.length - 4);
-    if (arr.indexOf(name) === -1) {
-      this.setState({
-        error: "文件格式不正确！"
-      });
-      return false;
-    } else if (file.size / 1024 / 1024 > 2) {
-      this.setState({
-        error: "文件最大不超过2M！"
-      });
-      return false;
-    }
-  };
-
-  //文件上传
-  fileChange = file => {
-    if (file.file.status === "done") {
-      const formData = new FormData();
-      formData.append("localfile", file.file.originFileObj);
-      handleFetchPostJson(api.uploadlocal, formData)
-        .then(res => {
-          if (res.data.code === 2000) {
-            if (this.ready) {
-              var data = columnsData(res.data);
-              this.setState(
-                {
-                  plot_file_path: res.data.file_save_path,
-                  isFontweight: true,
-                  columns: data.columns,
-                  data: data.data,
-                  error: "文件上传成功",
-                  submitState: 0,
-                  uploadState: true
-                },
-                () => {
-                  this.state.timer = setTimeout(() => {
-                    this.setState({
-                      uploadState: false,
-                      error: ""
-                    });
-                  }, 3000);
-                }
-              );
-            }
-          } else {
-            this.setState({
-              res:
-                (res &&
-                  res.data &&
-                  (res.data.message ||
-                    (res.data.non_field_errors &&
-                      res.data.non_field_errors[0]))) ||
-                "文件格式有问题，请重新上传！"
-            });
-          }
-        })
-        .catch(err => {});
-    } else if (file.file.status === "error") {
-      this.setState({
-        error: "文件上传失败"
-      });
-    }
-  };
-
   // 花瓣图参数
   paramsFn = () => {
     var params = {
@@ -742,7 +673,7 @@ export default class Flowerplot extends Component {
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson(api.flowerplot, this.paramsFn())
+    handleFetchPostJson(cloudApi.FlowerPlot_other, this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -755,7 +686,6 @@ export default class Flowerplot extends Component {
           } else {
             message.error(res.data.message);
           }
-          // this.props.args.notifyFn(1, res.data.message);
         } else {
           if (this.ready) {
             storageFn("tab", 1);
@@ -781,9 +711,8 @@ export default class Flowerplot extends Component {
           }
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
-          // boxploturl: '',
           submitState: 0,
           submitTxt: "提交绘图"
         });
@@ -791,7 +720,7 @@ export default class Flowerplot extends Component {
   };
 
   // 更新视图
-  updateImg = type => {
+  updateImg = () => {
     if (!this.state.updateState) return;
     this.setState({
       updateState: 1,
@@ -803,35 +732,33 @@ export default class Flowerplot extends Component {
       this.paramsFn()
     );
 
-    handleFetchPostJson(api.updateflower, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var d = new Date();
-            this.props.args.zoomInFn(
-              1,
-              res.data.output_filepath + "?random=" + d.toUTCString()
-            );
-            this.setState(
-              {
-                updateState: 2,
-                updateTxt: "更新绘图",
-                project_path:
-                  res.data.output_filepath + "?random=" + d.toUTCString()
-              },
-              () => {
-                this.saveArg();
-              }
-            );
-          }
-        } else {
-          this.setState({
-            updateState: 2,
-            updateTxt: "更新绘图"
-          });
+    handleFetchPut(cloudApi.FlowerPlot_other, params).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var d = new Date();
+          this.props.args.zoomInFn(
+            1,
+            res.data.output_filepath + "?random=" + d.toUTCString()
+          );
+          this.setState(
+            {
+              updateState: 2,
+              updateTxt: "更新绘图",
+              project_path:
+                res.data.output_filepath + "?random=" + d.toUTCString()
+            },
+            () => {
+              this.saveArg();
+            }
+          );
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          updateState: 2,
+          updateTxt: "更新绘图"
+        });
+      }
+    });
   };
 
   render() {
@@ -855,80 +782,65 @@ export default class Flowerplot extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (
-                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
-                storageAll
-              ) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.uploadlocal, formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      if (this.ready) {
-                        var data = columnsData(res.data);
-                        this.setState(
-                          {
-                            plot_file_path: res.data.file_save_path,
-                            isFontweight: true,
-                            columns: data.columns,
-                            data: data.data,
-                            error: "文件上传成功",
-                            submitState: 0,
-                            uploadState: true
-                          },
-                          () => {
-                            this.state.timer = setTimeout(() => {
-                              this.setState({
-                                uploadState: false,
-                                error: ""
-                              });
-                            }, 3000);
-                          }
-                        );
-                      }
-                    } else {
-                      this.setState({
-                        res:
-                          (res &&
-                            res.data &&
-                            (res.data.message ||
-                              (res.data.non_field_errors &&
-                                res.data.non_field_errors[0]))) ||
-                          "文件格式有问题，请重新上传！"
-                      });
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson(api.uploadlocal, formData)
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    if (this.ready) {
+                      var data = columnsData(res.data);
+                      this.setState(
+                        {
+                          plot_file_path: res.data.file_save_path,
+                          isFontweight: true,
+                          columns: data.columns,
+                          data: data.data,
+                          error: "文件上传成功",
+                          submitState: 0,
+                          uploadState: true
+                        },
+                        () => {
+                          this.state.timer = setTimeout(() => {
+                            this.setState({
+                              uploadState: false,
+                              error: ""
+                            });
+                          }, 3000);
+                        }
+                      );
                     }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
+                  } else {
+                    this.setState({
+                      res:
+                        (res &&
+                          res.data &&
+                          (res.data.message ||
+                            (res.data.non_field_errors &&
+                              res.data.non_field_errors[0]))) ||
+                        "文件格式有问题，请重新上传！"
+                    });
+                  }
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
       }
     };
     return (
@@ -936,9 +848,6 @@ export default class Flowerplot extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            {/* <div className="title">
-              花瓣图
-            </div> */}
             <CloudTitleComponent
               title="花瓣图"
               helpBool={true}
@@ -962,7 +871,6 @@ export default class Flowerplot extends Component {
                 />
               </div>
               {/* 下载 */}
-
               <DownloadComponent
                 submitState={this.state.submitState}
                 downloadState={this.state.downloadState}
@@ -987,8 +895,6 @@ export default class Flowerplot extends Component {
               downloadUrl={this.state.downloadUrl}
               select={this.state.select}
               fileTab={this.fileTab}
-              // beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
               uploadProps={uploadProps}
               fileState={this.state.fileState}
               uploadState={this.state.uploadState}
@@ -999,8 +905,8 @@ export default class Flowerplot extends Component {
               submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
+              yunbei_count={this.state.yunbei_count}
             />
-            {/*分界线*/}
 
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">

@@ -33,13 +33,19 @@ import {
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 class ViolinPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      yunbei_count: 1,
       downloadUrl: "",
       project_id: "",
       tab: 0,
@@ -128,9 +134,7 @@ class ViolinPlot extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.ViolinPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
@@ -267,43 +271,41 @@ class ViolinPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=ViolinPlot").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0,
-              chartData: res.data.json || [],
-              group: res.data.json
-                ? res.data.json[0].group !== undefined
-                  ? "true"
-                  : "false"
-                : "none"
-            },
-            () => {
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet(cloudApi.ViolinPlot).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            chartData: res.data.json || [],
+            group: res.data.json
+              ? res.data.json[0].group !== undefined
+                ? "true"
+                : "false"
+              : "none"
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -414,7 +416,7 @@ class ViolinPlot extends Component {
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson("/plottool/violin/", params).then(res => {
+    handleFetchPostJson(cloudApi.ViolinPlot, params).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -481,24 +483,22 @@ class ViolinPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPostJson("/plottool/violin_update/", this.paramsFn(false)).then(
-      res => {
-        if (res.data.code === 2000) {
-          this.setState(
-            {
-              project_id: res.data.project_id,
-              submitState: 1,
-              tab: 1
-            },
-            () => {
-              this.saveArg();
-            }
-          );
-        } else {
-          message.error(res.data.message);
-        }
+    handleFetchPut(cloudApi.ViolinPlot, this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
       }
-    );
+    });
   });
 
   downloadButton = value => {
@@ -948,6 +948,7 @@ class ViolinPlot extends Component {
               isFontweight={isFontweight}
               selectGroup={this.selectGroup}
               groupValue={this.state.group}
+              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

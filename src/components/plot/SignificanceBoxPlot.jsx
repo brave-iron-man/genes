@@ -31,6 +31,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
 
@@ -49,6 +50,7 @@ class SignificanceBoxPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      yunbei_count: 15,
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -147,9 +149,7 @@ class SignificanceBoxPlot extends Component {
       legendParam: legendParam,
       panelParam: panelParam
     };
-    handleFetchPostJson("/plottool/sigbox_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.SigBoxplot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
@@ -286,7 +286,7 @@ class SignificanceBoxPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/sigbox_sample/").then(res => {
+    handleFetchGet(cloudApi.SigBoxplot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           group_data = res.data.group;
@@ -490,7 +490,7 @@ class SignificanceBoxPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/sigbox/", this.paramsFn(true))
+    handleFetchPostJson(cloudApi.SigBoxplot, this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -542,7 +542,7 @@ class SignificanceBoxPlot extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut("/plottool/sigbox/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.SigBoxplot, this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"
@@ -721,6 +721,7 @@ class SignificanceBoxPlot extends Component {
               isFontweight3={isFontweight3}
               callBackFile={this.callBackFile}
               isNotFactor={true}
+              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

@@ -1,17 +1,14 @@
 import React, { Component } from "react";
 import $ from "jquery";
 import { connect } from "react-redux";
-import { Input, Icon, Tooltip, Carousel } from "antd";
+import { Input, Icon, Carousel } from "antd";
 import {
   NodataComponent,
   ScreenComponent,
   ChartListComponent,
   SecondScreenComponent
 } from "../common/VideosComponent";
-import { SelectOwnComponent } from "../common/analysisCommon/FormComponent";
-import { IconFont } from "../common/IconFontComponent";
 import { handleFetchGet } from "../../request/request";
-import { storageFn } from "../../utils/utils";
 import api from "./../../fetch/fetch";
 import { history } from "../../App";
 import "../../style/chartOverview";
@@ -285,8 +282,12 @@ class ChartOverview extends Component {
 
   selectChartFn = (value, name) => {
     const { dashboard } = this.props.args;
-    const { searchValue, productValue, funClassValue, hotRecenValue } =
-      this.state;
+    const {
+      searchValue,
+      productValue,
+      funClassValue,
+      hotRecenValue
+    } = this.state;
     this.setState({
       [name]: value
     });
@@ -365,7 +366,6 @@ class ChartOverview extends Component {
 
         {/* title */}
         <div className="title title-margin">
-          {/* <span className="title-left">全部图表展示</span> */}
           <div className="title-left">
             <div
               className={`title-left-all ${

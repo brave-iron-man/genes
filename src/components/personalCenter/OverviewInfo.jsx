@@ -501,7 +501,7 @@ export default class OverviewInfo extends Component {
             </div>
             <div className="user-item2">
               <div className="name">{this.props.args.username}</div>
-              <div
+              {/* <div
                 className={`unsign${
                   this.props.args.start
                     ? this.props.args.sign
@@ -512,7 +512,7 @@ export default class OverviewInfo extends Component {
                 onClick={this.props.args.signFn}
               >
                 {this.props.args.sign ? "已签到" : "签到"}
-              </div>
+              </div> */}
             </div>
             <div className="user-item3">
               <div>

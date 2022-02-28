@@ -28,8 +28,13 @@ import {
   getItem,
   removeItem
 } from "../../utils/tableMethods";
+import cloudApi from "../../fetch/newCloudPlot";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import $ from "jquery";
 import Zmage from "react-zmage";
 const CheckboxGroup = Checkbox.Group;
@@ -82,6 +87,7 @@ class RdaAnalysis extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      yunbei_count: 8,
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -225,9 +231,7 @@ class RdaAnalysis extends Component {
       parameterParam: parameterParam,
       legendParam: legendParam
     };
-    handleFetchPostJson("/plottool/rda_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.RDA}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
@@ -461,7 +465,7 @@ class RdaAnalysis extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/rda_sample/").then(res => {
+    handleFetchGet(cloudApi.RDA).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           factor_data = res.data.factor,
@@ -798,7 +802,7 @@ class RdaAnalysis extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/rda/", this.paramsFn(true))
+    handleFetchPostJson(cloudApi.RDA, this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -850,35 +854,33 @@ class RdaAnalysis extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPostJson("/plottool/rda_update/", this.paramsFn(false)).then(
-      res => {
-        this.setState({
-          updateState: 2,
-          updateTxt: "更新绘图"
-        });
-        if (res.data.code === 2000) {
-          message.success("更新成功");
-          const download_obj = { png: "", pdf: "", table: "" };
-          download_obj.pdf = res.data.plot_data.pdf.down_url;
-          download_obj.png = res.data.plot_data.png.down_url;
-          download_obj.table = res.data.plot_data.table;
-          this.setState(
-            {
-              project_path:
-                res.data.plot_data.png.preview +
-                "?random=" +
-                new Date().toUTCString(),
-              download_obj: download_obj
-            },
-            () => {
-              this.saveArg();
-            }
-          );
-        } else {
-          message.error("更新失败");
-        }
+    handleFetchPut(cloudApi.RDA, this.paramsFn(false)).then(res => {
+      this.setState({
+        updateState: 2,
+        updateTxt: "更新绘图"
+      });
+      if (res.data.code === 2000) {
+        message.success("更新成功");
+        const download_obj = { png: "", pdf: "", table: "" };
+        download_obj.pdf = res.data.plot_data.pdf.down_url;
+        download_obj.png = res.data.plot_data.png.down_url;
+        download_obj.table = res.data.plot_data.table;
+        this.setState(
+          {
+            project_path:
+              res.data.plot_data.png.preview +
+              "?random=" +
+              new Date().toUTCString(),
+            download_obj: download_obj
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error("更新失败");
       }
-    );
+    });
   };
 
   downloadButton = value => {
@@ -1094,6 +1096,7 @@ class RdaAnalysis extends Component {
               data3={data3}
               isFontweight3={isFontweight3}
               callBackFile={this.callBackFile}
+              yunbei_count={this.state.yunbei_count}
             />
             <AdjustmentListContainer tab={tab}>
               <CommonSetList

@@ -4,7 +4,7 @@ import Dependencywheel from "highcharts/modules/dependency-wheel";
 import Sankey from "highcharts/modules/sankey";
 import Oldie from "highcharts/modules/oldie";
 import Exporting from "highcharts/modules/exporting";
-import { Input, Icon, Select, message } from "antd";
+import { Input, Select, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -12,7 +12,6 @@ import {
   colorPrefix,
   fontSizeArr
 } from "../../utils/utils";
-
 import {
   discreteColorsArr,
   CloudTitleComponent,
@@ -28,6 +27,7 @@ import {
 import { ChartSet, TagSet, ThemeSet } from "../common/plotCommon/SetComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/chordplot";
 
@@ -41,6 +41,7 @@ export default class Chordplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      yunbei_count: 5,
       downloadUrl: "",
       previewBool: false,
       cloudFile: false,
@@ -73,7 +74,6 @@ export default class Chordplot extends Component {
       class_fontcolor: "#666666", //类别字体颜色
       class_fontcolorrgb: "RGB(102, 102, 102)",
       project_id: "", //项目ID
-      // maintitleFont: ["serif", "sans", "mono"], //主标题字体;默认arial
       maintitleFont: [
         { name: "Arial", value: "Arial" },
         { name: "Times New Roman", value: "Times New Roman" },
@@ -211,8 +211,8 @@ export default class Chordplot extends Component {
       }
     });
     this.project_state = "successed";
-    var dafaultMenuItem =
-      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
+    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
+      .contextButton.menuItems;
     this.chartInstance = Highcharts.chart("highcharts-chord", {
       chart: {
         type: "dependencywheel"
@@ -328,15 +328,6 @@ export default class Chordplot extends Component {
                 "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
             },
             () => {
-              // this.chartInstance.update({
-              //   // series: [
-              //   //   {
-              //   //     dataLabels: {
-              //   //       color: this.state.class_fontcolor
-              //   //     }
-              //   //   }
-              //   // ]
-              // });
               this.highchartsFn();
               this.updateFn();
             }
@@ -405,7 +396,7 @@ export default class Chordplot extends Component {
 
   //示例文件
   sampleFn = index => {
-    handleFetchGet(api.chordplotSample)
+    handleFetchGet(cloudApi.ChordPlot_other)
       .then(res => {
         if (this.ready) {
           var data = columnsData(res.data);
@@ -591,17 +582,6 @@ export default class Chordplot extends Component {
       },
       () => {
         this.highchartsFn();
-        // this.chartInstance.update({
-        //   series: [
-        //     {
-        //       dataLabels: {
-        //         style: {
-        //           fontFamily: value
-        //         }
-        //       }
-        //     }
-        //   ]
-        // });
         this.updateFn();
       }
     );
@@ -781,7 +761,7 @@ export default class Chordplot extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson(api.chordplot, params)
+    handleFetchPostJson(cloudApi.ChordPlot_other, params)
       .then(res => {
         this.setState({
           project_id: res.data.project_id
@@ -813,22 +793,12 @@ export default class Chordplot extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
+      customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
@@ -883,7 +853,6 @@ export default class Chordplot extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            {/* <div className="title">{this.state.plotTitle}</div> */}
             <CloudTitleComponent
               title="和弦图"
               helpBool={true}
@@ -911,8 +880,6 @@ export default class Chordplot extends Component {
               select={this.state.select}
               fileTab={this.fileTab}
               beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
-              // fileState={this.state.fileState}
               uploadProps={uploadProps}
               uploadState={this.state.uploadState}
               error={this.state.error}
@@ -923,9 +890,8 @@ export default class Chordplot extends Component {
               submitImg={this.submitImg}
               isElse={true}
               isFontweight={this.state.isFontweight}
+              yunbei_count={this.state.yunbei_count}
             />
-            {/*分界线*/}
-
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet

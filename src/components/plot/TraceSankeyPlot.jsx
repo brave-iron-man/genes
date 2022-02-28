@@ -1,29 +1,16 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
-import $ from "jquery";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import {
-  storageFn,
-  storageDel,
-  colorPrefix,
-  downloadImg,
-  columnsData,
-  cloudPlotMsgSuccess
-} from "../../utils/utils";
+import { storageFn, downloadImg, columnsData } from "../../utils/utils";
 import {
   NodeSizeInput,
-  heatMapColors,
-  SliderComponent,
-  heatMapColorsArr,
   TooltipComponent,
   discreteColorsArr,
-  ThemeSetComponent,
   ChartTypeComponent,
   CloudTitleComponent,
   FileUploadComponent,
-  WidthHeightComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent,
@@ -31,20 +18,17 @@ import {
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
-  InputAddonComponent,
-  MultiCheckboxComponent
+  InputAddonComponent
 } from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 
 const { Panel } = Collapse;
@@ -86,6 +70,7 @@ const sankeyArr = [
 
 export default class TraceSankeyPlot extends Component {
   state = {
+    yunbei_count: 5,
     tab: 0,
     error: "",
     project_id: "",
@@ -176,7 +161,7 @@ export default class TraceSankeyPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=TraceSankeyPlot")
+    handleFetchGet(cloudApi.TraceSankeyPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -250,9 +235,7 @@ export default class TraceSankeyPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.TraceSankeyPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -558,9 +541,7 @@ export default class TraceSankeyPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
-      // handleFetchPostJson(api.arc, {
-      plot_name: "TraceSankeyPlot",
+    handleFetchPostJson(cloudApi.TraceSankeyPlot, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -604,7 +585,7 @@ export default class TraceSankeyPlot extends Component {
   updateFn = value => {
     const { project_id, plot_data } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.TraceSankeyPlot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -710,6 +691,7 @@ export default class TraceSankeyPlot extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

@@ -1,17 +1,8 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import * as d3 from "d3";
-import $ from "jquery";
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import {
-  storageFn,
-  storageDel,
-  colorPrefix,
-  downloadImg,
-  columnsData,
-  cloudPlotMsgSuccess
-} from "../../utils/utils";
+import { storageFn, downloadImg, columnsData } from "../../utils/utils";
 import {
   SliderComponent,
   TooltipComponent,
@@ -26,21 +17,16 @@ import {
   discreteColorsCollection,
   MultiCheckedIconComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  RadioWordwrap,
-  MultiCheckboxComponent
-} from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -100,6 +86,7 @@ const margin = { top: 20, right: 20, bottom: 20, left: 20 };
 
 export default class ArcDiagram extends Component {
   state = {
+    yunbei_count: 2,
     tab: 0,
     width: 0,
     height: 0,
@@ -214,8 +201,7 @@ export default class ArcDiagram extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=ArcDiagram")
-      // handleFetchGet(api.arc_sample )
+    handleFetchGet(cloudApi.ArcDiagram)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -288,10 +274,7 @@ export default class ArcDiagram extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      // handleFetchPostJson(api.arc_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.ArcDiagram}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -434,7 +417,6 @@ export default class ArcDiagram extends Component {
         chartColorArr
       },
       () => {
-        // this.drawFn();
         this.updateFn();
       }
     );
@@ -477,7 +459,6 @@ export default class ArcDiagram extends Component {
           },
           () => {
             this.updateFn();
-            // this.drawFn();
           }
         );
         $(el).colpickHide();
@@ -530,14 +511,12 @@ export default class ArcDiagram extends Component {
     let height = this.state.height;
     let data = JSON.parse(JSON.stringify(plotData));
 
-    // let textCircleSpace = 0;
     d3.select("#pc-img-box-diagram svg").remove();
 
     nodes = data.nodes.map(({ id, group }) => ({
       id,
       sourceLinks: [],
       targetLinks: []
-      // group
     }));
 
     const nodeById = new Map(nodes.map(d => [d.id, d]));
@@ -561,16 +540,8 @@ export default class ArcDiagram extends Component {
 
     this.color = d3.scaleOrdinal(
       this.graph.nodes.sort(selectObj[sort]).map(d => d.id),
-      // this.graph.nodes.sort(selectObj[sort]).map(d => d.group),
       discreteColorsCollection[multicolor]
-      // d3.schemeCategory10
     );
-
-    // this.graph.nodes.forEach((item, index) => {
-    //   textCircleSpace =
-    //     textCircleSpace >= item.group * 2 ? textCircleSpace : item.group * 2;
-    // });
-
     this.svg = d3.select("#pc-img-box-diagram").append("svg");
     this.label = this.svg
       .append("g")
@@ -584,57 +555,34 @@ export default class ArcDiagram extends Component {
       .call(g =>
         g
           .append("text")
-          // .attr("x", d => -(2 * d.group))
           .attr("x", -(nodeSize * 2 - (nodeSize * 2) / 4))
-          // .attr("x", -(textCircleSpace - textCircleSpace / 4))
           .attr("dy", "0.35em")
           .attr("fill", "#000")
-          // .attr("fill", d => d3.lab(this.color(d.group)).darker(2))
           .text(d => d.id)
           .attr("transform", `rotate(${chartTypeArr[0].checked ? -90 : 0})`)
       )
-      .call(
-        g =>
-          g
-            .append("circle")
-            .attr("r", nodeSize)
-            // .attr("r", d => d.group)
-            .attr("fill", d =>
-              chartColorArr[0].checked ? this.color(d.id) : chartColors
-            )
-        // .attr("fill", d => this.color(d.group))
+      .call(g =>
+        g
+          .append("circle")
+          .attr("r", nodeSize)
+          .attr("fill", d =>
+            chartColorArr[0].checked ? this.color(d.id) : chartColors
+          )
       );
 
-    this.textObj = d3
-      .select(".diagram-text")
-      .node()
-      .getBBox();
+    this.textObj = d3.select(".diagram-text").node().getBBox();
 
     d3.selectAll(".diagram-text g")._groups[0].forEach((item, index) => {
       if (chartTypeArr[1].checked) {
         this.step =
-          this.step >=
-          d3
-            .select(item)
-            .node()
-            .getBBox().height
+          this.step >= d3.select(item).node().getBBox().height
             ? this.step
-            : d3
-                .select(item)
-                .node()
-                .getBBox().height + 2;
+            : d3.select(item).node().getBBox().height + 2;
       } else {
         this.step =
-          this.step >=
-          d3
-            .select(item)
-            .node()
-            .getBBox().width
+          this.step >= d3.select(item).node().getBBox().width
             ? this.step
-            : d3
-                .select(item)
-                .node()
-                .getBBox().width + 2;
+            : d3.select(item).node().getBBox().width + 2;
       }
     });
 
@@ -678,27 +626,20 @@ export default class ArcDiagram extends Component {
       .attr("stroke-width", d =>
         lineWidthBool === "custom" ? lineWidthValue : d.value
       )
-      // .attr("stroke-width", d => d.value)
       .attr("stroke", d =>
         chartColorArr[0].checked ? this.color(d.source.id) : chartColors
       )
-      // .attr("stroke", d =>
-      //   d.source.group === d.target.group ? this.color(d.source.group) : "#aaa"
-      // )
       .attr("d", chartTypeArr[1].checked ? this.arc : this.arc_x);
 
-    this.pathObj = d3
-      .select(".diagram-path")
-      .node()
-      .getBBox();
+    this.pathObj = d3.select(".diagram-path").node().getBBox();
 
     if (chartTypeArr[0].checked) {
       d3.selectAll(".diagram-text g").attr(
         "transform",
         d =>
-          `translate(${(d.x = this.x(d.id))}, ${margin.top +
-            this.pathObj.height +
-            margin.bottom})`
+          `translate(${(d.x = this.x(d.id))}, ${
+            margin.top + this.pathObj.height + margin.bottom
+          })`
       );
 
       d3.select(".diagram-path").attr(
@@ -715,7 +656,6 @@ export default class ArcDiagram extends Component {
       .attr(
         "transform",
         `translate(0, ${chartTypeArr[1].checked ? 0 : margin.top})`
-        // `translate(${margin.left}, ${chartTypeArr[1].checked ? 0 : margin.top})`
       )
       .selectAll("rect")
       .data(this.graph.nodes)
@@ -741,8 +681,6 @@ export default class ArcDiagram extends Component {
         this.path.classed("primary", false).order();
       });
 
-    // console.log(this.textObj.height);
-    // console.log(this.pathObj.height);
     if (chartTypeArr[1].checked) {
       this.overlay
         .attr("width", this.textObj.width + this.pathObj.width)
@@ -859,9 +797,9 @@ export default class ArcDiagram extends Component {
       .attrTween("transform", d => {
         const i = d3.interpolateNumber(this.x(d.id), d.x);
         return t =>
-          `translate(${(d.x = i(t))}, ${margin.top +
-            this.pathObj.height +
-            margin.bottom})`;
+          `translate(${(d.x = i(t))}, ${
+            margin.top + this.pathObj.height + margin.bottom
+          })`;
       });
 
     this.path
@@ -932,9 +870,7 @@ export default class ArcDiagram extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
-      // handleFetchPostJson(api.arc, {
-      plot_name: "ArcDiagram",
+    handleFetchPostJson(cloudApi.ArcDiagram, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -978,7 +914,7 @@ export default class ArcDiagram extends Component {
   updateFn = value => {
     const { sort, project_id, chartTypeArr, plotData } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.ArcDiagram, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -1090,6 +1026,7 @@ export default class ArcDiagram extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

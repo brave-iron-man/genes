@@ -1,12 +1,9 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
-
 import Uploadfile from "../common/plotCommon/Uploadfile";
-import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
   realR,
   hoverR,
@@ -15,8 +12,6 @@ import {
   symbolArr,
   storageFn,
   symbolIcon,
-  storageDel,
-  colorPrefix,
   columnsData,
   downloadImg
 } from "../../utils/utils";
@@ -27,7 +22,6 @@ import {
   LineStyleComponent,
   ChartTypeComponent,
   CloudTitleComponent,
-  FileUploadComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent
@@ -37,16 +31,16 @@ import {
   CheckedGroup,
   Transparency,
   ShowGroupName,
-  InputAddonComponent,
   MultiSelectComponent,
   MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-import { handleFetchGet, handleFetchPostJson } from "../../request/request";
-import api from "../../fetch/cloudPlot";
+  handleFetchGet,
+  handleFetchPostJson,
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -79,6 +73,7 @@ const padding = { top: 60, right: 150, bottom: 60, left: 80 };
 
 export default class VFDB extends Component {
   state = {
+    yunbei_count: 5,
     tab: 0,
     error: "",
     error2: "",
@@ -249,7 +244,6 @@ export default class VFDB extends Component {
         {
           submitState: 0,
           cloudFile2: false,
-          // plot_file_path: "",
           plot_file_path2: this.props.args.path
         },
         () => {
@@ -327,7 +321,6 @@ export default class VFDB extends Component {
     obj.list.forEach((item, index) => {
       groupIndex[item.group] = index;
       symbolObj[item.group] = "circle";
-      // symbolObj[item.group] = d3.symbolCircle;
       legendClass[`.subsymbol-pca${index}`] = `.icon-pca${index}`;
       topArr.push({
         input: 0,
@@ -388,7 +381,7 @@ export default class VFDB extends Component {
   };
   // 获取示例
   sampleFn = type => {
-    handleFetchGet(api.ipca_sample)
+    handleFetchGet(cloudApi.IntePCA)
       .then(({ data }) => {
         let stateObj = {};
         if (data.code === 2000) {
@@ -528,9 +521,7 @@ export default class VFDB extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.ipca_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.IntePCA}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -578,8 +569,8 @@ export default class VFDB extends Component {
       initialData
     } = this.state;
     let arr = [];
-    let selectIndex = iconArr.findIndex((item, index) => item.checked === true);
-    initialData.forEach((item, index) => {
+    let selectIndex = iconArr.findIndex(item => item.checked === true);
+    initialData.forEach(item => {
       if (chartType === "two" && selectIndex === 1) {
         arr.push(...item.line[axisType].hull);
       } else if (chartType === "three" && selectIndex === 2) {
@@ -589,16 +580,16 @@ export default class VFDB extends Component {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
     });
-    let minX = d3.min(arr, function(d) {
+    let minX = d3.min(arr, function (d) {
       return d[0];
     });
-    let minY = d3.min(arr, function(d) {
+    let minY = d3.min(arr, function (d) {
       return d[1];
     });
-    let maxX = d3.max(arr, function(d) {
+    let maxX = d3.max(arr, function (d) {
       return d[0];
     });
-    let maxY = d3.max(arr, function(d) {
+    let maxY = d3.max(arr, function (d) {
       return d[1];
     });
 
@@ -979,10 +970,7 @@ export default class VFDB extends Component {
     let r =
       (!d3.select(".legend-pca-g path").empty() &&
         Math.ceil(
-          d3
-            .select(".legend-pca-g path")
-            .node()
-            .getBBox().width / 2
+          d3.select(".legend-pca-g path").node().getBBox().width / 2
         )) ||
       0;
     d3.selectAll(".legend-pca-g text").attr("x", r + 5);
@@ -1012,21 +1000,14 @@ export default class VFDB extends Component {
     d3.selectAll(".legend-pca-g").attr(
       "transform",
       (d, i) =>
-        `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${(i % sNumber) *
-          (lHeight + 2)})`
+        `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${
+          (i % sNumber) * (lHeight + 2)
+        })`
     );
     let svgWidth =
-      d3
-        .select(".legend-pca")
-        .node()
-        .getBBox().width > 120
+      d3.select(".legend-pca").node().getBBox().width > 120
         ? (100 *
-            (width -
-              120 +
-              d3
-                .select(".legend-pca")
-                .node()
-                .getBBox().width)) /
+            (width - 120 + d3.select(".legend-pca").node().getBBox().width)) /
             width +
           "%"
         : "100%";
@@ -1086,7 +1067,6 @@ export default class VFDB extends Component {
       .attr("class", (d, i) => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      // .attr("radius", d => symbolRadius[d.group])
       .attr("transform", (d, i) => {
         return (
           "translate(" +
@@ -1123,7 +1103,6 @@ export default class VFDB extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      // .attr("radius", d => symbolRadius[d.group])
       .attr("class", (d, i) => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
@@ -1305,7 +1284,7 @@ export default class VFDB extends Component {
   };
 
   visibilityFn = (i, bool, d) => {
-    const { chartColor, initialData, checkedArr, nameObj } = this.state;
+    const { chartColor, checkedArr, nameObj } = this.state;
     let ellipse =
       d3.select(".ellipse-pca").attr("visible") === "true" ? true : false;
     let hull = d3.select(".hull-pca").attr("visible") === "true" ? true : false;
@@ -1571,7 +1550,7 @@ export default class VFDB extends Component {
     const { startIndex, endIndex, dotSize } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(hoverR[dotSize]));
         d3.select(".svgtooltip")
           .html(
@@ -1586,44 +1565,40 @@ export default class VFDB extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(this).attr("d", d3.symbol().size(realR[dotSize]));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function(d, i) {
-        d3.select(this)
-          .attr("fill", "#000")
-          .style("font-weight", "bold");
+      .on("mouseover", function (d, i) {
+        d3.select(this).attr("fill", "#000").style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function(d, i) {
-        d3.select(this)
-          .attr("fill", "#666")
-          .style("font-weight", "normal");
+      .on("mouseout", function (d, i) {
+        d3.select(this).attr("fill", "#666").style("font-weight", "normal");
         _this.opacityFn();
       });
 
-    d3.selectAll(".legend-pca text").on("click", function(d, i) {
+    d3.selectAll(".legend-pca text").on("click", function (d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool, d);
     });
-    d3.selectAll(".legend-pca .icon-pca").on("click", function(d, i) {
+    d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool, d);
@@ -2365,7 +2340,7 @@ export default class VFDB extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.ipca, {
+    handleFetchPostJson(cloudApi.IntePCA, {
       data_file: plot_file_path,
       group_file: plot_file_path2,
       plot_param: this.saveArg()
@@ -2420,7 +2395,7 @@ export default class VFDB extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPostJson(api.ipca_update, {
+    handleFetchPut(cloudApi.IntePCA, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -2607,17 +2582,12 @@ export default class VFDB extends Component {
               fileTab={this.fileTab}
               uploadState={uploadState}
               downloadUrl={downloadUrl}
-              // uploadProps={uploadProps}
               submitState={submitState}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               showUpload={this.showUpload}
               plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              /*********** 
-               这是分割线
-                
-                *************/
               error2={error2}
               select2={select2}
               columns2={columns2}
@@ -2626,10 +2596,10 @@ export default class VFDB extends Component {
               fileTab2={this.fileTab2}
               downloadUrl2={downloadUrl2}
               uploadState2={uploadState2}
-              // uploadProps2={uploadProps2}
               isFontweight2={isFontweight2}
               showUpload2={this.showUpload2}
               plot_file_path2={plot_file_path2}
+              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

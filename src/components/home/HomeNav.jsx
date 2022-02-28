@@ -5,16 +5,20 @@ import { Icon } from "antd";
 import LoginInfo from "../common/LoginInfo";
 import { history } from "../../App";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import SigninModal from "../personalCenter/yunbei/SigninModal";
 import store from "../../redux/config/Store";
 import $ from "jquery";
 import "../../style/homeNav";
+
+const yao_img = require("../../image/invitation_gift.gif");
 
 class HomeNav extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
       login: false, //登录
-      img: ""
+      img: "",
+      visible: false
     };
   }
 
@@ -92,6 +96,10 @@ class HomeNav extends React.Component {
     });
   };
 
+  modalClick = value => {
+    this.setState({ visible: value });
+  };
+
   render() {
     const { isColor, isWhite } = this.props;
     const { messageCount } = store.getState().messageCount;
@@ -101,6 +109,10 @@ class HomeNav extends React.Component {
           isWhite ? " home-nav-white" : ""
         }`}
       >
+        <SigninModal
+          visible={this.state.visible}
+          handleCancel={() => this.modalClick(false)}
+        />
         <div className={`h-nav ${this.props.class ? this.props.class : ""}`}>
           {/* logo */}
           <Link to="/" style={{ marginLeft: "0" }}>
@@ -109,7 +121,7 @@ class HomeNav extends React.Component {
               style={{ color: isColor ? "#1D6AF2" : "#fff", fontSize: 31 }}
             />
           </Link>
-          {!this.props.isClassroom ? (
+          {/* {!this.props.isClassroom ? (
             <div
               style={{
                 paddingLeft: "20px",
@@ -142,7 +154,7 @@ class HomeNav extends React.Component {
                 </div>
               </div>
             </div>
-          ) : null}
+          ) : null} */}
           {this.props.isClassroom ? (
             <div className="classroom-button-list">
               <Link
@@ -163,9 +175,6 @@ class HomeNav extends React.Component {
               >
                 云学院
               </Link>
-              {/* <div onClick={() => this.goBack("chart")}>云图绘</div>
-              <div onClick={() => this.goBack("analysis")}>云分析</div>
-              <div onClick={() => this.goBack("classroom")}>云学院</div> */}
             </div>
           ) : null}
 
@@ -191,18 +200,60 @@ class HomeNav extends React.Component {
 
           <div className={`h-login${this.state.login ? "" : " hide"}`}>
             {/* 个人信息头像 */}
-            {/* <Popover placement="bottom" content={<div>项目中心</div>}> */}
+            <div
+              style={{
+                marginRight: 15,
+                cursor: "pointer",
+                marginTop: -2
+              }}
+            >
+              <img src={yao_img} style={{ width: "32px", height: "32px" }} />
+              <span
+                style={{
+                  color: "#ffffff",
+                  opacity: 0.8,
+                  position: "relative",
+                  top: 5,
+                  marginLeft: 4
+                }}
+              >
+                邀请有礼
+              </span>
+            </div>
+            <div
+              onClick={() => this.modalClick(true)}
+              style={{ cursor: "pointer" }}
+            >
+              <IconFontSymbol
+                icon={"icon-sign_in"}
+                style={{
+                  fontSize: "20px",
+                  marginTop: 4
+                }}
+              />
+              <span
+                style={{
+                  color: "#ffffff",
+                  opacity: 0.8,
+                  marginLeft: 5,
+                  position: "relative",
+                  top: -3
+                }}
+              >
+                签到
+              </span>
+            </div>
             <a
               style={{
                 position: "relative",
                 zIndex: 9999,
                 marginRight: 20,
+                marginLeft: 15,
                 cursor: "pointer"
               }}
               href="/project/overview"
               target="_blank"
               className={`${isColor ? " h-login-project" : ""}`}
-              // onClick={() => history.push("/project/overview")}
             >
               <IconFont
                 icon="icon-project"

@@ -1,16 +1,8 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import * as echarts from "echarts";
 import "echarts-gl";
-
-import $ from "jquery";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -18,52 +10,31 @@ import {
 } from "../../request/request";
 import {
   storageFn,
-  downloadImg,
   columnsData,
   familyStaticArr,
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
-  SingleCheckbox,
   SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
-  discreteColorsArr,
   gradientColorsArr,
   ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
   CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
-  discreteColorsCollection,
   PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
-  gradientColorsCollectionOther,
-  MultiCheckedIconOtherComponent
+  gradientColorsCollectionOther
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  MultiSelectComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
+import $ from "jquery";
 const { Panel } = Collapse;
 
 let timer = null;
@@ -109,6 +80,7 @@ const blurObj = {
 };
 export default class SurfacePlot extends Component {
   state = {
+    yunbei_count: 0,
     tab: 0,
     error: "",
     update: false,
@@ -208,7 +180,7 @@ export default class SurfacePlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=Surface3DPlot")
+    handleFetchGet(cloudApi.Surface3DPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -316,9 +288,7 @@ export default class SurfacePlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.Surface3DPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -367,9 +337,8 @@ export default class SurfacePlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.Surface3DPlot, {
       data_file: plot_file_path,
-      plot_name: "Surface3DPlot",
       plot_param: {
         ...this.saveArg()
       }
@@ -414,7 +383,7 @@ export default class SurfacePlot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.Surface3DPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -817,11 +786,6 @@ export default class SurfacePlot extends Component {
       wireframe_opacity,
       wireframe_shading,
 
-      main_title,
-      main_title_font,
-      main_title_size,
-      main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -917,6 +881,7 @@ export default class SurfacePlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

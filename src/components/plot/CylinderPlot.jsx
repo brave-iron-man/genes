@@ -1,49 +1,29 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
-import $ from "jquery";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import {
-  storageFn,
-  storageDel,
-  colorPrefix,
-  downloadImg,
-  columnsData,
-  cloudPlotMsgSuccess
-} from "../../utils/utils";
+import { storageFn, downloadImg, columnsData } from "../../utils/utils";
 import {
   NodeSizeInput,
-  heatMapColors,
-  SliderComponent,
-  heatMapColorsArr,
   TooltipComponent,
   ThemeSetComponent,
   ChartTypeComponent,
   CloudTitleComponent,
   FileUploadComponent,
-  WidthHeightComponent,
   CustomColorComponent,
-  ChartColorsComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  RadioWordwrap,
-  InputAddonComponent,
-  MultiCheckboxComponent
-} from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 
 const { Panel } = Collapse;
@@ -71,6 +51,7 @@ const downloadArr = [
 
 export default class CylinderPlot extends Component {
   state = {
+    yunbei_count: 5,
     tab: 0,
     error: "",
     project_id: "",
@@ -169,7 +150,7 @@ export default class CylinderPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=CylinderPlot")
+    handleFetchGet(cloudApi.CylinderPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -242,9 +223,7 @@ export default class CylinderPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.CylinderPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -615,8 +594,7 @@ export default class CylinderPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
-      plot_name: "CylinderPlot",
+    handleFetchPostJson(cloudApi.CylinderPlot, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -660,7 +638,7 @@ export default class CylinderPlot extends Component {
   updateFn = () => {
     const { project_id, plot_data } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.CylinderPlot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -745,7 +723,6 @@ export default class CylinderPlot extends Component {
                   position: "absolute",
                   top: 40,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 60px)",
                   overflow: "auto"
                 }}
@@ -774,6 +751,7 @@ export default class CylinderPlot extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

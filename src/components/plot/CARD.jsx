@@ -1,6 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
-
+import { Tabs, Collapse, Icon, message } from "antd";
 import TableComponent from "../common/analysisCommon/TableComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
@@ -9,16 +8,9 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce,
-  removeColPickMethod
+  debounce
 } from "../../utils/tableMethods";
-import {
-  columnsData,
-  storageFn,
-  storageDel,
-  colorPrefix,
-  cloudPlotMsgSuccess
-} from "../../utils/utils";
+import { storageFn, cloudPlotMsgSuccess } from "../../utils/utils";
 import {
   TooltipComponent,
   CloudTitleComponent,
@@ -26,17 +18,18 @@ import {
   CloudUpdateComponent
 } from "./../common/plotCommon/PlotComponent";
 import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
-  AdjustmentContainer,
-  ItemListContainer
-} from "../common/plotCommon/AdjustmentContainer";
-import { handleFetchGet, handleFetchPostJson } from "../../request/request";
+  handleFetchGet,
+  handleFetchPostJson,
+  handleFetchPut
+} from "../../request/request";
 import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 const aRe = /^(0|(0\.[0-9]?)|1)$/;
 const iRe = /^(0|([1-9][0-9]?)|100)$/;
-const eRe =
-  /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
+const eRe = /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 let timer = null;
@@ -88,8 +81,10 @@ const inputArr = [
     placeholder: "取值范围[0, 1]"
   }
 ];
+
 export default class VFDB extends Component {
   state = {
+    yunbei_count: 50,
     tab: 0,
     error: "",
     textarea: "",
@@ -160,7 +155,7 @@ export default class VFDB extends Component {
     this.setState({
       loading: true
     });
-    handleFetchGet(api.card_sample)
+    handleFetchGet(cloudApi.CARD)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
@@ -228,9 +223,7 @@ export default class VFDB extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(api.card_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.CARD}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
@@ -461,7 +454,7 @@ export default class VFDB extends Component {
       submitState: 1,
       submitTxt: "分析中..."
     });
-    handleFetchPostJson(api.card, {
+    handleFetchPostJson(cloudApi.CARD, {
       data_file: plot_file_path,
       plot_param: {
         ...this.paramsFn()
@@ -471,7 +464,6 @@ export default class VFDB extends Component {
         if (data.code === 2000) {
           history.replace(location.pathname);
           this.setState({
-            // tab: 1,
             updateState: 3,
             project_id: data.project_id,
             updateTitle: "项目运行成功后方可点击！"
@@ -484,7 +476,6 @@ export default class VFDB extends Component {
           {
             submitState: 0,
             submitTxt: "提交分析"
-            // submitState: data.code === 2000 ? 2 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -513,7 +504,7 @@ export default class VFDB extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPostJson(api.card_update, {
+    handleFetchPut(cloudApi.CARD, {
       project_id,
       plot_param: {
         ...this.paramsFn()
@@ -629,6 +620,7 @@ export default class VFDB extends Component {
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
               acceptTypeArr={[".fas", ".fasta", ".faa"]}
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

@@ -25,8 +25,13 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const { Option } = Select;
@@ -55,6 +60,7 @@ export default class Abundance extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      yunbei_count: 3,
       downloadUrl: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -178,34 +184,32 @@ export default class Abundance extends Component {
         () => {
           handleFetchPostJson(api.select_pdata, {
             select_path: this.props.args.path
-          })
-            .then(res => {
-              if (res.data.code === 2000) {
-                if (this.ready) {
-                  var data = columnsData(res.data);
-                  this.setState(
-                    {
-                      plot_file_path: res.data.data_path,
-                      isFontweight: true,
-                      columns: data.columns,
-                      data: data.data,
-                      error: "文件上传成功",
-                      submitState: 0,
-                      uploadState: true
-                    },
-                    () => {
-                      timer = setTimeout(() => {
-                        this.setState({
-                          uploadState: false,
-                          error: ""
-                        });
-                      }, 3000);
-                    }
-                  );
-                }
+          }).then(res => {
+            if (res.data.code === 2000) {
+              if (this.ready) {
+                var data = columnsData(res.data);
+                this.setState(
+                  {
+                    plot_file_path: res.data.data_path,
+                    isFontweight: true,
+                    columns: data.columns,
+                    data: data.data,
+                    error: "文件上传成功",
+                    submitState: 0,
+                    uploadState: true
+                  },
+                  () => {
+                    timer = setTimeout(() => {
+                      this.setState({
+                        uploadState: false,
+                        error: ""
+                      });
+                    }, 3000);
+                  }
+                );
               }
-            })
-            .catch(err => {});
+            }
+          });
         }
       );
     }
@@ -289,37 +293,32 @@ export default class Abundance extends Component {
   };
   //示例文件
   sampleFn = index => {
-    var param = {
-      plot_type: "AbundancePlot"
-    };
-    handleFetchGet(`${api.samplefile}?plot_type=AbundancePlot`, param)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            this.setState({
-              error: "",
-              downloadUrl: res.data.sample_file_path,
-              submitState: 0,
-              data: data.data,
-              columns: data.columns,
-              plot_file_path: res.data.sample_file_path,
-              isFontweight: index === 3 ? true : false
-            });
-            if (index !== 3) {
-              this.setState({
-                project_path: res.data.sample_png_path
-              });
-            }
-          }
-        } else {
+    handleFetchGet(cloudApi.AbundancePlot_other).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var data = columnsData(res.data);
           this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
+            error: "",
+            downloadUrl: res.data.sample_file_path,
+            submitState: 0,
+            data: data.data,
+            columns: data.columns,
+            plot_file_path: res.data.sample_file_path,
+            isFontweight: index === 3 ? true : false
           });
+          if (index !== 3) {
+            this.setState({
+              project_path: res.data.sample_png_path
+            });
+          }
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   // 图标数据
@@ -495,44 +494,42 @@ export default class Abundance extends Component {
     if (file.file.status === "done") {
       const formData = new FormData();
       formData.append("localfile", file.file.originFileObj);
-      handleFetchPostJson(api.uploadlocal, formData)
-        .then(res => {
-          if (res.data.code === 2000) {
-            if (this.ready) {
-              var data = columnsData(res.data);
-              this.setState(
-                {
-                  plot_file_path: res.data.file_save_path,
-                  isFontweight: true,
-                  columns: data.columns,
-                  data: data.data,
-                  error: "文件上传成功",
-                  submitState: 0,
-                  uploadState: true
-                },
-                () => {
-                  timer = setTimeout(() => {
-                    this.setState({
-                      uploadState: false,
-                      error: ""
-                    });
-                  }, 3000);
-                }
-              );
-            }
-          } else {
-            this.setState({
-              error:
-                (res &&
-                  res.data &&
-                  (res.data.message ||
-                    (res.data.non_field_errors &&
-                      res.data.non_field_errors[0]))) ||
-                "文件格式有问题，请重新上传！"
-            });
+      handleFetchPostJson(api.uploadlocal, formData).then(res => {
+        if (res.data.code === 2000) {
+          if (this.ready) {
+            var data = columnsData(res.data);
+            this.setState(
+              {
+                plot_file_path: res.data.file_save_path,
+                isFontweight: true,
+                columns: data.columns,
+                data: data.data,
+                error: "文件上传成功",
+                submitState: 0,
+                uploadState: true
+              },
+              () => {
+                timer = setTimeout(() => {
+                  this.setState({
+                    uploadState: false,
+                    error: ""
+                  });
+                }, 3000);
+              }
+            );
           }
-        })
-        .catch(err => {});
+        } else {
+          this.setState({
+            error:
+              (res &&
+                res.data &&
+                (res.data.message ||
+                  (res.data.non_field_errors &&
+                    res.data.non_field_errors[0]))) ||
+              "文件格式有问题，请重新上传！"
+          });
+        }
+      });
     } else if (file.file.status === "error") {
       this.setState({
         error: "文件上传失败"
@@ -604,7 +601,7 @@ export default class Abundance extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.abundanceplot, this.paramsFn())
+    handleFetchPostJson(cloudApi.AbundancePlot_other, this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -617,7 +614,6 @@ export default class Abundance extends Component {
           } else {
             message.error(res.data.message);
           }
-          // this.props.args.notifyFn(1, res.data.message);
         } else {
           if (this.ready) {
             storageFn("tabAbu", 1);
@@ -643,7 +639,7 @@ export default class Abundance extends Component {
           }
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           submitState: 0,
           submitTxt: "提交绘图"
@@ -662,36 +658,34 @@ export default class Abundance extends Component {
       { project_path: this.state.project_path },
       this.paramsFn()
     );
-    handleFetchPostJson(api.update_abundance, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var d = new Date();
-            this.setState(
-              {
-                updateState: 2,
-                zoomInState: true,
-                updateTxt: "更新绘图",
-                project_path:
-                  res.data.output_filepath + "?random=" + d.toUTCString()
-              },
-              () => {
-                this.saveArg();
-              }
-            );
-            this.props.args.zoomInFn(
-              1,
-              res.data.output_filepath + "?random=" + d.toUTCString()
-            );
-          }
-        } else {
-          this.setState({
-            updateState: 2,
-            updateTxt: "更新绘图"
-          });
+    handleFetchPut(cloudApi.AbundancePlot_other, params).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var d = new Date();
+          this.setState(
+            {
+              updateState: 2,
+              zoomInState: true,
+              updateTxt: "更新绘图",
+              project_path:
+                res.data.output_filepath + "?random=" + d.toUTCString()
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+          this.props.args.zoomInFn(
+            1,
+            res.data.output_filepath + "?random=" + d.toUTCString()
+          );
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          updateState: 2,
+          updateTxt: "更新绘图"
+        });
+      }
+    });
   };
 
   render() {
@@ -715,80 +709,65 @@ export default class Abundance extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (
-                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
-                storageAll
-              ) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.uploadlocal, formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      if (this.ready) {
-                        let data = columnsData(res.data);
-                        this.setState(
-                          {
-                            plot_file_path: res.data.file_save_path,
-                            isFontweight: true,
-                            columns: data.columns,
-                            data: data.data,
-                            error: "文件上传成功",
-                            submitState: 0,
-                            uploadState: true
-                          },
-                          () => {
-                            timer = setTimeout(() => {
-                              this.setState({
-                                uploadState: false,
-                                error: ""
-                              });
-                            }, 3000);
-                          }
-                        );
-                      }
-                    } else {
-                      this.setState({
-                        error:
-                          (res &&
-                            res.data &&
-                            (res.data.message ||
-                              (res.data.non_field_errors &&
-                                res.data.non_field_errors[0]))) ||
-                          "文件格式有问题，请重新上传！"
-                      });
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson(api.uploadlocal, formData)
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    if (this.ready) {
+                      let data = columnsData(res.data);
+                      this.setState(
+                        {
+                          plot_file_path: res.data.file_save_path,
+                          isFontweight: true,
+                          columns: data.columns,
+                          data: data.data,
+                          error: "文件上传成功",
+                          submitState: 0,
+                          uploadState: true
+                        },
+                        () => {
+                          timer = setTimeout(() => {
+                            this.setState({
+                              uploadState: false,
+                              error: ""
+                            });
+                          }, 3000);
+                        }
+                      );
                     }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
+                  } else {
+                    this.setState({
+                      error:
+                        (res &&
+                          res.data &&
+                          (res.data.message ||
+                            (res.data.non_field_errors &&
+                              res.data.non_field_errors[0]))) ||
+                        "文件格式有问题，请重新上传！"
+                    });
+                  }
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
       }
     };
     return (
@@ -796,9 +775,6 @@ export default class Abundance extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            {/* <div className="title">
-              丰度图
-            </div> */}
             <CloudTitleComponent
               title="丰度图"
               helpBool={true}
@@ -847,8 +823,6 @@ export default class Abundance extends Component {
               select={this.state.select}
               fileTab={this.fileTab}
               uploadProps={uploadProps}
-              // beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
               fileState={this.state.fileState}
               uploadState={this.state.uploadState}
               error={this.state.error}
@@ -858,9 +832,9 @@ export default class Abundance extends Component {
               submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
+              yunbei_count={this.state.yunbei_count}
             />
 
-            {/*分界线*/}
             <AdjustmentContainer tab={this.state.tabAbu}>
               <ul className="tab-right-ul">
                 <ChartSet

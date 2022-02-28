@@ -193,7 +193,7 @@ class LoginInfo extends Component {
                     : this.state.money}
                 </span>
               </div>
-              <div
+              {/* <div
                 onClick={this.signFn}
                 className={`h-money-item2${
                   this.props.userInfo
@@ -212,7 +212,7 @@ class LoginInfo extends Component {
                   : this.state.sign
                   ? "已签到"
                   : "签到"}
-              </div>
+              </div> */}
             </div>
             <div
               // onClick={this.goBackend}

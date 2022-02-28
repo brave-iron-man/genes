@@ -49,7 +49,7 @@ class LogResNav extends React.Component {
                 className="bn-logo"
               /> */}
           </Link>
-          <div
+          {/* <div
             style={{
               paddingLeft: "20px",
               flexGrow: 1,
@@ -80,7 +80,7 @@ class LogResNav extends React.Component {
                 </p>
               </div>
             </div>
-          </div>
+          </div> */}
           {/* <img
             src={require("./../../logo_2.svg")}
             alt=""

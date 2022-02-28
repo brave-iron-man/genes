@@ -48,12 +48,31 @@
       }
     }
     .list-detail {
+      .top-range-container {
+        margin-top: 20px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+      }
       .ant-tabs-bar {
         border-bottom: none;
+      }
+      .bottom-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .left-delete {
+        position: relative;
+        top: 6px;
+        padding-left: 20px;
       }
       .pagination-container {
         margin-top: 20px;
         text-align: right;
+      }
+      .ant-table-filter-icon {
+        left: 75px !important;
       }
     }
   }
@@ -183,6 +202,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        padding: 0 20px;
+        border-radius: 2px;
         .left-img {
           display: flex;
           align-items: center;
@@ -237,5 +258,15 @@
         }
       }
     }
+  }
+}
+
+.new-table-filter-dropdown {
+  div {
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  div:hover {
+    background: #e6f7ff;
   }
 }

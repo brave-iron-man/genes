@@ -38,6 +38,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const imageArr = [
@@ -61,6 +62,7 @@ class HexagonPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      yunbei_count: 2,
       downloadUrl: "",
       project_id: "",
       tab: 0,
@@ -150,9 +152,7 @@ class HexagonPlot extends Component {
       yaxisParam: yaxisParam,
       legendParam: legendParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.HexagonHeatmap}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
@@ -281,38 +281,36 @@ class HexagonPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=HexagonHeatmap").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0,
-              chartData: res.data.json.chartData || []
-            },
-            () => {
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet(cloudApi.HexagonHeatmap).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            chartData: res.data.json.chartData || []
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -534,7 +532,7 @@ class HexagonPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+    handleFetchPostJson(cloudApi.HexagonHeatmap, this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
           this.setState(
@@ -581,7 +579,6 @@ class HexagonPlot extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "HexagonHeatmap";
     } else {
       params.project_id = project_id;
     }
@@ -611,7 +608,7 @@ class HexagonPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.HexagonHeatmap, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -795,6 +792,7 @@ class HexagonPlot extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
+              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

@@ -1,16 +1,7 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
-import $ from "jquery";
-
+import { Collapse, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import {
-  storageFn,
-  storageDel,
-  downloadImg,
-  colorPrefix,
-  columnsData,
-  cloudPlotMsgSuccess
-} from "../../utils/utils";
+import { storageFn, downloadImg, columnsData } from "../../utils/utils";
 import {
   SliderComponent,
   TooltipComponent,
@@ -25,21 +16,17 @@ import {
 } from "./../common/plotCommon/PlotComponent";
 import {
   valueArr,
-  Transparency,
-  InputAddonComponent,
   MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import sankeyApi from "../../fetch/cloudPlot";
 import fetch from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
 import { history } from "../../App";
 import "../../utils/d3.v3.min.js";
 import "../../utils/sankey.js";
@@ -71,15 +58,12 @@ const downloadArr = [
   }
 ];
 // const density = 0.5;
-const fixedlayout = [];
-const minnodewidth = 50;
 const paddingmultiplier = 100;
-const parallelrendering = false;
 const formatNumber = d3.format(",.0f");
 const format2Number = d3.format(",.2f");
 const format1Number = d3.format(",.1f");
 const format3Number = d3.format(",.3f");
-const nodeLinkFormat = function(format, value) {
+const nodeLinkFormat = function (format, value) {
   if (format == 0) return formatNumber(value);
   if (format == 1) return format1Number(value);
   if (format == 2) return format2Number(value);
@@ -87,6 +71,7 @@ const nodeLinkFormat = function(format, value) {
 };
 export default class SankeyPlot extends Component {
   state = {
+    yunbei_count: 5,
     tab: 0,
     width: 0,
     height: 0,
@@ -209,8 +194,7 @@ export default class SankeyPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(sankeyApi.common_sample + "?plot_type=SankeyPlot")
-      // handleFetchGet(sankeyApi.sankey_sample)
+    handleFetchGet(cloudApi.SankeyPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -283,10 +267,7 @@ export default class SankeyPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(sankeyApi.common_result, {
-      // handleFetchPostJson(sankeyApi.sankey_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.SankeyPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -600,10 +581,7 @@ export default class SankeyPlot extends Component {
 
     const path = sankey.reversibleLink();
 
-    sankey
-      .nodes(data.nodes)
-      .links(data.links)
-      .layout(500);
+    sankey.nodes(data.nodes).links(data.links).layout(500);
 
     let g = svg
       .append("g")
@@ -613,7 +591,7 @@ export default class SankeyPlot extends Component {
       .enter()
       .append("g")
       .attr("class", "link")
-      .sort(function(j, i) {
+      .sort(function (j, i) {
         return i.dy - j.dy;
       });
 
@@ -627,7 +605,7 @@ export default class SankeyPlot extends Component {
       .append("path") //path2
       .attr("d", path(2));
 
-    g.attr("fill", function(i, index) {
+    g.attr("fill", function (i, index) {
       if (i.fill) return i.fill;
       else if (i.source.fill) return i.source.fill;
       else {
@@ -640,14 +618,14 @@ export default class SankeyPlot extends Component {
       }
     })
       .attr("opacity", opacity)
-      .on("mouseover", function(d) {
+      .on("mouseover", function (d) {
         d3.select(this).style("opacity", 0.7);
       })
-      .on("mouseout", function(d) {
+      .on("mouseout", function (d) {
         d3.select(this).style("opacity", opacity);
       })
       .append("title") //link
-      .text(function(i) {
+      .text(function (i) {
         return (
           i.source.name +
           " → " +
@@ -665,27 +643,27 @@ export default class SankeyPlot extends Component {
       .enter()
       .append("g")
       .attr("class", "node")
-      .attr("transform", function(i) {
+      .attr("transform", function (i) {
         return "translate(" + i.x + "," + i.y + ")";
       })
       .call(
         d3.behavior
           .drag()
-          .origin(function(i) {
+          .origin(function (i) {
             return i;
           })
-          .on("dragstart", function() {
+          .on("dragstart", function () {
             this.parentNode.appendChild(this);
           })
           .on("drag", b)
       );
 
     c.append("rect") //node
-      .attr("height", function(i) {
+      .attr("height", function (i) {
         return i.dy;
       })
       .attr("width", sankey.nodeWidth())
-      .style("fill", function(i, index) {
+      .style("fill", function (i, index) {
         if (i.fill) return (i.color = i.fill);
         else {
           return (i.color =
@@ -703,42 +681,42 @@ export default class SankeyPlot extends Component {
       // .style("stroke", function(i) {
       //   return d3.rgb(i.color).darker(2);
       // })
-      .on("mouseover", function(d) {
+      .on("mouseover", function (d) {
         svg
           .selectAll(".link")
-          .filter(function(l) {
+          .filter(function (l) {
             return l.source == d || l.target == d;
           })
           .transition()
           .style("opacity", 0.7);
       })
-      .on("mouseout", function(d) {
+      .on("mouseout", function (d) {
         svg
           .selectAll(".link")
-          .filter(function(l) {
+          .filter(function (l) {
             return l.source == d || l.target == d;
           })
           .transition()
           .style("opacity", opacity);
       })
-      .on("dblclick", function(d) {
+      .on("dblclick", function (d) {
         svg
           .selectAll(".link")
-          .filter(function(l) {
+          .filter(function (l) {
             return l.target == d;
           })
-          .attr("display", function() {
+          .attr("display", function () {
             if (d3.select(this).attr("display") == "none") return "inline";
             else return "none";
           });
       })
       .append("title")
-      .text(function(i) {
+      .text(function (i) {
         return i.name + "\n" + nodeLinkFormat(linkValue, i.value);
       });
     c.append("text") //node
       .attr("x", -6)
-      .attr("y", function(i) {
+      .attr("y", function (i) {
         return i.dy / 2;
       })
       .attr("dy", ".35em")
@@ -746,14 +724,14 @@ export default class SankeyPlot extends Component {
       .attr("font-size", l_title_size + "px")
       .attr("font-family", l_title_font)
       .attr("fill", l_title_color)
-      .text(function(i) {
+      .text(function (i) {
         if (chartStyleArr[1].checked) {
           return i.name;
         } else {
           return "";
         }
       })
-      .filter(function(i) {
+      .filter(function (i) {
         return i.x < width / 2;
       })
       .attr("x", 6 + sankey.nodeWidth())
@@ -761,35 +739,35 @@ export default class SankeyPlot extends Component {
     if (chartStyleArr[2].checked)
       c.append("text")
         .attr("x", -6)
-        .attr("y", function(i) {
+        .attr("y", function (i) {
           return i.dy / 2 + 20;
         })
         .attr("dy", ".35em")
         .attr("text-anchor", "end")
         .attr("font-size", "16px")
-        .text(function(i) {
+        .text(function (i) {
           return (
             "→ " + i.targetLinks.length + " | " + i.sourceLinks.length + " →"
           );
         })
-        .filter(function(i) {
+        .filter(function (i) {
           return i.x < width / 2;
         })
         .attr("x", 6 + sankey.nodeWidth())
         .attr("text-anchor", "start");
 
     c.append("text") //node
-      .attr("x", function(i) {
+      .attr("x", function (i) {
         return -i.dy / 2;
       })
-      .attr("y", function(i) {
+      .attr("y", function (i) {
         return i.dx / 2 + 3;
       })
       .attr("transform", "rotate(270)")
       .attr("text-anchor", "middle")
       .attr("font-family", l_text_font)
       .attr("font-size", l_text_size + "px")
-      .text(function(i) {
+      .text(function (i) {
         if (chartStyleArr[0].checked) {
           // if (i.dy > minnodewidth && chartStyleArr[0].checked) {
           return nodeLinkFormat(nodeValue, i.value);
@@ -896,9 +874,7 @@ export default class SankeyPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(sankeyApi.common_plot, {
-      // handleFetchPostJson(sankeyApi.sankey, {
-      plot_name: "SankeyPlot",
+    handleFetchPostJson(cloudApi.SankeyPlot, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -912,10 +888,6 @@ export default class SankeyPlot extends Component {
               project_id: data.project_id
             },
             () => {
-              // if (!data.plot_data.list || !data.plot_data.list.length) {
-              //   message.error("暂无数据！");
-              //   return;
-              // }
               this.draw();
             }
           );
@@ -946,8 +918,7 @@ export default class SankeyPlot extends Component {
   updateFn = () => {
     const { project_id, plotData } = this.state;
     if (!project_id) return;
-    handleFetchPut(sankeyApi.common_plot, {
-      // handleFetchPut(sankeyApi.sankey, {
+    handleFetchPut(cloudApi.SankeyPlot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -1057,6 +1028,7 @@ export default class SankeyPlot extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

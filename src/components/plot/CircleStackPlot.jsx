@@ -1,15 +1,9 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import Highcharts from "highcharts";
 import HighchartsMore from "highcharts/highcharts-more";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -23,42 +17,24 @@ import {
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
   SingleCheckbox,
-  SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
   discreteColorsArr,
   ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
-  CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
-  MultiCheckedIconOtherComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 HighchartsMore(Highcharts);
@@ -76,6 +52,7 @@ const blurObj = {
 
 export default class CircleStackPlot extends Component {
   state = {
+    yunbei_count: 3,
     tab: 0,
     error: "",
     project_id: "",
@@ -162,7 +139,7 @@ export default class CircleStackPlot extends Component {
   // 示例接口
   sampleFn = type => {
     let { colorArr } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=CircleStackPlot")
+    handleFetchGet(cloudApi.CircleStackPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -271,9 +248,7 @@ export default class CircleStackPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.CircleStackPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -325,9 +300,8 @@ export default class CircleStackPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.CircleStackPlot, {
       data_file: plot_file_path,
-      plot_name: "CircleStackPlot",
       plot_param: {
         ...this.saveArg()
       }
@@ -376,7 +350,7 @@ export default class CircleStackPlot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.CircleStackPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -733,9 +707,7 @@ export default class CircleStackPlot extends Component {
             bubblePadding: Number(bubblePadding),
             gravitationalConstant: 0.02,
             splitSeries: Number(splitSeries),
-            // seriesInteraction: true,
             dragBetweenSeries: true
-            // parentNodeLimit: false,
           },
           dataLabels: {
             enabled: label_enable,
@@ -881,6 +853,7 @@ export default class CircleStackPlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}
@@ -962,8 +935,6 @@ export default class CircleStackPlot extends Component {
                   <NodeSizeInput
                     endMax={100}
                     step={0.1}
-                    // startMin={0.1}
-                    // sliderMin={0.1}
                     sliderMax={100}
                     labelName="气泡缩放"
                     sliderValue={Number(zoom)}

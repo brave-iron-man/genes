@@ -1,49 +1,31 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import * as d3 from "d3";
-import $ from "jquery";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   storageFn,
-  storageDel,
-  colorPrefix,
   downloadImg,
   columnsData,
-  gradienLineColors,
-  cloudPlotMsgSuccess
+  gradienLineColors
 } from "../../utils/utils";
 import {
-  NodeSizeInput,
-  heatMapColors,
-  SliderComponent,
-  heatMapColorsArr,
   TooltipComponent,
   ThemeSetComponent,
-  ChartTypeComponent,
   CloudTitleComponent,
   FileUploadComponent,
-  WidthHeightComponent,
-  CustomColorComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  RadioWordwrap,
-  InputAddonComponent,
-  MultiCheckboxComponent
-} from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 
 const { Panel } = Collapse;
@@ -110,6 +92,7 @@ const colorArrIcon = [
 ];
 export default class TimeLinePlot extends Component {
   state = {
+    yunbei_count: 2,
     tab: 0,
     error: "",
     width: 0,
@@ -204,7 +187,7 @@ export default class TimeLinePlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=TimeLinePlot")
+    handleFetchGet(cloudApi.TimeLinePlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -277,9 +260,7 @@ export default class TimeLinePlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.TimeLinePlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -451,7 +432,7 @@ export default class TimeLinePlot extends Component {
   };
 
   dataFn = (arr, first, second) => {
-    let total = arr.reduce(function(prev, curr) {
+    let total = arr.reduce(function (prev, curr) {
       return prev + curr;
     });
     let one = Math.floor((arr[0] / total) * 100);
@@ -503,11 +484,11 @@ export default class TimeLinePlot extends Component {
       (this.id = e), (this.href = new URL(`#${e}`, location) + "");
     }
     var $e = 0;
-    ke.prototype.toString = function() {
+    ke.prototype.toString = function () {
       return "url(" + this.href + ")";
     };
     const DOM = {
-      uid: function(e) {
+      uid: function (e) {
         return new ke("O-" + (null == e ? "" : e + "-") + ++$e);
       }
     };
@@ -542,10 +523,7 @@ export default class TimeLinePlot extends Component {
         .call(d3.axisLeft(y))
         .call(g => g.select(".domain").remove())
         .call(g =>
-          g
-            .select(".tick:last-of-type text")
-            .append("tspan")
-            .text(data.y)
+          g.select(".tick:last-of-type text").append("tspan").text(data.y)
         );
 
     const line = d3
@@ -590,10 +568,7 @@ export default class TimeLinePlot extends Component {
       d3.select(".xAxis").attr("text-anchor", "middle");
     }
 
-    var xAxisObj = d3
-      .select(".xAxis")
-      .node()
-      .getBBox();
+    var xAxisObj = d3.select(".xAxis").node().getBBox();
 
     svg
       .append("g")
@@ -604,10 +579,7 @@ export default class TimeLinePlot extends Component {
       .attr("font-family", y_text_font)
       .attr("fill", y_text_color);
 
-    var yAxisObj = d3
-      .select(".yAxis")
-      .node()
-      .getBBox();
+    var yAxisObj = d3.select(".yAxis").node().getBBox();
 
     svg
       .append("linearGradient")
@@ -655,15 +627,9 @@ export default class TimeLinePlot extends Component {
       .attr("fill", y_title_color)
       .attr("text-anchor", "middle");
 
-    var xAxisTitleObj = d3
-      .select(".xAxis-title")
-      .node()
-      .getBBox();
+    var xAxisTitleObj = d3.select(".xAxis-title").node().getBBox();
 
-    var yAxisTitleObj = d3
-      .select(".yAxis-title")
-      .node()
-      .getBBox();
+    var yAxisTitleObj = d3.select(".yAxis-title").node().getBBox();
 
     var xT = 0;
     var yT = 0;
@@ -690,11 +656,9 @@ export default class TimeLinePlot extends Component {
 
     d3.select(".xAxis-title").attr(
       "transform",
-      `translate(${(xAxisObj.width +
-        yAxisObj.width +
-        yAxisTitleObj.height +
-        10) /
-        2}, ${xAxisObj.height + yAxisObj.height + 15})`
+      `translate(${
+        (xAxisObj.width + yAxisObj.width + yAxisTitleObj.height + 10) / 2
+      }, ${xAxisObj.height + yAxisObj.height + 15})`
     );
 
     d3.select(".yAxis-title")
@@ -706,10 +670,7 @@ export default class TimeLinePlot extends Component {
         })`
       );
 
-    var pathObj = d3
-      .select(".path")
-      .node()
-      .getBBox();
+    var pathObj = d3.select(".path").node().getBBox();
 
     svg
       .attr(
@@ -785,8 +746,7 @@ export default class TimeLinePlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
-      plot_name: "TimeLinePlot",
+    handleFetchPostJson(cloudApi.TimeLinePlot, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -833,7 +793,7 @@ export default class TimeLinePlot extends Component {
   updateFn = () => {
     const { project_id, plot_data } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.TimeLinePlot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -943,6 +903,7 @@ export default class TimeLinePlot extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

@@ -1,21 +1,8 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import * as echarts from "echarts";
-// import echarts from "echarts/lib/echarts";
-// import "echarts/lib/chart/parallel";
-// import "echarts/src/component/tooltip";
-// // import "echarts/lib/component/toolbox";
-// import "echarts/lib/component/title";
-// import "echarts/lib/component/legend";
-
-import $ from "jquery";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -29,9 +16,7 @@ import {
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
-  SingleCheckbox,
   SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
@@ -40,33 +25,18 @@ import {
   CloudTitleComponent,
   ChartColorsComponent,
   CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
   PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
   MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  MultiSelectComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { MultiSelectComponent } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
+import $ from "jquery";
 const { Panel } = Collapse;
 
 let timer = null;
@@ -131,6 +101,7 @@ const blurObj = {
 };
 export default class ParallelPlot extends Component {
   state = {
+    yunbei_count: 1,
     tab: 0,
     error: "",
     update: false,
@@ -228,7 +199,7 @@ export default class ParallelPlot extends Component {
   // 示例接口
   sampleFn = type => {
     let { colorsArr } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=ParallelPlot")
+    handleFetchGet(cloudApi.ParallelPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -238,7 +209,6 @@ export default class ParallelPlot extends Component {
               submitState: 0,
               columns: tableObj.columns,
               dataSource: tableObj.data,
-              // plot_data: data.json.plot_data,
               plot_file_path: data.data.data_path,
               ...this.dataFn(
                 data.json.plot_data.data,
@@ -341,9 +311,7 @@ export default class ParallelPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.ParallelPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -398,9 +366,8 @@ export default class ParallelPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.ParallelPlot, {
       data_file: plot_file_path,
-      plot_name: "ParallelPlot",
       plot_param: {
         ...this.saveArg()
       }
@@ -452,7 +419,7 @@ export default class ParallelPlot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.ParallelPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -1043,6 +1010,7 @@ export default class ParallelPlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

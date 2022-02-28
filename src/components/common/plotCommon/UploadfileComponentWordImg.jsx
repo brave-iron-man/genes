@@ -3,6 +3,7 @@ import { Input, Upload, message } from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
+import YunbeiCountContainer from "./YunbeiCountContainer";
 const { TextArea } = Input;
 
 class UploadfileComponentWord extends Component {
@@ -231,6 +232,7 @@ class UploadfileComponentWord extends Component {
         {/* 提交绘图 */}
 
         <div className="submit-box">
+          <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
           <div
             onClick={this.submitImg}
             className={`submit${

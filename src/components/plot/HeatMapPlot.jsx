@@ -37,7 +37,12 @@ import {
   getTokenFn,
   downloadArr
 } from "../common/analysisCommon/FormComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 
@@ -47,6 +52,7 @@ class HeatMapPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      yunbei_count: 10,
       downloadUrl: "",
       downloadUrl2: "",
       project_id: "",
@@ -209,9 +215,7 @@ class HeatMapPlot extends Component {
       yaxisParam: yaxisParam,
       legendParam: legendParam
     };
-    handleFetchPostJson("plot/preview_iheatmap/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.InteHeatMap}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           group_file = res.data.group_file,
@@ -475,7 +479,7 @@ class HeatMapPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("plot/iheatmap_sample/").then(res => {
+    handleFetchGet(cloudApi.InteHeatMap).then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.data.show_data };
         let data_origin2 = { show_data: res.data.group.show_group };
@@ -637,7 +641,7 @@ class HeatMapPlot extends Component {
   };
 
   submitFn = () => {
-    handleFetchPostJson("plot/iheatmap/", this.paramsFn()).then(res => {
+    handleFetchPostJson(cloudApi.InteHeatMap, this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         if (res.data.plot_data.error_info) {
           message.error(res.data.plot_data.error_info);
@@ -747,7 +751,7 @@ class HeatMapPlot extends Component {
       }
     );
     params.plot_param = plot_param;
-    handleFetchPostJson("plot/update_iheatmap/", params).then(res => {
+    handleFetchPut(cloudApi.InteHeatMap, params).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
       } else {
@@ -2431,6 +2435,7 @@ class HeatMapPlot extends Component {
               data2={dataSource2}
               isFontweight2={isFontweight2}
               isHeatmap={true}
+              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

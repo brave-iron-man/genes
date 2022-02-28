@@ -1,28 +1,118 @@
 import React, { Component } from "react";
-import { Modal } from "antd";
+import { Modal, message } from "antd";
 import { IconFontSymbol, IconFont } from "../../common/IconFontComponent";
+import { handleFetchGet } from "../../../request/request";
+import { history } from "../../../App";
 import "../../../style/yunbei.less";
 const yunbeiImg = require("../../../image/not_signed.png");
 const yunbeiImg1 = require("../../../image/sign_in.png");
+
+const icon_data = [
+  {
+    task_name: "绑定邮箱",
+    color: "#53A9FF",
+    backgroundColor: "#EFF7FF"
+  },
+  {
+    task_name: "绑定微信",
+    color: "#07C160",
+    backgroundColor: "#E8F8F0"
+  },
+  {
+    task_name: "邀请好友，多邀多得",
+    color: "#FF8600",
+    backgroundColor: "#FFF5EF"
+  }
+];
 
 class SigninModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      visible: true
+      yunbei_data: [
+        { day: "一", count: "+5", type: "" },
+        { day: "二", count: "+5", type: "" },
+        { day: "三", count: "+10", type: "red" },
+        { day: "四", count: "+5", type: "" },
+        { day: "五", count: "+15", type: "red" },
+        { day: "六", count: "+5", type: "" },
+        { day: "七", count: "+25", type: "red" }
+      ],
+      sign_data: {
+        continue_days: 1,
+        bonus: 5,
+        signed_today: false,
+        total: 0,
+        tasks: [
+          {
+            task_name: "绑定邮箱",
+            reward_yb: 30,
+            finished: false
+          },
+          {
+            task_name: "绑定微信",
+            reward_yb: 30,
+            finished: false
+          },
+          {
+            task_name: "邀请好友，多邀多得",
+            reward_yb: 20,
+            finished: false
+          }
+        ]
+      }
     };
   }
 
-  handleOk = e => {
-    this.setState({
-      visible: false
-    });
-  };
+  componentWillReceiveProps(...props) {
+    if (props[0].visible) {
+      const yunbei_data = this.state.yunbei_data;
+      handleFetchGet("membership/signin")
+        .then(res => {
+          if (res.data.message) {
+            message.error(res.data.message);
+          } else {
+            const sign_data = res.data;
+            const continue_days = sign_data.continue_days;
+            yunbei_data.forEach((item, index) => {
+              if (index <= continue_days - 1) {
+                item.type = "old";
+              } else {
+                if (
+                  item.count == "+15" ||
+                  item.count == "+25" ||
+                  item.count == "+10"
+                ) {
+                  item.type = "red";
+                }
+              }
+            });
+            sign_data.tasks.forEach(item => {
+              icon_data.forEach(data => {
+                if (data.task_name == item.task_name) {
+                  item.color = data.color;
+                  item.backgroundColor = data.backgroundColor;
+                }
+              });
+            });
+            this.setState({
+              sign_data: sign_data,
+              yunbei_data: yunbei_data
+            });
+          }
+        })
+        .catch(err => {
+          message.error(err);
+        });
+    }
+  }
 
-  handleCancel = e => {
-    this.setState({
-      visible: false
-    });
+  toTask = value => {
+    if (value !== 2) {
+      history.push({
+        pathname: "/backend/personWrap/securitySetWrap"
+      });
+    }
   };
 
   render() {
@@ -43,13 +133,14 @@ class SigninModal extends Component {
         </span>
       </div>
     );
-
+    const { yunbei_data, sign_data } = this.state;
+    const tasks = sign_data.tasks || [];
     return (
       <Modal
         title={modalTitle}
-        visible={this.state.visible}
-        onOk={this.handleOk}
-        onCancel={this.handleCancel}
+        visible={this.props.visible}
+        onOk={this.props.handleOk}
+        onCancel={this.props.handleCancel}
         footer={null}
         width={760}
         wrapClassName="yunbei-modal-container"
@@ -57,74 +148,44 @@ class SigninModal extends Component {
         <div className="modal-content-container">
           <div className="top-container">
             <div className="tips">
-              <div>签到成功！恭喜获得10个云贝</div>
+              <div>
+                {sign_data.signed_today
+                  ? "今日已签到，请明天再来！"
+                  : `签到成功！恭喜获得${sign_data.bonus}个云贝`}
+              </div>
               <div>
                 <span>我的云贝</span>
-                <span>400</span>
+                <span>{sign_data.total}</span>
               </div>
             </div>
             <div className="image-container">
-              <div className="all-image">
-                <div className="old">+5</div>
-                <div>
-                  <img src={yunbeiImg1} />
-                  <span className="arrow_right"></span>
-                  <span className="arrow_right right"></span>
-                </div>
-                <div className="old">第一天</div>
-              </div>
-              <div className="all-image">
-                <div className="old">+5</div>
-                <div>
-                  <img src={yunbeiImg1} />
-                  <span className="arrow_right"></span>
-                  <span className="arrow_right right"></span>
-                </div>
-                <div className="old">第二天</div>
-              </div>
-              <div className="all-image">
-                <div className="old">+5</div>
-                <div>
-                  <img src={yunbeiImg1} />
-                  <span className="arrow_right"></span>
-                  <span className="arrow_right right"></span>
-                </div>
-                <div className="old">第三天</div>
-              </div>
-              <div className="all-image">
-                <div>+5</div>
-                <div>
-                  <img src={yunbeiImg} />
-                  <span className="arrow_right"></span>
-                  <span className="arrow_right right"></span>
-                </div>
-                <div>第四天</div>
-              </div>
-              <div className="all-image">
-                <div className="red">+15</div>
-                <div>
-                  <img src={yunbeiImg} />
-                  <span className="arrow_right"></span>
-                  <span className="arrow_right right"></span>
-                </div>
-                <div>第五天</div>
-              </div>
-              <div className="all-image">
-                <div>+5</div>
-                <div>
-                  <img src={yunbeiImg} />
-                  <span className="arrow_right"></span>
-                  <span className="arrow_right right"></span>
-                </div>
-                <div>第六天</div>
-              </div>
-              <div className="all-image">
-                <div className="red">+25</div>
-                <div>
-                  <img src={yunbeiImg} />
-                </div>
-                <div>第七天</div>
-              </div>
+              {yunbei_data.map((item, index) => {
+                return (
+                  <div className="all-image" key={index}>
+                    <div
+                      className={
+                        item.type == "old"
+                          ? "old"
+                          : item.type == "red"
+                          ? "red"
+                          : ""
+                      }
+                    >
+                      {item.count}
+                    </div>
+                    <div>
+                      <img src={item.type == "old" ? yunbeiImg1 : yunbeiImg} />
+                      {index !== 6 && <span className="arrow_right"></span>}
+                      {index !== 6 && (
+                        <span className="arrow_right right"></span>
+                      )}
+                    </div>
+                    <div className={item.type == "old" ? "old" : ""}>
+                      第{item.day}天
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
           <div className="middle-title top-title">
@@ -143,45 +204,57 @@ class SigninModal extends Component {
             </span>
           </div>
           <div className="bottom-container">
-            <div className="all-task">
-              <div className="left-img">
-                <div className="image">
-                  <IconFont icon="icon-youxiang" style={{ fontSize: "20px" }} />
+            {tasks.map((item, index) => {
+              return (
+                <div
+                  className="all-task"
+                  key={index}
+                  style={
+                    item.finished
+                      ? { backgroundColor: "#eeeeee" }
+                      : { backgroundColor: item.backgroundColor }
+                  }
+                >
+                  <div className="left-img">
+                    <div
+                      className={
+                        item.finished ? "image old-background" : "image"
+                      }
+                      style={
+                        item.finished ? {} : { backgroundColor: item.color }
+                      }
+                    >
+                      <IconFont icon={item.icon} style={{ fontSize: "20px" }} />
+                    </div>
+                    <div className="image-right">
+                      <div>{item.task_name}</div>
+                      <div
+                        style={
+                          item.finished
+                            ? { color: "#999999" }
+                            : { color: item.color }
+                        }
+                      >
+                        +{item.reward_yb} 云贝
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    className={
+                      item.finished ? "old-right-button" : "right-button"
+                    }
+                    style={
+                      item.finished
+                        ? {}
+                        : { color: item.color, borderColor: item.color }
+                    }
+                    onClick={() => this.toTask(index)}
+                  >
+                    {item.finished ? "已完成" : "去绑定"}
+                  </div>
                 </div>
-                <div className="image-right">
-                  <div>绑定邮箱</div>
-                  <div>+10 云贝</div>
-                </div>
-              </div>
-              <div className="right-button">去绑定</div>
-            </div>
-            <div className="all-task">
-              <div className="left-img">
-                <div className="image old-background">
-                  <IconFont
-                    icon="icon-wechat_white"
-                    style={{ fontSize: "20px" }}
-                  />
-                </div>
-                <div className="image-right">
-                  <div>绑定微信</div>
-                  <div className="old-color">+10 云贝</div>
-                </div>
-              </div>
-              <div className="old-right-button">已完成</div>
-            </div>
-            <div className="all-task">
-              <div className="left-img">
-                <div className="image">
-                  <IconFont icon="icon-invite" style={{ fontSize: "20px" }} />
-                </div>
-                <div className="image-right">
-                  <div>邀请好友，多邀多得</div>
-                  <div>+10 云贝</div>
-                </div>
-              </div>
-              <div className="right-button">去绑定</div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </Modal>

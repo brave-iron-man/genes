@@ -1,24 +1,15 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { IconFont } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import {
-  storageFn,
-  columnsData,
-  familyStaticArr,
-  fontSizeStaticArr
-} from "../../utils/utils";
+import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
   TableModal,
   NodeSizeInput,
@@ -27,28 +18,18 @@ import {
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
   DownloadMenuComponent,
-  ThemeSetRotateComponent,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
 import {
-  SlideSwitch,
   RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
+  InputAddonComponent
 } from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -56,8 +37,7 @@ let timer = null;
 const sizeRe = /^(([0-1](\.?|\.[0-9]?))|2)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,2})?))|1)?$/;
 const middleSizeRe = /^(([0-4](\.?|\.[0-9]?))|5)?$/;
-const bigSizeRe =
-  /^(([1-4]\d{0,2}(\.|(\.\d?))?)|([5-9][0-9]?(\.|(\.\d?))?)|500)?$/;
+const bigSizeRe = /^(([1-4]\d{0,2}(\.|(\.\d?))?)|([5-9][0-9]?(\.|(\.\d?))?)|500)?$/;
 
 const downloadArr = [
   {
@@ -224,6 +204,7 @@ const lineShapeStatic = [
 
 export default class MatchstickPlot extends Component {
   state = {
+    yunbei_count: 5,
     tab: 0,
     error: "",
     updateState: 0,
@@ -330,7 +311,7 @@ export default class MatchstickPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.matchstick_sample)
+    handleFetchGet(cloudApi.MatchstickPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -449,9 +430,7 @@ export default class MatchstickPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.matchstick_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.MatchstickPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -527,7 +506,7 @@ export default class MatchstickPlot extends Component {
       });
     }
 
-    handleFetchPostJson(api.matchstick, {
+    handleFetchPostJson(cloudApi.MatchstickPlot, {
       data_file: plot_file_path,
       plot_param: {
         ...this.saveArg(),
@@ -589,7 +568,7 @@ export default class MatchstickPlot extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut(api.matchstick, {
+    handleFetchPut(cloudApi.MatchstickPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg(),
@@ -989,7 +968,6 @@ export default class MatchstickPlot extends Component {
                   position: "absolute",
                   top: 52,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 60px)",
                   overflow: "auto",
                   textAlign: "center"
@@ -1043,6 +1021,7 @@ export default class MatchstickPlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             <TableModal
               title="示例数据"

@@ -3,6 +3,7 @@ import { Input, Upload, message } from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
+import YunbeiCountContainer from "./YunbeiCountContainer";
 const { TextArea } = Input;
 
 class UploadfileComponentWord extends Component {
@@ -232,6 +233,7 @@ class UploadfileComponentWord extends Component {
 
         {this.props.isCorrelation ? (
           <div className="submit-box">
+            <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
             <div
               onClick={this.submitImg}
               className={`submit${
@@ -247,6 +249,7 @@ class UploadfileComponentWord extends Component {
           </div>
         ) : (
           <div className="submit-box" style={{ paddingBottom: "15px" }}>
+            <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
             {this.props.submitTxt.length > 4 ? (
               <div className="submit linear-gradient-btn-hover">
                 {this.props.submitTxt}

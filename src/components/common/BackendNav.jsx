@@ -1,23 +1,25 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
-import { Input, Icon } from "antd";
+import { Icon } from "antd";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import SigninModal from "../personalCenter/yunbei/SigninModal";
 import store from "../../redux/config/Store";
 import LoginInfo from "./LoginInfo";
 import $ from "jquery";
 import "../../style/backendNav";
 
-const { Search } = Input;
+const yao_img = require("../../image/invitation_gift.gif");
 
 class BackendNav extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      login: false, //登录
-      ready: false, //
-      img: ""
+      login: false,
+      ready: false,
+      img: "",
+      visible: false
     };
   }
 
@@ -86,10 +88,18 @@ class BackendNav extends Component {
     });
   };
 
+  modalClick = value => {
+    this.setState({ visible: value });
+  };
+
   render() {
     const { messageCount } = store.getState().messageCount;
     return (
       <div className="backend-nav">
+        <SigninModal
+          visible={this.state.visible}
+          handleCancel={() => this.modalClick(false)}
+        />
         <div className="bn-flex">
           <div className="bn-flex-item1">
             <Link to="/">
@@ -97,32 +107,17 @@ class BackendNav extends Component {
                 icon="icon-logo_white"
                 style={{ color: "#fff", fontSize: 31 }}
               />
-              {/* <img
-                src={require("../../logo_2.svg")}
-                style={{ height: 32 }}
-                src={require("../../image/logo.png")}
-                alt=""
-                onClick={this.goHome}
-                className="bn-logo"
-              /> */}
             </Link>
-            {/* <Search placeholder="搜索功能暂未开放" className="search" /> */}
           </div>
           {this.props.isShow && (
             <div className="bn-flex-item0">
-              <div
-              // onClick={() => this.topNav("/chart/")}
-              >
+              <div>
                 <Link to="/chart/chartOverview">云图汇</Link>
               </div>
-              <div
-              // onClick={() => this.topNav("/analysis/diversityAnalysis")}
-              >
+              <div>
                 <Link to="/analysis/diversityAnalysis">云分析</Link>
               </div>
-              <div
-              // onClick={() => this.topNav("/cloudClassroom")}
-              >
+              <div>
                 <Link to="/cloudClassroom">云学院</Link>
                 {/* 云学院 */}
               </div>
@@ -149,28 +144,60 @@ class BackendNav extends Component {
               this.state.login ? "" : " hide"
             }`}
           >
-            {/* <Popover placement="bottom" content={<div>项目中心</div>}> */}
+            <div style={{ marginRight: 15, cursor: "pointer", marginTop: -2 }}>
+              <img src={yao_img} style={{ width: "32px", height: "32px" }} />
+              <span
+                style={{
+                  color: "#ffffff",
+                  opacity: 0.8,
+                  position: "relative",
+                  top: 5,
+                  marginLeft: 4
+                }}
+              >
+                邀请有礼
+              </span>
+            </div>
+            <div
+              onClick={() => this.modalClick(true)}
+              style={{ cursor: "pointer" }}
+            >
+              <IconFontSymbol
+                icon={"icon-sign_in"}
+                style={{
+                  fontSize: "20px",
+                  marginTop: 4
+                }}
+              />
+              <span
+                style={{
+                  color: "#ffffff",
+                  opacity: 0.8,
+                  marginLeft: 5,
+                  position: "relative",
+                  top: -3
+                }}
+              >
+                签到
+              </span>
+            </div>
             <a
               style={{
                 position: "relative",
                 zIndex: 9999,
                 marginRight: 20,
-                cursor: "pointer"
+                cursor: "pointer",
+                marginLeft: 15
               }}
               href="/project/overview"
               target="_blank"
               className="bn-flex-project"
-              // onClick={() => history.push("/project/overview")}
             >
-              <IconFont
-                icon="icon-project"
-                // style={{ color: "rgba(255, 255, 255, 0.8)" }}
-              />
+              <IconFont icon="icon-project" />
               <span
                 style={{
                   verticalAlign: "1px",
                   marginLeft: 5
-                  // color: "rgba(255, 255, 255, 0.8)"
                 }}
               >
                 项目中心

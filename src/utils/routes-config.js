@@ -73,20 +73,26 @@ const backendRoutes = [
         selected: false
       }
     ]
+  },
+  {
+    path: "/yunbei",
+    name: "云贝中心",
+    key: "yunbei",
+    childRoutes: [
+      {
+        path: "/yunbeiDetail",
+        name: "云贝明细",
+        key: "yunbeiDetail",
+        selected: false
+      },
+      {
+        path: "/rechargeDetail",
+        name: "充值明细",
+        key: "rechargeDetail",
+        selected: false
+      }
+    ]
   }
-  // {
-  //   path: "/yunbei",
-  //   name: "云贝中心",
-  //   key: "yunbei",
-  //   childRoutes: [
-  //     {
-  //       path: "/yunbeiDetail",
-  //       name: "云贝明细",
-  //       key: "yunbeiDetail",
-  //       selected: false
-  //     }
-  //   ]
-  // }
 ];
 const center = {
   path: "/center",

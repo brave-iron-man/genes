@@ -1,14 +1,8 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import $ from "jquery";
-import * as d3 from "d3";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -22,10 +16,8 @@ import {
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
   SingleCheckbox,
-  SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
   discreteColorsArr,
@@ -33,31 +25,16 @@ import {
   CloudTitleComponent,
   ChartColorsComponent,
   CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  MultiSelectComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { MultiSelectComponent } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import * as d3 from "d3";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -117,6 +94,7 @@ function axis(domain, range, type) {
 
 export default class BulletPlot extends Component {
   state = {
+    yunbei_count: 2,
     tab: 0,
     error: "",
     update: false,
@@ -217,7 +195,7 @@ export default class BulletPlot extends Component {
   // 示例接口
   sampleFn = type => {
     let { colorsArr } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=BulletPlot")
+    handleFetchGet(cloudApi.BulletPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -326,9 +304,7 @@ export default class BulletPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.BulletPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -377,9 +353,8 @@ export default class BulletPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.BulletPlot, {
       data_file: plot_file_path,
-      plot_name: "BulletPlot",
       plot_param: {
         ...this.saveArg()
       }
@@ -425,7 +400,7 @@ export default class BulletPlot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.BulletPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -784,10 +759,8 @@ export default class BulletPlot extends Component {
     var groupNameMargin = 10;
 
     var legendWidthArr = [];
-    var legendNameHeight = getElBox(
-      legend_label_size,
-      plot_data[0].realName
-    ).height;
+    var legendNameHeight = getElBox(legend_label_size, plot_data[0].realName)
+      .height;
 
     var targetHeight = number_enable
       ? getElBox(number_size, plot_data[0].target).height + 3
@@ -1290,6 +1263,7 @@ export default class BulletPlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

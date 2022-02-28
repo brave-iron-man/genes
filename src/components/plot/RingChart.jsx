@@ -1,62 +1,31 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
-
-import $ from "jquery";
+import { Collapse, Icon, message } from "antd";
 import * as d3 from "d3";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorMpdalComponent from "../common/plotCommon/ColorModalComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
+import { storageFn, columnsData } from "../../utils/utils";
 import {
-  storageFn,
-  columnsData,
-  downloadImg,
-  familyStaticArr,
-  fontSizeStaticArr
-} from "../../utils/utils";
-import {
-  TableModal,
   NodeSizeInput,
-  SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
-  ThemeSetComponent,
   CloudTitleComponent,
   ChartTypeComponent,
   FileUploadComponent,
-  CustomColorComponent,
-  SelectInputComponent,
-  TableSubmitComponent,
   ChartColorsComponent,
-  DownloadMenuComponent,
-  ThemeSetRotateComponent,
-  PureFileUploadComponent,
-  discreteColorsCollection,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent
+  ThemeSetRotateComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
+  RadioWordwrap
 } from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -142,6 +111,7 @@ function getElBox(fontSize, text) {
 let uniqueId = new String(Date.now() * Math.random()).replace(".", "");
 export default class RingChart extends Component {
   state = {
+    yunbei_count: 2,
     tab: 0,
     error: "",
     zoomIn: false,
@@ -213,9 +183,6 @@ export default class RingChart extends Component {
     fixedNodeRadius: 0,
     chartType: "rankmap",
     clickAction: "highlight"
-
-    // qtr: 1,
-    // enabled: true,
   };
 
   _min = 0;
@@ -295,7 +262,7 @@ export default class RingChart extends Component {
 
   // 获取示例
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=InteRingPlot")
+    handleFetchGet(cloudApi.InteRingPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -379,9 +346,7 @@ export default class RingChart extends Component {
   // 结果预览
   resultPreview = id => {
     let { nodeStyleArr } = this.state;
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.InteRingPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           nodeStyleArr = nodeStyleArr.map(item =>
@@ -435,8 +400,7 @@ export default class RingChart extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
-      plot_name: "InteRingPlot",
+    handleFetchPostJson(cloudApi.InteRingPlot, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -490,7 +454,7 @@ export default class RingChart extends Component {
   updateFn = () => {
     const { project_id, plot_data } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.InteRingPlot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -1567,26 +1531,11 @@ export default class RingChart extends Component {
                 onClick={this.zoomOutFn}
                 style={{
                   position: "absolute",
-                  // position: "static",
                   width: "100%",
                   height: "100%"
-                  // overflow: "auto"
                 }}
                 className={`pci-img-svg ${zoomIn ? " pci-img-svg--zoom" : ""}`}
-              >
-                {/* <Icon type="drag" className="pciis-svg-drag" /> */}
-                {/* <div className="pcii-svg-drag">
-                  <Icon type="drag" className="pciis-drag-icon" />
-                </div> */}
-              </div>
-              {/* <Icon
-                type="drag"
-                style={{
-                  position: "absolute",
-                  right: 0,
-                  bottom: 0
-                }}
-              /> */}
+              ></div>
             </div>
           </div>
           <div className="plot-content-item2">
@@ -1612,6 +1561,7 @@ export default class RingChart extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

@@ -40,6 +40,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/goEnrichmentPlot";
 
@@ -58,10 +59,12 @@ const imageTypeArr = [
     value: "h"
   }
 ];
+
 class GoEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      yunbei_count: 15,
       isModalVisible: false,
       imageType: true,
       project_id: "",
@@ -212,9 +215,7 @@ class GoEnrichmentPlot extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     };
-    handleFetchPostJson("/plottool/go_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.GOenrich}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let annotation_data = res.data.annotation_data,
           genelist_data = res.data.genelist_data,
@@ -489,7 +490,7 @@ class GoEnrichmentPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/go_sample/").then(res => {
+    handleFetchGet(cloudApi.GOenrich).then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.annotation_data.show_data };
         let data_origin2 = { show_data: res.data.genelist_data.show_data };
@@ -645,7 +646,7 @@ class GoEnrichmentPlot extends Component {
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson("/plottool/go/", params).then(res => {
+    handleFetchPostJson(cloudApi.GOenrich, params).then(res => {
       if (res.data.code === 2000) {
         cloudPlotMsgSuccess(res.data.project_id);
         this.setState({
@@ -681,7 +682,7 @@ class GoEnrichmentPlot extends Component {
       yaxisParam
     );
     params.plot_param = plot_param;
-    handleFetchPut("/plottool/go/", params).then(res => {
+    handleFetchPut(cloudApi.GOenrich, params).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
       } else {
@@ -2022,6 +2023,7 @@ class GoEnrichmentPlot extends Component {
               topN={topN}
               valueChange={this.valueChange}
               isGoEnrichment={true}
+              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

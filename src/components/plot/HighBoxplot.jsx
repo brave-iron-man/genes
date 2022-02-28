@@ -1,38 +1,26 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { IconFont } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import {
-  storageFn,
-  columnsData,
-  familyStaticArr,
-  fontSizeStaticArr
-} from "../../utils/utils";
+import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
   TableModal,
   NodeSizeInput,
-  SelectComponent,
   TooltipComponent,
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
   SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   PureFileUploadComponent,
-  DiscreteGradientComponent,
   MultiCheckedIconComponent
 } from "../common/plotCommon/PlotComponent";
 import {
@@ -41,19 +29,14 @@ import {
   InputAddonComponent,
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
 let timer = null;
-const vSize = /^([0-9]|10)?$/;
 const bSize = /^([0-9]|(1[0-9]?)|20)?$/;
 const sizeRe = /^(([0-1](\.?|\.[0-9]?))|2)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
@@ -256,6 +239,7 @@ const blurObj = {
 
 export default class HighBoxplot extends Component {
   state = {
+    yunbei_count: 5,
     tab: 0,
     error: "",
     updateState: 0,
@@ -464,7 +448,7 @@ export default class HighBoxplot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.highbox_sample)
+    handleFetchGet(cloudApi.HighBoxplot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -581,9 +565,7 @@ export default class HighBoxplot extends Component {
   // 结果预览
   resultPreview = id => {
     let { chartType, ggTheme } = this.state;
-    handleFetchPostJson(api.highbox_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.HighBoxplot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           ggTheme.forEach(item => {
@@ -650,7 +632,7 @@ export default class HighBoxplot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.highbox, {
+    handleFetchPostJson(cloudApi.HighBoxplot, {
       data_file: plot_file_path,
       plot_param: {
         ...this.saveArg()
@@ -710,7 +692,7 @@ export default class HighBoxplot extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut(api.highbox, {
+    handleFetchPut(cloudApi.HighBoxplot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -1178,6 +1160,7 @@ export default class HighBoxplot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             <TableModal
               title="示例数据"

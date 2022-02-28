@@ -1,13 +1,8 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-
 import { gradualColor, dispersedColor } from "./../../utils/tableMethods";
 import {
   handleFetchGet,
@@ -28,29 +23,18 @@ import {
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
-  ThemeSetRotateComponent,
   PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
   MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
-  SlideSwitch,
-  RadioWordwrap,
   InputAddonComponent,
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -128,6 +112,7 @@ const blurObj = {
 };
 export default class PodViolin extends Component {
   state = {
+    yunbei_count: 5,
     tab: 0,
     error: "",
     updateState: 0,
@@ -220,7 +205,7 @@ export default class PodViolin extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.pods_sample)
+    handleFetchGet(cloudApi.PodsViolinPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -330,9 +315,7 @@ export default class PodViolin extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.pods_preveiw, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.PodsViolinPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -383,7 +366,7 @@ export default class PodViolin extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.pods, {
+    handleFetchPostJson(cloudApi.PodsViolinPlot, {
       data_file: plot_file_path,
       plot_param: {
         ...this.saveArg()
@@ -452,7 +435,7 @@ export default class PodViolin extends Component {
       updateState: 1,
       updateTxt: "更新中.."
     });
-    handleFetchPut(api.pods, {
+    handleFetchPut(cloudApi.PodsViolinPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -783,6 +766,7 @@ export default class PodViolin extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
+              yunbei_count={this.state.yunbei_count}
             />
             <TableModal
               title="示例数据"

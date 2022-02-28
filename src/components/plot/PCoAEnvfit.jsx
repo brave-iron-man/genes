@@ -33,6 +33,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
 
@@ -84,6 +85,7 @@ class PCoAEnvfit extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
+      yunbei_count: 5,
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -225,9 +227,7 @@ class PCoAEnvfit extends Component {
       parameterParam: parameterParam,
       legendParam: legendParam
     };
-    handleFetchPostJson("/plottool/pcoa_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.PCoAenvfit}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
@@ -459,7 +459,7 @@ class PCoAEnvfit extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("plottool/pcoa_sample/").then(res => {
+    handleFetchGet(cloudApi.PCoAenvfit).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           factor_data = res.data.factor,
@@ -792,7 +792,7 @@ class PCoAEnvfit extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/pcoa/", this.paramsFn(true))
+    handleFetchPostJson(cloudApi.PCoAenvfit, this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -844,7 +844,7 @@ class PCoAEnvfit extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut("/plottool/pcoa/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.PCoAenvfit, this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"
@@ -1086,6 +1086,7 @@ class PCoAEnvfit extends Component {
               isFontweight3={isFontweight3}
               callBackFile={this.callBackFile}
               isEnv={true}
+              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={this.state.tab}>
