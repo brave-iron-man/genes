@@ -60,6 +60,7 @@ class LoginInfo extends Component {
           level: res.data.user_level,
           avatar: res.data.user_avatar
         });
+        localStorage.setItem("user_info", JSON.stringify(res.data));
         if (this.props.userInfo) {
           this.props.setUser(Object.assign({ sign: val }, res.data));
         } else {
