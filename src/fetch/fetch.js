@@ -9,6 +9,7 @@ export default {
   messCode: "user/mess_code/", //注册获取短信验证码
   userunique: "user/userunique/", //判断用户名唯一性
   register: "user/register/", //注册
+  user_register: "membership/register/", // 带标识的注册接口
   login: "user/login/", //手机号、邮箱、用户名登录
   getLoginCode: "user/get_login_code/", //短信验证码登录
   mcodeLogin: "user/mcode_login/", //短信登录
@@ -183,5 +184,10 @@ export default {
   doc: "doc/", // 创建文档时生成doc_id
   alter_proname: "imdiv/alter_proname/", // 云分析项目名称修改
   carmap: "/banner/carmap/", // 获取banner
-  plot_words: "/plottool/plot_words/" // 搜索关键词记录
+  plot_words: "/plottool/plot_words/", // 搜索关键词记录
+  used_space: "user/used_space/", // 统计文件大小
+
+  achievement: "membership/achievement/", // 邀请成就
+  honor: "membership/honor/", // 邀请荣誉榜
+  checkcode: "membership/checkcode/" // 验证邀请码
 };

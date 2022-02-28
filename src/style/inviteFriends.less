@@ -100,10 +100,17 @@
       }
 
       .ifccs-way-code {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         width: 160px;
         height: 160px;
         border-radius: 5px;
         background: #f3f3f3;
+      }
+
+      canvas {
+        border-radius: 4px;
       }
 
       .ifccs-way-link {
@@ -127,10 +134,29 @@
         color: #53a9ff;
         border: none;
         border-radius: 28px;
+        padding-right: 162px;
         background: #fff;
         &:focus {
           outline: none;
           box-shadow: none;
+        }
+      }
+
+      @keyframes myCopyLink {
+        0% {
+          transform: scale(1); /*开始为原始大小*/
+        }
+        // 25% {
+        //   transform: scale(1.1); /*放大1.1倍*/
+        // }
+        50% {
+          transform: scale(1.2);
+        }
+        // 75% {
+        //   transform: scale(1.1);
+        // }
+        100% {
+          transform: scale(1);
         }
       }
 
@@ -145,6 +171,7 @@
         cursor: pointer;
         background: #53a9ff;
         border-radius: 28px;
+        animation: myCopyLink 1.5s infinite;
         box-shadow: inset 0px 1px 3px 0px #8ffbff;
       }
 

@@ -16,7 +16,11 @@ import {
   excludeOther,
   storageFn
 } from "../../utils/utils";
-import { GETSERIALIZE, handleFetchPostJson } from "../../request/request";
+import {
+  GETSERIALIZE,
+  handleFetchGet,
+  handleFetchPostJson
+} from "../../request/request";
 import api from "../../fetch/fetch";
 import "../../style/registerRetrieve";
 
@@ -400,13 +404,18 @@ class Register extends Component {
       vTimer: null,
       failVal: "",
       rStart: false,
-      modalVisible: false
+      modalVisible: false,
+      inviteCodeValid: false
     };
   }
 
   componentDidMount() {
     storageDel("token");
+    const { inviteCode } = this.props.props.match.params;
     document.addEventListener("keypress", this.registerEnterKey);
+    if (inviteCode) {
+      this.checkCode(inviteCode);
+    }
   }
 
   componentWillUnmount() {
@@ -860,18 +869,35 @@ class Register extends Component {
     });
   };
 
+  // 邀请码验证
+  checkCode = code => {
+    handleFetchGet(`${api.checkcode}?code=${code}`)
+      .then(({ data }) => {
+        this.setState({
+          inviteCodeValid: data.code === 2000 ? true : false
+        });
+      })
+      .catch(() => {});
+  };
+
   // 注册接口
   registerApi = () => {
+    const { match } = this.props.props;
     var params = {
       telephone: this.state.tel,
       mess_code: this.state.verify,
       username: this.state.username,
       password: this.state.password,
-      password2: this.state.affirmpass,
-      agree_deal: this.state.checkVal,
+      // password2: this.state.affirmpass,
+      // agree_deal: this.state.checkVal,
       user_uuid: uuid()
     };
-    handleFetchPostJson(api.register, params)
+
+    if (this.state.inviteCodeValid) {
+      params.inviter = match.params.inviteCode;
+    }
+
+    handleFetchPostJson(api.user_register, params)
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -982,6 +1008,7 @@ class Register extends Component {
   };
 
   render() {
+    const { match } = this.props.props;
     return (
       <div className="register-box register-retrieve">
         <Modal
@@ -995,7 +1022,11 @@ class Register extends Component {
         >
           <ModalComponent />
         </Modal>
-        <div className="form-wrap">
+        <div
+          className={`form-wrap ${
+            match.params.inviteCode ? " form-wrap--invite" : ""
+          }`}
+        >
           <div className="form-box">
             <div className="title">欢迎注册基因云</div>
             <div className="tel-box">
@@ -1391,6 +1422,11 @@ class Register extends Component {
               </div>
             </div>
 
+            <div
+              className={`invite-code ${
+                match.params.inviteCode ? "" : " hide"
+              }`}
+            ></div>
             {/* <div className="email-box">
                             <Input placeholder="请输入您的邮箱" className="email" />
                             <div className="r-error">

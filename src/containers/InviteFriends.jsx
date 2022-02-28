@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 
 import { Table, Input, message } from "antd";
+import QRCode from "qrcode.react";
 import { CopyToClipboard } from "react-copy-to-clipboard";
 
 import { history } from "../App";
@@ -12,15 +13,20 @@ import {
 } from "../components/common/IconFontComponent";
 import { InviteBorderComponent } from "./../components/common/plotCommon/PlotComponent";
 
+import api from "./../fetch/fetch";
+import { handleFetchGet } from "./../request/request";
+
 import "../style/backendContainer";
 import "../style/inviteFriends";
 
 const iconShareStyle = { fontSize: 26 };
 const iconFontStyle = { fontSize: 100 };
 const inviteBoxStyle = { marginTop: 30 };
-const gold = require("./../image/gold.png");
-const silver = require("./../image/silver.png");
-const bronze = require("./../image/bronze.png");
+const hoorImg = {
+  0: require("./../image/gold.png"),
+  1: require("./../image/silver.png"),
+  2: require("./../image/bronze.png")
+};
 
 const awardColumn = [
   {
@@ -68,120 +74,184 @@ const awardDataSource = [
     explain: "该区间每邀请一人奖励105个云贝"
   }
 ];
+
+const successColumn = [
+  {
+    key: "username",
+    align: "center",
+    title: "用户名称",
+    dataIndex: "username"
+  },
+  {
+    key: "date",
+    align: "center",
+    title: "邀请日期",
+    dataIndex: "date"
+  },
+  {
+    key: "reward_yb",
+    align: "center",
+    title: "获得云贝",
+    dataIndex: "reward_yb"
+  }
+];
+
+const honorColumn = [
+  {
+    key: "username",
+    align: "center",
+    title: "用户名称",
+    dataIndex: "username"
+  },
+  {
+    key: "count",
+    align: "center",
+    title: "邀请人数",
+    dataIndex: "count"
+  },
+  {
+    key: "sum",
+    align: "center",
+    title: "获得云贝",
+    dataIndex: "sum"
+  }
+];
+
 export default class InviteFriends extends Component {
   state = {
-    successColumn: [
-      {
-        key: "name",
-        align: "center",
-        title: "用户名称",
-        dataIndex: "name"
-      },
-      {
-        key: "date",
-        align: "center",
-        title: "邀请日期",
-        dataIndex: "date"
-      },
-      {
-        key: "coin",
-        align: "center",
-        title: "获得云贝",
-        dataIndex: "coin"
-      }
-    ],
     successDataSource: [
-      {
-        key: 1,
-        name: "aa",
-        date: "2022-01-27",
-        coin: 10
-      },
-      {
-        key: 2,
-        name: "bb",
-        date: "2022-01-27",
-        coin: 10
-      },
-      {
-        key: 3,
-        name: "cc",
-        date: "2022-01-27",
-        coin: 10
-      }
+      // {
+      //   key: 1,
+      //   name: "aa",
+      //   date: "2022-01-27",
+      //   coin: 10
+      // },
+      // {
+      //   key: 2,
+      //   name: "bb",
+      //   date: "2022-01-27",
+      //   coin: 10
+      // },
+      // {
+      //   key: 3,
+      //   name: "cc",
+      //   date: "2022-01-27",
+      //   coin: 10
+      // }
     ],
 
-    honorColumn: [
-      {
-        key: "name",
-        align: "center",
-        title: "用户名称",
-        dataIndex: "name"
-      },
-      {
-        key: "num",
-        align: "center",
-        title: "邀请人数",
-        dataIndex: "num"
-      },
-      {
-        key: "coin",
-        align: "center",
-        title: "获得云贝",
-        dataIndex: "coin"
-      }
-    ],
     honorDataSource: [
-      {
-        key: 1,
-        name: (
-          <span>
-            <img src={gold} alt="gold.png" className="ifcc-honor-medal" />
-            <span>aa</span>
-          </span>
-        ),
-        num: 50,
-        coin: 1000
-      },
-      {
-        key: 2,
-        name: (
-          <span>
-            <img src={silver} alt="silver.png" className="ifcc-honor-medal" />
-            <span>bb</span>
-          </span>
-        ),
-        num: 40,
-        coin: 800
-      },
-      {
-        key: 3,
-        name: (
-          <span>
-            <img src={bronze} alt="bronze.png" className="ifcc-honor-medal" />
-            <span>cc</span>
-          </span>
-        ),
-        num: 25,
-        coin: 500
-      },
-      {
-        key: 4,
-        name: (
-          <span>
-            <span className="ifcc-honor-index">4.</span>
-            <span>dd</span>
-          </span>
-        ),
-        num: 13,
-        coin: 185
-      }
+      // {
+      //   key: 1,
+      //   name: (
+      //     <span>
+      //       <img src={gold} alt="gold.png" className="ifcc-honor-medal" />
+      //       <span>aa</span>
+      //     </span>
+      //   ),
+      //   num: 50,
+      //   coin: 1000
+      // },
+      // {
+      //   key: 2,
+      //   name: (
+      //     <span>
+      //       <img src={silver} alt="silver.png" className="ifcc-honor-medal" />
+      //       <span>bb</span>
+      //     </span>
+      //   ),
+      //   num: 40,
+      //   coin: 800
+      // },
+      // {
+      //   key: 3,
+      // name: (
+      //   <span>
+      //     <img src={bronze} alt="bronze.png" className="ifcc-honor-medal" />
+      //     <span>cc</span>
+      //   </span>
+      // ),
+      //   num: 25,
+      //   coin: 500
+      // },
+      // {
+      //   key: 4,
+      //   name: (
+      //     <span>
+      //       <span className="ifcc-honor-index">4.</span>
+      //       <span>dd</span>
+      //     </span>
+      //   ),
+      //   num: 13,
+      //   coin: 185
+      // }
     ]
   };
 
+  userInfo = JSON.parse(localStorage.getItem("user_info"));
+  inviteUrl = `https://wx.genescloud.cn/inviteShare/${this.userInfo.user_info}`;
+
+  componentDidMount() {
+    this.achievement();
+    this.honor();
+  }
+
+  // 邀请榜
+  achievement = () => {
+    handleFetchGet(api.achievement)
+      .then(res => {
+        let successDataSource = [];
+        if (res.data.code === 2000) {
+          res.data.achievements.forEach(item => {
+            successDataSource.push({
+              ...item,
+              key: item.username
+            });
+          });
+        }
+        this.setState({
+          successDataSource
+        });
+      })
+      .catch(err => {});
+  };
+
+  // 成就榜
+  honor = () => {
+    handleFetchGet(api.honor)
+      .then(res => {
+        let honorDataSource = [];
+        if (res.data.code === 2000) {
+          res.data.honor_list.forEach((item, index) => {
+            honorDataSource.push({
+              ...item,
+              key: item.username,
+              username: (
+                <span>
+                  {index <= 2 ? (
+                    <img
+                      src={hoorImg[index]}
+                      alt="bronze.png"
+                      className="ifcc-honor-medal"
+                    />
+                  ) : (
+                    <span className="ifcc-honor-index">{index + 1}.</span>
+                  )}
+                  <span>{item.username}</span>
+                </span>
+              )
+            });
+          });
+        }
+        this.setState({
+          honorDataSource
+        });
+      })
+      .catch(err => {});
+  };
+
   render() {
-    const { successColumn, successDataSource, honorColumn, honorDataSource } =
-      this.state;
+    const { successDataSource, honorDataSource } = this.state;
     return (
       <div className="invite-friend-container">
         {/* header nav 头部导航栏 */}
@@ -247,15 +317,21 @@ export default class InviteFriends extends Component {
                 <div className="ifccs-title-txt">3. 好友注册登入</div>
               </div>
               <div className="ifcc-step-way">
-                <div className="ifccs-way-code"></div>
+                <div className="ifccs-way-code">
+                  <QRCode
+                    size={140} //二维码的宽高尺寸
+                    fgColor="#000000" //二维码的颜色
+                    value={this.inviteUrl} //value参数为生成二维码的链接
+                  />
+                </div>
                 <div className="ifccs-way-link">
                   <Input
                     disabled
                     className="ifccsw-link-input"
-                    value="https://www.genescloud.cn"
+                    value={this.inviteUrl}
                     suffix={
                       <CopyToClipboard
-                        text="https://www.genescloud.cn"
+                        text={this.inviteUrl}
                         onCopy={() => message.success("复制成功！")}
                       >
                         <div className="ifcssw-link-btn">复制链接</div>

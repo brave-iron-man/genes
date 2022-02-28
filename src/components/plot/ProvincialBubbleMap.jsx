@@ -71,7 +71,6 @@ let timerResize = null;
 let timerSelect = null;
 let currentProvince = null;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
-
 const southchinasea = require("./../../image/svgFile/southchinasea.svg");
 
 const mapBubbleColorArr = [3, 4, 5, 6, 7, 8];

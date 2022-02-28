@@ -88,7 +88,11 @@ class App extends Component {
             <Route path="/backend" component={BackendContainer} />
             <Route path="/chart" component={ChartOverviewContainer} />
             <Route path="/login" component={LoginContainer} />
-            <Route path="/register" component={RegisterContainer} />
+            <Route
+              exact
+              path="/register/:inviteCode?"
+              component={RegisterContainer}
+            />
             <Route
               path="/retrievepassword"
               component={RetrievePasswordContainer}

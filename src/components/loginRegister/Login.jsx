@@ -407,7 +407,7 @@ class Login extends Component {
 
   // 统计文件大小
   spaceFn = () => {
-    handleFetchGet("user/used_space/")
+    handleFetchGet(api.used_space)
       .then(res => {})
       .catch(err => {});
   };
