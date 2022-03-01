@@ -88,7 +88,6 @@ const legendObj = {
 
 export default class BubblePlot extends Component {
   state = {
-    yunbei_count: 0,
     tab: 0,
     error: "",
     project_id: "",
@@ -1068,7 +1067,6 @@ export default class BubblePlot extends Component {
               }}
               tooltipTxt="下框仅展示部分上传数据"
               onCancel={() => this.selectChange(true, "tableVisible")}
-              yunbei_count={this.state.yunbei_count}
             />
             <TableModal
               title="示例数据"

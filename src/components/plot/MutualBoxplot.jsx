@@ -120,7 +120,6 @@ export default class MutualBoxplot extends Component {
     // 绘图参数
     let plot = JSON.parse(storageFn("plotMB"));
     this.state = {
-      yunbei_count: 0,
       downloadUrl: "",
       cloudFile: false,
       previewBool: false, // 判断是不是新的项目
@@ -1116,7 +1115,6 @@ export default class MutualBoxplot extends Component {
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
               isElse={true}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentContainer tab={this.state.tabMB}>

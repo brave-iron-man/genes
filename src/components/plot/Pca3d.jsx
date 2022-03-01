@@ -73,7 +73,6 @@ export default class Pca3d extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      yunbei_count: 0,
       downloadUrl: "",
       cloudFile: false,
       fileIndex: -1, //下载文件类型
@@ -1027,7 +1026,6 @@ export default class Pca3d extends Component {
               submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
             <AdjustmentContainer tab={this.state.tab3d}>
               <ul className="tab-right-ul">

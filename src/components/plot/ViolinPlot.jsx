@@ -45,7 +45,6 @@ class ViolinPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 1,
       downloadUrl: "",
       project_id: "",
       tab: 0,
@@ -948,7 +947,6 @@ class ViolinPlot extends Component {
               isFontweight={isFontweight}
               selectGroup={this.selectGroup}
               groupValue={this.state.group}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

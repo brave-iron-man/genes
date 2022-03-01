@@ -55,7 +55,6 @@ class UniaxBubblePlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 1,
       downloadUrl: "",
       project_id: "",
       tab: 0,
@@ -793,7 +792,6 @@ class UniaxBubblePlot extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

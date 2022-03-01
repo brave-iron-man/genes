@@ -134,13 +134,14 @@ class SigninModal extends Component {
       </div>
     );
     const { yunbei_data, sign_data } = this.state;
+    const { visible, handleOk, handleCancel } = this.props;
     const tasks = sign_data.tasks || [];
     return (
       <Modal
         title={modalTitle}
-        visible={this.props.visible}
-        onOk={this.props.handleOk}
-        onCancel={this.props.handleCancel}
+        visible={visible}
+        onOk={handleOk}
+        onCancel={handleCancel}
         footer={null}
         width={760}
         wrapClassName="yunbei-modal-container"

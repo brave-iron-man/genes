@@ -52,7 +52,6 @@ class HeatMapPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 10,
       downloadUrl: "",
       downloadUrl2: "",
       project_id: "",
@@ -2435,7 +2434,6 @@ class HeatMapPlot extends Component {
               data2={dataSource2}
               isFontweight2={isFontweight2}
               isHeatmap={true}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

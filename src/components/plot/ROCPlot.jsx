@@ -122,7 +122,6 @@ class ROCPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 6,
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -720,7 +719,6 @@ class ROCPlot extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               isCorrelation={true}
-              yunbei_count={this.state.yunbei_count}
             />
             <AdjustmentListContainer tab={tab}>
               <CommonSetList

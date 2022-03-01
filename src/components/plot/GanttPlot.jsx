@@ -40,7 +40,6 @@ const rotateArr = [0, 30, 45, 60];
 
 export default class GanttPlot extends Component {
   state = {
-    yunbei_count: 2,
     tab: 0,
     error: "",
     project_id: "",
@@ -782,7 +781,6 @@ export default class GanttPlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
-              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

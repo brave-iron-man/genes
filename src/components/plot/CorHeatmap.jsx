@@ -64,7 +64,6 @@ class CorHeatmap extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 10,
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -724,7 +723,6 @@ class CorHeatmap extends Component {
               isFontweight2={isFontweight2}
               callBackFile={this.callBackFile}
               isNotGroup={true}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

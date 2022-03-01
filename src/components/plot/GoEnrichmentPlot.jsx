@@ -64,7 +64,6 @@ class GoEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 15,
       isModalVisible: false,
       imageType: true,
       project_id: "",
@@ -2023,7 +2022,6 @@ class GoEnrichmentPlot extends Component {
               topN={topN}
               valueChange={this.valueChange}
               isGoEnrichment={true}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

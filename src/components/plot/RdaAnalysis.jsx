@@ -87,7 +87,6 @@ class RdaAnalysis extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 8,
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -1096,7 +1095,6 @@ class RdaAnalysis extends Component {
               data3={data3}
               isFontweight3={isFontweight3}
               callBackFile={this.callBackFile}
-              yunbei_count={this.state.yunbei_count}
             />
             <AdjustmentListContainer tab={tab}>
               <CommonSetList

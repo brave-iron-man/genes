@@ -92,7 +92,6 @@ const colorArrIcon = [
 ];
 export default class TimeLinePlot extends Component {
   state = {
-    yunbei_count: 2,
     tab: 0,
     error: "",
     width: 0,
@@ -903,7 +902,6 @@ export default class TimeLinePlot extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
-              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

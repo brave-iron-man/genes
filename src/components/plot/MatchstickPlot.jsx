@@ -204,7 +204,6 @@ const lineShapeStatic = [
 
 export default class MatchstickPlot extends Component {
   state = {
-    yunbei_count: 5,
     tab: 0,
     error: "",
     updateState: 0,
@@ -1021,7 +1020,6 @@ export default class MatchstickPlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
-              yunbei_count={this.state.yunbei_count}
             />
             <TableModal
               title="示例数据"

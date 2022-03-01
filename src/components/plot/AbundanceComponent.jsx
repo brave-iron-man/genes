@@ -39,7 +39,6 @@ class AbundanceComponent extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 0,
       downloadUrl: "",
       previewBool: false,
       project_id: "",
@@ -760,7 +759,6 @@ class AbundanceComponent extends Component {
               submitImg={this.submitImg}
               isElse={true}
               isFontweight={isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentContainer tab={tab}>

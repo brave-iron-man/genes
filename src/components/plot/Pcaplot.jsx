@@ -38,7 +38,6 @@ export default class Pcaplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      yunbei_count: 5,
       downloadUrl: "",
       cloudFile: true,
       fileIndex: -1, //下载文件类型
@@ -979,7 +978,6 @@ export default class Pcaplot extends Component {
               submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentContainer tab={this.state.tab}>

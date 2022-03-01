@@ -62,7 +62,6 @@ class LineConfidenceInterval extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 5,
       downloadUrl: "",
       project_id: "",
       tab: 0,
@@ -1247,7 +1246,6 @@ class LineConfidenceInterval extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

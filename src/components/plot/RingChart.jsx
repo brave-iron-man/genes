@@ -111,7 +111,6 @@ function getElBox(fontSize, text) {
 let uniqueId = new String(Date.now() * Math.random()).replace(".", "");
 export default class RingChart extends Component {
   state = {
-    yunbei_count: 2,
     tab: 0,
     error: "",
     zoomIn: false,
@@ -1561,7 +1560,6 @@ export default class RingChart extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
-              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

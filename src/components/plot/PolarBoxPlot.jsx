@@ -47,7 +47,6 @@ const blurObj = {
 
 export default class PolarBoxPlot extends Component {
   state = {
-    yunbei_count: 1,
     tab: 0,
     error: "",
     project_id: "",
@@ -870,7 +869,6 @@ export default class PolarBoxPlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
-              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

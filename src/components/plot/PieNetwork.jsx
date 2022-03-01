@@ -146,7 +146,6 @@ export default class PieNetwork extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      yunbei_count: 0,
       downloadUrl_data: "",
       downloadUrl_group: "",
       downloadUrl_net: "",
@@ -1554,7 +1553,7 @@ export default class PieNetwork extends Component {
               </div>
               {/* 提交绘图 */}
               <div className="submit-box">
-                <YunbeiCountContainer yunbei_count={this.state.yunbei_count} />
+                <YunbeiCountContainer />
                 <div
                   onClick={this.submitImg}
                   className={`submit${

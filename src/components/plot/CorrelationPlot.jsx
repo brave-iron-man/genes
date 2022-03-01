@@ -52,7 +52,6 @@ class CorrelationPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 10,
       downloadUrl: "",
       downloadUrl2: "",
       project_id: "",
@@ -2451,7 +2450,6 @@ class CorrelationPlot extends Component {
               columns2={columns2}
               data2={dataSource2}
               isFontweight2={isFontweight2}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

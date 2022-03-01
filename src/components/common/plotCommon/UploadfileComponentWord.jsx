@@ -233,7 +233,7 @@ class UploadfileComponentWord extends Component {
 
         {this.props.isCorrelation ? (
           <div className="submit-box">
-            <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
+            <YunbeiCountContainer />
             <div
               onClick={this.submitImg}
               className={`submit${
@@ -249,7 +249,7 @@ class UploadfileComponentWord extends Component {
           </div>
         ) : (
           <div className="submit-box" style={{ paddingBottom: "15px" }}>
-            <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
+            <YunbeiCountContainer />
             {this.props.submitTxt.length > 4 ? (
               <div className="submit linear-gradient-btn-hover">
                 {this.props.submitTxt}

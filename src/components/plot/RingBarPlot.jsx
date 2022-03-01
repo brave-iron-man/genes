@@ -75,7 +75,6 @@ class RingBarPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 3,
       downloadUrl: "",
       project_id: "",
       tab: 0,
@@ -1037,7 +1036,6 @@ class RingBarPlot extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

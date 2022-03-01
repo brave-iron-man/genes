@@ -163,7 +163,6 @@ export default class Barplot extends PureComponent {
   constructor(props) {
     super(props);
     this.state = {
-      yunbei_count: 0,
       downloadUrl: "",
       previewBool: false,
       cloudFile: false,
@@ -1258,7 +1257,6 @@ export default class Barplot extends PureComponent {
               submitImg={this.submitImg}
               isElse={true}
               isFontweight={this.state.isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             {/*分界线*/}

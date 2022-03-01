@@ -59,7 +59,6 @@ export default class Boxplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      yunbei_count: 0,
       cloudFile: false, //判断从云端获取文件
       fileIndex: -1, //下载文件类型
       downloadState: false, //隐藏下载下拉
@@ -907,7 +906,6 @@ export default class Boxplot extends Component {
               submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">

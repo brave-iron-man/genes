@@ -84,7 +84,6 @@ const inputArr = [
 
 export default class VFDB extends Component {
   state = {
-    yunbei_count: 50,
     tab: 0,
     error: "",
     textarea: "",
@@ -621,7 +620,6 @@ export default class VFDB extends Component {
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
               acceptTypeArr={[".fas", ".fasta", ".faa"]}
-              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

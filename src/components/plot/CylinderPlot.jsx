@@ -51,7 +51,6 @@ const downloadArr = [
 
 export default class CylinderPlot extends Component {
   state = {
-    yunbei_count: 5,
     tab: 0,
     error: "",
     project_id: "",
@@ -751,7 +750,6 @@ export default class CylinderPlot extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
-              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

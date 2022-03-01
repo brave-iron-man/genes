@@ -45,7 +45,6 @@ class StreamgraphChart extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 0,
       downloadUrl: "",
       project_id: "",
       tab: 0,
@@ -1228,7 +1227,6 @@ class StreamgraphChart extends Component {
               submitTxt={submitTxt}
               submitImg={this.submitImg}
               isFontweight={isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

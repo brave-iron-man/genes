@@ -115,7 +115,6 @@ export default class Barplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      yunbei_count: 5,
       previewBool: false,
       cloudFile: false,
       plotTitle: "柱状图", //图形title
@@ -1621,7 +1620,6 @@ export default class Barplot extends Component {
               submitImg={this.submitImg}
               isElse={true}
               isFontweight={this.state.isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentContainer tab={this.state.tab}>

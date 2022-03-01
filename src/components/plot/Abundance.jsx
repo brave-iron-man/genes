@@ -60,7 +60,6 @@ export default class Abundance extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      yunbei_count: 3,
       downloadUrl: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -832,7 +831,6 @@ export default class Abundance extends Component {
               submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentContainer tab={this.state.tabAbu}>

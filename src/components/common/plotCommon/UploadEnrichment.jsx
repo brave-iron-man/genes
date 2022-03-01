@@ -946,7 +946,7 @@ class UploadEnrichment extends Component {
         </div>
         {/* 提交绘图 */}
         <div className="submit-box" style={{ paddingBottom: "15px" }}>
-          <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
+          <YunbeiCountContainer />
           {this.props.submitTxt.length > 4 ? (
             <div className="submit linear-gradient-btn-hover">
               {this.props.submitTxt}

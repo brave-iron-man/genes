@@ -142,7 +142,6 @@ const blurObj = {
 };
 export default class DensityPlot extends Component {
   state = {
-    yunbei_count: 3,
     tab: 0,
     error: "",
     updateState: 0,
@@ -803,7 +802,6 @@ export default class DensityPlot extends Component {
               }}
               tooltipTxt="下框仅展示部分上传数据"
               onCancel={() => this.selectChange(true, "tableVisible")}
-              yunbei_count={this.state.yunbei_count}
             />
             <TableModal
               title="示例数据"

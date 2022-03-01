@@ -884,7 +884,7 @@ fengexian
         */}
         {/* 提交绘图 */}
         <div className="submit-box">
-          <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
+          <YunbeiCountContainer />
           <div
             onClick={this.submitImg}
             className={`submit${

@@ -187,7 +187,7 @@ class UploadfileComponent extends Component {
         {/* 提交绘图 */}
 
         <div className="submit-box">
-          <YunbeiCountContainer yunbei_count={this.props.yunbei_count} />
+          <YunbeiCountContainer />
           {!this.props.isElse ? (
             <div
               onClick={this.submitImg}

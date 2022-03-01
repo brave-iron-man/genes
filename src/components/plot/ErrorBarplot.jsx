@@ -139,7 +139,6 @@ const legendPositionArr = [
 
 export default class ErrorBarplot extends Component {
   state = {
-    yunbei_count: 6,
     tab: 0,
     error: "",
     imgHeight: 0,
@@ -1034,7 +1033,6 @@ export default class ErrorBarplot extends Component {
               }}
               onCancel={() => this.selectChange(true, "tableVisible")}
               tooltipTxt="下框仅展示部分上传数据"
-              yunbei_count={this.state.yunbei_count}
             />
             <TableModal
               title="示例数据"

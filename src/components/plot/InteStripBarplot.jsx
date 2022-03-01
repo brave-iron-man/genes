@@ -44,7 +44,6 @@ class InteStripBarplot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 8,
       downloadUrl: "",
       previewBool: false,
       project_id: "",
@@ -1479,7 +1478,6 @@ class InteStripBarplot extends Component {
               submitImg={this.submitImg}
               isElse={true}
               isFontweight={isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

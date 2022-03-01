@@ -73,7 +73,6 @@ const padding = { top: 60, right: 150, bottom: 60, left: 80 };
 
 export default class VFDB extends Component {
   state = {
-    yunbei_count: 5,
     tab: 0,
     error: "",
     error2: "",
@@ -2599,7 +2598,6 @@ export default class VFDB extends Component {
               isFontweight2={isFontweight2}
               showUpload2={this.showUpload2}
               plot_file_path2={plot_file_path2}
-              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

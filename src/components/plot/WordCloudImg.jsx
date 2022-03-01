@@ -48,7 +48,6 @@ class WordCloudImg extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 5,
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -711,7 +710,6 @@ class WordCloudImg extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               show_data={show_data}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

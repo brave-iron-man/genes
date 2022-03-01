@@ -60,7 +60,6 @@ export default class NMDSPlot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      yunbei_count: 0,
       downloadUrl: "",
       cloudFile: false,
       submitTxt: "提交绘图",
@@ -892,7 +891,6 @@ export default class NMDSPlot extends Component {
               submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
             <AdjustmentContainer tab={this.state.tabNM}>
               <ul className="tab-right-ul">

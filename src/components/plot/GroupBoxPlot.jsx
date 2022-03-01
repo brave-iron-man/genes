@@ -58,7 +58,6 @@ const layoutArr = [
 ];
 export default class GroupBoxPlot extends Component {
   state = {
-    yunbei_count: 0,
     tab: 0,
     error: "",
     update: false,
@@ -908,7 +907,6 @@ export default class GroupBoxPlot extends Component {
                 marginTop: 0
               }}
               tooltipTxt="下框仅展示部分上传数据"
-              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

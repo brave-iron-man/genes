@@ -37,7 +37,6 @@ export default class Pieplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      yunbei_count: 2,
       downloadUrl: "",
       previewBool: false,
       cloudFile: false,
@@ -1269,7 +1268,6 @@ export default class Pieplot extends Component {
               submitImg={this.submitImg}
               isElse={true}
               isFontweight={this.state.isFontweight}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentContainer tab={this.state.tab}>

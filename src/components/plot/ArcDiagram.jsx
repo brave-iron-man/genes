@@ -86,7 +86,6 @@ const margin = { top: 20, right: 20, bottom: 20, left: 20 };
 
 export default class ArcDiagram extends Component {
   state = {
-    yunbei_count: 2,
     tab: 0,
     width: 0,
     height: 0,
@@ -1026,7 +1025,6 @@ export default class ArcDiagram extends Component {
               plot_file_path={plot_file_path}
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
-              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

@@ -63,7 +63,6 @@ const reNumber = /^[0-9]+$/;
 const re = /^([0-9]{0,1}|10)$/;
 export default class IntCirEvoTree extends Component {
   state = {
-    yunbei_count: 0,
     tab: 0,
     error: "",
     textarea: "",
@@ -963,7 +962,6 @@ export default class IntCirEvoTree extends Component {
               uploadCallback={this.localUpload}
               tooltipTxt="下框仅展示部分上传数据"
               acceptTypeArr={[".tre", ".nwk"]}
-              yunbei_count={this.state.yunbei_count}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>

@@ -75,7 +75,6 @@ const AnalysisRecommend = props => {
                         : val.pngpath
                     }
                   />
-                  {/* <div className="arlb-img-item"></div> */}
                 </div>
                 <div className="arl-block-content">
                   <div className="arlb-content-title">
@@ -235,7 +234,7 @@ const Process = props => {
       </div>
       <ul className="plot-project clear">
         {props.arr.length &&
-          props.arr.map((val, index) => {
+          props.arr.map(val => {
             let state = val.plot_project_state
               ? val.plot_project_state
               : val.analysis_project_state;
@@ -325,14 +324,6 @@ const Process = props => {
               </li>
             );
           })}
-        {/* <li className="fl new-add-box">
-            <div className="new-add">
-                <div>
-                    <img src={require('../../image/new_ project.png')}  className="new-add-item1" alt=""/>
-                    <div className="new-add-item2">新建项目</div>
-                </div>
-            </div>
-        </li> */}
       </ul>
     </Fragment>
   );
@@ -346,10 +337,6 @@ const plotAnalysis = [
     name: "plotApply",
     api: api.plotapply
   },
-  // {
-  //   name: "plotProcess",
-  //   api: api.plotprocess
-  // },
   {
     name: "analysisCommend",
     api: api.recommon
@@ -358,15 +345,10 @@ const plotAnalysis = [
     name: "analysisApply",
     api: api.record
   }
-  // {
-  //   name: "analysisProcess",
-  //   api: api.process
-  // }
 ];
 export default class OverviewInfo extends Component {
   constructor(props) {
     super(props);
-    // console.log(props);
     this.state = {
       tab: 1, //推荐、应用、进展切换
       plotCommend: [], //推荐
@@ -407,26 +389,24 @@ export default class OverviewInfo extends Component {
 
   //最新推荐
   plotrecommonFn = obj => {
-    handleFetchGet(obj.api)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (
-            obj.name === "analysisProcess" &&
-            localStorage.getItem("role") !== "support"
-          ) {
-            this.setState({
-              [obj.name]: res.data.data_list.filter(
-                (item, index) => item.datasource !== "未知"
-              )
-            });
-          } else {
-            this.setState({
-              [obj.name]: res.data.data_list
-            });
-          }
+    handleFetchGet(obj.api).then(res => {
+      if (res.data.code === 2000) {
+        if (
+          obj.name === "analysisProcess" &&
+          localStorage.getItem("role") !== "support"
+        ) {
+          this.setState({
+            [obj.name]: res.data.data_list.filter(
+              item => item.datasource !== "未知"
+            )
+          });
+        } else {
+          this.setState({
+            [obj.name]: res.data.data_list
+          });
         }
-      })
-      .catch(err => {});
+      }
+    });
   };
 
   //跳转到对应的图形案例
@@ -575,9 +555,6 @@ export default class OverviewInfo extends Component {
                             : "0%"
                       }}
                     ></div>
-
-                    {/* <div className=""></div> */}
-                    {/* <div className="progress-start"></div> */}
                   </div>
                   <div className="progress-item2">
                     {this.state.storage
@@ -590,24 +567,6 @@ export default class OverviewInfo extends Component {
                 </div>
               </div>
             </div>
-            {/* <div className="flow">
-              <div className="flow-padding">
-                <div className="title">数据流量</div>
-                <div className="size">
-                  <span className="size-item1">0</span>
-                  <span className="size-item2">MB</span>/
-                  <span className="size-item3">10GB</span>
-                </div>
-                <div className="progress">
-                  <div className="progress-item1">
-                    <div className="progress-bottom"></div>
-                    <div className=""></div>
-                    <div className="progress-end"></div>
-                  </div>
-                  <div className="progress-item2">0%</div>
-                </div>
-              </div>
-            </div> */}
           </div>
         </div>
         {/* 推荐、记录、进展tab */}
@@ -634,17 +593,6 @@ export default class OverviewInfo extends Component {
             ></div>
             <div className="record-txt">应用记录</div>
           </div>
-          {/* <div
-            onClick={() => this.tabTitle(3)}
-            className={`project-box${this.state.tab === 3 ? " active" : ""}`}
-          >
-            <div
-              className={`project${
-                this.state.tab === 3 ? " project-active" : ""
-              }`}
-            ></div>
-            <div className="project-txt">项目进展</div>
-          </div> */}
         </div>
         {/* 推荐/记录 */}
         <div className={`${this.state.tab === 1 ? "" : "hide"}`}>
@@ -668,9 +616,6 @@ export default class OverviewInfo extends Component {
                 type: true,
                 title: "云分析推荐",
                 fn: this.more,
-                // fn: () => {
-                //   this.more("/analysis/diversityAnalysis");
-                // },
                 arr: this.state.analysisCommend
               }}
             />
@@ -706,9 +651,6 @@ export default class OverviewInfo extends Component {
                 type: false,
                 title: "云分析记录",
                 fn: this.more,
-                // fn: () => {
-                //   this.more("/analysis/diversityAnalysis");
-                // },
                 arr: this.state.analysisApply
               }}
             />
@@ -742,64 +684,6 @@ export default class OverviewInfo extends Component {
             </div>
           </div>
         </div>
-        {/* 项目进展
-        {/* <div
-          className={`plot-project-container${
-            this.state.tab === 3
-              ? !this.state.plotProcess.length &&
-                !this.state.analysisProcess.length
-                ? " record-process-height"
-                : ""
-              : " hide"
-          }`}
-        >
-          <div className={`${this.state.plotProcess.length ? "" : "hide"}`}>
-            <Process
-              {...{
-                type: "plot",
-                txt: "云图汇项目进展",
-                more: () => {
-                  this.more("/backend/itemWrap/drawProjectWrap");
-                },
-                fn: this.goProjectDetail,
-                arr: this.state.plotProcess
-              }}
-            />
-          </div>
-          <div
-            className={`batch-title-margin${
-              this.state.analysisProcess.length ? "" : " hide"
-            }`}
-          >
-            <Process
-              {...{
-                type: "analysis",
-                txt: "云分析项目进展",
-                more: () => {
-                  this.more("/backend/itemWrap/analyseProject");
-                },
-                fn: this.goProjectDetail,
-                arr: this.state.analysisProcess
-              }}
-            />
-          </div>
-          <div
-            className={`plot-project-nodata${
-              !this.state.plotProcess.length &&
-              !this.state.analysisProcess.length
-                ? " "
-                : " hide"
-            }`}
-          >
-            <div className="pp-nodata-img">
-              <img
-                src={require("../../image/nodata_progress.png")}
-                className="ppn-img-item1"
-              />
-              <div className="ppn-img-item2">暂无数据</div>
-            </div>
-          </div>
-        </div> */}
       </div>
     );
   }

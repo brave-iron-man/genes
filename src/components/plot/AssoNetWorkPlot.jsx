@@ -69,7 +69,6 @@ const downloadArr = [
 
 export default class AssoNetWorkPlot extends Component {
   state = {
-    yunbei_count: 5,
     tab: 0,
     error: "",
     error2: "",
@@ -782,7 +781,6 @@ export default class AssoNetWorkPlot extends Component {
               showUpload2={this.showUpload2}
               callBackFile={this.callBackFile}
               plot_file_path2={plot_file_path2}
-              yunbei_count={this.state.yunbei_count}
             />
 
             {/* 图表调整 */}

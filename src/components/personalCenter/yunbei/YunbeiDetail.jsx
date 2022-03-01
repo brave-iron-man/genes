@@ -22,7 +22,8 @@ class YunbeiDetail extends Component {
       pageSize: 5,
       total: 0,
       s: "all",
-      yb_list: []
+      yb_list: [],
+      loading: false
     };
   }
 
@@ -36,28 +37,30 @@ class YunbeiDetail extends Component {
         ]
       },
       () => {
-        let start_year = new Date(moment(this.state.value[0])).getFullYear(),
-          start_month =
-            new Date(moment(this.state.value[0])).getMonth() + 1 >= 10
-              ? new Date(moment(this.state.value[0])).getMonth() + 1
-              : "0" + (new Date(moment(this.state.value[0])).getMonth() + 1);
+        const { value, pageSize, page, s } = this.state;
+        let start_moment = new Date(moment(value[0])),
+          end_moment = new Date(moment(value[1]));
 
-        let end_year = new Date(moment(this.state.value[1])).getFullYear(),
+        let start_year = start_moment.getFullYear(),
+          start_month =
+            start_moment.getMonth() + 1 >= 10
+              ? start_moment.getMonth() + 1
+              : "0" + (start_moment.getMonth() + 1);
+
+        let end_year = end_moment.getFullYear(),
           end_month =
-            new Date(moment(this.state.value[1])).getMonth() + 1 >= 10
-              ? new Date(moment(this.state.value[1])).getMonth() + 1
-              : "0" + (new Date(moment(this.state.value[1])).getMonth() + 1);
+            end_moment.getMonth() + 1 >= 10
+              ? end_moment.getMonth() + 1
+              : "0" + (end_moment.getMonth() + 1);
 
         let start_date = start_year + "-" + start_month,
           end_date = end_year + "-" + end_month;
         this.setState({
           date: [start_date, end_date]
         });
-        let url = `user/yb_record/${this.state.page}?ps=${
-          this.state.pageSize
-        }&r=${start_date + "," + end_date}${
-          this.state.s == "all" ? "" : "&s=" + this.state.s
-        }`;
+        let url = `user/yb_record/${page}?ps=${pageSize}&r=${
+          start_date + "," + end_date
+        }${s == "all" ? "" : "&s=" + s}`;
         this.getDataList(url);
       }
     );
@@ -65,8 +68,9 @@ class YunbeiDetail extends Component {
 
   handleChange = value => {
     this.setState({ value, date: ["", ""] });
-    let url = `user/yb_record/${this.state.page}?ps=${this.state.pageSize}${
-      this.state.s == "all" ? "" : "&s=" + this.state.s
+    const { s, pageSize, page } = this.state;
+    let url = `user/yb_record/${page}?ps=${pageSize}${
+      s == "all" ? "" : "&s=" + s
     }`;
     this.getDataList(url);
   };
@@ -78,10 +82,10 @@ class YunbeiDetail extends Component {
         s: value
       },
       () => {
-        const { date } = this.state;
-        let url = `user/yb_record/${this.state.page}?ps=${this.state.pageSize}${
+        const { date, page, pageSize, s } = this.state;
+        let url = `user/yb_record/${page}?ps=${pageSize}${
           date[0] == "" ? "" : "&r=" + date[0] + "," + date[1]
-        }${this.state.s == "all" ? "" : "&s=" + this.state.s}`;
+        }${s == "all" ? "" : "&s=" + s}`;
         this.getDataList(url);
       }
     );
@@ -94,8 +98,8 @@ class YunbeiDetail extends Component {
         pageSize: pageSize
       },
       () => {
-        const { date, s } = this.state;
-        let url = `user/yb_record/${this.state.page}?ps=${this.state.pageSize}${
+        const { date, s, page, pageSize } = this.state;
+        let url = `user/yb_record/${page}?ps=${pageSize}${
           date[0] == "" ? "" : "&r=" + date[0] + "," + date[1]
         }${s == "all" ? "" : "&s=" + s}`;
         this.getDataList(url);
@@ -111,23 +115,38 @@ class YunbeiDetail extends Component {
         });
       }
     });
-    let url = `user/yb_record/${this.state.page}?ps=${this.state.pageSize}`;
+    const { page, pageSize } = this.state;
+    let url = `user/yb_record/${page}?ps=${pageSize}`;
     this.getDataList(url);
   }
 
   getDataList = url => {
+    this.setState({
+      loading: true
+    });
     handleFetchGet(url).then(res => {
       if (res.data.code == 2000) {
         let yb_list = res.data.yb_list;
         this.setState({
           total: res.data.total,
-          yb_list: yb_list
+          yb_list: yb_list,
+          loading: false
         });
       }
     });
   };
 
   render() {
+    const {
+      value,
+      mode,
+      user_yunbei,
+      yb_list,
+      loading,
+      total,
+      page,
+      pageSize
+    } = this.state;
     const columns = [
       {
         title: "变更来源",
@@ -197,7 +216,7 @@ class YunbeiDetail extends Component {
             <div className="count">
               <div>我的云贝</div>
               <div>
-                <span>{this.state.user_yunbei}</span>
+                <span>{user_yunbei}</span>
                 <span>个</span>
               </div>
             </div>
@@ -208,8 +227,8 @@ class YunbeiDetail extends Component {
               <RangePicker
                 placeholder={["开始月份", "结束月份"]}
                 format="YYYY-MM"
-                value={this.state.value}
-                mode={this.state.mode}
+                value={value}
+                mode={mode}
                 onChange={this.handleChange}
                 onPanelChange={this.handlePanelChange}
                 style={{ width: "260px" }}
@@ -217,15 +236,16 @@ class YunbeiDetail extends Component {
             </div>
             <Table
               columns={columns}
-              dataSource={this.state.yb_list}
+              dataSource={yb_list}
               pagination={false}
+              loading={loading}
             />
             <div className="pagination-container">
               <ConfigProvider locale={zhCN}>
                 <Pagination
-                  total={this.state.total}
-                  current={this.state.page}
-                  pageSize={this.state.pageSize}
+                  total={total}
+                  current={page}
+                  pageSize={pageSize}
                   pageSizeOptions={["5", "10", "15", "20"]}
                   showSizeChanger
                   showQuickJumper

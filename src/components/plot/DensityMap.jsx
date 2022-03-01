@@ -164,7 +164,6 @@ class DensityMap extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 5,
       project_id: "",
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
@@ -1635,7 +1634,6 @@ class DensityMap extends Component {
               isCorrelation={true}
               isDensityMap={true}
               onCancel={() => this.selectChange(true)}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <Modal

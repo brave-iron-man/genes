@@ -65,7 +65,6 @@ class KeggEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 15,
       isModalVisible: false,
       imageType: true,
       submitTxt: "提交绘图",
@@ -2098,7 +2097,6 @@ class KeggEnrichmentPlot extends Component {
               pathWaycallBack={this.pathWaycallBack}
               pathway={this.state.pathway}
               isKegg={true}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>

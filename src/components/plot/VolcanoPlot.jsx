@@ -42,7 +42,6 @@ class VolcanoPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      yunbei_count: 8,
       downloadUrl: "",
       project_id: "",
       tab: 0,
@@ -1238,7 +1237,6 @@ class VolcanoPlot extends Component {
               submitImg={this.submitImg}
               isFontweight={isFontweight}
               isVolcan={true}
-              yunbei_count={this.state.yunbei_count}
             />
 
             <AdjustmentListContainer tab={tab}>
