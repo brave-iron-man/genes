@@ -426,6 +426,20 @@ const ChartListComponent = props => {
               <div className="right">
                 <div className="right-item1">
                   {val.plot_name}
+                  {val.activity_name && val.yunbei != 0 && (
+                    <span
+                      style={{
+                        fontWeight: "500",
+                        marginLeft: "10px",
+                        padding: "5px 8px",
+                        background: "#FFF2ED",
+                        color: "#FA6400",
+                        borderRadius: "5px"
+                      }}
+                    >
+                      {val.activity_name}
+                    </span>
+                  )}
                   <span className="right-item1-time">{val.plot_ctime}</span>
                 </div>
                 <div className="right-item2">{val.plot_instro}</div>
@@ -487,7 +501,26 @@ const ChartListComponent = props => {
                         src={yunbeiImg}
                         style={{ width: "19px", height: "16px" }}
                       />
-                      <span className="ri-use-txt">{val.yunbei}</span>
+                      {val.discounted !== undefined && val.yunbei != 0 ? (
+                        <span>
+                          <span
+                            className="ri-use-txt"
+                            style={{ fontWeight: 600 }}
+                          >
+                            {val.discounted}
+                          </span>
+                          <span
+                            style={{
+                              marginLeft: "10px",
+                              textDecoration: "line-through"
+                            }}
+                          >
+                            {val.yunbei}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="ri-use-txt">{val.yunbei}</span>
+                      )}
                     </div>
                   </Tooltip>
                 </div>
