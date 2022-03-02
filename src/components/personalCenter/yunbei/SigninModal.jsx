@@ -112,6 +112,10 @@ class SigninModal extends Component {
       history.push({
         pathname: "/backend/personWrap/securitySetWrap"
       });
+    } else {
+      history.push({
+        pathname: "/invite"
+      });
     }
   };
 
@@ -251,7 +255,11 @@ class SigninModal extends Component {
                     }
                     onClick={() => this.toTask(index)}
                   >
-                    {item.finished ? "已完成" : "去绑定"}
+                    {item.finished
+                      ? "已完成"
+                      : item.icon == "icon-invite"
+                      ? "去邀请"
+                      : "去绑定"}
                   </div>
                 </div>
               );
