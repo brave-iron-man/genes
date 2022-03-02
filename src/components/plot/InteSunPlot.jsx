@@ -594,8 +594,8 @@ class InteSunPlot extends Component {
         pointFormat: "<b>{point.name}</b>的值是：<b>{point.value}</b>"
       }
     });
-    // $("tspan.highcharts-text-outline").css("fill", "none");
-    // $("tspan.highcharts-text-outline").css("stroke", "none");
+    $("tspan.highcharts-text-outline").css("fill", "none");
+    $("tspan.highcharts-text-outline").css("stroke", "none");
   };
 
   downloadButton = value => {
