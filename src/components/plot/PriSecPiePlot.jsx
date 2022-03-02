@@ -36,6 +36,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 function getHexOpacityColor({ color = "#000", opacity = 0.5 }) {
@@ -151,9 +152,7 @@ class PriSecPiePlot extends Component {
       chartParam: chartParam,
       labelParam: labelParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.PriSecPiePlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
@@ -282,38 +281,36 @@ class PriSecPiePlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=PriSecPiePlot").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0,
-              chartData: res.data.json.plot_data || []
-            },
-            () => {
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet(cloudApi.PriSecPiePlot).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            chartData: res.data.json.plot_data || []
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -590,7 +587,7 @@ class PriSecPiePlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+    handleFetchPostJson(cloudApi.PriSecPiePlot, this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
           this.setState(
@@ -624,7 +621,6 @@ class PriSecPiePlot extends Component {
     params.plot_param = Object.assign({}, chartParam);
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "PriSecPiePlot";
     } else {
       params.project_id = project_id;
     }
@@ -652,7 +648,7 @@ class PriSecPiePlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.PriSecPiePlot, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {

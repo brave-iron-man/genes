@@ -23,8 +23,13 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const { Option } = Select;
@@ -216,34 +221,32 @@ export default class Pcaplot extends Component {
         () => {
           handleFetchPostJson(api.select_pdata, {
             select_path: this.props.args.path
-          })
-            .then(res => {
-              if (res.data.code === 2000) {
-                if (this.ready) {
-                  var data = columnsData(res.data);
-                  this.setState(
-                    {
-                      plot_file_path: res.data.data_path,
-                      isFontweight: true,
-                      columns: data.columns,
-                      data: data.data,
-                      error: "文件上传成功",
-                      submitState: 0,
-                      uploadState: true
-                    },
-                    () => {
-                      this.state.timer = setTimeout(() => {
-                        this.setState({
-                          uploadState: false,
-                          error: ""
-                        });
-                      }, 3000);
-                    }
-                  );
-                }
+          }).then(res => {
+            if (res.data.code === 2000) {
+              if (this.ready) {
+                var data = columnsData(res.data);
+                this.setState(
+                  {
+                    plot_file_path: res.data.data_path,
+                    isFontweight: true,
+                    columns: data.columns,
+                    data: data.data,
+                    error: "文件上传成功",
+                    submitState: 0,
+                    uploadState: true
+                  },
+                  () => {
+                    this.state.timer = setTimeout(() => {
+                      this.setState({
+                        uploadState: false,
+                        error: ""
+                      });
+                    }, 3000);
+                  }
+                );
               }
-            })
-            .catch(err => {});
+            }
+          });
         }
       );
     }
@@ -340,33 +343,28 @@ export default class Pcaplot extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    var param = {
-      plot_type: "PCAPlot"
-    };
-    handleFetchGet(`${api.samplefile}?plot_type=PCAPlot`, param)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            this.setState({
-              plot_file_path: res.data.sample_file_path,
-              isFontweight: isFontweight,
-              columns: data.columns,
-              data: data.data,
-              error: "",
-              submitState: 0,
-              downloadUrl: res.data.sample_file_path,
-              project_path: res.data.sample_png_path
-            });
-          }
-        } else {
+    handleFetchGet(cloudApi.PCAPlot_other).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var data = columnsData(res.data);
           this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
+            plot_file_path: res.data.sample_file_path,
+            isFontweight: isFontweight,
+            columns: data.columns,
+            data: data.data,
+            error: "",
+            submitState: 0,
+            downloadUrl: res.data.sample_file_path,
+            project_path: res.data.sample_png_path
           });
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   // 图标数据
@@ -630,45 +628,42 @@ export default class Pcaplot extends Component {
     if (file.file.status === "done") {
       const formData = new FormData();
       formData.append("localfile", file.file.originFileObj);
-      handleFetchPostJson(api.uploadlocal, formData)
-        .then(res => {
-          // this.columnsData(res.data)
-          if (res.data.code === 2000) {
-            if (this.ready) {
-              var data = columnsData(res.data);
-              this.setState(
-                {
-                  plot_file_path: res.data.file_save_path,
-                  isFontweight: true,
-                  columns: data.columns,
-                  data: data.data,
-                  error: "文件上传成功",
-                  submitState: 0,
-                  uploadState: true
-                },
-                () => {
-                  this.state.timer = setTimeout(() => {
-                    this.setState({
-                      uploadState: false,
-                      error: ""
-                    });
-                  }, 3000);
-                }
-              );
-            }
-          } else {
-            this.setState({
-              error:
-                (res &&
-                  res.data &&
-                  (res.data.message ||
-                    (res.data.non_field_errors &&
-                      res.data.non_field_errors[0]))) ||
-                "文件格式有问题，请重新上传！"
-            });
+      handleFetchPostJson(api.uploadlocal, formData).then(res => {
+        if (res.data.code === 2000) {
+          if (this.ready) {
+            var data = columnsData(res.data);
+            this.setState(
+              {
+                plot_file_path: res.data.file_save_path,
+                isFontweight: true,
+                columns: data.columns,
+                data: data.data,
+                error: "文件上传成功",
+                submitState: 0,
+                uploadState: true
+              },
+              () => {
+                this.state.timer = setTimeout(() => {
+                  this.setState({
+                    uploadState: false,
+                    error: ""
+                  });
+                }, 3000);
+              }
+            );
           }
-        })
-        .catch(err => {});
+        } else {
+          this.setState({
+            error:
+              (res &&
+                res.data &&
+                (res.data.message ||
+                  (res.data.non_field_errors &&
+                    res.data.non_field_errors[0]))) ||
+              "文件格式有问题，请重新上传！"
+          });
+        }
+      });
     } else if (file.file.status === "error") {
       this.setState({
         error: "文件上传失败"
@@ -747,7 +742,7 @@ export default class Pcaplot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.pcaplot, this.paramsFn())
+    handleFetchPostJson(cloudApi.PCAPlot_other, this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -760,7 +755,6 @@ export default class Pcaplot extends Component {
           } else {
             message.error(res.data.message);
           }
-          // this.props.args.notifyFn(1, res.data.message);
         } else {
           if (this.ready) {
             storageFn("tab", 1);
@@ -785,7 +779,7 @@ export default class Pcaplot extends Component {
           }
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           submitState: 0,
           submitTxt: "提交绘图"
@@ -805,7 +799,7 @@ export default class Pcaplot extends Component {
       this.paramsFn()
     );
 
-    handleFetchPostJson(api.updatepcaplot, params)
+    handleFetchPut(cloudApi.PCAPlot_other, params)
       .then(res => {
         if (res.data.code === 2000) {
           if (this.ready) {
@@ -862,17 +856,7 @@ export default class Pcaplot extends Component {
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
+      customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
           .then(res => {
             if (res.data.code === 2000) {
@@ -938,9 +922,6 @@ export default class Pcaplot extends Component {
         <div className="plot-content">
           {/* 左侧内容 */}
           <div className="plot-content-item1">
-            {/* <div className="title">
-              PCA图
-            </div> */}
             <CloudTitleComponent
               helpBool={true}
               title="主成分图"
@@ -987,8 +968,6 @@ export default class Pcaplot extends Component {
               showUpload={this.showUpload}
               select={this.state.select}
               fileTab={this.fileTab}
-              // beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
               uploadProps={uploadProps}
               fileState={this.state.fileState}
               uploadState={this.state.uploadState}
@@ -1001,7 +980,6 @@ export default class Pcaplot extends Component {
               isFontweight={this.state.isFontweight}
             />
 
-            {/*分界线*/}
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet

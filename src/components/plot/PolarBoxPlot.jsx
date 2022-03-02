@@ -1,16 +1,11 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import * as echarts from "echarts";
 import "echarts/extension/dataTool";
 import * as G2 from "@antv/g2";
 import * as DataSet from "@antv/data-set";
-import $ from "jquery";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -25,50 +20,27 @@ import {
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
-  SingleCheckbox,
-  SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
   discreteColorsArr,
-  ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
-  CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
-  MultiCheckedIconOtherComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
+import $ from "jquery";
 const { Panel } = Collapse;
 
 let timer = null;
 let timerSelect = null;
 const radiusRe = /^(0(\.[0-9]?)?|1)?$/;
-const rotateArr = [0, 30, 45, 60, 90, 270];
-
 const blurObj = {
   inner_radius: 0.5
 };
@@ -85,27 +57,21 @@ export default class PolarBoxPlot extends Component {
     uploadState: false,
     isFontweight: false,
     submitTxt: "提交绘图",
-
     zoomIn: false,
     columns: [],
     dataSource: [],
     plot_data: [],
-
     legendColor: [],
     modalVisible: false,
     colorArr: discreteColorsCollection["NPG"],
-
     color_name: "NPG",
     inner_radius: 0.1,
-
     inner_label_color: "#000000",
     inner_label_font: "Arial",
     inner_label_size: 12,
-
     outer_label_color: "#000000",
     outer_label_font: "Arial",
     outer_label_size: 12,
-
     legend_label_color: "#000000",
     legend_label_font: "Arial",
     legend_label_size: 12
@@ -157,7 +123,7 @@ export default class PolarBoxPlot extends Component {
   // 示例接口
   sampleFn = type => {
     let { colorArr } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=PolarBoxPlot")
+    handleFetchGet(cloudApi.PolarBoxPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -265,9 +231,7 @@ export default class PolarBoxPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.PolarBoxPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -322,9 +286,8 @@ export default class PolarBoxPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.PolarBoxPlot, {
       data_file: plot_file_path,
-      plot_name: "PolarBoxPlot",
       plot_param: {
         ...this.saveArg()
       }
@@ -376,7 +339,7 @@ export default class PolarBoxPlot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.PolarBoxPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()

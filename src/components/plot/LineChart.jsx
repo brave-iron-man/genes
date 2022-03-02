@@ -1,15 +1,9 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import Highcharts from "highcharts";
 import HighchartsMore from "highcharts/highcharts-more";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -23,9 +17,7 @@ import {
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
-  SingleCheckbox,
   SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
@@ -33,32 +25,17 @@ import {
   ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
-  CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
   PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
   MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 HighchartsMore(Highcharts);
@@ -227,7 +204,7 @@ export default class LineChart extends Component {
   // 示例接口
   sampleFn = type => {
     let { colorArr } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=LineChart")
+    handleFetchGet(cloudApi.LineChart)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -337,9 +314,7 @@ export default class LineChart extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.LineChart}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -389,9 +364,8 @@ export default class LineChart extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.LineChart, {
       data_file: plot_file_path,
-      plot_name: "LineChart",
       plot_param: {
         ...this.saveArg()
       }
@@ -438,7 +412,7 @@ export default class LineChart extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.LineChart, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()

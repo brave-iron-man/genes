@@ -31,6 +31,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
 
@@ -116,9 +117,7 @@ class WordCloudImg extends Component {
       borderLineParam: borderLineParam,
       wordParam: wordParam
     };
-    handleFetchPostJson("/plottool/wordcloud_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.WordCloud}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path;
@@ -248,7 +247,7 @@ class WordCloudImg extends Component {
   };
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/wordcloud_sample/").then(res => {
+    handleFetchGet(cloudApi.WordCloud).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
         const download_obj = { png: "", pdf: "", table: "", svg: "" };
@@ -481,7 +480,7 @@ class WordCloudImg extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/wordcloud/", params)
+    handleFetchPostJson(cloudApi.WordCloud, params)
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -541,7 +540,7 @@ class WordCloudImg extends Component {
     ) {
       message.warning("图表形状为自定义状态时，上传的图片不能为空！");
     }
-    handleFetchPut("/plottool/wordcloud/", params).then(res => {
+    handleFetchPut(cloudApi.WordCloud, params).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"

@@ -34,6 +34,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
 const { Option } = Select;
@@ -289,9 +290,7 @@ class Correlation extends Component {
       tagParam: tagParam,
       legendParam: legendParam
     };
-    handleFetchPostJson("/plottool/cor_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.CorPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.input_data.data_path;
@@ -379,7 +378,7 @@ class Correlation extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/cor_sample/").then(res => {
+    handleFetchGet(cloudApi.CorPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data_file;
         const dataSource = dataReorganization(data.show_data);
@@ -576,7 +575,7 @@ class Correlation extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/cor/", this.paramsFn(true))
+    handleFetchPostJson(cloudApi.CorPlot, this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -628,7 +627,7 @@ class Correlation extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut("/plottool/cor/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.CorPlot, this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"

@@ -33,6 +33,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 
 const colorsName = {
   frozen: am4themes_frozen,
@@ -130,9 +131,7 @@ class WordCloud extends Component {
     let param = {
       chartParam: chartParam
     };
-    handleFetchPostJson("/plottool/word_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.InteWordCloud}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let param_data = res.data.param_data,
           chartData = res.data.plot_data.plot_data || "",
@@ -229,7 +228,7 @@ class WordCloud extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/word_sample/").then(res => {
+    handleFetchGet(cloudApi.InteWordCloud).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
         this.setState(
@@ -343,7 +342,7 @@ class WordCloud extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+    handleFetchPostJson(cloudApi.InteWordCloud, this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
           this.setState(
@@ -377,7 +376,6 @@ class WordCloud extends Component {
     params.plot_param = Object.assign({}, chartParam);
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "InteWordCloud";
     } else {
       params.project_id = project_id;
     }
@@ -401,7 +399,7 @@ class WordCloud extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.InteWordCloud, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {

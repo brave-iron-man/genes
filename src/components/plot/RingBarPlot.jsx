@@ -39,6 +39,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const downloadArr = [
@@ -174,9 +175,7 @@ class RingBarPlot extends Component {
       labelParam: labelParam,
       groupParam: groupParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.RingBarPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
@@ -352,60 +351,58 @@ class RingBarPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=RingBarPlot").then(
-      res => {
-        if (res.data.code === 2000) {
-          const chartParam = this.state.chartParam;
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          let all_arr = [],
-            all_data = [];
-          res.data.json.plot_data.data.forEach(item => {
-            for (let key in item) {
-              item[key].forEach(data => {
-                all_arr.push(data);
-              });
-            }
-          });
-          all_arr.forEach(item => {
-            item.forEach(data => {
-              if (!isNaN(data)) {
-                all_data.push(data);
-              }
+    handleFetchGet(cloudApi.RingBarPlot).then(res => {
+      if (res.data.code === 2000) {
+        const chartParam = this.state.chartParam;
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        let all_arr = [],
+          all_data = [];
+        res.data.json.plot_data.data.forEach(item => {
+          for (let key in item) {
+            item[key].forEach(data => {
+              all_arr.push(data);
             });
-          });
-          let max_value = Math.max.apply(null, all_data);
-          let min_value = Math.min.apply(null, all_data);
-          chartParam.end_number = max_value + max_value * 0.1;
-          chartParam.start_number = min_value - min_value * 0.1;
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0,
-              chartParam: chartParam,
-              chartData: res.data.json.plot_data || []
-            },
-            () => {
-              this.resizeChange();
+          }
+        });
+        all_arr.forEach(item => {
+          item.forEach(data => {
+            if (!isNaN(data)) {
+              all_data.push(data);
             }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
           });
-        }
+        });
+        let max_value = Math.max.apply(null, all_data);
+        let min_value = Math.min.apply(null, all_data);
+        chartParam.end_number = max_value + max_value * 0.1;
+        chartParam.start_number = min_value - min_value * 0.1;
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            chartParam: chartParam,
+            chartData: res.data.json.plot_data || []
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -729,54 +726,52 @@ class RingBarPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
-      res => {
-        if (res.data.code === 2000) {
-          let all_arr = [],
-            all_data = [],
-            chartParam = this.state.chartParam;
-          res.data.plot_data.plot_data.data.forEach(item => {
-            for (let key in item) {
-              item[key].forEach(data => {
-                all_arr.push(data);
-              });
-            }
-          });
-          all_arr.forEach(item => {
-            item.forEach(data => {
-              if (!isNaN(data)) {
-                all_data.push(data);
-              }
+    handleFetchPostJson(cloudApi.RingBarPlot, this.paramsFn(true)).then(res => {
+      if (res.data.code === 2000) {
+        let all_arr = [],
+          all_data = [],
+          chartParam = this.state.chartParam;
+        res.data.plot_data.plot_data.data.forEach(item => {
+          for (let key in item) {
+            item[key].forEach(data => {
+              all_arr.push(data);
             });
-          });
-          let max_value = Math.max.apply(null, all_data);
-          let min_value = Math.min.apply(null, all_data);
-          chartParam.end_number = max_value + max_value * 0.1;
-          chartParam.start_number = min_value - min_value * 0.1;
-          this.setState(
-            {
-              submitState: 1,
-              submitTxt: "提交绘图",
-              tab: 1,
-              chartOpen: true,
-              project_id: res.data.project_id,
-              chartParam: chartParam,
-              chartData: res.data.plot_data.plot_data || []
-            },
-            () => {
-              this.saveArg();
-              this.resizeChange("color_name");
+          }
+        });
+        all_arr.forEach(item => {
+          item.forEach(data => {
+            if (!isNaN(data)) {
+              all_data.push(data);
             }
-          );
-        } else {
-          this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
           });
-          message.error(res.data.message);
-        }
+        });
+        let max_value = Math.max.apply(null, all_data);
+        let min_value = Math.min.apply(null, all_data);
+        chartParam.end_number = max_value + max_value * 0.1;
+        chartParam.start_number = min_value - min_value * 0.1;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            chartOpen: true,
+            project_id: res.data.project_id,
+            chartParam: chartParam,
+            chartData: res.data.plot_data.plot_data || []
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
       }
-    );
+    });
   };
 
   paramsFn = submit => {
@@ -800,7 +795,6 @@ class RingBarPlot extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "RingBarPlot";
     } else {
       params.project_id = project_id;
     }
@@ -831,7 +825,7 @@ class RingBarPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.RingBarPlot, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {

@@ -38,6 +38,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const imageArr = [
@@ -159,9 +160,7 @@ class Ridgeline extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.InteLayerAreaPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
@@ -478,39 +477,37 @@ class Ridgeline extends Component {
   };
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=InteLayerAreaPlot").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          const plot_data = res.data.json.plot_data;
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0,
-              chartData: plot_data
-            },
-            () => {
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet(cloudApi.InteLayerAreaPlot).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        const plot_data = res.data.json.plot_data;
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            chartData: plot_data
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -715,14 +712,16 @@ class Ridgeline extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-      if (res.data.code === 2000) {
-        this.saveArg();
-        this.resizeChange();
-      } else {
-        message.error(res.data.message);
+    handleFetchPut(cloudApi.InteLayerAreaPlot, this.paramsFn(false)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.saveArg();
+          this.resizeChange();
+        } else {
+          message.error(res.data.message);
+        }
       }
-    });
+    );
   });
 
   paramsFn = submit => {
@@ -744,7 +743,6 @@ class Ridgeline extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "InteLayerAreaPlot";
     } else {
       params.project_id = project_id;
     }
@@ -763,7 +761,7 @@ class Ridgeline extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+    handleFetchPostJson(cloudApi.InteLayerAreaPlot, this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
           let chartData = res.data.plot_data.plot_data;

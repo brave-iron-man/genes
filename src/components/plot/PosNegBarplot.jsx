@@ -1,16 +1,8 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import * as echarts from "echarts";
 import "echarts/extension/dataTool";
-
-import $ from "jquery";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -24,45 +16,22 @@ import {
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
-  NodeSizeInput,
-  SingleCheckbox,
-  SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
   discreteColorsArr,
-  gradientColorsArr,
   ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
-  CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
-  gradientColorsCollectionOther,
-  MultiCheckedIconOtherComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  MultiSelectComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -174,7 +143,7 @@ export default class PosNegBarplot extends Component {
   // 示例接口
   sampleFn = type => {
     let { colorsArr } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=PosNegBarplot")
+    handleFetchGet(cloudApi.PosNegBarplot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -283,9 +252,7 @@ export default class PosNegBarplot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.PosNegBarplot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -337,9 +304,8 @@ export default class PosNegBarplot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.PosNegBarplot, {
       data_file: plot_file_path,
-      plot_name: "PosNegBarplot",
       plot_param: {
         ...this.saveArg()
       }
@@ -388,7 +354,7 @@ export default class PosNegBarplot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.PosNegBarplot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -771,10 +737,6 @@ export default class PosNegBarplot extends Component {
                   width: "100%",
                   minWidth: 500,
                   height: "100%"
-                  // top: "50%",
-                  // left: "50%",
-                  // paddingBottom: 20,
-                  // transform: "translate(-50%, -50%)"
                 }}
               ></div>
             </div>

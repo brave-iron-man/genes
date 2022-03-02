@@ -5,6 +5,7 @@ import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
 import { stripscript } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
+import YunbeiCountContainer from "./YunbeiCountContainer";
 import $ from "jquery";
 import "../../../style/pca3d";
 
@@ -23,7 +24,7 @@ const selectList = [
   { name: "Solanum lycopersicum (tomato)", value: "sly" },
   { name: "Sus scrofa (pig)", value: "ssc" },
   { name: "Zea mays (maize)", value: "zma" },
-  { name: "", value: "other-select-icon" },
+  { name: "", value: "other-select-icon" }
 ];
 
 const { Option } = Select;
@@ -40,7 +41,7 @@ class UploadEnrichment extends Component {
       current: 1,
       pageSize: 5,
       dataSource: [],
-      isUpload: false,
+      isUpload: false
     };
   }
 
@@ -53,13 +54,13 @@ class UploadEnrichment extends Component {
   getData = (current, input_str) => {
     handleFetchPostJson("/plottool/sepcies/", {
       page: current,
-      input_str: input_str,
+      input_str: input_str
     }).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
             dataSource: res.data.result_list,
-            total: res.data.total_page,
+            total: res.data.total_page
           },
           () => {
             const value = stripscript(this.state.short_name);
@@ -76,7 +77,7 @@ class UploadEnrichment extends Component {
 
   tabBable = index => {
     this.setState(() => ({
-      tableIndex: index,
+      tableIndex: index
     }));
   };
 
@@ -101,7 +102,7 @@ class UploadEnrichment extends Component {
       message.error("示例文件不存在！");
     } else {
       handleFetchPostJson(api.down_sample, {
-        sample_file: this.props.downloadUrl,
+        sample_file: this.props.downloadUrl
       }).then(res => {
         if (res.data.code === 2000) {
           location.href = res.data.sample_url;
@@ -133,7 +134,7 @@ class UploadEnrichment extends Component {
       message.error("示例文件不存在！");
     } else {
       handleFetchPostJson(api.down_sample, {
-        sample_file: this.props.downloadUrl2,
+        sample_file: this.props.downloadUrl2
       })
         .then(res => {
           if (res.data.code === 2000) {
@@ -155,7 +156,7 @@ class UploadEnrichment extends Component {
       this.setState(
         {
           visible: true,
-          short_name: this.props.pathway,
+          short_name: this.props.pathway
         },
         () => {
           if (this.props.pathway !== "") {
@@ -173,27 +174,27 @@ class UploadEnrichment extends Component {
     } else {
       this.props.pathWaycallBack(value);
       this.setState({
-        short_name: value,
+        short_name: value
       });
     }
   };
 
   createComparison = () => {
     this.setState({
-      visible: false,
+      visible: false
     });
     this.props.pathWaycallBack(this.state.short_name);
   };
 
   cancelClick = () => {
     this.setState({
-      visible: false,
+      visible: false
     });
   };
 
   searchMethod = value => {
     this.setState({
-      input_str: value,
+      input_str: value
     });
     this.getData(this.state.page, value);
   };
@@ -205,7 +206,7 @@ class UploadEnrichment extends Component {
 
   selectRow = record => {
     this.setState({
-      short_name: record.short_name,
+      short_name: record.short_name
     });
     const value = stripscript(record.short_name);
     $(`.select-button${value}`).css("color", "#1890ff");
@@ -247,7 +248,7 @@ class UploadEnrichment extends Component {
       },
       customRequest: ({ file, onError }) => {
         this.setState({
-          isUpload: true,
+          isUpload: true
         });
         handleFetchGet(api.storage).then(res => {
           if (res.data.code === 2000) {
@@ -270,7 +271,7 @@ class UploadEnrichment extends Component {
                       {
                         error:
                           (res && res.data && res.data.message) ||
-                          "文件格式有问题，请重新上传！",
+                          "文件格式有问题，请重新上传！"
                       },
                       false,
                       "first_props"
@@ -284,7 +285,7 @@ class UploadEnrichment extends Component {
             }
           }
         });
-      },
+      }
     };
 
     const uploadProps2 = {
@@ -296,7 +297,7 @@ class UploadEnrichment extends Component {
         if (arr.indexOf(name) === -1) {
           this.props.callBackFile(
             {
-              error: "文件格式不正确！",
+              error: "文件格式不正确！"
             },
             false,
             "second_props"
@@ -305,7 +306,7 @@ class UploadEnrichment extends Component {
         } else if (file.size / 1024 / 1024 > 20) {
           this.props.callBackFile(
             {
-              error: "文件最大不超过2M！",
+              error: "文件最大不超过2M！"
             },
             false,
             "second_props"
@@ -316,7 +317,7 @@ class UploadEnrichment extends Component {
       onError: () => {
         this.props.callBackFile(
           {
-            error: "文件上传失败",
+            error: "文件上传失败"
           },
           false,
           "second_props"
@@ -342,7 +343,7 @@ class UploadEnrichment extends Component {
                       {
                         error:
                           (res && res.data && res.data.message) ||
-                          "文件格式有问题，请重新上传！",
+                          "文件格式有问题，请重新上传！"
                       },
                       false,
                       "second_props"
@@ -355,7 +356,7 @@ class UploadEnrichment extends Component {
             }
           }
         });
-      },
+      }
     };
 
     const columns = [
@@ -375,7 +376,7 @@ class UploadEnrichment extends Component {
               {record.name}
             </span>
           );
-        },
+        }
       },
       {
         title: "Abbreviation",
@@ -393,7 +394,7 @@ class UploadEnrichment extends Component {
               {record.short_name}
             </span>
           );
-        },
+        }
       },
       {
         title: "Operation",
@@ -412,13 +413,13 @@ class UploadEnrichment extends Component {
                 icon="icon-g_select"
                 style={{
                   fontSize: "15px",
-                  marginRight: "5px",
+                  marginRight: "5px"
                 }}
               />
             </span>
           );
-        },
-      },
+        }
+      }
     ];
     return (
       <div
@@ -438,7 +439,7 @@ class UploadEnrichment extends Component {
                 fontSize: "18px",
                 fontFamily: "PingFang",
                 fontWeight: "bold",
-                color: "rgba(0,0,0,0.8)",
+                color: "rgba(0,0,0,0.8)"
               }}
             >
               选择物种
@@ -465,12 +466,12 @@ class UploadEnrichment extends Component {
                 current: this.state.current,
                 pageSize: this.state.pageSize,
                 size: "small",
-                onChange: this.pageChage,
+                onChange: this.pageChage
               }}
               onRow={record => ({
                 onClick: () => {
                   this.selectRow(record);
-                },
+                }
               })}
               rowKey={(record, index) => `tableKey${index}`}
             />
@@ -481,7 +482,7 @@ class UploadEnrichment extends Component {
                 alignItems: "center",
                 position: "relative",
                 top: "-40px",
-                width: "300px",
+                width: "300px"
               }}
             >
               <span>已选择物种</span>
@@ -501,7 +502,7 @@ class UploadEnrichment extends Component {
                 style={{
                   marginRight: "20px",
                   position: "relative",
-                  top: "8px",
+                  top: "8px"
                 }}
               >
                 注释信息
@@ -625,7 +626,7 @@ class UploadEnrichment extends Component {
                   top: "40px",
                   left: "76px",
                   display: "flex",
-                  alignItems: "center",
+                  alignItems: "center"
                 }}
               >
                 <Icon
@@ -645,7 +646,7 @@ class UploadEnrichment extends Component {
               position: "relative",
               top: "-10px",
               left: "70px",
-              display: "inline-block",
+              display: "inline-block"
             }}
           >
             {this.props.error}
@@ -664,7 +665,7 @@ class UploadEnrichment extends Component {
                 style={{
                   marginRight: "20px",
                   position: "relative",
-                  top: "8px",
+                  top: "8px"
                 }}
               >
                 基因列表
@@ -779,7 +780,7 @@ class UploadEnrichment extends Component {
               position: "relative",
               top: "-10px",
               left: "70px",
-              display: "inline-block",
+              display: "inline-block"
             }}
           >
             {this.props.error2}
@@ -794,7 +795,7 @@ class UploadEnrichment extends Component {
                   style={{
                     marginRight: "20px",
                     position: "relative",
-                    top: "8px",
+                    top: "8px"
                   }}
                 >
                   参考物种
@@ -834,7 +835,7 @@ class UploadEnrichment extends Component {
                     style={{
                       marginRight: "20px",
                       position: "relative",
-                      top: "8px",
+                      top: "8px"
                     }}
                   >
                     检验方法
@@ -862,7 +863,7 @@ class UploadEnrichment extends Component {
                     style={{
                       marginRight: "20px",
                       position: "relative",
-                      top: "8px",
+                      top: "8px"
                     }}
                   >
                     条目数目
@@ -945,6 +946,7 @@ class UploadEnrichment extends Component {
         </div>
         {/* 提交绘图 */}
         <div className="submit-box" style={{ paddingBottom: "15px" }}>
+          <YunbeiCountContainer />
           {this.props.submitTxt.length > 4 ? (
             <div className="submit linear-gradient-btn-hover">
               {this.props.submitTxt}

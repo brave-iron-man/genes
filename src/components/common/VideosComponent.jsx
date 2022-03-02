@@ -1,4 +1,4 @@
-import React, { Component, PureComponent, Fragment } from "react";
+import React, { Component, Fragment } from "react";
 import {
   message,
   Icon,
@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import zhCN from "antd/es/locale/zh_CN";
 import { unitConversion, storageFn } from "../../utils/utils";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+const yunbeiImg = require("../../image/not_signed.png");
 import "../../style/videosComponent";
 
 // 单个视频
@@ -31,7 +32,7 @@ class SingleVideo extends Component {
           style={{ ...videoBoxStyle }}
         >
           {!!arr.length &&
-            arr.map((item, index) => (
+            arr.map(item => (
               <li className="sv-component-style-li" key={item.video_id}>
                 <Link
                   to={{
@@ -52,10 +53,6 @@ class SingleVideo extends Component {
                       alt="图片"
                       className="svcs-li-type-img"
                     />
-                    {/* <div className="svcs-li-type-star">
-                <IconFont icon="icon-celebrity" iconClass="svcsl-type-star-icon" />
-                <span className="svcsl-type-star-txt">明星视频</span>
-              </div> */}
                     <div className="svcs-li-type-mask"></div>
                     <div className="svcs-li-type-gradient">
                       <div
@@ -122,8 +119,7 @@ class SingleVideo extends Component {
               showQuickJumper
               pageSize={pageSize ? pageSize : 0}
               onChange={paginationChange}
-              showTotal={(total, range) => {
-                // return "共有 " + total + " 条，每页 " + pageSize + " 条";
+              showTotal={() => {
                 return "每页 " + pageSize + " 条";
               }}
             />
@@ -179,10 +175,6 @@ class SubjectVideo extends Component {
                       className="svcs-li-type-img"
                     />
                     <div className="svcs-li-type-mask"></div>
-                    {/* <div className="svcs-li-type-star">
-                <IconFont icon="icon-celebrity" iconClass="svcsl-type-star-icon" />
-                <span className="svcsl-type-star-txt">明星视频</span>
-              </div> */}
                   </div>
                 </Link>
                 <Link
@@ -226,8 +218,7 @@ class SubjectVideo extends Component {
               showQuickJumper
               pageSize={pageSize ? pageSize : 0}
               onChange={paginationChange}
-              showTotal={(total, range) => {
-                // return "共有 " + total + " 条，每页 " + pageSize + " 条";
+              showTotal={() => {
                 return "每页 " + pageSize + " 条";
               }}
             />
@@ -435,6 +426,20 @@ const ChartListComponent = props => {
               <div className="right">
                 <div className="right-item1">
                   {val.plot_name}
+                  {val.activity_name && val.yunbei != 0 && (
+                    <span
+                      style={{
+                        fontWeight: "500",
+                        marginLeft: "10px",
+                        padding: "5px 8px",
+                        background: "#FFF2ED",
+                        color: "#FA6400",
+                        borderRadius: "5px"
+                      }}
+                    >
+                      {val.activity_name}
+                    </span>
+                  )}
                   <span className="right-item1-time">{val.plot_ctime}</span>
                 </div>
                 <div className="right-item2">{val.plot_instro}</div>
@@ -485,6 +490,37 @@ const ChartListComponent = props => {
                     >
                       <IconFont icon="icon-like" iconClass="ri-thumbs-icon" />
                       <span className="ri-thumbs-txt">{val.favor_count}</span>
+                    </div>
+                  </Tooltip>
+                  <Tooltip title="消耗云贝数" placement="bottom">
+                    <div
+                      className="right-item3-thumbs"
+                      style={{ display: "flex", alignItems: "center" }}
+                    >
+                      <img
+                        src={yunbeiImg}
+                        style={{ width: "19px", height: "16px" }}
+                      />
+                      {val.discounted !== undefined && val.yunbei != 0 ? (
+                        <span>
+                          <span
+                            className="ri-use-txt"
+                            style={{ fontWeight: 600 }}
+                          >
+                            {val.discounted}
+                          </span>
+                          <span
+                            style={{
+                              marginLeft: "10px",
+                              textDecoration: "line-through"
+                            }}
+                          >
+                            {val.yunbei}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="ri-use-txt">{val.yunbei}</span>
+                      )}
                     </div>
                   </Tooltip>
                 </div>

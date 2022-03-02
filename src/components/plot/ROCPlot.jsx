@@ -36,6 +36,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
 
@@ -235,7 +236,7 @@ class ROCPlot extends Component {
       yaxisParam: yaxisParam,
       legendParam: legendParam
     };
-    handleFetchGet("/plottool/roc_plot/" + project_id).then(res => {
+    handleFetchGet(`${cloudApi.ROCPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path;
@@ -349,7 +350,7 @@ class ROCPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/roc_plot/").then(res => {
+    handleFetchGet(cloudApi.ROCPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
         const dataSource = dataReorganization(data.data_file.show_data);
@@ -520,7 +521,7 @@ class ROCPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/roc_plot/", params)
+    handleFetchPostJson(cloudApi.ROCPlot, params)
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -571,7 +572,7 @@ class ROCPlot extends Component {
       updateTxt: "更新中..."
     });
     let params = this.paramsFn(false);
-    handleFetchPut("/plottool/roc_plot/", params).then(res => {
+    handleFetchPut(cloudApi.ROCPlot, params).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"

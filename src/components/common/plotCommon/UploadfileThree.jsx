@@ -3,6 +3,7 @@ import { Input, Table, Upload, message } from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
+import YunbeiCountContainer from "./YunbeiCountContainer";
 import "../../../style/pca3d";
 
 class UploadfileThree extends Component {
@@ -360,16 +361,6 @@ class UploadfileThree extends Component {
                 }}
               >
                 {this.props.isEnv ? "距离矩阵" : "数据文件"}
-                {/* <span
-                  style={{
-                    position: "absolute",
-                    right: "-8px",
-                    top: "2px",
-                    color: "red"
-                  }}
-                >
-                  *
-                </span> */}
               </div>
               <Input
                 value={
@@ -511,16 +502,6 @@ class UploadfileThree extends Component {
                   }}
                 >
                   因子文件
-                  {/* <span
-                  style={{
-                    position: "absolute",
-                    right: "-8px",
-                    top: "2px",
-                    color: "red"
-                  }}
-                >
-                  *
-                </span> */}
                 </div>
                 <Input
                   value={
@@ -657,16 +638,6 @@ class UploadfileThree extends Component {
                   }}
                 >
                   分组文件
-                  {/* <span
-                  style={{
-                    position: "absolute",
-                    right: "-8px",
-                    top: "2px",
-                    color: "red"
-                  }}
-                >
-                  *
-                </span> */}
                 </div>
                 <Input
                   value={
@@ -913,6 +884,7 @@ fengexian
         */}
         {/* 提交绘图 */}
         <div className="submit-box">
+          <YunbeiCountContainer />
           <div
             onClick={this.submitImg}
             className={`submit${

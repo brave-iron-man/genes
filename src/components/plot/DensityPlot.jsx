@@ -1,13 +1,8 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-
 import { gradualColor, dispersedColor } from "../../utils/tableMethods";
 import {
   handleFetchGet,
@@ -29,29 +24,19 @@ import {
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
-  ThemeSetRotateComponent,
   PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
   MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
-  SlideSwitch,
   RadioWordwrap,
   InputAddonComponent,
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import fetch from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -148,8 +133,6 @@ const linestyleArr = [
     value: "dashdot"
   }
 ];
-
-// const styleArr = ["ticks", "white", "dark", "whitegrid", "darkgrid"];
 
 const blurObj = {
   gridsize: 200,
@@ -250,7 +233,7 @@ export default class DensityPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.density_sample)
+    handleFetchGet(cloudApi.DensityPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -367,9 +350,7 @@ export default class DensityPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.density_preveiw, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.DensityPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -425,7 +406,7 @@ export default class DensityPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.density, {
+    handleFetchPostJson(cloudApi.DensityPlot, {
       data_file: plot_file_path,
       plot_param: {
         ...this.saveArg()
@@ -484,7 +465,7 @@ export default class DensityPlot extends Component {
       updateState: 1,
       updateTxt: "更新中.."
     });
-    handleFetchPut(api.density, {
+    handleFetchPut(cloudApi.DensityPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()

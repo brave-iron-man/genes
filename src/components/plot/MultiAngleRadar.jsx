@@ -1,16 +1,9 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import * as am5 from "@amcharts/amcharts5";
 import * as am5xy from "@amcharts/amcharts5/xy";
 import * as am5radar from "@amcharts/amcharts5/radar";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -18,48 +11,27 @@ import {
 } from "../../request/request";
 import {
   storageFn,
-  downloadImg,
-  columnsData,
   familyStaticArr,
-  fontSizeStaticArr
+  fontSizeStaticArr,
+  columnsData
 } from "../../utils/utils";
 import {
-  TableModal,
-  NodeSizeInput,
   SingleCheckbox,
-  SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
   discreteColorsArr,
   ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
-  CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
-  MultiCheckedIconOtherComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -160,7 +132,7 @@ export default class MultiAngleRadar extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=MultiAngleRadar")
+    handleFetchGet(cloudApi.MultiAngleRadar)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -184,7 +156,7 @@ export default class MultiAngleRadar extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -268,9 +240,7 @@ export default class MultiAngleRadar extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.MultiAngleRadar}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -319,9 +289,8 @@ export default class MultiAngleRadar extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.MultiAngleRadar, {
       data_file: plot_file_path,
-      plot_name: "MultiAngleRadar",
       plot_param: {
         ...this.saveArg()
       }
@@ -369,7 +338,7 @@ export default class MultiAngleRadar extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.MultiAngleRadar, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()

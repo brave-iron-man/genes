@@ -41,6 +41,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/goEnrichmentPlot";
 
@@ -59,6 +60,7 @@ const imageTypeArr = [
     value: "h"
   }
 ];
+
 class KeggEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -226,9 +228,7 @@ class KeggEnrichmentPlot extends Component {
       yaxisParam: yaxisParam,
       parameterParam: parameterParam
     };
-    handleFetchPostJson("/plottool/kegg_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.KEGGenrich}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let annotation_data = res.data.annotation_data,
           genelist_data = res.data.genelist_data,
@@ -505,7 +505,7 @@ class KeggEnrichmentPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/kegg_sample/").then(res => {
+    handleFetchGet(cloudApi.KEGGenrich).then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.annotation_data.show_data };
         let data_origin2 = { show_data: res.data.genelist_data.show_data };
@@ -663,7 +663,7 @@ class KeggEnrichmentPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/kegg/", params).then(res => {
+    handleFetchPostJson(cloudApi.KEGGenrich, params).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data;
         const Pathway = plot_data.Pathway;
@@ -716,7 +716,7 @@ class KeggEnrichmentPlot extends Component {
       parameterParam
     );
     params.plot_param = plot_param;
-    handleFetchPut("/plottool/kegg/", params).then(res => {
+    handleFetchPut(cloudApi.KEGGenrich, params).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data;
         const Pathway = plot_data.Pathway;

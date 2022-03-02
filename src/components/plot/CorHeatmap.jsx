@@ -34,6 +34,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
 
@@ -148,9 +149,7 @@ class CorHeatmap extends Component {
       legendParam: legendParam,
       tagParam: tagParam
     };
-    handleFetchPostJson("/plottool/corheat_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.CorHeatmap}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
@@ -284,7 +283,7 @@ class CorHeatmap extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/corheat_sample/").then(res => {
+    handleFetchGet(cloudApi.CorHeatmap).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           factor_data = res.data.factor;
@@ -487,7 +486,7 @@ class CorHeatmap extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/corheat/", this.paramsFn(true))
+    handleFetchPostJson(cloudApi.CorHeatmap, this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -539,7 +538,7 @@ class CorHeatmap extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut("/plottool/corheat/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.CorHeatmap, this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"

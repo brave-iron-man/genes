@@ -1,15 +1,9 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import Highcharts from "highcharts";
 import HighchartsMore from "highcharts/highcharts-more";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -24,40 +18,23 @@ import {
 } from "../../utils/utils";
 import {
   TableModal,
-  NodeSizeInput,
   SingleCheckbox,
-  SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
   discreteColorsArr,
   ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
-  CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 HighchartsMore(Highcharts);
@@ -217,7 +194,7 @@ export default class BubblePlot extends Component {
   // 示例接口
   sampleFn = type => {
     let { colorArr, shading_model } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=BubblePlot")
+    handleFetchGet(cloudApi.BubblePlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -326,9 +303,7 @@ export default class BubblePlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.BubblePlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -381,9 +356,8 @@ export default class BubblePlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.BubblePlot, {
       data_file: plot_file_path,
-      plot_name: "BubblePlot",
       plot_param: {
         ...this.saveArg()
       }
@@ -440,7 +414,7 @@ export default class BubblePlot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.BubblePlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -571,7 +545,7 @@ export default class BubblePlot extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    let { plot_data, colorArr, shading_model, plot_data_origin } = this.state;
+    let { colorArr, shading_model, plot_data_origin } = this.state;
     if (name === "shading_model") {
       obj = {
         ...this.dataFn(plot_data_origin, colorArr, value)
@@ -586,18 +560,7 @@ export default class BubblePlot extends Component {
         )
       };
     }
-    // else if (name === "color_name") {
-    //   let category_color = [];
-    //   plot_data.forEach((item, index) => {
-    //     item.marker = {
-    //       ...this.markerFn(discreteColorsCollection[value], index).marker
-    //     };
-    //   });
-    //   obj = {
-    //     plot_data,
-    //     colorArr: discreteColorsCollection[value]
-    //   };
-    // }
+
     this.setState(
       {
         ...obj,
@@ -806,7 +769,6 @@ export default class BubblePlot extends Component {
 
       group_status,
       shading_model,
-      color_name,
       grid_line,
       data_enable,
 
@@ -951,11 +913,8 @@ export default class BubblePlot extends Component {
       plotOptions: {
         series: {
           dataLabels: {
-            // useHTML: true,
-            // allowOverlap: true,
             enabled: data_enable,
             format: "{point.name}",
-            // inside: false,
             style: {
               color: data_color,
               fontSize: data_size + "px",

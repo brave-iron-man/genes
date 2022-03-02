@@ -5,7 +5,7 @@
  * @Last Modified time: 2021-06-03 09:07:01
  */
 
-import React, { Component, Fragment } from "react";
+import React, { Component } from "react";
 import {
   Breadcrumb,
   Table,
@@ -20,6 +20,7 @@ import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import PreviewInfo from "../common/PreviewInfo";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import manageApi from "../../fetch/manageApi";
 import processApi from "../../fetch/processApi";
 import traApi from "../../fetch/transcriptome";
@@ -28,10 +29,7 @@ import {
   handleFetchPostJson,
   handleFetchPost
 } from "../../request/request";
-import {
-  IconFont,
-  IconFontSymbol
-} from "../../components/common/IconFontComponent";
+import { IconFont } from "../../components/common/IconFontComponent";
 import {
   folder,
   fileType,
@@ -70,15 +68,6 @@ const breadcrumbType = {
   common: ["项目概况", "云分析", "分析详情"]
 };
 
-const typeArr = [
-  "analysis",
-  "technique",
-  "inner",
-  "common",
-  "transcriptome",
-  "com_transcriptome",
-  "tec_transcriptome"
-];
 const routeType = ["transcriptome", "com_transcriptome", "tec_transcriptome"];
 const plotRoute = [
   "NR",
@@ -298,30 +287,6 @@ const status = {
   }
 };
 
-// 表格头
-// const columns = [
-//   {
-//     title: "文件名称",
-//     dataIndex: "fname"
-//   },
-//   {
-//     title: "文件大小",
-//     dataIndex: "fsize"
-//   },
-//   {
-//     title: "项目分析时间",
-//     dataIndex: "ftime"
-//   },
-//   {
-//     title: "创建者",
-//     dataIndex: "user"
-//   },
-//   {
-//     title: "操作",
-//     dataIndex: "download"
-//   }
-// ];
-
 // 技术内部项目上传路径
 const uploadPathFn = params => {
   if (!params && typeof params === "string") return;
@@ -442,19 +407,16 @@ class EditableTable extends Component {
         title: "文件名称",
         dataIndex: "fname",
         editable: true
-        // sorter: true
       },
       {
         title: "大小",
         dataIndex: "fsize",
         editable: true
-        // sorter: true
       },
       {
         title: "项目分析时间",
         dataIndex: "ftime",
         editable: true
-        // sorter: true
       },
       {
         title: "创建者",
@@ -574,7 +536,6 @@ class EditableTable extends Component {
                     )}
                   </EditableContext.Consumer>
                   {this.deleteComponent(record, "del")}
-                  {/* {this.deleteComponent(record)} */}
                 </span>
               ) : (
                 <span>
@@ -604,10 +565,8 @@ class EditableTable extends Component {
                   >
                     <Icon type="edit" title="编辑" />
                   </a>
-                  {/* {this.deleteComponent(record)} */}
                 </span>
               )}
-              {/* {this.deleteComponent(record)} */}
             </span>
           );
         }
@@ -704,18 +663,16 @@ class EditableTable extends Component {
   innerProject = id => {
     handleFetchPostJson(processApi.inner_project, {
       project_id: id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            image: data.project_info.image,
-            getStatus: data.project_info.analysis_project_state,
-            project_state: statusInner(data.project_info.analysis_project_state)
-              .alias
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          image: data.project_info.image,
+          getStatus: data.project_info.analysis_project_state,
+          project_state: statusInner(data.project_info.analysis_project_state)
+            .alias
+        });
+      }
+    });
   };
 
   // 转录组参数
@@ -779,42 +736,6 @@ class EditableTable extends Component {
               detail: (
                 <div>
                   <div>{res.data.para_info.primary_methods.methods}</div>
-                  {/* <div>
-                    {res.data.para_info.primary_methods.methods === "dada2"
-                      ? `最大预期错误碱基数：正向 ${
-                          res.data.para_info.primary_methods.maxerrorbase
-                            ? res.data.para_info.primary_methods.maxerrorbase.split(
-                                "."
-                              )[0]
-                            : "--"
-                        } 
-                       反向 ${
-                         res.data.para_info.primary_methods.maxerrorbase
-                           ? res.data.para_info.primary_methods.maxerrorbase.split(
-                               "."
-                             )[1]
-                           : "--"
-                       }`
-                      : `序列相似性阈值 ${
-                          res.data.para_info.primary_methods.maxerrorbase
-                            ? res.data.para_info.primary_methods.maxerrorbase
-                            : "--"
-                        }`}
-                  </div> */}
-                  {/* <div>
-                    嵌合体子序列与父母序列比例阈值{" "}
-                    {res.data.para_info.primary_methods.ratio
-                      ? res.data.para_info.primary_methods.ratio
-                      : "--"}
-                  </div>
-                  <div>
-                    去除singleton
-                    {res.data.para_info.primary_methods.rmsingleton
-                      ? res.data.para_info.primary_methods.rmsingleton === "1"
-                        ? " 是"
-                        : " 否"
-                      : "--"}
-                  </div> */}
                 </div>
               )
             },
@@ -1086,17 +1007,6 @@ class EditableTable extends Component {
         ftime: val.ftime ? val.ftime : "--",
         user: val.user,
         type: val.type
-        // download: (
-        // <span
-        //   onClick={e => {
-        //     if (val.type === "directory") return;
-        //     this.downloadfileFn(e, [this.deleteSprit(val.path)]);
-        //   }}
-        //   className={`${val.type === "directory" ? "forbid" : "file-txt"}`}
-        // >
-        //   下载
-        // </span>
-        // )
       });
     });
     this.setState({
@@ -1140,9 +1050,6 @@ class EditableTable extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           this.dataFn(res.data.result_list, res.data.data_path);
-          // this.setState({
-          //   uploadPath: res.data.data_path
-          // });
         } else {
           this.setState({
             data: [],
@@ -1262,20 +1169,7 @@ class EditableTable extends Component {
       project_id: state && state.project_id,
       plot_type: state && state.en_name
     };
-    // if (this.props.location.state.en_name === "InteHeatMap") {
-    //   handleFetchPostJson("plot/preview_iheatmap/", {
-    //     project_id: this.props.location.state.project_id
-    //   })
-    //     .then(res => {
-    //       if (res.data.code === 2000) {
-    //         // console.log(res.data);
-    //         // this.setState({
-    //         //   argArr: res.data.dict_list
-    //         // });
-    //       }
-    //     })
-    //     .catch(err => {});
-    // } else {
+
     handleFetchPostJson(api.showplotpara, params)
       .then(res => {
         if (res.data.code === 2000) {
@@ -1297,8 +1191,6 @@ class EditableTable extends Component {
 
   // 面包屑
   breadcrumbFn = index => {
-    // console.log(index);
-    // console.log(this.state.path);
     if (
       this.state.breadcrumb.length == 1 ||
       this.state.breadcrumb.length - 1 == index ||
@@ -1349,7 +1241,6 @@ class EditableTable extends Component {
         path: val.path,
         breadcrumb: data,
         fileType: val.type
-        // uploadPath: val.path
       },
       () => {
         this.getFileinfo();
@@ -1358,8 +1249,6 @@ class EditableTable extends Component {
   };
   // 表格行事件
   rowFn = (e, record, index) => {
-    // console.log(record);
-    // console.log(index);
     let data = [...this.state.breadcrumb];
     data.push(record.key);
     this.setState(
@@ -1471,10 +1360,7 @@ class EditableTable extends Component {
         }
       });
     } else {
-      handleFetchPostJson(api.previewplot, {
-        plot_type: state && state.en_name,
-        project_id: state && state.project_id
-      })
+      handleFetchGet(`plottool/${cloudApi[state.en_name]}/${state.project_id}`)
         .then(res => {
           if (res.data.code === 2000) {
             history.push({
@@ -1505,10 +1391,9 @@ class EditableTable extends Component {
           }
         });
       } else {
-        handleFetchPostJson(api.preview_js, {
-          plot_type: state.en_name,
-          project_id: state.project_id
-        }).then(res => {
+        handleFetchGet(
+          `plottool/${cloudApi[state.en_name]}/${state.project_id}`
+        ).then(res => {
           if (res.data.code === 2000) {
             history.push({
               pathname: "/chart/" + state.en_name,
@@ -1629,7 +1514,6 @@ class EditableTable extends Component {
     ) : (
       <Popconfirm
         title={`${del ? "确定要取消吗?" : "确定要删除吗?"}`}
-        // disabled={false}
         cancelText="取消"
         okText="确定"
         onCancel={e => {
@@ -1686,8 +1570,6 @@ class EditableTable extends Component {
     // 监听checkbox变化
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
-        // console.log(selectedRowKeys);
-        // console.log(selectedRows);
         this.setState({
           selectedRowKeys: selectedRowKeys
         });
@@ -1874,7 +1756,6 @@ class EditableTable extends Component {
               disabled={this.state.selectedRowKeys.length ? false : true}
             >
               <div
-                // onClick={this.delfileFn}
                 className={`btn-item1${
                   this.state.selectedRowKeys.length ? " btn-active" : ""
                 }`}
@@ -1973,15 +1854,7 @@ class EditableTable extends Component {
                 <span>上传</span>
               </Upload>
             </div>
-            <div
-              onClick={this.add}
-              className="btn-item4"
-              // className={`btn-item4${
-              //   newFolder.indexOf(this.props.match.params.type) !== -1
-              //     ? ""
-              //     : " hide"
-              // }`}
-            >
+            <div onClick={this.add} className="btn-item4">
               <div className="folder"></div>
               <span>新建文件夹</span>
             </div>
@@ -2001,7 +1874,6 @@ class EditableTable extends Component {
                   }`}
                 >
                   {item.fname}
-                  {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
                 </Breadcrumb.Item>
               ))}
             </Breadcrumb>
@@ -2014,7 +1886,6 @@ class EditableTable extends Component {
                 components={components}
                 loading={this.state.loading}
                 rowSelection={rowSelection}
-                // columns={this.columns}
                 columns={columns}
                 dataSource={data}
               />

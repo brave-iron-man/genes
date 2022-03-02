@@ -4,6 +4,7 @@ import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
 import "../../../style/pca3d";
+import YunbeiCountContainer from "./YunbeiCountContainer";
 
 const { Option } = Select;
 class UploadfileViolin extends Component {
@@ -337,6 +338,7 @@ class UploadfileViolin extends Component {
 
         {/* 提交绘图 */}
         <div className="submit-box" style={{ paddingBottom: "15px" }}>
+          <YunbeiCountContainer />
           {this.props.submitTxt.length > 4 ? (
             <div className="submit linear-gradient-btn-hover">
               {this.props.submitTxt}

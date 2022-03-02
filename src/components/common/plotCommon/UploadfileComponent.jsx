@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { Input, Table, Upload, message } from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson } from "../../../request/request";
+import YunbeiCountContainer from "./YunbeiCountContainer";
 import { storageFn } from "../../../utils/utils";
 
 class UploadfileComponent extends Component {
@@ -161,11 +162,6 @@ class UploadfileComponent extends Component {
         >
           {this.props.error}
         </div>
-        {/* 粘贴数据 */}
-        {/* <div className="subtitle">粘贴数据</div>
-              <div className="textarea-box">
-                  <TextArea value={this.state.textarea} disabled={true} className="textarea" />
-              </div> */}
         {/* 查看数据 */}
         <div className="subtitle">查看数据</div>
         <div className="table">
@@ -191,6 +187,7 @@ class UploadfileComponent extends Component {
         {/* 提交绘图 */}
 
         <div className="submit-box">
+          <YunbeiCountContainer />
           {!this.props.isElse ? (
             <div
               onClick={this.submitImg}

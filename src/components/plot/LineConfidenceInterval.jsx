@@ -38,6 +38,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const imageArr = [
@@ -183,9 +184,7 @@ class LineConfidenceInterval extends Component {
       legendParam: legendParam
     };
 
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.InteConfLine}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           plot_data = res.data.plot_data.plot_data,
@@ -333,41 +332,39 @@ class LineConfidenceInterval extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=InteConfLine").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          const plot_data = res.data.json.plot_data;
-          this.state.chartParam.y_max = res.data.json.max_sample;
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0,
-              plot_data: plot_data,
-              max_sample: res.data.json.max_sample
-            },
-            () => {
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet(cloudApi.InteConfLine).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        const plot_data = res.data.json.plot_data;
+        this.state.chartParam.y_max = res.data.json.max_sample;
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            plot_data: plot_data,
+            max_sample: res.data.json.max_sample
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -587,7 +584,7 @@ class LineConfidenceInterval extends Component {
   };
 
   updateFn = debounceOther(args => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.InteConfLine, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data.plot_data;
         this.setState(
@@ -636,7 +633,6 @@ class LineConfidenceInterval extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "InteConfLine";
     } else {
       params.replot = "InteConfLine";
       params.project_id = project_id;
@@ -656,7 +652,7 @@ class LineConfidenceInterval extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
+    handleFetchPostJson(cloudApi.InteConfLine, this.paramsFn(true)).then(
       res => {
         if (res.data.code === 2000) {
           const plot_data = res.data.plot_data.plot_data;

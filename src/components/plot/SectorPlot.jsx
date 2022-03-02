@@ -38,6 +38,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 highchartsMore(Highcharts);
 
@@ -128,9 +129,7 @@ class SectorPlot extends Component {
       tagParam: tagParam,
       legendParam: legendParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.SectorPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           plot_data = res.data.plot_data.plot_data,
@@ -261,39 +260,37 @@ class SectorPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=SectorPlot").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          const plot_data = res.data.json.plot_data;
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0,
-              plot_data: plot_data
-            },
-            () => {
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet(cloudApi.SectorPlot).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        const plot_data = res.data.json.plot_data;
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -493,7 +490,7 @@ class SectorPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.SectorPlot, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -531,7 +528,6 @@ class SectorPlot extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "SectorPlot";
     } else {
       params.project_id = project_id;
     }
@@ -550,33 +546,31 @@ class SectorPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
-      res => {
-        if (res.data.code === 2000) {
-          const plot_data = res.data.plot_data.plot_data;
-          this.setState(
-            {
-              submitState: 1,
-              submitTxt: "提交绘图",
-              tab: 1,
-              chartOpen: true,
-              project_id: res.data.project_id,
-              plot_data: plot_data
-            },
-            () => {
-              this.saveArg();
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
-          });
-          message.error(res.data.message);
-        }
+    handleFetchPostJson(cloudApi.SectorPlot, this.paramsFn(true)).then(res => {
+      if (res.data.code === 2000) {
+        const plot_data = res.data.plot_data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            chartOpen: true,
+            project_id: res.data.project_id,
+            plot_data: plot_data
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
       }
-    );
+    });
   };
 
   saveArg = () => {

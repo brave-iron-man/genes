@@ -2,19 +2,17 @@ import React, { Component } from "react";
 import { Input, Select, Checkbox, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
-import {
-  columnsData,
-  storageFn,
-  storageDel,
-  colorPrefix,
-  fontSizeArr
-} from "../../utils/utils";
+import { columnsData, colorPrefix, fontSizeArr } from "../../utils/utils";
 import {
   colorRgb,
   debounce,
   removeColPickMethod,
-  font_list
+  font_list,
+  getItem,
+  setItem,
+  removeItem
 } from "../../utils/tableMethods";
+import { getTokenFn } from "../common/analysisCommon/FormComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -28,6 +26,7 @@ import {
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
@@ -55,10 +54,10 @@ class AbundanceComponent extends Component {
       dataSource: [],
       submitTxt: "提交绘图",
       isFontweight: false,
-      graphState: false, //图表设置
-      themeState: false, //主标题设置
-      xaxisState: false, //X轴设置
-      yaxisState: false, //Y轴设置
+      graphState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
       abundanceData: [],
       chartParam: {
         color: "Accent",
@@ -91,11 +90,11 @@ class AbundanceComponent extends Component {
   componentDidMount() {
     this.colorSelectWrap();
     this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
+      tab: getItem("tab") ? Number(getItem("tab")) : 0
     });
 
-    if (storageFn("AbundancePlot")) {
-      var plot = JSON.parse(storageFn("AbundancePlot"));
+    if (getItem("AbundancePlot")) {
+      var plot = getItem("AbundancePlot");
       this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
@@ -130,13 +129,13 @@ class AbundanceComponent extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    storageDel("tab");
-    storageDel("AbundancePlot");
+    removeItem("tab");
+    removeItem("AbundancePlot");
     clearTimeout(this.timeOut);
   }
 
   sampleFn = index => {
-    handleFetchGet("plot/iabun_sample/").then(res => {
+    handleFetchGet(cloudApi.InteAbundancePlot_other).then(res => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
         this.setState({
@@ -174,50 +173,8 @@ class AbundanceComponent extends Component {
     });
   };
 
-  fileChange = file => {
-    if (file.file.status === "done") {
-      const formData = new FormData();
-      formData.append("localfile", file.file.originFileObj);
-      handleFetchPostJson("plot/iabun_local/", formData).then(res => {
-        if (res.data.code === 2000) {
-          var data = columnsData(res.data);
-          this.setState(
-            {
-              submitState: 0,
-              dataSource: data.data,
-              uploadState: true,
-              columns: data.columns,
-              plot_file_path: res.data.local_filepath,
-              isFontweight: true,
-              abundanceData: res.data.plot_data,
-              error: "文件上传成功"
-            },
-            () => {
-              this.timeOut = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-            }
-          );
-        } else {
-          this.setState({
-            error:
-              (res && res.data && res.data.message) ||
-              "文件格式有问题，请重新上传！"
-          });
-        }
-      });
-    } else if (file.file.status === "error") {
-      this.setState({
-        error: "文件上传失败"
-      });
-    }
-  };
-
   fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
+    if (!getTokenFn() && index !== 3) {
       return false;
     } else if (index === 3) {
       this.sampleFn(index);
@@ -238,12 +195,12 @@ class AbundanceComponent extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
+    setItem("tab", index.toString());
   };
 
   diagramFn = name => {
     const { graphState, themeState, xaxisState, yaxisState } = this.state;
-    if (!storageFn("token") || !this.chartOpen) return;
+    if (!getTokenFn() || !this.chartOpen) return;
     switch (name) {
       case "graph":
         this.setState({
@@ -494,7 +451,7 @@ class AbundanceComponent extends Component {
   };
 
   submitImg = () => {
-    if (!storageFn("token")) {
+    if (!getTokenFn()) {
       this.props.args.showPopup(1);
       return false;
     } else if (this.state.submitState) {
@@ -527,7 +484,7 @@ class AbundanceComponent extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson("plot/iabun/", params).then(res => {
+    handleFetchPostJson(cloudApi.InteAbundancePlot_other, params).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
         this.chartOpen = true;
@@ -594,7 +551,7 @@ class AbundanceComponent extends Component {
         chartOpen: this.chartOpen
       }
     };
-    storageFn("AbundancePlot", JSON.stringify(plotparams));
+    setItem("AbundancePlot", plotparams);
   };
 
   barPlotYun = (path, type) => {
@@ -660,7 +617,6 @@ class AbundanceComponent extends Component {
                 this.chartOpen = true;
                 this.colorSelectWrap();
                 this.drawChartMethod();
-                this.updateFn(true);
               }
             }
           );
@@ -738,7 +694,8 @@ class AbundanceComponent extends Component {
                         plot_file_path: res.data.local_filepath,
                         isFontweight: true,
                         abundanceData: res.data.plot_data,
-                        error: "文件上传成功"
+                        error: "文件上传成功",
+                        project_id: ""
                       },
                       () => {
                         this.timeOut = setTimeout(() => {

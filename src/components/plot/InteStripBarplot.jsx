@@ -35,6 +35,7 @@ import {
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import api from "../../fetch/fetch";
 import "../../style/InteStripBarplot";
@@ -260,7 +261,7 @@ class InteStripBarplot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("plot/strip_sample/").then(res => {
+    handleFetchGet(cloudApi.InteStripBarplot_other).then(res => {
       if (res.data.code === 2000) {
         const data = columnsData(res.data);
         const dataSource_chart = dataConversion(res.data.plot_data.dataSource);
@@ -534,7 +535,7 @@ class InteStripBarplot extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson("plot/strip/", params).then(res => {
+    handleFetchPostJson(cloudApi.InteStripBarplot_other, params).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
         this.setState(
@@ -1376,7 +1377,8 @@ class InteStripBarplot extends Component {
                           dataSource_chart: dataSource_chart,
                           columns_chart: res.data.plot_data.samples,
                           samples: res.data.plot_data.columns,
-                          eventsArr: res.data.plot_data.columns
+                          eventsArr: res.data.plot_data.columns,
+                          project_id: ""
                         },
                         () => {
                           this.timeOut = setTimeout(() => {

@@ -37,6 +37,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const imageTypeArr = [
@@ -140,9 +141,7 @@ class RingPlot extends Component {
       tagParam: tagParam,
       legendParam: legendParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.RingPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           plot_data = res.data.plot_data.plot_data,
@@ -273,7 +272,7 @@ class RingPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=RingPlot").then(res => {
+    handleFetchGet(cloudApi.RingPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
         const dataSource = dataReorganization(
@@ -455,7 +454,6 @@ class RingPlot extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "RingPlot";
     } else {
       params.project_id = project_id;
     }
@@ -474,37 +472,35 @@ class RingPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
-      res => {
-        if (res.data.code === 2000) {
-          const plot_data = res.data.plot_data.plot_data;
-          this.setState(
-            {
-              submitState: 1,
-              submitTxt: "提交绘图",
-              tab: 1,
-              chartOpen: true,
-              project_id: res.data.project_id,
-              plot_data: plot_data
-            },
-            () => {
-              this.saveArg();
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
-          });
-          message.error(res.data.message);
-        }
+    handleFetchPostJson(cloudApi.RingPlot, this.paramsFn(true)).then(res => {
+      if (res.data.code === 2000) {
+        const plot_data = res.data.plot_data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            chartOpen: true,
+            project_id: res.data.project_id,
+            plot_data: plot_data
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
       }
-    );
+    });
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.RingPlot, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {

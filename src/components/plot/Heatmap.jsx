@@ -24,8 +24,13 @@ import {
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { SelectIconStyleComponent } from "../common/analysisCommon/FormComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const { Option } = Select;
@@ -141,7 +146,6 @@ export default class Heatmap extends Component {
       isFontweight: false
     };
 
-    // 防止组件未挂载完就触发setState
     this.ready = true;
     this.documentReady = false;
   }
@@ -232,34 +236,32 @@ export default class Heatmap extends Component {
         () => {
           handleFetchPostJson(api.select_pdata, {
             select_path: this.props.args.path
-          })
-            .then(res => {
-              if (res.data.code === 2000) {
-                if (this.ready) {
-                  var data = columnsData(res.data);
-                  this.setState(
-                    {
-                      plot_file_path: res.data.data_path,
-                      isFontweight: true,
-                      columns: data.columns,
-                      data: data.data,
-                      error: "文件上传成功",
-                      submitState: 0,
-                      uploadState: true
-                    },
-                    () => {
-                      this.state.timer = setTimeout(() => {
-                        this.setState({
-                          uploadState: false,
-                          error: ""
-                        });
-                      }, 3000);
-                    }
-                  );
-                }
+          }).then(res => {
+            if (res.data.code === 2000) {
+              if (this.ready) {
+                var data = columnsData(res.data);
+                this.setState(
+                  {
+                    plot_file_path: res.data.data_path,
+                    isFontweight: true,
+                    columns: data.columns,
+                    data: data.data,
+                    error: "文件上传成功",
+                    submitState: 0,
+                    uploadState: true
+                  },
+                  () => {
+                    this.state.timer = setTimeout(() => {
+                      this.setState({
+                        uploadState: false,
+                        error: ""
+                      });
+                    }, 3000);
+                  }
+                );
               }
-            })
-            .catch(err => {});
+            }
+          });
         }
       );
     }
@@ -330,7 +332,7 @@ export default class Heatmap extends Component {
   };
 
   // 显示隐藏下载下拉
-  downloadFn = e => {
+  downloadFn = () => {
     if (this.state.downloadState) {
       this.setState({
         downloadState: false
@@ -361,33 +363,28 @@ export default class Heatmap extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    var param = {
-      plot_type: "HeatMap"
-    };
-    handleFetchGet(`${api.samplefile}?plot_type=HeatMap`, param)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            this.setState({
-              downloadUrl: res.data.sample_file_path,
-              plot_file_path: res.data.sample_file_path,
-              isFontweight: isFontweight,
-              columns: data.columns,
-              data: data.data,
-              error: "",
-              submitState: 0,
-              project_path: res.data.sample_png_path
-            });
-          }
-        } else {
+    handleFetchGet(cloudApi.HeatMap_other).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var data = columnsData(res.data);
           this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
+            downloadUrl: res.data.sample_file_path,
+            plot_file_path: res.data.sample_file_path,
+            isFontweight: isFontweight,
+            columns: data.columns,
+            data: data.data,
+            error: "",
+            submitState: 0,
+            project_path: res.data.sample_png_path
           });
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   // 图标数据
@@ -643,74 +640,6 @@ export default class Heatmap extends Component {
     });
   };
 
-  //判断文件类型及大小
-  beforeUpload = file => {
-    var arr = [".txt", ".tsv", ".csv"];
-    var name = file.name.substr(file.name.length - 4);
-    if (arr.indexOf(name) === -1) {
-      this.setState({
-        error: "文件格式不正确！"
-      });
-      return false;
-    } else if (file.size / 1024 / 1024 > 2) {
-      this.setState({
-        error: "文件最大不超过2M！"
-      });
-      return false;
-    }
-  };
-
-  //文件上传
-  fileChange = file => {
-    if (file.file.status === "done") {
-      const formData = new FormData();
-      formData.append("localfile", file.file.originFileObj);
-      handleFetchPostJson(api.uploadlocal, formData)
-        .then(res => {
-          // this.columnsData(res.data)
-          if (res.data.code === 2000) {
-            if (this.ready) {
-              var data = columnsData(res.data);
-              this.setState(
-                {
-                  plot_file_path: res.data.file_save_path,
-                  isFontweight: true,
-                  columns: data.columns,
-                  data: data.data,
-                  error: "文件上传成功",
-                  submitState: 0,
-                  uploadState: true
-                },
-                () => {
-                  this.state.timer = setTimeout(() => {
-                    this.setState({
-                      uploadState: false,
-                      error: ""
-                    });
-                  }, 3000);
-                }
-              );
-            }
-          } else {
-            this.setState({
-              error:
-                (res &&
-                  res.data &&
-                  (res.data.message ||
-                    (res.data.non_field_errors &&
-                      res.data.non_field_errors[0]))) ||
-                "文件格式有问题，请重新上传！"
-            });
-          }
-        })
-        .catch(err => {});
-    } else if (file.file.status === "error") {
-      this.setState({
-        error: "文件上传失败"
-      });
-    }
-  };
-
   // 盒型图参数
   paramsFn = () => {
     var params = {
@@ -782,7 +711,7 @@ export default class Heatmap extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.heatmap, {
+    handleFetchPostJson(cloudApi.HeatMap_other, {
       ...this.paramsFn(),
       hp_color: hpColor[this.state.hp_color]
     })
@@ -798,7 +727,6 @@ export default class Heatmap extends Component {
           } else {
             message.error(res.data.message);
           }
-          // this.props.args.notifyFn(1, res.data.message);
         } else {
           if (this.ready) {
             storageFn("tab", 1);
@@ -823,9 +751,8 @@ export default class Heatmap extends Component {
           }
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
-          // heatmapurl: '',
           submitState: 0,
           submitTxt: "提交绘图"
         });
@@ -847,35 +774,33 @@ export default class Heatmap extends Component {
       }
     );
 
-    handleFetchPostJson(api.updateheatmap, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var d = new Date();
-            this.props.args.zoomInFn(
-              1,
-              res.data.output_filepath + "?random=" + d.toUTCString()
-            );
-            this.setState(
-              {
-                updateState: 2,
-                updateTxt: "更新绘图",
-                project_path:
-                  res.data.output_filepath + "?random=" + d.toUTCString()
-              },
-              () => {
-                this.saveArg();
-              }
-            );
-          }
-        } else {
-          this.setState({
-            updateState: 2,
-            updateTxt: "更新绘图"
-          });
+    handleFetchPut(cloudApi.HeatMap_other, params).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var d = new Date();
+          this.props.args.zoomInFn(
+            1,
+            res.data.output_filepath + "?random=" + d.toUTCString()
+          );
+          this.setState(
+            {
+              updateState: 2,
+              updateTxt: "更新绘图",
+              project_path:
+                res.data.output_filepath + "?random=" + d.toUTCString()
+            },
+            () => {
+              this.saveArg();
+            }
+          );
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          updateState: 2,
+          updateTxt: "更新绘图"
+        });
+      }
+    });
   };
 
   render() {
@@ -899,80 +824,65 @@ export default class Heatmap extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (
-                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
-                storageAll
-              ) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.uploadlocal, formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      if (this.ready) {
-                        var data = columnsData(res.data);
-                        this.setState(
-                          {
-                            plot_file_path: res.data.file_save_path,
-                            isFontweight: true,
-                            columns: data.columns,
-                            data: data.data,
-                            error: "文件上传成功",
-                            submitState: 0,
-                            uploadState: true
-                          },
-                          () => {
-                            this.state.timer = setTimeout(() => {
-                              this.setState({
-                                uploadState: false,
-                                error: ""
-                              });
-                            }, 3000);
-                          }
-                        );
-                      }
-                    } else {
-                      this.setState({
-                        error:
-                          (res &&
-                            res.data &&
-                            (res.data.message ||
-                              (res.data.non_field_errors &&
-                                res.data.non_field_errors[0]))) ||
-                          "文件格式有问题，请重新上传！"
-                      });
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson(api.uploadlocal, formData)
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    if (this.ready) {
+                      var data = columnsData(res.data);
+                      this.setState(
+                        {
+                          plot_file_path: res.data.file_save_path,
+                          isFontweight: true,
+                          columns: data.columns,
+                          data: data.data,
+                          error: "文件上传成功",
+                          submitState: 0,
+                          uploadState: true
+                        },
+                        () => {
+                          this.state.timer = setTimeout(() => {
+                            this.setState({
+                              uploadState: false,
+                              error: ""
+                            });
+                          }, 3000);
+                        }
+                      );
                     }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
+                  } else {
+                    this.setState({
+                      error:
+                        (res &&
+                          res.data &&
+                          (res.data.message ||
+                            (res.data.non_field_errors &&
+                              res.data.non_field_errors[0]))) ||
+                        "文件格式有问题，请重新上传！"
+                    });
+                  }
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
       }
     };
     return (
@@ -980,9 +890,6 @@ export default class Heatmap extends Component {
         <div className="plot-content">
           {/* 左侧内容 */}
           <div className="plot-content-item1">
-            {/* <div className="title">
-              热图
-            </div> */}
             <CloudTitleComponent
               title="热图"
               helpBool={true}
@@ -1030,8 +937,6 @@ export default class Heatmap extends Component {
               downloadUrl={this.state.downloadUrl}
               select={this.state.select}
               fileTab={this.fileTab}
-              // beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
               uploadProps={uploadProps}
               fileState={this.state.fileState}
               uploadState={this.state.uploadState}
@@ -1044,7 +949,6 @@ export default class Heatmap extends Component {
               isFontweight={this.state.isFontweight}
             />
 
-            {/*分界线*/}
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 {/* 
@@ -1063,18 +967,6 @@ export default class Heatmap extends Component {
                       this.selectChartChange(value, "hp_color")
                     }
                   />
-                  {/* <div className="chart-color">
-                    <div className="chart-color-item1">图表颜色</div>
-                    <Select
-                      value={this.state.hp_color}
-                      onChange={this.chartColorFn}
-                      className="chart-color-select"
-                    >
-                      {this.state.hpColor.map(val => (
-                        <Option key={val}>{val}</Option>
-                      ))}
-                    </Select>
-                  </div> */}
                   {/* 图表样式 */}
                   <div className="chart-style">
                     <div className="chart-style-item1">图表样式</div>
@@ -1124,7 +1016,6 @@ export default class Heatmap extends Component {
                     <div className="legend-item1">图注位置</div>
                     <div className="legend-item2">
                       <Radio.Group>
-                        {/* <Radio.Group onChange={this.hpLegendPos} defaultValue={this.state.hp_legend_pos}> */}
                         <Radio disabled={true} value={"top"}>
                           <span className="span-right">上</span>
                         </Radio>
@@ -1373,7 +1264,6 @@ export default class Heatmap extends Component {
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>
-            {/* </div> */}
             {/* 更新视图 */}
             {this.state.tab === 1 && (
               <UpdateComponent

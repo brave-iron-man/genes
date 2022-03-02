@@ -1,58 +1,35 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "./../common/IconFontComponent";
+import { IconFont } from "./../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import {
-  discreteColors_first,
-  discreteColors_second
-} from "../../utils/colorsSet";
-import {
-  storageFn,
-  columnsData,
-  familyStaticArr,
-  fontSizeStaticArr
-} from "../../utils/utils";
+import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
   TableModal,
-  NodeSizeInput,
   SelectComponent,
   TooltipComponent,
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
 import {
-  SlideSwitch,
   RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
+  InputAddonComponent
 } from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -319,7 +296,7 @@ export default class VerticalLollipop extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.verpop_sample)
+    handleFetchGet(cloudApi.VerticalLollipop)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -432,9 +409,7 @@ export default class VerticalLollipop extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.verpop_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.VerticalLollipop}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -473,8 +448,13 @@ export default class VerticalLollipop extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path, loading, dataSource, bottomStatus } =
-      this.state;
+    const {
+      submitState,
+      plot_file_path,
+      loading,
+      dataSource,
+      bottomStatus
+    } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -496,7 +476,7 @@ export default class VerticalLollipop extends Component {
       this.getBottomMax(dataSource);
     }
 
-    handleFetchPostJson(api.verpop, {
+    handleFetchPostJson(cloudApi.VerticalLollipop, {
       data_file: plot_file_path,
       plot_param: {
         ...this.saveArg(),
@@ -557,7 +537,7 @@ export default class VerticalLollipop extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut(api.verpop, {
+    handleFetchPut(cloudApi.VerticalLollipop, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg(),
@@ -603,8 +583,13 @@ export default class VerticalLollipop extends Component {
   };
 
   numberParams = () => {
-    let { bottom, linewidth, markersize, base_linewidth, markeredgewidth } =
-      this.state;
+    let {
+      bottom,
+      linewidth,
+      markersize,
+      base_linewidth,
+      markeredgewidth
+    } = this.state;
     return {
       bottom: Number(bottom),
       linewidth: Number(linewidth),
@@ -615,8 +600,13 @@ export default class VerticalLollipop extends Component {
   };
 
   paramsCondition = () => {
-    let { markersize, markeredgewidth, linewidth, bottom, base_linewidth } =
-      this.state;
+    let {
+      markersize,
+      markeredgewidth,
+      linewidth,
+      bottom,
+      base_linewidth
+    } = this.state;
     if (!markersize) {
       message.warning("请输入端点大小！");
       return true;

@@ -1,25 +1,14 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message } from "antd";
+import { Collapse, Icon, message } from "antd";
 import echarts from "echarts/lib/echarts";
 import echartsGL from "echarts-gl";
 import "echarts/lib/component/tooltip";
 import "echarts/lib/component/title";
-import $ from "jquery";
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import {
-  storageFn,
-  storageDel,
-  colorPrefix,
-  downloadImg,
-  columnsData,
-  cloudPlotMsgSuccess
-} from "../../utils/utils";
+import { storageFn, columnsData } from "../../utils/utils";
 import {
   NodeSizeInput,
   heatMapColors,
-  SliderComponent,
-  heatMapColorsArr,
   TooltipComponent,
   ThemeSetComponent,
   CloudTitleComponent,
@@ -27,23 +16,22 @@ import {
   WidthHeightComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
-  ThemeSetRotateComponent
+  ThemeSetRotateComponent,
+  heatMapColorsArr
 } from "../common/plotCommon/PlotComponent";
 import {
   InputAddonComponent,
   MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -156,7 +144,6 @@ export default class BarDiagram3D extends Component {
     } else {
       this.sampleFn("default");
     }
-    // $(window).bind("resize", this.resizeFn);
   }
 
   componentDidUpdate() {
@@ -184,8 +171,7 @@ export default class BarDiagram3D extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.common_sample + "?plot_type=TDBarPlot")
-      // handleFetchGet(api.arc_sample )
+    handleFetchGet(cloudApi.TDBarPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -251,17 +237,14 @@ export default class BarDiagram3D extends Component {
           }, 3000);
         });
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      // handleFetchPostJson(api.arc_preview, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.TDBarPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -373,7 +356,6 @@ export default class BarDiagram3D extends Component {
     }
 
     this.setState(obj, () => {
-      // this.echartsFn();
       this.updateFn();
     });
   };
@@ -387,7 +369,6 @@ export default class BarDiagram3D extends Component {
         chartStyleArr
       },
       () => {
-        // this.echartsFn();
         this.updateFn();
       }
     );
@@ -410,7 +391,6 @@ export default class BarDiagram3D extends Component {
       () => {
         clearTimeout(timerInput);
         timerInput = setTimeout(() => {
-          // this.echartsFn();
           this.updateFn();
         }, 1000);
       }
@@ -485,7 +465,6 @@ export default class BarDiagram3D extends Component {
           },
           () => {
             this.updateFn();
-            // this.echartsFn();
           }
         );
         $(el).colpickHide();
@@ -568,7 +547,6 @@ export default class BarDiagram3D extends Component {
       xAxis3D: {
         type: "category",
         data: x_label,
-        // data: hours,
         name: x_title,
         nameGap: x_title_margin,
         nameTextStyle: {
@@ -590,7 +568,6 @@ export default class BarDiagram3D extends Component {
       yAxis3D: {
         type: "category",
         data: y_label,
-        // data: days,
         name: y_title,
         nameGap: y_title_margin,
         nameTextStyle: {
@@ -629,9 +606,7 @@ export default class BarDiagram3D extends Component {
         boxWidth: chartWidth,
         boxHeight: chartHeight,
         boxDepth: depth,
-        viewControl: {
-          // projection: 'orthographic'
-        },
+        viewControl: {},
         splitLine: {
           show: chartStyleArr[0].checked
         },
@@ -657,14 +632,6 @@ export default class BarDiagram3D extends Component {
             };
           }),
           shading: "lambert",
-
-          // label: {
-          //   textStyle: {
-          //     fontSize: 16,
-          //     borderWidth: 1
-          //   }
-          // },
-
           emphasis: {
             label: {
               textStyle: {
@@ -682,12 +649,7 @@ export default class BarDiagram3D extends Component {
     };
 
     this.myEcharts.setOption(options);
-    // echarts自适应
     window.onresize = this.myEcharts.resize;
-    // 下面写法可以让多个图例自适应;
-    // window.onresize = function() {
-    //   myEcharts.resize();
-    // };
   };
 
   // 下载
@@ -745,9 +707,7 @@ export default class BarDiagram3D extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
-      // handleFetchPostJson(api.arc, {
-      plot_name: "TDBarPlot",
+    handleFetchPostJson(cloudApi.TDBarPlot, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -791,10 +751,10 @@ export default class BarDiagram3D extends Component {
   };
 
   // 更新
-  updateFn = value => {
+  updateFn = () => {
     const { project_id, plot_data } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.TDBarPlot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })
@@ -898,7 +858,6 @@ export default class BarDiagram3D extends Component {
                   position: "absolute",
                   top: 40,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 60px)"
                 }}
               ></div>

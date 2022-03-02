@@ -44,6 +44,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
 const { Option, OptGroup } = Select;
@@ -386,9 +387,7 @@ class DensityMap extends Component {
       xaxisMainParam,
       yaxisMainParam
     } = this.state;
-    handleFetchPostJson("/plottool/dens_preview/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.ComDensityPlot}/${project_id}`).then(res => {
       this.setState({
         isSpin: false
       });
@@ -657,7 +656,7 @@ class DensityMap extends Component {
     this.setState({
       isSpin: true
     });
-    handleFetchGet("/plottool/dens_sample/").then(res => {
+    handleFetchGet(cloudApi.ComDensityPlot).then(res => {
       this.setState({
         isSpin: false
       });
@@ -1348,7 +1347,7 @@ class DensityMap extends Component {
       submitTxt: "绘图中...",
       isSpin: true
     });
-    handleFetchPostJson("/plottool/com_dens/", params)
+    handleFetchPostJson(cloudApi.ComDensityPlot, params)
       .then(res => {
         this.setState({
           isSpin: false
@@ -1409,7 +1408,7 @@ class DensityMap extends Component {
       updateTxt: "更新中...",
       isSpin: true
     });
-    handleFetchPut("/plottool/com_dens/", params).then(res => {
+    handleFetchPut(cloudApi.ComDensityPlot, params).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图",

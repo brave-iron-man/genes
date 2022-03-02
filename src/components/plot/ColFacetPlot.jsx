@@ -1,14 +1,9 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import * as G2 from "@antv/g2";
-import * as DataSet from "@antv/data-set";
-import $ from "jquery";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -22,42 +17,23 @@ import {
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
-  SingleCheckbox,
   SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
   discreteColorsArr,
-  ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
-  CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
-  MultiCheckedIconOtherComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -234,7 +210,7 @@ export default class ColFacetPlot extends Component {
   // 示例接口
   sampleFn = type => {
     let { colorArr } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=ColFacetPlot")
+    handleFetchGet(cloudApi.ColFacetPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -343,9 +319,7 @@ export default class ColFacetPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.ColFacetPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -397,9 +371,8 @@ export default class ColFacetPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.ColFacetPlot, {
       data_file: plot_file_path,
-      plot_name: "ColFacetPlot",
       plot_param: {
         ...this.saveArg()
       }
@@ -448,7 +421,7 @@ export default class ColFacetPlot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.ColFacetPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()

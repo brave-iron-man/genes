@@ -1,16 +1,8 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import * as am5 from "@amcharts/amcharts5";
 import * as am5xy from "@amcharts/amcharts5/xy";
-import * as am5exporting from "@amcharts/amcharts5/plugins/exporting";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -18,48 +10,25 @@ import {
 } from "../../request/request";
 import {
   storageFn,
-  downloadImg,
   columnsData,
   familyStaticArr,
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
-  SingleCheckbox,
-  SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
-  discreteColorsArr,
   ThemeSetComponent,
   CloudTitleComponent,
-  ChartColorsComponent,
   CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
-  discreteColorsCollection,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
-  MultiCheckedIconOtherComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
-import {
-  valueArr,
-  SlideSwitch,
-  RadioWordwrap,
-  InputAddonComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
@@ -165,8 +134,7 @@ export default class StepPlot extends Component {
 
   // 示例接口
   sampleFn = type => {
-    let { colorArr } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=StepPlot")
+    handleFetchGet(cloudApi.StepPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -274,9 +242,7 @@ export default class StepPlot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.StepPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -322,9 +288,8 @@ export default class StepPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.StepPlot, {
       data_file: plot_file_path,
-      plot_name: "StepPlot",
       plot_param: {
         ...this.saveArg()
       }
@@ -369,7 +334,7 @@ export default class StepPlot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.StepPlot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -903,8 +868,6 @@ export default class StepPlot extends Component {
                   <NodeSizeInput
                     endMax={1}
                     step={0.1}
-                    // startMin={0.1}
-                    // sliderMin={0.1}
                     sliderMax={1}
                     labelName="面积透明度"
                     sliderValue={Number(area_opacity)}
@@ -912,9 +875,6 @@ export default class StepPlot extends Component {
                       this.selectChange(value, "area_opacity", "slider")
                     }
                     inputValue={area_opacity.toString()}
-                    // inputBlur={e => {
-                    //   this.inputBlur(e.target.value, "area_opacity");
-                    // }}
                     inputChange={e =>
                       this.inputChange(e.target.value, "area_opacity", "input")
                     }

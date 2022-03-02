@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { saveAs } from "file-saver";
-import { Input, Icon, Select, Checkbox, Radio, Slider, message } from "antd";
+import { Input, Select, Checkbox, Radio, Slider, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -25,8 +25,13 @@ import {
   YaxisSet
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const { Option } = Select;
@@ -291,10 +296,7 @@ export default class NMDSPlot extends Component {
 
   //示例文件
   sampleFn = index => {
-    var param = {
-      plot_type: "NMDSPlot"
-    };
-    handleFetchGet(`${api.samplefile}?plot_type=NMDSPlot`, param)
+    handleFetchGet(cloudApi.NMDSPlot_other)
       .then(res => {
         if (res.data.code === 2000) {
           if (this.ready) {
@@ -658,7 +660,7 @@ export default class NMDSPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.nmdsplot, this.paramsFn())
+    handleFetchPostJson(cloudApi.NMDSPlot_other, this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -671,7 +673,6 @@ export default class NMDSPlot extends Component {
           } else {
             message.error(res.data.message);
           }
-          // this.props.args.notifyFn(1, res.data.message);
         } else {
           if (this.ready) {
             storageFn("tabNM", 1);
@@ -716,36 +717,34 @@ export default class NMDSPlot extends Component {
       { project_path: this.state.project_path },
       this.paramsFn()
     );
-    handleFetchPostJson(api.update_nmdsplot, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var d = new Date();
-            this.setState(
-              {
-                updateState: 2,
-                zoomInState: true,
-                updateTxt: "更新绘图",
-                project_path:
-                  res.data.output_filepath + "?random=" + d.toUTCString()
-              },
-              () => {
-                this.saveArg();
-              }
-            );
-            this.props.args.zoomInFn(
-              1,
-              res.data.output_filepath + "?random=" + d.toUTCString()
-            );
-          }
-        } else {
-          this.setState({
-            updateState: 2,
-            updateTxt: "更新绘图"
-          });
+    handleFetchPut(cloudApi.NMDSPlot_other, params).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var d = new Date();
+          this.setState(
+            {
+              updateState: 2,
+              zoomInState: true,
+              updateTxt: "更新绘图",
+              project_path:
+                res.data.output_filepath + "?random=" + d.toUTCString()
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+          this.props.args.zoomInFn(
+            1,
+            res.data.output_filepath + "?random=" + d.toUTCString()
+          );
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          updateState: 2,
+          updateTxt: "更新绘图"
+        });
+      }
+    });
   };
 
   render() {
@@ -769,80 +768,65 @@ export default class NMDSPlot extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (
-                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
-                storageAll
-              ) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.uploadlocal, formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      if (this.ready) {
-                        var data = columnsData(res.data);
-                        this.setState(
-                          {
-                            plot_file_path: res.data.file_save_path,
-                            isFontweight: true,
-                            columns: data.columns,
-                            data: data.data,
-                            error: "文件上传成功",
-                            submitState: 0,
-                            uploadState: true
-                          },
-                          () => {
-                            timer = setTimeout(() => {
-                              this.setState({
-                                uploadState: false,
-                                error: ""
-                              });
-                            }, 3000);
-                          }
-                        );
-                      }
-                    } else {
-                      this.setState({
-                        error:
-                          (res &&
-                            res.data &&
-                            (res.data.message ||
-                              (res.data.non_field_errors &&
-                                res.data.non_field_errors[0]))) ||
-                          "文件格式有问题，请重新上传！"
-                      });
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson(api.uploadlocal, formData)
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    if (this.ready) {
+                      var data = columnsData(res.data);
+                      this.setState(
+                        {
+                          plot_file_path: res.data.file_save_path,
+                          isFontweight: true,
+                          columns: data.columns,
+                          data: data.data,
+                          error: "文件上传成功",
+                          submitState: 0,
+                          uploadState: true
+                        },
+                        () => {
+                          timer = setTimeout(() => {
+                            this.setState({
+                              uploadState: false,
+                              error: ""
+                            });
+                          }, 3000);
+                        }
+                      );
                     }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
+                  } else {
+                    this.setState({
+                      error:
+                        (res &&
+                          res.data &&
+                          (res.data.message ||
+                            (res.data.non_field_errors &&
+                              res.data.non_field_errors[0]))) ||
+                        "文件格式有问题，请重新上传！"
+                    });
+                  }
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
       }
     };
     return (
@@ -850,9 +834,6 @@ export default class NMDSPlot extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            {/* <div className="title">
-              NMDS图
-            </div> */}
             <CloudTitleComponent
               title="NMDS图"
               helpBool={true}
@@ -900,8 +881,6 @@ export default class NMDSPlot extends Component {
               showUpload={this.showUpload}
               select={this.state.select}
               fileTab={this.fileTab}
-              // beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
               uploadProps={uploadProps}
               fileState={this.state.fileState}
               uploadState={this.state.uploadState}
@@ -913,8 +892,6 @@ export default class NMDSPlot extends Component {
               submitImg={this.submitImg}
               isFontweight={this.state.isFontweight}
             />
-
-            {/*分界线*/}
             <AdjustmentContainer tab={this.state.tabNM}>
               <ul className="tab-right-ul">
                 <ChartSet

@@ -1,14 +1,9 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import $ from "jquery";
 import * as echarts from "echarts";
-
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -22,44 +17,25 @@ import {
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
   SingleCheckbox,
-  SelectComponent,
   TooltipComponent,
   ZoomOutComponent,
-  discreteColorsArr,
   ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
   CustomColorComponent,
-  SelectInputComponent,
   TableSubmitComponent,
-  DownloadMenuComponent,
   ThemeSetRotateComponent,
-  discreteColorsCollection,
-  PureFileUploadComponent,
-  DiscreteGradientComponent,
-  MultiCheckedIconComponent,
-  MultiCheckedIconOtherComponent
+  PureFileUploadComponent
 } from "../common/plotCommon/PlotComponent";
 import {
-  valueArr,
-  SlideSwitch,
   heatMapColor,
   RadioWordwrap,
-  heatMapcoloArr,
-  InputAddonComponent,
-  MultiSelectComponent,
-  SelectIconColumnStyle
+  heatMapcoloArr
 } from "../common/analysisCommon/FormComponent";
-
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
-
-import api from "../../fetch/cloudPlot";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -224,7 +200,7 @@ export default class BackgroundBarplot extends Component {
   // 示例接口
   sampleFn = type => {
     let { linear_color } = this.state;
-    handleFetchGet(api.common_sample + "?plot_type=BackgroundBarplot")
+    handleFetchGet(cloudApi.BackgroundBarplot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -336,9 +312,7 @@ export default class BackgroundBarplot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchPostJson(api.common_result, {
-      project_id: id
-    })
+    handleFetchGet(`${cloudApi.BackgroundBarplot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -392,9 +366,8 @@ export default class BackgroundBarplot extends Component {
       submitTxt: "绘图中..."
     });
 
-    handleFetchPostJson(api.common_plot, {
+    handleFetchPostJson(cloudApi.BackgroundBarplot, {
       data_file: plot_file_path,
-      plot_name: "BackgroundBarplot",
       plot_param: {
         ...this.saveArg()
       }
@@ -445,7 +418,7 @@ export default class BackgroundBarplot extends Component {
   updateFn = () => {
     const { project_id } = this.state;
     if (!project_id) return;
-    handleFetchPut(api.common_plot, {
+    handleFetchPut(cloudApi.BackgroundBarplot, {
       project_id: project_id,
       plot_param: {
         ...this.saveArg()
@@ -843,7 +816,6 @@ export default class BackgroundBarplot extends Component {
         top: 20,
         text: main_title,
         left: "center",
-        // padding: [10, 0, 0, 0],
         textStyle: {
           color: main_title_color,
           fontFamily: main_title_font,
@@ -920,7 +892,6 @@ export default class BackgroundBarplot extends Component {
       ]
     };
     this.myEcharts.setOption(options);
-    // echarts自适应
     window.onresize = this.myEcharts.resize;
   };
 

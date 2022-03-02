@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "27725680",
+      "name": "sign_in",
+      "font_class": "sign_in",
+      "unicode": "e972",
+      "unicode_decimal": 59762
+    },
+    {
       "icon_id": "27443216",
       "name": "right_quadrilateral ",
       "font_class": "right_quadrilateral",

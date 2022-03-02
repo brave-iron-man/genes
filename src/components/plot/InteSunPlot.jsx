@@ -37,6 +37,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 sunburst(Highcharts);
 
@@ -116,9 +117,7 @@ class InteSunPlot extends Component {
       themeParam: themeParam,
       tagParam: tagParam
     };
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
+    handleFetchGet(`${cloudApi.InteSunPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           plot_data = res.data.plot_data.plot_data,
@@ -254,39 +253,37 @@ class InteSunPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet("/plottool/common_sample/?plot_type=InteSunPlot").then(
-      res => {
-        if (res.data.code === 2000) {
-          const data = res.data.data;
-          const dataSource = dataReorganization(
-            data.show_data.length > 51
-              ? data.show_data.slice(0, 51)
-              : data.show_data
-          );
-          const plot_data = res.data.json.plot_data;
-          this.setState(
-            {
-              plot_file_path: data.data_path,
-              downloadUrl: data.data_path,
-              isFontweight: isFontweight,
-              columns: dataSource.columns,
-              data: dataSource.data,
-              error: "",
-              submitState: 0,
-              plot_data: plot_data
-            },
-            () => {
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
-          });
-        }
+    handleFetchGet(cloudApi.InteSunPlot).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        const plot_data = res.data.json.plot_data;
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            downloadUrl: data.data_path,
+            isFontweight: isFontweight,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            error: "",
+            submitState: 0,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
       }
-    );
+    });
   };
 
   showUpload = () => {
@@ -420,7 +417,7 @@ class InteSunPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.InteSunPlot, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -451,7 +448,6 @@ class InteSunPlot extends Component {
     params.plot_param = Object.assign({}, chartParam, themeParam, tagParam);
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "InteSunPlot";
     } else {
       params.project_id = project_id;
     }
@@ -470,33 +466,31 @@ class InteSunPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
-      res => {
-        if (res.data.code === 2000) {
-          const plot_data = res.data.plot_data.plot_data;
-          this.setState(
-            {
-              submitState: 1,
-              submitTxt: "提交绘图",
-              tab: 1,
-              chartOpen: true,
-              project_id: res.data.project_id,
-              plot_data: plot_data
-            },
-            () => {
-              this.saveArg();
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
-          });
-          message.error(res.data.message);
-        }
+    handleFetchPostJson(cloudApi.InteSunPlot, this.paramsFn(true)).then(res => {
+      if (res.data.code === 2000) {
+        const plot_data = res.data.plot_data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            chartOpen: true,
+            project_id: res.data.project_id,
+            plot_data: plot_data
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
       }
-    );
+    });
   };
 
   saveArg = () => {
@@ -600,8 +594,8 @@ class InteSunPlot extends Component {
         pointFormat: "<b>{point.name}</b>的值是：<b>{point.value}</b>"
       }
     });
-    // $("tspan.highcharts-text-outline").css("fill", "none");
-    // $("tspan.highcharts-text-outline").css("stroke", "none");
+    $("tspan.highcharts-text-outline").css("fill", "none");
+    $("tspan.highcharts-text-outline").css("stroke", "none");
   };
 
   downloadButton = value => {

@@ -10,11 +10,7 @@ import {
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
-import {
-  handleFetchPostJson,
-  GETSERIALIZE,
-  handleFetchGet
-} from "../../request/request";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -25,6 +21,7 @@ import {
   NumberSet
 } from "../common/plotCommon/SetComponent";
 import api from "../../fetch/fetch";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../utils/canvas2svg";
 import "../../utils/jvenn";
@@ -354,105 +351,101 @@ export default class Venn extends Component {
 
   //通过路径获取数据
   barPlotYun = (path, type) => {
-    handleFetchPostJson(api.vennplot_yun, { yun_data_path: path })
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            var arr = [];
-            res.data.plot_data.forEach(val => {
-              arr.push(val.name);
-            });
-            let params = type
-              ? {
-                  tab: 1,
-                  project_id: "",
-                  submitState: 1,
-                  plotTitle: "韦恩图",
-                  series: res.data.plot_data.serials
-                }
-              : {
-                  submitState: 0
-                };
-            type &&
-              this.props.location.state &&
-              this.props.location.state.params.forEach(item => {
-                params[item.en_name] = item.value;
-              });
-            this.setState(
-              {
-                ...params,
-                data: data.data,
-                uploadState: true,
-                labelOtherArr: arr,
-                columns: data.columns,
-                plot_file_path: res.data.sample_filepath,
-                isFontweight: true,
-                otherSeries: res.data.plot_data,
-                error: "文件上传成功"
-              },
-              () => {
-                this.timer = setTimeout(() => {
-                  this.setState({
-                    error: "",
-                    uploadState: false
-                  });
-                }, 3000);
-                if (type) {
-                  this.chartOpen = true;
-                  this.colorSelectWrap();
-                  this.vennFn();
-                  this.updateFn();
-                }
+    handleFetchPostJson(api.vennplot_yun, { yun_data_path: path }).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var data = columnsData(res.data);
+          var arr = [];
+          res.data.plot_data.forEach(val => {
+            arr.push(val.name);
+          });
+          let params = type
+            ? {
+                tab: 1,
+                project_id: "",
+                submitState: 1,
+                plotTitle: "韦恩图",
+                series: res.data.plot_data.serials
               }
-            );
-          }
+            : {
+                submitState: 0
+              };
+          type &&
+            this.props.location.state &&
+            this.props.location.state.params.forEach(item => {
+              params[item.en_name] = item.value;
+            });
+          this.setState(
+            {
+              ...params,
+              data: data.data,
+              uploadState: true,
+              labelOtherArr: arr,
+              columns: data.columns,
+              plot_file_path: res.data.sample_filepath,
+              isFontweight: true,
+              otherSeries: res.data.plot_data,
+              error: "文件上传成功"
+            },
+            () => {
+              this.timer = setTimeout(() => {
+                this.setState({
+                  error: "",
+                  uploadState: false
+                });
+              }, 3000);
+              if (type) {
+                this.chartOpen = true;
+                this.colorSelectWrap();
+                this.vennFn();
+                this.updateFn();
+              }
+            }
+          );
         }
-      })
-      .catch(err => {});
+      }
+    });
   };
   //示例文件
   sampleFn = index => {
-    GETSERIALIZE(api.vennplotSample)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            var arr = [];
-            res.data.plot_data.forEach(val => {
-              arr.push(val.name);
-            });
-            this.setState(
-              {
-                error: "",
-                submitState: 0,
-                data: data.data,
-                labelArr: arr,
-                labelOtherArr: arr,
-                columns: data.columns,
-                series: res.data.plot_data,
-                otherSeries: res.data.plot_data,
-                downloadUrl: res.data.sample_filepath,
-                plot_file_path: res.data.sample_filepath,
-                isFontweight: index === 3 ? true : false,
-                labelName: res.data.plot_data[0].name,
-                labelFill: res.data.plot_data[0].name
-              },
-              () => {
-                if (index !== 3) {
-                  this.vennFn();
-                }
-              }
-            );
-          }
-        } else {
-          this.setState({
-            downloadUrl: "",
-            error: (res && res.data && res.data.message) || "示例文件出错啦"
+    handleFetchGet(cloudApi.VennPlot_other).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          var data = columnsData(res.data);
+          var arr = [];
+          res.data.plot_data.forEach(val => {
+            arr.push(val.name);
           });
+          this.setState(
+            {
+              error: "",
+              submitState: 0,
+              data: data.data,
+              labelArr: arr,
+              labelOtherArr: arr,
+              columns: data.columns,
+              series: res.data.plot_data,
+              otherSeries: res.data.plot_data,
+              downloadUrl: res.data.sample_filepath,
+              plot_file_path: res.data.sample_filepath,
+              isFontweight: index === 3 ? true : false,
+              labelName: res.data.plot_data[0].name,
+              labelFill: res.data.plot_data[0].name
+            },
+            () => {
+              if (index !== 3) {
+                this.vennFn();
+              }
+            }
+          );
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          downloadUrl: "",
+          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        });
+      }
+    });
   };
 
   // 图标数据
@@ -650,75 +643,6 @@ export default class Venn extends Component {
     );
   };
 
-  //文件上传前判断文件类型及大小
-  beforeUpload = file => {
-    var arr = [".txt", ".tsv", ".csv"];
-    var name = file.name.substr(file.name.length - 4);
-    if (arr.indexOf(name) === -1) {
-      this.setState({
-        error: "文件格式不正确！"
-      });
-      return false;
-    } else if (file.size / 1024 / 1024 > 2) {
-      this.setState({
-        error: "文件最大不超过2M！"
-      });
-      return false;
-    }
-  };
-
-  //文件上传
-  fileChange = file => {
-    if (file.file.status === "done") {
-      const formData = new FormData();
-      formData.append("localfile", file.file.originFileObj);
-      handleFetchPostJson(api.vennplotLocal, formData)
-        .then(res => {
-          if (res.data.code === 2000) {
-            if (this.ready) {
-              var data = columnsData(res.data);
-              var arr = [];
-              res.data.plot_data.forEach(val => {
-                arr.push(val.name);
-              });
-              this.setState(
-                {
-                  submitState: 0,
-                  data: data.data,
-                  uploadState: true,
-                  labelOtherArr: arr,
-                  columns: data.columns,
-                  plot_file_path: res.data.local_filepath,
-                  isFontweight: true,
-                  otherSeries: res.data.plot_data,
-                  error: "文件上传成功"
-                },
-                () => {
-                  this.timer = setTimeout(() => {
-                    this.setState({
-                      error: "",
-                      uploadState: false
-                    });
-                  }, 3000);
-                }
-              );
-            }
-          } else {
-            this.setState({
-              error:
-                (res && res.data && res.data.message) ||
-                "文件格式有问题，请重新上传！"
-            });
-          }
-        })
-        .catch(err => {});
-    } else if (file.file.status === "error") {
-      this.setState({
-        error: "文件上传失败"
-      });
-    }
-  };
-
   // 盒型图参数
   paramsFn = () => {
     var fontcolor = {},
@@ -825,18 +749,16 @@ export default class Venn extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson(api.vennplot, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.saveArg();
-          this.setState({
-            project_id: res.data.project_id
-          });
-        } else {
-          message.error(res.data.message);
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(cloudApi.VennPlot_other, params).then(res => {
+      if (res.data.code === 2000) {
+        this.saveArg();
+        this.setState({
+          project_id: res.data.project_id
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
   downloadButton = type => {
@@ -877,74 +799,63 @@ export default class Venn extends Component {
           error: "文件上传失败"
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.vennplotLocal, formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      if (this.ready) {
-                        var data = columnsData(res.data);
-                        var arr = [];
-                        res.data.plot_data.forEach(val => {
-                          arr.push(val.name);
-                        });
-                        this.setState(
-                          {
-                            submitState: 0,
-                            data: data.data,
-                            uploadState: true,
-                            labelOtherArr: arr,
-                            columns: data.columns,
-                            plot_file_path: res.data.local_filepath,
-                            isFontweight: true,
-                            otherSeries: res.data.plot_data,
-                            error: "文件上传成功"
-                          },
-                          () => {
-                            this.timer = setTimeout(() => {
-                              this.setState({
-                                error: "",
-                                uploadState: false
-                              });
-                            }, 3000);
-                          }
-                        );
-                      }
-                    } else {
-                      this.setState({
-                        error:
-                          (res && res.data && res.data.message) ||
-                          "文件格式有问题，请重新上传！"
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+              const formData = new FormData();
+              formData.append("localfile", file);
+              handleFetchPostJson(api.vennplotLocal, formData)
+                .then(res => {
+                  if (res.data.code === 2000) {
+                    if (this.ready) {
+                      var data = columnsData(res.data);
+                      var arr = [];
+                      res.data.plot_data.forEach(val => {
+                        arr.push(val.name);
                       });
+                      this.setState(
+                        {
+                          submitState: 0,
+                          data: data.data,
+                          uploadState: true,
+                          labelOtherArr: arr,
+                          columns: data.columns,
+                          plot_file_path: res.data.local_filepath,
+                          isFontweight: true,
+                          otherSeries: res.data.plot_data,
+                          error: "文件上传成功",
+                          project_id: ""
+                        },
+                        () => {
+                          this.timer = setTimeout(() => {
+                            this.setState({
+                              error: "",
+                              uploadState: false
+                            });
+                          }, 3000);
+                        }
+                      );
                     }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
+                  } else {
+                    this.setState({
+                      error:
+                        (res && res.data && res.data.message) ||
+                        "文件格式有问题，请重新上传！"
+                    });
+                  }
+                })
+                .catch(onError);
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
       }
     };
     return (
@@ -952,7 +863,6 @@ export default class Venn extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            {/* <div className="title">{this.state.plotTitle}</div> */}
             <CloudTitleComponent
               title="韦恩图"
               helpBool={true}
@@ -1004,8 +914,6 @@ export default class Venn extends Component {
               downloadUrl={this.state.downloadUrl}
               select={this.state.select}
               fileTab={this.fileTab}
-              // beforeUpload={this.beforeUpload}
-              // fileChange={this.fileChange}
               uploadProps={uploadProps}
               fileState={this.state.fileState}
               uploadState={this.state.uploadState}
@@ -1018,8 +926,6 @@ export default class Venn extends Component {
               isElse={true}
               isFontweight={this.state.isFontweight}
             />
-            {/*分界线*/}
-
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
@@ -1072,8 +978,6 @@ export default class Venn extends Component {
                     </div>
                   </div>
                 </ItemListContainer>
-
-                {/* 类别设置 */}
 
                 <CategorySet
                   themeState={this.state.themeState}

@@ -1,38 +1,24 @@
-import React, { Component, lazy, Suspense } from "react";
-import { Tabs, Collapse, Icon, Tooltip, message, Checkbox, Spin } from "antd";
-import $ from "jquery";
+import React, { Component } from "react";
+import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import arrayMove from "array-move";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   storageFn,
-  storageDel,
-  colorPrefix,
-  downloadImg,
   columnsData,
-  colorNameObj,
   lineShapeStatic,
   familyStaticArr,
-  fontSizeStaticArr,
-  gradienLineColors,
-  cloudPlotMsgSuccess
+  fontSizeStaticArr
 } from "../../utils/utils";
 import {
   TableModal,
   NodeSizeInput,
-  heatMapColors,
   SingleCheckbox,
-  SliderComponent,
   SwitchComponnet,
-  heatMapColorsArr,
   TooltipComponent,
   ThemeSetComponent,
-  ChartTypeComponent,
   CloudTitleComponent,
-  FileUploadComponent,
-  WidthHeightComponent,
   CustomColorComponent,
-  ChartColorsComponent,
   SelectInputComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent,
@@ -41,17 +27,11 @@ import {
   DiscreteGradientComponent
 } from "../common/plotCommon/PlotComponent";
 import {
-  CheckedGroup,
   RadioWordwrap,
-  ColpickComponent,
   SelectOwnComponent,
-  InputAddonComponent,
-  MultiCheckboxComponent
+  InputAddonComponent
 } from "../common/analysisCommon/FormComponent";
-import {
-  ItemListContainer,
-  AdjustmentContainer
-} from "../common/plotCommon/AdjustmentContainer";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import SortContainerChecked from "../common/analysisCommon/SortContainerChecked";
 import {
   handleFetchGet,
@@ -63,6 +43,8 @@ import {
   discreteColors_second
 } from "../../utils/colorsSet";
 import api from "../../fetch/cloudPlot";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
 import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 
@@ -314,7 +296,7 @@ export default class ErrorBarplot extends Component {
   };
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(api.errorbar + "demo")
+    handleFetchGet(cloudApi.ErrorBarplot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -397,7 +379,7 @@ export default class ErrorBarplot extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchGet(api.errorbar + id)
+    handleFetchGet(`${cloudApi.ErrorBarplot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -795,7 +777,7 @@ export default class ErrorBarplot extends Component {
   // 提交分析
   submitImg = () => {
     let params = this.saveArg();
-    const { submitState, plot_file_path, draw_params_hue_order } = this.state;
+    const { submitState, plot_file_path } = this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
       return;
@@ -813,7 +795,7 @@ export default class ErrorBarplot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(api.errorbar, {
+    handleFetchPostJson(cloudApi.ErrorBarplot, {
       data_file: plot_file_path,
       plot_param: params
     })
@@ -855,7 +837,7 @@ export default class ErrorBarplot extends Component {
 
   // 更新
   updateFn = () => {
-    const { project_id, draw_params_hue_order } = this.state;
+    const { project_id } = this.state;
     if (!project_id) return;
     let params = this.saveArg();
     if (!params.draw_params_hue_order.length) {
@@ -865,7 +847,7 @@ export default class ErrorBarplot extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPut(api.errorbar, {
+    handleFetchPut(cloudApi.ErrorBarplot, {
       project_id: project_id,
       plot_param: params
     })
@@ -993,7 +975,6 @@ export default class ErrorBarplot extends Component {
                   position: "absolute",
                   top: 52,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 60px)",
                   overflow: "auto",
                   textAlign: "center"

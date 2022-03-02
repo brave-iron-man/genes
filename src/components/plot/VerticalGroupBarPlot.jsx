@@ -37,6 +37,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/InteStripBarplot";
 
@@ -169,53 +170,53 @@ class VerticalGroupBarPlot extends Component {
       legendParam: legendParam
     };
 
-    handleFetchPostJson("/plottool/common_result/", {
-      project_id: project_id
-    }).then(res => {
-      if (res.data.code === 2000) {
-        let data_file = res.data.data_file,
-          plot_data = res.data.plot_data.plot_data,
-          param_data = res.data.param_data;
-        for (let key in param_data) {
-          let value = param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
+    handleFetchGet(`${cloudApi.VerticalGroupBarPlot}/${project_id}`).then(
+      res => {
+        if (res.data.code === 2000) {
+          let data_file = res.data.data_file,
+            plot_data = res.data.plot_data.plot_data,
+            param_data = res.data.param_data;
+          for (let key in param_data) {
+            let value = param_data[key];
+            if (chartParam.hasOwnProperty(key)) {
+              param.chartParam[key] = value;
+            }
+            if (themeParam.hasOwnProperty(key)) {
+              param.themeParam[key] = value;
+            }
+            if (xaxisParam.hasOwnProperty(key)) {
+              param.xaxisParam[key] = value;
+            }
+            if (yaxisParam.hasOwnProperty(key)) {
+              param.yaxisParam[key] = value;
+            }
+            if (legendParam.hasOwnProperty(key)) {
+              param.legendParam[key] = value;
+            }
           }
-          if (themeParam.hasOwnProperty(key)) {
-            param.themeParam[key] = value;
-          }
-          if (xaxisParam.hasOwnProperty(key)) {
-            param.xaxisParam[key] = value;
-          }
-          if (yaxisParam.hasOwnProperty(key)) {
-            param.yaxisParam[key] = value;
-          }
-          if (legendParam.hasOwnProperty(key)) {
-            param.legendParam[key] = value;
-          }
-        }
 
-        let data = dataReorganization(data_file.show_data);
-        this.setState(
-          {
-            ...param,
-            submitState: 1,
-            project_id: project_id,
-            plot_file_path: data_file.path,
-            data: data.data,
-            columns: data.columns,
-            tab: 1,
-            chartOpen: true,
-            isFontweight: true
-          },
-          () => {
-            this.dataProcessing(plot_data);
-          }
-        );
-      } else {
-        message.warning(res.data.message);
+          let data = dataReorganization(data_file.show_data);
+          this.setState(
+            {
+              ...param,
+              submitState: 1,
+              project_id: project_id,
+              plot_file_path: data_file.path,
+              data: data.data,
+              columns: data.columns,
+              tab: 1,
+              chartOpen: true,
+              isFontweight: true
+            },
+            () => {
+              this.dataProcessing(plot_data);
+            }
+          );
+        } else {
+          message.warning(res.data.message);
+        }
       }
-    });
+    );
   };
 
   resizeChange = name => {
@@ -425,9 +426,7 @@ class VerticalGroupBarPlot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet(
-      "/plottool/common_sample/?plot_type=VerticalGroupBarPlot"
-    ).then(res => {
+    handleFetchGet(cloudApi.VerticalGroupBarPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
         const dataSource = dataReorganization(
@@ -737,23 +736,25 @@ class VerticalGroupBarPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut("/plottool/common_plot/", this.paramsFn(false)).then(res => {
-      if (res.data.code === 2000) {
-        this.setState(
-          {
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            project_id: res.data.project_id
-          },
-          () => {
-            this.saveArg();
-          }
-        );
-      } else {
-        message.error(res.data.message);
+    handleFetchPut(cloudApi.VerticalGroupBarPlot, this.paramsFn(false)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.setState(
+            {
+              submitState: 1,
+              submitTxt: "提交绘图",
+              tab: 1,
+              project_id: res.data.project_id
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+        } else {
+          message.error(res.data.message);
+        }
       }
-    });
+    );
   });
 
   paramsFn = submit => {
@@ -777,7 +778,6 @@ class VerticalGroupBarPlot extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.plot_name = "VerticalGroupBarPlot";
     } else {
       params.project_id = project_id;
     }
@@ -796,32 +796,33 @@ class VerticalGroupBarPlot extends Component {
       submitState: 2,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson("/plottool/common_plot/", this.paramsFn(true)).then(
-      res => {
-        if (res.data.code === 2000) {
-          const plot_data = res.data.plot_data.plot_data;
-          this.setState(
-            {
-              submitState: 1,
-              submitTxt: "提交绘图",
-              tab: 1,
-              chartOpen: true,
-              project_id: res.data.project_id
-            },
-            () => {
-              this.saveArg();
-              this.dataProcessing(plot_data);
-            }
-          );
-        } else {
-          this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
-          });
-          message.error(res.data.message);
-        }
+    handleFetchPostJson(
+      cloudApi.VerticalGroupBarPlot,
+      this.paramsFn(true)
+    ).then(res => {
+      if (res.data.code === 2000) {
+        const plot_data = res.data.plot_data.plot_data;
+        this.setState(
+          {
+            submitState: 1,
+            submitTxt: "提交绘图",
+            tab: 1,
+            chartOpen: true,
+            project_id: res.data.project_id
+          },
+          () => {
+            this.saveArg();
+            this.dataProcessing(plot_data);
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0,
+          submitTxt: "提交绘图"
+        });
+        message.error(res.data.message);
       }
-    );
+    });
   };
 
   saveArg = () => {
