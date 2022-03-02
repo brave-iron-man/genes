@@ -431,10 +431,11 @@ const ChartListComponent = props => {
                       style={{
                         fontWeight: "500",
                         marginLeft: "10px",
-                        padding: "5px 8px",
+                        padding: "3px 6px",
                         background: "#FFF2ED",
                         color: "#FA6400",
-                        borderRadius: "5px"
+                        borderRadius: "5px",
+                        fontSize: "10px"
                       }}
                     >
                       {val.activity_name}
