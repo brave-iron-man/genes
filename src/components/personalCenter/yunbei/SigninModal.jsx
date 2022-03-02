@@ -74,6 +74,9 @@ class SigninModal extends Component {
           } else {
             const sign_data = res.data;
             const continue_days = sign_data.continue_days;
+            if (sign_data.signed_today == false) {
+              message.success("签到成功");
+            }
             yunbei_data.forEach((item, index) => {
               if (index <= continue_days - 1) {
                 item.type = "old";
