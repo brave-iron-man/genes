@@ -113,7 +113,7 @@ class SigninModal extends Component {
     } else {
       this.props.handleCancel();
     }
-    if (value !== 2) {
+    if (value !== "icon-invite") {
       history.push({
         pathname: "/backend/personWrap/securitySetWrap"
       });
@@ -261,7 +261,7 @@ class SigninModal extends Component {
                             borderColor: item.color
                           }
                     }
-                    onClick={() => this.toTask(index, item.finished)}
+                    onClick={() => this.toTask(item.icon, item.finished)}
                   >
                     {item.finished
                       ? "已完成"
