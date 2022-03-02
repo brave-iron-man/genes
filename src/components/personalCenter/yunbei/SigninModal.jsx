@@ -107,7 +107,11 @@ class SigninModal extends Component {
     }
   }
 
-  toTask = value => {
+  toTask = (value, finished) => {
+    this.props.handleCancel();
+    if (finished) {
+      return false;
+    }
     if (value !== 2) {
       history.push({
         pathname: "/backend/personWrap/securitySetWrap"
@@ -250,10 +254,13 @@ class SigninModal extends Component {
                     }
                     style={
                       item.finished
-                        ? {}
-                        : { color: item.color, borderColor: item.color }
+                        ? { cursor: "not-allowed" }
+                        : {
+                            color: item.color,
+                            borderColor: item.color
+                          }
                     }
-                    onClick={() => this.toTask(index)}
+                    onClick={() => this.toTask(index, item.finished)}
                   >
                     {item.finished
                       ? "已完成"
