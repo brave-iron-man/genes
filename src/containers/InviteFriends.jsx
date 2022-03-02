@@ -390,7 +390,7 @@ export default class InviteFriends extends Component {
               <p>
                 2.在参加活动的过程中，如果出现作弊行为，基因云将取消您本次奖励。
               </p>
-              <p>3.此次活动解释权最终归派森诺基因云所有。</p>
+              {/* <p>3.此次活动解释权最终归派森诺基因云所有。</p> */}
             </div>
           </InviteBorderComponent>
         </div>
