@@ -108,9 +108,10 @@ class SigninModal extends Component {
   }
 
   toTask = (value, finished) => {
-    this.props.handleCancel();
     if (finished) {
       return false;
+    } else {
+      this.props.handleCancel();
     }
     if (value !== 2) {
       history.push({
