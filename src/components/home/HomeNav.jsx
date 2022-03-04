@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { storageFn } from "../../utils/utils";
 import { Icon } from "antd";
 import LoginInfo from "../common/LoginInfo";
+import InviteRewardComponent from "./../common/InviteRewardComponent";
 import { history } from "../../App";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import SigninModal from "../personalCenter/yunbei/SigninModal";
@@ -105,7 +106,7 @@ class HomeNav extends React.Component {
   };
 
   render() {
-    const { isColor, isWhite } = this.props;
+    const { isColor, isWhite, isLoginClass } = this.props;
     const { messageCount } = store.getState().messageCount;
     return (
       <div
@@ -181,30 +182,9 @@ class HomeNav extends React.Component {
               </Link>
             </div>
           ) : null}
-
-          {/* the tab of login and register  */}
-          <div
-            className={`h-register-box${this.state.login ? " hide" : " show"}`}
-          >
-            <div className="h-register">
-              <div
-                className="h-register-item1"
-                onClick={() => this.goLR("/login")}
-              >
-                登录
-              </div>
-              <div
-                className="h-register-item2"
-                onClick={() => this.goLR("/register")}
-              >
-                注册
-              </div>
-            </div>
-          </div>
-
-          <div className={`h-login${this.state.login ? "" : " hide"}`}>
-            {/* 个人信息头像 */}
-            <div
+          <div className="h-login-container">
+            <InviteRewardComponent isColor={isColor} />
+            {/* <div
               style={{
                 marginRight: 15,
                 cursor: "pointer",
@@ -224,86 +204,140 @@ class HomeNav extends React.Component {
               >
                 邀请有礼
               </span>
-            </div>
+            </div> */}
+
+            {/* the tab of login and register  */}
             <div
-              onClick={() => this.modalClick(true)}
-              style={{ cursor: "pointer" }}
+              className={`h-register-box${
+                this.state.login ? " hide" : " show"
+              }`}
             >
-              <IconFontSymbol
-                icon={"icon-sign_in"}
-                style={{
-                  fontSize: "20px",
-                  marginTop: 4
-                }}
-              />
+              <div className="h-register">
+                <div
+                  className={`h-register-item1 ${
+                    isLoginClass ? " h-register-gray" : ""
+                  }`}
+                  onClick={() => this.goLR("/login")}
+                >
+                  登录
+                </div>
+                <div
+                  className={`h-register-item2 ${
+                    isLoginClass ? " h-register-gray--border" : ""
+                  }`}
+                  onClick={() => this.goLR("/register")}
+                >
+                  注册
+                </div>
+              </div>
+            </div>
+
+            {/* <div className="h-login"> */}
+            <div className={`h-login${this.state.login ? "" : " hide"}`}>
+              {/* 个人信息头像 */}
+              {/* <div
+              style={{
+                marginRight: 15,
+                cursor: "pointer",
+                marginTop: -2
+              }}
+              onClick={this.inviteClick}
+            >
+              <img src={yao_img} style={{ width: "32px", height: "32px" }} />
               <span
                 style={{
                   color: isColor ? "#999999" : "#ffffff",
                   opacity: 0.8,
-                  marginLeft: 5,
                   position: "relative",
-                  top: -3
+                  top: 5,
+                  marginLeft: 4
                 }}
               >
-                签到
+                邀请有礼
               </span>
-            </div>
-            <a
-              style={{
-                position: "relative",
-                zIndex: 9999,
-                marginRight: 20,
-                marginLeft: 15,
-                cursor: "pointer"
-              }}
-              href="/project/overview"
-              target="_blank"
-              className={`${isColor ? " h-login-project" : ""}`}
-            >
-              <IconFont
-                icon="icon-project"
-                iconClass={`${isColor ? "" : " hl-popover-icon"}`}
-              />
-              <span
-                style={{
-                  marginLeft: 5,
-                  verticalAlign: "1px"
-                }}
-                className={`${isColor ? "" : " hl-Popover-txt"}`}
-              >
-                项目中心
-              </span>
-            </a>
-            {this.props.isClassroom ? (
+            </div> */}
               <div
-                style={{ marginRight: "15px", cursor: "pointer" }}
-                onClick={this.goMail}
+                onClick={() => this.modalClick(true)}
+                style={{ cursor: "pointer" }}
               >
                 <IconFontSymbol
-                  icon={
-                    isColor
-                      ? messageCount > 0
-                        ? "icon-graypiont_notice"
-                        : "icon-gary_unread"
-                      : messageCount > 0
-                      ? "icon-unread"
-                      : "icon-wihte_unread"
-                  }
-                  style={{ fontSize: messageCount > 0 ? "18px" : "16px" }}
+                  icon={"icon-sign_in"}
+                  style={{
+                    fontSize: "20px",
+                    marginTop: 4
+                  }}
                 />
+                <span
+                  style={{
+                    color: isColor ? "#999999" : "#ffffff",
+                    opacity: 0.8,
+                    marginLeft: 5,
+                    position: "relative",
+                    top: -3
+                  }}
+                >
+                  签到
+                </span>
               </div>
-            ) : null}
+              <a
+                style={{
+                  position: "relative",
+                  zIndex: 9999,
+                  marginRight: 20,
+                  marginLeft: 15,
+                  cursor: "pointer"
+                }}
+                href="/project/overview"
+                target="_blank"
+                className={`${isColor ? " h-login-project" : ""}`}
+              >
+                <IconFont
+                  icon="icon-project"
+                  iconClass={`${isColor ? "" : " hl-popover-icon"}`}
+                />
+                <span
+                  style={{
+                    marginLeft: 5,
+                    verticalAlign: "1px"
+                  }}
+                  className={`${isColor ? "" : " hl-Popover-txt"}`}
+                >
+                  项目中心
+                </span>
+              </a>
+              {this.props.isClassroom ? (
+                <div
+                  style={{ marginRight: "15px", cursor: "pointer" }}
+                  onClick={this.goMail}
+                >
+                  <IconFontSymbol
+                    icon={
+                      isColor
+                        ? messageCount > 0
+                          ? "icon-graypiont_notice"
+                          : "icon-gary_unread"
+                        : messageCount > 0
+                        ? "icon-unread"
+                        : "icon-wihte_unread"
+                    }
+                    style={{ fontSize: messageCount > 0 ? "18px" : "16px" }}
+                  />
+                </div>
+              ) : null}
 
-            {/* </Popover> */}
-            <div className={`h-login-header${this.state.img ? "" : " hide"}`}>
-              <img src={this.state.img} alt="" className="h-login-portrait" />
-              <Icon
-                type="caret-down"
-                className={`h-icon transition${isColor ? " h-icon-color" : ""}`}
-              />
-              {/* 个人信息下拉 */}
-              <div className="h-login-info-wrap" style={{ left: "-50px" }}>
-                <LoginInfo setAvatar={this.setAvatar} />
+              {/* </Popover> */}
+              <div className={`h-login-header${this.state.img ? "" : " hide"}`}>
+                <img src={this.state.img} alt="" className="h-login-portrait" />
+                <Icon
+                  type="caret-down"
+                  className={`h-icon transition${
+                    isColor ? " h-icon-color" : ""
+                  }`}
+                />
+                {/* 个人信息下拉 */}
+                <div className="h-login-info-wrap" style={{ left: "-50px" }}>
+                  <LoginInfo setAvatar={this.setAvatar} />
+                </div>
               </div>
             </div>
           </div>

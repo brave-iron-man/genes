@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { history } from "../../App";
 import { Icon } from "antd";
 import { IconFont } from "../common/IconFontComponent";
+import InviteRewardComponent from "./../common/InviteRewardComponent";
 import "../../style/logResNav";
 
 class LogResNav extends React.Component {
@@ -89,6 +90,7 @@ class LogResNav extends React.Component {
             style={{ height: "32px" }}
           /> */}
           <div className="nav-item2" style={{ whiteSpace: "nowrap" }}>
+            <InviteRewardComponent boxStyle={{ marginTop: -7 }} />
             <div className={this.state.login === "login" ? "show" : "hide"}>
               已有帐号？
               <Link to={{ pathname: "/login", state: { login: "login" } }}>

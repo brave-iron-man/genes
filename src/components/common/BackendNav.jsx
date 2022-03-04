@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Icon } from "antd";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
+import InviteRewardComponent from "./InviteRewardComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import SigninModal from "../personalCenter/yunbei/SigninModal";
 import store from "../../redux/config/Store";
@@ -127,28 +128,30 @@ class BackendNav extends Component {
               </div>
             </div>
           )}
-          <div
-            className={`bn-flex-item2${this.state.login ? " hide" : " show"}`}
-          >
-            <div className="flex">
-              <div className="flex-item1" onClick={() => this.goLR("/login")}>
-                <img src={require("../../image/log_in.png")} alt="" />
-                <span>登录</span>
-              </div>
-              <div
-                className="flex-item2"
-                onClick={() => this.goLR("/register")}
-              >
-                注册
+          <div className="bn-right">
+            <InviteRewardComponent />
+            <div
+              className={`bn-flex-item2${this.state.login ? " hide" : " show"}`}
+            >
+              <div className="flex">
+                <div className="flex-item1" onClick={() => this.goLR("/login")}>
+                  <img src={require("../../image/log_in.png")} alt="" />
+                  <span>登录</span>
+                </div>
+                <div
+                  className="flex-item2"
+                  onClick={() => this.goLR("/register")}
+                >
+                  注册
+                </div>
               </div>
             </div>
-          </div>
-          <div
-            className={`bn-flex-item2 bn-flex-info${
-              this.state.login ? "" : " hide"
-            }`}
-          >
             <div
+              className={`bn-flex-item2 bn-flex-info${
+                this.state.login ? "" : " hide"
+              }`}
+            >
+              {/* <div
               style={{ marginRight: 15, cursor: "pointer", marginTop: -2 }}
               onClick={this.inviteClick}
             >
@@ -164,92 +167,93 @@ class BackendNav extends Component {
               >
                 邀请有礼
               </span>
-            </div>
-            <div
-              onClick={() => this.modalClick(true)}
-              style={{ cursor: "pointer" }}
-            >
-              <IconFontSymbol
-                icon={"icon-sign_in"}
+            </div> */}
+              <div
+                onClick={() => this.modalClick(true)}
+                style={{ cursor: "pointer" }}
+              >
+                <IconFontSymbol
+                  icon={"icon-sign_in"}
+                  style={{
+                    fontSize: "20px",
+                    marginTop: 4
+                  }}
+                />
+                <span
+                  style={{
+                    color: "#ffffff",
+                    opacity: 0.8,
+                    marginLeft: 5,
+                    position: "relative",
+                    top: -3
+                  }}
+                >
+                  签到
+                </span>
+              </div>
+              <a
                 style={{
-                  fontSize: "20px",
-                  marginTop: 4
-                }}
-              />
-              <span
-                style={{
-                  color: "#ffffff",
-                  opacity: 0.8,
-                  marginLeft: 5,
                   position: "relative",
-                  top: -3
+                  zIndex: 9999,
+                  marginRight: 20,
+                  cursor: "pointer",
+                  marginLeft: 15
                 }}
+                href="/project/overview"
+                target="_blank"
+                className="bn-flex-project"
               >
-                签到
-              </span>
-            </div>
-            <a
-              style={{
-                position: "relative",
-                zIndex: 9999,
-                marginRight: 20,
-                cursor: "pointer",
-                marginLeft: 15
-              }}
-              href="/project/overview"
-              target="_blank"
-              className="bn-flex-project"
-            >
-              <IconFont icon="icon-project" />
-              <span
-                style={{
-                  verticalAlign: "1px",
-                  marginLeft: 5
-                }}
+                <IconFont icon="icon-project" />
+                <span
+                  style={{
+                    verticalAlign: "1px",
+                    marginLeft: 5
+                  }}
+                >
+                  项目中心
+                </span>
+              </a>
+              {/* </Popover> */}
+              <div
+                style={{ marginRight: "20px", cursor: "pointer" }}
+                onClick={this.goMail}
               >
-                项目中心
-              </span>
-            </a>
-            {/* </Popover> */}
-            <div
-              style={{ marginRight: "20px", cursor: "pointer" }}
-              onClick={this.goMail}
-            >
-              <IconFontSymbol
-                icon={messageCount > 0 ? "icon-unread" : "icon-wihte_unread"}
-                style={{ fontSize: messageCount > 0 ? "18px" : "16px" }}
-              />
-            </div>
+                <IconFontSymbol
+                  icon={messageCount > 0 ? "icon-unread" : "icon-wihte_unread"}
+                  style={{ fontSize: messageCount > 0 ? "18px" : "16px" }}
+                />
+              </div>
 
-            <div
-              className={`bn-login${
-                (this.props.userInfo && this.props.userInfo.avatar) ||
-                this.state.img
-                  ? " show"
-                  : " hide"
-              }`}
-            >
-              {this.props.userInfo ? (
-                <img
-                  src={this.props.userInfo.avatar}
-                  className="bn-login-portrait"
-                  alt=""
-                />
-              ) : (
-                <img
-                  src={this.state.img}
-                  className="bn-login-portrait"
-                  alt=""
-                />
-              )}
-              <Icon type="caret-down" className="bn-icon transition" />
-              <div className="bn-login-info-wrap" style={{ left: "-150px" }}>
-                <LoginInfo
-                  caretUp={true}
-                  userInfo={this.props.userInfo}
-                  setAvatar={this.setAvatar}
-                  setUser={this.props.setUser}
-                />
+              <div
+                className={`bn-login${
+                  (this.props.userInfo && this.props.userInfo.avatar) ||
+                  this.state.img
+                    ? " show"
+                    : " hide"
+                }`}
+              >
+                {this.props.userInfo ? (
+                  <img
+                    src={this.props.userInfo.avatar}
+                    className="bn-login-portrait"
+                    alt=""
+                  />
+                ) : (
+                  <img
+                    src={this.state.img}
+                    className="bn-login-portrait"
+                    alt=""
+                  />
+                )}
+                <Icon type="caret-down" className="bn-icon transition" />
+                <div className="bn-login-info-wrap" style={{ left: "-150px" }}>
+                  <LoginInfo
+                    caretUp={true}
+                    userInfo={this.props.userInfo}
+                    setAvatar={this.setAvatar}
+                    setUser={this.props.setUser}
+                  />
+                </div>
               </div>
             </div>
           </div>

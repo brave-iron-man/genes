@@ -10,9 +10,9 @@ let baseURL = "";
 let loginRedirect = "";
 let bindRedirect = "";
 if (process.env.NODE_ENV === "development") {
-  baseURL = "https://test.genescloud.cn:8888/api/v1/";
+  // baseURL = "https://test.genescloud.cn:8888/api/v1/";
   // baseURL = "https://www.genescloud.cn:9090/api/v1/";
-  // baseURL = "http://47.103.176.40:9999/api/v1/";
+  baseURL = "http://47.103.176.40:9999/api/v1/";
   // loginRedirect = "http%3A%2F%2F192.168.2.59%3A3000%2Fdummy%2Fweb%2FwxLogin";
   // bindRedirect = "http%3A%2F%2F192.168.2.59%3A3000%2Fdummy%2Fweb%2Fwxbind";
   loginRedirect =
@@ -82,7 +82,10 @@ instance.interceptors.response.use(
   error => {
     // token失效
     if (error.response) {
-      if (error.response.status === 401) {
+      if (
+        error.response.status === 401 &&
+        error.response.config.url.indexOf("membership/achievement/") === -1
+      ) {
         // 无效时清楚token
         storageDel("token");
         storageDel("tab");

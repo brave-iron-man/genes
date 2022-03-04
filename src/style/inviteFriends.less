@@ -92,6 +92,23 @@
         flex: 1;
         text-align: center;
       }
+      .ifcc-step-login,
+      .ifccs-login-txt {
+        display: flex;
+        justify-content: center;
+      }
+
+      .ifccs-login-txt {
+        align-items: center;
+        width: 250px;
+        height: 50px;
+        margin-top: 20px;
+        font-size: 24px;
+        color: #ffffff;
+        cursor: pointer;
+        border-radius: 28px;
+        background: #1c8dff;
+      }
 
       .ifcc-step-way {
         display: flex;
@@ -226,9 +243,20 @@
       .ifccs-remark-star {
         color: #fa6400;
       }
+
+      .ifccsr-txt-clouddetail {
+        cursor: pointer;
+        color: #53a9ff;
+      }
     }
 
     .ifc-content-honor {
+      .ifcc-honor-parent {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
       .ifcc-honor-medal {
         width: 34px;
         margin-right: 10px;
@@ -239,6 +267,15 @@
         width: 34px;
         margin-right: 10px;
         text-align: center;
+      }
+
+      .ifcc-honorname {
+        display: inline-block;
+        width: 106px;
+        text-align: left;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
       }
     }
 
@@ -253,7 +290,7 @@
     .ant-table-tbody
       > tr:hover:not(.ant-table-expanded-row):not(.ant-table-row-selected)
       > td {
-      background-color: #ffefe3;
+      background-color: rgba(255, 239, 227, 0.6);
     }
   }
 }

@@ -22,6 +22,7 @@ import "../style/inviteFriends";
 const iconShareStyle = { fontSize: 26 };
 const iconFontStyle = { fontSize: 100 };
 const inviteBoxStyle = { marginTop: 30 };
+const hideStyle = { display: "none" };
 const hoorImg = {
   0: require("./../image/gold.png"),
   1: require("./../image/silver.png"),
@@ -119,6 +120,8 @@ const honorColumn = [
 
 export default class InviteFriends extends Component {
   state = {
+    invite_count: 0,
+    reward_sum: 0,
     successDataSource: [
       // {
       //   key: 1,
@@ -189,7 +192,9 @@ export default class InviteFriends extends Component {
   };
 
   userInfo = JSON.parse(localStorage.getItem("user_info"));
-  inviteUrl = `https://wx.genescloud.cn/inviteShare/${this.userInfo.user_info}`;
+  inviteUrl = `https://wx.genescloud.cn/inviteShare/${
+    this.userInfo ? this.userInfo.user_info : ""
+  }`;
 
   componentDidMount() {
     this.achievement();
@@ -200,18 +205,22 @@ export default class InviteFriends extends Component {
   achievement = () => {
     handleFetchGet(api.achievement)
       .then(res => {
-        let successDataSource = [];
+        let obj = {
+          reward_sum: 0,
+          invite_count: 0,
+          successDataSource: []
+        };
         if (res.data.code === 2000) {
+          obj.reward_sum = res.data.reward_sum;
+          obj.invite_count = res.data.invite_count;
           res.data.achievements.forEach(item => {
-            successDataSource.push({
+            obj.successDataSource.push({
               ...item,
               key: item.username
             });
           });
         }
-        this.setState({
-          successDataSource
-        });
+        this.setState(obj);
       })
       .catch(err => {});
   };
@@ -227,7 +236,7 @@ export default class InviteFriends extends Component {
               ...item,
               key: item.username,
               username: (
-                <span>
+                <span className="ifcc-honor-parent">
                   {index <= 2 ? (
                     <img
                       src={hoorImg[index]}
@@ -237,7 +246,7 @@ export default class InviteFriends extends Component {
                   ) : (
                     <span className="ifcc-honor-index">{index + 1}.</span>
                   )}
-                  <span>{item.username}</span>
+                  <span className="ifcc-honorname">{item.username}</span>
                 </span>
               )
             });
@@ -250,13 +259,23 @@ export default class InviteFriends extends Component {
       .catch(err => {});
   };
 
+  // 去云贝明细
+  goCloud = path => {
+    history.push(path);
+  };
+
   render() {
     const { successDataSource, honorDataSource } = this.state;
     return (
       <div className="invite-friend-container">
         {/* header nav 头部导航栏 */}
         <div className="if-container-nav">
-          <HomeNav class="class-home" isClassroom={true} isColor={true} />
+          <HomeNav
+            class="class-home"
+            isClassroom={true}
+            isColor={true}
+            isLoginClass={true}
+          />
         </div>
 
         {/* content 内容 */}
@@ -316,7 +335,23 @@ export default class InviteFriends extends Component {
                 <div className="ifccs-title-txt">2.分享给好友或朋友圈</div>
                 <div className="ifccs-title-txt">3. 好友注册登入</div>
               </div>
-              <div className="ifcc-step-way">
+              <div
+                className={`ifcc-step-login ${
+                  localStorage.getItem("token") ? " hide" : " "
+                }`}
+              >
+                <div
+                  className="ifccs-login-txt"
+                  onClick={() => this.goCloud("/login")}
+                >
+                  登录获取专属链接
+                </div>
+              </div>
+              <div
+                className={`ifcc-step-way ${
+                  localStorage.getItem("token") ? " " : " hide"
+                }`}
+              >
                 <div className="ifccs-way-code">
                   <QRCode
                     size={140} //二维码的宽高尺寸
@@ -327,8 +362,8 @@ export default class InviteFriends extends Component {
                 <div className="ifccs-way-link">
                   <Input
                     disabled
-                    className="ifccsw-link-input"
                     value={this.inviteUrl}
+                    className="ifccsw-link-input"
                     suffix={
                       <CopyToClipboard
                         text={this.inviteUrl}
@@ -348,12 +383,14 @@ export default class InviteFriends extends Component {
           </InviteBorderComponent>
           <InviteBorderComponent
             title="我的邀请成就"
-            inviteBoxStyle={inviteBoxStyle}
+            inviteBoxStyle={
+              localStorage.getItem("token") ? inviteBoxStyle : hideStyle
+            }
           >
             <div className="ifc-content-success">
-              <div className="ifcc-success-title">
+              {/* <div className="ifcc-success-title">
                 【成功邀请10个人，获得125个云贝】
-              </div>
+              </div> */}
               <Table
                 pagination={false}
                 columns={successColumn}
@@ -363,7 +400,14 @@ export default class InviteFriends extends Component {
               <div className="ifcc-success-remark">
                 <span className="ifccs-remark-star">*</span>
                 <span className="ifccs-remark-txt">
-                  当前表格只展示最新的10条记录，查看更多邀请信息，请前往云贝明细页面查看。
+                  当前表格只展示最新的10条记录，查看更多邀请信息，请前往
+                  <span
+                    className="ifccsr-txt-clouddetail"
+                    onClick={() => this.goCloud("/backend/yunbei/yunbeiDetail")}
+                  >
+                    云贝明细
+                  </span>
+                  页面查看。
                 </span>
               </div>
             </div>
