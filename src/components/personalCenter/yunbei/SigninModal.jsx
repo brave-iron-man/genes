@@ -74,6 +74,9 @@ class SigninModal extends Component {
           } else {
             const sign_data = res.data;
             const continue_days = sign_data.continue_days;
+            if (sign_data.signed_today == false) {
+              message.success("签到成功");
+            }
             yunbei_data.forEach((item, index) => {
               if (index <= continue_days - 1) {
                 item.type = "old";
@@ -107,8 +110,13 @@ class SigninModal extends Component {
     }
   }
 
-  toTask = value => {
-    if (value !== 2) {
+  toTask = (value, finished) => {
+    if (finished) {
+      return false;
+    } else {
+      this.props.handleCancel();
+    }
+    if (value !== "icon-invite") {
       history.push({
         pathname: "/backend/personWrap/securitySetWrap"
       });
@@ -250,10 +258,13 @@ class SigninModal extends Component {
                     }
                     style={
                       item.finished
-                        ? {}
-                        : { color: item.color, borderColor: item.color }
+                        ? { cursor: "not-allowed" }
+                        : {
+                            color: item.color,
+                            borderColor: item.color
+                          }
                     }
-                    onClick={() => this.toTask(index)}
+                    onClick={() => this.toTask(item.icon, item.finished)}
                   >
                     {item.finished
                       ? "已完成"

@@ -13,6 +13,7 @@ import { unitConversion, storageFn } from "../../utils/utils";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 const yunbeiImg = require("../../image/not_signed.png");
 import "../../style/videosComponent";
+import NestBarPlot from "../plot/NestBarPlot";
 
 // 单个视频
 class SingleVideo extends Component {
@@ -431,10 +432,11 @@ const ChartListComponent = props => {
                       style={{
                         fontWeight: "500",
                         marginLeft: "10px",
-                        padding: "5px 8px",
+                        padding: "3px 6px",
                         background: "#FFF2ED",
                         color: "#FA6400",
-                        borderRadius: "5px"
+                        borderRadius: "5px",
+                        fontSize: "10px"
                       }}
                     >
                       {val.activity_name}
@@ -503,19 +505,21 @@ const ChartListComponent = props => {
                       />
                       {val.discounted !== undefined && val.yunbei != 0 ? (
                         <span>
-                          <span
+                          {/* <span
                             className="ri-use-txt"
                             style={{ fontWeight: 600 }}
                           >
                             {val.discounted}
-                          </span>
+                          </span> */}
                           <span
                             style={{
-                              marginLeft: "10px",
-                              textDecoration: "line-through"
+                              marginLeft: "2px",
+                              textDecoration: "line-through",
+                              fontWeight: 600,
+                              color: "#999999"
                             }}
                           >
-                            {val.yunbei}
+                            &nbsp;{val.yunbei}&nbsp;
                           </span>
                         </span>
                       ) : (
