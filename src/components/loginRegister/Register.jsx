@@ -895,9 +895,15 @@ class Register extends Component {
 
     if (this.state.inviteCodeValid) {
       params.inviter = match.params.inviteCode;
+    } else {
+      params.password2 = this.state.affirmpass;
+      params.agree_deal = this.state.checkVal;
     }
 
-    handleFetchPostJson(api.user_register, params)
+    handleFetchPostJson(
+      this.state.inviteCodeValid ? api.user_register : api.register,
+      params
+    )
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({

@@ -9,7 +9,7 @@ export default {
   messCode: "user/mess_code/", //注册获取短信验证码
   userunique: "user/userunique/", //判断用户名唯一性
   register: "user/register/", //注册
-  user_register: "membership/register/", // 带标识的注册接口
+  user_register: "membership/register/", // 带邀请码的注册接口
   login: "user/login/", //手机号、邮箱、用户名登录
   getLoginCode: "user/get_login_code/", //短信验证码登录
   mcodeLogin: "user/mcode_login/", //短信登录
