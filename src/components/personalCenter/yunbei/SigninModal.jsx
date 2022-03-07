@@ -67,7 +67,7 @@ class SigninModal extends Component {
   componentWillReceiveProps(...props) {
     if (props[0].visible) {
       const yunbei_data = this.state.yunbei_data;
-      handleFetchGet("membership/signin")
+      handleFetchGet("membership/signin/")
         .then(res => {
           if (res.data.message) {
             message.error(res.data.message);
