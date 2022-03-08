@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { Input } from "antd";
-import { handleFetchGet } from "../../../request/request";
+import { handleFetchGet, handleFetchPut } from "../../../request/request";
 import { debounce } from "../../../utils/tableMethods";
 import "../../../style/yunbei.less";
 const yunbeiImg = require("../../../image/not_signed.png");
@@ -11,9 +11,9 @@ class RechargeCenter extends Component {
     super(props);
     this.state = {
       clickData: [
-        { count: 100, price: 9.5, select: true },
-        { count: 200, price: 19.0, select: false },
-        { count: 300, price: 28.5, select: false },
+        { count: "100", price: "9.50", select: true },
+        { count: "200", price: "19.00", select: false },
+        { count: "300", price: "28.50", select: false },
         { count: 0, price: 0.0, select: false, type: "input" }
       ],
       pay_price: "9.50",
@@ -37,15 +37,17 @@ class RechargeCenter extends Component {
   }
 
   getQRCode = debounce(count => {
-    handleFetchGet(`membership/recharge/?am=${count}&pr=云贝&pl=alipay`).then(
-      res => {
-        if (res.data.code == 2000) {
-          this.setState({
-            qrcode: res.data.qrcode
-          });
-        }
+    handleFetchPut("membership/recharge/", {
+      amount: count,
+      product: "云贝",
+      platform: "alipay"
+    }).then(res => {
+      if (res.data.code == 2000) {
+        this.setState({
+          qrcode: res.data.qrcode
+        });
       }
-    );
+    });
   });
 
   onChange = (count, num) => {
@@ -155,6 +157,10 @@ class RechargeCenter extends Component {
                   请用支付宝扫码支付
                 </span>
               </div>
+            </div>
+            <div className="pay-tips">
+              <span>扫码支付即表示您已阅读并同意</span>
+              <a>《派森诺基因云贝充值协议》</a>
             </div>
           </div>
         </div>
