@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Input } from "antd";
 import { handleFetchGet, handleFetchPut } from "../../../request/request";
+import Agreement from "./Agreement";
 import { debounce } from "../../../utils/tableMethods";
 import "../../../style/yunbei.less";
 const yunbeiImg = require("../../../image/not_signed.png");
@@ -20,7 +21,8 @@ class RechargeCenter extends Component {
       username: "",
       user_yunbei: 0,
       count: 100,
-      qrcode: ""
+      qrcode: "",
+      visible: false
     };
   }
 
@@ -84,10 +86,18 @@ class RechargeCenter extends Component {
     );
   };
 
+  agreementClick = value => {
+    this.setState({
+      visible: value
+    });
+  };
+
   render() {
-    const { clickData, pay_price, username, user_yunbei, qrcode } = this.state;
+    const { clickData, pay_price, username, user_yunbei, qrcode, visible } =
+      this.state;
     return (
       <div className="yunbei-container">
+        <Agreement visible={visible} handleCancel={this.agreementClick} />
         <div className="top-title">
           <span>云贝中心</span>
           <span>/充值中心</span>
@@ -160,7 +170,9 @@ class RechargeCenter extends Component {
             </div>
             <div className="pay-tips">
               <span>扫码支付即表示您已阅读并同意</span>
-              <a>《派森诺基因云贝充值协议》</a>
+              <a onClick={() => this.agreementClick(true)}>
+                《派森诺基因云贝充值协议》
+              </a>
             </div>
           </div>
         </div>
