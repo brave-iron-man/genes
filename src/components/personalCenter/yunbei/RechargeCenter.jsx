@@ -6,6 +6,7 @@ import { debounce } from "../../../utils/tableMethods";
 import "../../../style/yunbei.less";
 const yunbeiImg = require("../../../image/not_signed.png");
 const alipay_icon = require("../../../image/alipay_icon.png");
+var ws = new WebSocket("wss://test.genescloud.cn:8888/ws/payment_register");
 
 class RechargeCenter extends Component {
   constructor(props) {
@@ -36,6 +37,13 @@ class RechargeCenter extends Component {
       }
     });
     this.getQRCode(this.state.count);
+    ws.onmessage = evt => {
+      console.log(evt.data);
+    };
+  }
+
+  componentWillUnmount() {
+    ws.onclose();
   }
 
   getQRCode = debounce(count => {
@@ -45,9 +53,15 @@ class RechargeCenter extends Component {
       platform: "alipay"
     }).then(res => {
       if (res.data.code == 2000) {
-        this.setState({
-          qrcode: res.data.qrcode
-        });
+        this.setState(
+          {
+            qrcode: res.data.qrcode,
+            out_trade_no: res.data.out_trade_no
+          },
+          () => {
+            ws.send(this.state.out_trade_no);
+          }
+        );
       }
     });
   });
