@@ -1,12 +1,12 @@
 import React, { Component } from "react";
-import { Input } from "antd";
+import { Input, message } from "antd";
 import { handleFetchGet, handleFetchPut } from "../../../request/request";
 import Agreement from "./Agreement";
 import { debounce } from "../../../utils/tableMethods";
+import { history } from "../../../App";
 import "../../../style/yunbei.less";
 const yunbeiImg = require("../../../image/not_signed.png");
 const alipay_icon = require("../../../image/alipay_icon.png");
-var ws = new WebSocket("wss://test.genescloud.cn:8888/ws/payment_register");
 
 class RechargeCenter extends Component {
   constructor(props) {
@@ -25,9 +25,13 @@ class RechargeCenter extends Component {
       qrcode: "",
       visible: false
     };
+    this.webSocket = null;
   }
 
   componentDidMount() {
+    this.webSocket = new WebSocket(
+      "wss://test.genescloud.cn:8888/ws/payment_register"
+    );
     handleFetchGet("user/userindex/").then(res => {
       if (res.data.code == 2000) {
         this.setState({
@@ -37,13 +41,26 @@ class RechargeCenter extends Component {
       }
     });
     this.getQRCode(this.state.count);
-    ws.onmessage = evt => {
-      console.log(evt.data);
+    this.webSocket.onmessage = evt => {
+      if (evt.data === "TRADE_SUCCESS") {
+        message.success("支付成功");
+        history.push({
+          pathname: "/backend/yunbei/yunbeiDetail"
+        });
+      } else {
+        message.error("支付失败");
+      }
+    };
+    this.webSocket.οnerrοr = () => {
+      this.webSocket = new WebSocket(
+        "wss://test.genescloud.cn:8888/ws/payment_register"
+      );
+      this.webSocket.send(this.state.out_trade_no);
     };
   }
 
   componentWillUnmount() {
-    ws.onclose();
+    this.webSocket.close();
   }
 
   getQRCode = debounce(count => {
@@ -59,7 +76,7 @@ class RechargeCenter extends Component {
             out_trade_no: res.data.out_trade_no
           },
           () => {
-            ws.send(this.state.out_trade_no);
+            this.webSocket.send(this.state.out_trade_no);
           }
         );
       }
