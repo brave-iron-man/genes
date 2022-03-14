@@ -73,7 +73,7 @@ class SigninModal extends Component {
             message.error(res.data.message);
           } else {
             const sign_data = res.data;
-            const continue_days = sign_data.continue_days;
+            const continue_days = sign_data.continue_days % 7;
             if (sign_data.signed_today == false) {
               message.success("签到成功");
             }
