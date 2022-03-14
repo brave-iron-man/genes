@@ -244,7 +244,7 @@ class HeatMapPlot extends Component {
         let data2 = columnsData(group_file);
         let dataJson = plot_data;
         let data;
-        if (dataJson.grouporder) {
+        if (dataJson.grouporder && dataJson.grouporder.length !== 0) {
           data = dataJsonMethod(dataJson, dataJson.grouporder);
         } else {
           data = dataJsonMethod(dataJson);
@@ -487,7 +487,7 @@ class HeatMapPlot extends Component {
         let dataJson = res.data.json;
         let margin = this.state.margin;
         let data;
-        if (dataJson.grouporder) {
+        if (dataJson.grouporder && dataJson.grouporder.length !== 0) {
           data = dataJsonMethod(dataJson, dataJson.grouporder);
         } else {
           data = dataJsonMethod(dataJson);
@@ -653,7 +653,7 @@ class HeatMapPlot extends Component {
           let data;
           let margin = this.state.margin;
 
-          if (dataJson.grouporder) {
+          if (dataJson.grouporder && dataJson.grouporder.length !== 0) {
             data = dataJsonMethod(dataJson, dataJson.grouporder);
           } else {
             data = dataJsonMethod(dataJson);
@@ -876,13 +876,8 @@ class HeatMapPlot extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
+      this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       if (name == "show_name") {
