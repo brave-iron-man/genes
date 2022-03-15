@@ -29,9 +29,10 @@ class RechargeCenter extends Component {
   }
 
   componentDidMount() {
-    this.webSocket = new WebSocket(
-      "wss://test.genescloud.cn:8888/ws/payment_register"
-    );
+    let url = `wss://${
+      window.location.origin.split("//")[1]
+    }/ws/payment_register`;
+    this.webSocket = new WebSocket(url);
     handleFetchGet("user/userindex/").then(res => {
       if (res.data.code == 2000) {
         this.setState({
@@ -52,9 +53,7 @@ class RechargeCenter extends Component {
       }
     };
     this.webSocket.οnerrοr = () => {
-      this.webSocket = new WebSocket(
-        "wss://test.genescloud.cn:8888/ws/payment_register"
-      );
+      this.webSocket = new WebSocket(url);
       this.webSocket.send(this.state.out_trade_no);
     };
   }
