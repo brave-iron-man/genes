@@ -232,9 +232,24 @@ class HomePage extends Component {
                 </div>
                 <div style={{ position: "relative", textAlign: "right" }}>
                   <img
-                    src={require("../image/invite_friends.gif")}
-                    alt="invite_friends.gif"
-                    style={{ width: "78%", display: "inline-block" }}
+                    src={require("./../image/invite_friends_after.gif")}
+                    alt="invite_friends_after.gif"
+                    style={{
+                      position: "relative",
+                      zIndex: 1,
+                      width: "78%",
+                      display: "inline-block"
+                    }}
+                  />
+                  <img
+                    src={require("./../image/invite_friends_before.png")}
+                    alt="invite_friends_before.png"
+                    style={{
+                      display: "inline-block",
+                      position: "absolute",
+                      right: 0,
+                      width: "78%"
+                    }}
                   />
                 </div>
               </div>
@@ -277,6 +292,7 @@ class HomePage extends Component {
                 ))}
               </div>
             </div>
+
             <div className="h-carousel-one carousel1">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -308,6 +324,7 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
+
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -350,6 +367,7 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
+
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -385,6 +403,7 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
+
             <div className="h-carousel-one carousel1">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
