@@ -287,6 +287,17 @@
   span:nth-child(2) {
     color: rgba(0, 0, 0, 0.85);
   }
+}
+
+.recharge-list-detail-other {
+  .new-title {
+    position: relative;
+    top: -35px;
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(0, 0, 0, 0.5);
+    margin-right: 32px;
+  }
   .pay-code {
     display: inline-block;
     .img-code {
@@ -294,22 +305,34 @@
       height: 100px;
     }
     .pay-type {
-      width: 20px;
-      height: 20px;
-      margin-right: 8px;
-      margin-left: 3px;
+      width: 25px;
+      height: 25px;
+      margin-right: 2px;
     }
     div {
+      margin-left: 5px;
       display: inline-block;
       span {
         display: block;
       }
       span:nth-child(1) {
-        font-size: 28px;
+        font-size: 24px;
         font-weight: 600;
         color: rgba(0, 0, 0, 0.5);
-        margin-bottom: 10px;
       }
+      span:nth-child(2) {
+        position: relative;
+        top: 10px;
+      }
+    }
+  }
+  .pay-tips {
+    padding-left: 92px;
+    padding-top: 10px;
+    span:nth-child(1) {
+      font-size: 12px;
+      font-weight: 400;
+      color: rgba(0, 0, 0, 0.5);
     }
   }
 }
@@ -339,6 +362,39 @@
       span {
         line-height: 30px;
         display: inline-block;
+      }
+    }
+  }
+}
+
+.recharge-agreement-container {
+  .ant-modal-body {
+    padding: 0;
+  }
+  .agreement-title {
+    font-size: 18px;
+  }
+  .agreement-contents {
+    padding: 20px 25px;
+    height: 550px;
+    overflow: auto;
+    .article-all {
+      .article-title {
+        font-weight: 600;
+        margin-top: 20px;
+        margin-bottom: 10px;
+        font-size: 18px;
+      }
+      .article-content {
+        text-indent: 2em;
+        line-height: 25px;
+        margin-bottom: 10px;
+        .bold-container {
+          font-weight: 600;
+          .text-line {
+            text-decoration: underline;
+          }
+        }
       }
     }
   }

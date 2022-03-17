@@ -1,68 +1,29 @@
 import React, { Component } from "react";
-import { Table, Pagination, ConfigProvider, Checkbox } from "antd";
+import { Table, Pagination, ConfigProvider } from "antd";
+import { handleFetchGet } from "../../../request/request";
 import zhCN from "antd/es/locale/zh_CN";
 import "../../../style/yunbei.less";
 const columns = [
   {
     title: "充值单号",
-    dataIndex: "orderId",
-    key: ""
+    dataIndex: "out_trade_no",
+    width: 120
   },
   {
     title: "充值数量",
-    dataIndex: "count",
-    key: ""
+    dataIndex: "product"
   },
   {
     title: "充值金额",
-    dataIndex: "charge",
-    key: ""
+    dataIndex: "receipt_amount"
   },
   {
     title: "支付方式",
-    dataIndex: "payFor",
-    key: ""
+    dataIndex: "platform"
   },
   {
     title: "充值时间",
-    dataIndex: "payTime",
-    key: ""
-  },
-  {
-    title: "操作",
-    dataIndex: "oper",
-    key: "",
-    render: () => (
-      <span>
-        <a>删除</a>
-      </span>
-    )
-  }
-];
-const data = [
-  {
-    key: "1",
-    orderId: "abc123456",
-    count: "+500",
-    charge: "￥50",
-    payFor: "微信支付",
-    payTime: "2022/02/24 12:00:12"
-  },
-  {
-    key: "2",
-    orderId: "abc123456",
-    count: "+500",
-    charge: "￥50",
-    payFor: "微信支付",
-    payTime: "2022/02/24 12:00:12"
-  },
-  {
-    key: "3",
-    orderId: "abc123456",
-    count: "+500",
-    charge: "￥50",
-    payFor: "微信支付",
-    payTime: "2022/02/24 12:00:12"
+    dataIndex: "gmt_payment"
   }
 ];
 
@@ -70,22 +31,49 @@ class RechargeDetail extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      selectedRowKeys: []
+      page: 1,
+      pageSize: 5,
+      total: 0,
+      dataSource: [],
+      loading: false
     };
   }
 
-  onSelectChange = selectedRowKeys => {
+  pageChange = (page, pageSize) => {
+    this.setState(
+      {
+        page: page,
+        pageSize: pageSize
+      },
+      () => {
+        const { page, pageSize } = this.state;
+        this.getDataList(page, pageSize);
+      }
+    );
+  };
+
+  componentDidMount() {
+    const { page, pageSize } = this.state;
+    this.getDataList(page, pageSize);
+  }
+
+  getDataList = (page, pageSize) => {
     this.setState({
-      selectedRowKeys: selectedRowKeys,
-      checked: selectedRowKeys.length ? true : false
+      loading: true
+    });
+    handleFetchGet(`membership/recharge/${page}?ps=${pageSize}`).then(res => {
+      if (res.data.code == 2000) {
+        this.setState({
+          total: res.data.total,
+          dataSource: res.data.statements,
+          loading: false
+        });
+      }
     });
   };
 
   render() {
-    const rowSelection = {
-      onChange: this.onSelectChange,
-      selectedRowKeys: this.state.selectedRowKeys
-    };
+    const { dataSource, loading, total, page, pageSize } = this.state;
     return (
       <div className="yunbei-container">
         <div className="top-title">
@@ -95,34 +83,24 @@ class RechargeDetail extends Component {
         <div className="list-container">
           <div className="list-detail">
             <Table
-              rowSelection={rowSelection}
               columns={columns}
-              dataSource={data}
+              dataSource={dataSource}
               pagination={false}
+              loading={loading}
             />
-            <div className="bottom-container">
-              <div className="left-delete">
-                <Checkbox
-                // className="delete-item1"
-                // indeterminate={
-                //   this.state.data.length !==
-                //     this.state.selectedRowKeys.length &&
-                //   this.state.selectedRowKeys.length !== 0
-                // }
-                // checked={
-                //   this.state.data.length === this.state.selectedRowKeys.length
-                // }
-                // onChange={this.checkedFn}
-                >
-                  删除
-                </Checkbox>
-              </div>
-
-              <div className="pagination-container">
-                <ConfigProvider locale={zhCN}>
-                  <Pagination total={10} showSizeChanger showQuickJumper />
-                </ConfigProvider>
-              </div>
+            <div className="pagination-container">
+              <ConfigProvider locale={zhCN}>
+                <Pagination
+                  total={total}
+                  current={page}
+                  pageSize={pageSize}
+                  showSizeChanger
+                  showQuickJumper
+                  pageSizeOptions={["5", "10", "15", "20"]}
+                  onChange={this.pageChange}
+                  onShowSizeChange={this.pageChange}
+                />
+              </ConfigProvider>
             </div>
           </div>
         </div>

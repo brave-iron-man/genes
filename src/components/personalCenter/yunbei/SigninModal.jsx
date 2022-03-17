@@ -67,13 +67,13 @@ class SigninModal extends Component {
   componentWillReceiveProps(...props) {
     if (props[0].visible) {
       const yunbei_data = this.state.yunbei_data;
-      handleFetchGet("membership/signin")
+      handleFetchGet("membership/signin/")
         .then(res => {
           if (res.data.message) {
             message.error(res.data.message);
           } else {
             const sign_data = res.data;
-            const continue_days = sign_data.continue_days;
+            const continue_days = sign_data.continue_days % 7;
             if (sign_data.signed_today == false) {
               message.success("签到成功");
             }
