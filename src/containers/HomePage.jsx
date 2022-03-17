@@ -227,7 +227,7 @@ class HomePage extends Component {
                     onClick={() => this.goChart("invite")}
                     style={{ position: "relative", top: 20 }}
                   >
-                    立即体验
+                    立即邀请
                   </div>
                 </div>
                 <div style={{ position: "relative", textAlign: "right" }}>
