@@ -40,6 +40,7 @@ const consultArr = [
 ];
 
 const routeObj = {
+  invite: "/invite",
   chart: "/chart/chartOverview",
   cloudClassroom: "/cloudClassroom",
   analysis: "/analysis/diversityAnalysis",
@@ -207,6 +208,38 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
+            <div className="h-carousel-one carousel1">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <img
+                    src={require("../image/invitation_text.png")}
+                    alt="invitation_text.png"
+                    className="hc-one-left-item1"
+                  />
+                  <div
+                    className="hc-one-left-item2"
+                    style={{ position: "relative", top: 8, fontSize: 24 }}
+                  >
+                    多邀请多赠送 云贝送个不停
+                  </div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("invite")}
+                    style={{ position: "relative", top: 20 }}
+                  >
+                    立即体验
+                  </div>
+                </div>
+                <div style={{ position: "relative", textAlign: "right" }}>
+                  <img
+                    src={require("../image/invite_friends.gif")}
+                    alt="invite_friends.gif"
+                    style={{ width: "78%", display: "inline-block" }}
+                  />
+                </div>
+              </div>
+            </div>
+
             <div id="home-screen">
               <div id="home-screen-cube" className="home-screen-cube">
                 <img
