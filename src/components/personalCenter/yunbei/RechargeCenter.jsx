@@ -7,6 +7,7 @@ import { history } from "../../../App";
 import "../../../style/yunbei.less";
 const yunbeiImg = require("../../../image/not_signed.png");
 const alipay_icon = require("../../../image/alipay_icon.png");
+const yunbei_code = require("../../../image/yunbei_code.png");
 
 class RechargeCenter extends Component {
   constructor(props) {
@@ -23,7 +24,8 @@ class RechargeCenter extends Component {
       user_yunbei: 0,
       count: 100,
       qrcode: "",
-      visible: false
+      visible: false,
+      image_state: false
     };
     this.webSocket = null;
   }
@@ -63,6 +65,9 @@ class RechargeCenter extends Component {
   }
 
   getQRCode = debounce(count => {
+    this.setState({
+      image_state: true
+    });
     handleFetchPut("membership/recharge/", {
       amount: count,
       product: "云贝",
@@ -72,7 +77,8 @@ class RechargeCenter extends Component {
         this.setState(
           {
             qrcode: res.data.qrcode,
-            out_trade_no: res.data.out_trade_no
+            out_trade_no: res.data.out_trade_no,
+            image_state: false
           },
           () => {
             this.webSocket.send(this.state.out_trade_no);
@@ -123,8 +129,15 @@ class RechargeCenter extends Component {
   };
 
   render() {
-    const { clickData, pay_price, username, user_yunbei, qrcode, visible } =
-      this.state;
+    const {
+      clickData,
+      pay_price,
+      username,
+      user_yunbei,
+      qrcode,
+      visible,
+      image_state
+    } = this.state;
     return (
       <div className="yunbei-container">
         <Agreement visible={visible} handleCancel={this.agreementClick} />
@@ -189,7 +202,10 @@ class RechargeCenter extends Component {
           <div className="recharge-list-detail-other">
             <span className="new-title">充值方式</span>
             <div className="pay-code">
-              <img src={qrcode} className="img-code" />
+              <img
+                src={image_state ? yunbei_code : qrcode}
+                className="img-code"
+              />
               <div>
                 <span>￥{pay_price}</span>
                 <span>

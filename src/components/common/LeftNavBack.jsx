@@ -57,7 +57,7 @@ const icon = {
     }
   },
   yunbei: {
-    icon: "icon-sucai",
+    icon: "icon-yunbei_center",
     style: {
       fontSize: 16,
       marginRight: 8
@@ -164,12 +164,18 @@ export default class LeftNav extends Component {
                 key={val.key}
                 title={
                   <span>
-                    {this.props.navType === "backend" && (
-                      <IconFont
-                        icon={icon[val.key].icon}
-                        style={icon[val.key].style}
-                      />
-                    )}
+                    {this.props.navType === "backend" &&
+                      (icon[val.key].icon == "icon-yunbei_center" ? (
+                        <IconFontSymbol
+                          icon={icon[val.key].icon}
+                          style={icon[val.key].style}
+                        />
+                      ) : (
+                        <IconFont
+                          icon={icon[val.key].icon}
+                          style={icon[val.key].style}
+                        />
+                      ))}
                     <span>
                       {this.props.navType !== "backend" && (
                         <IconFont
