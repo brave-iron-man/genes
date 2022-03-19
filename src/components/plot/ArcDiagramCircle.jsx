@@ -945,11 +945,11 @@ export default class ArcDiagram extends Component {
       stateObj =
         type === "first_props"
           ? {
-              ...obj.error,
+              ...obj,
               uploadState: false
             }
           : {
-              ...obj.error,
+              ...obj,
               uploadState2: false
             };
     }
