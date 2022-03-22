@@ -6,6 +6,27 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "28403305",
+      "name": "upload_image",
+      "font_class": "upload_image",
+      "unicode": "e979",
+      "unicode_decimal": 59769
+    },
+    {
+      "icon_id": "28403210",
+      "name": "questionnaire",
+      "font_class": "questionnaire",
+      "unicode": "e977",
+      "unicode_decimal": 59767
+    },
+    {
+      "icon_id": "28403211",
+      "name": "exchange",
+      "font_class": "exchange",
+      "unicode": "e978",
+      "unicode_decimal": 59768
+    },
+    {
       "icon_id": "28308594",
       "name": "yunbei_center",
       "font_class": "yunbei_center",

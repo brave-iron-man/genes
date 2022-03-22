@@ -11,17 +11,32 @@ const icon_data = [
   {
     task_name: "绑定邮箱",
     color: "#53A9FF",
-    backgroundColor: "#EFF7FF"
+    backgroundColor: "#EFF7FF",
+    type: "icon"
   },
   {
     task_name: "绑定微信",
     color: "#07C160",
-    backgroundColor: "#E8F8F0"
+    backgroundColor: "#E8F8F0",
+    type: "icon"
   },
   {
     task_name: "邀请好友，多邀多得",
     color: "#FF8600",
-    backgroundColor: "#FFF5EF"
+    backgroundColor: "#FFF5EF",
+    type: "icon"
+  },
+  {
+    task_name: "调查问卷",
+    color: "#FF4B68",
+    backgroundColor: "#FEF1F3",
+    type: "icon-other"
+  },
+  {
+    task_name: "上传头像",
+    color: "#53A9FF",
+    type: "icon-other",
+    backgroundColor: "#EFF4FF"
   }
 ];
 
@@ -29,6 +44,7 @@ class SigninModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      next_page: 1,
       yunbei_data: [
         { day: "一", count: "+5", type: "" },
         { day: "二", count: "+5", type: "" },
@@ -42,25 +58,25 @@ class SigninModal extends Component {
         continue_days: 1,
         bonus: 5,
         signed_today: false,
-        total: 0,
-        tasks: [
-          {
-            task_name: "绑定邮箱",
-            reward_yb: 30,
-            finished: false
-          },
-          {
-            task_name: "绑定微信",
-            reward_yb: 30,
-            finished: false
-          },
-          {
-            task_name: "邀请好友，多邀多得",
-            reward_yb: 20,
-            finished: false
-          }
-        ]
-      }
+        total: 0
+      },
+      tasks: [
+        {
+          task_name: "绑定邮箱",
+          reward_yb: 30,
+          finished: false
+        },
+        {
+          task_name: "绑定微信",
+          reward_yb: 30,
+          finished: false
+        },
+        {
+          task_name: "邀请好友，多邀多得",
+          reward_yb: 20,
+          finished: false
+        }
+      ]
     };
   }
 
@@ -93,18 +109,12 @@ class SigninModal extends Component {
                 }
               }
             });
-            sign_data.tasks.forEach(item => {
-              icon_data.forEach(data => {
-                if (data.task_name == item.task_name) {
-                  item.color = data.color;
-                  item.backgroundColor = data.backgroundColor;
-                }
-              });
-            });
+
             this.setState({
-              sign_data: sign_data,
-              yunbei_data: yunbei_data
+              yunbei_data: yunbei_data,
+              sign_data: sign_data
             });
+            this.getTasks(1);
           }
         })
         .catch(err => {
@@ -113,6 +123,30 @@ class SigninModal extends Component {
     }
   }
 
+  getTasks = page => {
+    handleFetchGet(`membership/quests/${page}`).then(res => {
+      const tasks = res.data.tasks,
+        next_page = res.data.next_page;
+      tasks.forEach(item => {
+        icon_data.forEach(data => {
+          if (data.task_name == item.task_name) {
+            item.color = data.color;
+            item.backgroundColor = data.backgroundColor;
+            item.type = data.type;
+          }
+        });
+      });
+      this.setState({
+        tasks: tasks,
+        next_page: next_page
+      });
+    });
+  };
+
+  getTask = () => {
+    this.getTasks(this.state.next_page);
+  };
+
   toTask = (value, finished) => {
     if (finished) {
       return false;
@@ -120,9 +154,19 @@ class SigninModal extends Component {
       this.props.handleCancel();
     }
     if (value !== "icon-invite") {
-      history.push({
-        pathname: "/backend/personWrap/securitySetWrap"
-      });
+      if (value == "icon-questionnaire") {
+        window.open(window.location.origin + "/questionnaire");
+      } else {
+        if (value == "icon-upload_image") {
+          history.push({
+            pathname: "/backend/personWrap/basicInfo"
+          });
+        } else {
+          history.push({
+            pathname: "/backend/personWrap/securitySetWrap"
+          });
+        }
+      }
     } else {
       history.push({
         pathname: "/invite"
@@ -148,9 +192,8 @@ class SigninModal extends Component {
         </span>
       </div>
     );
-    const { yunbei_data, sign_data } = this.state;
+    const { yunbei_data, sign_data, tasks } = this.state;
     const { visible, handleOk, handleCancel } = this.props;
-    const tasks = sign_data.tasks || [];
     return (
       <Modal
         title={modalTitle}
@@ -218,6 +261,21 @@ class SigninModal extends Component {
                 style={{ fontSize: 25 }}
               />
             </span>
+            <span
+              style={{ marginLeft: "20px", cursor: "pointer" }}
+              onClick={this.getTask}
+            >
+              <IconFontSymbol icon="icon-exchange" style={{ fontSize: 20 }} />
+              <span
+                style={{
+                  fontWeight: "normal",
+                  fontSize: "15px",
+                  marginLeft: "5px"
+                }}
+              >
+                换一换
+              </span>
+            </span>
           </div>
           <div className="bottom-container">
             {tasks.map((item, index) => {
@@ -240,7 +298,17 @@ class SigninModal extends Component {
                         item.finished ? {} : { backgroundColor: item.color }
                       }
                     >
-                      <IconFont icon={item.icon} style={{ fontSize: "20px" }} />
+                      {item.type == "icon" ? (
+                        <IconFont
+                          icon={item.icon}
+                          style={{ fontSize: "20px" }}
+                        />
+                      ) : (
+                        <IconFontSymbol
+                          icon={item.icon}
+                          style={{ fontSize: "20px" }}
+                        />
+                      )}
                     </div>
                     <div className="image-right">
                       <div>{item.task_name}</div>
@@ -273,6 +341,8 @@ class SigninModal extends Component {
                       ? "已完成"
                       : item.icon == "icon-invite"
                       ? "去邀请"
+                      : item.icon == "icon-questionnaire"
+                      ? "去填写"
                       : "去绑定"}
                   </div>
                 </div>

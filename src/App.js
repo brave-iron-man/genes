@@ -20,6 +20,7 @@ import TransPrintPreview from "./components/transcriptomeProcess/TransPrintPrevi
 import ProjectManageContainer from "./containers/ProjectManageContainer";
 import VideoContainer from "./containers/VideoContainer";
 import InviteFriendsContainer from "./containers/InviteFriends";
+import Questionnaire from "./components/personalCenter/yunbei/Questionnaire";
 import "./style/base";
 import "./style/appendixPage";
 import { Provider } from "react-redux";
@@ -102,6 +103,7 @@ class App extends Component {
             {/* <Route path="/UpdateSuccess" component={UpdateSuccess} /> */}
             <Route path="/sportContainer" component={SportContainer} />
             <Route path="/invite" component={InviteFriendsContainer} />
+            <Route path="/questionnaire" component={Questionnaire} />
             <Redirect to="/home" />
           </Switch>
         </Router>
