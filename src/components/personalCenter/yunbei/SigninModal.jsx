@@ -35,8 +35,8 @@ const icon_data = [
   {
     task_name: "上传头像",
     color: "#53A9FF",
-    type: "icon-other",
-    backgroundColor: "#EFF4FF"
+    backgroundColor: "#EFF4FF",
+    type: "icon-other"
   }
 ];
 
@@ -265,7 +265,11 @@ class SigninModal extends Component {
               style={{ marginLeft: "20px", cursor: "pointer" }}
               onClick={this.getTask}
             >
-              <IconFontSymbol icon="icon-exchange" style={{ fontSize: 20 }} />
+              <IconFontSymbol
+                icon="icon-exchange"
+                style={{ fontSize: 20 }}
+                iconClass="icon-font-symbol"
+              />
               <span
                 style={{
                   fontWeight: "normal",
