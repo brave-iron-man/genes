@@ -380,6 +380,9 @@ export default class UploadVideo extends Component {
             subjectArr={this.props.location.state.subjectArr}
           />
           <VideoCover
+            width={380}
+            height={200}
+            btnTxt="上传封面"
             type="subject"
             coverArr={coverArr}
             value={coverValue}

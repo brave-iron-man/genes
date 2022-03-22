@@ -154,7 +154,8 @@ class BackendContainer extends Component {
                 start: this.state.start,
                 signFn: this.signFn,
                 update: this.updateAvatar,
-                notifyFn: this.notifyFn
+                notifyFn: this.notifyFn,
+                setAvatar: this.setAvatar
               }
             }}
           >
