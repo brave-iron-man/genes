@@ -261,10 +261,7 @@ class SigninModal extends Component {
                 style={{ fontSize: 25 }}
               />
             </span>
-            <span
-              style={{ marginLeft: "20px", cursor: "pointer" }}
-              onClick={this.getTask}
-            >
+            <span onClick={this.getTask} className="huanyihuan-icon">
               <IconFontSymbol
                 icon="icon-exchange"
                 style={{ fontSize: 20 }}
@@ -310,7 +307,11 @@ class SigninModal extends Component {
                       ) : (
                         <IconFontSymbol
                           icon={item.icon}
-                          style={{ fontSize: "20px" }}
+                          style={
+                            item.icon == "icon-upload_image"
+                              ? { fontSize: "25px" }
+                              : { fontSize: "20px" }
+                          }
                         />
                       )}
                     </div>
