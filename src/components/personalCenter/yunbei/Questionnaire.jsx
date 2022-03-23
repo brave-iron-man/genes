@@ -120,8 +120,8 @@ class Questionnaire extends Component {
               value: '查看"图表调整"并尝试调整相关参数'
             },
             {
-              name: "下载绘图结果后使用其他编辑软件进行二次微调",
-              value: "下载绘图结果后使用其他编辑软件进行二次微调"
+              name: "下载绘图结果后使用其它编辑软件进行二次微调",
+              value: "下载绘图结果后使用其它编辑软件进行二次微调"
             },
             {
               name: "查看历史绘图项目",
@@ -319,14 +319,14 @@ class Questionnaire extends Component {
     question_list.forEach(item => {
       if (item.tips == tips) {
         item.data[item.data.length - 1].checked =
-          value.indexOf("其他") != -1 ? true : false;
+          value.indexOf("其它") != -1 ? true : false;
       }
     });
-    if (value.indexOf("其他") === -1) {
+    if (value.indexOf("其它") === -1) {
       check_question_obj[tips] = value.toString();
       input_question_obj[tips] = "";
     } else {
-      value.splice(value.indexOf("其他"), 1);
+      value.splice(value.indexOf("其它"), 1);
       check_question_obj[tips] = value.toString();
     }
     this.setState({
