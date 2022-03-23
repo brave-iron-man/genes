@@ -68,8 +68,8 @@ class Questionnaire extends Component {
               value: "知乎"
             },
             {
-              name: "其他",
-              value: "其他",
+              name: "其它",
+              value: "其它",
               checked: false
             }
           ]
@@ -92,8 +92,8 @@ class Questionnaire extends Component {
               value: "云学院"
             },
             {
-              name: "其他",
-              value: "其他",
+              name: "其它",
+              value: "其它",
               checked: false
             }
           ]
@@ -128,8 +128,8 @@ class Questionnaire extends Component {
               value: "查看历史绘图项目"
             },
             {
-              name: "其他",
-              value: "其他",
+              name: "其它",
+              value: "其它",
               checked: false
             }
           ]
@@ -160,8 +160,8 @@ class Questionnaire extends Component {
               value: "序列处理"
             },
             {
-              name: "其他",
-              value: "其他",
+              name: "其它",
+              value: "其它",
               checked: false
             }
           ]
@@ -192,8 +192,8 @@ class Questionnaire extends Component {
               value: "增加分析设置和图表调整参数"
             },
             {
-              name: "其他",
-              value: "其他",
+              name: "其它",
+              value: "其它",
               checked: false
             }
           ]
@@ -216,8 +216,8 @@ class Questionnaire extends Component {
               value: "蛋白代谢分析系统"
             },
             {
-              name: "其他",
-              value: "其他",
+              name: "其它",
+              value: "其它",
               checked: false
             }
           ]
@@ -244,8 +244,8 @@ class Questionnaire extends Component {
               value: "论文指导类视频"
             },
             {
-              name: "其他",
-              value: "其他",
+              name: "其它",
+              value: "其它",
               checked: false
             }
           ]
@@ -268,8 +268,8 @@ class Questionnaire extends Component {
               value: "交流论坛"
             },
             {
-              name: "其他",
-              value: "其他",
+              name: "其它",
+              value: "其它",
               checked: false
             }
           ]
@@ -296,8 +296,8 @@ class Questionnaire extends Component {
               value: "微信"
             },
             {
-              name: "其他",
-              value: "其他",
+              name: "其它",
+              value: "其它",
               checked: false
             }
           ]
@@ -359,6 +359,12 @@ class Questionnaire extends Component {
         } else {
           param[key] = check_question_obj[key] + "," + input_question_obj[key];
         }
+      }
+    }
+    for (let key in param) {
+      if (param[key].trim() == "") {
+        message.warning(`第${key.split("n")[1]}题未填写，请完整填写问卷再提交`);
+        return false;
       }
     }
     handleFetchPostJson("membership/enquete/", param).then(res => {
