@@ -371,7 +371,7 @@ class Questionnaire extends Component {
       if (res.data.code == 2000) {
         message.success("提交成功");
       } else {
-        message.error("提交失败");
+        message.warning(res.data.message);
       }
     });
   };
