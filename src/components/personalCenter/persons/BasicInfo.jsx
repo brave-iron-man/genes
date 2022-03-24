@@ -2,6 +2,8 @@ import React, { Component } from "react";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import { GETSERIALIZE } from "../../../request/request";
+import UploadCover from "./../../common/UploadCover";
+import UploadButton from "./../../common/UploadButton";
 import "../../../style/basicInfo";
 
 export default class BasicInfo extends Component {
@@ -16,7 +18,8 @@ export default class BasicInfo extends Component {
       introduction: "", //个人简介
       level: "", //用户等级
       telephone: "", //手机号码
-      img: ""
+      img: "",
+      avatar: ""
     };
   }
 
@@ -30,7 +33,7 @@ export default class BasicInfo extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
-            // avatar: res.data.user_avatar,
+            avatar: res.data.user_avatar,
             level: res.data.user_level,
             username: res.data.username,
             email: res.data.email,
@@ -51,7 +54,30 @@ export default class BasicInfo extends Component {
     });
   };
 
+  uploadCallback = (imgType, img) => {
+    this.setState({
+      visible: true,
+      imgType: imgType,
+      localImg: img
+    });
+  };
+
+  cancelFn = () => {
+    this.setState({
+      visible: false
+    });
+  };
+
+  replaceCover = img => {
+    console.log(this.props);
+    this.props.args.setAvatar(img);
+    this.setState({
+      avatar: img + `?random=${new Date().getTime()}`
+    });
+  };
+
   render() {
+    const { visible, imgType, localImg, avatar } = this.state;
     return (
       <div className="basic-info-box">
         {/* <div className="basic-info"> */}
@@ -65,17 +91,19 @@ export default class BasicInfo extends Component {
           {/* <div className="title">基本信息</div> */}
           <ul>
             <li className="avator">
-              <div className={`${this.props.args.avatar ? " show" : " hide"}`}>
-                <img
-                  alt=""
-                  src={this.props.args.avatar}
-                  className="avator-img"
-                />
+              <div className={`${avatar ? " show" : " hide"}`}>
+                <img src={avatar} className="avator-img" />
                 <div
-                  onClick={() => this.props.args.update(2)}
+                  // onClick={() => this.props.args.update(2)}
                   className="avator-txt"
                 >
-                  更改图像
+                  <UploadButton
+                    width={34}
+                    height={34}
+                    btnTxt="上传头像"
+                    uploadCallback={this.uploadCallback}
+                  />
+                  {/* 更改图像 */}
                 </div>
               </div>
             </li>
@@ -85,7 +113,6 @@ export default class BasicInfo extends Component {
                 <div className="info-right">
                   <span>{this.state.username}</span>
                   <img
-                    alt=""
                     src={require("../../../image/grade.png")}
                     className="grade"
                   />
@@ -134,6 +161,20 @@ export default class BasicInfo extends Component {
             </li>
           </ul>
         </div>
+        <UploadCover
+          width={34}
+          height={34}
+          maxWidth={640}
+          maxHeight={640}
+          maxSize={1}
+          localImg={localImg}
+          visible={visible}
+          type="avatar"
+          imgType={imgType}
+          btnTxt="上传头像"
+          replaceCover={this.replaceCover}
+          cancel={this.cancelFn}
+        />
         {/* 团队 */}
         {/* <div className="team">
           <div className="title">团队</div>

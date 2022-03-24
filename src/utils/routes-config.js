@@ -30,31 +30,31 @@ const backendRoutes = [
       }
     ]
   },
-  {
-    path: "/applyWrap",
-    name: "应用中心",
-    key: "applyWrap",
-    childRoutes: [
-      {
-        path: "/drawTool",
-        name: "云图汇",
-        key: "drawTool",
-        selected: false
-      },
-      {
-        path: "/analysisProcess",
-        name: "云分析",
-        key: "analysisProcess",
-        selected: false
-      },
-      {
-        path: "/genecollege",
-        name: "云学院",
-        key: "genecollege",
-        selected: false
-      }
-    ]
-  },
+  // {
+  //   path: "/applyWrap",
+  //   name: "应用中心",
+  //   key: "applyWrap",
+  //   childRoutes: [
+  //     {
+  //       path: "/drawTool",
+  //       name: "云图汇",
+  //       key: "drawTool",
+  //       selected: false
+  //     },
+  //     {
+  //       path: "/analysisProcess",
+  //       name: "云分析",
+  //       key: "analysisProcess",
+  //       selected: false
+  //     },
+  //     {
+  //       path: "/genecollege",
+  //       name: "云学院",
+  //       key: "genecollege",
+  //       selected: false
+  //     }
+  //   ]
+  // },
   {
     path: "/mailWrap",
     name: "消息中心",

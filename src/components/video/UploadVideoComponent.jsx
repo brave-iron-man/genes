@@ -883,6 +883,9 @@ export default class UploadVideo extends Component {
             inputErr={inputErr}
           />
           <VideoCover
+            width={380}
+            height={200}
+            btnTxt="上传封面"
             coverArr={coverArr}
             value={coverValue}
             labelName="视频封面"

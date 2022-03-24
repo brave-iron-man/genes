@@ -17,11 +17,20 @@
     margin-right: 20px;
     border-radius: 2px;
     background: rgba(216, 216, 216, 1);
+    .cropper-container {
+      width: 456px !important;
+      height: 240px !important;
+    }
   }
-  .cropper-container {
-    width: 456px !important;
-    height: 240px !important;
+
+  .uccmc-left-show--avatar {
+    height: 300px;
+    .cropper-container {
+      width: 456px !important;
+      height: 300px !important;
+    }
   }
+
   .uccmc-left-btn {
     position: relative;
     display: flex;
@@ -50,7 +59,10 @@
     top: 0;
     opacity: 0;
   }
+
+  .uccmc-left-suggest,
   .uccmc-left-tooltip {
+    margin-top: 15px;
     font-size: 14px;
     font-family: "PingFang";
     font-weight: 500;
@@ -58,10 +70,18 @@
     line-height: 20px;
   }
   .uccm-content-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     height: 240px;
     padding-left: 20px;
     border-left: 1px solid #e1e1e1;
   }
+
+  .uccm-content-right--avatar {
+    height: 300px;
+  }
+
   .uccmc-right-title {
     font-size: 14px;
     font-family: "PingFang";
@@ -78,15 +98,9 @@
     border: 1px solid #e1e1e1;
     background: rgba(216, 216, 216, 1);
   }
+
   // .cropper-container {
   //   width: 456px !important;
   //   height: 240px !important;
   // }
-}
-.uc-component-modal-probid {
-  .ant-btn-primary {
-    background: #ccc;
-    border-color: #ccc;
-    cursor: not-allowed;
-  }
 }
