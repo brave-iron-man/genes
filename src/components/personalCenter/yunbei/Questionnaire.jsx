@@ -9,6 +9,7 @@ class Questionnaire extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      disabled: false,
       check_question_obj: {
         question1: "",
         question2: "",
@@ -370,6 +371,9 @@ class Questionnaire extends Component {
     handleFetchPostJson("membership/enquete/", param).then(res => {
       if (res.data.code == 2000) {
         message.success("提交成功");
+        this.setState({
+          disabled: true
+        });
       } else {
         message.warning(res.data.message);
       }
@@ -377,7 +381,7 @@ class Questionnaire extends Component {
   };
 
   render() {
-    const { question_list } = this.state;
+    const { question_list, disabled } = this.state;
     return (
       <div className="backend-container">
         <div className="backend-nav-wrap">
@@ -447,7 +451,11 @@ class Questionnaire extends Component {
               })}
             </div>
             <div className="bottom-button">
-              <Button type="primary" onClick={this.submitQuestion}>
+              <Button
+                type="primary"
+                onClick={this.submitQuestion}
+                disabled={disabled}
+              >
                 提交反馈
               </Button>
             </div>
