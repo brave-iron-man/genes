@@ -98,7 +98,6 @@ class BackendNav extends Component {
   };
 
   render() {
-    console.log(this.props);
     const { messageCount } = store.getState().messageCount;
     return (
       <div className="backend-nav">

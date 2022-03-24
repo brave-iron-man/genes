@@ -22,7 +22,7 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import { ChartSet, ThemeSet, TagSet } from "../common/plotCommon/SetComponent";
+import { ChartSet, ThemeSet, TagSet, LegendSet } from "../common/plotCommon/SetComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
@@ -51,6 +51,7 @@ export default class Pieplot extends Component {
       graphState: false, //图表设置
       themeState: false, //主标题设置
       tagState: false, //X轴设置
+      legendState: false,
       uploadState: false, //文件上传成功true，失败false
       error: "", //文件上传错误
       columns: [], //表格头部
@@ -84,6 +85,15 @@ export default class Pieplot extends Component {
       tag_fontsize: "14", //数值字体大小;默认12
       tag_style: "noraml",
       tag_color: "#666666", //数值字体颜色
+       tag_font: "Arial", //数值字体;
+      tag_fontsize: "14", //数值字体大小;默认12
+      tag_style: "noraml",
+      tag_color: "#666666", //数值字体颜色
+      legend_label_font: "Arial", //数值字体;
+      legend_label_fontsize: "14", //数值字体大小;默认12
+      legend_label_style: "noraml",
+      legend_label_color: "#666666", //数值字体颜色
+      legend_label_colorrgb: "RGB(102, 102, 102)",
       project_id: "", //项目ID
       tag_colorrgb: "RGB(102, 102, 102)",
       plotColor: ["暂无颜色"], //图表颜色列表
@@ -299,7 +309,13 @@ export default class Pieplot extends Component {
       legend: {
         align: this.state.align,
         layout: this.state.layout,
-        verticalAlign: this.state.verticalAlign
+        verticalAlign: this.state.verticalAlign,
+        itemStyle: {
+          color: this.state.legend_label_color,
+          fontFamily: this.state.legend_label_font,
+          fontStyle: this.state.legend_label_style,
+          fontSize: this.state.legend_label_fontsize + 'px'
+        }
       },
       colors: discreteColorsCollection[plot_color],
       exporting: {
@@ -367,6 +383,7 @@ export default class Pieplot extends Component {
     this.colorSelect(".tag-class-color", ".tag-class-color-colpick");
     // 显示数值标签
     this.colorSelect(".tag-number-color", ".tag-number-color-colpick");
+    this.colorSelect(".legend-label-color", ".legend-label-color-colpick");
   };
   //每次选择后颜色固定
   fixColor = val => {
@@ -376,6 +393,8 @@ export default class Pieplot extends Component {
       return colorPrefix(this.state.class_color);
     } else if (val === ".tag-number-color") {
       return colorPrefix(this.state.tag_color);
+    } else if (val === ".legend-label-color") {
+      return colorPrefix(this.state.legend_label_color);
     }
   };
 
@@ -466,6 +485,24 @@ export default class Pieplot extends Component {
                           this.state.tag_font + ';font-style:' + this.state.tag_style) +
                         '">{point.percentage:.1f} %</span>'
                     }
+                  }
+                }
+              });
+              this.updateFn();
+            }
+          );
+        } else if (val === ".legend-label-color") {
+          this.setState(
+            {
+              legend_label_color: "#" + hex,
+              legend_label_colorrgb:
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            },
+            () => {
+              this.chartInstance.update({
+                legend: {
+                  itemStyle: {
+                    color: this.state.legend_label_color
                   }
                 }
               });
@@ -660,6 +697,17 @@ export default class Pieplot extends Component {
           });
         }
         break;
+      case "legend":
+        if (this.state.legendState) {
+          this.setState({
+            legendState: false
+          });
+        } else {
+          this.setState({
+            legendState: true
+          });
+        }
+        break;
     }
   };
 
@@ -710,27 +758,6 @@ export default class Pieplot extends Component {
     );
   };
 
-  //图注位置
-  legendPos = e => {
-    this.setState(
-      {
-        legend_pos: e.target.value,
-        align: this.state.legendPosJson[e.target.value].align,
-        layout: this.state.legendPosJson[e.target.value].layout,
-        verticalAlign: this.state.legendPosJson[e.target.value].verticalAlign
-      },
-      () => {
-        this.chartInstance.update({
-          legend: {
-            align: this.state.align,
-            layout: this.state.layout,
-            verticalAlign: this.state.verticalAlign
-          }
-        });
-        this.updateFn();
-      }
-    );
-  };
 
   //主题标题
   themeFn = e => {
@@ -1100,6 +1127,55 @@ export default class Pieplot extends Component {
     );
   };
 
+  //图注位置
+  legendPos = e => {
+    this.setState(
+      {
+        legend_pos: e.target.value,
+        align: this.state.legendPosJson[e.target.value].align,
+        layout: this.state.legendPosJson[e.target.value].layout,
+        verticalAlign: this.state.legendPosJson[e.target.value].verticalAlign
+      },
+      () => {
+        this.chartInstance.update({
+          legend: {
+            align: this.state.align,
+            layout: this.state.layout,
+            verticalAlign: this.state.verticalAlign,
+            itemStyle: {
+              color: this.state.legend_label_color,
+              fontFamily: this.state.legend_label_font,
+              fontStyle: this.state.legend_label_style,
+              fontSize: this.state.legend_label_fontsize + 'px'
+            }
+          }
+        });
+        this.updateFn();
+      }
+    );
+  };
+
+  legendFont = (value, name) => {
+    this.setState({
+      [name]: value
+    }, () => {
+      this.chartInstance.update({
+        legend: {
+          align: this.state.align,
+          layout: this.state.layout,
+          verticalAlign: this.state.verticalAlign,
+          itemStyle: {
+            color: this.state.legend_label_color,
+            fontFamily: this.state.legend_label_font,
+            fontStyle: this.state.legend_label_style,
+            fontSize: this.state.legend_label_fontsize + 'px'
+          }
+        }
+      });
+      this.updateFn();
+    })
+  }
+
   // 花瓣图参数
   paramsFn = () => {
     var params = {
@@ -1146,6 +1222,7 @@ export default class Pieplot extends Component {
         graphState: this.state.graphState,
         themeState: this.state.themeState,
         tagState: this.state.tagState,
+        legendState: this.state.legendState,
         innerSize: this.state.innerSize,
         project_id: this.state.project_id,
         otherSeries: this.state.otherSeries,
@@ -1416,43 +1493,7 @@ export default class Pieplot extends Component {
                       </div>
                     </div>
                   </div>
-                  {/* 显示图注 */}
-                  <div className="legend showlegend">
-                    <div className="legend-item1">显示图注</div>
-                    <div className="legend-item2">
-                      <Radio.Group
-                        onChange={this.showPosition}
-                        value={this.state.show_legend_pos}
-                      >
-                        <Radio value={"true"}>
-                          <span className="span-right">是</span>
-                        </Radio>
-                        <Radio value={"false"}>
-                          <span className="span-right">否</span>
-                        </Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
-                  {/* 图注位置 */}
-                  <div className="legend">
-                    <div className="legend-item1">图注位置</div>
-                    <div className="legend-item2">
-                      <Radio.Group
-                        onChange={this.legendPos}
-                        value={this.state.legend_pos}
-                      >
-                        <Radio value={"top"}>
-                          <span className="span-right">上</span>
-                        </Radio>
-                        <Radio value={"bottom"}>
-                          <span className="span-right">下</span>
-                        </Radio>
-                        <Radio value={"right"} checked={true}>
-                          右
-                        </Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
+                 
                 </ItemListContainer>
 
                 {/* 主标题设置 */}
@@ -1705,6 +1746,113 @@ export default class Pieplot extends Component {
                       </div>
                     </div>
                     <div className="colpick-move colpick-move-resize tag-number-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+                <LegendSet 
+                 legendState={this.state.legendState}
+                 diagramFn={this.diagramFn}
+                 chartOpen={this.chartOpen}
+                />
+                <ItemListContainer  tips={this.state.legendState}>
+                   {/* 显示图注 */}
+                   <div className="legend showlegend legend-show">
+                    <div className="legend-item1">显示图注</div>
+                    <div className="legend-item2">
+                      <Radio.Group
+                        onChange={this.showPosition}
+                        value={this.state.show_legend_pos}
+                      >
+                        <Radio value={"true"}>
+                          <span className="span-right">是</span>
+                        </Radio>
+                        <Radio value={"false"}>
+                          <span className="span-right">否</span>
+                        </Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+                  {/* 图注位置 */}
+                  <div className="legend legend-positon">
+                    <div className="legend-item1">图注位置</div>
+                    <div className="legend-item2">
+                      <Radio.Group
+                        onChange={this.legendPos}
+                        value={this.state.legend_pos}
+                      >
+                        <Radio value={"top"}>
+                          <span className="span-right">上</span>
+                        </Radio>
+                        <Radio value={"bottom"}>
+                          <span className="span-right">下</span>
+                        </Radio>
+                        <Radio value={"right"} checked={true}>
+                          右
+                        </Radio>
+                      </Radio.Group>
+                    </div>
+                  </div>
+                   {/* 显示数值标签 */}
+                   <div className="third-title">标签样式</div>
+                  {/* 字体 */}
+                  <div className="family">
+                    <div className="family-item1">字体</div>
+                    <Select
+                      value={this.state.legend_label_font}
+                      onChange={value => this.legendFont(value, 'legend_label_font')}
+                      className="family-item2"
+                    >
+                      {this.state.maintitleFont.map(val => (
+                        <Option key={val.value}>{val.name}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="family">
+                    <div className="family-item1">字形</div>
+                    <Select
+                      value={this.state.legend_label_style}
+                      onChange={value => this.legendFont(value, 'legend_label_style')}
+                      className="family-item2"
+                    >
+                      {fontStyleArr.map(value => (
+                        <Option key={value}>{value}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 字号 */}
+                  <div className="size">
+                    <div className="size-item1">字号</div>
+                    <Select
+                      value={this.state.legend_label_fontsize}
+                      onChange={value => this.legendFont(value, 'legend_label_fontsize')}
+                      className="size-item2"
+                    >
+                      {fontSizeArr.map(value => (
+                        <Option key={value}>{value}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 颜色 */}
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      {/* 颜色 */}
+                      <div className="color-template-item1">颜色</div>
+                      <div className="color-template-item2">
+                        <div
+                          style={{ background: this.state.legend_label_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {this.state.legend_label_colorrgb}
+                        </div>
+                        <div className="legend-label-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move legend-label-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>
