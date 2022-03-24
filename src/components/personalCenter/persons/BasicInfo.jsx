@@ -78,6 +78,7 @@ export default class BasicInfo extends Component {
 
   render() {
     const { visible, imgType, localImg, avatar } = this.state;
+    console.log(this.props);
     return (
       <div className="basic-info-box">
         {/* <div className="basic-info"> */}
@@ -92,7 +93,7 @@ export default class BasicInfo extends Component {
           <ul>
             <li className="avator">
               <div className={`${avatar ? " show" : " hide"}`}>
-                <img src={avatar} className="avator-img" />
+                <img src={this.props.args.avatar} className="avator-img" />
                 <div
                   onClick={() => this.props.args.update(2)}
                   className="avator-txt"
