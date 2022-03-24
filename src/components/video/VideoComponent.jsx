@@ -93,11 +93,11 @@ class VideoInputUpload extends Component {
       );
     }
     if (!FileReader.prototype.readAsBinaryString) {
-      FileReader.prototype.readAsBinaryString = function(fileData) {
+      FileReader.prototype.readAsBinaryString = function (fileData) {
         var binary = "";
         var pt = this;
         var reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = function (e) {
           var bytes = new Uint8Array(reader.result);
           var length = bytes.byteLength;
           for (var i = 0; i < length; i++) {
@@ -606,6 +606,9 @@ class VideoCover extends Component {
 
   render() {
     const {
+      btnTxt,
+      width,
+      height,
       coverArr,
       value,
       defaultBool,
@@ -681,9 +684,9 @@ class VideoCover extends Component {
                               image.height
                           );
                           this.form.reset();
-                          if (image.width < 380 || image.height < 200) {
+                          if (image.width < width || image.height < height) {
                             message.error(
-                              `图片解析失败，请上传 380*200 尺寸以上图片，当前图片 ${image.width}*${image.height}`
+                              `图片解析失败，请上传 ${width}*${height} 尺寸以上图片，当前图片 ${image.width}*${image.height}`
                             );
                             return;
                           }
@@ -726,6 +729,9 @@ class VideoCover extends Component {
           </div>
         </div>
         <UploadCover
+          width={width}
+          height={height}
+          btnTxt={btnTxt}
           localImg={localImg}
           visible={visible}
           type={type}
@@ -890,14 +896,14 @@ class AddCatalog extends Component {
   };
   componentDidMount() {
     $(".accculf-right-dropdown")
-      .mouseenter(function() {
+      .mouseenter(function () {
         $(this)
           .parents(".acccul-first-right")
           .addClass("acccul-first-right-active")
           .parents(".acccu-li-first")
           .addClass("acccu-li-first--active");
       })
-      .mouseleave(function() {
+      .mouseleave(function () {
         $(this)
           .parents(".acccul-first-right")
           .removeClass("acccul-first-right-active")
@@ -912,22 +918,16 @@ class AddCatalog extends Component {
           .parents(".video-dropdown-component")
           .hasClass("ant-dropdown") &&
         !(
-          $(e.target)
-            .parents()
-            .hasClass("video-operate-component") ||
+          $(e.target).parents().hasClass("video-operate-component") ||
           $(e.target).hasClass("video-operate-component")
         ) &&
         !(
-          $(e.target)
-            .parents()
-            .hasClass("video-add-component") ||
+          $(e.target).parents().hasClass("video-add-component") ||
           $(e.target).hasClass("video-add-component")
         ) &&
         !(
           $(e.target).hasClass("ant-input-group-addon") ||
-          $(e.target)
-            .parents()
-            .hasClass("ant-input-group-addon")
+          $(e.target).parents().hasClass("ant-input-group-addon")
         )
       ) {
         this.disappearFn(true);
@@ -1413,14 +1413,8 @@ class SelectAdd extends Component {
     });
   };
   render() {
-    const {
-      labelName,
-      selectAddBoxStyle,
-      addBtn,
-      arr,
-      value,
-      productChange
-    } = this.props;
+    const { labelName, selectAddBoxStyle, addBtn, arr, value, productChange } =
+      this.props;
     const { visible, productErr, product } = this.state;
     return (
       <div className="select-add-component" style={{ ...selectAddBoxStyle }}>
