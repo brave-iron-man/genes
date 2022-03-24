@@ -33,14 +33,14 @@ export default class BasicInfo extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           this.setState({
-            avatar: res.data.user_avatar,
             level: res.data.user_level,
             username: res.data.username,
             email: res.data.email,
             jobtitle: res.data.jobtitle,
             department: res.data.department,
             introduction: res.data.introduction,
-            telephone: res.data.telephone
+            telephone: res.data.telephone,
+            avatar: res.data.user_avatar + `?random=${new Date().getTime()}`,
           });
         }
       })

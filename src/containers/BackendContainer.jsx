@@ -68,7 +68,7 @@ class BackendContainer extends Component {
           : val.sign_count,
       money: val.user_yunbei !== undefined ? val.user_yunbei : val.user_yb,
       level: val.user_level,
-      avatar: val.user_avatar ? val.user_avatar : val.avatar,
+      avatar: (val.user_avatar ? val.user_avatar : val.avatar) + "?random=" + new Date().toUTCString(),
       start: true
     });
   };
