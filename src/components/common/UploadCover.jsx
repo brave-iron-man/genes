@@ -131,6 +131,7 @@ class UploadCover extends Component {
                   ref={cropper => {
                     this.cropper = cropper;
                   }}
+                  e
                   src={localImg}
                   style={{ height: "100%", width: "auto" }}
                   viewMode={1}
@@ -146,7 +147,6 @@ class UploadCover extends Component {
                   minCanvasWidth={380}
                   minCanvasHeight={200}
                   crop={e => {
-                    console.log(e);
                     this.setState({
                       width: e.detail.width,
                       height: e.detail.height
