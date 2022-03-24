@@ -94,16 +94,16 @@ export default class BasicInfo extends Component {
               <div className={`${avatar ? " show" : " hide"}`}>
                 <img src={avatar} className="avator-img" />
                 <div
-                  // onClick={() => this.props.args.update(2)}
+                  onClick={() => this.props.args.update(2)}
                   className="avator-txt"
                 >
-                  <UploadButton
+                  {/* <UploadButton
                     width={34}
                     height={34}
                     btnTxt="上传头像"
                     uploadCallback={this.uploadCallback}
-                  />
-                  {/* 更改图像 */}
+                  /> */}
+                  更改图像
                 </div>
               </div>
             </li>
