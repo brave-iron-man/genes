@@ -78,7 +78,6 @@ export default class BasicInfo extends Component {
 
   render() {
     const { visible, imgType, localImg, avatar } = this.state;
-    console.log(this.props);
     return (
       <div className="basic-info-box">
         {/* <div className="basic-info"> */}
