@@ -348,6 +348,8 @@ class SigninModal extends Component {
                       ? "去邀请"
                       : item.icon == "icon-questionnaire"
                       ? "去填写"
+                      : item.icon == "icon-upload_image"
+                      ? "去上传"
                       : "去绑定"}
                   </div>
                 </div>
