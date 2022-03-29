@@ -2000,7 +2000,7 @@ class GoEnrichment extends Component {
     if (selectValue === "first-image") {
       svg = document.querySelector("#goenrich");
       if (this.state.chartSet.type === "h") {
-        width = bar_margin.left + rectWidth + bar_margin.righ + 15;
+        width = bar_margin.left + rectWidth + bar_margin.right + 15;
         height = bar_height;
       } else {
         width = bar_width + 15;
