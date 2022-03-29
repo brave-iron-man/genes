@@ -974,10 +974,10 @@ class GoEnrichmentPlot extends Component {
     if (this.state.imageType) {
       svg = document.querySelector("#goenrich");
       if (this.state.chartParam.type === "h") {
-        width = bar_margin.left + rectWidth + bar_margin.right + 15;
+        width = bar_margin.left + rectWidth + bar_margin.right + 30;
         height = bar_height;
       } else {
-        width = bar_width + 15;
+        width = bar_width + 30;
         height = bar_margin.top + rectHeight + bar_margin.bottom;
       }
     } else {
