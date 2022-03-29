@@ -214,13 +214,8 @@ class KeggEnrichmentPlot extends Component {
   }
 
   previewData = project_id => {
-    let {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      parameterParam
-    } = this.state;
+    let { chartParam, themeParam, xaxisParam, yaxisParam, parameterParam } =
+      this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
@@ -792,13 +787,8 @@ class KeggEnrichmentPlot extends Component {
   };
 
   formValueChange = (value, name, param, imageTypes, types) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      parameterParam
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, parameterParam } =
+      this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       if (imageTypes == "bar") {
@@ -1003,13 +993,8 @@ class KeggEnrichmentPlot extends Component {
       layout: "rgbhex",
       color: this.fixColor(val),
       onSubmit: (hsb, hex, rgb, el) => {
-        let {
-          imageType,
-          themeParam,
-          chartParam,
-          xaxisParam,
-          yaxisParam
-        } = this.state;
+        let { imageType, themeParam, chartParam, xaxisParam, yaxisParam } =
+          this.state;
         if (val == ".theme-color") {
           themeParam[imageType ? "main_title_color" : "main_title_color2"] =
             "#" + hex;
@@ -1816,10 +1801,10 @@ class KeggEnrichmentPlot extends Component {
     if (imageType) {
       svg = document.querySelector("#goenrich");
       if (chartParam.type === "h") {
-        width = bar_margin.left + rectWidth + bar_margin.right;
+        width = bar_margin.left + rectWidth + bar_margin.right + 15;
         height = bar_height;
       } else {
-        width = bar_width;
+        width = bar_width + 15;
         height = bar_margin.top + rectHeight + bar_margin.bottom;
       }
     } else {

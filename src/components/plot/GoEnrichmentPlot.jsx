@@ -664,13 +664,8 @@ class GoEnrichmentPlot extends Component {
   };
 
   updateFn = debounceOther(() => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      project_id
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, project_id } =
+      this.state;
     let params = {};
     params.project_id = project_id;
     let plot_param = Object.assign(
@@ -932,13 +927,8 @@ class GoEnrichmentPlot extends Component {
       layout: "rgbhex",
       color: this.fixColor(val),
       onSubmit: (hsb, hex, rgb, el) => {
-        let {
-          imageType,
-          themeParam,
-          chartParam,
-          xaxisParam,
-          yaxisParam
-        } = this.state;
+        let { imageType, themeParam, chartParam, xaxisParam, yaxisParam } =
+          this.state;
         if (val == ".theme-color") {
           themeParam[imageType ? "main_title_color" : "main_title_color2"] =
             "#" + hex;
@@ -979,20 +969,15 @@ class GoEnrichmentPlot extends Component {
 
   downloadButton = value => {
     let svg, width, height;
-    const {
-      bar_margin,
-      rectWidth,
-      rectHeight,
-      bar_height,
-      bar_width
-    } = this.state;
+    const { bar_margin, rectWidth, rectHeight, bar_height, bar_width } =
+      this.state;
     if (this.state.imageType) {
       svg = document.querySelector("#goenrich");
       if (this.state.chartParam.type === "h") {
-        width = bar_margin.left + rectWidth + bar_margin.right;
+        width = bar_margin.left + rectWidth + bar_margin.right + 15;
         height = bar_height;
       } else {
-        width = bar_width;
+        width = bar_width + 15;
         height = bar_margin.top + rectHeight + bar_margin.bottom;
       }
     } else {

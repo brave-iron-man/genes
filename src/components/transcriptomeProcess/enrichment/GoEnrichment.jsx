@@ -1892,13 +1892,8 @@ class GoEnrichment extends Component {
 
   exportFile = type => {
     let svg, width, height;
-    const {
-      bar_margin,
-      rectWidth,
-      rectHeight,
-      bar_height,
-      bar_width
-    } = this.state;
+    const { bar_margin, rectWidth, rectHeight, bar_height, bar_width } =
+      this.state;
     if (this.state.selectValue === "first-image") {
       svg = document.querySelector("#goenrich");
       if (this.state.chartSet.type === "h") {
@@ -2005,10 +2000,10 @@ class GoEnrichment extends Component {
     if (selectValue === "first-image") {
       svg = document.querySelector("#goenrich");
       if (this.state.chartSet.type === "h") {
-        width = bar_margin.left + rectWidth + bar_margin.right;
+        width = bar_margin.left + rectWidth + bar_margin.righ + 15;
         height = bar_height;
       } else {
-        width = bar_width;
+        width = bar_width + 15;
         height = bar_margin.top + rectHeight + bar_margin.bottom;
       }
       image_name = "柱状图";
