@@ -30,31 +30,6 @@ const backendRoutes = [
       }
     ]
   },
-  // {
-  //   path: "/applyWrap",
-  //   name: "应用中心",
-  //   key: "applyWrap",
-  //   childRoutes: [
-  //     {
-  //       path: "/drawTool",
-  //       name: "云图汇",
-  //       key: "drawTool",
-  //       selected: false
-  //     },
-  //     {
-  //       path: "/analysisProcess",
-  //       name: "云分析",
-  //       key: "analysisProcess",
-  //       selected: false
-  //     },
-  //     {
-  //       path: "/genecollege",
-  //       name: "云学院",
-  //       key: "genecollege",
-  //       selected: false
-  //     }
-  //   ]
-  // },
   {
     path: "/mailWrap",
     name: "消息中心",
@@ -158,6 +133,61 @@ const AnalysisRoutes = [
     key: "transcriptome",
     icon: "icon-transcription",
     selected: false
+  },
+  {
+    path: "/bsaAnalysis",
+    name: "BSA性状定位分析",
+    key: "bsaAnalysis",
+    icon: "icon-transcription",
+    selected: false
+  }
+];
+
+const BsaAnalysisProcessRouters = [
+  {
+    path: "/bsaAnalysisOverview",
+    name: "项目概况",
+    key: "bsaAnalysisOverview",
+    icon: "icon-project-overview",
+    selected: false
+  },
+  {
+    path: "/dataProcessing",
+    name: "数据整理与质控",
+    key: "dataProcessing",
+    icon: "icon-alpha",
+    childRoutes: [
+      {
+        path: "/dataSorting",
+        name: "数据整理",
+        key: "dataSorting",
+        selected: false
+      },
+      {
+        path: "/dataFiltering",
+        name: "数据过滤",
+        key: "dataFiltering",
+        selected: false
+      },
+      {
+        path: "/baseMassDistribution",
+        name: "碱基平均质量分布",
+        key: "baseMassDistribution",
+        selected: false
+      },
+      {
+        path: "/baseErrorRateDistribution",
+        name: "碱基平均错误率分布",
+        key: "baseErrorRateDistribution",
+        selected: false
+      },
+      {
+        path: "/baseContentDistribution",
+        name: "碱基含量分布",
+        key: "baseContentDistribution",
+        selected: false
+      }
+    ]
   }
 ];
 
@@ -1030,5 +1060,6 @@ export {
   projectManageRoutes,
   projectManageOperateRoutes,
   projectManageTecRoutes,
-  videoRoutes
+  videoRoutes,
+  BsaAnalysisProcessRouters
 };

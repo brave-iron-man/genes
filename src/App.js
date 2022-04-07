@@ -13,6 +13,7 @@ import ChartOverviewContainer from "./containers/ChartOverviewContainer";
 import AnalysisContainer from "./containers/AnalysisContainer";
 import AnalysisProcessContainer from "./containers/AnalysisProcessContainer";
 import TranscriptomeProcessContainer from "./containers/TranscriptomeProcessContainer";
+import BsaAnalysisProcessContainer from "./containers/BsaAnalysisProcessContainer";
 import CloudClassromContainer from "./containers/CloudClassromContainer";
 import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
 import PrintPreview from "./components/analysisProcess/PrintPreview";
@@ -84,6 +85,10 @@ class App extends Component {
             <Route
               path="/transcriptomeProcess"
               component={TranscriptomeProcessContainer}
+            />
+            <Route
+              path="/bsaAnalysisProcess"
+              component={BsaAnalysisProcessContainer}
             />
             <Route path="/analysis" component={AnalysisContainer} />
             <Route path="/backend" component={BackendContainer} />

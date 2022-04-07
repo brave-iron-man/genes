@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import { Icon } from "antd";
 import $ from "jquery";
 import { history } from "./../../App";
 import { IconFontSymbol, IconFont } from "./../common/IconFontComponent";

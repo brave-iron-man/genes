@@ -11,15 +11,15 @@ import store from "../../../redux/config/Store";
 
 class HeaderComponent extends React.Component {
   presentationClick = () => {
-    // message.warning("敬请期待，暂未上线！");
-    // this.props.modifyModalAction(true);
-    // history.push("/printPreview");
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
-      `/printPreview?project_id=${store.getState().paramData.param_data &&
-        store.getState().paramData.param_data
-          .project_id}&type=${store.getState().paramData.param_data &&
-        store.getState().paramData.param_data.type}`,
+      `/printPreview?project_id=${
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id
+      }&type=${
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.type
+      }`,
       "_blank"
     );
   };
@@ -35,10 +35,12 @@ class HeaderComponent extends React.Component {
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
           <div style={{ position: "absolute", top: -6, right: 154 }}>
-            <ListenTaskComponet
-              type="diversity"
-              project_id={this.props.project_id}
-            />
+            {this.props.isBsaAnalysis ? null : (
+              <ListenTaskComponet
+                type="diversity"
+                project_id={this.props.project_id}
+              />
+            )}
           </div>
           <Popover content="结果目录">
             <div
