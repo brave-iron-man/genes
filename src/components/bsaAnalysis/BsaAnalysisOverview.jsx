@@ -15,14 +15,14 @@ import {
 } from "../../utils/tableMethods";
 import { columnsDataIndex } from "../../utils/utils";
 import { handleFetchPostJson } from "../../request/request";
-import api from "../../fetch/transcriptome";
+import api from "../../fetch/bsaAnalysisApi";
 import manageApi from "../../fetch/manageApi";
 
 const { TabPane } = Tabs;
 
 const apiType = {
   tec_transcriptome: manageApi.trans_inner,
-  transcriptome: api.project_info,
+  bsaAnalysis: api.project_info,
   com_transcriptome: manageApi.shared_trans
 };
 class BsaAnalysisOverview extends Component {
@@ -96,7 +96,7 @@ class BsaAnalysisOverview extends Component {
       this.state.bsaAnalysis_data = bsaAnalysis_data;
       param = bsaAnalysis_data;
     }
-    // this.projectInfo(param);
+    this.projectInfo(param);
   }
 
   // 获取数据
@@ -114,30 +114,30 @@ class BsaAnalysisOverview extends Component {
           ? formatDate(new Date(data.project_info.project_endtime))
           : "--";
 
-        let table = dataReorganization(
-          data.sample_data.sample_file_content || []
-        );
-        let downloadOptions = [
-          {
-            down_format: "tsv",
-            down_url: data.sample_data.return_url
-          }
-        ];
-        let thirdTable = columnsDataIndex(data.para_info);
-        let fourthTable = columnsDataIndex(data.genome_info);
+        // let table = dataReorganization(
+        //   data.sample_data.sample_file_content || []
+        // );
+        // let downloadOptions = [
+        //   {
+        //     down_format: "tsv",
+        //     down_url: data.sample_data.return_url
+        //   }
+        // ];
+        // let thirdTable = columnsDataIndex(data.para_info);
+        // let fourthTable = columnsDataIndex(data.genome_info);
         this.setState({
-          first_data,
-          downloadOptions,
-          secondColumns: table.columns,
-          originalData: table.data,
-          second_data: table.data,
-          columns_backend: table.columns,
-          plainOptions: table.plainOptions,
-          thirdColumns: thirdTable.columns,
-          third_data: thirdTable.dataSource,
-          fourthColumns: fourthTable.columns,
-          fourth_data: fourthTable.dataSource,
-          annotation_url: data.annotation_url
+          first_data
+          // downloadOptions,
+          // secondColumns: table.columns,
+          // originalData: table.data,
+          // second_data: table.data,
+          // columns_backend: table.columns,
+          // plainOptions: table.plainOptions
+          // thirdColumns: thirdTable.columns,
+          // third_data: thirdTable.dataSource,
+          // fourthColumns: fourthTable.columns,
+          // fourth_data: fourthTable.dataSource,
+          // annotation_url: data.annotation_url
         });
       } else {
         message.error(data.message);
@@ -185,13 +185,13 @@ class BsaAnalysisOverview extends Component {
   render() {
     const {
       firstColumns,
-      first_data,
-      plainOptions,
-      downloadOptions,
-      secondColumns,
-      second_data,
-      thirdColumns,
-      third_data
+      first_data
+      // plainOptions,
+      // downloadOptions,
+      // secondColumns,
+      // second_data,
+      // thirdColumns,
+      // third_data
     } = this.state;
     const { state } = this.props.location;
     return (
@@ -218,7 +218,7 @@ class BsaAnalysisOverview extends Component {
                 />
               </div>
             </TabPane>
-            <TabPane tab="样本信息" key="2">
+            {/* <TabPane tab="样本信息" key="2">
               <div
                 className="project-overview other-table-container"
                 style={{ paddingBottom: "140px" }}
@@ -249,7 +249,7 @@ class BsaAnalysisOverview extends Component {
                   rowKey={(record, index) => `tableKey${index}`}
                 />
               </div>
-            </TabPane>
+            </TabPane> */}
           </Tabs>
         </div>
       </div>

@@ -330,7 +330,7 @@ class PerBaseSeqContent extends Component {
           style: {
             color: yAxisSet.y_title_color,
             fontSize: yAxisSet.y_title_size,
-            fontFamily: yAxisSet.y_text_font
+            fontFamily: yAxisSet.y_title_font
           }
         },
         labels: {
@@ -554,7 +554,7 @@ class PerBaseSeqContent extends Component {
         title: {
           style: {
             fontSize: yAxisSet.y_title_size,
-            fontFamily: yAxisSet.y_text_font
+            fontFamily: yAxisSet.y_title_font
           }
         },
         labels: {

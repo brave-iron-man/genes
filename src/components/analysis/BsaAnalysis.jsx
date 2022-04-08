@@ -123,7 +123,7 @@ class BsaAnalysis extends Component {
           history.push({
             pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
             state: {
-              type: "transcriptome",
+              type: "bsaAnalysis",
               project_id: res.data.project_id
             }
           });

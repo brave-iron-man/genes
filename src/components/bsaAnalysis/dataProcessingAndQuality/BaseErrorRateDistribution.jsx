@@ -10,9 +10,7 @@ import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   ColpickComponent,
-  IconFoldComponent,
-  SelectComponent,
-  valueArr
+  IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import store from "../../../redux/config/Store";
@@ -21,8 +19,8 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
+import api from "../../../fetch/bsaAnalysisApi";
 import $ from "jquery";
-const response_data = require("./BaseErrorRateDistributionData.json");
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -42,51 +40,6 @@ const exportArr = [
   }
 ];
 
-const lineShapeArr = [
-  {
-    value: "Solid",
-    name: (
-      <img
-        src={require("../../../image/straigh_line.png")}
-        style={{ width: 180 }}
-      />
-    )
-  },
-  {
-    value: "LongDash",
-    name: (
-      <img
-        src={require("../../../image/short_straight_line.png")}
-        style={{ width: 180 }}
-      />
-    )
-  },
-  {
-    value: "Dot",
-    name: (
-      <img src={require("../../../image/point.png")} style={{ width: 180 }} />
-    )
-  },
-  {
-    value: "ShortDashDot",
-    name: (
-      <img
-        src={require("../../../image/dash_dot.png")}
-        style={{ width: 180 }}
-      />
-    )
-  },
-  {
-    value: "LongDashDot",
-    name: (
-      <img
-        src={require("../../../image/long_dash.png")}
-        style={{ width: 180 }}
-      />
-    )
-  }
-];
-
 class BaseErrorRateDistribution extends Component {
   constructor(props) {
     super(props);
@@ -98,10 +51,7 @@ class BaseErrorRateDistribution extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       chartSet: {
         add_grid: true,
-        number: false,
-        line_width: 2.0,
-        line_color: "#1759e8",
-        lineShape: "Solid"
+        line_color: "#1759e8"
       },
       themeSet: {
         main_title: "",
@@ -144,31 +94,34 @@ class BaseErrorRateDistribution extends Component {
   }
 
   getPlotData = () => {
-    // handleFetchPostJson("trans/seq_quality/", {
-    //   project_id: this.state.project_id
-    // }).then(res => {
-    //   if (res.data && res.data.code === 2000) {
-    const plot_data = response_data.res.plot_data; //res.data.res.plot_data;
-    let selectArr = [];
-    if (plot_data) {
-      selectArr = Object.keys(plot_data);
-      this.setState(
-        {
-          plot_data: plot_data,
-          categories: plot_data[selectArr[0]].categories,
-          selectArr: selectArr,
-          selectValue: selectArr[0],
-          series: plot_data[selectArr[0]].data
-        },
-        () => {
-          this.resizeChange();
+    handleFetchPostJson(api.seq_quality, {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let plot_data = {};
+        res.data.res.forEach(item => {
+          Object.assign(plot_data, item);
+        });
+        let selectArr = [];
+        if (plot_data) {
+          selectArr = Object.keys(plot_data);
+          this.setState(
+            {
+              plot_data: plot_data,
+              categories: plot_data[selectArr[0]].categories,
+              selectArr: selectArr,
+              selectValue: selectArr[0],
+              series: plot_data[selectArr[0]].data
+            },
+            () => {
+              this.resizeChange();
+            }
+          );
         }
-      );
-    }
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
   groupSelectMethod = value => {
@@ -219,7 +172,7 @@ class BaseErrorRateDistribution extends Component {
     let maxIndex = categories.indexOf(plotLineMax);
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
-        type: "line"
+        type: "column"
       },
       colors: [chartSet.line_color],
       credits: { enabled: false },
@@ -236,11 +189,12 @@ class BaseErrorRateDistribution extends Component {
       },
       xAxis: {
         categories: categories,
+        tickInterval: 10,
         plotLines: [
           {
             color: "rgba(0, 0, 0, 0.5)",
             width: 2,
-            value: maxIndex + 0.5
+            value: maxIndex / 2
           }
         ],
         title: {
@@ -252,7 +206,6 @@ class BaseErrorRateDistribution extends Component {
           }
         },
         labels: {
-          rotation: Number(xAxisSet.x_text_rotate),
           style: {
             color: xAxisSet.x_text_color,
             fontSize: xAxisSet.x_text_size,
@@ -289,26 +242,6 @@ class BaseErrorRateDistribution extends Component {
         lineColor: "#666",
         tickColor: "#666"
       },
-      plotOptions: {
-        line: {
-          dataLabels: {
-            enabled: chartSet.number,
-            style: {
-              fontWeight: 0,
-              fontSize: "12px",
-              color: "#000000"
-            }
-          },
-          dashStyle: chartSet.lineShape,
-          enableMouseTracking: true
-        },
-        series: {
-          lineWidth: chartSet.line_width,
-          marker: {
-            enabled: false
-          }
-        }
-      },
       legend: {
         enabled: false
       },
@@ -337,195 +270,83 @@ class BaseErrorRateDistribution extends Component {
     });
   };
 
-  selectChartChange = (value, obj_name, name) => {
-    this.state[obj_name][name] = value;
-    if (obj_name == "chartSet") {
+  formValueChange = (value, key, param) => {
+    this.state[param][key] = value;
+    this.forceUpdate();
+    this.updateMethod(param);
+  };
+
+  updateMethod = param => {
+    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    if (param == "themeSet") {
       this.diffStatsCharts.update({
-        colors: valueArr[value]
+        title: {
+          text: themeSet.main_title,
+          style: {
+            fontSize: themeSet.main_title_size,
+            fontFamily: themeSet.main_title_font,
+            color: themeSet.main_title_color
+          }
+        }
       });
-      if (name == "line_width" || name == "lineShape") {
-        this.resizeChange();
-      }
-    }
-    if (obj_name === "xAxisSet") {
+    } else if (param == "xAxisSet") {
       this.diffStatsCharts.update({
         xAxis: {
+          title: {
+            text: xAxisSet.x_title,
+            style: {
+              fontSize: xAxisSet.x_title_size,
+              fontFamily: xAxisSet.x_title_font,
+              color: xAxisSet.x_title_color
+            }
+          },
           labels: {
-            rotation: Number(value)
+            style: {
+              fontSize: xAxisSet.x_text_size,
+              fontFamily: xAxisSet.x_text_font,
+              color: xAxisSet.x_text_color
+            }
+          }
+        }
+      });
+    } else if (param == "yAxisSet") {
+      this.diffStatsCharts.update({
+        yAxis: {
+          title: {
+            text: yAxisSet.y_title,
+            style: {
+              fontSize: yAxisSet.y_title_size,
+              fontFamily: yAxisSet.y_title_font,
+              color: yAxisSet.y_title_color
+            }
+          },
+          labels: {
+            style: {
+              fontSize: yAxisSet.y_text_size,
+              fontFamily: yAxisSet.y_text_font,
+              color: yAxisSet.y_text_color
+            }
           }
         }
       });
     }
-  };
-
-  inputChartChange = (value, obj_name, name) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
-    if (obj_name === "themeSet") {
-      themeSet[name] = value;
-    } else if (obj_name === "xAxisSet") {
-      xAxisSet[name] = value;
-    } else {
-      yAxisSet[name] = value;
-    }
-    this.diffStatsCharts.update({
-      title: {
-        text: themeSet.main_title
-      },
-      xAxis: {
-        title: {
-          text: xAxisSet.x_title
-        }
-      },
-      yAxis: {
-        title: {
-          text: yAxisSet.y_title
-        }
-      }
-    });
-  };
-
-  selecteOtherChange = (value, type, obj_name, style) => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
-    if (obj_name === "themeSet") {
-      if (style === "title") {
-        if (type === "font") {
-          themeSet.main_title_font = value;
-        } else {
-          themeSet.main_title_size = value;
-        }
-      } else {
-        if (type === "font") {
-          themeSet.subtitle_font = value;
-        } else {
-          themeSet.subtitle_size = value;
-        }
-      }
-    } else if (obj_name === "xAxisSet") {
-      if (style === "title") {
-        if (type === "font") {
-          xAxisSet.x_title_font = value;
-        } else {
-          xAxisSet.x_title_size = value;
-        }
-      } else {
-        if (type === "font") {
-          xAxisSet.x_text_font = value;
-        } else {
-          xAxisSet.x_text_size = value;
-        }
-      }
-    } else {
-      if (style === "title") {
-        if (type === "font") {
-          yAxisSet.y_title_font = value;
-        } else {
-          yAxisSet.y_title_size = value;
-        }
-      } else {
-        if (type === "font") {
-          yAxisSet.y_text_font = value;
-        } else {
-          yAxisSet.y_text_size = value;
-        }
-      }
-    }
-
-    this.diffStatsCharts.update({
-      title: {
-        style: {
-          fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
-        }
-      },
-      xAxis: {
-        title: {
-          style: {
-            fontSize: xAxisSet.x_title_size,
-            fontFamily: xAxisSet.x_title_font
-          }
-        },
-        labels: {
-          style: {
-            fontSize: xAxisSet.x_text_size,
-            fontFamily: xAxisSet.x_text_font
-          }
-        }
-      },
-      yAxis: {
-        title: {
-          style: {
-            fontSize: yAxisSet.y_title_size,
-            fontFamily: yAxisSet.y_text_font
-          }
-        },
-        labels: {
-          style: {
-            fontSize: yAxisSet.y_text_size,
-            fontFamily: yAxisSet.y_text_font
-          }
-        }
-      }
-    });
   };
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
       color: obj[obj_name][name],
-      onSubmit: (hsb, hex, rgb, el) => {
+      onSubmit: (...args) => {
+        obj[obj_name][name] = `#${args[1]}`;
+        this.forceUpdate();
         if (obj_name === "chartSet") {
-          chartSet[name] = `#${hex}`;
-        } else if (obj_name === "themeSet") {
-          themeSet[name] = `#${hex}`;
-        } else if (obj_name === "xAxisSet") {
-          xAxisSet[name] = `#${hex}`;
+          this.drawTrend();
         } else {
-          yAxisSet[name] = `#${hex}`;
+          this.updateMethod(obj_name);
         }
-
-        this.diffStatsCharts.update({
-          colors: [chartSet.line_color],
-          title: {
-            style: {
-              color: themeSet.main_title_color
-            }
-          },
-          xAxis: {
-            title: {
-              style: {
-                color: xAxisSet.x_title_color
-              }
-            },
-            labels: {
-              style: {
-                color: xAxisSet.x_text_color
-              }
-            }
-          },
-          yAxis: {
-            title: {
-              style: {
-                color: yAxisSet.y_title_color
-              }
-            },
-            labels: {
-              style: {
-                color: yAxisSet.y_text_color
-              }
-            }
-          }
-        });
-
-        this.setState({
-          chartSet: chartSet,
-          themeSet: themeSet,
-          xAxisSet: xAxisSet,
-          yAxisSet: yAxisSet
-        });
-        $(el).colpickHide();
+        $(args[3]).colpickHide();
       }
     });
   };
@@ -596,7 +417,7 @@ class BaseErrorRateDistribution extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "Reads平均质量分布",
+      prefix: "碱基平均错误率分布",
       type: type,
       size: [width, height]
     })
@@ -651,7 +472,9 @@ class BaseErrorRateDistribution extends Component {
       xAxisSet,
       yAxisSet,
       selectValue,
-      selectArr
+      selectArr,
+      isFold,
+      activeKey
     } = this.state;
     return (
       <div className="analysis-container">
@@ -714,11 +537,11 @@ class BaseErrorRateDistribution extends Component {
           </div>
           <div className="right-process-content">
             <IconFoldComponent
-              isFold={this.state.isFold}
+              isFold={isFold}
               foldCallBack={this.foldCallBack}
             />
             <Tabs
-              activeKey={this.state.activeKey}
+              activeKey={activeKey}
               onChange={key => {
                 this.setState({
                   activeKey: key
@@ -760,7 +583,7 @@ class BaseErrorRateDistribution extends Component {
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             bg_color={chartSet.line_color}
-                            color_button={"color-button-chartSet"}
+                            color_button="color-button-chartSet"
                             label_name="图表颜色"
                           />
 
@@ -780,32 +603,6 @@ class BaseErrorRateDistribution extends Component {
                               </Checkbox>
                             </div>
                           </div>
-
-                          <SelectComponent
-                            labelName="线条宽度"
-                            selectOptionsArr={[0.4, 0.8, 1.2, 1.6, 2.0, 2.4]}
-                            value={chartSet.line_width}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "line_width"
-                              )
-                            }
-                          />
-
-                          <SelectComponent
-                            selectOptionsArr={lineShapeArr}
-                            value={chartSet.lineShape}
-                            labelName="线条形状"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "lineShape"
-                              )
-                            }
-                          />
                         </div>
                       </div>
                     </Panel>
@@ -818,23 +615,17 @@ class BaseErrorRateDistribution extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
-                          color_button={"color-button"}
-                          inputChartChange={value =>
-                            this.inputChartChange(
-                              value,
-                              "themeSet",
-                              "main_title"
-                            )
-                          }
+                          color_button="color-button"
+                          title="main_title"
+                          title_font="main_title_font"
+                          title_size="main_title_size"
+                          inputChartChange={(value, key) => {
+                            this.formValueChange(value, key, "themeSet");
+                          }}
                           fontsizeValue={themeSet.main_title_size}
                           fontValue={themeSet.main_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "themeSet",
-                              "title"
-                            );
+                          selecteOtherChange={(value, type, key) => {
+                            this.formValueChange(value, key, "themeSet", type);
                           }}
                         />
                       </div>
@@ -848,45 +639,32 @@ class BaseErrorRateDistribution extends Component {
                         <TitleModalComponent
                           modalTitle="标题样式"
                           bg_color={xAxisSet.x_title_color}
-                          color_button={"color-button-xAxis-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(value, "xAxisSet", "x_title")
+                          color_button="color-button-xAxis-title"
+                          title="x_title"
+                          title_font="x_title_font"
+                          title_size="x_title_size"
+                          inputChartChange={(value, key) =>
+                            this.formValueChange(value, key, "xAxisSet")
                           }
                           fontsizeValue={xAxisSet.x_title_size}
                           fontValue={xAxisSet.x_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "xAxisSet",
-                              "title"
-                            );
+                          selecteOtherChange={(value, type, key) => {
+                            this.formValueChange(value, key, "xAxisSet", type);
                           }}
                         />
                         <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={xAxisSet.x_text_color}
-                          color_button={"color-button-xAxis-text"}
+                          color_button="color-button-xAxis-text"
+                          text_font="x_text_font"
+                          text_size="x_text_size"
                           type="tag"
-                          isRotate={true}
                           rotateValue={xAxisSet.x_text_rotate}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "xAxisSet",
-                              "tag"
-                            );
+                          selecteOtherChange={(value, type, key) => {
+                            this.formValueChange(value, key, "xAxisSet", type);
                           }}
-                          selectChartChange={value =>
-                            this.selectChartChange(
-                              value,
-                              "xAxisSet",
-                              "x_text_rotate"
-                            )
-                          }
                         />
                       </div>
                     </Panel>
@@ -899,36 +677,31 @@ class BaseErrorRateDistribution extends Component {
                         <TitleModalComponent
                           modalTitle="标题样式"
                           bg_color={yAxisSet.y_title_color}
-                          color_button={"color-button-yAxis-title"}
-                          inputChartChange={value =>
-                            this.inputChartChange(value, "yAxisSet", "y_title")
+                          color_button="color-button-yAxis-title"
+                          title="y_title"
+                          title_font="y_title_font"
+                          title_size="y_title_size"
+                          inputChartChange={(value, key) =>
+                            this.formValueChange(value, key, "yAxisSet")
                           }
                           fontsizeValue={yAxisSet.y_title_size}
                           fontValue={yAxisSet.y_title_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "yAxisSet",
-                              "title"
-                            );
+                          selecteOtherChange={(value, type, key) => {
+                            this.formValueChange(value, key, "yAxisSet", type);
                           }}
                         />
                         <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={yAxisSet.y_text_color}
-                          color_button={"color-button-yAxis-text"}
+                          color_button="color-button-yAxis-text"
+                          text_font="y_text_font"
+                          text_size="y_text_size"
                           type="tag"
                           rotateValue={yAxisSet.y_text_rotate}
                           fontsizeValue={yAxisSet.y_text_size}
                           fontValue={yAxisSet.y_text_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "yAxisSet",
-                              "tag"
-                            );
+                          selecteOtherChange={(value, type, key) => {
+                            this.formValueChange(value, key, "yAxisSet", type);
                           }}
                         />
                       </div>

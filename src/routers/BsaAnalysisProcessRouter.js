@@ -2,6 +2,11 @@ import React from "react";
 import { Route, Switch } from "react-router-dom";
 import { asyncProcessComponent } from "../components/AsyncComponent";
 
+const AsyncDataProcessingIntroduce = asyncProcessComponent(() =>
+  import(
+    "../components/bsaAnalysis/dataProcessingAndQuality/DataProcessingIntroduce"
+  )
+);
 const AsyncBsaAnalysisOverview = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/BsaAnalysisOverview")
 );
@@ -26,11 +31,32 @@ const AsyncBaseContentDistribution = asyncProcessComponent(() =>
     "../components/bsaAnalysis/dataProcessingAndQuality/BaseContentDistribution"
   )
 );
+const AsyncComparativeAnalysisIntroduce = asyncProcessComponent(() =>
+  import(
+    "../components/bsaAnalysis/comparativeAnalysis/ComparativeAnalysisIntroduce"
+  )
+);
+const AsyncGenomeSorting = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/comparativeAnalysis/GenomeSorting")
+);
+const AsyncComparisonResultStatistics = asyncProcessComponent(() =>
+  import(
+    "../components/bsaAnalysis/comparativeAnalysis/ComparisonResultStatistics"
+  )
+);
+const AsyncComparisonDepth = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/comparativeAnalysis/ComparisonDepth")
+);
 
 class BsaAnalysisProcessRouter extends React.Component {
   render() {
     return (
       <Switch>
+        <Route
+          path="/bsaAnalysisProcess/dataProcessing/dataProcessingIntroduce"
+          exact
+          component={AsyncDataProcessingIntroduce}
+        />
         <Route
           path="/bsaAnalysisProcess/bsaAnalysisOverview"
           exact
@@ -60,6 +86,26 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/dataProcessing/baseContentDistribution"
           exact
           component={AsyncBaseContentDistribution}
+        />
+        <Route
+          path="/bsaAnalysisProcess/comparativeAnalysis/genomeSorting"
+          exact
+          component={AsyncGenomeSorting}
+        />
+        <Route
+          path="/bsaAnalysisProcess/comparativeAnalysis/comparisonResultStatistics"
+          exact
+          component={AsyncComparisonResultStatistics}
+        />
+        <Route
+          path="/bsaAnalysisProcess/comparativeAnalysis/comparisonDepth"
+          exact
+          component={AsyncComparisonDepth}
+        />
+        <Route
+          path="/bsaAnalysisProcess/comparativeAnalysis/comparativeAnalysisIntroduce"
+          exact
+          component={AsyncComparativeAnalysisIntroduce}
         />
       </Switch>
     );

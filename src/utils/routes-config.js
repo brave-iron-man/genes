@@ -158,6 +158,12 @@ const BsaAnalysisProcessRouters = [
     icon: "icon-alpha",
     childRoutes: [
       {
+        path: "/dataProcessingIntroduce",
+        name: "分析介绍",
+        key: "dataProcessingIntroduce",
+        selected: false
+      },
+      {
         path: "/dataSorting",
         name: "数据整理",
         key: "dataSorting",
@@ -185,6 +191,38 @@ const BsaAnalysisProcessRouters = [
         path: "/baseContentDistribution",
         name: "碱基含量分布",
         key: "baseContentDistribution",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/comparativeAnalysis",
+    name: "比对分析",
+    key: "comparativeAnalysis",
+    icon: "icon-alpha",
+    childRoutes: [
+      {
+        path: "/comparativeAnalysisIntroduce",
+        name: "分析介绍",
+        key: "comparativeAnalysisIntroduce",
+        selected: false
+      },
+      {
+        path: "/genomeSorting",
+        name: "基因组整理",
+        key: "genomeSorting",
+        selected: false
+      },
+      {
+        path: "/comparisonResultStatistics",
+        name: "比对结果统计",
+        key: "comparisonResultStatistics",
+        selected: false
+      },
+      {
+        path: "/comparisonDepth",
+        name: "比对深度和覆盖度结果统计",
+        key: "comparisonDepth",
         selected: false
       }
     ]
