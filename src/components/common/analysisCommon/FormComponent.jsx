@@ -757,14 +757,8 @@ class SelectIconColumnComponent extends Component {
   };
 
   render() {
-    const {
-      value,
-      labelName,
-      disabled,
-      colorsArr,
-      labelClass,
-      isValue
-    } = this.props;
+    const { value, labelName, disabled, colorsArr, labelClass, isValue } =
+      this.props;
     const colors = colorsArr && colorsArr.length ? colorsArr : coloArr;
     return (
       <div className="form-details">
@@ -1178,7 +1172,7 @@ class RadioWordwrap extends Component {
 
 class InputComponent extends Component {
   onChange = e => {
-    this.props.inputChartChange(e.target.value);
+    this.props.inputChartChange(e.target.value, this.props.title);
   };
 
   render() {
@@ -1219,7 +1213,7 @@ class InputComponent extends Component {
 
 class InputOtherComponent extends Component {
   onChange = e => {
-    this.props.inputChartChange(e.target.value);
+    this.props.inputChartChange(e.target.value, this.props.title);
   };
 
   render() {
@@ -1291,8 +1285,8 @@ class InputOtherComponent extends Component {
 }
 
 class SelectOtherComponent extends Component {
-  selectChange = (value, type) => {
-    this.props.selecteOtherChange(value, type);
+  selectChange = (value, type, key) => {
+    this.props.selecteOtherChange(value, type, key);
   };
 
   render() {
@@ -1300,7 +1294,12 @@ class SelectOtherComponent extends Component {
       fontsizeSelectOptionsArr,
       fontSelectOptionsArr,
       fontValue,
-      fontsizeValue
+      fontsizeValue,
+      title_font,
+      title_size,
+      text_font,
+      text_size,
+      type
     } = this.props;
     return (
       <div className="form-details">
@@ -1308,14 +1307,26 @@ class SelectOtherComponent extends Component {
         <div className="form-element">
           <Select
             defaultValue={fontValue}
-            onChange={value => this.selectChange(value, "font")}
+            onChange={value =>
+              this.selectChange(
+                value,
+                "font",
+                type == "tag" ? text_font : title_font
+              )
+            }
             style={{ width: "140px" }}
           >
             {renderOptionMethod(fontSelectOptionsArr)}
           </Select>
           <Select
             defaultValue={fontsizeValue}
-            onChange={value => this.selectChange(value, "fontSize")}
+            onChange={value =>
+              this.selectChange(
+                value,
+                "fontSize",
+                type == "tag" ? text_size : title_size
+              )
+            }
             style={{ width: "60px", marginLeft: "20px" }}
           >
             {renderOptionMethod(fontsizeSelectOptionsArr)}
@@ -1328,13 +1339,8 @@ class SelectOtherComponent extends Component {
 
 class ColpickComponent extends Component {
   render() {
-    const {
-      bg_color,
-      color_button,
-      label_name,
-      disabled,
-      labelClass
-    } = this.props;
+    const { bg_color, color_button, label_name, disabled, labelClass } =
+      this.props;
     return (
       <div className="form-details">
         <span
@@ -1541,13 +1547,8 @@ class RadioAnalysisComponent extends Component {
   };
 
   render() {
-    const {
-      radioList,
-      radioValue,
-      labelName,
-      isValue,
-      isOtherStyle
-    } = this.props;
+    const { radioList, radioValue, labelName, isValue, isOtherStyle } =
+      this.props;
     return (
       <div
         className={
@@ -1611,13 +1612,8 @@ class InputAddonAnalysisComponent extends Component {
   };
 
   render() {
-    const {
-      inputValue,
-      labelName,
-      placeholder,
-      leftTip,
-      isDisabled
-    } = this.props;
+    const { inputValue, labelName, placeholder, leftTip, isDisabled } =
+      this.props;
 
     return (
       <div className="element-detail">

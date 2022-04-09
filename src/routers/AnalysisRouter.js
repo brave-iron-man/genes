@@ -16,6 +16,9 @@ const AnyncTranscriptomeIndex = asyncAnalysisComponent(() =>
 const AnyncAnalysisSet = asyncAnalysisComponent(() =>
   import("../components/analysis/AnalysisSet")
 );
+const AnyncBsaAnalysis = asyncAnalysisComponent(() =>
+  import("../components/analysis/BsaAnalysis")
+);
 
 class AnalysisRouter extends React.Component {
   render() {
@@ -36,21 +39,16 @@ class AnalysisRouter extends React.Component {
           exact
           component={AnyncTranscriptomeIndex}
         />
-        {/* <Route
-          path="/analysis/microbioAnalysis/diversityAnalysis"
+        <Route
+          path="/analysis/bsaAnalysis"
           exact
-          component={AnyncDiversityAnalysis}
-        /> */}
+          component={AnyncBsaAnalysis}
+        />
         <Route
           path="/analysis/diversityAnalysis/analysisSet"
           exact
           component={AnyncAnalysisSet}
         />
-        {/* <Route
-          path="/analysis/microbioAnalysis/analysisSet"
-          exact
-          component={AnyncAnalysisSet}
-        /> */}
       </Switch>
     );
   }

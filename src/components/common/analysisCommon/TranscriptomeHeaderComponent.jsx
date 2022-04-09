@@ -9,12 +9,13 @@ class TranscriptomeHeaderComponent extends React.Component {
   presentationClick = () => {
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
-      `/transPrintPreview?project_id=${store.getState().transcriptome
-        .transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data
-          .project_id}&type=${store.getState().transcriptome
-        .transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.type}`,
+      `/transPrintPreview?project_id=${
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id
+      }&type=${
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.type
+      }`,
       "_blank"
     );
   };
@@ -28,12 +29,15 @@ class TranscriptomeHeaderComponent extends React.Component {
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
-          <div style={{ position: "absolute", top: -6, right: 154 }}>
-            <ListenTaskComponet
-              type="transcriptome"
-              project_id={this.props.project_id}
-            />
-          </div>
+          {this.props.isBsaAnalysis ? null : (
+            <div style={{ position: "absolute", top: -6, right: 154 }}>
+              <ListenTaskComponet
+                type="transcriptome"
+                project_id={this.props.project_id}
+              />
+            </div>
+          )}
+
           <Popover content="结果目录">
             <div
               className="presentation-button-result"

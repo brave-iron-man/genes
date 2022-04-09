@@ -120,7 +120,12 @@ class TitleModalComponent extends Component {
       isValue,
       inputValue,
       isSubtitle,
-      subtitle
+      subtitle,
+      text_font,
+      text_size,
+      title_font,
+      title_size,
+      title
     } = this.props;
     return (
       <div className="modal-container modal-top-border">
@@ -135,12 +140,14 @@ class TitleModalComponent extends Component {
                   placeholder="请输入图标的标题"
                   inputChartChange={this.props.inputChartChange}
                   value={inputValue}
+                  title={title}
                 />
               ) : (
                 <InputComponent
                   labelName="标题"
                   placeholder="请输入图表的标题"
                   inputChartChange={this.props.inputChartChange}
+                  title={title}
                 />
               ))}
           {isSubtitle ? (
@@ -168,6 +175,11 @@ class TitleModalComponent extends Component {
               fontsizeValue={this.props.fontsizeValue}
               fontValue={this.props.fontValue}
               selecteOtherChange={this.props.selecteOtherChange}
+              type={type}
+              title_size={title_size}
+              text_size={text_size}
+              title_font={title_font}
+              text_font={text_font}
             />
           )}
           {this.props.isAnalysisHeatmap ? null : (

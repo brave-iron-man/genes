@@ -123,24 +123,6 @@ class DiversityAnalysis extends Component {
       message.warning("请先登录！");
       return;
     }
-    // this.setState(
-    //   {
-    //     visible: true
-    //   },
-    //   () => {
-    //     timer = setTimeout(() => {
-    //       history.push({
-    //         pathname: "/analysisProcess/projectOverview",
-    //         state: {
-    //           project_id: "EMD201911181826Exam",
-    //           sample_info_file:
-    //             "data/public/sample_data/analysis_app/microDiv/demo_1/Mg201901011/MgPL201900001/1_rawdata/sampleInfo.tsv",
-    //           data_source: "raw"
-    //         }
-    //       });
-    //     }, 2000);
-    //   }
-    // );
     this.analysisDemo();
   };
   analysisDemo = () => {
@@ -217,7 +199,6 @@ class DiversityAnalysis extends Component {
               <span className="das-ul-li3-txt">
                 {this.state.analysis && this.state.analysis.app_createtime}
               </span>
-              {/* <span className="das-ul-li3-txt">2019/8/27</span> */}
             </li>
             <li className="das-ul-li4">
               <div>
@@ -227,21 +208,9 @@ class DiversityAnalysis extends Component {
                 </span>
               </div>
               <div style={{ display: "flex" }}>
-                {/* <div
-                  className="das-ul-li4-btn1 linear-gradient-btn-hover"
-                  onClick={() => {
-                    message.warning(
-                      "需要提供项目数据，详情请联系当地销售或者售后支持！"
-                    );
-                    // this.showModal
-                  }}
-                >
-                  立即使用
-                </div> */}
                 <div
                   onClick={this.getCase}
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
-                  // className="das-ul-li4-btn2"
                 >
                   获取示例
                 </div>
@@ -273,37 +242,6 @@ class DiversityAnalysis extends Component {
                     ))}
                   </ul>
                 ))}
-                {/* <ul className="daf-feature-ul">
-                  <li className="daf-feature-ul-title">
-                    1. 基于QIIME2 突破QIIME2
-                  </li>
-                  <li className="daf-feature-ul-txt">
-                    本可视化系统以QIIME2为内核，完美支持目前最新最前沿的微生物组分析方法，共包含序列处理分析、物种组成分析、Alpha/Beta多样性分析、网络分析和功能预测等7大模块，数十种最前沿的分析内容。同时，我们提供QIIME2原生的qzv文件在线下载，并率先实现在线交互分析，使分析结果呈现更加形象、直观！全新的交互分析流程，给您不一样的酷炫体验！
-                  </li>
-                </ul>
-                <ul className="daf-feature-ul">
-                  <li className="daf-feature-ul-title">2. 分组方案 任意调整</li>
-                  <li className="daf-feature-ul-txt">
-                    本可视化系统可根据大家需要，随心创建分组方案，自由选择分组样品，灵活设置分析参数，在派森诺基因云做分析就是这么任性！
-                  </li>
-                </ul>
-                <ul className="daf-feature-ul">
-                  <li className="daf-feature-ul-title">3. 图表丰富 交互炫酷</li>
-                  <li className="daf-feature-ul-txt">
-                    本可视化系统包含条形图、韦恩图、热图、网络图等多种交互图表类型，多种图表样式还能自由快速切换哦！图形结果支持png、pdf等多种常见高清/无损图像格式导出，图片查看还支持全屏、缩放、360度旋转。您还可以轻松享受Nature、Science等国际顶级期刊的专业配色方案、一键式快速出图，让您的科研成果从此惊艳世界！我们还贴心地提供了数据排序、搜索、导出等多种功能，让您的分析眼中有图，心中有数！
-                  </li>
-                  <li className="daf-feature-ul-txt">
-                    此外，我们还精心设计了三栏式布局：左侧导航栏可直达每个分析模块；中间的图表展示栏让您的结果永远在C位；右侧的参数设置栏，让您的分析调整随心所欲！
-                  </li>
-                </ul>
-                <ul className="daf-feature-ul">
-                  <li className="daf-feature-ul-title">
-                    4. 样品名修改 实时响应
-                  </li>
-                  <li className="daf-feature-ul-txt">
-                    本平台分析系统交互分析图中，样品名可以实时修改，让您的结果图片调整更加灵活。
-                  </li>
-                </ul> */}
               </div>
             </TabPane>
             <TabPane
@@ -316,54 +254,9 @@ class DiversityAnalysis extends Component {
               key="2"
             >
               <div className="da-footer-process">
-                {/* <ul className="daf-process-ul">
-                  <li>
-                    <span>1)&nbsp;</span>
-                    首先对高通量测序的原始下机数据根据序列质量进行初步筛查；对问题样本进行重测、补测。
-                  </li>
-                  <li>
-                    <span>2)&nbsp; </span>
-                    通过质量初筛的原始序列按照index和Barcode信息，进行文库和样本划分，并去除barcode序列。
-                  </li>
-                  <li>
-                    <span>3)&nbsp;</span>
-                    按照QIIME2
-                    dada2分析流程或Vsearch软件的分析流程进行序列去噪或OTU聚类。
-                  </li>
-                  <li>
-                    <span>4)&nbsp;</span>
-                    对各样本(组)在不同物种分类学水平的具体组成进行展示，了解整体概况。
-                  </li>
-                  <li>
-                    <span>5)&nbsp;</span>
-                    根据ASV/OTU在不同样本中的分布，评估每个样本的Alpha多样性水平，并通过稀疏曲线反映测序深度是否合适。
-                  </li>
-                  <li>
-                    <span>6)&nbsp;</span>
-                    在ASV/OTU层面，计算各样本的距离矩阵，并通过多种非监督的排序、聚类手段，结合相应统计学检验方法，衡量不同样本(组)间的beta多样性差异及差异显著性。
-                  </li>
-                  <li>
-                    <span>7)&nbsp;</span>
-                    在物种分类学组成层面，通过各种非监督、监督的排序、聚类和建模手段，结合相应统计学检验方法，进一步衡量不同样本(组)间的物种丰度组成差异，并尝试寻找标志物种。
-                  </li>
-                  <li>
-                    <span>8)&nbsp;</span>
-                    根据物种在各样本中的组成分布，构建关联网络，计算拓扑指数，并尝试找出关键物种。
-                  </li>
-                  <li>
-                    <span>9)&nbsp;</span>
-                    根据16S rRNA、18S
-                    rRNA和ITS基因测序结果，还可预测样本的菌群代谢功能，找出差异通路，并获得特定通路的物种组成。
-                  </li>
-                  <li>
-                    <span>10)&nbsp;</span>
-                    在以上结果的基础上，绘制具备论文发表水准的图表，并进行统计检验分析，分析结果文档可参见附录。
-                  </li>
-                </ul> */}
                 <div className="daf-process-img">
                   <img
                     src={require("../../image/analysis-process.png")}
-                    // src={require("../../image/result.png")}
                     style={{ width: "60%" }}
                   />
                 </div>

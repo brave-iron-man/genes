@@ -210,14 +210,8 @@ class PerSeqQuality extends Component {
   };
 
   drawTrend = () => {
-    const {
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      series,
-      categories
-    } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, series, categories } =
+      this.state;
     let plotLineMax = categories.reduce(function (a, b) {
       return b > a ? b : a;
     });
@@ -277,7 +271,7 @@ class PerSeqQuality extends Component {
           style: {
             color: yAxisSet.y_title_color,
             fontSize: yAxisSet.y_title_size,
-            fontFamily: yAxisSet.y_text_font
+            fontFamily: yAxisSet.y_title_font
           }
         },
         labels: {
@@ -460,7 +454,7 @@ class PerSeqQuality extends Component {
         title: {
           style: {
             fontSize: yAxisSet.y_title_size,
-            fontFamily: yAxisSet.y_text_font
+            fontFamily: yAxisSet.y_title_font
           }
         },
         labels: {
