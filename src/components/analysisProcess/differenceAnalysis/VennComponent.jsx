@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Radio, message, Button, Checkbox,  Input } from "antd";
+import { Tabs, Icon, Collapse, Radio, message, Button, Checkbox, Input } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
 import PubSub from "pubsub-js";
@@ -304,7 +304,7 @@ class FlowerComponent extends Component {
       store.getState().paramData.param_data.project_id;
   }
 
-  componentDidMount() {
+  componentDidMount () {
     this.container = document.getElementById("flower-venn");
     let requestParams = {};
     let { state } = this.props.location;
@@ -343,8 +343,8 @@ class FlowerComponent extends Component {
         requestParams =
           data.state === "successful"
             ? {
-                record: data.name
-              }
+              record: data.name
+            }
             : {};
         recordParams = data.state === "successful" ? data.name : "origin";
       }
@@ -360,7 +360,7 @@ class FlowerComponent extends Component {
     });
     $(window).bind("resize", this.resizeFn);
   }
-  componentWillUnmount() {
+  componentWillUnmount () {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
     removeColPickMethod();
@@ -864,8 +864,7 @@ class FlowerComponent extends Component {
       .text(themeSet.main_title)
       .attr(
         "transform",
-        `translate(${width / 2}, ${
-          parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
+        `translate(${width / 2}, ${parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
         })`
       )
       .attr("font-size", themeSet.main_title_size)
@@ -1250,14 +1249,14 @@ class FlowerComponent extends Component {
 
           iconSelectedArr[0].disabled =
             json_data.venn_data.length &&
-            json_data.venn_data.length >= 2 &&
-            json_data.venn_data.length <= 6
+              json_data.venn_data.length >= 2 &&
+              json_data.venn_data.length <= 6
               ? false
               : true;
           iconSelectedArr[1].disabled =
             json_data.venn_data.length &&
-            json_data.venn_data.length >= 2 &&
-            json_data.venn_data.length <= 6
+              json_data.venn_data.length >= 2 &&
+              json_data.venn_data.length <= 6
               ? false
               : true;
           json_data.flower_data.forEach((item, index) => {
@@ -1493,7 +1492,7 @@ class FlowerComponent extends Component {
     this.vennPlot(params, "exist");
   };
 
-  render() {
+  render () {
     const {
       tableTitle,
       plainOptions,
@@ -1526,7 +1525,7 @@ class FlowerComponent extends Component {
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="ASV/OTU韦恩图"
-          // detail={{ ...this.props.param_data.callbackParams }}
+        // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -1592,26 +1591,26 @@ class FlowerComponent extends Component {
                       }}
                       className={chartSet.plot_mode === "flower" ? "" : "hide"}
                     ></div>
-                      
+
                     <div
                       style={{
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center'
                       }}
-                    className={chartSet.plot_mode !== "flower" ? "" : "hide"}>
+                      className={chartSet.plot_mode !== "flower" ? "" : "hide"}>
 
-                    <div
-                      id="venn-container"
-                      style={{
-                        
-                        // position: "absolute",
-                        // left: "50%",
-                        // top: "50%",
-                        // transform: "translate(-50%, -50%)"
-                      }}
-                    ></div>
-                    <div
+                      <div
+                        id="venn-container"
+                        style={{
+
+                          // position: "absolute",
+                          // left: "50%",
+                          // top: "50%",
+                          // transform: "translate(-50%, -50%)"
+                        }}
+                      ></div>
+                      <div
                         style={{
                           display: "flex",
                           flexDirection: "column",
