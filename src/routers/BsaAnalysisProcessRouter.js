@@ -47,6 +47,24 @@ const AsyncComparisonResultStatistics = asyncProcessComponent(() =>
 const AsyncComparisonDepth = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/comparativeAnalysis/ComparisonDepth")
 );
+const AsyncSNPdetectionAndStatistics = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpDetection/SNPdetectionAndStatistics")
+);
+const AsyncSNPcolorBody = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpDetection/SNPcolorBody")
+);
+const AsyncBasePreference = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpDetection/BasePreference")
+);
+const AsyncMutationSpectrum = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpDetection/MutationSpectrum")
+);
+const AsyncSNPnotes = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpDetection/SNPnotes")
+);
+const AsyncSNPdetectionIntroduce = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpDetection/SNPdetectionIntroduce")
+);
 
 class BsaAnalysisProcessRouter extends React.Component {
   render() {
@@ -106,6 +124,36 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/comparativeAnalysis/comparativeAnalysisIntroduce"
           exact
           component={AsyncComparativeAnalysisIntroduce}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpDetection/SNPdetectionAndStatistics"
+          exact
+          component={AsyncSNPdetectionAndStatistics}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpDetection/SNPcolorBody"
+          exact
+          component={AsyncSNPcolorBody}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpDetection/basePreference"
+          exact
+          component={AsyncBasePreference}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpDetection/mutationSpectrum"
+          exact
+          component={AsyncMutationSpectrum}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpDetection/SNPnotes"
+          exact
+          component={AsyncSNPnotes}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpDetection/SNPdetectionIntroduce"
+          exact
+          component={AsyncSNPdetectionIntroduce}
         />
       </Switch>
     );

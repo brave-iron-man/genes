@@ -226,6 +226,50 @@ const BsaAnalysisProcessRouters = [
         selected: false
       }
     ]
+  },
+  {
+    path: "/snpDetection",
+    name: "SNP检测",
+    key: "snpDetection",
+    icon: "icon-alpha",
+    childRoutes: [
+      {
+        path: "/SNPdetectionIntroduce",
+        name: "分析介绍",
+        key: "SNPdetectionIntroduce",
+        selected: false
+      },
+      {
+        path: "/SNPdetectionAndStatistics",
+        name: "SNP检测及统计",
+        key: "SNPdetectionAndStatistics",
+        selected: false
+      },
+      {
+        path: "/SNPcolorBody",
+        name: "SNP染色体上的分布",
+        key: "SNPcolorBody",
+        selected: false
+      },
+      {
+        path: "/basePreference",
+        name: "碱基偏好性",
+        key: "basePreference",
+        selected: false
+      },
+      {
+        path: "/mutationSpectrum",
+        name: "突变频谱",
+        key: "mutationSpectrum",
+        selected: false
+      },
+      {
+        path: "/SNPnotes",
+        name: "SNP注释及结果统计",
+        key: "SNPnotes",
+        selected: false
+      }
+    ]
   }
 ];
 

@@ -48,7 +48,7 @@ class ComparisonResultStatistics extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(api.clean_summary, {
+    handleFetchPostJson(api.map_stat, {
       project_id: this.state.project_id
     }).then(res => {
       if (res.data && res.data.code === 2000) {

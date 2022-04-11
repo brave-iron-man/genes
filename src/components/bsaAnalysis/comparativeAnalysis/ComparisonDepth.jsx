@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, Checkbox, message, Spin, Select } from "antd";
 import Highcharts from "highcharts";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -8,11 +8,19 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  deepcopy,
+  checkBoxChangeMethod,
+  searchMethod,
+  debounce,
+  dataReorganization
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   ColpickComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  SelectComponent
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import store from "../../../redux/config/Store";
@@ -26,6 +34,7 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const { Option } = Select;
 const long_chapter = "1_rawDataQC/1.5_perSeqQuality";
 const exportArr = [
   {
@@ -42,6 +51,51 @@ const exportArr = [
   }
 ];
 
+const lineShapeArr = [
+  {
+    value: "Solid",
+    name: (
+      <img
+        src={require("../../../image/straigh_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "LongDash",
+    name: (
+      <img
+        src={require("../../../image/short_straight_line.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "Dot",
+    name: (
+      <img src={require("../../../image/point.png")} style={{ width: 180 }} />
+    )
+  },
+  {
+    value: "ShortDashDot",
+    name: (
+      <img
+        src={require("../../../image/dash_dot.png")}
+        style={{ width: 180 }}
+      />
+    )
+  },
+  {
+    value: "LongDashDot",
+    name: (
+      <img
+        src={require("../../../image/long_dash.png")}
+        style={{ width: 180 }}
+      />
+    )
+  }
+];
+
 class ComparisonDepth extends Component {
   constructor(props) {
     super(props);
@@ -53,7 +107,9 @@ class ComparisonDepth extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       chartSet: {
         add_grid: true,
-        line_color: "#1759e8"
+        line_color: "#1759e8",
+        line_width: 2.0,
+        lineShape: "Solid"
       },
       themeSet: {
         main_title: "",
@@ -86,7 +142,17 @@ class ComparisonDepth extends Component {
       selectValue: "",
       selectArr: [],
       categories: [],
-      plot_data: []
+      plot_data: [],
+      drawType: "cum", //hist
+      originData: {},
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      reSet: false,
+      xls_url: ""
     };
   }
 
@@ -96,12 +162,14 @@ class ComparisonDepth extends Component {
   }
 
   getPlotData = () => {
-    handleFetchPostJson(api.seq_quality, {
+    handleFetchPostJson(api.map_depth_cov, {
       project_id: this.state.project_id
     }).then(res => {
       if (res.data && res.data.code === 2000) {
+        const table_data = res.data.xls_data.show_data || [];
+        const originalResponse = dataReorganization(table_data);
         let plot_data = {};
-        res.data.res.forEach(item => {
+        res.data[this.state.drawType].forEach(item => {
           Object.assign(plot_data, item);
         });
         let selectArr = [];
@@ -113,7 +181,14 @@ class ComparisonDepth extends Component {
               categories: plot_data[selectArr[0]].categories,
               selectArr: selectArr,
               selectValue: selectArr[0],
-              series: plot_data[selectArr[0]].data
+              series: plot_data[selectArr[0]].data,
+              originData: deepcopy(res.data),
+              xls_url: res.data.xls_data.down_link || "",
+              columns: originalResponse.columns,
+              originalData: originalResponse.data,
+              columns_backend: originalResponse.columns,
+              plainOptions: originalResponse.plainOptions,
+              dataSource: originalResponse.data
             },
             () => {
               this.resizeChange();
@@ -124,6 +199,29 @@ class ComparisonDepth extends Component {
         message.error(res.data.message);
       }
     });
+  };
+
+  onDrawChange = value => {
+    const originData = this.state.originData;
+    let plot_data = {};
+    originData[value].forEach(item => {
+      Object.assign(plot_data, item);
+    });
+    let selectArr = [];
+    selectArr = Object.keys(plot_data);
+    this.setState(
+      {
+        plot_data: plot_data,
+        categories: plot_data[selectArr[0]].categories,
+        selectArr: selectArr,
+        selectValue: selectArr[0],
+        series: plot_data[selectArr[0]].data,
+        drawType: value
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
   };
 
   groupSelectMethod = value => {
@@ -165,16 +263,28 @@ class ComparisonDepth extends Component {
     this.resizeChange();
   };
 
+  selectChartChange = (value, obj_name, name) => {
+    this.state[obj_name][name] = value;
+    if (obj_name == "chartSet") {
+      if (name == "line_width" || name == "lineShape") {
+        this.resizeChange();
+      }
+    }
+  };
+
   drawTrend = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, series, categories } =
-      this.state;
-    let plotLineMax = categories.reduce(function (a, b) {
-      return b > a ? b : a;
-    });
-    let maxIndex = categories.indexOf(plotLineMax);
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      series,
+      categories,
+      drawType
+    } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
-        type: "column"
+        type: drawType == "cum" ? "column" : "line"
       },
       colors: [chartSet.line_color],
       credits: { enabled: false },
@@ -191,14 +301,7 @@ class ComparisonDepth extends Component {
       },
       xAxis: {
         categories: categories,
-        tickInterval: 10,
-        plotLines: [
-          {
-            color: "rgba(0, 0, 0, 0.5)",
-            width: 2,
-            value: maxIndex / 2
-          }
-        ],
+        tickInterval: 9,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -222,6 +325,8 @@ class ComparisonDepth extends Component {
         tickColor: "#666"
       },
       yAxis: {
+        min: 0,
+        max: drawType == "cum" ? null : 1,
         title: {
           text: yAxisSet.y_title,
           style: {
@@ -243,6 +348,26 @@ class ComparisonDepth extends Component {
         tickWidth: 1,
         lineColor: "#666",
         tickColor: "#666"
+      },
+      plotOptions: {
+        line: {
+          dataLabels: {
+            enabled: chartSet.number,
+            style: {
+              fontWeight: 0,
+              fontSize: "12px",
+              color: "#000000"
+            }
+          },
+          dashStyle: chartSet.lineShape,
+          enableMouseTracking: true
+        },
+        series: {
+          lineWidth: chartSet.line_width,
+          marker: {
+            enabled: false
+          }
+        }
       },
       legend: {
         enabled: false
@@ -406,6 +531,33 @@ class ComparisonDepth extends Component {
     removeColPickMethod();
   }
 
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
   exportFile = type => {
     const svg = document.querySelector(".highcharts-root");
     svg.removeAttribute("style");
@@ -476,7 +628,13 @@ class ComparisonDepth extends Component {
       selectValue,
       selectArr,
       isFold,
-      activeKey
+      activeKey,
+      drawType,
+      plainOptions,
+      dataSource,
+      columns,
+      reSet,
+      xls_url
     } = this.state;
     return (
       <div className="analysis-container">
@@ -515,6 +673,24 @@ class ComparisonDepth extends Component {
                       selectArr: selectArr
                     }}
                   />
+
+                  <Select
+                    value={this.state.drawType}
+                    onChange={this.onDrawChange}
+                    style={{
+                      width: "120px",
+                      position: "absolute",
+                      top: "63px",
+                      left: "250px"
+                    }}
+                  >
+                    <Option key="cum" value="cum">
+                      直方图
+                    </Option>
+                    <Option key="hist" value="hist">
+                      累积分布图
+                    </Option>
+                  </Select>
                 </div>
                 <div className="project-overview-other chart-container">
                   {isSpin ? (
@@ -548,7 +724,7 @@ class ComparisonDepth extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  {/* <TableTitleComponent
+                  <TableTitleComponent
                     title="差异基因统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
@@ -558,11 +734,7 @@ class ComparisonDepth extends Component {
                     columns={columns}
                     fileName="差异基因统计"
                   />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  /> */}
+                  <TableComponent columns={columns} dataSource={dataSource} />
                 </div>
               </TabPane>
             </Tabs>
@@ -635,6 +807,37 @@ class ComparisonDepth extends Component {
                               </Checkbox>
                             </div>
                           </div>
+                          {drawType == "hist" && (
+                            <div>
+                              <SelectComponent
+                                labelName="线条宽度"
+                                selectOptionsArr={[
+                                  0.4, 0.8, 1.2, 1.6, 2.0, 2.4
+                                ]}
+                                value={chartSet.line_width}
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "line_width"
+                                  )
+                                }
+                              />
+
+                              <SelectComponent
+                                selectOptionsArr={lineShapeArr}
+                                value={chartSet.lineShape}
+                                labelName="线条形状"
+                                selectChartChange={value =>
+                                  this.selectChartChange(
+                                    value,
+                                    "chartSet",
+                                    "lineShape"
+                                  )
+                                }
+                              />
+                            </div>
+                          )}
                         </div>
                       </div>
                     </Panel>

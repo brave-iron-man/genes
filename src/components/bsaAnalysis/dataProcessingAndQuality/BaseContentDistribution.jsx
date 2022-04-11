@@ -27,6 +27,7 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
+import api from "../../../fetch/bsaAnalysisApi";
 import $ from "jquery";
 
 const response_data = require("./BaseContentDistributionData.json");
@@ -167,30 +168,30 @@ class BaseContentDistribution extends Component {
   }
 
   getPlotData = () => {
-    // handleFetchPostJson("trans/base_content/", {
-    //   project_id: this.state.project_id
-    // }).then(res => {
-    //   if (res.data && res.data.code === 2000) {
-    const plot_data = response_data.res.plot_data, //res.data.res.plot_data,
-      categories = plot_data.categories,
-      line_arr = plot_data.line;
-    this.setState(
-      {
-        line_arr: line_arr,
-        selectArr: Object.keys(line_arr),
-        selectValue: Object.keys(line_arr)[0],
-        series: line_arr[Object.keys(line_arr)[0]],
-        categories: categories,
-        plot_data: plot_data
-      },
-      () => {
-        this.resizeChange("color_name");
+    handleFetchPostJson(api.seq_content, {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        const plot_data = res.data.res.plot_data,
+          categories = plot_data.categories,
+          line_arr = plot_data.line;
+        this.setState(
+          {
+            line_arr: line_arr,
+            selectArr: Object.keys(line_arr),
+            selectValue: Object.keys(line_arr)[0],
+            series: line_arr[Object.keys(line_arr)[0]],
+            categories: categories,
+            plot_data: plot_data
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        message.error(res.data.message);
       }
-    );
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    });
   };
 
   groupSelectMethod = value => {
