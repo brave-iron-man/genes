@@ -134,13 +134,13 @@ const AnalysisRoutes = [
     icon: 'icon-transcription',
     selected: false,
   },
-  // {
-  //   path: "/bsaAnalysis",
-  //   name: "BSA性状定位分析",
-  //   key: "bsaAnalysis",
-  //   icon: "icon-transcription",
-  //   selected: false
-  // }
+  {
+    path: '/bsaAnalysis',
+    name: 'BSA性状定位分析',
+    key: 'bsaAnalysis',
+    icon: 'icon-transcription',
+    selected: false,
+  },
 ];
 
 const BsaAnalysisProcessRouters = [
