@@ -660,6 +660,9 @@ export default class PosNegBarplot extends Component {
             fontFamily: y_label_font,
             fontSize: y_label_size
           },
+          itemStyle: {
+            opacity: 1
+          },
           data: sort ? intNegArr : plot_data
         }
       ]
