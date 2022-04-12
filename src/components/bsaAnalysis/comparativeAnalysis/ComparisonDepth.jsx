@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin, Select } from "antd";
+import { Tabs, Icon, Collapse, message, Spin, Select } from "antd";
 import Highcharts from "highcharts";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -20,7 +20,8 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import {
   ColpickComponent,
   IconFoldComponent,
-  SelectComponent
+  SelectComponent,
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import store from "../../../redux/config/Store";
@@ -263,15 +264,6 @@ class ComparisonDepth extends Component {
     this.resizeChange();
   };
 
-  selectChartChange = (value, obj_name, name) => {
-    this.state[obj_name][name] = value;
-    if (obj_name == "chartSet") {
-      if (name == "line_width" || name == "lineShape") {
-        this.resizeChange();
-      }
-    }
-  };
-
   drawTrend = () => {
     const {
       chartSet,
@@ -381,19 +373,25 @@ class ComparisonDepth extends Component {
     });
   };
 
-  onChangeCheck = (value, name) => {
-    let { chartSet } = this.state;
+  selectChartChange = (value, obj_name, name) => {
+    const { chartSet } = this.state;
     chartSet[name] = value;
+    if (obj_name === "chartSet") {
+      if (name === "add_grid") {
+        this.diffStatsCharts.update({
+          yAxis: {
+            gridLineWidth: value ? 1 : 0
+          },
+          xAxis: {
+            gridLineWidth: value ? 1 : 0
+          }
+        });
+      } else {
+        this.resizeChange();
+      }
+    }
     this.setState({
       chartSet: chartSet
-    });
-    this.diffStatsCharts.update({
-      yAxis: {
-        gridLineWidth: value ? 1 : 0
-      },
-      xAxis: {
-        gridLineWidth: value ? 1 : 0
-      }
     });
   };
 
@@ -725,14 +723,19 @@ class ComparisonDepth extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="差异基因统计"
+                    title="比对深度和覆盖度结果统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    reSet={this.state.reSet}
+                    reSet={reSet}
                     dataSource={dataSource}
                     columns={columns}
-                    fileName="差异基因统计"
+                    downloadOptions={[
+                      {
+                        down_format: "xls",
+                        down_url: xls_url
+                      }
+                    ]}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
                 </div>
@@ -790,23 +793,18 @@ class ComparisonDepth extends Component {
                             color_button="color-button-chartSet"
                             label_name="图表颜色"
                           />
-
-                          <div className="form-details">
-                            <span className="form-label">图表样式</span>
-                            <div className="form-element">
-                              <Checkbox
-                                onChange={e =>
-                                  this.onChangeCheck(
-                                    e.target.checked,
-                                    "add_grid"
-                                  )
-                                }
-                                checked={chartSet.add_grid}
-                              >
-                                添加网格线
-                              </Checkbox>
-                            </div>
-                          </div>
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加网格线"
+                            checked={chartSet.add_grid}
+                            checkboxChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "add_grid"
+                              )
+                            }
+                          />
                           {drawType == "hist" && (
                             <div>
                               <SelectComponent

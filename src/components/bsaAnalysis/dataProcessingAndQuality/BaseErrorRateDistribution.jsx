@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, message, Spin } from "antd";
 import Highcharts from "highcharts";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -10,7 +10,8 @@ import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   ColpickComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import store from "../../../redux/config/Store";
@@ -254,12 +255,8 @@ class BaseErrorRateDistribution extends Component {
     });
   };
 
-  onChangeCheck = (value, name) => {
-    let { chartSet } = this.state;
-    chartSet[name] = value;
-    this.setState({
-      chartSet: chartSet
-    });
+  selectChartChange = (value, obj_name, name) => {
+    this.state[obj_name][name] = value;
     this.diffStatsCharts.update({
       yAxis: {
         gridLineWidth: value ? 1 : 0
@@ -268,6 +265,7 @@ class BaseErrorRateDistribution extends Component {
         gridLineWidth: value ? 1 : 0
       }
     });
+    this.forceUpdate();
   };
 
   formValueChange = (value, key, param) => {
@@ -586,23 +584,18 @@ class BaseErrorRateDistribution extends Component {
                             color_button="color-button-chartSet"
                             label_name="图表颜色"
                           />
-
-                          <div className="form-details">
-                            <span className="form-label">图表样式</span>
-                            <div className="form-element">
-                              <Checkbox
-                                onChange={e =>
-                                  this.onChangeCheck(
-                                    e.target.checked,
-                                    "add_grid"
-                                  )
-                                }
-                                checked={chartSet.add_grid}
-                              >
-                                添加网格线
-                              </Checkbox>
-                            </div>
-                          </div>
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加网格线"
+                            checked={chartSet.add_grid}
+                            checkboxChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "add_grid"
+                              )
+                            }
+                          />
                         </div>
                       </div>
                     </Panel>

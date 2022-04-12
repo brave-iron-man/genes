@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, message, Spin } from "antd";
 import Highcharts from "highcharts";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -18,7 +18,8 @@ import {
   SelectComponent,
   valueArr,
   coloArr,
-  SelectIconColumnComponent
+  SelectIconColumnComponent,
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
@@ -29,8 +30,6 @@ import {
 } from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/bsaAnalysisApi";
 import $ from "jquery";
-
-const response_data = require("./BaseContentDistributionData.json");
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -398,37 +397,24 @@ class BaseContentDistribution extends Component {
     });
   };
 
-  onChangeCheck = (value, name) => {
-    let { chartSet } = this.state;
-    chartSet[name] = value;
-    this.setState({
-      chartSet: chartSet
-    });
-    this.diffStatsCharts.update({
-      yAxis: {
-        gridLineWidth: value ? 1 : 0
-      },
-      xAxis: {
-        gridLineWidth: value ? 1 : 0
-      }
-    });
-  };
-
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
-    const { chartSet } = this.state;
     if (obj_name == "chartSet") {
       if (name == "line_width" || name == "lineShape") {
         this.resizeChange();
       } else if (name == "color_name") {
         this.resizeChange("color_name");
+      } else if (name == "add_grid") {
+        this.diffStatsCharts.update({
+          yAxis: {
+            gridLineWidth: value ? 1 : 0
+          },
+          xAxis: {
+            gridLineWidth: value ? 1 : 0
+          }
+        });
       }
-      chartSet[name] = value;
-      this.setState({
-        chartSet: chartSet
-      });
-    }
-    if (obj_name == "xAxisSet") {
+    } else {
       this.diffStatsCharts.update({
         xAxis: {
           labels: {
@@ -437,6 +423,7 @@ class BaseContentDistribution extends Component {
         }
       });
     }
+    this.forceUpdate();
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -945,22 +932,18 @@ class BaseContentDistribution extends Component {
                               onClick={() => this.modalContent(true)}
                             />
                           </div>
-                          <div className="form-details">
-                            <span className="form-label">图表样式</span>
-                            <div className="form-element">
-                              <Checkbox
-                                onChange={e =>
-                                  this.onChangeCheck(
-                                    e.target.checked,
-                                    "add_grid"
-                                  )
-                                }
-                                checked={chartSet.add_grid}
-                              >
-                                添加网格线
-                              </Checkbox>
-                            </div>
-                          </div>
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加网格线"
+                            checked={chartSet.add_grid}
+                            checkboxChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "add_grid"
+                              )
+                            }
+                          />
 
                           <SelectComponent
                             labelName="线条宽度"

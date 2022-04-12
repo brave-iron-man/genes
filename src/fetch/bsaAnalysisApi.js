@@ -9,5 +9,9 @@ export default {
   seq_content: "bsa/seq_content/",
   ref: "bsa/ref/",
   map_stat: "bsa/map_stat/",
-  map_depth_cov: "bsa/map_depth_cov/"
+  map_depth_cov: "bsa/map_depth_cov/",
+  snp_stat: "bsa/snp_stat/",
+  snp_chr_distb: "bsa/snp_chr_distb/",
+  mutation_type: "bsa/mutation_type/",
+  base_bias: "bsa/base_bias/"
 };

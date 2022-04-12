@@ -1,20 +1,32 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
+import { Tabs, Icon, Collapse, message, Spin } from "antd";
 import Highcharts from "highcharts";
-import { IconFont } from "../../common/IconFontComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import { removeColPickMethod } from "../../../utils/tableMethods";
-import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
-  ColpickComponent,
-  IconFoldComponent
+  removeColPickMethod,
+  getCategoryMethod,
+  getOldMethod,
+  checkBoxChangeMethod,
+  searchMethod,
+  debounce,
+  dataReorganization
+} from "../../../utils/tableMethods";
+import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
+import {
+  IconFoldComponent,
+  coloArr,
+  valueArr,
+  SelectIconColumnComponent,
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
-import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
 import {
@@ -52,8 +64,8 @@ class SNPdetectionAndStatistics extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       chartSet: {
-        add_grid: true,
-        line_color: "#1759e8"
+        color_name: "first_color",
+        add_grid: true
       },
       themeSet: {
         main_title: "",
@@ -68,8 +80,7 @@ class SNPdetectionAndStatistics extends Component {
         x_title_color: "#000000",
         x_text_size: 12,
         x_text_font: "Arial",
-        x_text_color: "#000000",
-        x_text_rotate: "90"
+        x_text_color: "#000000"
       },
       yAxisSet: {
         y_title: "",
@@ -80,78 +91,112 @@ class SNPdetectionAndStatistics extends Component {
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
+      legendSet: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: 12,
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: 12,
+        legend_text_color: "#000000"
+      },
       width: 0,
       height: 0,
       isFold: false,
       selectValue: "",
-      selectArr: [],
+      plot_data: {},
       categories: [],
-      plot_data: []
+      series: [],
+      category_color: [],
+      modalVisible: false,
+      old_obj: {},
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      reSet: false,
+      xls_url: ""
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    // this.getPlotData();
+    this.getPlotData();
   }
 
   getPlotData = () => {
-    handleFetchPostJson(api.seq_quality, {
+    handleFetchPostJson(api.snp_stat, {
       project_id: this.state.project_id
     }).then(res => {
       if (res.data && res.data.code === 2000) {
-        let plot_data = {};
-        res.data.res.forEach(item => {
-          Object.assign(plot_data, item);
-        });
-        let selectArr = [];
-        if (plot_data) {
-          selectArr = Object.keys(plot_data);
-          this.setState(
-            {
-              plot_data: plot_data,
-              categories: plot_data[selectArr[0]].categories,
-              selectArr: selectArr,
-              selectValue: selectArr[0],
-              series: plot_data[selectArr[0]].data
-            },
-            () => {
-              this.resizeChange();
-            }
-          );
-        }
+        let plot_data = res.data.res.plot_res.plot_data;
+        const table_data = res.data.res.show_res.show_data || [];
+        const originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            plot_data: plot_data,
+            series: plot_data.series,
+            categories: plot_data.categories,
+            xls_url: res.data.res.show_res.down_link || "",
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
     });
   };
 
-  groupSelectMethod = value => {
-    const plot_data = this.state.plot_data;
-    this.setState(
-      {
-        categories: plot_data[value].categories,
-        selectValue: value,
-        series: plot_data[value].data
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
-  };
-
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content-trend");
+    const { category_color, chartSet, old_obj, plot_data } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let color_arr = valueArr[chartSet.color_name];
+          const category_color_Arr = getCategoryMethod(
+            plot_data.series,
+            color_arr,
+            false,
+            "name"
+          );
+          const old_data = getOldMethod(
+            category_color_Arr,
+            old_obj,
+            color_arr,
+            chartSet.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_Arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+
         this.setState(
           {
             width: clientWidth * 0.9,
             height: clientHeight * 0.78
           },
           () => {
-            // this.drawTrend();
+            this.drawChart();
           }
         );
       }
@@ -165,18 +210,26 @@ class SNPdetectionAndStatistics extends Component {
     this.resizeChange();
   };
 
-  drawTrend = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, series, categories } =
-      this.state;
-    let plotLineMax = categories.reduce(function (a, b) {
-      return b > a ? b : a;
+  drawChart = () => {
+    const {
+      chartSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+      series,
+      categories,
+      category_color
+    } = this.state;
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
     });
-    let maxIndex = categories.indexOf(plotLineMax);
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "column"
       },
-      colors: [chartSet.line_color],
+      colors: colors,
       credits: { enabled: false },
       exporting: {
         enabled: false
@@ -191,14 +244,6 @@ class SNPdetectionAndStatistics extends Component {
       },
       xAxis: {
         categories: categories,
-        tickInterval: 10,
-        plotLines: [
-          {
-            color: "rgba(0, 0, 0, 0.5)",
-            width: 2,
-            value: maxIndex / 2
-          }
-        ],
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -245,30 +290,25 @@ class SNPdetectionAndStatistics extends Component {
         tickColor: "#666"
       },
       legend: {
-        enabled: false
-      },
-      series: [
-        {
-          name: "value",
-          data: series
+        enabled: true,
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "middle",
+        itemStyle: {
+          color: legendSet.legend_text_color,
+          fontSize: legendSet.legend_text_size,
+          fontFamily: legendSet.legend_text_font
+        },
+        title: {
+          text: legendSet.legend_title,
+          style: {
+            color: legendSet.legend_title_color,
+            fontSize: legendSet.legend_title_size,
+            fontFamily: legendSet.legend_title_font
+          }
         }
-      ]
-    });
-  };
-
-  onChangeCheck = (value, name) => {
-    let { chartSet } = this.state;
-    chartSet[name] = value;
-    this.setState({
-      chartSet: chartSet
-    });
-    this.diffStatsCharts.update({
-      yAxis: {
-        gridLineWidth: value ? 1 : 0
       },
-      xAxis: {
-        gridLineWidth: value ? 1 : 0
-      }
+      series: series
     });
   };
 
@@ -279,7 +319,7 @@ class SNPdetectionAndStatistics extends Component {
   };
 
   updateMethod = param => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
     if (param == "themeSet") {
       this.diffStatsCharts.update({
         title: {
@@ -331,6 +371,24 @@ class SNPdetectionAndStatistics extends Component {
           }
         }
       });
+    } else {
+      this.diffStatsCharts.update({
+        legend: {
+          itemStyle: {
+            color: legendSet.legend_text_color,
+            fontSize: legendSet.legend_text_size,
+            fontFamily: legendSet.legend_text_font
+          },
+          title: {
+            text: legendSet.legend_title,
+            style: {
+              color: legendSet.legend_title_color,
+              fontSize: legendSet.legend_title_size,
+              fontFamily: legendSet.legend_title_font
+            }
+          }
+        }
+      });
     }
   };
 
@@ -343,13 +401,31 @@ class SNPdetectionAndStatistics extends Component {
       onSubmit: (...args) => {
         obj[obj_name][name] = `#${args[1]}`;
         this.forceUpdate();
-        if (obj_name === "chartSet") {
-          this.drawTrend();
-        } else {
-          this.updateMethod(obj_name);
-        }
+        this.updateMethod(obj_name);
         $(args[3]).colpickHide();
       }
+    });
+  };
+
+  selectChartChange = (value, obj_name, name) => {
+    const { chartSet } = this.state;
+    chartSet[name] = value;
+    if (obj_name === "chartSet") {
+      if (name === "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.diffStatsCharts.update({
+          yAxis: {
+            gridLineWidth: value ? 1 : 0
+          },
+          xAxis: {
+            gridLineWidth: value ? 1 : 0
+          }
+        });
+      }
+    }
+    this.setState({
+      chartSet: chartSet
     });
   };
 
@@ -391,12 +467,17 @@ class SNPdetectionAndStatistics extends Component {
         );
       });
     }
-    if (key.includes("chartSet")) {
+    if (key.includes("legendSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-chartSet",
-          "chartSet",
-          "line_color"
+          "#color-button-legend-title",
+          "legendSet",
+          "legend_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "legend_text_color"
         );
       });
     }
@@ -419,7 +500,7 @@ class SNPdetectionAndStatistics extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "碱基平均错误率分布",
+      prefix: "SNP检测及统计",
       type: type,
       size: [width, height]
     })
@@ -464,6 +545,55 @@ class SNPdetectionAndStatistics extends Component {
     storageRequest(params);
   };
 
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartSet: chartSet,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -473,13 +603,34 @@ class SNPdetectionAndStatistics extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      selectValue,
-      selectArr,
+      legendSet,
       isFold,
-      activeKey
+      activeKey,
+      modalVisible,
+      category_color,
+      old_obj,
+      resetColor,
+      plainOptions,
+      dataSource,
+      columns,
+      reSet,
+      xls_url
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="SNP检测"
           secondTitle="SNP检测及统计"
@@ -506,13 +657,11 @@ class SNPdetectionAndStatistics extends Component {
                 key="firstTab"
               >
                 <div style={{ marginBottom: "15px" }}>
-                  <AnalysisRecordComponentNot
+                  <AnalysisRecordComponent
                     {...{
+                      recordBool: true,
                       exportFile: this.exportFile,
-                      exportArr: exportArr,
-                      selectValue: selectValue,
-                      groupSelectMethod: this.groupSelectMethod,
-                      selectArr: selectArr
+                      exportArr: exportArr
                     }}
                   />
                 </div>
@@ -548,21 +697,22 @@ class SNPdetectionAndStatistics extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  {/* <TableTitleComponent
-                    title="差异基因统计"
+                  <TableTitleComponent
+                    title="SNP检测及统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    reSet={this.state.reSet}
+                    reSet={reSet}
                     dataSource={dataSource}
                     columns={columns}
-                    fileName="差异基因统计"
+                    downloadOptions={[
+                      {
+                        down_format: "xls",
+                        down_url: xls_url
+                      }
+                    ]}
                   />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  /> */}
+                  <TableComponent columns={columns} dataSource={dataSource} />
                 </div>
               </TabPane>
             </Tabs>
@@ -613,28 +763,37 @@ class SNPdetectionAndStatistics extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <ColpickComponent
-                            bg_color={chartSet.line_color}
-                            color_button="color-button-chartSet"
-                            label_name="图表颜色"
-                          />
-
-                          <div className="form-details">
-                            <span className="form-label">图表样式</span>
-                            <div className="form-element">
-                              <Checkbox
-                                onChange={e =>
-                                  this.onChangeCheck(
-                                    e.target.checked,
-                                    "add_grid"
-                                  )
-                                }
-                                checked={chartSet.add_grid}
-                              >
-                                添加网格线
-                              </Checkbox>
-                            </div>
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={() => this.modalContent(true)}
+                            />
                           </div>
+                          <CheckboxComponent
+                            labelName="图表样式"
+                            checkboxName="添加网格线"
+                            checked={chartSet.add_grid}
+                            checkboxChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "add_grid"
+                              )
+                            }
+                          />
                         </div>
                       </div>
                     </Panel>
@@ -734,6 +893,44 @@ class SNPdetectionAndStatistics extends Component {
                           fontValue={yAxisSet.y_text_font}
                           selecteOtherChange={(value, type, key) => {
                             this.formValueChange(value, key, "yAxisSet", type);
+                          }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={legendSet.legend_title_color}
+                          color_button="color-button-legend-title"
+                          title="legend_title"
+                          title_font="legend_title_font"
+                          title_size="legend_title_size"
+                          inputChartChange={(value, key) =>
+                            this.formValueChange(value, key, "legendSet")
+                          }
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type, key) => {
+                            this.formValueChange(value, key, "legendSet", type);
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.legend_text_color}
+                          color_button="color-button-legend-text"
+                          text_font="legend_text_font"
+                          text_size="legend_text_size"
+                          type="tag"
+                          rotateValue={legendSet.legend_text_rotate}
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
+                          selecteOtherChange={(value, type, key) => {
+                            this.formValueChange(value, key, "legendSet", type);
                           }}
                         />
                       </div>

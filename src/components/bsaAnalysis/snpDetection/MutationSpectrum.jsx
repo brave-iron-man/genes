@@ -14,7 +14,7 @@ import {
   ColpickComponent,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
-import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
+import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
 import {
@@ -80,64 +80,57 @@ class MutationSpectrum extends Component {
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
+      legendSet: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: 12,
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: 12,
+        legend_text_color: "#000000"
+      },
       width: 0,
       height: 0,
       isFold: false,
-      selectValue: "",
-      selectArr: [],
-      categories: [],
-      plot_data: []
+      selectValue: ""
     };
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
-    // this.getPlotData();
+    this.getPlotData();
   }
 
   getPlotData = () => {
-    handleFetchPostJson(api.seq_quality, {
-      project_id: this.state.project_id
-    }).then(res => {
-      if (res.data && res.data.code === 2000) {
-        let plot_data = {};
-        res.data.res.forEach(item => {
-          Object.assign(plot_data, item);
-        });
-        let selectArr = [];
-        if (plot_data) {
-          selectArr = Object.keys(plot_data);
-          this.setState(
-            {
-              plot_data: plot_data,
-              categories: plot_data[selectArr[0]].categories,
-              selectArr: selectArr,
-              selectValue: selectArr[0],
-              series: plot_data[selectArr[0]].data
-            },
-            () => {
-              this.resizeChange();
-            }
-          );
-        }
-      } else {
-        message.error(res.data.message);
-      }
-    });
-  };
-
-  groupSelectMethod = value => {
-    const plot_data = this.state.plot_data;
-    this.setState(
-      {
-        categories: plot_data[value].categories,
-        selectValue: value,
-        series: plot_data[value].data
-      },
-      () => {
-        this.resizeChange();
-      }
-    );
+    // handleFetchPostJson(api.mutation_type, {
+    //   project_id: this.state.project_id
+    // }).then(res => {
+    //   if (res.data && res.data.code === 2000) {
+    // console.log(res.data);
+    // let plot_data = {};
+    // res.data.res.forEach(item => {
+    //   Object.assign(plot_data, item);
+    // });
+    // let selectArr = [];
+    // if (plot_data) {
+    //   selectArr = Object.keys(plot_data);
+    //   this.setState(
+    //     {
+    //       plot_data: plot_data,
+    //       categories: plot_data[selectArr[0]].categories,
+    //       selectArr: selectArr,
+    //       selectValue: selectArr[0],
+    //       series: plot_data[selectArr[0]].data
+    //     },
+    //     () => {
+    //       this.resizeChange();
+    //     }
+    //   );
+    //}
+    //   } else {
+    //     message.error(res.data.message);
+    //   }
+    // });
   };
 
   resizeChange = () => {
@@ -165,112 +158,7 @@ class MutationSpectrum extends Component {
     this.resizeChange();
   };
 
-  drawTrend = () => {
-    const { chartSet, themeSet, xAxisSet, yAxisSet, series, categories } =
-      this.state;
-    let plotLineMax = categories.reduce(function (a, b) {
-      return b > a ? b : a;
-    });
-    let maxIndex = categories.indexOf(plotLineMax);
-    this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
-      chart: {
-        type: "column"
-      },
-      colors: [chartSet.line_color],
-      credits: { enabled: false },
-      exporting: {
-        enabled: false
-      },
-      title: {
-        text: themeSet.main_title,
-        style: {
-          color: themeSet.main_title_color,
-          fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
-        }
-      },
-      xAxis: {
-        categories: categories,
-        tickInterval: 10,
-        plotLines: [
-          {
-            color: "rgba(0, 0, 0, 0.5)",
-            width: 2,
-            value: maxIndex / 2
-          }
-        ],
-        title: {
-          text: xAxisSet.x_title,
-          style: {
-            color: xAxisSet.x_title_color,
-            fontSize: xAxisSet.x_title_size,
-            fontFamily: xAxisSet.x_title_font
-          }
-        },
-        labels: {
-          style: {
-            color: xAxisSet.x_text_color,
-            fontSize: xAxisSet.x_text_size,
-            fontFamily: xAxisSet.x_text_font
-          }
-        },
-        lineWidth: 1,
-        gridLineColor: "#e6e6e6",
-        gridLineWidth: chartSet.add_grid ? 1 : 0,
-        tickWidth: 1,
-        lineColor: "#666",
-        tickColor: "#666"
-      },
-      yAxis: {
-        title: {
-          text: yAxisSet.y_title,
-          style: {
-            color: yAxisSet.y_title_color,
-            fontSize: yAxisSet.y_title_size,
-            fontFamily: yAxisSet.y_text_font
-          }
-        },
-        labels: {
-          style: {
-            color: yAxisSet.y_text_color,
-            fontSize: yAxisSet.y_text_size,
-            fontFamily: yAxisSet.y_text_font
-          }
-        },
-        lineWidth: 1,
-        gridLineColor: "#e6e6e6",
-        gridLineWidth: chartSet.add_grid ? 1 : 0,
-        tickWidth: 1,
-        lineColor: "#666",
-        tickColor: "#666"
-      },
-      legend: {
-        enabled: false
-      },
-      series: [
-        {
-          name: "value",
-          data: series
-        }
-      ]
-    });
-  };
-
-  onChangeCheck = (value, name) => {
-    let { chartSet } = this.state;
-    chartSet[name] = value;
-    this.setState({
-      chartSet: chartSet
-    });
-    this.diffStatsCharts.update({
-      yAxis: {
-        gridLineWidth: value ? 1 : 0
-      },
-      xAxis: {
-        gridLineWidth: value ? 1 : 0
-      }
-    });
-  };
+  drawChart = () => {};
 
   formValueChange = (value, key, param) => {
     this.state[param][key] = value;
@@ -278,61 +166,7 @@ class MutationSpectrum extends Component {
     this.updateMethod(param);
   };
 
-  updateMethod = param => {
-    const { themeSet, xAxisSet, yAxisSet } = this.state;
-    if (param == "themeSet") {
-      this.diffStatsCharts.update({
-        title: {
-          text: themeSet.main_title,
-          style: {
-            fontSize: themeSet.main_title_size,
-            fontFamily: themeSet.main_title_font,
-            color: themeSet.main_title_color
-          }
-        }
-      });
-    } else if (param == "xAxisSet") {
-      this.diffStatsCharts.update({
-        xAxis: {
-          title: {
-            text: xAxisSet.x_title,
-            style: {
-              fontSize: xAxisSet.x_title_size,
-              fontFamily: xAxisSet.x_title_font,
-              color: xAxisSet.x_title_color
-            }
-          },
-          labels: {
-            style: {
-              fontSize: xAxisSet.x_text_size,
-              fontFamily: xAxisSet.x_text_font,
-              color: xAxisSet.x_text_color
-            }
-          }
-        }
-      });
-    } else if (param == "yAxisSet") {
-      this.diffStatsCharts.update({
-        yAxis: {
-          title: {
-            text: yAxisSet.y_title,
-            style: {
-              fontSize: yAxisSet.y_title_size,
-              fontFamily: yAxisSet.y_title_font,
-              color: yAxisSet.y_title_color
-            }
-          },
-          labels: {
-            style: {
-              fontSize: yAxisSet.y_text_size,
-              fontFamily: yAxisSet.y_text_font,
-              color: yAxisSet.y_text_color
-            }
-          }
-        }
-      });
-    }
-  };
+  updateMethod = param => {};
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
@@ -343,11 +177,7 @@ class MutationSpectrum extends Component {
       onSubmit: (...args) => {
         obj[obj_name][name] = `#${args[1]}`;
         this.forceUpdate();
-        if (obj_name === "chartSet") {
-          this.drawTrend();
-        } else {
-          this.updateMethod(obj_name);
-        }
+        this.updateMethod(obj_name);
         $(args[3]).colpickHide();
       }
     });
@@ -391,12 +221,17 @@ class MutationSpectrum extends Component {
         );
       });
     }
-    if (key.includes("chartSet")) {
+    if (key.includes("legendSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#color-button-chartSet",
-          "chartSet",
-          "line_color"
+          "#color-button-legend-title",
+          "legendSet",
+          "legend_title_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-legend-text",
+          "legendSet",
+          "legend_text_color"
         );
       });
     }
@@ -473,8 +308,7 @@ class MutationSpectrum extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      selectValue,
-      selectArr,
+      legendSet,
       isFold,
       activeKey
     } = this.state;
@@ -506,13 +340,11 @@ class MutationSpectrum extends Component {
                 key="firstTab"
               >
                 <div style={{ marginBottom: "15px" }}>
-                  <AnalysisRecordComponentNot
+                  <AnalysisRecordComponent
                     {...{
+                      recordBool: true,
                       exportFile: this.exportFile,
-                      exportArr: exportArr,
-                      selectValue: selectValue,
-                      groupSelectMethod: this.groupSelectMethod,
-                      selectArr: selectArr
+                      exportArr: exportArr
                     }}
                   />
                 </div>
@@ -704,6 +536,44 @@ class MutationSpectrum extends Component {
                           fontValue={yAxisSet.y_text_font}
                           selecteOtherChange={(value, type, key) => {
                             this.formValueChange(value, key, "yAxisSet", type);
+                          }}
+                        />
+                      </div>
+                    </Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                    >
+                      <div className="chart-adjustment-detail">
+                        <TitleModalComponent
+                          modalTitle="标题样式"
+                          bg_color={legendSet.legend_title_color}
+                          color_button="color-button-legendSet-title"
+                          title="legend_title"
+                          title_font="legend_title_font"
+                          title_size="legend_title_size"
+                          inputChartChange={(value, key) =>
+                            this.formValueChange(value, key, "legendSet")
+                          }
+                          fontsizeValue={legendSet.legend_title_size}
+                          fontValue={legendSet.legend_title_font}
+                          selecteOtherChange={(value, type, key) => {
+                            this.formValueChange(value, key, "legendSet", type);
+                          }}
+                        />
+                        <TitleModalComponent
+                          modalTitle="标签样式"
+                          bg_color={legendSet.legend_text_color}
+                          color_button="color-button-legend-text"
+                          text_font="legend_text_font"
+                          text_size="legend_text_size"
+                          type="tag"
+                          rotateValue={legendSet.legend_text_rotate}
+                          fontsizeValue={legendSet.legend_text_size}
+                          fontValue={legendSet.legend_text_font}
+                          selecteOtherChange={(value, type, key) => {
+                            this.formValueChange(value, key, "legendSet", type);
                           }}
                         />
                       </div>

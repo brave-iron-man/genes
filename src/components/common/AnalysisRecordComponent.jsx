@@ -11,7 +11,7 @@ import {
   Tooltip
 } from "antd";
 import PubSub from "pubsub-js";
-import { IconFont, IconFontSymbol } from "./IconFontComponent";
+import { IconFont } from "./IconFontComponent";
 import processApi from "../../fetch/processApi";
 import { handleFetchPostJson } from "../../request/request";
 const style = {
@@ -95,8 +95,6 @@ export default class AnalysisSetComponent extends Component {
     recordArr: ["origin"],
     recordValue: "origin",
     newPlan: true,
-    // renameValue: "",
-    // selectValue: "",
     spin: false,
     modifyNameArr: [],
     copyBool: false
@@ -111,20 +109,13 @@ export default class AnalysisSetComponent extends Component {
       }
     }
     this.reloadRecordPubSub = PubSub.subscribe("reloadRecord", (type, data) => {
-      if (
-        this.state.recordValue === "origin"
-        // &&
-        // data.analysisType === "diversity"
-      ) {
+      if (this.state.recordValue === "origin") {
         this.recordList();
       }
     });
   }
   componentDidUpdate(prevProps, prevState) {
     let { newPlan, recordValue, recordBool, delGroup } = this.props;
-    // if (newPlan !== prevProps.newPlan) {
-    //   this.recordList("create");
-    // } else
     if (!recordBool && delGroup && prevProps.delGroup !== delGroup) {
       this.recordList("delete");
     } else if (!recordBool && prevProps.recordValue !== recordValue) {
@@ -151,7 +142,6 @@ export default class AnalysisSetComponent extends Component {
         this.setState({
           ...params,
           recordArr: ["origin", ...res.data.record]
-          // newPlan: this.props.newPlan
         });
       } else {
         message.error(res.data.message);
@@ -170,7 +160,6 @@ export default class AnalysisSetComponent extends Component {
       if (res && res.data.code === 2000) {
         this.props.recordSelect("origin", "delete");
         message.success(res.data.message);
-        // if (this.props.analysisType === "diversity") {
         PubSub.publish("delRecordAnalysis", {
           analysisType: this.props.analysisType
         });
@@ -179,7 +168,6 @@ export default class AnalysisSetComponent extends Component {
           operateType: "recordDelete",
           analysisType: this.props.analysisType
         });
-        // }
       } else {
         message.error(res.data.message);
       }
@@ -232,13 +220,6 @@ export default class AnalysisSetComponent extends Component {
     this.props.reload && this.props.reload();
   };
 
-  // 样品选择
-  // renameSelect = value => {
-  //   this.setState({
-  //     selectValue: value,
-  //     renameValue: value
-  //   });
-  // };
   // 样品重命名
   renameChange = (value, index) => {
     let { modifyNameArr, copyBool } = this.state;
@@ -246,7 +227,6 @@ export default class AnalysisSetComponent extends Component {
     if (!copyBool) {
       modifyNameArr = JSON.parse(JSON.stringify(renameArr));
     }
-    // if (value.length <= 10) {
     if (typeof modifyNameArr[index] === "object") {
       modifyNameArr[index].value = value.replace(/\s+/, "");
     } else {
@@ -256,14 +236,6 @@ export default class AnalysisSetComponent extends Component {
       copyBool: true,
       modifyNameArr
     });
-    // }
-
-    // let value = e.target.value;
-    // if (value.length <= 16) {
-    //   this.setState({
-    //     renameValue: value.replace(/\s+/g, "")
-    //   });
-    // }
   };
 
   // 样品确定
@@ -280,31 +252,12 @@ export default class AnalysisSetComponent extends Component {
       message.error("样品名称不能为空！");
       return;
     }
-    // let arr = [...this.props.renameArr];
-    // let { selectValue, renameValue } = this.state;
-    // if (!selectValue) {
-    //   message.warn("请先选择样品名称！");
-    //   return;
-    // } else if (!renameValue) {
-    //   message.warn("请输入修改后名称！");
-    //   return;
-    // } else if (arr.findIndex((item, index) => item === renameValue) !== -1) {
-    //   message.warn("该名称已经存在！");
-    //   return;
-    // }
-    // let index = arr.findIndex((val, i) => val === selectValue);
-    // arr[index] = renameValue;
-    // this.props.showHideRename({
-    //   renameVisible: false,
-    //   renameArr: arr,
-    //   renameValue: ""
-    // });
+
     if (this.props.isNewRename) {
       this.props.showHideRename(
         {
           renameVisible: false,
           renameArr: modifyNameArr.length ? modifyNameArr : renameArr
-          // renameValue: ""
         },
         this.props.lineType
       );
@@ -312,13 +265,10 @@ export default class AnalysisSetComponent extends Component {
       this.props.showHideRename({
         renameVisible: false,
         renameArr: modifyNameArr.length ? modifyNameArr : renameArr
-        // renameValue: ""
       });
     }
 
     this.setState({
-      // renameValue: "",
-      // selectValue: "",
       copyBool: false,
       modifyNameArr: []
     });
@@ -342,13 +292,7 @@ export default class AnalysisSetComponent extends Component {
       refresh,
       recordBool
     } = this.props;
-    const {
-      recordArr,
-      recordValue,
-      // renameValue,
-      spin,
-      modifyNameArr
-    } = this.state;
+    const { recordArr, recordValue, spin, modifyNameArr } = this.state;
     const modifyName =
       (modifyNameArr.length && modifyNameArr) ||
       (renameArr && renameArr.length && renameArr) ||
@@ -367,7 +311,7 @@ export default class AnalysisSetComponent extends Component {
               onChange={this.recordSelect}
               dropdownMatchSelectWidth={false}
             >
-              {recordArr.map((value, index) => (
+              {recordArr.map(value => (
                 <Select.Option value={value} key={value}>
                   <div
                     style={{
@@ -456,9 +400,6 @@ export default class AnalysisSetComponent extends Component {
                       style={{
                         fontSize: 18,
                         color: "#53A9FF"
-                        // fontSize: "32px",
-                        // cursor: "pointer",
-                        // marginRight: 20
                       }}
                     />
                   </div>
@@ -545,20 +486,6 @@ export default class AnalysisSetComponent extends Component {
           className="analysis-record-modal-container"
         >
           <div>
-            {/* <span style={style.sampleTitle}>选择样品ID</span>
-            <Select
-              style={style.sampleId}
-              onChange={this.renameSelect}
-              placeholder="请选择"
-            >
-              {renameArr &&
-                !!renameArr.length &&
-                renameArr.map((val, index) => (
-                  <Select.Option value={val} key={val}>
-                    {val}
-                  </Select.Option>
-                ))}
-            </Select> */}
             <div style={{ display: "flex" }}>
               <div style={{ marginRight: 40 }}>
                 <div
@@ -614,15 +541,6 @@ export default class AnalysisSetComponent extends Component {
               </div>
             </div>
           </div>
-          {/* <div style={{ marginTop: 20 }}>
-            <span style={style.sampleTitle}>显示名称</span>
-            <Input
-              value={renameValue}
-              style={style.sampleName}
-              onChange={this.renameChange}
-              placeholder="样品名称(1~16个字符)"
-            />
-          </div> */}
         </Modal>
       </div>
     );
