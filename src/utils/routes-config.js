@@ -270,6 +270,38 @@ const BsaAnalysisProcessRouters = [
         selected: false
       }
     ]
+  },
+  {
+    path: "/inDelDetection",
+    name: "InDel检测",
+    key: "inDelDetection",
+    icon: "icon-alpha",
+    childRoutes: [
+      {
+        path: "/inDelDetectionIntroduce",
+        name: "分析介绍",
+        key: "inDelDetectionIntroduce",
+        selected: false
+      },
+      {
+        path: "/inDelDetectionAndStatistics",
+        name: "InDel检测及统计",
+        key: "inDelDetectionAndStatistics",
+        selected: false
+      },
+      {
+        path: "/inDelLengthDistribution",
+        name: "InDel长度分布",
+        key: "inDelLengthDistribution",
+        selected: false
+      },
+      {
+        path: "/inDelnotes",
+        name: "InDel注释及结果统计",
+        key: "inDelnotes",
+        selected: false
+      }
+    ]
   }
 ];
 

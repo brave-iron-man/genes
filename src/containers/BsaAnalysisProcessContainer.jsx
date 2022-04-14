@@ -18,7 +18,7 @@ class BsaAnalysisProcessContainer extends Component {
 
   render() {
     return (
-      <div className="backend-container transcriptome-process-container">
+      <div className="backend-container analysisProcess-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
           <BackendNav isShow={true} />
@@ -32,6 +32,7 @@ class BsaAnalysisProcessContainer extends Component {
           />
         </div>
         {/* 中间内容 */}
+
         <div
           className="backend-center analysis-process-container"
           style={{ background: "rgba(245, 245, 245, 1" }}

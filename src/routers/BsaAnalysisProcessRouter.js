@@ -65,6 +65,18 @@ const AsyncSNPnotes = asyncProcessComponent(() =>
 const AsyncSNPdetectionIntroduce = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/snpDetection/SNPdetectionIntroduce")
 );
+const AsyncInDelDetectionAndStatistics = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/inDelDetection/InDelDetectionAndStatistics")
+);
+const AsyncInDelLengthDistribution = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/inDelDetection/InDelLengthDistribution")
+);
+const AsyncInDelnotes = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/inDelDetection/InDelnotes")
+);
+const AsyncInDelDetectionIntroduce = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/inDelDetection/InDelDetectionIntroduce")
+);
 
 class BsaAnalysisProcessRouter extends React.Component {
   render() {
@@ -154,6 +166,26 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/snpDetection/SNPdetectionIntroduce"
           exact
           component={AsyncSNPdetectionIntroduce}
+        />
+        <Route
+          path="/bsaAnalysisProcess/inDelDetection/inDelDetectionIntroduce"
+          exact
+          component={AsyncInDelDetectionIntroduce}
+        />
+        <Route
+          path="/bsaAnalysisProcess/inDelDetection/inDelDetectionAndStatistics"
+          exact
+          component={AsyncInDelDetectionAndStatistics}
+        />
+        <Route
+          path="/bsaAnalysisProcess/inDelDetection/inDelLengthDistribution"
+          exact
+          component={AsyncInDelLengthDistribution}
+        />
+        <Route
+          path="/bsaAnalysisProcess/inDelDetection/inDelnotes"
+          exact
+          component={AsyncInDelnotes}
         />
       </Switch>
     );

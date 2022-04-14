@@ -1,19 +1,24 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message, Spin } from "antd";
-import Highcharts from "highcharts";
-import { IconFont } from "../../common/IconFontComponent";
+import { Tabs, Icon, Collapse, message } from "antd";
+import * as d3 from "d3";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import { removeColPickMethod } from "../../../utils/tableMethods";
+import {
+  removeColPickMethod,
+  getCategoryMethod,
+  getOldMethod
+} from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
-  ColpickComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  coloArr,
+  valueArr,
+  SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
@@ -52,8 +57,7 @@ class MutationSpectrum extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       chartSet: {
-        add_grid: true,
-        line_color: "#1759e8"
+        color_name: "first_color"
       },
       themeSet: {
         main_title: "",
@@ -91,8 +95,17 @@ class MutationSpectrum extends Component {
       },
       width: 0,
       height: 0,
+      margin: {
+        top: 50,
+        right: 150,
+        bottom: 100,
+        left: 120
+      },
       isFold: false,
-      selectValue: ""
+      selectValue: "",
+      category_color: [],
+      modalVisible: false,
+      old_obj: {}
     };
   }
 
@@ -102,49 +115,71 @@ class MutationSpectrum extends Component {
   }
 
   getPlotData = () => {
-    // handleFetchPostJson(api.mutation_type, {
-    //   project_id: this.state.project_id
-    // }).then(res => {
-    //   if (res.data && res.data.code === 2000) {
-    // console.log(res.data);
-    // let plot_data = {};
-    // res.data.res.forEach(item => {
-    //   Object.assign(plot_data, item);
-    // });
-    // let selectArr = [];
-    // if (plot_data) {
-    //   selectArr = Object.keys(plot_data);
-    //   this.setState(
-    //     {
-    //       plot_data: plot_data,
-    //       categories: plot_data[selectArr[0]].categories,
-    //       selectArr: selectArr,
-    //       selectValue: selectArr[0],
-    //       series: plot_data[selectArr[0]].data
-    //     },
-    //     () => {
-    //       this.resizeChange();
-    //     }
-    //   );
-    //}
-    //   } else {
-    //     message.error(res.data.message);
-    //   }
-    // });
+    handleFetchPostJson(api.mutation_type, {
+      project_id: this.state.project_id
+    }).then(res => {
+      if (res.data && res.data.code === 2000) {
+        let plot_data = res.data.res.plot_data;
+        let series_name = [];
+        plot_data.forEach(item => {
+          item.series.forEach(data => {
+            series_name.push(data.name);
+          });
+        });
+        this.setState(
+          {
+            plot_data: plot_data,
+            series_name: [...new Set(series_name)]
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
-  resizeChange = () => {
+  resizeChange = name => {
     const resize_node = document.getElementById("left-process-content-trend");
+    const { category_color, chartSet, old_obj, series_name } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let color_arr = valueArr[chartSet.color_name];
+          const category_color_Arr = getCategoryMethod(
+            series_name,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_Arr,
+            old_obj,
+            color_arr,
+            chartSet.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_Arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
         this.setState(
           {
-            width: clientWidth * 0.9,
-            height: clientHeight * 0.78
+            width: clientWidth * 0.9
+            // height: clientHeight * 0.78
           },
           () => {
-            // this.drawTrend();
+            this.drawChart();
           }
         );
       }
@@ -158,7 +193,360 @@ class MutationSpectrum extends Component {
     this.resizeChange();
   };
 
-  drawChart = () => {};
+  drawChart = () => {
+    let {
+      height,
+      width,
+      margin,
+      plot_data,
+      category_color,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet
+    } = this.state;
+    let colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+    const totalArr = [];
+    const legendArr_other = [];
+    const all_categories = [];
+    const originHeight = 30,
+      otherOriginHeight = 50,
+      borderHeight = 20,
+      rightRectWidth = 30,
+      legendSize = 15;
+    plot_data.forEach(item => {
+      item.series.forEach(data => {
+        legendArr_other.push(data.name);
+      });
+    });
+    let legendArr = [...new Set(legendArr_other)];
+    plot_data.forEach(item => {
+      item.categories.forEach(data => {
+        all_categories.push(data);
+      });
+      item.data = [];
+      item.series.forEach(data => {
+        data.data.forEach((d, i) => {
+          let obj = {};
+          obj.categories = item.categories[i];
+          obj.name = data.name;
+          obj.value = d;
+          item.data.push(obj);
+        });
+      });
+    });
+
+    plot_data.forEach(item => {
+      item.data.forEach(data => {
+        totalArr.push(data);
+      });
+    });
+
+    let total_num = [];
+    all_categories.forEach(item => {
+      let arr = [];
+      totalArr.forEach(data => {
+        if (item == data.categories) {
+          arr.push(data.value);
+        }
+      });
+      total_num.push(arr);
+    });
+
+    let and_arr = [];
+    total_num.forEach(item => {
+      let r = item.reduce((prev, next) => {
+        return prev + next;
+      });
+      and_arr.push(r);
+    });
+
+    plot_data.forEach(item => {
+      item.data.forEach(data => {
+        data.all = and_arr[all_categories.indexOf(data.categories)];
+        data.arr = total_num[all_categories.indexOf(data.categories)];
+      });
+    });
+
+    plot_data.forEach(item => {
+      item.data.forEach(data => {
+        if (legendArr.indexOf(data.name) > 0) {
+          data.x = data.arr
+            .slice(0, legendArr.indexOf(data.name))
+            .reduce((prev, next) => {
+              return prev + next;
+            });
+        } else {
+          data.x = 0;
+        }
+      });
+    });
+    plot_data.forEach((item, index) => {
+      item.height =
+        (item.categories.length * 2 - 1) * originHeight + otherOriginHeight;
+      if (index == 0) {
+        item.totalHeight =
+          margin.top +
+          (item.categories.length * 2 - 1) * originHeight +
+          otherOriginHeight;
+      } else {
+        item.totalHeight =
+          plot_data[index - 1].totalHeight +
+          borderHeight +
+          (item.categories.length * 2 - 1) * originHeight +
+          otherOriginHeight;
+      }
+    });
+
+    plot_data.forEach(item => {
+      height += item.height;
+    });
+
+    const max_value = Math.max(...and_arr);
+    //计算svg的高度
+    height =
+      margin.top +
+      height +
+      margin.bottom +
+      (plot_data.length - 1) * borderHeight;
+
+    d3.selectAll(".charts-spectrum").select("svg").remove();
+    const svg = d3
+      .select(".charts-spectrum")
+      .append("svg")
+      .attr("id", "svg")
+      .attr("height", height)
+      .attr("width", width);
+
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .append("text")
+      .attr("class", "main-title-text")
+      .attr(
+        "transform",
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left} ${
+          margin.top / 2
+        })`
+      )
+      .attr("text-anchor", "middle")
+      .text(themeSet.main_title)
+      .attr("font-size", themeSet.main_title_size)
+      .attr("font-family", themeSet.main_title_font)
+      .attr("fill", themeSet.main_title_color);
+
+    svg
+      .append("g")
+      .attr("class", "x-title-container")
+      .append("text")
+      .attr("class", "x-title-text")
+      .attr(
+        "transform",
+        `translate(${(width - margin.left - margin.right) / 2 + margin.left} ${
+          height - margin.bottom + 50
+        })`
+      )
+      .attr("text-anchor", "middle")
+      .text(xAxisSet.x_title)
+      .attr("font-size", xAxisSet.x_title_size)
+      .attr("font-family", xAxisSet.x_title_font)
+      .attr("fill", xAxisSet.x_title_color);
+
+    svg
+      .append("g")
+      .attr("class", "y-title-container")
+      .append("text")
+      .attr("class", "y-title-text")
+      .attr(
+        "transform",
+        `translate(${margin.left / 2 - 15}, ${
+          (height - margin.top - margin.bottom) / 2 + margin.top
+        }) rotate(-90)`
+      )
+      .attr("text-anchor", "middle")
+      .text(yAxisSet.y_title)
+      .attr("font-size", yAxisSet.y_title_size)
+      .attr("font-family", yAxisSet.y_title_font)
+      .attr("fill", yAxisSet.y_title_color);
+
+    let draw_obj = {};
+    for (let i = 0; i < plot_data.length; i++) {
+      let item = plot_data[i];
+      draw_obj[`xScale${i}`] = d3
+        .scaleBand()
+        .domain(item.categories)
+        .rangeRound([
+          i == 0 ? margin.top : plot_data[i - 1].totalHeight + borderHeight,
+          item.totalHeight
+        ])
+        .padding(0.5);
+      draw_obj[`yScale${i}`] = d3
+        .scaleLinear()
+        .domain([
+          0,
+          d3.ticks(0, max_value, 8)[d3.ticks(0, max_value, 8).length - 1] +
+            d3.tickStep(0, max_value, 8)
+        ])
+        .rangeRound([margin.left, width - margin.right]);
+
+      draw_obj[`xAxis${i}`] = d3
+        .axisLeft(draw_obj[`xScale${i}`])
+        .tickSizeOuter(-width + margin.left + margin.right);
+
+      draw_obj[`yAxis${i}`] = d3
+        .axisBottom(draw_obj[`yScale${i}`])
+        .ticks(8)
+        .tickPadding(8)
+        .tickSize(i == plot_data.length - 1 ? 6 : 0)
+        .tickSizeOuter(-item.height);
+      svg
+        .append("g")
+        .attr("transform", `translate(${margin.left},0)`)
+        .attr("class", `xAxis-container${i}`)
+        .call(draw_obj[`xAxis${i}`])
+        .call(g => {
+          g.selectAll("text")
+            .attr("class", "yAxis-text")
+            .attr("font-weight", "600")
+            .attr("fill", yAxisSet.y_text_color)
+            .attr("font-size", yAxisSet.y_text_size)
+            .attr("font-family", yAxisSet.y_text_font);
+        });
+
+      svg
+        .append("g")
+        .attr("transform", `translate(0,${item.totalHeight})`)
+        .attr("class", `yAxis-container${i}`)
+        .call(draw_obj[`yAxis${i}`])
+        .call(g => {
+          if (i != plot_data.length - 1) {
+            g.selectAll("text").attr("display", "none");
+          }
+          g.selectAll("text")
+            .attr("class", "xAxis-text")
+            .attr("font-weight", "600")
+            .attr("fill", xAxisSet.x_text_color)
+            .attr("font-size", xAxisSet.x_text_size)
+            .attr("font-family", xAxisSet.x_text_font);
+        });
+
+      svg
+        .append("g")
+        .selectAll(`.rect-details${i}`)
+        .data(item.data)
+        .enter()
+        .append("rect")
+        .attr("class", `rect-details${i}`)
+        .attr("x", margin.left)
+        .attr("width", 0)
+        .attr("height", draw_obj[`xScale${i}`].bandwidth())
+        .attr("y", d => {
+          return draw_obj[`xScale${i}`](d.categories);
+        })
+        .attr("fill", d => {
+          return colors[legendArr.indexOf(d.name)];
+        })
+        .transition()
+        .duration(1000)
+        .attr("x", d => {
+          return draw_obj[`yScale${i}`](d.x) + 1;
+        })
+        .attr("width", d => {
+          return (
+            draw_obj[`yScale${i}`](d.value + d.x) - draw_obj[`yScale${i}`](d.x)
+          );
+        });
+
+      svg
+        .append("g")
+        .attr("class", `rect-right-container${i}`)
+        .append("rect")
+        .attr("y", () => {
+          return i == 0 ? margin.top : item.totalHeight - item.height;
+        })
+        .attr("x", () => {
+          return width - margin.right + 1;
+        })
+        .attr("width", rightRectWidth)
+        .attr("height", () => {
+          return item.height + 1;
+        })
+        .attr("fill", "#E0ECF3");
+
+      svg
+        .append("g")
+        .attr("class", `text-right-container${i}`)
+        .append("text")
+        .attr(
+          "transform",
+          `translate(${width - margin.right - 4 + rightRectWidth / 2}, ${
+            i == 0
+              ? margin.top + item.height / 2
+              : item.totalHeight - item.height / 2
+          }) rotate(90)`
+        )
+        .text(`${item.group}(${item.precent})`)
+        .attr("font-weight", "600")
+        .attr("text-anchor", "middle");
+    }
+    const legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr(
+        "transform",
+        `translate(${width - margin.right + rightRectWidth + 40},${
+          margin.top + 10
+        })`
+      );
+
+    legend_container
+      .append("g")
+      .append("text")
+      .attr("transform", `translate(0,-10)`)
+      .text(legendSet.legend_title)
+      .attr("class", "legend-title")
+      .attr("fill", legendSet.legend_title_color)
+      .attr("font-size", legendSet.legend_title_size)
+      .attr("font-family", legendSet.legend_title_font);
+
+    legend_container
+      .append("g")
+      .attr("class", "legend-rect-container")
+      .selectAll(".rect-legend")
+      .data(legendArr)
+      .enter()
+      .append("rect")
+      .attr("width", legendSize)
+      .attr("height", legendSize)
+      .attr("y", (d, i) => {
+        return legendSize * 2 * i;
+      })
+      .attr("fill", (d, i) => {
+        return colors[i];
+      });
+
+    legend_container
+      .append("g")
+      .attr("class", "legend-text-container")
+      .selectAll(".legend-text")
+      .data(legendArr)
+      .enter()
+      .append("text")
+      .attr("class", "legend-text")
+      .attr("font-size", legendSet.legend_text_size)
+      .attr("font-family", legendSet.legend_text_font)
+      .attr("fill", legendSet.legend_text_color)
+      .text(d => {
+        return d;
+      })
+      .attr("x", legendSize + 10)
+      .attr("y", (d, i) => {
+        return legendSize * 2 * i + legendSize / 2 + 5;
+      });
+  };
 
   formValueChange = (value, key, param) => {
     this.state[param][key] = value;
@@ -166,7 +554,53 @@ class MutationSpectrum extends Component {
     this.updateMethod(param);
   };
 
-  updateMethod = param => {};
+  selectChartChange = (value, obj_name, name) => {
+    this.state[obj_name][name] = value;
+    this.resizeChange("color_name");
+    this.forceUpdate();
+  };
+
+  updateMethod = param => {
+    const { themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
+    if (param == "themeSet") {
+      d3.selectAll(".main-title-text")
+        .text(themeSet.main_title)
+        .attr("font-size", themeSet.main_title_size)
+        .attr("font-family", themeSet.main_title_font)
+        .attr("fill", themeSet.main_title_color);
+    } else if (param == "xAxisSet") {
+      d3.selectAll(".xAxis-text")
+        .attr("fill", xAxisSet.x_text_color)
+        .attr("font-size", xAxisSet.x_text_size)
+        .attr("font-family", xAxisSet.x_text_font);
+      d3.select(".x-title-text")
+        .text(xAxisSet.x_title)
+        .attr("font-size", xAxisSet.x_title_size)
+        .attr("font-family", xAxisSet.x_title_font)
+        .attr("fill", xAxisSet.x_title_color);
+    } else if (param == "yAxisSet") {
+      d3.selectAll(".yAxis-text")
+        .attr("fill", yAxisSet.y_text_color)
+        .attr("font-size", yAxisSet.y_text_size)
+        .attr("font-family", yAxisSet.y_text_font);
+
+      d3.select(".y-title-text")
+        .text(yAxisSet.y_title)
+        .attr("font-size", yAxisSet.y_title_size)
+        .attr("font-family", yAxisSet.y_title_font)
+        .attr("fill", yAxisSet.y_title_color);
+    } else {
+      d3.select(".legend-title")
+        .text(legendSet.legend_title)
+        .attr("fill", legendSet.legend_title_color)
+        .attr("font-size", legendSet.legend_title_size)
+        .attr("font-family", legendSet.legend_title_font);
+      d3.selectAll(".legend-text")
+        .attr("font-size", legendSet.legend_text_size)
+        .attr("font-family", legendSet.legend_text_font)
+        .attr("fill", legendSet.legend_text_color);
+    }
+  };
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
@@ -254,7 +688,7 @@ class MutationSpectrum extends Component {
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "碱基平均错误率分布",
+      prefix: "突变频谱",
       type: type,
       size: [width, height]
     })
@@ -299,21 +733,57 @@ class MutationSpectrum extends Component {
     storageRequest(params);
   };
 
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartSet: chartSet,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
-      width,
-      height,
-      isSpin,
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
       legendSet,
       isFold,
-      activeKey
+      activeKey,
+      modalVisible,
+      category_color,
+      old_obj,
+      resetColor
     } = this.state;
     return (
       <div className="analysis-container">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <TranscriptomeHeaderComponent
           firstTitle="SNP检测"
           secondTitle="突变频谱"
@@ -349,22 +819,7 @@ class MutationSpectrum extends Component {
                   />
                 </div>
                 <div className="project-overview-other chart-container">
-                  {isSpin ? (
-                    <div
-                      className="charts"
-                      style={{ paddingTop: "25%" }}
-                      key="chart1"
-                    >
-                      <Spin size="large" tip="loading" />
-                    </div>
-                  ) : (
-                    <div
-                      className="charts"
-                      id="highcharts-trend"
-                      key="chart2"
-                      style={{ width: width, height: height }}
-                    ></div>
-                  )}
+                  <div className="charts charts-spectrum"></div>
                 </div>
               </TabPane>
             </Tabs>
@@ -415,27 +870,24 @@ class MutationSpectrum extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <ColpickComponent
-                            bg_color={chartSet.line_color}
-                            color_button="color-button-chartSet"
-                            label_name="图表颜色"
-                          />
-
-                          <div className="form-details">
-                            <span className="form-label">图表样式</span>
-                            <div className="form-element">
-                              <Checkbox
-                                onChange={e =>
-                                  this.onChangeCheck(
-                                    e.target.checked,
-                                    "add_grid"
-                                  )
-                                }
-                                checked={chartSet.add_grid}
-                              >
-                                添加网格线
-                              </Checkbox>
-                            </div>
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={value =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={() => this.modalContent(true)}
+                            />
                           </div>
                         </div>
                       </div>

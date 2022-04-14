@@ -59,7 +59,7 @@ class AnalysisProcessContainer extends Component {
         {/* 中间内容 */}
 
         <div
-          className="backend-center analysis-process-container "
+          className="backend-center analysis-process-container"
           style={{ background: "rgba(245, 245, 245, 1" }}
         >
           <AnalysisProcessRouter />

@@ -13,5 +13,9 @@ export default {
   snp_stat: "bsa/snp_stat/",
   snp_chr_distb: "bsa/snp_chr_distb/",
   mutation_type: "bsa/mutation_type/",
-  base_bias: "bsa/base_bias/"
+  base_bias: "bsa/base_bias/",
+  snp_anno_stat: "bsa/snp_anno_stat/",
+  indel_stat: "bsa/indel_stat/",
+  indel_length_distb: "bsa/indel_length_distb/",
+  indel_anno_stat: "bsa/indel_anno_stat/"
 };
