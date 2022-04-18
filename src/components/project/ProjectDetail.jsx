@@ -642,7 +642,10 @@ class EditableTable extends Component {
     ) {
       this.commonDatafile();
       this.transcriptomeFn();
-    } else if (state.type == "bsaAnalysis" || this.blankType == "bsaAnalysis") {
+    } else if (
+      (state && state.type == "bsaAnalysis") ||
+      this.blankType == "bsaAnalysis"
+    ) {
       this.commonDatafile();
     }
   }
@@ -1323,18 +1326,29 @@ class EditableTable extends Component {
       (!state || (state && state.project_state !== "successed"))
     )
       return;
-    history.push({
-      pathname:
-        routeType.indexOf((state && state.type) || this.blankType) !== -1
-          ? "/transcriptomeProcess/transcriptomeOverview"
-          : this.blankType == "bsaAnalysis" || state.type == "bsaAnalysis"
-          ? "/bsaAnalysisProcess/bsaAnalysisOverview"
-          : "/analysisProcess/projectOverview",
-      state: {
-        type: this.blankType || (state && state.type),
-        project_id: this.blankProjectId || (state && state.project_id)
-      }
-    });
+    if (
+      this.blankType == "bsaAnalysis" ||
+      (state && state.type == "bsaAnalysis")
+    ) {
+      history.push({
+        pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
+        state: {
+          type: this.blankType || (state && state.type),
+          project_id: this.blankProjectId || (state && state.project_id)
+        }
+      });
+    } else {
+      history.push({
+        pathname:
+          routeType.indexOf((state && state.type) || this.blankType) !== -1
+            ? "/transcriptomeProcess/transcriptomeOverview"
+            : "/analysisProcess/projectOverview",
+        state: {
+          type: this.blankType || (state && state.type),
+          project_id: this.blankProjectId || (state && state.project_id)
+        }
+      });
+    }
   };
 
   // 启动云分析(外部项目)
