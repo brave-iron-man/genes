@@ -6,7 +6,7 @@ import { customPanelStyle } from "../../../utils/utils";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { perBaseSeqContent_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import {
   removeColPickMethod,
   getOldMethod,
@@ -810,10 +810,9 @@ class BaseContentDistribution extends Component {
             old_obj: old_obj
           }}
         />
-        <TranscriptomeHeaderComponent
+        <SNPHeaderComponent
           firstTitle="原始数据处理与质控"
           secondTitle="碱基含量分布"
-          isBsaAnalysis={true}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

@@ -5,7 +5,7 @@ import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import {
   removeColPickMethod,
   getCategoryMethod,
@@ -784,11 +784,7 @@ class MutationSpectrum extends Component {
             old_obj: old_obj
           }}
         />
-        <TranscriptomeHeaderComponent
-          firstTitle="SNP检测"
-          secondTitle="突变频谱"
-          isBsaAnalysis={true}
-        />
+        <SNPHeaderComponent firstTitle="SNP检测" secondTitle="突变频谱" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">
             <StorageReport

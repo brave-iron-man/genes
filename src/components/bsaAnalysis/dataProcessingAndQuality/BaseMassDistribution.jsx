@@ -13,7 +13,7 @@ import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { perBaseQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import store from "../../../redux/config/Store";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
@@ -557,10 +557,9 @@ class BaseMassDistribution extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <TranscriptomeHeaderComponent
+        <SNPHeaderComponent
           firstTitle="原始数据处理与质控"
           secondTitle="碱基平均质量分布"
-          isBsaAnalysis={true}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-stats">

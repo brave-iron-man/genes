@@ -77,6 +77,9 @@ const AsyncInDelnotes = asyncProcessComponent(() =>
 const AsyncInDelDetectionIntroduce = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/inDelDetection/InDelDetectionIntroduce")
 );
+const AsyncSNPindexCalculation = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpIndexAnalysis/SNPindexCalculation")
+);
 
 class BsaAnalysisProcessRouter extends React.Component {
   render() {
@@ -186,6 +189,11 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/inDelDetection/inDelnotes"
           exact
           component={AsyncInDelnotes}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpIndexAnalysis/snpIndexCalculation"
+          exact
+          component={AsyncSNPindexCalculation}
         />
       </Switch>
     );

@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "29066329",
+      "name": "BSA",
+      "font_class": "BSA",
+      "unicode": "e981",
+      "unicode_decimal": 59777
+    },
+    {
+      "icon_id": "29063399",
+      "name": "ED",
+      "font_class": "ED",
+      "unicode": "e97a",
+      "unicode_decimal": 59770
+    },
+    {
+      "icon_id": "29063400",
+      "name": "customize",
+      "font_class": "customize",
+      "unicode": "e97b",
+      "unicode_decimal": 59771
+    },
+    {
+      "icon_id": "29063401",
+      "name": "INdel",
+      "font_class": "INdel",
+      "unicode": "e97c",
+      "unicode_decimal": 59772
+    },
+    {
+      "icon_id": "29063402",
+      "name": "Mutmap",
+      "font_class": "Mutmap",
+      "unicode": "e97d",
+      "unicode_decimal": 59773
+    },
+    {
+      "icon_id": "29063403",
+      "name": "GPS",
+      "font_class": "GPS",
+      "unicode": "e97e",
+      "unicode_decimal": 59774
+    },
+    {
+      "icon_id": "29063404",
+      "name": "SNP",
+      "font_class": "SNP",
+      "unicode": "e97f",
+      "unicode_decimal": 59775
+    },
+    {
+      "icon_id": "29063405",
+      "name": "SNPindex",
+      "font_class": "SNPindex",
+      "unicode": "e980",
+      "unicode_decimal": 59776
+    },
+    {
       "icon_id": "28403305",
       "name": "upload_image",
       "font_class": "upload_image",

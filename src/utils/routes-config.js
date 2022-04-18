@@ -138,7 +138,7 @@ const AnalysisRoutes = [
     path: "/bsaAnalysis",
     name: "BSA性状定位分析",
     key: "bsaAnalysis",
-    icon: "icon-transcription",
+    icon_symbol: "icon-BSA",
     selected: false
   }
 ];
@@ -155,7 +155,7 @@ const BsaAnalysisProcessRouters = [
     path: "/dataProcessing",
     name: "数据整理与质控",
     key: "dataProcessing",
-    icon: "icon-alpha",
+    icon: "icon-qc",
     childRoutes: [
       {
         path: "/dataProcessingIntroduce",
@@ -199,7 +199,7 @@ const BsaAnalysisProcessRouters = [
     path: "/comparativeAnalysis",
     name: "比对分析",
     key: "comparativeAnalysis",
-    icon: "icon-alpha",
+    icon: "icon-comparison",
     childRoutes: [
       {
         path: "/comparativeAnalysisIntroduce",
@@ -231,7 +231,7 @@ const BsaAnalysisProcessRouters = [
     path: "/snpDetection",
     name: "SNP检测",
     key: "snpDetection",
-    icon: "icon-alpha",
+    icon: "icon-SNP",
     childRoutes: [
       {
         path: "/SNPdetectionIntroduce",
@@ -275,7 +275,7 @@ const BsaAnalysisProcessRouters = [
     path: "/inDelDetection",
     name: "InDel检测",
     key: "inDelDetection",
-    icon: "icon-alpha",
+    icon: "icon-INdel",
     childRoutes: [
       {
         path: "/inDelDetectionIntroduce",
@@ -299,6 +299,20 @@ const BsaAnalysisProcessRouters = [
         path: "/inDelnotes",
         name: "InDel注释及结果统计",
         key: "inDelnotes",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/snpIndexAnalysis",
+    name: "SNPindex分析",
+    key: "snpIndexAnalysis",
+    icon: "icon-SNPindex",
+    childRoutes: [
+      {
+        path: "/snpIndexCalculation",
+        name: "SNPindex计算",
+        key: "snpIndexCalculation",
         selected: false
       }
     ]

@@ -540,6 +540,9 @@ export default class AnalyseProject extends Component {
               val.analysis_project_class.analysis_apply_name ===
               "真核有参转录组分析"
                 ? "transcriptome"
+                : val.analysis_project_class.analysis_apply_name ===
+                  "BSA性状定位分析"
+                ? "bsaAnalysis"
                 : "inner"
             }/${val.analysis_project_id}`}
             // onClick={() =>

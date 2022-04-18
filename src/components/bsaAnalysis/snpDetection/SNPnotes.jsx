@@ -6,7 +6,7 @@ import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import {
@@ -455,10 +455,9 @@ class SNPnotes extends Component {
             old_obj: old_obj
           }}
         />
-        <TranscriptomeHeaderComponent
+        <SNPHeaderComponent
           firstTitle="SNP检测"
           secondTitle="SNP注释及结果统计"
-          isBsaAnalysis={true}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

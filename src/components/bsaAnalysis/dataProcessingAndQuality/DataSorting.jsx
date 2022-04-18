@@ -4,7 +4,7 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { rawSummary_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import {
   checkBoxChangeMethod,
   searchMethod,
@@ -116,10 +116,9 @@ class DataSorting extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <TranscriptomeHeaderComponent
+        <SNPHeaderComponent
           firstTitle="数据整理与质控"
           secondTitle="数据整理"
-          isBsaAnalysis={true}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

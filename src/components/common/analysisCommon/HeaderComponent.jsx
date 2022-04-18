@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import { Button, message, Popover } from "antd";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
@@ -35,12 +34,10 @@ class HeaderComponent extends React.Component {
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
           <div style={{ position: "absolute", top: -6, right: 154 }}>
-            {this.props.isBsaAnalysis ? null : (
-              <ListenTaskComponet
-                type="diversity"
-                project_id={this.props.project_id}
-              />
-            )}
+            <ListenTaskComponet
+              type="diversity"
+              project_id={this.props.project_id}
+            />
           </div>
           <Popover content="结果目录">
             <div

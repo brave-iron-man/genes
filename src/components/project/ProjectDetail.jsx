@@ -24,6 +24,7 @@ import cloudApi from "../../fetch/newCloudPlot";
 import manageApi from "../../fetch/manageApi";
 import processApi from "../../fetch/processApi";
 import traApi from "../../fetch/transcriptome";
+import bsaApi from "../../fetch/bsaAnalysisApi";
 import {
   handleFetchGet,
   handleFetchPostJson,
@@ -50,7 +51,8 @@ const typeApi = {
   common: processApi.shared_project,
   transcriptome: traApi.project_info,
   tec_transcriptome: manageApi.trans_inner,
-  com_transcriptome: manageApi.shared_trans
+  com_transcriptome: manageApi.shared_trans,
+  bsaAnalysis: bsaApi.project_info
 };
 
 // 满足新建文件夹条件
@@ -640,6 +642,8 @@ class EditableTable extends Component {
     ) {
       this.commonDatafile();
       this.transcriptomeFn();
+    } else if (state.type == "bsaAnalysis" || this.blankType == "bsaAnalysis") {
+      this.commonDatafile();
     }
   }
 
@@ -1323,6 +1327,8 @@ class EditableTable extends Component {
       pathname:
         routeType.indexOf((state && state.type) || this.blankType) !== -1
           ? "/transcriptomeProcess/transcriptomeOverview"
+          : this.blankType == "bsaAnalysis" || state.type == "bsaAnalysis"
+          ? "/bsaAnalysisProcess/bsaAnalysisOverview"
           : "/analysisProcess/projectOverview",
       state: {
         type: this.blankType || (state && state.type),
@@ -1661,6 +1667,17 @@ class EditableTable extends Component {
                 : " hide"
             }`}
           />
+          <img
+            src={require("../../image/Trans.png")}
+            className={`center-img${
+              this.blankType === "tec_transcriptome" ||
+              this.blankType === "com_transcriptome" ||
+              this.blankType === "bsaAnalysis" ||
+              (state && !state.img && state.type === "tec_transcriptome")
+                ? " show"
+                : " hide"
+            }`}
+          />
           <div className="center-item2">
             <div className="id">
               {this.blankProjectId || (state && state.project_id)}
@@ -1694,13 +1711,15 @@ class EditableTable extends Component {
           this.blankType === "transcriptome" ||
           this.blankType === "com_transcriptome" ||
           this.blankType === "tec_transcriptome" ||
+          this.blankType === "bsaAnalysis" ||
           (state &&
             (state.type === "common" ||
               state.type === "inner" ||
               state.type === "technique" ||
               state.type === "transcriptome" ||
               state.type === "com_transcriptome" ||
-              state.type === "tec_transcriptome")) ? (
+              state.type === "tec_transcriptome" ||
+              state.type == "bsaAnalysis")) ? (
             <div
               onClick={this.resultPreviewTec}
               className={`center-item3${

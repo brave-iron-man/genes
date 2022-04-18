@@ -7,7 +7,7 @@ import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import {
   removeColPickMethod,
   deepcopy,
@@ -636,10 +636,9 @@ class ComparisonDepth extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <TranscriptomeHeaderComponent
+        <SNPHeaderComponent
           firstTitle="比对分析"
           secondTitle="比对深度和覆盖度结果统计"
-          isBsaAnalysis={true}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

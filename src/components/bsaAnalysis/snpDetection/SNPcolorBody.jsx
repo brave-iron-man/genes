@@ -4,7 +4,7 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
+import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
@@ -84,10 +84,9 @@ class SNPcolorBody extends Component {
     const { isFold, activeKey, img_data } = this.state;
     return (
       <div className="analysis-container">
-        <TranscriptomeHeaderComponent
+        <SNPHeaderComponent
           firstTitle="SNP检测"
           secondTitle="SNP染色体上的分布"
-          isBsaAnalysis={true}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

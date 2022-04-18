@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, message, Table } from "antd";
-import TranscriptomeHeaderComponent from "../common/analysisCommon/TranscriptomeHeaderComponent";
+import SNPHeaderComponent from "../common/analysisCommon/SNPHeaderComponent";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { storageBsa } from "../../redux/actions/storageBsa";
@@ -21,9 +21,9 @@ import manageApi from "../../fetch/manageApi";
 const { TabPane } = Tabs;
 
 const apiType = {
-  tec_transcriptome: manageApi.trans_inner,
-  bsaAnalysis: api.project_info,
-  com_transcriptome: manageApi.shared_trans
+  // tec_transcriptome: manageApi.trans_inner,
+  bsaAnalysis: api.project_info
+  // com_transcriptome: manageApi.shared_trans
 };
 class BsaAnalysisOverview extends Component {
   constructor(props) {
@@ -196,10 +196,9 @@ class BsaAnalysisOverview extends Component {
     const { state } = this.props.location;
     return (
       <div className="analysis-container">
-        <TranscriptomeHeaderComponent
+        <SNPHeaderComponent
           firstTitle="项目概况"
           project_id={state && state.project_id}
-          isBsaAnalysis={true}
         />
         <div
           className="analysis-content tabs-transcriptome"
