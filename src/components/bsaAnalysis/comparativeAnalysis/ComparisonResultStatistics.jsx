@@ -48,7 +48,7 @@ class ComparisonResultStatistics extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(api.clean_summary, {
+    handleFetchPostJson(api.map_stat, {
       project_id: this.state.project_id
     }).then(res => {
       if (res.data && res.data.code === 2000) {
@@ -138,14 +138,13 @@ class ComparisonResultStatistics extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="数据整理表"
+                    title="比对深度和覆盖度结果统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="数据整理表"
                     downloadOptions={[
                       {
                         down_format: "xls",

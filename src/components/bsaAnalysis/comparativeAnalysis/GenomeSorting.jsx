@@ -48,7 +48,7 @@ class GenomeSorting extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson(api.raw_summary, {
+    handleFetchPostJson(api.ref, {
       project_id: this.state.project_id
     }).then(res => {
       if (res.data && res.data.code === 2000) {
