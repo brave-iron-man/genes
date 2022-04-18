@@ -345,6 +345,10 @@ class VisualizeNetwork extends Component {
       chartSet_backup.level = chartSet.level;
       chartSet_backup.top_tax = chartSet.top_tax;
     }
+    if (this.state.topn < 20) {
+      message.warning('丰度数目不能小于20！');
+      return;
+    }
     const plot_data = Object.assign({}, themeSet, legendSet, chartSet_backup);
 
     this.setState({
@@ -644,8 +648,10 @@ class VisualizeNetwork extends Component {
                         this.inputAnalysisChange("topn", value);
                       }}
                       labelName="丰度数目"
-                      placeholder={`1~${nodeCount}内整数`}
-                      isDisabled={nodeCount > 100 ? false : true}
+                      placeholder={`20~${nodeCount}内整数`}
+                      // placeholder={`1~${nodeCount}内整数`}
+                      isDisabled={nodeCount > 20 ? false : true}
+                      // isDisabled={nodeCount > 100 ? false : true}
                       tipContents="图中只展示丰度最高的n个节点（去除与其他节点都不相关的节点）"
                     />
                   </div>
