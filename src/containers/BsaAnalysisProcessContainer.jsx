@@ -9,6 +9,7 @@ import "jquery-colpick";
 import "../style/analysisCommon";
 import "../style/introduceCommon";
 import "../style/projectOverview";
+import "../style/SNPindexStyle.less";
 
 class BsaAnalysisProcessContainer extends Component {
   constructor(props) {

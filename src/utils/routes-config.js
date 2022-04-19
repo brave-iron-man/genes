@@ -314,6 +314,30 @@ const BsaAnalysisProcessRouters = [
         name: "SNPindex计算",
         key: "snpIndexCalculation",
         selected: false
+      },
+      {
+        path: "/snpIndexDistribution",
+        name: "SNPindex分析",
+        key: "snpIndexDistribution",
+        selected: false
+      },
+      {
+        path: "/regionalAnalysisOfTargetTraits",
+        name: "目标性状区域分析",
+        key: "regionalAnalysisOfTargetTraits",
+        selected: false
+      },
+      {
+        path: "/targetRegionGeneGo",
+        name: "目标区域基因GO注释",
+        key: "targetRegionGeneGo",
+        selected: false
+      },
+      {
+        path: "/targetRegionGeneKegg",
+        name: "目标区域基因KEGG注释",
+        key: "targetRegionGeneKegg",
+        selected: false
       }
     ]
   }

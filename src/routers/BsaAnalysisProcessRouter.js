@@ -80,6 +80,20 @@ const AsyncInDelDetectionIntroduce = asyncProcessComponent(() =>
 const AsyncSNPindexCalculation = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/snpIndexAnalysis/SNPindexCalculation")
 );
+const AsyncSNPindexDistribution = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpIndexAnalysis/SNPindexDistribution")
+);
+const AsyncRegionalAnalysisOfTargetTraits = asyncProcessComponent(() =>
+  import(
+    "../components/bsaAnalysis/snpIndexAnalysis/RegionalAnalysisOfTargetTraits"
+  )
+);
+const AsyncTargetRegionGeneGo = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpIndexAnalysis/TargetRegionGeneGo")
+);
+const AsyncTargetRegionGeneKegg = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpIndexAnalysis/TargetRegionGeneKegg")
+);
 
 class BsaAnalysisProcessRouter extends React.Component {
   render() {
@@ -194,6 +208,26 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/snpIndexAnalysis/snpIndexCalculation"
           exact
           component={AsyncSNPindexCalculation}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpIndexAnalysis/snpIndexDistribution"
+          exact
+          component={AsyncSNPindexDistribution}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpIndexAnalysis/regionalAnalysisOfTargetTraits"
+          exact
+          component={AsyncRegionalAnalysisOfTargetTraits}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpIndexAnalysis/targetRegionGeneGo"
+          exact
+          component={AsyncTargetRegionGeneGo}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpIndexAnalysis/targetRegionGeneKegg"
+          exact
+          component={AsyncTargetRegionGeneKegg}
         />
       </Switch>
     );
