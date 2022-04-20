@@ -315,22 +315,10 @@ export default class ProjectOverview extends Component {
                   plotBool: res.data && res.data.data_list.length ? true : false
                 }
               : {};
-          // if (
-          //   obj.name === "analysisProcess" &&
-          //   localStorage.getItem("role") !== "support"
-          // ) {
-          //   this.setState({
-          //     ...plotObj,
-          //     [obj.name]: res.data.data_list.filter(
-          //       (item, index) => item.datasource !== "未知"
-          //     )
-          //   });
-          // } else {
           this.setState({
             ...plotObj,
             [obj.name]: res.data.data_list
           });
-          // }
         }
       })
       .catch(err => {});

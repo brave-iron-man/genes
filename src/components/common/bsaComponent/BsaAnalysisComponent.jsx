@@ -1,6 +1,18 @@
 import React, { Component } from "react";
-import { Select, Input, Icon, Radio } from "antd";
+import { Select, Input, Icon, Radio, message } from "antd";
+import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
+import api from "../../../fetch/bsaAnalysisApi";
+
 const { Option } = Select;
+const chapter_obj = {
+  snpIndexDistribution: "snpIndexCalc",
+  regionalAnalysisOfTargetTraits: "snpIndexCalc"
+};
+
+const api_obj = {
+  snpIndexDistribution: api.snpIndexCalc,
+  regionalAnalysisOfTargetTraits: api.snpIndexCalc
+};
 
 const renderOptionMethod = tableOptions => {
   return tableOptions.map((item, index) => {
@@ -66,7 +78,7 @@ class ButtonBsa extends Component {
   render() {
     const { in_operation } = this.props;
     return (
-      <div className="bsa-button-container">
+      <div className="bsa-button-container" style={{ marginTop: "0px" }}>
         {in_operation ? (
           <div className="bsa-form-content-button">
             <Icon type="loading" /> 运行中
@@ -92,7 +104,9 @@ class BsaRadioComponent extends Component {
         <div className="left-title">{title}</div>
         <div className="right-select">
           <Radio.Group
-            onChange={e => this.props.elementChange(e, element_name)}
+            onChange={e =>
+              this.props.elementChange(e.target.value, element_name)
+            }
             value={value}
           >
             {radioArr.map(item => {
@@ -109,4 +123,50 @@ class BsaRadioComponent extends Component {
   }
 }
 
-export { SelectBsaComponent, InputBsaComponent, ButtonBsa, BsaRadioComponent };
+const getRecordList = async (project_id, callBack) => {
+  const chapter =
+    chapter_obj[
+      window.location.pathname.split("/")[
+        window.location.pathname.split("/").length - 1
+      ]
+    ];
+  const res = await handleFetchPostJson(api.record_list, {
+    project_id: project_id,
+    chapter: chapter
+  });
+  if (res.data.code === 2000) {
+    callBack(res.data.record_list);
+  } else {
+    message.error(res.data.message);
+  }
+};
+
+const getAnalysisDetails = async (project_id, rnumber, callBack) => {
+  const api_detail =
+    api_obj[
+      window.location.pathname.split("/")[
+        window.location.pathname.split("/").length - 1
+      ]
+    ];
+  const res = await handleFetchGet(
+    `${api_detail}${project_id}${
+      rnumber == "origin" ? "" : "/" + rnumber
+    }?mode=jmap`
+  );
+  if (res.data.code === 2000) {
+    let data = res.data;
+    delete data.code;
+    callBack(data);
+  } else {
+    message.error(res.data.message);
+  }
+};
+
+export {
+  SelectBsaComponent,
+  InputBsaComponent,
+  ButtonBsa,
+  BsaRadioComponent,
+  getRecordList,
+  getAnalysisDetails
+};

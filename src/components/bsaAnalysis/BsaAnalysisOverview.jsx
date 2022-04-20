@@ -21,9 +21,9 @@ import manageApi from "../../fetch/manageApi";
 const { TabPane } = Tabs;
 
 const apiType = {
-  // tec_transcriptome: manageApi.trans_inner,
+  // tec_bsaAnalysis: manageApi.trans_inner,
   bsaAnalysis: api.project_info
-  // com_transcriptome: manageApi.shared_trans
+  // com_bsaAnalysis: manageApi.shared_trans
 };
 class BsaAnalysisOverview extends Component {
   constructor(props) {

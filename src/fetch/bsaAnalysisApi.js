@@ -1,4 +1,5 @@
 export default {
+  del_record: "bsa/del_record/",
   record_list: "bsa/record_list/",
   project_info: "bsa/project_info/",
   bsa_index: "bsa/bsa_index/",
@@ -19,5 +20,7 @@ export default {
   indel_stat: "bsa/indel_stat/",
   indel_length_distb: "bsa/indel_length_distb/",
   indel_anno_stat: "bsa/indel_anno_stat/",
-  snpIndexCalc: "bsa/snpIndexCalc/"
+  snpIndexCalc: "bsa/snpIndexCalc/",
+  snpIndexPlot: "bsa/snpIndexPlot/",
+  snpIndexTarget: "bsa/snpIndexTarget/"
 };

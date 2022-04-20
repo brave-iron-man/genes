@@ -64,9 +64,17 @@ class SNPindexCalculation extends Component {
 
   recordSelect = value => {
     this.setState({
-      rnumber: value
+      rnumber: value,
+      activeKey: "2"
     });
     this.getData(value);
+  };
+
+  deleteCallback = () => {
+    this.setState({
+      rnumber: "origin"
+    });
+    this.getData("origin");
   };
 
   getData = rnumber => {
@@ -207,10 +215,12 @@ class SNPindexCalculation extends Component {
               >
                 <BsaRecordComponent
                   {...{
-                    isReload: false,
+                    deleteDisabled: true,
+                    isReload: true,
                     rnumber: rnumber,
                     project_id: project_id,
-                    recordSelect: this.recordSelect
+                    recordSelect: this.recordSelect,
+                    deleteCallback: this.deleteCallback
                   }}
                 />
                 <div className="project-overview left-process-overview">
@@ -297,7 +307,6 @@ class SNPindexCalculation extends Component {
                     />
                     <InputBsaComponent
                       {...{
-                        type: "number",
                         title: "亲本深度",
                         value: set_param.depth1,
                         placeholder: "默认5 取值范围：>=5 的整数",
@@ -307,7 +316,6 @@ class SNPindexCalculation extends Component {
                     />
                     <InputBsaComponent
                       {...{
-                        type: "number",
                         title: "子代深度",
                         value: set_param.depth2,
                         placeholder: "默认5 取值范围：>=5 的整数",

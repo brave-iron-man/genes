@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Spin } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { rawSummary_data } from "../../../utils/collapseData";
@@ -10,7 +10,9 @@ import {
   SelectBsaComponent,
   InputBsaComponent,
   ButtonBsa,
-  BsaRadioComponent
+  BsaRadioComponent,
+  getRecordList,
+  getAnalysisDetails
 } from "../../common/bsaComponent/BsaAnalysisComponent";
 import {
   checkBoxChangeMethod,
@@ -20,6 +22,8 @@ import {
 } from "../../../utils/tableMethods";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
+import SortContainerChecked from "../../common/analysisCommon/SortContainerChecked";
+import arrayMove from "array-move";
 import api from "../../../fetch/bsaAnalysisApi";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
@@ -32,6 +36,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isSpin: false,
       rnumber: "origin",
       activeKey: "1",
       project_id:
@@ -48,37 +53,122 @@ class RegionalAnalysisOfTargetTraits extends Component {
       reSet: false,
       xls_url: "",
       set_param: {
-        p1tag: "A01",
-        p2tag: "A02",
-        f1tag: "A03",
-        f2tag: "A04",
+        chrlist: "",
+        significant: 0.95,
+        window: 0,
+        step: 0,
+        chr: "默认",
+        start: 0,
+        end: 0,
+        base_record: "origin"
+      },
+      other_param: {
+        p1tag: "",
+        p2tag: "",
+        f1tag: "",
+        f2tag: "",
         depth1: 5,
-        depth2: 5,
-        radio: "1",
-        zidingyi: 3
-      }
+        depth2: 5
+      },
+      origin_param: {
+        depth1: 5,
+        depth2: 5
+      },
+      record_list: [],
+      checkedList: [
+        { name: "Chr1", checked: false },
+        { name: "Chr2", checked: false },
+        { name: "Chr3", checked: false },
+        { name: "Chr4", checked: false }
+      ],
+      snp_index_file: {}
     };
   }
 
   componentDidMount() {
-    this.getData(this.state.rnumber);
+    const { project_id, rnumber } = this.state;
+    getRecordList(project_id, record_list => {
+      this.setState({
+        record_list: record_list
+      });
+    });
+    this.getData(rnumber);
+    this.getDetails("origin");
   }
 
+  getDetails = rnumber => {
+    const { project_id, origin_param } = this.state;
+    getAnalysisDetails(project_id, rnumber, response => {
+      this.setState({
+        other_param:
+          rnumber == "origin" ? Object.assign(origin_param, response) : response
+      });
+    });
+  };
+
   recordSelect = value => {
+    this.setState({
+      rnumber: value,
+      activeKey: "2"
+    });
     this.getData(value);
   };
 
-  getData = rnumber => {
+  deleteCallback = () => {
     this.setState({
-      loading: true
+      rnumber: "origin"
+    });
+    this.getData("origin");
+  };
+
+  getData = rnumber => {
+    const { set_param, project_id } = this.state;
+    this.setState({
+      isSpin: true
     });
     handleFetchGet(
-      `${api.snpIndexCalc}${this.state.project_id}${
-        rnumber == "origin" ? "" : rnumber
+      `${api.snpIndexTarget}${project_id}${
+        rnumber == "origin" ? "" : "/" + rnumber
       }`
     ).then(res => {
       if (res.data.code === 2000) {
-        const expre_file = res.data.expre_file;
+        const chrlist = res.data.jmap.chrlist,
+          checkedList = [];
+        if (rnumber == "origin") {
+          chrlist.forEach(item => {
+            let obj = {};
+            obj.name = item;
+            obj.checked = false;
+            checkedList.push(obj);
+          });
+          set_param.window = res.data.jmap.window;
+          set_param.step = res.data.jmap.step;
+          this.setState({
+            checkedList: checkedList,
+            set_param: set_param
+          });
+        } else {
+          let arr = chrlist.split(",");
+          const checkedList = [];
+          arr.forEach(item => {
+            let obj = {};
+            obj.name = item;
+            obj.checked = true;
+            checkedList.push(obj);
+          });
+          this.state.checkedList.forEach(item => {
+            if (arr.indexOf(item.name) < 0) {
+              let obj = {};
+              obj.name = item.name;
+              obj.checked = false;
+              checkedList.push(obj);
+            }
+          });
+          this.setState({
+            checkedList: checkedList
+          });
+        }
+        const expre_file = res.data.candidate_region_file;
         const table_data = expre_file.show_data || [];
         const originalResponse = dataReorganization(table_data);
         this.setState(
@@ -90,7 +180,9 @@ class RegionalAnalysisOfTargetTraits extends Component {
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data
+            dataSource: originalResponse.data,
+            snp_index_file: res.data.circos_png,
+            isSpin: false
           },
           () => {
             this.setState({
@@ -104,32 +196,62 @@ class RegionalAnalysisOfTargetTraits extends Component {
     });
   };
 
-  elementChange = (value, element_name) => {};
+  elementChange = (value, element_name) => {
+    console.log(value);
+    const set_param = this.state.set_param;
+    set_param[element_name] = value;
+    if (element_name == "base_record") {
+      this.getDetails(value);
+    }
+    this.setState({
+      set_param: set_param
+    });
+  };
+
+  onSortEnd = ({ oldIndex, newIndex }) => {
+    const { checkedList } = this.state;
+    this.setState({
+      checkedList: arrayMove(checkedList, oldIndex, newIndex)
+    });
+  };
+
+  checkElementChange = (e, name) => {
+    const { checkedList } = this.state;
+    const checked = e.target.checked;
+    checkedList.forEach(item => {
+      if (item.name == name) {
+        item.checked = checked;
+      }
+    });
+    this.setState({
+      checkedList: checkedList
+    });
+  };
 
   submitClick = () => {
-    console.log(this.state.checkedList);
-    // const { project_id, set_param } = this.state;
-    // this.setState({
-    //   in_operation: true
-    // });
-    // handleFetchPostJson(`${api.snpIndexCalc}${project_id}`, set_param).then(
-    //   res => {
-    //     if (res.data.code === 2000) {
-    //       this.setState(
-    //         {
-    //           rnumber: res.data.rnumber,
-    //           in_operation: false
-    //         },
-    //         () => {
-    //           this.getData(res.data.rnumber);
-    //         }
-    //       );
-    //       console.log(res.data);
-    //     } else {
-    //       message.error(res.data.message);
-    //     }
-    //   }
-    // );
+    const { checkedList, set_param, project_id } = this.state;
+    let chrlist = [];
+    checkedList.forEach(item => {
+      if (item.checked) {
+        chrlist.push(item.name);
+      }
+    });
+    set_param.chrlist = chrlist.toString();
+    this.setState({
+      in_operation: true
+    });
+    handleFetchPostJson(`${api.snpIndexTarget}${project_id}`, set_param).then(
+      res => {
+        if (res.data.code === 2000) {
+          message.success("分析已提交请稍后查看！");
+          this.setState({
+            in_operation: false
+          });
+        } else {
+          message.error(res.data.message);
+        }
+      }
+    );
   };
 
   searchChangeDebounce = debounce(value => {
@@ -171,7 +293,11 @@ class RegionalAnalysisOfTargetTraits extends Component {
       reSet,
       xls_url,
       set_param,
-      rnumber
+      other_param,
+      rnumber,
+      snp_index_file,
+      record_list,
+      isSpin
     } = this.state;
     return (
       <div className="analysis-container">
@@ -196,17 +322,28 @@ class RegionalAnalysisOfTargetTraits extends Component {
               >
                 <BsaRecordComponent
                   {...{
-                    isReload: false,
+                    isReload: true,
+                    isDownload: true,
                     rnumber: rnumber,
                     project_id: project_id,
-                    recordSelect: this.recordSelect
+                    recordSelect: this.recordSelect,
+                    download_file: snp_index_file,
+                    deleteCallback: this.deleteCallback
                   }}
                 />
                 <div className="project-overview image-chart-container">
-                  {/* <Zmage
-                    src={img_data + `?key=${new Date().getTime()}`}
-                    style={{ width: "90%" }}
-                  /> */}
+                  {isSpin ? (
+                    <div className="charts" style={{ paddingTop: "25%" }}>
+                      <Spin size="large" tip="loading" />
+                    </div>
+                  ) : (
+                    <Zmage
+                      src={
+                        snp_index_file.preview + `?key=${new Date().getTime()}`
+                      }
+                      style={{ width: "100%", marginTop: "20px" }}
+                    />
+                  )}
                 </div>
               </TabPane>
               <TabPane
@@ -270,9 +407,9 @@ class RegionalAnalysisOfTargetTraits extends Component {
                     <SelectBsaComponent
                       {...{
                         title: "SNPindex计算结果",
-                        selectArr: ["default-snpindexCalc-20220419"],
-                        value: "default-snpindexCalc-20220419",
-                        element_name: "p1tag",
+                        selectArr: record_list,
+                        value: set_param.base_record,
+                        element_name: "base_record",
                         otherSelectWidth: true,
                         elementChange: this.elementChange
                       }}
@@ -280,67 +417,122 @@ class RegionalAnalysisOfTargetTraits extends Component {
                     <InputBsaComponent
                       {...{
                         title: "野生亲本",
-                        value: set_param.p1tag,
+                        value: other_param.p1tag,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "突变亲本",
-                        value: set_param.p2tag,
+                        value: other_param.p2tag,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "野生子代混池",
-                        value: set_param.f1tag,
+                        value: other_param.f1tag,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "突变子代混池",
-                        value: set_param.f2tag,
+                        value: other_param.f2tag,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "亲本深度",
-                        value: set_param.depth1,
+                        value: other_param.depth1,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "子代深度",
-                        value: set_param.depth2,
+                        value: other_param.depth2,
                         disabled: true
+                      }}
+                    />
+                    <div className="bsa-sort-container">
+                      <div className="left-name">展示的染色体</div>
+                      <div className="right-sort">
+                        <SortContainerChecked
+                          arr={this.state.checkedList}
+                          axis="y"
+                          onSortEnd={this.onSortEnd}
+                          checkElementChange={this.checkElementChange}
+                        />
+                      </div>
+                    </div>
+                    <InputBsaComponent
+                      {...{
+                        title: "窗口",
+                        value: set_param.window,
+                        placeholder: ">=100000 && 整数",
+                        element_name: "window",
+                        elementChange: this.elementChange
+                      }}
+                    />
+                    <InputBsaComponent
+                      {...{
+                        title: "步长",
+                        value: set_param.step,
+                        placeholder: ">=100000 && 整数",
+                        element_name: "step",
+                        elementChange: this.elementChange
+                      }}
+                    />
+                    <BsaRadioComponent
+                      {...{
+                        title: "显著性",
+                        radioArr: [
+                          { name: "0.95", value: 0.95 },
+                          { name: "0.99", value: 0.99 }
+                        ],
+                        value: set_param.significant,
+                        element_name: "significant",
+                        elementChange: this.elementChange
                       }}
                     />
                     <BsaRadioComponent
                       {...{
                         title: "类型",
                         radioArr: [
-                          { name: "topN%", value: "1" },
-                          { name: "阈值线", value: "2" },
-                          { name: "自定义", value: "3" }
+                          { name: "默认", value: "默认" },
+                          { name: "自定义", value: "chr" }
                         ],
-                        value: set_param.radio,
-                        element_name: "radio",
+                        value: set_param.chr,
+                        element_name: "chr",
                         elementChange: this.elementChange
                       }}
                     />
-                    <InputBsaComponent
-                      {...{
-                        type: "number",
-                        value: set_param.zidingyi,
-                        placeholder: "默认3 取值范围(1,100]",
-                        element_name: "zidingyi",
-                        elementChange: this.elementChange
-                      }}
-                    />
+                    {set_param.chr == "chr" ? (
+                      <div>
+                        <InputBsaComponent
+                          {...{
+                            type: "number",
+                            title: "自定义开始",
+                            value: set_param.start,
+                            placeholder: "",
+                            element_name: "start",
+                            elementChange: this.elementChange
+                          }}
+                        />
+                        <InputBsaComponent
+                          {...{
+                            type: "number",
+                            title: "自定义结束",
+                            value: set_param.end,
+                            placeholder: "",
+                            element_name: "end",
+                            elementChange: this.elementChange
+                          }}
+                        />
+                      </div>
+                    ) : null}
                   </div>
                 </div>
                 <ButtonBsa

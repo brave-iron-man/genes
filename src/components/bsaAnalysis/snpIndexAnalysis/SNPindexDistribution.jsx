@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, Collapse, message, Spin } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { rawSummary_data } from "../../../utils/collapseData";
@@ -9,7 +9,9 @@ import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import {
   SelectBsaComponent,
   InputBsaComponent,
-  ButtonBsa
+  ButtonBsa,
+  getRecordList,
+  getAnalysisDetails
 } from "../../common/bsaComponent/BsaAnalysisComponent";
 import {
   checkBoxChangeMethod,
@@ -33,6 +35,7 @@ class SNPindexDistribution extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isSpin: false,
       rnumber: "origin",
       activeKey: "1",
       project_id:
@@ -49,70 +52,157 @@ class SNPindexDistribution extends Component {
       reSet: false,
       xls_url: "",
       set_param: {
-        p1tag: "A01",
-        p2tag: "A02",
-        f1tag: "A03",
-        f2tag: "A04",
-        depth1: 5,
-        depth2: 5,
-        window: 100000,
-        step: 100000
+        chrlist: "",
+        base_record: "origin",
+        window: 0,
+        step: 0
       },
+      other_param: {
+        p1tag: "",
+        p2tag: "",
+        f1tag: "",
+        f2tag: "",
+        depth1: 5,
+        depth2: 5
+      },
+      origin_param: {
+        depth1: 5,
+        depth2: 5
+      },
+      record_list: [],
       checkedList: [
         { name: "Chr1", checked: false },
         { name: "Chr2", checked: false },
         { name: "Chr3", checked: false },
         { name: "Chr4", checked: false }
       ],
-      index: []
+      snp_index_file: {}
     };
   }
 
   componentDidMount() {
-    this.getData(this.state.rnumber);
+    const { project_id, rnumber } = this.state;
+    getRecordList(project_id, record_list => {
+      this.setState({
+        record_list: record_list
+      });
+    });
+    this.getData(rnumber);
+    this.getDetails("origin");
   }
 
+  getDetails = rnumber => {
+    const { project_id, origin_param } = this.state;
+    getAnalysisDetails(project_id, rnumber, response => {
+      this.setState({
+        other_param:
+          rnumber == "origin" ? Object.assign(origin_param, response) : response
+      });
+    });
+  };
+
   recordSelect = value => {
+    this.setState({
+      rnumber: value,
+      activeKey: "2"
+    });
     this.getData(value);
   };
 
-  getData = rnumber => {
+  deleteCallback = () => {
     this.setState({
-      loading: true
+      rnumber: "origin"
+    });
+    this.getData("origin");
+  };
+
+  getData = rnumber => {
+    const { set_param, project_id } = this.state;
+    this.setState({
+      isSpin: true
     });
     handleFetchGet(
-      `${api.snpIndexCalc}${this.state.project_id}${
+      `${api.snpIndexPlot}${project_id}${
         rnumber == "origin" ? "" : "/" + rnumber
       }`
     ).then(res => {
       if (res.data.code === 2000) {
-        const expre_file = res.data.expre_file;
-        const table_data = expre_file.show_data || [];
-        const originalResponse = dataReorganization(table_data);
-        this.setState(
-          {
-            xls_url: expre_file.down_link || "",
-            loading: false,
-            reSet: true,
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data
-          },
-          () => {
-            this.setState({
-              reSet: false
-            });
-          }
-        );
+        const chrlist = res.data.jmap.chrlist,
+          checkedList = [];
+        if (rnumber == "origin") {
+          chrlist.forEach(item => {
+            let obj = {};
+            obj.name = item;
+            obj.checked = false;
+            checkedList.push(obj);
+          });
+          set_param.window = res.data.jmap.window;
+          set_param.step = res.data.jmap.step;
+          this.setState({
+            checkedList: checkedList,
+            set_param: set_param
+          });
+        } else {
+          let arr = chrlist.split(",");
+          const checkedList = [];
+          arr.forEach(item => {
+            let obj = {};
+            obj.name = item;
+            obj.checked = true;
+            checkedList.push(obj);
+          });
+          this.state.checkedList.forEach(item => {
+            if (arr.indexOf(item.name) < 0) {
+              let obj = {};
+              obj.name = item.name;
+              obj.checked = false;
+              checkedList.push(obj);
+            }
+          });
+          this.setState({
+            checkedList: checkedList
+          });
+        }
+        this.setState({
+          snp_index_file: res.data.snp_index_file,
+          isSpin: false
+        });
+        // const expre_file = res.data.expre_file;
+        // const table_data = expre_file.show_data || [];
+        // const originalResponse = dataReorganization(table_data);
+        // this.setState(
+        //   {
+        //     xls_url: expre_file.down_link || "",
+        //     loading: false,
+        //     reSet: true,
+        //     columns: originalResponse.columns,
+        //     originalData: originalResponse.data,
+        //     columns_backend: originalResponse.columns,
+        //     plainOptions: originalResponse.plainOptions,
+        //     dataSource: originalResponse.data
+        //   },
+        //   () => {
+        //     this.setState({
+        //       reSet: false
+        //     });
+        //   }
+        // );
       } else {
         message.error(res.data.message);
       }
     });
   };
 
-  elementChange = (value, element_name) => {};
+  elementChange = (value, element_name) => {
+    const set_param = this.state.set_param;
+    set_param[element_name] = value;
+    if (element_name == "base_record") {
+      this.getDetails(value);
+    }
+    this.setState({
+      set_param: set_param
+    });
+  };
 
   onSortEnd = ({ oldIndex, newIndex }) => {
     const { checkedList } = this.state;
@@ -135,29 +225,29 @@ class SNPindexDistribution extends Component {
   };
 
   submitClick = () => {
-    console.log(this.state.checkedList);
-    // const { project_id, set_param } = this.state;
-    // this.setState({
-    //   in_operation: true
-    // });
-    // handleFetchPostJson(`${api.snpIndexCalc}${project_id}`, set_param).then(
-    //   res => {
-    //     if (res.data.code === 2000) {
-    //       this.setState(
-    //         {
-    //           rnumber: res.data.rnumber,
-    //           in_operation: false
-    //         },
-    //         () => {
-    //           this.getData(res.data.rnumber);
-    //         }
-    //       );
-    //       console.log(res.data);
-    //     } else {
-    //       message.error(res.data.message);
-    //     }
-    //   }
-    // );
+    const { checkedList, set_param, project_id } = this.state;
+    let chrlist = [];
+    checkedList.forEach(item => {
+      if (item.checked) {
+        chrlist.push(item.name);
+      }
+    });
+    set_param.chrlist = chrlist.toString();
+    this.setState({
+      in_operation: true
+    });
+    handleFetchPostJson(`${api.snpIndexPlot}${project_id}`, set_param).then(
+      res => {
+        if (res.data.code === 2000) {
+          message.success("分析已提交请稍后查看！");
+          this.setState({
+            in_operation: false
+          });
+        } else {
+          message.error(res.data.message);
+        }
+      }
+    );
   };
 
   searchChangeDebounce = debounce(value => {
@@ -199,7 +289,11 @@ class SNPindexDistribution extends Component {
       reSet,
       xls_url,
       set_param,
-      rnumber
+      other_param,
+      rnumber,
+      snp_index_file,
+      record_list,
+      isSpin
     } = this.state;
     return (
       <div className="analysis-container">
@@ -224,17 +318,28 @@ class SNPindexDistribution extends Component {
               >
                 <BsaRecordComponent
                   {...{
-                    isReload: false,
+                    isReload: true,
+                    isDownload: true,
                     rnumber: rnumber,
                     project_id: project_id,
-                    recordSelect: this.recordSelect
+                    recordSelect: this.recordSelect,
+                    download_file: snp_index_file,
+                    deleteCallback: this.deleteCallback
                   }}
                 />
                 <div className="project-overview image-chart-container">
-                  {/* <Zmage
-                    src={img_data + `?key=${new Date().getTime()}`}
-                    style={{ width: "90%" }}
-                  /> */}
+                  {isSpin ? (
+                    <div className="charts" style={{ paddingTop: "25%" }}>
+                      <Spin size="large" tip="loading" />
+                    </div>
+                  ) : (
+                    <Zmage
+                      src={
+                        snp_index_file.preview + `?key=${new Date().getTime()}`
+                      }
+                      style={{ width: "100%", marginTop: "20px" }}
+                    />
+                  )}
                 </div>
               </TabPane>
               <TabPane
@@ -298,9 +403,9 @@ class SNPindexDistribution extends Component {
                     <SelectBsaComponent
                       {...{
                         title: "SNPindex计算结果",
-                        selectArr: ["default-snpindexCalc-20220419"],
-                        value: "default-snpindexCalc-20220419",
-                        element_name: "p1tag",
+                        selectArr: record_list,
+                        value: set_param.base_record,
+                        element_name: "base_record",
                         otherSelectWidth: true,
                         elementChange: this.elementChange
                       }}
@@ -308,42 +413,42 @@ class SNPindexDistribution extends Component {
                     <InputBsaComponent
                       {...{
                         title: "野生亲本",
-                        value: set_param.p1tag,
+                        value: other_param.p1tag,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "突变亲本",
-                        value: set_param.p2tag,
+                        value: other_param.p2tag,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "野生子代混池",
-                        value: set_param.f1tag,
+                        value: other_param.f1tag,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "突变子代混池",
-                        value: set_param.f2tag,
+                        value: other_param.f2tag,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "亲本深度",
-                        value: set_param.depth1,
+                        value: other_param.depth1,
                         disabled: true
                       }}
                     />
                     <InputBsaComponent
                       {...{
                         title: "子代深度",
-                        value: set_param.depth2,
+                        value: other_param.depth2,
                         disabled: true
                       }}
                     />
