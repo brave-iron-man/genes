@@ -507,7 +507,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
                     />
                     <BsaRadioComponent
                       {...{
-                        title: "类型",
+                        title: "候选区域",
                         radioArr: [
                           { name: "显著性", value: "default" },
                           { name: "自定义区域", value: "custom" }
