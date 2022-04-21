@@ -15,6 +15,7 @@ const chapter_obj = {
 };
 
 const exportArr = ["png", "pdf"];
+const exportArrChart = ["png", "pdf", "svg"];
 
 class BsaRecordComponent extends Component {
   constructor(props) {
@@ -83,15 +84,21 @@ class BsaRecordComponent extends Component {
   };
 
   exportFile = type => {
-    window.location.href = this.props.download_file[`down_${type}`];
+    if (this.props.isChart) {
+      this.props.exportFile(type);
+    } else {
+      window.location.href = this.props.download_file[`down_${type}`];
+    }
   };
 
   render() {
-    const { isReload, rnumber, deleteDisabled, isDownload } = this.props;
+    const { isReload, rnumber, deleteDisabled, isDownload, isChart } =
+      this.props;
     const { recordArr, spin } = this.state;
+    let export_arr = isChart ? exportArrChart : exportArr;
     const menu = (
       <Menu>
-        {exportArr.map(item => (
+        {export_arr.map(item => (
           <Menu.Item key={item}>
             <a onClick={() => this.exportFile(item)}>下载 {item}</a>
           </Menu.Item>

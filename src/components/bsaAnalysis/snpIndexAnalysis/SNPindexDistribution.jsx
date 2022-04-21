@@ -17,10 +17,8 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   debounce,
-  dataReorganization
+  deepcopy
 } from "../../../utils/tableMethods";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import api from "../../../fetch/bsaAnalysisApi";
 import store from "../../../redux/config/Store";
 import SortContainerChecked from "../../common/analysisCommon/SortContainerChecked";
@@ -117,7 +115,7 @@ class SNPindexDistribution extends Component {
   };
 
   getData = rnumber => {
-    const { set_param, project_id } = this.state;
+    const { project_id } = this.state;
     this.setState({
       isSpin: true
     });
@@ -136,11 +134,8 @@ class SNPindexDistribution extends Component {
             obj.checked = false;
             checkedList.push(obj);
           });
-          set_param.window = res.data.jmap.window;
-          set_param.step = res.data.jmap.step;
           this.setState({
-            checkedList: checkedList,
-            set_param: set_param
+            checkedList: checkedList
           });
         } else {
           let arr = chrlist.split(",");
@@ -163,30 +158,15 @@ class SNPindexDistribution extends Component {
             checkedList: checkedList
           });
         }
+        let new_jmap = deepcopy(res.data.jmap);
+        if (rnumber == "origin") {
+          new_jmap.chrlist = "";
+        }
         this.setState({
           snp_index_file: res.data.snp_index_file,
-          isSpin: false
+          isSpin: false,
+          set_param: new_jmap
         });
-        // const expre_file = res.data.expre_file;
-        // const table_data = expre_file.show_data || [];
-        // const originalResponse = dataReorganization(table_data);
-        // this.setState(
-        //   {
-        //     xls_url: expre_file.down_link || "",
-        //     loading: false,
-        //     reSet: true,
-        //     columns: originalResponse.columns,
-        //     originalData: originalResponse.data,
-        //     columns_backend: originalResponse.columns,
-        //     plainOptions: originalResponse.plainOptions,
-        //     dataSource: originalResponse.data
-        //   },
-        //   () => {
-        //     this.setState({
-        //       reSet: false
-        //     });
-        //   }
-        // );
       } else {
         message.error(res.data.message);
       }
@@ -236,18 +216,18 @@ class SNPindexDistribution extends Component {
     this.setState({
       in_operation: true
     });
-    handleFetchPostJson(`${api.snpIndexPlot}${project_id}`, set_param).then(
-      res => {
-        if (res.data.code === 2000) {
-          message.success("分析已提交请稍后查看！");
-          this.setState({
-            in_operation: false
-          });
-        } else {
-          message.error(res.data.message);
-        }
+    handleFetchPostJson(`${api.snpIndexPlot}${project_id}`, {
+      jmap: set_param
+    }).then(res => {
+      if (res.data.code === 2000) {
+        message.success("分析已提交请稍后查看！");
+        this.setState({
+          in_operation: false
+        });
+      } else {
+        message.error(res.data.message);
       }
-    );
+    });
   };
 
   searchChangeDebounce = debounce(value => {
@@ -282,12 +262,6 @@ class SNPindexDistribution extends Component {
       activeKey,
       project_id,
       in_operation,
-      plainOptions,
-      dataSource,
-      columns,
-      loading,
-      reSet,
-      xls_url,
       set_param,
       other_param,
       rnumber,
@@ -340,42 +314,6 @@ class SNPindexDistribution extends Component {
                       style={{ width: "100%", marginTop: "20px" }}
                     />
                   )}
-                </div>
-              </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title="SNPindex分布"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    dataSource={dataSource}
-                    columns={columns}
-                    reSet={reSet}
-                    fileName="SNPindex分布"
-                    downloadOptions={[
-                      {
-                        down_format: "xls",
-                        down_url: xls_url
-                      }
-                    ]}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
                 </div>
               </TabPane>
             </Tabs>

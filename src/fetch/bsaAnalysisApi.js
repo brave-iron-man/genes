@@ -22,5 +22,7 @@ export default {
   indel_anno_stat: "bsa/indel_anno_stat/",
   snpIndexCalc: "bsa/snpIndexCalc/",
   snpIndexPlot: "bsa/snpIndexPlot/",
-  snpIndexTarget: "bsa/snpIndexTarget/"
+  snpIndexTarget: "bsa/snpIndexTarget/",
+  targetRegionGo: "bsa/targetRegionGo/",
+  targetRegionKegg: "bsa/targetRegionKegg/"
 };

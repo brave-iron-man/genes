@@ -6,7 +6,9 @@ import api from "../../../fetch/bsaAnalysisApi";
 const { Option } = Select;
 const chapter_obj = {
   snpIndexDistribution: "snpIndexCalc",
-  regionalAnalysisOfTargetTraits: "snpIndexCalc"
+  regionalAnalysisOfTargetTraits: "snpIndexCalc",
+  targetRegionGeneGo: "snpIndexTarget",
+  targetRegionGeneKegg: "snpIndexTarget"
 };
 
 const api_obj = {

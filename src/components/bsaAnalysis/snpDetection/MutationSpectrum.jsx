@@ -317,7 +317,7 @@ class MutationSpectrum extends Component {
     const svg = d3
       .select(".charts-spectrum")
       .append("svg")
-      .attr("id", "svg")
+      .attr("id", "svg-spectrum")
       .attr("height", height)
       .attr("width", width);
 
@@ -676,11 +676,7 @@ class MutationSpectrum extends Component {
   }
 
   exportFile = type => {
-    const svg = document.querySelector(".highcharts-root");
-    svg.removeAttribute("style");
-    svg.removeAttribute("viewBox");
-    const width = svg.clientWidth;
-    const height = svg.clientHeight;
+    const svg = document.querySelector("#svg-spectrum");
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
       return;

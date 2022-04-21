@@ -18,7 +18,8 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   debounce,
-  dataReorganization
+  dataReorganization,
+  deepcopy
 } from "../../../utils/tableMethods";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -52,12 +53,13 @@ class RegionalAnalysisOfTargetTraits extends Component {
       loading: false,
       reSet: false,
       xls_url: "",
+      type: "default", //custom
       set_param: {
         chrlist: "",
         significant: 0.95,
         window: 0,
         step: 0,
-        chr: "默认",
+        chr: "",
         start: 0,
         end: 0,
         base_record: "origin"
@@ -122,7 +124,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
   };
 
   getData = rnumber => {
-    const { set_param, project_id } = this.state;
+    const { project_id } = this.state;
     this.setState({
       isSpin: true
     });
@@ -141,11 +143,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
             obj.checked = false;
             checkedList.push(obj);
           });
-          set_param.window = res.data.jmap.window;
-          set_param.step = res.data.jmap.step;
           this.setState({
-            checkedList: checkedList,
-            set_param: set_param
+            checkedList: checkedList
           });
         } else {
           let arr = chrlist.split(",");
@@ -171,6 +170,11 @@ class RegionalAnalysisOfTargetTraits extends Component {
         const expre_file = res.data.candidate_region_file;
         const table_data = expre_file.show_data || [];
         const originalResponse = dataReorganization(table_data);
+        let new_jmap = deepcopy(res.data.jmap);
+        if (rnumber == "origin") {
+          new_jmap.chrlist = "";
+          new_jmap.significant = 0.95;
+        }
         this.setState(
           {
             xls_url: expre_file.down_link || "",
@@ -182,7 +186,9 @@ class RegionalAnalysisOfTargetTraits extends Component {
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
             snp_index_file: res.data.circos_png,
-            isSpin: false
+            isSpin: false,
+            set_param: new_jmap,
+            type: new_jmap.start ? "custom" : "default"
           },
           () => {
             this.setState({
@@ -197,15 +203,19 @@ class RegionalAnalysisOfTargetTraits extends Component {
   };
 
   elementChange = (value, element_name) => {
-    console.log(value);
-    const set_param = this.state.set_param;
-    set_param[element_name] = value;
-    if (element_name == "base_record") {
-      this.getDetails(value);
+    if (element_name == "type") {
+      this.state.type = value;
+      this.forceUpdate();
+    } else {
+      const set_param = this.state.set_param;
+      set_param[element_name] = value;
+      if (element_name == "base_record") {
+        this.getDetails(value);
+      }
+      this.setState({
+        set_param: set_param
+      });
     }
-    this.setState({
-      set_param: set_param
-    });
   };
 
   onSortEnd = ({ oldIndex, newIndex }) => {
@@ -229,7 +239,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
   };
 
   submitClick = () => {
-    const { checkedList, set_param, project_id } = this.state;
+    const { checkedList, set_param, project_id, type } = this.state;
     let chrlist = [];
     checkedList.forEach(item => {
       if (item.checked) {
@@ -237,21 +247,30 @@ class RegionalAnalysisOfTargetTraits extends Component {
       }
     });
     set_param.chrlist = chrlist.toString();
+    let param = {},
+      type1 = ["chr", "start", "end"],
+      type2 = ["significant"],
+      type_arr = type == "default" ? type1 : type2;
+    for (let key in set_param) {
+      if (type_arr.indexOf(key) == -1) {
+        param[key] = set_param[key];
+      }
+    }
     this.setState({
       in_operation: true
     });
-    handleFetchPostJson(`${api.snpIndexTarget}${project_id}`, set_param).then(
-      res => {
-        if (res.data.code === 2000) {
-          message.success("分析已提交请稍后查看！");
-          this.setState({
-            in_operation: false
-          });
-        } else {
-          message.error(res.data.message);
-        }
+    handleFetchPostJson(`${api.snpIndexTarget}${project_id}`, {
+      jmap: param
+    }).then(res => {
+      if (res.data.code === 2000) {
+        message.success("分析已提交请稍后查看！");
+        this.setState({
+          in_operation: false
+        });
+      } else {
+        message.error(res.data.message);
       }
-    );
+    });
   };
 
   searchChangeDebounce = debounce(value => {
@@ -297,7 +316,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
       rnumber,
       snp_index_file,
       record_list,
-      isSpin
+      isSpin,
+      type
     } = this.state;
     return (
       <div className="analysis-container">
@@ -487,30 +507,27 @@ class RegionalAnalysisOfTargetTraits extends Component {
                     />
                     <BsaRadioComponent
                       {...{
-                        title: "显著性",
-                        radioArr: [
-                          { name: "0.95", value: 0.95 },
-                          { name: "0.99", value: 0.99 }
-                        ],
-                        value: set_param.significant,
-                        element_name: "significant",
-                        elementChange: this.elementChange
-                      }}
-                    />
-                    <BsaRadioComponent
-                      {...{
                         title: "类型",
                         radioArr: [
-                          { name: "默认", value: "默认" },
-                          { name: "自定义", value: "chr" }
+                          { name: "显著性", value: "default" },
+                          { name: "自定义区域", value: "custom" }
                         ],
-                        value: set_param.chr,
-                        element_name: "chr",
+                        value: type,
+                        element_name: "type",
                         elementChange: this.elementChange
                       }}
                     />
-                    {set_param.chr == "chr" ? (
+                    {type == "custom" ? (
                       <div>
+                        <InputBsaComponent
+                          {...{
+                            title: "自定义区域",
+                            value: set_param.chr,
+                            placeholder: "",
+                            element_name: "chr",
+                            elementChange: this.elementChange
+                          }}
+                        />
                         <InputBsaComponent
                           {...{
                             type: "number",
@@ -532,7 +549,20 @@ class RegionalAnalysisOfTargetTraits extends Component {
                           }}
                         />
                       </div>
-                    ) : null}
+                    ) : (
+                      <BsaRadioComponent
+                        {...{
+                          title: "",
+                          radioArr: [
+                            { name: "0.95", value: 0.95 },
+                            { name: "0.99", value: 0.99 }
+                          ],
+                          value: set_param.significant,
+                          element_name: "significant",
+                          elementChange: this.elementChange
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
                 <ButtonBsa
