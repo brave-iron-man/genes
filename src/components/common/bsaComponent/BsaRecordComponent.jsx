@@ -22,7 +22,8 @@ class BsaRecordComponent extends Component {
     super(props);
     this.state = {
       recordArr: ["origin"],
-      spin: false
+      spin: false,
+      selectValue: "bar"
     };
   }
   componentDidMount() {
@@ -91,16 +92,60 @@ class BsaRecordComponent extends Component {
     }
   };
 
+  chartTypeChange = value => {
+    this.setState({
+      selectValue: value
+    });
+    this.props.graphChange(value);
+  };
+
   render() {
-    const { isReload, rnumber, deleteDisabled, isDownload, isChart } =
-      this.props;
-    const { recordArr, spin } = this.state;
+    const {
+      isReload,
+      rnumber,
+      deleteDisabled,
+      isDownload,
+      isChart,
+      doubleGraph
+    } = this.props;
+    const { recordArr, spin, selectValue } = this.state;
     let export_arr = isChart ? exportArrChart : exportArr;
     const menu = (
       <Menu>
         {export_arr.map(item => (
           <Menu.Item key={item}>
             <a onClick={() => this.exportFile(item)}>下载 {item}</a>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
+
+    const chartList = [
+      {
+        value: "bar",
+        name: "柱状图"
+      },
+      {
+        value: "factor",
+        name: "因子图"
+      }
+    ];
+
+    const menuChart = (
+      <Menu>
+        {chartList.map(item => (
+          <Menu.Item key={item.value}>
+            <div
+              style={{
+                textAlign: "center",
+                color: selectValue === item.value ? "#1d6af2" : "inherit"
+              }}
+              onClick={() => {
+                this.chartTypeChange(item.value);
+              }}
+            >
+              {item.name}
+            </div>
           </Menu.Item>
         ))}
       </Menu>
@@ -147,6 +192,36 @@ class BsaRecordComponent extends Component {
           className="right-reload-download-container"
           style={{ display: "flex" }}
         >
+          {doubleGraph && (
+            <Dropdown
+              trigger={["click"]}
+              overlay={menuChart}
+              placement="bottomCenter"
+              getPopupContainer={() => {
+                return document.getElementById("asvOtu-chart");
+              }}
+            >
+              <div
+                id="asvOtu-chart"
+                style={{
+                  borderRadius: 2,
+                  background: "rgb(240, 240, 240)",
+                  display: "flex",
+                  alignItems: "center",
+                  height: 32,
+                  width: 100,
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  marginRight: "20px"
+                }}
+              >
+                <IconFont icon="icon-image" style={{ marginRight: "5px" }} />
+                <span>{selectValue == "bar" ? "柱状图" : "因子图"}</span>
+                <Icon type="down" style={{ marginBottom: -3, fontSize: 12 }} />
+              </div>
+            </Dropdown>
+          )}
+
           {isReload ? (
             <Tooltip placement="top" title="重新加载">
               <div className="sync-container">

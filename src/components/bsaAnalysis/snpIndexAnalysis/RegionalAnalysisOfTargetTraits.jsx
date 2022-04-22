@@ -167,8 +167,9 @@ class RegionalAnalysisOfTargetTraits extends Component {
             checkedList: checkedList
           });
         }
-        const expre_file = res.data.candidate_region_file;
-        const table_data = expre_file.show_data || [];
+        const snp_index_file = res.data.snp_index_file;
+        const zip_file = res.data.expre_file.zip_file;
+        const table_data = res.data.candidate_region_file.show_data || [];
         const originalResponse = dataReorganization(table_data);
         let new_jmap = deepcopy(res.data.jmap);
         if (rnumber == "origin") {
@@ -177,7 +178,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
         }
         this.setState(
           {
-            xls_url: expre_file.down_link || "",
+            xls_url: res.data.candidate_region_file.down_link || "",
             loading: false,
             reSet: true,
             columns: originalResponse.columns,
@@ -185,7 +186,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            snp_index_file: res.data.circos_png,
+            snp_index_file: snp_index_file,
+            zip_file: zip_file,
             isSpin: false,
             set_param: new_jmap,
             type: new_jmap.start ? "custom" : "default"
@@ -317,7 +319,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
       snp_index_file,
       record_list,
       isSpin,
-      type
+      type,
+      zip_file
     } = this.state;
     return (
       <div className="analysis-container">
@@ -400,6 +403,19 @@ class RegionalAnalysisOfTargetTraits extends Component {
                     dataSource={dataSource}
                     loading={loading}
                   />
+                  <div style={{ position: "relative", top: -150 }}>
+                    <a
+                      onClick={() => {
+                        if (zip_file) {
+                          window.location.href = zip_file;
+                        } else {
+                          message.error("暂无！");
+                        }
+                      }}
+                    >
+                      点击下载文件
+                    </a>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

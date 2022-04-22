@@ -1,5 +1,6 @@
 import React, { Component } from "react";
-import { Select, Input, Icon, Radio, message } from "antd";
+import { Select, Input, Icon, Radio, message, Checkbox, Slider } from "antd";
+import SelectedIcon from "../analysisCommon/SelectedIconComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import api from "../../../fetch/bsaAnalysisApi";
 
@@ -15,6 +16,19 @@ const api_obj = {
   snpIndexDistribution: api.snpIndexCalc,
   regionalAnalysisOfTargetTraits: api.snpIndexCalc
 };
+
+const iconSelectedArr = [
+  {
+    icon: "icon-g_histogram",
+    iconActive: "icon-histogram",
+    name: "垂直柱状图"
+  },
+  {
+    icon: "icon-g_cluster",
+    iconActive: "icon-cluster",
+    name: "水平柱状图"
+  }
+];
 
 const renderOptionMethod = tableOptions => {
   return tableOptions.map((item, index) => {
@@ -125,6 +139,76 @@ class BsaRadioComponent extends Component {
   }
 }
 
+class SelectIconArrComponent extends Component {
+  render() {
+    const { selected, title } = this.props;
+    return (
+      <div
+        className="form-details"
+        style={{ paddingTop: 10, paddingBottom: 10 }}
+      >
+        <span className="form-label" style={{ position: "relative", top: -5 }}>
+          {title}
+        </span>
+        <div className="form-element">
+          <SelectedIcon
+            selectClick={this.props.selectClick}
+            selected={selected}
+            iconSelectedArr={iconSelectedArr}
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
+class CheckboxChartComponent extends Component {
+  render() {
+    const { value, title } = this.props;
+    return (
+      <div className="form-details">
+        <span className="form-label">{title}</span>
+        <div className="form-element">
+          <Checkbox
+            onChange={e => this.props.onChangeCheck(e.target.checked)}
+            checked={value}
+          >
+            显示数值
+          </Checkbox>
+        </div>
+      </div>
+    );
+  }
+}
+
+class SliderChartComponent extends Component {
+  render() {
+    const { title, max, min, step, value } = this.props;
+    return (
+      <div
+        className="form-details"
+        style={{ paddingTop: 5, paddingBottom: 10 }}
+      >
+        <span className="form-label">{title}</span>
+        <div className="form-element">
+          <Slider
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onChange={value => this.props.transparencyChange(value)}
+            style={{
+              width: 220,
+              position: "relative",
+              top: 10
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
 const getRecordList = async (project_id, callBack) => {
   const chapter =
     chapter_obj[
@@ -169,6 +253,9 @@ export {
   InputBsaComponent,
   ButtonBsa,
   BsaRadioComponent,
+  SelectIconArrComponent,
+  CheckboxChartComponent,
+  SliderChartComponent,
   getRecordList,
   getAnalysisDetails
 };
