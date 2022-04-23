@@ -1686,7 +1686,7 @@ class TargetRegionGeneKegg extends Component {
                     />
                     <InputBsaComponent
                       {...{
-                        title: "KEGG Pathway数目",
+                        title: "Pathway数目",
                         type: "number",
                         value: set_param.topN,
                         placeholder: "取值范围[1,50] 默认50",
