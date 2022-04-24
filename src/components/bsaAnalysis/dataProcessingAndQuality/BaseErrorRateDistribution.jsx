@@ -68,7 +68,7 @@ class BaseErrorRateDistribution extends Component {
         x_text_size: 12,
         x_text_font: "Arial",
         x_text_color: "#000000",
-        x_text_rotate: "90"
+        x_text_rotate: -45
       },
       yAxisSet: {
         y_title: "",
@@ -211,7 +211,8 @@ class BaseErrorRateDistribution extends Component {
             color: xAxisSet.x_text_color,
             fontSize: xAxisSet.x_text_size,
             fontFamily: xAxisSet.x_text_font
-          }
+          },
+          rotation: xAxisSet.x_text_rotate
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
@@ -257,14 +258,25 @@ class BaseErrorRateDistribution extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
-    this.diffStatsCharts.update({
-      yAxis: {
-        gridLineWidth: value ? 1 : 0
-      },
-      xAxis: {
-        gridLineWidth: value ? 1 : 0
-      }
-    });
+    if (name == "x_text_rotate") {
+      this.diffStatsCharts.update({
+        xAxis: {
+          labels: {
+            rotation: value
+          }
+        }
+      });
+    } else {
+      this.diffStatsCharts.update({
+        yAxis: {
+          gridLineWidth: value ? 1 : 0
+        },
+        xAxis: {
+          gridLineWidth: value ? 1 : 0
+        }
+      });
+    }
+
     this.forceUpdate();
   };
 
@@ -652,11 +664,22 @@ class BaseErrorRateDistribution extends Component {
                           text_size="x_text_size"
                           type="tag"
                           rotateValue={xAxisSet.x_text_rotate}
+                          isRotate={true}
+                          isOtherRotate={[
+                            -90, -60, -45, -30, 0, 30, 45, 60, 90
+                          ]}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}
                           selecteOtherChange={(value, type, key) => {
                             this.formValueChange(value, key, "xAxisSet", type);
                           }}
+                          selectChartChange={value =>
+                            this.selectChartChange(
+                              value,
+                              "xAxisSet",
+                              "x_text_rotate"
+                            )
+                          }
                         />
                       </div>
                     </Panel>

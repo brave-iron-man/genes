@@ -125,7 +125,7 @@ class BaseContentDistribution extends Component {
         x_text_size: 12,
         x_text_font: "Arial",
         x_text_color: "#000000",
-        x_text_rotate: "90"
+        x_text_rotate: -45
       },
       yAxisSet: {
         y_title: "",
@@ -926,7 +926,7 @@ class BaseContentDistribution extends Component {
                               }
                             />
                             <IconFontSymbol
-                              icon={"icon-add_group"}
+                              icon="icon-add_group"
                               iconClass="icon-new-svg"
                               onClick={() => this.modalContent(true)}
                             />
@@ -1032,6 +1032,9 @@ class BaseContentDistribution extends Component {
                           color_button={"color-button-xAxis-text"}
                           type="tag"
                           isRotate={true}
+                          isOtherRotate={[
+                            -90, -60, -45, -30, 0, 30, 45, 60, 90
+                          ]}
                           rotateValue={xAxisSet.x_text_rotate}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}

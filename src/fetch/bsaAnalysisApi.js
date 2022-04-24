@@ -24,5 +24,6 @@ export default {
   snpIndexPlot: "bsa/snpIndexPlot/",
   snpIndexTarget: "bsa/snpIndexTarget/",
   targetRegionGo: "bsa/targetRegionGo/",
-  targetRegionKegg: "bsa/targetRegionKegg/"
+  targetRegionKegg: "bsa/targetRegionKegg/",
+  gpsCalc: "bsa/gpsCalc/"
 };

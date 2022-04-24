@@ -11,7 +11,8 @@ const chapter_obj = {
   regionalAnalysisOfTargetTraits:
     "5_snpIndex/5.3_snpIndexTarget-snpIndexTarget",
   targetRegionGeneGo: "5_snpIndex/5.4_targetRegionGo-targetRegionGo",
-  targetRegionGeneKegg: "5_snpIndex/5.5_targetRegionKegg-targetRegionKegg"
+  targetRegionGeneKegg: "5_snpIndex/5.5_targetRegionKegg-targetRegionKegg",
+  gpsCalculation: "7_gps/7.1_gpsCalc-gpsCalc"
 };
 
 const exportArr = ["png", "pdf"];

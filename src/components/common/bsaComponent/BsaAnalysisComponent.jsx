@@ -17,19 +17,6 @@ const api_obj = {
   regionalAnalysisOfTargetTraits: api.snpIndexCalc
 };
 
-const iconSelectedArr = [
-  {
-    icon: "icon-g_histogram",
-    iconActive: "icon-histogram",
-    name: "垂直柱状图"
-  },
-  {
-    icon: "icon-g_cluster",
-    iconActive: "icon-cluster",
-    name: "水平柱状图"
-  }
-];
-
 const renderOptionMethod = tableOptions => {
   return tableOptions.map((item, index) => {
     return (
@@ -141,7 +128,7 @@ class BsaRadioComponent extends Component {
 
 class SelectIconArrComponent extends Component {
   render() {
-    const { selected, title } = this.props;
+    const { selected, title, iconSelectedArr } = this.props;
     return (
       <div
         className="form-details"
@@ -209,6 +196,69 @@ class SliderChartComponent extends Component {
   }
 }
 
+class SliderChartInputComponent extends Component {
+  render() {
+    const { title, min, max, step, value } = this.props;
+    return (
+      <div>
+        <div
+          className="form-details"
+          style={{ display: "flex", alignItems: "center" }}
+        >
+          <span className="form-label">{title}</span>
+          <div className="form-element">
+            <Slider
+              min={min}
+              max={max}
+              step={step}
+              value={value}
+              onChange={value => this.props.transparencyChange(value)}
+              style={{
+                width: 220,
+                margin: 0
+              }}
+            />
+          </div>
+        </div>
+
+        <div
+          className="form-details"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            padding: 0,
+            position: "relative",
+            top: "-10px"
+          }}
+        >
+          <span className="form-label"></span>
+          <div
+            className="form-element"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              fontWeight: 300
+            }}
+          >
+            <span>{min}</span>
+            <Input
+              style={{
+                width: "52px",
+                marginLeft: "75px",
+                marginRight: "75px",
+                textAlign: "center"
+              }}
+              disabled={true}
+              value={value}
+            />
+            <span>{max}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
 const getRecordList = async (project_id, callBack) => {
   const chapter =
     chapter_obj[
@@ -256,6 +306,7 @@ export {
   SelectIconArrComponent,
   CheckboxChartComponent,
   SliderChartComponent,
+  SliderChartInputComponent,
   getRecordList,
   getAnalysisDetails
 };

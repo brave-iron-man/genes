@@ -137,14 +137,13 @@ class DataSorting extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="数据整理表"
+                    title="下机数据统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="数据整理表"
                     downloadOptions={[
                       {
                         down_format: "xls",

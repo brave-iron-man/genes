@@ -94,6 +94,9 @@ const AsyncTargetRegionGeneGo = asyncProcessComponent(() =>
 const AsyncTargetRegionGeneKegg = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/snpIndexAnalysis/TargetRegionGeneKegg")
 );
+const AsyncGPScalculation = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/gpsAnalysis/GPScalculation")
+);
 
 class BsaAnalysisProcessRouter extends React.Component {
   render() {
@@ -228,6 +231,11 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/snpIndexAnalysis/targetRegionGeneKegg"
           exact
           component={AsyncTargetRegionGeneKegg}
+        />
+        <Route
+          path="/bsaAnalysisProcess/gpsAnalysis/gpsCalculation"
+          exact
+          component={AsyncGPScalculation}
         />
       </Switch>
     );

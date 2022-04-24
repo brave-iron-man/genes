@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message, Select } from "antd";
 import Highcharts from "highcharts";
+import Highcharts3D from "highcharts/highcharts-3d";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -18,6 +19,7 @@ import {
   debounce,
   dataReorganization
 } from "../../../utils/tableMethods";
+import { SelectIconArrComponent } from "../../common/bsaComponent/BsaAnalysisComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   IconFoldComponent,
@@ -34,6 +36,7 @@ import {
 } from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/bsaAnalysisApi";
 import $ from "jquery";
+Highcharts3D(Highcharts);
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -53,6 +56,23 @@ const exportArr = [
     type: "svg"
   }
 ];
+const iconSelectedArr = [
+  {
+    icon: "icon-g_pie_chart",
+    iconActive: "icon-pie_chart",
+    name: "饼图"
+  },
+  {
+    icon: "icon-g_circular_graph1",
+    iconActive: "icon-circular_graph1",
+    name: "圆环图"
+  },
+  {
+    icon: "icon-g_3d_pie_chart",
+    iconActive: "icon-3d_pie_chart",
+    name: "3D饼图"
+  }
+];
 
 class InDelnotes extends Component {
   constructor(props) {
@@ -64,7 +84,8 @@ class InDelnotes extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       chartSet: {
-        color_name: "first_color"
+        color_name: "first_color",
+        type: "one"
       },
       themeSet: {
         main_title: "",
@@ -88,7 +109,9 @@ class InDelnotes extends Component {
       columns: [],
       dataSource: [],
       columns_backend: [],
-      originalData: []
+      originalData: [],
+      selected: [true, false, false],
+      selectedValue: ["one", "two", "three"]
     };
   }
 
@@ -200,20 +223,35 @@ class InDelnotes extends Component {
   };
 
   drawChart = () => {
-    const { themeSet, drawType, variant_chart, exon_chart, category_color } =
-      this.state;
+    const {
+      themeSet,
+      drawType,
+      variant_chart,
+      exon_chart,
+      category_color,
+      chartSet
+    } = this.state;
     let colors = [];
     category_color.forEach(item => {
       colors.push(item.color);
     });
     let plot_data = drawType == "variant" ? variant_chart : exon_chart;
     this.diffStatsCharts = Highcharts.chart("highcharts-chart", {
-      chart: {
-        plotBackgroundColor: null,
-        plotBorderWidth: null,
-        plotShadow: false,
-        type: "pie"
-      },
+      chart:
+        chartSet.type == "one"
+          ? {
+              type: "pie"
+            }
+          : chartSet.type == "two"
+          ? { spacing: [40, 0, 40, 0] }
+          : {
+              type: "pie",
+              options3d: {
+                enabled: true,
+                alpha: 45,
+                beta: 0
+              }
+            },
       colors: colors,
       title: {
         text: themeSet.main_title,
@@ -232,26 +270,27 @@ class InDelnotes extends Component {
       },
       plotOptions: {
         pie: {
+          depth: 30,
           allowPointSelect: true,
           cursor: "pointer",
           dataLabels: {
             enabled: true,
             format: "<b>{point.name}</b>: {point.percentage:.1f} %"
-            // style: {
-            //   color:
-            //     (Highcharts.theme && Highcharts.theme.contrastTextColor) ||
-            //     "black"
-            // }
           }
         }
       },
-      series: [
-        {
-          name: "value",
-          colorByPoint: true,
-          data: plot_data
-        }
-      ]
+      series:
+        chartSet.type == "two"
+          ? [
+              {
+                type: "pie",
+                innerSize: "60%",
+                name: "value",
+                colorByPoint: true,
+                data: plot_data
+              }
+            ]
+          : [{ name: "value", colorByPoint: true, data: plot_data }]
     });
   };
 
@@ -420,6 +459,23 @@ class InDelnotes extends Component {
       }
     );
   };
+  selectClick = index => {
+    let { selected, selectedValue, chartSet } = this.state;
+    for (let i = 0; i < selected.length; i++) {
+      selected[i] = false;
+    }
+    selected[index] = true;
+    chartSet.type = selectedValue[selected.indexOf(true)];
+    this.setState(
+      {
+        selected,
+        chartSet
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
 
   render() {
     const {
@@ -438,7 +494,8 @@ class InDelnotes extends Component {
       dataSource,
       columns,
       reSet,
-      xls_url
+      xls_url,
+      selected
     } = this.state;
     return (
       <div className="analysis-container">
@@ -606,11 +663,17 @@ class InDelnotes extends Component {
                               }
                             />
                             <IconFontSymbol
-                              icon={"icon-add_group"}
+                              icon="icon-add_group"
                               iconClass="icon-new-svg"
                               onClick={() => this.modalContent(true)}
                             />
                           </div>
+                          <SelectIconArrComponent
+                            title="图表类型"
+                            selected={selected}
+                            iconSelectedArr={iconSelectedArr}
+                            selectClick={this.selectClick}
+                          />
                         </div>
                       </div>
                     </Panel>

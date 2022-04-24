@@ -46,6 +46,18 @@ import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const iconSelectedArr = [
+  {
+    icon: "icon-g_histogram",
+    iconActive: "icon-histogram",
+    name: "垂直柱状图"
+  },
+  {
+    icon: "icon-g_cluster",
+    iconActive: "icon-cluster",
+    name: "水平柱状图"
+  }
+];
 
 class TargetRegionGeneKegg extends Component {
   constructor(props) {
@@ -1744,7 +1756,7 @@ class TargetRegionGeneKegg extends Component {
                                 }
                               />
                               <IconFontSymbol
-                                icon={"icon-add_group"}
+                                icon="icon-add_group"
                                 iconClass="icon-new-svg"
                                 onClick={() => this.modalContent(true)}
                               />
@@ -1752,6 +1764,7 @@ class TargetRegionGeneKegg extends Component {
                             <SelectIconArrComponent
                               title="图表类型"
                               selected={selected}
+                              iconSelectedArr={iconSelectedArr}
                               selectClick={this.selectClick}
                             />
                             <CheckboxChartComponent
@@ -1768,14 +1781,7 @@ class TargetRegionGeneKegg extends Component {
                             <SelectComponent
                               labelName="条形间距"
                               selectOptionsArr={[
-                                "0.1",
-                                "0.2",
-                                "0.3",
-                                "0.4",
-                                "0.5",
-                                "0.6",
-                                "0.7",
-                                "0.8"
+                                0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8
                               ]}
                               value={chartSet.bar_padding}
                               selectChartChange={value =>

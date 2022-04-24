@@ -18,6 +18,7 @@ import {
   valueArr,
   SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
+import { SliderChartInputComponent } from "../../common/bsaComponent/BsaAnalysisComponent";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
@@ -57,7 +58,8 @@ class MutationSpectrum extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       chartSet: {
-        color_name: "first_color"
+        color_name: "first_color",
+        rect_width: 450
       },
       themeSet: {
         main_title: "",
@@ -200,6 +202,7 @@ class MutationSpectrum extends Component {
       margin,
       plot_data,
       category_color,
+      chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
@@ -217,6 +220,7 @@ class MutationSpectrum extends Component {
       borderHeight = 20,
       rightRectWidth = 30,
       legendSize = 15;
+    width = chartSet.rect_width + margin.left + margin.right;
     plot_data.forEach(item => {
       item.series.forEach(data => {
         legendArr_other.push(data.name);
@@ -556,7 +560,7 @@ class MutationSpectrum extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
-    this.resizeChange("color_name");
+    this.resizeChange(name == "color_name" ? "color_name" : "");
     this.forceUpdate();
   };
 
@@ -876,11 +880,25 @@ class MutationSpectrum extends Component {
                               }
                             />
                             <IconFontSymbol
-                              icon={"icon-add_group"}
+                              icon="icon-add_group"
                               iconClass="icon-new-svg"
                               onClick={() => this.modalContent(true)}
                             />
                           </div>
+                          <SliderChartInputComponent
+                            min={200}
+                            max={1000}
+                            step={10}
+                            title="图表宽度"
+                            value={chartSet.rect_width}
+                            transparencyChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "rect_width"
+                              )
+                            }
+                          />
                         </div>
                       </div>
                     </Panel>

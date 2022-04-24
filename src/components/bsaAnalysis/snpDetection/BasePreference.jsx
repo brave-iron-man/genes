@@ -18,8 +18,10 @@ import {
   coloArr,
   valueArr,
   SelectIconColumnComponent,
-  CheckboxComponent
+  CheckboxComponent,
+  SelectComponent
 } from "../../common/analysisCommon/FormComponent";
+import { SelectIconArrComponent } from "../../common/bsaComponent/BsaAnalysisComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
@@ -59,7 +61,9 @@ class BasePreference extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       chartSet: {
         color_name: "first_color",
-        add_grid: true
+        add_grid: true,
+        type: "v",
+        bar_padding: 0.2
       },
       themeSet: {
         main_title: "",
@@ -103,7 +107,9 @@ class BasePreference extends Component {
       series: [],
       category_color: [],
       modalVisible: false,
-      old_obj: {}
+      old_obj: {},
+      selected: [true, false],
+      selectedValue: ["v", "h"]
     };
   }
 
@@ -205,7 +211,7 @@ class BasePreference extends Component {
     });
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
-        type: "column"
+        type: chartSet.type == "v" ? "column" : "bar"
       },
       colors: colors,
       credits: { enabled: false },
@@ -268,12 +274,28 @@ class BasePreference extends Component {
         tickColor: "#666"
       },
       plotOptions: {
-        column: {
-          stacking: "normal",
-          dataLabels: {
-            enabled: false
-          }
-        }
+        column:
+          chartSet.type == "v"
+            ? {
+                stacking: "normal",
+                pointPadding: chartSet.bar_padding,
+                groupPadding: 0,
+                borderWidth: 0,
+                dataLabels: {
+                  enabled: false
+                }
+              }
+            : null,
+
+        series:
+          chartSet.type == "h"
+            ? {
+                stacking: "normal",
+                pointPadding: chartSet.bar_padding,
+                groupPadding: 0,
+                borderWidth: 0
+              }
+            : null
       },
       legend: {
         enabled: true,
@@ -310,6 +332,8 @@ class BasePreference extends Component {
     if (obj_name === "chartSet") {
       if (name === "color_name") {
         this.resizeChange("color_name");
+      } else if (name == "bar_padding") {
+        this.resizeChange();
       } else {
         this.diffStatsCharts.update({
           yAxis: {
@@ -556,6 +580,24 @@ class BasePreference extends Component {
     );
   };
 
+  selectClick = index => {
+    let { selected, selectedValue, chartSet } = this.state;
+    for (let i = 0; i < selected.length; i++) {
+      selected[i] = false;
+    }
+    selected[index] = true;
+    chartSet.type = selectedValue[selected.indexOf(true)];
+    this.setState(
+      {
+        selected,
+        chartSet
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -571,7 +613,8 @@ class BasePreference extends Component {
       modalVisible,
       category_color,
       old_obj,
-      resetColor
+      resetColor,
+      selected
     } = this.state;
     return (
       <div className="analysis-container">
@@ -699,11 +742,16 @@ class BasePreference extends Component {
                               }
                             />
                             <IconFontSymbol
-                              icon={"icon-add_group"}
+                              icon="icon-add_group"
                               iconClass="icon-new-svg"
                               onClick={() => this.modalContent(true)}
                             />
                           </div>
+                          <SelectIconArrComponent
+                            title="图表类型"
+                            selected={selected}
+                            selectClick={this.selectClick}
+                          />
                           <CheckboxComponent
                             labelName="图表样式"
                             checkboxName="添加网格线"
@@ -713,6 +761,20 @@ class BasePreference extends Component {
                                 value,
                                 "chartSet",
                                 "add_grid"
+                              )
+                            }
+                          />
+                          <SelectComponent
+                            labelName="条形间距"
+                            selectOptionsArr={[
+                              0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8
+                            ]}
+                            value={chartSet.bar_padding}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "bar_padding"
                               )
                             }
                           />

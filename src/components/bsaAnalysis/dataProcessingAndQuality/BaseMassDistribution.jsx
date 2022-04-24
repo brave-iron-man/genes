@@ -73,7 +73,7 @@ class BaseMassDistribution extends Component {
         x_title_color: "#000000",
         x_text_size: 12,
         x_text_font: "Arial",
-        x_text_rotate: "90",
+        x_text_rotate: -45,
         x_text_color: "#000000"
       },
       yAxisSet: {
@@ -728,6 +728,9 @@ class BaseMassDistribution extends Component {
                           type="tag"
                           isRotate={true}
                           rotateValue={xAxisSet.x_text_rotate}
+                          isOtherRotate={[
+                            -90, -60, -45, -30, 0, 30, 45, 60, 90
+                          ]}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}
                           selecteOtherChange={(value, type, key) => {

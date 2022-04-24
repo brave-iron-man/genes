@@ -23,7 +23,8 @@ import {
   CheckboxComponent,
   coloArr,
   valueArr,
-  SelectIconColumnComponent
+  SelectIconColumnComponent,
+  SelectComponent
 } from "../../common/analysisCommon/FormComponent";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -66,7 +67,8 @@ class InDelLengthDistribution extends Component {
       chartSet: {
         add_grid: true,
         line_color: "#1759e8",
-        color_name: "first_color"
+        color_name: "first_color",
+        bar_padding: 0.8
       },
       themeSet: {
         main_title: "",
@@ -330,6 +332,13 @@ class InDelLengthDistribution extends Component {
           }
         }
       },
+      plotOptions: {
+        column: {
+          pointPadding: chartSet.bar_padding,
+          groupPadding: 0,
+          borderWidth: 0
+        }
+      },
       series: chart_data
     });
   };
@@ -338,6 +347,14 @@ class InDelLengthDistribution extends Component {
     this.state[obj_name][name] = value;
     if (name === "color_name") {
       this.resizeChange("color_name");
+    } else if (name == "bar_padding") {
+      this.diffStatsCharts.update({
+        plotOptions: {
+          column: {
+            pointPadding: value
+          }
+        }
+      });
     } else {
       this.diffStatsCharts.update({
         yAxis: {
@@ -793,7 +810,7 @@ class InDelLengthDistribution extends Component {
                               }
                             />
                             <IconFontSymbol
-                              icon={"icon-add_group"}
+                              icon="icon-add_group"
                               iconClass="icon-new-svg"
                               onClick={() => this.modalContent(true)}
                             />
@@ -807,6 +824,20 @@ class InDelLengthDistribution extends Component {
                                 value,
                                 "chartSet",
                                 "add_grid"
+                              )
+                            }
+                          />
+                          <SelectComponent
+                            labelName="条形间距"
+                            selectOptionsArr={[
+                              0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8
+                            ]}
+                            value={chartSet.bar_padding}
+                            selectChartChange={value =>
+                              this.selectChartChange(
+                                value,
+                                "chartSet",
+                                "bar_padding"
                               )
                             }
                           />

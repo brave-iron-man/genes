@@ -340,6 +340,20 @@ const BsaAnalysisProcessRouters = [
         selected: false
       }
     ]
+  },
+  {
+    path: "/gpsAnalysis",
+    name: "GPS分析",
+    key: "gpsAnalysis",
+    icon: "icon-SNPindex",
+    childRoutes: [
+      {
+        path: "/gpsCalculation",
+        name: "GPS计算",
+        key: "gpsCalculation",
+        selected: false
+      }
+    ]
   }
 ];
 

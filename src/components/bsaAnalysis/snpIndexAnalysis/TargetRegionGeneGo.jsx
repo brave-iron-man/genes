@@ -1743,7 +1743,7 @@ class TargetRegionGeneGo extends Component {
                                 }
                               />
                               <IconFontSymbol
-                                icon={"icon-add_group"}
+                                icon="icon-add_group"
                                 iconClass="icon-new-svg"
                                 onClick={() => this.modalContent(true)}
                               />
@@ -1767,14 +1767,7 @@ class TargetRegionGeneGo extends Component {
                             <SelectComponent
                               labelName="条形间距"
                               selectOptionsArr={[
-                                "0.1",
-                                "0.2",
-                                "0.3",
-                                "0.4",
-                                "0.5",
-                                "0.6",
-                                "0.7",
-                                "0.8"
+                                0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8
                               ]}
                               value={chartSet.bar_padding}
                               selectChartChange={value =>
