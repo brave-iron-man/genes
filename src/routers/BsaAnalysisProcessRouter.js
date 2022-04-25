@@ -94,8 +94,14 @@ const AsyncTargetRegionGeneGo = asyncProcessComponent(() =>
 const AsyncTargetRegionGeneKegg = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/snpIndexAnalysis/TargetRegionGeneKegg")
 );
+const AsyncEDcalculation = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/edAnalysis/EDcalculation")
+);
 const AsyncGPScalculation = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/gpsAnalysis/GPScalculation")
+);
+const AsyncGPSdistribution = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/gpsAnalysis/GPSdistribution")
 );
 
 class BsaAnalysisProcessRouter extends React.Component {
@@ -233,9 +239,19 @@ class BsaAnalysisProcessRouter extends React.Component {
           component={AsyncTargetRegionGeneKegg}
         />
         <Route
+          path="/bsaAnalysisProcess/edAnalysis/edCalculation"
+          exact
+          component={AsyncEDcalculation}
+        />
+        <Route
           path="/bsaAnalysisProcess/gpsAnalysis/gpsCalculation"
           exact
           component={AsyncGPScalculation}
+        />
+        <Route
+          path="/bsaAnalysisProcess/gpsAnalysis/gpsDistribution"
+          exact
+          component={AsyncGPSdistribution}
         />
       </Switch>
     );

@@ -9,12 +9,14 @@ const chapter_obj = {
   snpIndexDistribution: "snpIndexCalc",
   regionalAnalysisOfTargetTraits: "snpIndexCalc",
   targetRegionGeneGo: "snpIndexTarget",
-  targetRegionGeneKegg: "snpIndexTarget"
+  targetRegionGeneKegg: "snpIndexTarget",
+  gpsDistribution: "gpsCalc"
 };
 
 const api_obj = {
   snpIndexDistribution: api.snpIndexCalc,
-  regionalAnalysisOfTargetTraits: api.snpIndexCalc
+  regionalAnalysisOfTargetTraits: api.snpIndexCalc,
+  gpsDistribution: api.gpsCalc
 };
 
 const renderOptionMethod = tableOptions => {

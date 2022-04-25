@@ -9,6 +9,7 @@ import {
   ColpickComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
+import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { perBaseQuality_data } from "../../../utils/collapseData";
@@ -16,7 +17,6 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import store from "../../../redux/config/Store";
-import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import {
   StorageReport,
   storageRequest
@@ -28,20 +28,6 @@ highchartsMore(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const long_chapter = "1_rawDataQC/1.3_perBaseQuality";
-const exportArr = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 pdf",
-    type: "pdf"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
-  }
-];
 
 class BaseMassDistribution extends Component {
   constructor(props) {
@@ -555,6 +541,7 @@ class BaseMassDistribution extends Component {
       isFold,
       activeKey
     } = this.state;
+    console.log(selectArr);
     return (
       <div className="analysis-container">
         <SNPHeaderComponent
@@ -581,17 +568,18 @@ class BaseMassDistribution extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
-                  <AnalysisRecordComponentNot
-                    {...{
-                      exportFile: this.exportFile,
-                      exportArr: exportArr,
-                      selectValue: selectValue,
-                      groupSelectMethod: this.groupSelectMethod,
-                      selectArr: selectArr
-                    }}
-                  />
-                </div>
+                <BsaRecordComponent
+                  {...{
+                    isGroup: true,
+                    recordDisabled: true,
+                    isDownload: true,
+                    isChart: true,
+                    exportFile: this.exportFile,
+                    groupArr: selectArr,
+                    groupValue: selectValue,
+                    groupSelectMethod: this.groupSelectMethod
+                  }}
+                />
                 <div className="project-overview-other chart-container">
                   <div
                     className="charts"

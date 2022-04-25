@@ -342,6 +342,20 @@ const BsaAnalysisProcessRouters = [
     ]
   },
   {
+    path: "/edAnalysis",
+    name: "ED分析",
+    key: "edAnalysis",
+    icon: "icon-SNPindex",
+    childRoutes: [
+      {
+        path: "/edCalculation",
+        name: "ED计算",
+        key: "edCalculation",
+        selected: false
+      }
+    ]
+  },
+  {
     path: "/gpsAnalysis",
     name: "GPS分析",
     key: "gpsAnalysis",
@@ -351,6 +365,12 @@ const BsaAnalysisProcessRouters = [
         path: "/gpsCalculation",
         name: "GPS计算",
         key: "gpsCalculation",
+        selected: false
+      },
+      {
+        path: "/gpsDistribution",
+        name: "GPS分布",
+        key: "gpsDistribution",
         selected: false
       }
     ]

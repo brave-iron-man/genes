@@ -68,12 +68,7 @@ class SNPindexDistribution extends Component {
         depth2: 5
       },
       record_list: [],
-      checkedList: [
-        { name: "Chr1", checked: false },
-        { name: "Chr2", checked: false },
-        { name: "Chr3", checked: false },
-        { name: "Chr4", checked: false }
-      ],
+      checkedList: [],
       snp_index_file: {}
     };
   }

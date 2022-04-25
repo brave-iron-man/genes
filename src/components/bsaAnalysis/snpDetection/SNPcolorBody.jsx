@@ -6,7 +6,7 @@ import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
 import {
@@ -19,16 +19,6 @@ import Zmage from "react-zmage";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const long_chapter = "1_rawDataQC/1.5_perSeqQuality";
-const exportArr = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 pdf",
-    type: "pdf"
-  }
-];
 
 class SNPcolorBody extends Component {
   constructor(props) {
@@ -42,7 +32,8 @@ class SNPcolorBody extends Component {
       img_data: "",
       png_url: "",
       pdf_url: "",
-      isFold: false
+      isFold: false,
+      image_file: {}
     };
   }
 
@@ -58,9 +49,7 @@ class SNPcolorBody extends Component {
       if (res.data && res.data.code === 2000) {
         let data = res.data.res;
         this.setState({
-          img_data: data.preview,
-          png_url: data.down_png,
-          pdf_url: data.down_pdf
+          image_file: data
         });
       } else {
         message.error(res.data.message);
@@ -81,7 +70,7 @@ class SNPcolorBody extends Component {
   storageButton = () => {};
 
   render() {
-    const { isFold, activeKey, img_data } = this.state;
+    const { isFold, activeKey, image_file } = this.state;
     return (
       <div className="analysis-container">
         <SNPHeaderComponent
@@ -108,18 +97,16 @@ class SNPcolorBody extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
-                  <AnalysisRecordComponent
-                    {...{
-                      recordBool: true,
-                      exportFile: this.exportFile,
-                      exportArr: exportArr
-                    }}
-                  />
-                </div>
+                <BsaRecordComponent
+                  {...{
+                    recordDisabled: true,
+                    isDownload: true,
+                    download_file: image_file
+                  }}
+                />
                 <div className="project-overview image-chart-container">
                   <Zmage
-                    src={img_data + `?key=${new Date().getTime()}`}
+                    src={image_file.preview + `?key=${new Date().getTime()}`}
                     style={{ width: "90%" }}
                   />
                 </div>

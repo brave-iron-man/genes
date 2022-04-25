@@ -1,0 +1,479 @@
+import React, { Component } from "react";
+import { Tabs, Icon, Collapse, message, Spin } from "antd";
+import { IconFont } from "../../common/IconFontComponent";
+import { customPanelStyle } from "../../../utils/utils";
+import { rawSummary_data } from "../../../utils/collapseData";
+import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
+import {
+  SelectBsaComponent,
+  InputBsaComponent,
+  ButtonBsa,
+  getRecordList,
+  getAnalysisDetails
+} from "../../common/bsaComponent/BsaAnalysisComponent";
+import {
+  checkBoxChangeMethod,
+  searchMethod,
+  debounce,
+  deepcopy
+} from "../../../utils/tableMethods";
+import api from "../../../fetch/bsaAnalysisApi";
+import store from "../../../redux/config/Store";
+import SortContainerChecked from "../../common/analysisCommon/SortContainerChecked";
+import arrayMove from "array-move";
+import Zmage from "react-zmage";
+import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
+
+const { TabPane } = Tabs;
+const { Panel } = Collapse;
+
+class SNPindexDistribution extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isSpin: false,
+      rnumber: "origin",
+      activeKey: "1",
+      project_id:
+        store.getState().bsaAnalysis.bsaAnalysis_data &&
+        store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
+      in_operation: false,
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false,
+      xls_url: "",
+      set_param: {
+        chrlist: "",
+        base_record: "origin",
+        window: 0,
+        step: 0
+      },
+      other_param: {
+        p1tag: "",
+        p2tag: "",
+        f1tag: "",
+        f2tag: "",
+        depth1: 5,
+        depth2: 5
+      },
+      origin_param: {
+        depth1: 5,
+        depth2: 5
+      },
+      record_list: [],
+      checkedList: [],
+      snp_index_file: {}
+    };
+  }
+
+  componentDidMount() {
+    const { project_id, rnumber } = this.state;
+    getRecordList(project_id, record_list => {
+      this.setState({
+        record_list: record_list
+      });
+    });
+    this.getData(rnumber);
+    this.getDetails("origin");
+  }
+
+  getDetails = rnumber => {
+    const { project_id, origin_param } = this.state;
+    getAnalysisDetails(project_id, rnumber, response => {
+      this.setState({
+        other_param:
+          rnumber == "origin" ? Object.assign(origin_param, response) : response
+      });
+    });
+  };
+
+  recordSelect = value => {
+    this.setState({
+      rnumber: value,
+      activeKey: "2"
+    });
+    this.getData(value);
+  };
+
+  deleteCallback = () => {
+    this.setState({
+      rnumber: "origin"
+    });
+    this.getData("origin");
+  };
+
+  getData = rnumber => {
+    const { project_id } = this.state;
+    this.setState({
+      isSpin: true
+    });
+    handleFetchGet(
+      `${api.snpIndexPlot}${project_id}${
+        rnumber == "origin" ? "" : "/" + rnumber
+      }`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        console.log(res.data);
+        return false;
+        const chrlist = res.data.jmap.chrlist,
+          checkedList = [];
+        if (rnumber == "origin") {
+          chrlist.forEach(item => {
+            let obj = {};
+            obj.name = item;
+            obj.checked = false;
+            checkedList.push(obj);
+          });
+          this.setState({
+            checkedList: checkedList
+          });
+        } else {
+          let arr = chrlist.split(",");
+          const checkedList = [];
+          arr.forEach(item => {
+            let obj = {};
+            obj.name = item;
+            obj.checked = true;
+            checkedList.push(obj);
+          });
+          this.state.checkedList.forEach(item => {
+            if (arr.indexOf(item.name) < 0) {
+              let obj = {};
+              obj.name = item.name;
+              obj.checked = false;
+              checkedList.push(obj);
+            }
+          });
+          this.setState({
+            checkedList: checkedList
+          });
+        }
+        let new_jmap = deepcopy(res.data.jmap);
+        if (rnumber == "origin") {
+          new_jmap.chrlist = "";
+        }
+        this.setState({
+          snp_index_file: res.data.snp_index_file,
+          isSpin: false,
+          set_param: new_jmap
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  elementChange = (value, element_name) => {
+    const set_param = this.state.set_param;
+    set_param[element_name] = value;
+    if (element_name == "base_record") {
+      this.getDetails(value);
+    }
+    this.setState({
+      set_param: set_param
+    });
+  };
+
+  onSortEnd = ({ oldIndex, newIndex }) => {
+    const { checkedList } = this.state;
+    this.setState({
+      checkedList: arrayMove(checkedList, oldIndex, newIndex)
+    });
+  };
+
+  checkElementChange = (e, name) => {
+    const { checkedList } = this.state;
+    const checked = e.target.checked;
+    checkedList.forEach(item => {
+      if (item.name == name) {
+        item.checked = checked;
+      }
+    });
+    this.setState({
+      checkedList: checkedList
+    });
+  };
+
+  submitClick = () => {
+    const { checkedList, set_param, project_id } = this.state;
+    let chrlist = [];
+    checkedList.forEach(item => {
+      if (item.checked) {
+        chrlist.push(item.name);
+      }
+    });
+    set_param.chrlist = chrlist.toString();
+    this.setState({
+      in_operation: true
+    });
+    handleFetchPostJson(`${api.snpIndexPlot}${project_id}`, {
+      jmap: set_param
+    }).then(res => {
+      if (res.data.code === 2000) {
+        message.success("分析已提交请稍后查看！");
+        this.setState({
+          in_operation: false
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  render() {
+    const {
+      activeKey,
+      project_id,
+      in_operation,
+      set_param,
+      other_param,
+      rnumber,
+      snp_index_file,
+      record_list,
+      isSpin
+    } = this.state;
+    return (
+      <div className="analysis-container">
+        <SNPHeaderComponent
+          firstTitle="SNPindex分析"
+          secondTitle="SNPindex分布"
+        />
+        <div className="analysis-process-content">
+          <div className="left-process-content">
+            <Tabs defaultActiveKey="firstTab">
+              <TabPane
+                tab={
+                  <span>
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
+                    图(Figures)
+                  </span>
+                }
+                key="firstTab"
+              >
+                <BsaRecordComponent
+                  {...{
+                    isReload: true,
+                    isDownload: true,
+                    rnumber: rnumber,
+                    project_id: project_id,
+                    recordSelect: this.recordSelect,
+                    download_file: snp_index_file,
+                    deleteCallback: this.deleteCallback
+                  }}
+                />
+                <div className="project-overview image-chart-container">
+                  {isSpin ? (
+                    <div className="charts" style={{ paddingTop: "25%" }}>
+                      <Spin size="large" tip="loading" />
+                    </div>
+                  ) : (
+                    <Zmage
+                      src={
+                        snp_index_file.preview + `?key=${new Date().getTime()}`
+                      }
+                      style={{ width: "100%", marginTop: "20px" }}
+                    />
+                  )}
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+          <div className="right-process-content">
+            <Tabs
+              activeKey={activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
+              <TabPane tab="图表说明" key="1">
+                <div className="right-process-overview">
+                  <CollapseComponent
+                    collapseData={rawSummary_data}
+                    isTrans={true}
+                  />
+                </div>
+              </TabPane>
+              <TabPane tab="分析设置" key="2">
+                <div className="right-process-overview">
+                  <div className="bsa-set-container">
+                    <SelectBsaComponent
+                      {...{
+                        title: "SNPindex计算结果",
+                        selectArr: record_list,
+                        value: set_param.base_record,
+                        element_name: "base_record",
+                        otherSelectWidth: true,
+                        elementChange: this.elementChange
+                      }}
+                    />
+                    <InputBsaComponent
+                      {...{
+                        title: "野生亲本",
+                        value: other_param.p1tag,
+                        disabled: true
+                      }}
+                    />
+                    <InputBsaComponent
+                      {...{
+                        title: "突变亲本",
+                        value: other_param.p2tag,
+                        disabled: true
+                      }}
+                    />
+                    <InputBsaComponent
+                      {...{
+                        title: "野生子代混池",
+                        value: other_param.f1tag,
+                        disabled: true
+                      }}
+                    />
+                    <InputBsaComponent
+                      {...{
+                        title: "突变子代混池",
+                        value: other_param.f2tag,
+                        disabled: true
+                      }}
+                    />
+                    <InputBsaComponent
+                      {...{
+                        title: "亲本深度",
+                        value: other_param.depth1,
+                        disabled: true
+                      }}
+                    />
+                    <InputBsaComponent
+                      {...{
+                        title: "子代深度",
+                        value: other_param.depth2,
+                        disabled: true
+                      }}
+                    />
+                    <div className="bsa-sort-container">
+                      <div className="left-name">展示的染色体</div>
+                      <div className="right-sort">
+                        <SortContainerChecked
+                          arr={this.state.checkedList}
+                          axis="y"
+                          onSortEnd={this.onSortEnd}
+                          checkElementChange={this.checkElementChange}
+                        />
+                      </div>
+                    </div>
+                    <InputBsaComponent
+                      {...{
+                        type: "number",
+                        title: "窗口",
+                        value: set_param.window,
+                        placeholder: ">=100000 && 整数",
+                        element_name: "window",
+                        elementChange: this.elementChange
+                      }}
+                    />
+                    <InputBsaComponent
+                      {...{
+                        type: "number",
+                        title: "步长",
+                        value: set_param.step,
+                        placeholder: ">=100000 && 整数",
+                        element_name: "step",
+                        elementChange: this.elementChange
+                      }}
+                    />
+                  </div>
+                </div>
+                <ButtonBsa
+                  {...{
+                    in_operation: in_operation,
+                    submitClick: this.submitClick
+                  }}
+                />
+              </TabPane>
+              <TabPane tab="图表调整" key="3">
+                <div className="right-process-overview chart-adjustment-conatiner">
+                  <Collapse
+                    bordered={false}
+                    defaultActiveKey={[]}
+                    expandIcon={({ isActive }) => (
+                      <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                    )}
+                  >
+                    <Panel
+                      header="全局设置"
+                      key="chartSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                    <Panel
+                      header="主标题设置"
+                      key="themeSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                    <Panel
+                      header="X轴设置"
+                      key="xAxisSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                    <Panel
+                      header="Y轴设置"
+                      key="yAxisSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                  </Collapse>
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+export default SNPindexDistribution;

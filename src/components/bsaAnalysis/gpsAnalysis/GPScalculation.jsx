@@ -105,9 +105,6 @@ class GPScalculation extends Component {
           obj.checked = ftag.split(",").indexOf(item) !== -1 ? true : false;
           checkedList.push(obj);
         });
-        this.setState({
-          checkedList: checkedList
-        });
 
         this.setState(
           {
@@ -121,7 +118,8 @@ class GPScalculation extends Component {
             dataSource: originalResponse.data,
             p_type: p_type,
             jmap: jmap,
-            set_param: new_set_param
+            set_param: new_set_param,
+            checkedList: checkedList
           },
           () => {
             this.setState({

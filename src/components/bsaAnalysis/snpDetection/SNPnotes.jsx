@@ -27,7 +27,7 @@ import {
   coloArr,
   SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
 import {
@@ -42,20 +42,6 @@ const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
 const long_chapter = "1_rawDataQC/1.5_perSeqQuality";
-const exportArr = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 pdf",
-    type: "pdf"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
-  }
-];
 
 const iconSelectedArr = [
   {
@@ -539,11 +525,12 @@ class SNPnotes extends Component {
                 key="firstTab"
               >
                 <div style={{ marginBottom: "15px" }}>
-                  <AnalysisRecordComponent
+                  <BsaRecordComponent
                     {...{
-                      recordBool: true,
-                      exportFile: this.exportFile,
-                      exportArr: exportArr
+                      recordDisabled: true,
+                      isDownload: true,
+                      isChart: true,
+                      exportFile: this.exportFile
                     }}
                   />
                   <Select

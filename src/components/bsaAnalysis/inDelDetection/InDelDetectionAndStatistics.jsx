@@ -26,7 +26,7 @@ import {
   SelectIconColumnComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
 import {
@@ -39,20 +39,6 @@ import $ from "jquery";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const long_chapter = "1_rawDataQC/1.5_perSeqQuality";
-const exportArr = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 pdf",
-    type: "pdf"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
-  }
-];
 
 class InDelDetectionAndStatistics extends Component {
   constructor(props) {
@@ -655,15 +641,14 @@ class InDelDetectionAndStatistics extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
-                  <AnalysisRecordComponent
-                    {...{
-                      recordBool: true,
-                      exportFile: this.exportFile,
-                      exportArr: exportArr
-                    }}
-                  />
-                </div>
+                <BsaRecordComponent
+                  {...{
+                    recordDisabled: true,
+                    isDownload: true,
+                    isChart: true,
+                    exportFile: this.exportFile
+                  }}
+                />
                 <div className="project-overview-other chart-container">
                   {isSpin ? (
                     <div

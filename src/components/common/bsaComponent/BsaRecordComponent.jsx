@@ -12,7 +12,9 @@ const chapter_obj = {
     "5_snpIndex/5.3_snpIndexTarget-snpIndexTarget",
   targetRegionGeneGo: "5_snpIndex/5.4_targetRegionGo-targetRegionGo",
   targetRegionGeneKegg: "5_snpIndex/5.5_targetRegionKegg-targetRegionKegg",
-  gpsCalculation: "7_gps/7.1_gpsCalc-gpsCalc"
+  edCalculation: "6_ed/6.1_edCalc-edCalc",
+  gpsCalculation: "7_gps/7.1_gpsCalc-gpsCalc",
+  gpsDistribution: "7_gps/7.2_gpsPlot-gpsPlot"
 };
 
 const exportArr = ["png", "pdf"];
@@ -23,12 +25,14 @@ class BsaRecordComponent extends Component {
     super(props);
     this.state = {
       recordArr: ["origin"],
-      spin: false,
-      selectValue: "bar"
+      spin: false
     };
+    this.timeOut = null;
   }
   componentDidMount() {
-    this.getRecordData(this.props.project_id);
+    if (!this.props.recordDisabled) {
+      this.getRecordData(this.props.project_id);
+    }
   }
 
   getRecordData = project_id => {
@@ -44,8 +48,7 @@ class BsaRecordComponent extends Component {
     }).then(res => {
       if (res.data.code === 2000) {
         this.setState({
-          recordArr: res.data.record_list,
-          spin: false
+          recordArr: res.data.record_list
         });
       } else {
         message.error(res.data.message);
@@ -82,6 +85,11 @@ class BsaRecordComponent extends Component {
     this.setState({
       spin: true
     });
+    this.timeOut = setTimeout(() => {
+      this.setState({
+        spin: false
+      });
+    }, 2000);
     this.getRecordData(this.props.project_id);
   };
 
@@ -107,7 +115,11 @@ class BsaRecordComponent extends Component {
       deleteDisabled,
       isDownload,
       isChart,
-      doubleGraph
+      doubleGraph,
+      recordDisabled,
+      isGroup,
+      groupArr,
+      groupValue
     } = this.props;
     const { recordArr, spin, selectValue } = this.state;
     let export_arr = isChart ? exportArrChart : exportArr;
@@ -153,42 +165,71 @@ class BsaRecordComponent extends Component {
     );
     return (
       <div className="bsa-record-container">
-        <div className="left-record-container">
-          <div className="title">分析记录：</div>
-          <div className="record-input-container">
-            <Select
-              value={rnumber}
-              onChange={this.props.recordSelect}
-              dropdownMatchSelectWidth={false}
-            >
-              {recordArr.map(item => {
-                return (
-                  <Option value={item} key={item}>
-                    {item == "origin" || deleteDisabled ? (
-                      <span>{item}</span>
-                    ) : (
-                      <span>
-                        {item}
-                        <Icon
-                          type="delete"
-                          onClick={e => {
-                            e.stopPropagation();
-                            this.deleteClick(item);
-                          }}
-                          className="ar-component-delete"
-                          style={{
-                            color: "#53A9FF",
-                            marginLeft: 20
-                          }}
-                        />
-                      </span>
-                    )}
-                  </Option>
-                );
-              })}
-            </Select>
+        {recordDisabled ? null : (
+          <div className="left-record-container">
+            <div className="title">分析记录：</div>
+            <div className="record-input-container">
+              <Select
+                value={rnumber}
+                onChange={this.props.recordSelect}
+                dropdownMatchSelectWidth={false}
+              >
+                {recordArr.map(item => {
+                  return (
+                    <Option value={item} key={item}>
+                      {item == "origin" || deleteDisabled ? (
+                        <span>{item}</span>
+                      ) : (
+                        <span>
+                          {item}
+                          <Icon
+                            type="delete"
+                            onClick={e => {
+                              e.stopPropagation();
+                              this.deleteClick(item);
+                            }}
+                            className="ar-component-delete"
+                            style={{
+                              color: "#53A9FF",
+                              marginLeft: 20
+                            }}
+                          />
+                        </span>
+                      )}
+                    </Option>
+                  );
+                })}
+              </Select>
+            </div>
           </div>
-        </div>
+        )}
+
+        {isGroup && (
+          <div className="left-record-container">
+            <div className="title">样本列表：</div>
+            <div className="record-input-container">
+              <Select
+                value={groupValue}
+                onChange={this.props.groupSelectMethod}
+                dropdownMatchSelectWidth={false}
+              >
+                {groupArr &&
+                  groupArr.map(item => {
+                    return (
+                      <Option value={item} key={item}>
+                        {item}
+                      </Option>
+                    );
+                  })}
+              </Select>
+            </div>
+          </div>
+        )}
+
+        {isGroup == undefined && recordDisabled == true && (
+          <div className="left-record-container"></div>
+        )}
+
         <div
           className="right-reload-download-container"
           style={{ display: "flex" }}
@@ -224,7 +265,7 @@ class BsaRecordComponent extends Component {
           )}
 
           {isReload ? (
-            <Tooltip placement="top" title="重新加载">
+            <Tooltip placement="top" title="刷新分析记录号">
               <div className="sync-container">
                 <Icon type="sync" spin={spin} onClick={this.reload} />
               </div>

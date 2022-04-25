@@ -22,7 +22,7 @@ import {
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
-import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
+import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,
@@ -34,20 +34,6 @@ import $ from "jquery";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const long_chapter = "1_rawDataQC/1.4_perBaseSeqContent";
-const exportArr = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 pdf",
-    type: "pdf"
-  },
-  {
-    value: "下载 svg",
-    type: "svg"
-  }
-];
 
 const lineShapeArr = [
   {
@@ -834,17 +820,18 @@ class BaseContentDistribution extends Component {
                 }
                 key="firstTab"
               >
-                <div style={{ marginBottom: "15px" }}>
-                  <AnalysisRecordComponentNot
-                    {...{
-                      exportFile: this.exportFile,
-                      exportArr: exportArr,
-                      selectValue: selectValue,
-                      groupSelectMethod: this.groupSelectMethod,
-                      selectArr: selectArr
-                    }}
-                  />
-                </div>
+                <BsaRecordComponent
+                  {...{
+                    isGroup: true,
+                    recordDisabled: true,
+                    isDownload: true,
+                    isChart: true,
+                    exportFile: this.exportFile,
+                    groupArr: selectArr,
+                    groupValue: selectValue,
+                    groupSelectMethod: this.groupSelectMethod
+                  }}
+                />
                 <div className="project-overview-other chart-container">
                   {isSpin ? (
                     <div
