@@ -46,6 +46,18 @@ import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const iconSelectedArr = [
+  {
+    icon: "icon-g_histogram",
+    iconActive: "icon-histogram",
+    name: "垂直柱状图"
+  },
+  {
+    icon: "icon-g_cluster",
+    iconActive: "icon-cluster",
+    name: "水平柱状图"
+  }
+];
 
 class TargetRegionGeneGo extends Component {
   constructor(props) {
@@ -1751,6 +1763,7 @@ class TargetRegionGeneGo extends Component {
                             <SelectIconArrComponent
                               title="图表类型"
                               selected={selected}
+                              iconSelectedArr={iconSelectedArr}
                               selectClick={this.selectClick}
                             />
                             <CheckboxChartComponent
