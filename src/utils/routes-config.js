@@ -372,6 +372,24 @@ const BsaAnalysisProcessRouters = [
         name: "GPS分布",
         key: "gpsDistribution",
         selected: false
+      },
+      {
+        path: "/gpsRegionalAnalysisOfTargetTraits",
+        name: "目标性状区域分析",
+        key: "gpsRegionalAnalysisOfTargetTraits",
+        selected: false
+      },
+      {
+        path: "/gpsTargetRegionGeneGo",
+        name: "目标区域基因GO注释",
+        key: "gpsTargetRegionGeneGo",
+        selected: false
+      },
+      {
+        path: "/gpsTargetRegionGeneKegg",
+        name: "目标区域基因KEGG注释",
+        key: "gpsTargetRegionGeneKegg",
+        selected: false
       }
     ]
   }

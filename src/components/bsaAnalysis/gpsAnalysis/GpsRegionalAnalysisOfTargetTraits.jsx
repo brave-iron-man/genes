@@ -1,0 +1,503 @@
+import React, { Component } from "react";
+import { Tabs, Icon, Collapse, message, Spin } from "antd";
+import { IconFont } from "../../common/IconFontComponent";
+import { customPanelStyle } from "../../../utils/utils";
+import { rawSummary_data } from "../../../utils/collapseData";
+import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
+import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
+import {
+  SelectBsaComponent,
+  InputBsaComponent,
+  ButtonBsa,
+  BsaRadioComponent,
+  getRecordList,
+  getAnalysisDetails
+} from "../../common/bsaComponent/BsaAnalysisComponent";
+import {
+  checkBoxChangeMethod,
+  searchMethod,
+  debounce,
+  dataReorganization
+} from "../../../utils/tableMethods";
+import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
+import TableComponent from "../../common/analysisCommon/TableComponent";
+import api from "../../../fetch/bsaAnalysisApi";
+import store from "../../../redux/config/Store";
+import Zmage from "react-zmage";
+import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
+
+const { TabPane } = Tabs;
+const { Panel } = Collapse;
+
+class GPSRegionalAnalysisOfTargetTraits extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isSpin: false,
+      rnumber: "origin",
+      activeKey: "1",
+      project_id:
+        store.getState().bsaAnalysis.bsaAnalysis_data &&
+        store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
+      in_operation: false,
+      searchValue: "",
+      plainOptions: [],
+      columns: [],
+      dataSource: [],
+      columns_backend: [],
+      originalData: [],
+      loading: false,
+      reSet: false,
+      xls_url: "",
+      set_param: {
+        type: "topn",
+        ratio: 0,
+        topN: 0,
+        chr: "",
+        start: 0,
+        end: 0,
+        base_record: "origin"
+      },
+      other_param: {
+        chrlist: "",
+        window: 400000
+      },
+      record_list: [],
+      image_file: {}
+    };
+  }
+
+  componentDidMount() {
+    const { project_id, rnumber } = this.state;
+    getRecordList(project_id, record_list => {
+      this.setState({
+        record_list: record_list
+      });
+    });
+    this.getData(rnumber);
+    this.getDetails("origin");
+  }
+
+  getDetails = rnumber => {
+    const { project_id } = this.state;
+    getAnalysisDetails(project_id, rnumber, response => {
+      this.setState({
+        other_param: response.jmap
+      });
+    });
+  };
+
+  recordSelect = value => {
+    this.setState({
+      rnumber: value,
+      activeKey: "2"
+    });
+    this.getData(value);
+  };
+
+  deleteCallback = () => {
+    this.setState({
+      rnumber: "origin"
+    });
+    this.getData("origin");
+  };
+
+  getData = rnumber => {
+    const { project_id } = this.state;
+    this.setState({
+      isSpin: true
+    });
+    handleFetchGet(
+      `${api.gpsTarget}${project_id}${rnumber == "origin" ? "" : "/" + rnumber}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        const zip_file = res.data.expre_file.zip_file;
+        const table_data = res.data.candidate_region_file.show_data || [];
+        const originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            xls_url: res.data.candidate_region_file.down_link || "",
+            loading: false,
+            reSet: true,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            image_file: res.data.gps_file,
+            zip_file: zip_file,
+            isSpin: false,
+            set_param: res.data.jmap
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  elementChange = (value, element_name) => {
+    const set_param = this.state.set_param;
+    set_param[element_name] = value;
+    if (element_name == "base_record") {
+      this.getDetails(value);
+    }
+    this.setState({
+      set_param: set_param
+    });
+  };
+
+  submitClick = () => {
+    const { set_param, project_id, record_list } = this.state;
+    let param = { base_record: set_param.base_record, type: set_param.type };
+    if (set_param.type == "topn") {
+      param.topN = set_param.topN;
+    } else if (set_param.type == "ratio") {
+      param.ratio = set_param.ratio;
+    } else {
+      param.start = set_param.start;
+      param.chr = set_param.chr;
+      param.end = set_param.end;
+    }
+    if (record_list.indexOf(set_param.base_record) == -1) {
+      message.warning("当前GPS分布结果记录号已被删除！");
+      return false;
+    }
+    this.setState({
+      in_operation: true
+    });
+    handleFetchPostJson(`${api.gpsTarget}${project_id}`, {
+      jmap: param
+    }).then(res => {
+      if (res.data.code === 2000) {
+        message.success("分析已提交请稍后查看！");
+        this.setState({
+          in_operation: false
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  searchChangeDebounce = debounce(value => {
+    this.searchChange(value);
+  });
+
+  searchChange = value => {
+    const arr = [];
+    searchMethod(this.state.originalData, this.state.columns, value, arr);
+    this.setState({
+      searchValue: value,
+      dataSource: arr
+    });
+  };
+
+  checkBoxChange = value => {
+    const new_columns = [];
+    const columns_backend = this.state.columns_backend;
+    checkBoxChangeMethod(value, columns_backend, new_columns);
+    this.setState(
+      {
+        columns: new_columns
+      },
+      () => {
+        this.searchChange(this.state.searchValue);
+      }
+    );
+  };
+
+  render() {
+    const {
+      activeKey,
+      project_id,
+      in_operation,
+      plainOptions,
+      dataSource,
+      columns,
+      loading,
+      reSet,
+      xls_url,
+      set_param,
+      other_param,
+      rnumber,
+      image_file,
+      record_list,
+      isSpin,
+      zip_file
+    } = this.state;
+    return (
+      <div className="analysis-container">
+        <SNPHeaderComponent
+          firstTitle="GPS分析"
+          secondTitle="目标性状区域分析"
+        />
+        <div className="analysis-process-content">
+          <div className="left-process-content">
+            <Tabs defaultActiveKey="firstTab">
+              <TabPane
+                tab={
+                  <span>
+                    <IconFont
+                      icon="icon-image"
+                      style={{ marginRight: "5px" }}
+                    />
+                    图(Figures)
+                  </span>
+                }
+                key="firstTab"
+              >
+                <BsaRecordComponent
+                  {...{
+                    isReload: true,
+                    isDownload: true,
+                    rnumber: rnumber,
+                    project_id: project_id,
+                    recordSelect: this.recordSelect,
+                    download_file: image_file,
+                    deleteCallback: this.deleteCallback
+                  }}
+                />
+                <div className="project-overview image-chart-container">
+                  {isSpin ? (
+                    <div className="charts" style={{ paddingTop: "25%" }}>
+                      <Spin size="large" tip="loading" />
+                    </div>
+                  ) : (
+                    <Zmage
+                      src={image_file.preview + `?key=${new Date().getTime()}`}
+                      style={{ width: "100%", marginTop: "20px" }}
+                    />
+                  )}
+                </div>
+              </TabPane>
+              <TabPane
+                tab={
+                  <span>
+                    <IconFont
+                      icon="icon-g_form"
+                      style={{ marginRight: "5px" }}
+                    />
+                    表(Tables)
+                  </span>
+                }
+                key="secondTab"
+              >
+                <div className="project-overview left-process-overview">
+                  <TableTitleComponent
+                    title="目标性状区域分析"
+                    plainOptions={plainOptions}
+                    checkBoxChange={this.checkBoxChange}
+                    searchChange={this.searchChangeDebounce}
+                    dataSource={dataSource}
+                    columns={columns}
+                    reSet={reSet}
+                    downloadOptions={[
+                      {
+                        down_format: "xls",
+                        down_url: xls_url
+                      }
+                    ]}
+                  />
+                  <TableComponent
+                    columns={columns}
+                    dataSource={dataSource}
+                    loading={loading}
+                  />
+                  <div style={{ position: "relative", top: -150 }}>
+                    <a
+                      onClick={() => {
+                        if (zip_file) {
+                          window.location.href = zip_file;
+                        } else {
+                          message.error("暂无！");
+                        }
+                      }}
+                    >
+                      点击下载文件
+                    </a>
+                  </div>
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+          <div className="right-process-content">
+            <Tabs
+              activeKey={activeKey}
+              onChange={key => {
+                this.setState({
+                  activeKey: key
+                });
+              }}
+            >
+              <TabPane tab="图表说明" key="1">
+                <div className="right-process-overview">
+                  <CollapseComponent
+                    collapseData={rawSummary_data}
+                    isTrans={true}
+                  />
+                </div>
+              </TabPane>
+              <TabPane tab="分析设置" key="2">
+                <div className="right-process-overview">
+                  <div className="bsa-set-container">
+                    <SelectBsaComponent
+                      {...{
+                        title: "GPS分布结果",
+                        selectArr: record_list,
+                        value: set_param.base_record,
+                        element_name: "base_record",
+                        otherSelectWidth: true,
+                        elementChange: this.elementChange
+                      }}
+                    />
+                    <div className="bsa-sort-container">
+                      <div className="left-name">展示的染色体</div>
+                      <div className="right-sort">
+                        {other_param.chrlist &&
+                          other_param.chrlist.split(",").map(item => {
+                            return <p key={item}>{item}</p>;
+                          })}
+                      </div>
+                    </div>
+                    <InputBsaComponent
+                      {...{
+                        title: "窗口",
+                        value: other_param.window,
+                        disabled: true
+                      }}
+                    />
+                    <BsaRadioComponent
+                      {...{
+                        title: "计算方法",
+                        radioArr: [
+                          { name: "topN", value: "topn" },
+                          { name: "阈值线", value: "ratio" },
+                          { name: "自定义", value: "chr" }
+                        ],
+                        value: set_param.type,
+                        element_name: "type",
+                        elementChange: this.elementChange
+                      }}
+                    />
+                    {set_param.type == "topn" ? (
+                      <InputBsaComponent
+                        {...{
+                          type: "number",
+                          title: "",
+                          value: set_param.topN,
+                          placeholder: "",
+                          element_name: "topN",
+                          elementChange: this.elementChange
+                        }}
+                      />
+                    ) : set_param.type == "ratio" ? (
+                      <InputBsaComponent
+                        {...{
+                          type: "number",
+                          title: "",
+                          value: set_param.ratio,
+                          placeholder: "",
+                          element_name: "ratio",
+                          elementChange: this.elementChange
+                        }}
+                      />
+                    ) : (
+                      <div>
+                        <InputBsaComponent
+                          {...{
+                            title: "自定义区域",
+                            value: set_param.chr,
+                            placeholder: "",
+                            element_name: "chr",
+                            elementChange: this.elementChange
+                          }}
+                        />
+                        <InputBsaComponent
+                          {...{
+                            type: "number",
+                            title: "自定义开始",
+                            value: set_param.start,
+                            placeholder: "",
+                            element_name: "start",
+                            elementChange: this.elementChange
+                          }}
+                        />
+                        <InputBsaComponent
+                          {...{
+                            type: "number",
+                            title: "自定义结束",
+                            value: set_param.end,
+                            placeholder: "",
+                            element_name: "end",
+                            elementChange: this.elementChange
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <ButtonBsa
+                  {...{
+                    in_operation: in_operation,
+                    submitClick: this.submitClick
+                  }}
+                />
+              </TabPane>
+              <TabPane tab="图表调整" key="3">
+                <div className="right-process-overview chart-adjustment-conatiner">
+                  <Collapse
+                    bordered={false}
+                    defaultActiveKey={[]}
+                    expandIcon={({ isActive }) => (
+                      <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                    )}
+                  >
+                    <Panel
+                      header="全局设置"
+                      key="chartSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                    <Panel
+                      header="主标题设置"
+                      key="themeSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                    <Panel
+                      header="X轴设置"
+                      key="xAxisSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                    <Panel
+                      header="Y轴设置"
+                      key="yAxisSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                    <Panel
+                      header="图例设置"
+                      key="legendSet"
+                      style={customPanelStyle}
+                      disabled
+                    ></Panel>
+                  </Collapse>
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+export default GPSRegionalAnalysisOfTargetTraits;

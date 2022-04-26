@@ -174,7 +174,7 @@ class GPSdistribution extends Component {
   };
 
   submitClick = () => {
-    const { checkedList, set_param, project_id } = this.state;
+    const { checkedList, set_param, project_id, record_list } = this.state;
     let chrlist = [];
     checkedList.forEach(item => {
       if (item.checked) {
@@ -182,6 +182,10 @@ class GPSdistribution extends Component {
       }
     });
     set_param.chrlist = chrlist.toString();
+    if (record_list.indexOf(set_param.base_record) == -1) {
+      message.warning("当前GPS计算结果记录号已被删除！");
+      return false;
+    }
     if (chrlist.length == 0) {
       message.warning("展示的染色体不能为空!");
       return false;
@@ -350,7 +354,7 @@ class GPSdistribution extends Component {
                   <div className="bsa-set-container">
                     <SelectBsaComponent
                       {...{
-                        title: "SNPindex计算结果",
+                        title: "GPS计算结果",
                         selectArr: record_list,
                         value: set_param.base_record,
                         element_name: "base_record",

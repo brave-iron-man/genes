@@ -23,9 +23,12 @@ export default {
   snpIndexCalc: "bsa/snpIndexCalc/",
   snpIndexPlot: "bsa/snpIndexPlot/",
   snpIndexTarget: "bsa/snpIndexTarget/",
-  targetRegionGo: "bsa/targetRegionGo/",
-  targetRegionKegg: "bsa/targetRegionKegg/",
+  snpIndexTargetGo: "bsa/snpIndexTargetGo/",
+  snpIndexTargetKegg: "bsa/snpIndexTargetKegg/",
   edCalc: "bsa/edCalc/",
   gpsCalc: "bsa/gpsCalc/",
-  gpsPlot: "bsa/gpsPlot/"
+  gpsPlot: "bsa/gpsPlot/",
+  gpsTarget: "bsa/gpsTarget/",
+  gpsTargetGo: "bsa/gpsTargetGo/",
+  gpsTargetKegg: "bsa/gpsTargetKegg/"
 };

@@ -10,13 +10,17 @@ const chapter_obj = {
   regionalAnalysisOfTargetTraits: "snpIndexCalc",
   targetRegionGeneGo: "snpIndexTarget",
   targetRegionGeneKegg: "snpIndexTarget",
-  gpsDistribution: "gpsCalc"
+  gpsDistribution: "gpsCalc",
+  gpsRegionalAnalysisOfTargetTraits: "gpsPlot",
+  gpsTargetRegionGeneGo: "gpsTarget",
+  gpsTargetRegionGeneKegg: "gpsTarget"
 };
 
 const api_obj = {
   snpIndexDistribution: api.snpIndexCalc,
   regionalAnalysisOfTargetTraits: api.snpIndexCalc,
-  gpsDistribution: api.gpsCalc
+  gpsDistribution: api.gpsCalc,
+  gpsRegionalAnalysisOfTargetTraits: api.gpsPlot
 };
 
 const renderOptionMethod = tableOptions => {

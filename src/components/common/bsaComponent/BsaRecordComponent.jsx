@@ -10,11 +10,14 @@ const chapter_obj = {
   snpIndexDistribution: "5_snpIndex/5.2_snpIndexPlot-snpIndexPlot",
   regionalAnalysisOfTargetTraits:
     "5_snpIndex/5.3_snpIndexTarget-snpIndexTarget",
-  targetRegionGeneGo: "5_snpIndex/5.4_targetRegionGo-targetRegionGo",
-  targetRegionGeneKegg: "5_snpIndex/5.5_targetRegionKegg-targetRegionKegg",
+  targetRegionGeneGo: "5_snpIndex/5.4_snpIndexTargetGo-snpIndexTargetGo",
+  targetRegionGeneKegg: "5_snpIndex/5.5_snpIndexTargetKegg-snpIndexTargetGo",
   edCalculation: "6_ed/6.1_edCalc-edCalc",
   gpsCalculation: "7_gps/7.1_gpsCalc-gpsCalc",
-  gpsDistribution: "7_gps/7.2_gpsPlot-gpsPlot"
+  gpsDistribution: "7_gps/7.2_gpsPlot-gpsPlot",
+  gpsRegionalAnalysisOfTargetTraits: "7_gps/7.3_gpsTarget-gpsTarget",
+  gpsTargetRegionGeneGo: "7_gps/7.4_gpsTargetGo-gpsTargetGo",
+  gpsTargetRegionGeneKegg: "7_gps/7.5_gpsTargetKegg-gpsTargetKegg"
 };
 
 const exportArr = ["png", "pdf"];
@@ -89,7 +92,7 @@ class BsaRecordComponent extends Component {
       this.setState({
         spin: false
       });
-    }, 2000);
+    }, 1000);
     this.getRecordData(this.props.project_id);
   };
 
@@ -99,13 +102,6 @@ class BsaRecordComponent extends Component {
     } else {
       window.location.href = this.props.download_file[`down_${type}`];
     }
-  };
-
-  chartTypeChange = value => {
-    this.setState({
-      selectValue: value
-    });
-    this.props.graphChange(value);
   };
 
   render() {
@@ -119,9 +115,10 @@ class BsaRecordComponent extends Component {
       recordDisabled,
       isGroup,
       groupArr,
-      groupValue
+      groupValue,
+      chart_type
     } = this.props;
-    const { recordArr, spin, selectValue } = this.state;
+    const { recordArr, spin } = this.state;
     let export_arr = isChart ? exportArrChart : exportArr;
     const menu = (
       <Menu>
@@ -151,10 +148,10 @@ class BsaRecordComponent extends Component {
             <div
               style={{
                 textAlign: "center",
-                color: selectValue === item.value ? "#1d6af2" : "inherit"
+                color: chart_type === item.value ? "#1d6af2" : "inherit"
               }}
               onClick={() => {
-                this.chartTypeChange(item.value);
+                this.props.graphChange(item.value);
               }}
             >
               {item.name}
@@ -258,7 +255,7 @@ class BsaRecordComponent extends Component {
                 }}
               >
                 <IconFont icon="icon-image" style={{ marginRight: "5px" }} />
-                <span>{selectValue == "bar" ? "柱状图" : "因子图"}</span>
+                <span>{chart_type == "bar" ? "柱状图" : "因子图"}</span>
                 <Icon type="down" style={{ marginBottom: -3, fontSize: 12 }} />
               </div>
             </Dropdown>

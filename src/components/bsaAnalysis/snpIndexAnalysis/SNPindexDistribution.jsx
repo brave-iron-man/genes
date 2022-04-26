@@ -200,7 +200,7 @@ class SNPindexDistribution extends Component {
   };
 
   submitClick = () => {
-    const { checkedList, set_param, project_id } = this.state;
+    const { checkedList, set_param, project_id, record_list } = this.state;
     let chrlist = [];
     checkedList.forEach(item => {
       if (item.checked) {
@@ -208,6 +208,10 @@ class SNPindexDistribution extends Component {
       }
     });
     set_param.chrlist = chrlist.toString();
+    if (record_list.indexOf(set_param.base_record) == -1) {
+      message.warning("当前SNPindex计算结果记录号已被删除！");
+      return false;
+    }
     this.setState({
       in_operation: true
     });

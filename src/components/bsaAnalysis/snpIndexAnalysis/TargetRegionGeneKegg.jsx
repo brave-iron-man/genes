@@ -1363,7 +1363,7 @@ class TargetRegionGeneKegg extends Component {
       loading: true
     });
     handleFetchGet(
-      `${api.targetRegionKegg}${project_id}${
+      `${api.snpIndexTargetKegg}${project_id}${
         rnumber == "origin" ? "" : "/" + rnumber
       }`
     ).then(res => {
@@ -1431,11 +1431,15 @@ class TargetRegionGeneKegg extends Component {
   };
 
   submitClick = () => {
-    const { project_id, set_param } = this.state;
+    const { project_id, set_param, record_list } = this.state;
+    if (record_list.indexOf(set_param.base_record) == -1) {
+      message.warning("当前目标性状区域分析记录号已被删除！");
+      return false;
+    }
     this.setState({
       in_operation: true
     });
-    handleFetchPostJson(`${api.targetRegionKegg}${project_id}`, {
+    handleFetchPostJson(`${api.snpIndexTargetKegg}${project_id}`, {
       jmap: set_param
     }).then(res => {
       if (res.data.code === 2000) {
@@ -1587,7 +1591,8 @@ class TargetRegionGeneKegg extends Component {
                     recordSelect: this.recordSelect,
                     exportFile: this.exportFile,
                     deleteCallback: this.deleteCallback,
-                    graphChange: this.graphChange
+                    graphChange: this.graphChange,
+                    chart_type: chart_type
                   }}
                 />
                 <div className="project-overview-other chart-container">
