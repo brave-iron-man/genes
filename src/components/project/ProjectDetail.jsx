@@ -1757,7 +1757,7 @@ class EditableTable extends Component {
             }`}
           />
           <img
-            src={require("../../image/Trans.png")}
+            src={require("../../image/BSAanalyze.png")}
             className={`center-img${
               this.blankType === "tec_bsaAnalysis" ||
               this.blankType === "com_bsaAnalysis" ||

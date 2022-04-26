@@ -345,7 +345,7 @@ const BsaAnalysisProcessRouters = [
     path: "/edAnalysis",
     name: "ED分析",
     key: "edAnalysis",
-    icon: "icon-SNPindex",
+    icon: "icon-ED",
     childRoutes: [
       {
         path: "/edCalculation",
@@ -359,7 +359,7 @@ const BsaAnalysisProcessRouters = [
     path: "/gpsAnalysis",
     name: "GPS分析",
     key: "gpsAnalysis",
-    icon: "icon-SNPindex",
+    icon: "icon-GPS",
     childRoutes: [
       {
         path: "/gpsCalculation",
