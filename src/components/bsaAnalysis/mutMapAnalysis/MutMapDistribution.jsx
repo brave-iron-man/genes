@@ -6,8 +6,6 @@ import { rawSummary_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import {
   SelectBsaComponent,
   InputBsaComponent,
@@ -15,12 +13,6 @@ import {
   getRecordList,
   getAnalysisDetails
 } from "../../common/bsaComponent/BsaAnalysisComponent";
-import {
-  checkBoxChangeMethod,
-  searchMethod,
-  debounce,
-  dataReorganization
-} from "../../../utils/tableMethods";
 import api from "../../../fetch/bsaAnalysisApi";
 import store from "../../../redux/config/Store";
 import SortContainerChecked from "../../common/analysisCommon/SortContainerChecked";
@@ -42,15 +34,6 @@ class MutMapDistribution extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       in_operation: false,
-      searchValue: "",
-      plainOptions: [],
-      columns: [],
-      dataSource: [],
-      columns_backend: [],
-      originalData: [],
-      loading: false,
-      reSet: false,
-      xls_url: "",
       set_param: {
         chrlist: "",
         base_record: "origin",
@@ -115,8 +98,6 @@ class MutMapDistribution extends Component {
       }`
     ).then(res => {
       if (res.data.code === 2000) {
-        // const table_data = res.data.ratio_file.show_data || [];
-        // const originalResponse = dataReorganization(table_data);
         const chrlistArr = res.data.chrlist,
           chrlist = res.data.jmap.chrlist,
           checkedList = [];
@@ -127,13 +108,6 @@ class MutMapDistribution extends Component {
           checkedList.push(obj);
         });
         this.setState({
-          // reSet: true,
-          // xls_url: res.data.ratio_file.ratio_url || "",
-          // columns: originalResponse.columns,
-          // originalData: originalResponse.data,
-          // columns_backend: originalResponse.columns,
-          // plainOptions: originalResponse.plainOptions,
-          // dataSource: originalResponse.data,
           image_file: res.data.MutMap_file,
           isSpin: false,
           checkedList: checkedList,
@@ -210,33 +184,6 @@ class MutMapDistribution extends Component {
     });
   };
 
-  searchChangeDebounce = debounce(value => {
-    this.searchChange(value);
-  });
-
-  searchChange = value => {
-    const arr = [];
-    searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.setState({
-      searchValue: value,
-      dataSource: arr
-    });
-  };
-
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
-      },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
-  };
-
   render() {
     const {
       activeKey,
@@ -248,13 +195,7 @@ class MutMapDistribution extends Component {
       rnumber,
       image_file,
       record_list,
-      isSpin,
-      plainOptions,
-      dataSource,
-      columns,
-      loading,
-      reSet,
-      xls_url
+      isSpin
     } = this.state;
     return (
       <div className="analysis-container">
@@ -296,41 +237,6 @@ class MutMapDistribution extends Component {
                       style={{ width: "100%", marginTop: "20px" }}
                     />
                   )}
-                </div>
-              </TabPane>
-              <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title="MutMap分布"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    dataSource={dataSource}
-                    columns={columns}
-                    reSet={reSet}
-                    downloadOptions={[
-                      {
-                        down_format: "xls",
-                        down_url: xls_url
-                      }
-                    ]}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
                 </div>
               </TabPane>
             </Tabs>
