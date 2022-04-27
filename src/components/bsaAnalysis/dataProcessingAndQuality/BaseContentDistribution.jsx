@@ -33,7 +33,7 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const long_chapter = "1_rawDataQC/1.4_perBaseSeqContent";
+const long_chapter = "";
 
 const lineShapeArr = [
   {

@@ -25,7 +25,7 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const long_chapter = "1_rawDataQC/1.5_perSeqQuality";
+const long_chapter = "";
 
 class BaseErrorRateDistribution extends Component {
   constructor(props) {
