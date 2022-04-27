@@ -1558,7 +1558,7 @@ class MutMapTargetKegg extends Component {
           }}
         />
         <SNPHeaderComponent
-          firstTitle="SNPindex分析"
+          firstTitle="MutMap分析"
           secondTitle="目标区域基因KEGG注释"
         />
         <div className="analysis-process-content">
