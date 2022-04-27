@@ -114,6 +114,22 @@ const AsyncGPSTargetRegionGeneGo = asyncProcessComponent(() =>
 const AsyncGPSTargetRegionGeneKegg = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/gpsAnalysis/GPSTargetRegionGeneKegg")
 );
+const AsyncMutMapCalculation = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/mutMapAnalysis/MutMapCalculation")
+);
+const AsyncMutMapDistribution = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/mutMapAnalysis/MutMapDistribution")
+);
+const AsyncMutMapTarget = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/mutMapAnalysis/MutMapTarget")
+);
+const AsyncMutMapTargetGo = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/mutMapAnalysis/MutMapTargetGo")
+);
+const AsyncMutMapTargetKegg = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/mutMapAnalysis/MutMapTargetKegg")
+);
+
 class BsaAnalysisProcessRouter extends React.Component {
   render() {
     return (
@@ -277,6 +293,31 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/gpsAnalysis/gpsTargetRegionGeneKegg"
           exact
           component={AsyncGPSTargetRegionGeneKegg}
+        />
+        <Route
+          path="/bsaAnalysisProcess/mutMapAnalysis/mutMapCalculation"
+          exact
+          component={AsyncMutMapCalculation}
+        />
+        <Route
+          path="/bsaAnalysisProcess/mutMapAnalysis/mutMapDistribution"
+          exact
+          component={AsyncMutMapDistribution}
+        />
+        <Route
+          path="/bsaAnalysisProcess/mutMapAnalysis/mutMapTarget"
+          exact
+          component={AsyncMutMapTarget}
+        />
+        <Route
+          path="/bsaAnalysisProcess/mutMapAnalysis/mutMapTargetGo"
+          exact
+          component={AsyncMutMapTargetGo}
+        />
+        <Route
+          path="/bsaAnalysisProcess/mutMapAnalysis/mutMapTargetKegg"
+          exact
+          component={AsyncMutMapTargetKegg}
         />
       </Switch>
     );

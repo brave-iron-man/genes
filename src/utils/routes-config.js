@@ -392,6 +392,44 @@ const BsaAnalysisProcessRouters = [
         selected: false
       }
     ]
+  },
+  {
+    path: "/mutMapAnalysis",
+    name: "MutMap分析",
+    key: "mutMapAnalysis",
+    icon: "icon-Mutmap",
+    childRoutes: [
+      {
+        path: "/mutMapCalculation",
+        name: "MutMap计算",
+        key: "mutMapCalculation",
+        selected: false
+      },
+      {
+        path: "/mutMapDistribution",
+        name: "MutMap分布",
+        key: "mutMapDistribution",
+        selected: false
+      },
+      {
+        path: "/mutMapTarget",
+        name: "目标性状区域分析",
+        key: "mutMapTarget",
+        selected: false
+      },
+      {
+        path: "/mutMapTargetGo",
+        name: "目标区域基因GO注释",
+        key: "mutMapTargetGo",
+        selected: false
+      },
+      {
+        path: "/mutMapTargetKegg",
+        name: "目标区域基因KEGG注释",
+        key: "mutMapTargetKegg",
+        selected: false
+      }
+    ]
   }
 ];
 

@@ -158,7 +158,7 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
     let param = { base_record: set_param.base_record, type: set_param.type };
     if (set_param.type == "topn") {
       param.topN = set_param.topN;
-    } else if (set_param.type == "ratio") {
+    } else if (set_param.type == "threshold") {
       param.ratio = set_param.ratio;
     } else {
       param.start = set_param.start;
@@ -378,8 +378,8 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                         title: "计算方法",
                         radioArr: [
                           { name: "topN", value: "topn" },
-                          { name: "阈值线", value: "ratio" },
-                          { name: "自定义", value: "chr" }
+                          { name: "阈值线", value: "threshold" },
+                          { name: "自定义", value: "custom" }
                         ],
                         value: set_param.type,
                         element_name: "type",
@@ -397,7 +397,7 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                           elementChange: this.elementChange
                         }}
                       />
-                    ) : set_param.type == "ratio" ? (
+                    ) : set_param.type == "threshold" ? (
                       <InputBsaComponent
                         {...{
                           type: "number",

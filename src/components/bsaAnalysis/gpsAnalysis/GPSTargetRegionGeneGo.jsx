@@ -1430,7 +1430,11 @@ class GPSTargetRegionGeneGo extends Component {
   };
 
   submitClick = () => {
-    const { project_id, set_param } = this.state;
+    const { project_id, set_param, record_list } = this.state;
+    if (record_list.indexOf(set_param.base_record) == -1) {
+      message.warning("当前目标区域性状分析记录号已被删除！");
+      return false;
+    }
     this.setState({
       in_operation: true
     });

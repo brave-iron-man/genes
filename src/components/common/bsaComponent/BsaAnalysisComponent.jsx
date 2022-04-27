@@ -13,14 +13,20 @@ const chapter_obj = {
   gpsDistribution: "gpsCalc",
   gpsRegionalAnalysisOfTargetTraits: "gpsPlot",
   gpsTargetRegionGeneGo: "gpsTarget",
-  gpsTargetRegionGeneKegg: "gpsTarget"
+  gpsTargetRegionGeneKegg: "gpsTarget",
+  mutMapDistribution: "mutmapCalc",
+  mutMapTarget: "mutmapCalc",
+  mutMapTargetGo: "mutmapTarget",
+  mutMapTargetKegg: "mutmapTarget"
 };
 
 const api_obj = {
   snpIndexDistribution: api.snpIndexCalc,
   regionalAnalysisOfTargetTraits: api.snpIndexCalc,
   gpsDistribution: api.gpsCalc,
-  gpsRegionalAnalysisOfTargetTraits: api.gpsPlot
+  gpsRegionalAnalysisOfTargetTraits: api.gpsPlot,
+  mutMapDistribution: api.mutmapCalc,
+  mutMapTarget: api.mutmapCalc
 };
 
 const renderOptionMethod = tableOptions => {

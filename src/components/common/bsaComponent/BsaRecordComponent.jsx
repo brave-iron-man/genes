@@ -11,13 +11,18 @@ const chapter_obj = {
   regionalAnalysisOfTargetTraits:
     "5_snpIndex/5.3_snpIndexTarget-snpIndexTarget",
   targetRegionGeneGo: "5_snpIndex/5.4_snpIndexTargetGo-snpIndexTargetGo",
-  targetRegionGeneKegg: "5_snpIndex/5.5_snpIndexTargetKegg-snpIndexTargetGo",
+  targetRegionGeneKegg: "5_snpIndex/5.5_snpIndexTargetKegg-snpIndexTargetKegg",
   edCalculation: "6_ed/6.1_edCalc-edCalc",
   gpsCalculation: "7_gps/7.1_gpsCalc-gpsCalc",
   gpsDistribution: "7_gps/7.2_gpsPlot-gpsPlot",
   gpsRegionalAnalysisOfTargetTraits: "7_gps/7.3_gpsTarget-gpsTarget",
   gpsTargetRegionGeneGo: "7_gps/7.4_gpsTargetGo-gpsTargetGo",
-  gpsTargetRegionGeneKegg: "7_gps/7.5_gpsTargetKegg-gpsTargetKegg"
+  gpsTargetRegionGeneKegg: "7_gps/7.5_gpsTargetKegg-gpsTargetKegg",
+  mutMapCalculation: "8_mutmap/8.1_mutmapCalc-mutmapCalc",
+  mutMapDistribution: "8_mutmap/8.2_mutmapPlot-mutmapPlot",
+  mutMapTarget: "8_mutmap/8.3_mutmapTarget-mutmapTarget",
+  mutMapTargetGo: "8_mutmap/8.4_mutmapTargetGo-mutmapTargetGo",
+  mutMapTargetKegg: "8_mutmap/8.5_mutmapTargetKegg-mutmapTargetKegg"
 };
 
 const exportArr = ["png", "pdf"];

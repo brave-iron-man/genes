@@ -30,5 +30,10 @@ export default {
   gpsPlot: "bsa/gpsPlot/",
   gpsTarget: "bsa/gpsTarget/",
   gpsTargetGo: "bsa/gpsTargetGo/",
-  gpsTargetKegg: "bsa/gpsTargetKegg/"
+  gpsTargetKegg: "bsa/gpsTargetKegg/",
+  mutmapCalc: "bsa/mutmapCalc/",
+  mutmapPlot: "bsa/mutmapPlot/",
+  mutmapTarget: "bsa/mutmapTarget/",
+  mutmapTargetGo: "bsa/mutmapTargetGo/",
+  mutmapTargetKegg: "bsa/mutmapTargetKegg/"
 };
