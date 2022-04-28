@@ -97,6 +97,18 @@ const AsyncTargetRegionGeneKegg = asyncProcessComponent(() =>
 const AsyncEDcalculation = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/edAnalysis/EDcalculation")
 );
+const AsyncEDdistribution = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/edAnalysis/EDdistribution")
+);
+const AsyncEDtarget = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/edAnalysis/EDtarget")
+);
+const AsyncEDTargetGo = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/edAnalysis/EDTargetGo")
+);
+const AsyncEDTargetKegg = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/edAnalysis/EDTargetKegg")
+);
 const AsyncGPScalculation = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/gpsAnalysis/GPScalculation")
 );
@@ -268,6 +280,26 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/edAnalysis/edCalculation"
           exact
           component={AsyncEDcalculation}
+        />
+        <Route
+          path="/bsaAnalysisProcess/edAnalysis/edDistribution"
+          exact
+          component={AsyncEDdistribution}
+        />
+        <Route
+          path="/bsaAnalysisProcess/edAnalysis/edTarget"
+          exact
+          component={AsyncEDtarget}
+        />
+        <Route
+          path="/bsaAnalysisProcess/edAnalysis/edTargetGo"
+          exact
+          component={AsyncEDTargetGo}
+        />
+        <Route
+          path="/bsaAnalysisProcess/edAnalysis/edTargetKegg"
+          exact
+          component={AsyncEDTargetKegg}
         />
         <Route
           path="/bsaAnalysisProcess/gpsAnalysis/gpsCalculation"

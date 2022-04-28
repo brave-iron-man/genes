@@ -352,6 +352,30 @@ const BsaAnalysisProcessRouters = [
         name: "ED计算",
         key: "edCalculation",
         selected: false
+      },
+      {
+        path: "/edDistribution",
+        name: "ED分布",
+        key: "edDistribution",
+        selected: false
+      },
+      {
+        path: "/edTarget",
+        name: "ED分布",
+        key: "edTarget",
+        selected: false
+      },
+      {
+        path: "/edTargetGo",
+        name: "目标区域基因GO注释",
+        key: "edTargetGo",
+        selected: false
+      },
+      {
+        path: "/edTargetKegg",
+        name: "目标区域基因KEGG注释",
+        key: "edTargetKegg",
+        selected: false
       }
     ]
   },

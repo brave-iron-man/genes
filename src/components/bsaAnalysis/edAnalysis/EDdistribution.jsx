@@ -16,8 +16,7 @@ import {
 import {
   checkBoxChangeMethod,
   searchMethod,
-  debounce,
-  deepcopy
+  debounce
 } from "../../../utils/tableMethods";
 import api from "../../../fetch/bsaAnalysisApi";
 import store from "../../../redux/config/Store";
@@ -29,7 +28,7 @@ import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
-class SNPindexDistribution extends Component {
+class EDdistribution extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -51,25 +50,16 @@ class SNPindexDistribution extends Component {
       xls_url: "",
       set_param: {
         chrlist: "",
-        base_record: "origin",
-        window: 0,
-        step: 0
+        base_record: "origin"
       },
       other_param: {
-        p1tag: "",
-        p2tag: "",
         f1tag: "",
         f2tag: "",
-        depth1: 5,
-        depth2: 5
-      },
-      origin_param: {
-        depth1: 5,
-        depth2: 5
+        depth: 5
       },
       record_list: [],
       checkedList: [],
-      snp_index_file: {}
+      image_file: {}
     };
   }
 
@@ -85,11 +75,10 @@ class SNPindexDistribution extends Component {
   }
 
   getDetails = rnumber => {
-    const { project_id, origin_param } = this.state;
+    const { project_id } = this.state;
     getAnalysisDetails(project_id, rnumber, response => {
       this.setState({
-        other_param:
-          rnumber == "origin" ? Object.assign(origin_param, response) : response
+        other_param: response
       });
     });
   };
@@ -115,54 +104,24 @@ class SNPindexDistribution extends Component {
       isSpin: true
     });
     handleFetchGet(
-      `${api.snpIndexPlot}${project_id}${
-        rnumber == "origin" ? "" : "/" + rnumber
-      }`
+      `${api.edPlot}${project_id}${rnumber == "origin" ? "" : "/" + rnumber}`
     ).then(res => {
       if (res.data.code === 2000) {
-        console.log(res.data);
-        return false;
-        const chrlist = res.data.jmap.chrlist,
+        const chrlistArr = res.data.chrlist,
+          chrlist = res.data.jmap.chrlist,
           checkedList = [];
-        if (rnumber == "origin") {
-          chrlist.forEach(item => {
-            let obj = {};
-            obj.name = item;
-            obj.checked = false;
-            checkedList.push(obj);
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        } else {
-          let arr = chrlist.split(",");
-          const checkedList = [];
-          arr.forEach(item => {
-            let obj = {};
-            obj.name = item;
-            obj.checked = true;
-            checkedList.push(obj);
-          });
-          this.state.checkedList.forEach(item => {
-            if (arr.indexOf(item.name) < 0) {
-              let obj = {};
-              obj.name = item.name;
-              obj.checked = false;
-              checkedList.push(obj);
-            }
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        }
-        let new_jmap = deepcopy(res.data.jmap);
-        if (rnumber == "origin") {
-          new_jmap.chrlist = "";
-        }
+        chrlistArr.forEach(item => {
+          let obj = {};
+          obj.name = item;
+          obj.checked = chrlist.split(",").indexOf(item) !== -1 ? true : false;
+          checkedList.push(obj);
+        });
+
         this.setState({
-          snp_index_file: res.data.snp_index_file,
+          image_file: res.data.ED_file,
           isSpin: false,
-          set_param: new_jmap
+          set_param: res.data.jmap,
+          checkedList: checkedList
         });
       } else {
         message.error(res.data.message);
@@ -202,7 +161,7 @@ class SNPindexDistribution extends Component {
   };
 
   submitClick = () => {
-    const { checkedList, set_param, project_id } = this.state;
+    const { checkedList, set_param, project_id, record_list } = this.state;
     let chrlist = [];
     checkedList.forEach(item => {
       if (item.checked) {
@@ -210,10 +169,18 @@ class SNPindexDistribution extends Component {
       }
     });
     set_param.chrlist = chrlist.toString();
+    if (record_list.indexOf(set_param.base_record) == -1) {
+      message.warning("当前ED计算结果记录号已被删除！");
+      return false;
+    }
+    if (chrlist.length == 0) {
+      message.warning("展示的染色体不能为空!");
+      return false;
+    }
     this.setState({
       in_operation: true
     });
-    handleFetchPostJson(`${api.snpIndexPlot}${project_id}`, {
+    handleFetchPostJson(`${api.edPlot}${project_id}`, {
       jmap: set_param
     }).then(res => {
       if (res.data.code === 2000) {
@@ -262,7 +229,7 @@ class SNPindexDistribution extends Component {
       set_param,
       other_param,
       rnumber,
-      snp_index_file,
+      image_file,
       record_list,
       isSpin
     } = this.state;
@@ -294,7 +261,7 @@ class SNPindexDistribution extends Component {
                     rnumber: rnumber,
                     project_id: project_id,
                     recordSelect: this.recordSelect,
-                    download_file: snp_index_file,
+                    download_file: image_file,
                     deleteCallback: this.deleteCallback
                   }}
                 />
@@ -305,9 +272,7 @@ class SNPindexDistribution extends Component {
                     </div>
                   ) : (
                     <Zmage
-                      src={
-                        snp_index_file.preview + `?key=${new Date().getTime()}`
-                      }
+                      src={image_file.preview + `?key=${new Date().getTime()}`}
                       style={{ width: "100%", marginTop: "20px" }}
                     />
                   )}
@@ -347,20 +312,6 @@ class SNPindexDistribution extends Component {
                     />
                     <InputBsaComponent
                       {...{
-                        title: "野生亲本",
-                        value: other_param.p1tag,
-                        disabled: true
-                      }}
-                    />
-                    <InputBsaComponent
-                      {...{
-                        title: "突变亲本",
-                        value: other_param.p2tag,
-                        disabled: true
-                      }}
-                    />
-                    <InputBsaComponent
-                      {...{
                         title: "野生子代混池",
                         value: other_param.f1tag,
                         disabled: true
@@ -375,15 +326,8 @@ class SNPindexDistribution extends Component {
                     />
                     <InputBsaComponent
                       {...{
-                        title: "亲本深度",
-                        value: other_param.depth1,
-                        disabled: true
-                      }}
-                    />
-                    <InputBsaComponent
-                      {...{
                         title: "子代深度",
-                        value: other_param.depth2,
+                        value: other_param.depth,
                         disabled: true
                       }}
                     />
@@ -398,26 +342,6 @@ class SNPindexDistribution extends Component {
                         />
                       </div>
                     </div>
-                    <InputBsaComponent
-                      {...{
-                        type: "number",
-                        title: "窗口",
-                        value: set_param.window,
-                        placeholder: ">=100000 && 整数",
-                        element_name: "window",
-                        elementChange: this.elementChange
-                      }}
-                    />
-                    <InputBsaComponent
-                      {...{
-                        type: "number",
-                        title: "步长",
-                        value: set_param.step,
-                        placeholder: ">=100000 && 整数",
-                        element_name: "step",
-                        elementChange: this.elementChange
-                      }}
-                    />
                   </div>
                 </div>
                 <ButtonBsa
@@ -476,4 +400,4 @@ class SNPindexDistribution extends Component {
     );
   }
 }
-export default SNPindexDistribution;
+export default EDdistribution;

@@ -17,7 +17,11 @@ const chapter_obj = {
   mutMapDistribution: "mutmapCalc",
   mutMapTarget: "mutmapCalc",
   mutMapTargetGo: "mutmapTarget",
-  mutMapTargetKegg: "mutmapTarget"
+  mutMapTargetKegg: "mutmapTarget",
+  edDistribution: "edCalc",
+  edTarget: "edCalc",
+  edTargetGo: "edTarget",
+  edTargetKegg: "edTarget"
 };
 
 const api_obj = {
@@ -26,7 +30,9 @@ const api_obj = {
   gpsDistribution: api.gpsCalc,
   gpsRegionalAnalysisOfTargetTraits: api.gpsPlot,
   mutMapDistribution: api.mutmapCalc,
-  mutMapTarget: api.mutmapCalc
+  mutMapTarget: api.mutmapCalc,
+  edDistribution: api.edCalc,
+  edTarget: api.edCalc
 };
 
 const renderOptionMethod = tableOptions => {
