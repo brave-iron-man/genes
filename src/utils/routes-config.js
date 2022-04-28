@@ -361,7 +361,7 @@ const BsaAnalysisProcessRouters = [
       },
       {
         path: "/edTarget",
-        name: "ED分布",
+        name: "目标性状区域分析",
         key: "edTarget",
         selected: false
       },
