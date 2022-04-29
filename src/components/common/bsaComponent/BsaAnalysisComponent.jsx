@@ -21,7 +21,11 @@ const chapter_obj = {
   edDistribution: "edCalc",
   edTarget: "edCalc",
   edTargetGo: "edTarget",
-  edTargetKegg: "edTarget"
+  edTargetKegg: "edTarget",
+  customCandidateGo: "targetRegion",
+  customCandidateKegg: "targetRegion",
+  targetSitePrimer: "targetRegion",
+  targetSequence: "targetRegion"
 };
 
 const api_obj = {
@@ -40,7 +44,13 @@ const renderOptionMethod = tableOptions => {
     return (
       <Option
         key={index}
-        value={item.value || item.value === "" ? item.value : item}
+        value={
+          item == "无"
+            ? null
+            : item.value || item.value === ""
+            ? item.value
+            : item
+        }
       >
         {item.name ? item.name : item}
       </Option>

@@ -27,6 +27,7 @@ export default {
   snpIndexTargetKegg: "bsa/snpIndexTargetKegg/",
   edCalc: "bsa/edCalc/",
   edPlot: "bsa/edPlot/",
+  edTarget: "bsa/edTarget/",
   edTargetGo: "bsa/edTargetGo/",
   edTargetKegg: "bsa/edTargetKegg/",
   gpsCalc: "bsa/gpsCalc/",
@@ -38,5 +39,10 @@ export default {
   mutmapPlot: "bsa/mutmapPlot/",
   mutmapTarget: "bsa/mutmapTarget/",
   mutmapTargetGo: "bsa/mutmapTargetGo/",
-  mutmapTargetKegg: "bsa/mutmapTargetKegg/"
+  mutmapTargetKegg: "bsa/mutmapTargetKegg/",
+  targetRegion: "bsa/targetRegion/",
+  targetGo: "bsa/targetGo/",
+  targetKegg: "bsa/targetKegg/",
+  targetSitePrimer: "bsa/targetSitePrimer/",
+  targetSequence: "bsa/targetSequence/"
 };

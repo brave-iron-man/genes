@@ -54,6 +54,7 @@ class EDtarget extends Component {
         type: "topn",
         ratio: 0,
         topN: 0,
+        chr: "",
         start: 0,
         end: 0,
         base_record: "origin"
@@ -76,7 +77,7 @@ class EDtarget extends Component {
         record_list: record_list
       });
     });
-    // this.getData(rnumber);
+    this.getData(rnumber);
     this.getDetails("origin");
   }
 
@@ -110,9 +111,7 @@ class EDtarget extends Component {
       isSpin: true
     });
     handleFetchGet(
-      `${api.mutmapTarget}${project_id}${
-        rnumber == "origin" ? "" : "/" + rnumber
-      }`
+      `${api.edTarget}${project_id}${rnumber == "origin" ? "" : "/" + rnumber}`
     ).then(res => {
       if (res.data.code === 2000) {
         const zip_file = res.data.expre_file.zip_file;
@@ -128,7 +127,7 @@ class EDtarget extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            image_file: res.data.mutmap_file,
+            image_file: res.data.ED_file,
             zip_file: zip_file,
             isSpin: false,
             set_param: res.data.jmap
@@ -178,7 +177,7 @@ class EDtarget extends Component {
     this.setState({
       in_operation: true
     });
-    handleFetchPostJson(`${api.mutmapTarget}${project_id}`, {
+    handleFetchPostJson(`${api.edTarget}${project_id}`, {
       jmap: param
     }).then(res => {
       if (res.data.code === 2000) {

@@ -454,6 +454,44 @@ const BsaAnalysisProcessRouters = [
         selected: false
       }
     ]
+  },
+  {
+    path: "/candidateRegionAnalysis",
+    name: "候选区域分析",
+    key: "candidateRegionAnalysis",
+    icon: "icon-customize",
+    childRoutes: [
+      {
+        path: "/customCandidateArea",
+        name: "自定义候选区域",
+        key: "customCandidateArea",
+        selected: false
+      },
+      {
+        path: "/customCandidateGo",
+        name: "自定义候选区域GO注释",
+        key: "customCandidateGo",
+        selected: false
+      },
+      {
+        path: "/customCandidateKegg",
+        name: "自定义候选区域KEGG注释",
+        key: "customCandidateKegg",
+        selected: false
+      },
+      {
+        path: "/targetSitePrimer",
+        name: "自定义候选区域引物设计",
+        key: "targetSitePrimer",
+        selected: false
+      },
+      {
+        path: "/targetSequence",
+        name: "自定义候选区域序列提取",
+        key: "targetSequence",
+        selected: false
+      }
+    ]
   }
 ];
 

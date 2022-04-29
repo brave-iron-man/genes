@@ -26,7 +26,12 @@ const chapter_obj = {
   mutMapDistribution: "8_mutmap/8.2_mutmapPlot-mutmapPlot",
   mutMapTarget: "8_mutmap/8.3_mutmapTarget-mutmapTarget",
   mutMapTargetGo: "8_mutmap/8.4_mutmapTargetGo-mutmapTargetGo",
-  mutMapTargetKegg: "8_mutmap/8.5_mutmapTargetKegg-mutmapTargetKegg"
+  mutMapTargetKegg: "8_mutmap/8.5_mutmapTargetKegg-mutmapTargetKegg",
+  customCandidateArea: "9_targetRegion/9.1_targetRegion-targetRegion",
+  customCandidateGo: "9_targetRegion/9.2_targetGo-targetGo",
+  customCandidateKegg: "9_targetRegion/9.3_targetKegg-targetKegg",
+  targetSitePrimer: "9_targetRegion/9.4_targetSitePrimer-targetSitePrimer",
+  targetSequence: "9_targetRegion/9.5_targetSequence-targetSequence"
 };
 
 const exportArr = ["png", "pdf"];

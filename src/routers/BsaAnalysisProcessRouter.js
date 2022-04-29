@@ -141,6 +141,25 @@ const AsyncMutMapTargetGo = asyncProcessComponent(() =>
 const AsyncMutMapTargetKegg = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/mutMapAnalysis/MutMapTargetKegg")
 );
+const AsyncCustomCandidateArea = asyncProcessComponent(() =>
+  import(
+    "../components/bsaAnalysis/candidateRegionAnalysis/CustomCandidateArea"
+  )
+);
+const AsyncCustomCandidateGo = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/candidateRegionAnalysis/CustomCandidateGo")
+);
+const AsyncCustomCandidateKegg = asyncProcessComponent(() =>
+  import(
+    "../components/bsaAnalysis/candidateRegionAnalysis/CustomCandidateKegg"
+  )
+);
+const AsyncTargetSitePrimer = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/candidateRegionAnalysis/TargetSitePrimer")
+);
+const AsyncTargetSequence = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/candidateRegionAnalysis/TargetSequence")
+);
 
 class BsaAnalysisProcessRouter extends React.Component {
   render() {
@@ -350,6 +369,31 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/mutMapAnalysis/mutMapTargetKegg"
           exact
           component={AsyncMutMapTargetKegg}
+        />
+        <Route
+          path="/bsaAnalysisProcess/candidateRegionAnalysis/customCandidateArea"
+          exact
+          component={AsyncCustomCandidateArea}
+        />
+        <Route
+          path="/bsaAnalysisProcess/candidateRegionAnalysis/customCandidateGo"
+          exact
+          component={AsyncCustomCandidateGo}
+        />
+        <Route
+          path="/bsaAnalysisProcess/candidateRegionAnalysis/customCandidateKegg"
+          exact
+          component={AsyncCustomCandidateKegg}
+        />
+        <Route
+          path="/bsaAnalysisProcess/candidateRegionAnalysis/targetSitePrimer"
+          exact
+          component={AsyncTargetSitePrimer}
+        />
+        <Route
+          path="/bsaAnalysisProcess/candidateRegionAnalysis/targetSequence"
+          exact
+          component={AsyncTargetSequence}
         />
       </Switch>
     );

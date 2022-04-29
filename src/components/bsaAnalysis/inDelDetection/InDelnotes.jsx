@@ -572,7 +572,7 @@ class InDelnotes extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="SNP注释及结果统计"
+                    title="InDel注释及结果统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
