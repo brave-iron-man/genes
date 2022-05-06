@@ -6,14 +6,9 @@ import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
-import { longChapter } from "../../common/bsaComponent/BsaAnalysisComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
-import {
-  StorageReport,
-  storageRequest
-} from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/bsaAnalysisApi";
 import Zmage from "react-zmage";
 
@@ -64,20 +59,6 @@ class SNPcolorBody extends Component {
     window.location.href = this.state[`${type}_url`];
   };
 
-  storageButton = () => {
-    const { image_file, project_id } = this.state;
-    const params = {
-      project_info: {
-        project_id: project_id,
-        record_id: "origin",
-        chapter: longChapter.SNPcolorBody
-      },
-      analysis_type: "bsa",
-      args_info: image_file.preview,
-      method: "add_img"
-    };
-    storageRequest(params);
-  };
   render() {
     const { isFold, activeKey, image_file } = this.state;
     return (
@@ -88,11 +69,6 @@ class SNPcolorBody extends Component {
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">
-            <StorageReport
-              {...{
-                storageButton: this.storageButton
-              }}
-            />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
               <TabPane
                 tab={
