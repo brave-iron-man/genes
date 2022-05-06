@@ -82,7 +82,7 @@ const breadcrumbType = {
 };
 
 const routeType = ["transcriptome", "com_transcriptome", "tec_transcriptome"];
-const routeType_bsa = ["bsaAnalysis", "com_bsaAnalysis", "tec_bsaAnalysis"];
+const routerType_bsa = ["bsaAnalysis", "com_bsaAnalysis", "tec_bsaAnalysis"];
 const plotRoute = [
   "NR",
   "RDA",
@@ -1358,33 +1358,37 @@ class EditableTable extends Component {
             message.error("暂无样本信息文件！");
             return;
           }
-          if (
-            this.blankType == "bsaAnalysis" ||
-            (state && state.type == "bsaAnalysis")
-          ) {
-            history.push({
-              pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
-              state: {
-                type: this.blankType || (state && state.type),
-                project_id: this.blankProjectId || (state && state.project_id),
-                sample_info_file: this.state.sample_info_file,
-                data_source: state && state.dataSource
-              }
-            });
-          } else {
-            history.push({
-              pathname:
-                routeType.indexOf(state.type || this.blankType) !== -1
-                  ? "/transcriptomeProcess/transcriptomeOverview"
-                  : "/analysisProcess/projectOverview",
-              state: {
-                type: this.blankType || (state && state.type),
-                project_id: this.blankProjectId || (state && state.project_id),
-                sample_info_file: this.state.sample_info_file,
-                data_source: state && state.dataSource
-              }
-            });
-          }
+          // if (
+          //   this.blankType == "bsaAnalysis" ||
+          //   (state && state.type == "bsaAnalysis")
+          // ) {
+          //   history.push({
+          //     pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
+          //     state: {
+          //       type: this.blankType || (state && state.type),
+          //       project_id: this.blankProjectId || (state && state.project_id),
+          //       sample_info_file: this.state.sample_info_file,
+          //       data_source: state && state.dataSource
+          //     }
+          //   });
+          // } else {
+          history.push({
+            pathname:
+              routeType.indexOf((state && state.type) || this.blankType) !== -1
+                ? "/transcriptomeProcess/transcriptomeOverview"
+                : routerType_bsa.indexOf(
+                    (state && state.type) || this.blankType
+                  ) !== -1
+                ? "/bsaAnalysisProcess/bsaAnalysisOverview"
+                : "/analysisProcess/projectOverview",
+            state: {
+              type: this.blankType || (state && state.type),
+              project_id: this.blankProjectId || (state && state.project_id),
+              sample_info_file: this.state.sample_info_file,
+              data_source: state && state.dataSource
+            }
+          });
+          // }
         } else {
           this.startFlow();
         }
@@ -1401,29 +1405,32 @@ class EditableTable extends Component {
       (!state || (state && state.project_state !== "successed"))
     )
       return;
-    if (
-      this.blankType == "bsaAnalysis" ||
-      (state && state.type == "bsaAnalysis")
-    ) {
-      history.push({
-        pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
-        state: {
-          type: this.blankType || (state && state.type),
-          project_id: this.blankProjectId || (state && state.project_id)
-        }
-      });
-    } else {
-      history.push({
-        pathname:
-          routeType.indexOf((state && state.type) || this.blankType) !== -1
-            ? "/transcriptomeProcess/transcriptomeOverview"
-            : "/analysisProcess/projectOverview",
-        state: {
-          type: this.blankType || (state && state.type),
-          project_id: this.blankProjectId || (state && state.project_id)
-        }
-      });
-    }
+    // if (
+    //   this.blankType == "bsaAnalysis" ||
+    //   (state && state.type == "bsaAnalysis")
+    // ) {
+    //   history.push({
+    //     pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
+    //     state: {
+    //       type: this.blankType || (state && state.type),
+    //       project_id: this.blankProjectId || (state && state.project_id)
+    //     }
+    //   });
+    // } else {
+    history.push({
+      pathname:
+        routeType.indexOf((state && state.type) || this.blankType) !== -1
+          ? "/transcriptomeProcess/transcriptomeOverview"
+          : routerType_bsa.indexOf((state && state.type) || this.blankType) !==
+            -1
+          ? "/bsaAnalysisProcess/bsaAnalysisOverview"
+          : "/analysisProcess/projectOverview",
+      state: {
+        type: this.blankType || (state && state.type),
+        project_id: this.blankProjectId || (state && state.project_id)
+      }
+    });
+    // }
   };
 
   // 启动云分析(外部项目)
@@ -2057,6 +2064,28 @@ class EditableTable extends Component {
               (this.blankType &&
                 transcriptomeType.indexOf(this.blankType) !== -1) ||
               (state && transcriptomeType.indexOf(state.type) !== -1)
+                ? " show"
+                : " hide"
+            }`}
+          >
+            {traData.length ? (
+              <Table
+                columns={traColumns}
+                dataSource={traData}
+                bordered
+                pagination={false}
+                showHeader={false}
+                rowKey={(record, index) => `tableKey${index}`}
+              />
+            ) : (
+              "暂无数据"
+            )}
+          </div>
+
+          <div
+            className={`set-item${
+              (this.blankType && bsaType.indexOf(this.blankType) !== -1) ||
+              (state && bsaType.indexOf(state.type) !== -1)
                 ? " show"
                 : " hide"
             }`}

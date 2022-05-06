@@ -1050,7 +1050,7 @@ class BsaPrintPreview extends React.Component {
                         使用--rna-strandness RF，second
                         使用--rna-strandnessFR）。若参考基因组选择合适，且相关实验不存在污染，测序序列的
                         Mapping
-                        比例一般会高于70%。Mapping比例较低时的原因可能是：
+                        比例一般会高于70%。Mapping比例较低时的原因可能是：无
                       </p>
                       <p>
                         1）参考基因组组装不好，或者所测物种与参考基因组的亲缘关系较远；
