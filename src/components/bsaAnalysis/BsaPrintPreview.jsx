@@ -200,7 +200,7 @@ class BsaPrintPreview extends React.Component {
         message.error(data.message);
       }
     });
-    // this.getPageInfo();
+    this.getPageInfo();
   }
 
   scrollHandle() {
@@ -295,6 +295,8 @@ class BsaPrintPreview extends React.Component {
       }&user_name=${localStorage.getItem("userName")}&analysis_type=bsa`
     ).then(res => {
       if (res.data.code === 2000) {
+        console.log(res.data);
+        return false;
         let dataSource = res.data.data;
         let rawSummary = dataReorganization(
           dataSource["1_rawDataQC"]["1.1_rawSummary"].table_data || [],
