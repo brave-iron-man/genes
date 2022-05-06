@@ -15,11 +15,7 @@ import ExportJsonExcel from "js-export-excel";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import AddNotes from "../common/AddNotes";
 import ProjectManageFiles from "../common/ProjectManageFiles";
-import {
-  handleFetchGet,
-  handleFetchPost,
-  handleFetchPatch
-} from "../../request/request";
+import { handleFetchGet, handleFetchPost } from "../../request/request";
 import FilterComponent from "../common/FilterComponent";
 import { colorStatus } from "../../utils/utils";
 import { history } from "../../App";
@@ -995,7 +991,6 @@ export default class TecMange extends Component {
           ) : (
             ""
           )}
-
           {this.state.tablevisible ? (
             <ProjectManageFiles
               {...{
@@ -1003,7 +998,8 @@ export default class TecMange extends Component {
                 iproject_id: iproject_id,
                 product_class: product_class,
                 // visible: this.state.tablevisible,
-                hideModal: this.tableModal
+                hideModal: this.tableModal,
+                project_id: this.state.select_id
               }}
             />
           ) : (

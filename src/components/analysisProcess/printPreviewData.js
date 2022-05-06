@@ -2038,7 +2038,7 @@ const titleDataBsa = [
       },
       {
         title: "目标区域基因KEGG注释",
-        key: "righth_node_five",
+        key: "eighth_node_five",
         color: "rgba(0, 0, 0, 0.6)"
       }
     ]
@@ -2073,43 +2073,43 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       }
     ]
+  },
+  {
+    title: "2.10 附录",
+    key: "tenth_node",
+    children: [
+      {
+        title: "数据库介绍",
+        key: "tenth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "所用软件介绍",
+        key: "tenth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "名词解释",
+        key: "tenth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "常用术语",
+        key: "tenth_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "常见问题",
+        key: "tenth_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "参考文献",
+        key: "tenth_node_six",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
   }
-  // {
-  //   title: "2.10 附录",
-  //   key: "tenth_node",
-  //   children: [
-  //     {
-  //       title: "数据库介绍",
-  //       key: "tenth_node_one",
-  //       color: "rgba(0, 0, 0, 0.6)"
-  //     },
-  //     {
-  //       title: "所用软件介绍",
-  //       key: "tenth_node_two",
-  //       color: "rgba(0, 0, 0, 0.6)"
-  //     },
-  //     {
-  //       title: "名词解释",
-  //       key: "tenth_node_three",
-  //       color: "rgba(0, 0, 0, 0.6)"
-  //     },
-  //     {
-  //       title: "常用术语",
-  //       key: "tenth_node_four",
-  //       color: "rgba(0, 0, 0, 0.6)"
-  //     },
-  //     {
-  //       title: "常见问题",
-  //       key: "tenth_node_five",
-  //       color: "rgba(0, 0, 0, 0.6)"
-  //     },
-  //     {
-  //       title: "参考文献",
-  //       key: "tenth_node_six",
-  //       color: "rgba(0, 0, 0, 0.6)"
-  //     }
-  //   ]
-  // }
 ];
 
 export {
