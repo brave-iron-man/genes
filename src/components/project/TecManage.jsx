@@ -340,7 +340,9 @@ export default class TecMange extends Component {
                 href: `/project/projectList/detail/${
                   item.product_class === "微生物群落多样性组成谱分析"
                     ? "technique"
-                    : "tec_transcriptome"
+                    : item.product_class === "真核有参转录组分析"
+                    ? "tec_transcriptome"
+                    : "tec_bsaAnalysis"
                 }/${item.project_id}`
               };
 
@@ -844,7 +846,9 @@ export default class TecMange extends Component {
         type:
           val.product_class === "微生物群落多样性组成谱分析"
             ? "technique"
-            : "tec_transcriptome",
+            : item.product_class === "真核有参转录组分析"
+            ? "tec_transcriptome"
+            : "tec_bsaAnalysis",
         status: val.data_state,
         project_id: val.project_id,
         project_state: status(val.data_state).alias
