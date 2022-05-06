@@ -187,7 +187,8 @@ const auditObj = {
     { name: "王杰" }
     // { name: "焦秋实" },
     // { name: "康兴宇" }
-  ]
+  ],
+  BS: [{ name: "张林君" }]
 };
 const NewProject = props => {
   const state = props.location.state;
