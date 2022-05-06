@@ -1,11 +1,11 @@
 import React from "react";
 import { IconFont } from "../../common/IconFontComponent";
-import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 
 const SNPdetectionIntroduce = () => {
   return (
     <div className="analysis-container">
-      <SNPHeaderComponent firstTitle="InDel检测" secondTitle="分析介绍" />
+      <BsaHeaderComponent firstTitle="InDel检测" secondTitle="分析介绍" />
       <div className="analysis-content">
         <div className="modal-content">
           <div className="introduce-title">

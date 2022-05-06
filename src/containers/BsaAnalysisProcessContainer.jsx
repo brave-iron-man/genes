@@ -17,6 +17,28 @@ class BsaAnalysisProcessContainer extends Component {
     this.state = {};
   }
 
+  componentDidMount() {
+    const hiddenProperty =
+      "hidden" in document
+        ? "hidden"
+        : "webkitHidden" in document
+        ? "webkitHidden"
+        : "mozHidden" in document
+        ? "mozHidden"
+        : null;
+
+    const visibilityChangeEvent = hiddenProperty.replace(
+      /hidden/i,
+      "visibilitychange"
+    );
+    const onVisibilityChange = () => {
+      if (!document[hiddenProperty]) {
+        localStorage.setItem("documentHiddenBsa", false);
+      }
+    };
+    document.addEventListener(visibilityChangeEvent, onVisibilityChange);
+  }
+
   render() {
     return (
       <div className="backend-container analysisProcess-container">

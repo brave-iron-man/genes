@@ -4,11 +4,11 @@ import { IconFont } from "../IconFontComponent";
 import "../../../style/headerComponent";
 import store from "../../../redux/config/Store";
 
-class SNPHeaderComponent extends React.Component {
+class BsaHeaderComponent extends React.Component {
   presentationClick = () => {
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
-      `/printPreview?project_id=${
+      `/bsaPrintPreview?project_id=${
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id
       }&type=${
@@ -60,4 +60,4 @@ class SNPHeaderComponent extends React.Component {
   }
 }
 
-export default SNPHeaderComponent;
+export default BsaHeaderComponent;

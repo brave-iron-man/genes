@@ -9,12 +9,13 @@ import {
   ColpickComponent,
   CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
+import { longChapter } from "../../common/bsaComponent/BsaAnalysisComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { perBaseQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import store from "../../../redux/config/Store";
 import {
@@ -27,7 +28,6 @@ highchartsMore(Highcharts);
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const long_chapter = "1_rawDataQC/1.3_perBaseQuality";
 
 class BaseMassDistribution extends Component {
   constructor(props) {
@@ -308,35 +308,6 @@ class BaseMassDistribution extends Component {
     });
   };
 
-  exportFile = type => {
-    const svg = document.querySelector(".highcharts-root");
-    svg.removeAttribute("style");
-    svg.removeAttribute("viewBox");
-    const width = svg.clientWidth;
-    const height = svg.clientHeight;
-    if (svg == null) {
-      message.info("绘图失败，暂不支持下载！");
-      return;
-    }
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "碱基平均质量分布",
-      type: type,
-      size: [width, height]
-    })
-      .then(res => {
-        if (res.data.errMsg === "ok") {
-          window.location.href = res.data.file_url;
-        } else {
-          message.error("下载失败！");
-        }
-      })
-      .catch(() => {
-        message.error("下载失败！");
-      });
-  };
-
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
     if (obj_name == "xAxisSet") {
@@ -499,29 +470,57 @@ class BaseMassDistribution extends Component {
     removeColPickMethod();
   }
 
-  storageButton = () => {
-    const { project_id } = this.state;
+  getXml = () => {
     const svg = document.querySelector(".highcharts-root");
     svg.removeAttribute("style");
     svg.removeAttribute("viewBox");
-    const width = svg.clientWidth;
-    const height = svg.clientHeight;
+    const width = svg.clientWidth,
+      height = svg.clientHeight;
     if (svg == null) {
-      message.info("存入报告失败");
+      message.info("失败，图未加载出来");
       return;
     }
-    const xml = new XMLSerializer().serializeToString(svg);
+    return {
+      xml: new XMLSerializer().serializeToString(svg),
+      width: width,
+      height: height
+    };
+  };
+
+  exportFile = type => {
+    let xml_obj = this.getXml();
+    handleFetchPostJson("transformer/svg", {
+      source: xml_obj.xml,
+      prefix: "碱基平均质量分布",
+      type: type,
+      size: [xml_obj.width, xml_obj.height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
+  };
+
+  storageButton = () => {
+    const { project_id, selectValue } = this.state;
+    let xml_obj = this.getXml();
     const params = {
       project_info: {
         project_id: project_id,
-        record_id: this.state.selectValue,
-        chapter: long_chapter
+        record_id: selectValue,
+        chapter: longChapter.baseMassDistribution
       },
-      analysis_type: "trans",
+      analysis_type: "bsa",
       args_info: {
-        source: xml,
-        prefix: "preBaseQuality",
-        size: [width, height]
+        source: xml_obj.xml,
+        prefix: "baseMassDistribution",
+        size: [xml_obj.width, xml_obj.height]
       },
       method: "add_svg"
     };
@@ -541,10 +540,9 @@ class BaseMassDistribution extends Component {
       isFold,
       activeKey
     } = this.state;
-    console.log(selectArr);
     return (
       <div className="analysis-container">
-        <SNPHeaderComponent
+        <BsaHeaderComponent
           firstTitle="原始数据处理与质控"
           secondTitle="碱基平均质量分布"
         />

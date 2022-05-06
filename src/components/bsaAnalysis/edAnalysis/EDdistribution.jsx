@@ -4,15 +4,20 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { rawSummary_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import {
   SelectBsaComponent,
   InputBsaComponent,
   ButtonBsa,
   getRecordList,
-  getAnalysisDetails
+  getAnalysisDetails,
+  longChapter
 } from "../../common/bsaComponent/BsaAnalysisComponent";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import {
   checkBoxChangeMethod,
   searchMethod,
@@ -221,6 +226,21 @@ class EDdistribution extends Component {
     );
   };
 
+  storageButton = () => {
+    const { image_file, project_id, rnumber } = this.state;
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: rnumber,
+        chapter: longChapter.edDistribution
+      },
+      analysis_type: "bsa",
+      args_info: image_file.preview,
+      method: "add_img"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       activeKey,
@@ -235,12 +255,17 @@ class EDdistribution extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <SNPHeaderComponent
+        <BsaHeaderComponent
           firstTitle="SNPindex分析"
           secondTitle="SNPindex分布"
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={

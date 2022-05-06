@@ -5,7 +5,7 @@ import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import {
   removeColPickMethod,
   getCategoryMethod,
@@ -20,6 +20,7 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import { SliderChartInputComponent } from "../../common/bsaComponent/BsaAnalysisComponent";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
+import { longChapter } from "../../common/bsaComponent/BsaAnalysisComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
@@ -32,7 +33,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const long_chapter = "1_rawDataQC/1.5_perSeqQuality";
 
 class MutationSpectrum extends Component {
   constructor(props) {
@@ -83,6 +83,7 @@ class MutationSpectrum extends Component {
       },
       width: 0,
       height: 0,
+      totalHeight: 0,
       margin: {
         top: 50,
         right: 150,
@@ -90,7 +91,6 @@ class MutationSpectrum extends Component {
         left: 120
       },
       isFold: false,
-      selectValue: "",
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -164,7 +164,6 @@ class MutationSpectrum extends Component {
         this.setState(
           {
             width: clientWidth * 0.9
-            // height: clientHeight * 0.78
           },
           () => {
             this.drawChart();
@@ -302,6 +301,8 @@ class MutationSpectrum extends Component {
       height +
       margin.bottom +
       (plot_data.length - 1) * borderHeight;
+
+    this.state.totalHeight = height;
 
     d3.selectAll(".charts-spectrum").select("svg").remove();
     const svg = d3
@@ -665,18 +666,27 @@ class MutationSpectrum extends Component {
     removeColPickMethod();
   }
 
-  exportFile = type => {
+  getXml = () => {
+    const { width, totalHeight } = this.state;
     const svg = document.querySelector("#svg-spectrum");
     if (svg == null) {
-      message.info("绘图失败，暂不支持下载！");
+      message.info("失败，图未加载出来");
       return;
     }
-    const xml = new XMLSerializer().serializeToString(svg);
+    return {
+      xml: new XMLSerializer().serializeToString(svg),
+      width: width,
+      height: totalHeight
+    };
+  };
+
+  exportFile = type => {
+    let xml_obj = this.getXml();
     handleFetchPostJson("transformer/svg", {
-      source: xml,
+      source: xml_obj.xml,
       prefix: "突变频谱",
       type: type,
-      size: [width, height]
+      size: [xml_obj.width, xml_obj.height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -692,27 +702,18 @@ class MutationSpectrum extends Component {
 
   storageButton = () => {
     const { project_id } = this.state;
-    const svg = document.querySelector(".highcharts-root");
-    svg.removeAttribute("style");
-    svg.removeAttribute("viewBox");
-    const width = svg.clientWidth;
-    const height = svg.clientHeight;
-    if (svg == null) {
-      message.info("存入报告失败");
-      return;
-    }
-    const xml = new XMLSerializer().serializeToString(svg);
+    let xml_obj = this.getXml();
     const params = {
       project_info: {
         project_id: project_id,
-        record_id: this.state.selectValue,
-        chapter: long_chapter
+        record_id: "origin",
+        chapter: longChapter.mutationSpectrum
       },
-      analysis_type: "trans",
+      analysis_type: "bsa",
       args_info: {
-        source: xml,
-        prefix: "perSeqQuality",
-        size: [width, height]
+        source: xml_obj.xml,
+        prefix: "mutationSpectrum",
+        size: [xml_obj.width, xml_obj.height]
       },
       method: "add_svg"
     };
@@ -770,7 +771,7 @@ class MutationSpectrum extends Component {
             old_obj: old_obj
           }}
         />
-        <SNPHeaderComponent firstTitle="SNP检测" secondTitle="突变频谱" />
+        <BsaHeaderComponent firstTitle="SNP检测" secondTitle="突变频谱" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">
             <StorageReport

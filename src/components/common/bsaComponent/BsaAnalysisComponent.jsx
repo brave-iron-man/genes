@@ -326,6 +326,46 @@ const getAnalysisDetails = async (project_id, rnumber, callBack) => {
   }
 };
 
+const longChapter = {
+  baseMassDistribution: "1_rawDataQC/1.3_perBaseQuality",
+  baseErrorRateDistribution: "1_rawDataQC/1.4_perSeqQuality",
+  baseContentDistribution: "1_rawDataQC/1.5_perBaseSeqContent",
+  comparisonDepth: "2_mapStat/2.3_mappingDepthCov",
+  SNPdetectionAndStatistics: "3_snp/3.1_snpStat",
+  SNPcolorBody: "3_snp/3.2_snpChrDistribution",
+  basePreference: "3_snp/3.3_baseBias",
+  mutationSpectrum: "3_snp/3.4_mutationType",
+  SNPnotes: "3_snp/3.5_snpAnnotationStat",
+  inDelDetectionAndStatistics: "4_Indel/4.1_indelStat",
+  inDelLengthDistribution: "4_Indel/4.2_indelLengthDistribution",
+  inDelnotes: "4_Indel/4.3_indelAnnotationStat",
+  snpIndexCalculation: "5_snpIndex/5.1_snpIndexCalc",
+  snpIndexDistribution: "5_snpIndex/5.2_snpIndexPlot",
+  regionalAnalysisOfTargetTraits: "5_snpIndex/5.3_snpIndexTarget",
+  targetRegionGeneGo: "5_snpIndex/5.4_snpIndexTargetGo",
+  targetRegionGeneKegg: "5_snpIndex/5.5_snpIndexTargetKegg",
+  edCalculation: "6_ed/6.1_edCalc",
+  edDistribution: "6_ed/6.2_edPlot",
+  edTarget: "6_ed/6.3_edTarget",
+  edTargetGo: "6_ed/6.4_edTargetGo",
+  edTargetKegg: "6_ed/6.5_edTargetKegg",
+  gpsCalculation: "7_gps/7.1_gpsCalc",
+  gpsDistribution: "7_gps/7.2_gpsPlot",
+  gpsRegionalAnalysisOfTargetTraits: "7_gps/7.3_gpsTarget",
+  gpsTargetRegionGeneGo: "7_gps/7.4_gpsTargetGo",
+  gpsTargetRegionGeneKegg: "7_gps/7.5_gpsTargetKegg",
+  mutMapCalculation: "8_mutmap/8.1_mutmapCalc",
+  mutMapDistribution: "8_mutmap/8.2_mutmapPlot",
+  mutMapTarget: "8_mutmap/8.3_mutmapTarget",
+  mutMapTargetGo: "8_mutmap/8.4_mutmapTargetGo",
+  mutMapTargetKegg: "8_mutmap/8.5_mutmapTargetKegg",
+  customCandidateArea: "9_targetRegion/9.1_targetRegion",
+  customCandidateGo: "9_targetRegion/9.2_targetGo",
+  customCandidateKegg: "9_targetRegion/9.3_targetKegg",
+  targetSitePrimer: "9_targetRegion/9.4_targetSitePrimer",
+  targetSequence: "9_targetRegion/9.5_targetSequence"
+};
+
 export {
   SelectBsaComponent,
   InputBsaComponent,
@@ -336,5 +376,6 @@ export {
   SliderChartComponent,
   SliderChartInputComponent,
   getRecordList,
-  getAnalysisDetails
+  getAnalysisDetails,
+  longChapter
 };

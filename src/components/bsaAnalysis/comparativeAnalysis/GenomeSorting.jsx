@@ -4,7 +4,7 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { rawSummary_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import {
   checkBoxChangeMethod,
   searchMethod,
@@ -116,7 +116,7 @@ class GenomeSorting extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <SNPHeaderComponent firstTitle="比对分析" secondTitle="基因组整理" />
+        <BsaHeaderComponent firstTitle="比对分析" secondTitle="基因组整理" />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>

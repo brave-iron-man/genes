@@ -1,11 +1,11 @@
 import React from "react";
 import { IconFont } from "../../common/IconFontComponent";
-import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 
 const ComparativeAnalysisIntroduce = () => {
   return (
     <div className="analysis-container">
-      <SNPHeaderComponent firstTitle="比对分析" secondTitle="分析介绍" />
+      <BsaHeaderComponent firstTitle="比对分析" secondTitle="分析介绍" />
       <div className="analysis-content">
         <div className="modal-content">
           <div className="introduce-title">

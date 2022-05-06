@@ -5,7 +5,7 @@ import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { rawSummary_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import {
   SelectBsaComponent,
@@ -14,8 +14,13 @@ import {
   getRecordList,
   SelectIconArrComponent,
   CheckboxChartComponent,
-  SliderChartComponent
+  SliderChartComponent,
+  longChapter
 } from "../../common/bsaComponent/BsaAnalysisComponent";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import {
   IconFoldComponent,
@@ -1257,7 +1262,7 @@ class TargetRegionGeneGo extends Component {
     }
   };
 
-  exportFile = value => {
+  getXml = () => {
     let svg, width, height;
     const {
       bar_margin,
@@ -1286,16 +1291,25 @@ class TargetRegionGeneGo extends Component {
     }
 
     if (svg == null) {
-      message.info("绘图失败，暂不支持下载！");
+      message.info("失败，图片未加载");
       return;
     }
-    const xml = new XMLSerializer().serializeToString(svg);
+    return {
+      xml: new XMLSerializer().serializeToString(svg),
+      width: width,
+      height: height
+    };
+  };
+
+  exportFile = value => {
+    const { chart_type } = this.state;
+    let xml_obj = this.getXml();
     handleFetchPostJson("transformer/svg", {
-      source: xml,
+      source: xml_obj.xml,
       prefix: chart_type == "bar" ? "柱状图" : "因子图",
       legend: "",
       type: value,
-      size: [width, height]
+      size: [xml_obj.width, xml_obj.height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -1307,6 +1321,26 @@ class TargetRegionGeneGo extends Component {
       .catch(() => {
         message.error("下载失败！");
       });
+  };
+
+  storageButton = () => {
+    const { project_id, chart_type, rnumber } = this.state;
+    let xml_obj = this.getXml();
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: rnumber,
+        chapter: longChapter.targetRegionGeneGo
+      },
+      analysis_type: "bsa",
+      args_info: {
+        source: xml_obj.xml,
+        prefix: "targetRegionGeneGo" + chart_type,
+        size: [xml_obj.width, xml_obj.height]
+      },
+      method: "add_svg"
+    };
+    storageRequest(params);
   };
 
   modalContent = value => {
@@ -1557,7 +1591,7 @@ class TargetRegionGeneGo extends Component {
             old_obj: old_obj
           }}
         />
-        <SNPHeaderComponent
+        <BsaHeaderComponent
           firstTitle="SNPindex分析"
           secondTitle="目标区域基因GO注释"
         />
@@ -1566,6 +1600,11 @@ class TargetRegionGeneGo extends Component {
             className="left-process-content"
             id="left-process-content-targetRegion"
           >
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={

@@ -1,7 +1,9 @@
 export default {
+  bsa_inner: "bsa/project_info/",
+  project_info: "bsa/project_info/",
+  share_project: "bsa/share_project/",
   del_record: "bsa/del_record/",
   record_list: "bsa/record_list/",
-  project_info: "bsa/project_info/",
   bsa_index: "bsa/bsa_index/",
   bsa_demo: "bsa/bsa_demo/",
   raw_summary: "bsa/raw_summary/",

@@ -57,8 +57,8 @@ const typeApi = {
   com_transcriptome: manageApi.shared_trans,
 
   bsaAnalysis: bsaApi.project_info,
-  tec_bsaAnalysis: "",
-  com_bsaAnalysis: ""
+  tec_bsaAnalysis: bsaApi.bsa_inner,
+  com_bsaAnalysis: bsaApi.share_project
 };
 
 // 满足新建文件夹条件

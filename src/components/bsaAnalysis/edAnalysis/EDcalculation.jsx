@@ -4,13 +4,18 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { rawSummary_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import {
   SelectBsaComponent,
   InputBsaComponent,
-  ButtonBsa
+  ButtonBsa,
+  longChapter
 } from "../../common/bsaComponent/BsaAnalysisComponent";
+import {
+  StorageReport,
+  storageRequest
+} from "../../common/analysisCommon/StorageReport";
 import {
   checkBoxChangeMethod,
   searchMethod,
@@ -176,6 +181,19 @@ class EDcalculation extends Component {
     );
   };
 
+  storageButton = () => {
+    const { project_id, rnumber } = this.state;
+    const params = {
+      project_info: {
+        project_id: project_id,
+        record_id: rnumber,
+        chapter: longChapter.edCalculation
+      },
+      analysis_type: "bsa"
+    };
+    storageRequest(params);
+  };
+
   render() {
     const {
       activeKey,
@@ -193,9 +211,14 @@ class EDcalculation extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <SNPHeaderComponent firstTitle="ED分析" secondTitle="ED计算" />
+        <BsaHeaderComponent firstTitle="ED分析" secondTitle="ED计算" />
         <div className="analysis-process-content">
           <div className="left-process-content">
+            <StorageReport
+              {...{
+                storageButton: this.storageButton
+              }}
+            />
             <Tabs defaultActiveKey="firstTab">
               <TabPane
                 tab={

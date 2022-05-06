@@ -5,7 +5,7 @@ import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import { perSeqQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import SNPHeaderComponent from "../../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import {
   removeColPickMethod,
   getCategoryMethod,
@@ -22,6 +22,7 @@ import {
   SelectComponent
 } from "../../common/analysisCommon/FormComponent";
 import { SelectIconArrComponent } from "../../common/bsaComponent/BsaAnalysisComponent";
+import { longChapter } from "../../common/bsaComponent/BsaAnalysisComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson } from "../../../request/request";
@@ -34,7 +35,6 @@ import $ from "jquery";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const long_chapter = "1_rawDataQC/1.5_perSeqQuality";
 
 class BasePreference extends Component {
   constructor(props) {
@@ -87,7 +87,6 @@ class BasePreference extends Component {
       width: 0,
       height: 0,
       isFold: false,
-      selectValue: "",
       plot_data: {},
       categories: [],
       series: [],
@@ -483,22 +482,30 @@ class BasePreference extends Component {
     removeColPickMethod();
   }
 
-  exportFile = type => {
+  getXml = () => {
     const svg = document.querySelector(".highcharts-root");
     svg.removeAttribute("style");
     svg.removeAttribute("viewBox");
-    const width = svg.clientWidth;
-    const height = svg.clientHeight;
+    const width = svg.clientWidth,
+      height = svg.clientHeight;
     if (svg == null) {
-      message.info("绘图失败，暂不支持下载！");
+      message.info("失败，图未加载出来");
       return;
     }
-    const xml = new XMLSerializer().serializeToString(svg);
+    return {
+      xml: new XMLSerializer().serializeToString(svg),
+      width: width,
+      height: height
+    };
+  };
+
+  exportFile = type => {
+    let xml_obj = this.getXml();
     handleFetchPostJson("transformer/svg", {
-      source: xml,
+      source: xml_obj.xml,
       prefix: "碱基偏好性",
       type: type,
-      size: [width, height]
+      size: [xml_obj.width, xml_obj.height]
     })
       .then(res => {
         if (res.data.errMsg === "ok") {
@@ -513,31 +520,19 @@ class BasePreference extends Component {
   };
 
   storageButton = () => {
-    const svg = document.querySelector(".highcharts-root");
-    svg.removeAttribute("style");
-    svg.removeAttribute("viewBox");
-    const width = svg.clientWidth;
-    const height = svg.clientHeight;
-    if (svg == null) {
-      message.info("绘图失败，暂不支持下载！");
-      return;
-    }
-    if (svg == null) {
-      message.info("存入报告失败");
-      return;
-    }
-    const xml = new XMLSerializer().serializeToString(svg);
+    const { project_id } = this.state;
+    let xml_obj = this.getXml();
     const params = {
       project_info: {
         project_id: project_id,
-        record_id: this.state.selectValue,
-        chapter: long_chapter
+        record_id: "origin",
+        chapter: longChapter.basePreference
       },
-      analysis_type: "trans",
+      analysis_type: "bsa",
       args_info: {
-        source: xml,
-        prefix: "perSeqQuality",
-        size: [width, height]
+        source: xml_obj.xml,
+        prefix: "basePreference",
+        size: [xml_obj.width, xml_obj.height]
       },
       method: "add_svg"
     };
@@ -617,7 +612,7 @@ class BasePreference extends Component {
             old_obj: old_obj
           }}
         />
-        <SNPHeaderComponent firstTitle="SNP检测" secondTitle="碱基偏好性" />
+        <BsaHeaderComponent firstTitle="SNP检测" secondTitle="碱基偏好性" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">
             <StorageReport

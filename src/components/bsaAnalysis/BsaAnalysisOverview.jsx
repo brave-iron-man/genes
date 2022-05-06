@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, message, Table } from "antd";
-import SNPHeaderComponent from "../common/analysisCommon/SNPHeaderComponent";
+import BsaHeaderComponent from "../common/analysisCommon/BsaHeaderComponent";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { storageBsa } from "../../redux/actions/storageBsa";
@@ -16,14 +16,13 @@ import {
 import { columnsDataIndex } from "../../utils/utils";
 import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/bsaAnalysisApi";
-import manageApi from "../../fetch/manageApi";
 
 const { TabPane } = Tabs;
 
 const apiType = {
-  // tec_bsaAnalysis: manageApi.trans_inner,
-  bsaAnalysis: api.project_info
-  // com_bsaAnalysis: manageApi.shared_trans
+  tec_bsaAnalysis: api.bsa_inner,
+  bsaAnalysis: api.project_info,
+  com_bsaAnalysis: api.share_project
 };
 class BsaAnalysisOverview extends Component {
   constructor(props) {
@@ -114,30 +113,30 @@ class BsaAnalysisOverview extends Component {
           ? formatDate(new Date(data.project_info.project_endtime))
           : "--";
 
-        // let table = dataReorganization(
-        //   data.sample_data.sample_file_content || []
-        // );
-        // let downloadOptions = [
-        //   {
-        //     down_format: "tsv",
-        //     down_url: data.sample_data.return_url
-        //   }
-        // ];
-        // let thirdTable = columnsDataIndex(data.para_info);
-        // let fourthTable = columnsDataIndex(data.genome_info);
+        let table = dataReorganization(
+          data.sample_data.sample_file_content || []
+        );
+        let downloadOptions = [
+          {
+            down_format: "tsv",
+            down_url: data.sample_data.return_url
+          }
+        ];
+        let thirdTable = columnsDataIndex(data.para_info);
+        let fourthTable = columnsDataIndex(data.genome_info);
         this.setState({
-          first_data
-          // downloadOptions,
-          // secondColumns: table.columns,
-          // originalData: table.data,
-          // second_data: table.data,
-          // columns_backend: table.columns,
-          // plainOptions: table.plainOptions
-          // thirdColumns: thirdTable.columns,
-          // third_data: thirdTable.dataSource,
-          // fourthColumns: fourthTable.columns,
-          // fourth_data: fourthTable.dataSource,
-          // annotation_url: data.annotation_url
+          first_data,
+          downloadOptions,
+          secondColumns: table.columns,
+          originalData: table.data,
+          second_data: table.data,
+          columns_backend: table.columns,
+          plainOptions: table.plainOptions,
+          thirdColumns: thirdTable.columns,
+          third_data: thirdTable.dataSource,
+          fourthColumns: fourthTable.columns,
+          fourth_data: fourthTable.dataSource,
+          annotation_url: data.annotation_url
         });
       } else {
         message.error(data.message);
@@ -185,18 +184,18 @@ class BsaAnalysisOverview extends Component {
   render() {
     const {
       firstColumns,
-      first_data
-      // plainOptions,
-      // downloadOptions,
-      // secondColumns,
-      // second_data,
-      // thirdColumns,
-      // third_data
+      first_data,
+      plainOptions,
+      downloadOptions,
+      secondColumns,
+      second_data,
+      thirdColumns,
+      third_data
     } = this.state;
     const { state } = this.props.location;
     return (
       <div className="analysis-container">
-        <SNPHeaderComponent
+        <BsaHeaderComponent
           firstTitle="项目概况"
           project_id={state && state.project_id}
         />
@@ -217,7 +216,7 @@ class BsaAnalysisOverview extends Component {
                 />
               </div>
             </TabPane>
-            {/* <TabPane tab="样本信息" key="2">
+            <TabPane tab="样本信息" key="2">
               <div
                 className="project-overview other-table-container"
                 style={{ paddingBottom: "140px" }}
@@ -248,7 +247,7 @@ class BsaAnalysisOverview extends Component {
                   rowKey={(record, index) => `tableKey${index}`}
                 />
               </div>
-            </TabPane> */}
+            </TabPane>
           </Tabs>
         </div>
       </div>

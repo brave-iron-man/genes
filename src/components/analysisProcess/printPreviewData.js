@@ -102,8 +102,7 @@ const dataSource1 = [
   },
   {
     key: "3",
-    name:
-      "Shannon多样性指数(Shannon diversity index, Shannon-Wiener diversity index H`)",
+    name: "Shannon多样性指数(Shannon diversity index, Shannon-Wiener diversity index H`)",
     methods: "综合考虑了群落的丰富度和均匀度。",
     contents:
       "Shannon指数/Simpson指数值越高，表明群落的多样性越高。Shannon指数对群落的丰富度以及稀有ASV/OTU更敏感，更适用于复杂群落；而Simpson指数对均匀度和群落中的优势ASV/OTU更敏感，更适用于简单群落。"
@@ -1629,8 +1628,7 @@ const commonTerms_data3 = [
     key: "4",
     name: "4",
     code: "e",
-    des:
-      "一个外显子片段覆盖了一个已知外显子和至少10bp的已知内含子，可能是 mRNA 前体片段"
+    des: "一个外显子片段覆盖了一个已知外显子和至少10bp的已知内含子，可能是 mRNA 前体片段"
   },
   {
     key: "5",
@@ -1654,8 +1652,7 @@ const commonTerms_data3 = [
     key: "8",
     name: "8",
     code: "r",
-    des:
-      "重复片段，当参考基因组序列有soft-masked碱基，并且转录本50%的碱基是小写时"
+    des: "重复片段，当参考基因组序列有soft-masked碱基，并且转录本50%的碱基是小写时"
   },
   {
     key: "9",
@@ -1746,6 +1743,375 @@ const transReferenceList = [
   }
 ];
 
+const router_obj_bsa = {
+  dataProcessing: {
+    parent: "dataProcessing",
+    child_first: "dataSorting",
+    child_second: "dataFiltering",
+    child_third: "baseMassDistribution",
+    child_fourth: "baseErrorRateDistribution",
+    child_fifth: "baseContentDistribution"
+  },
+  comparativeAnalysis: {
+    parent: "comparativeAnalysis",
+    child_first: "genomeSorting",
+    child_second: "comparisonResultStatistics",
+    child_third: "comparisonDepth"
+  },
+  snpDetection: {
+    parent: "snpDetection",
+    child_first: "SNPdetectionAndStatistics",
+    child_second: "SNPcolorBody",
+    child_third: "basePreference",
+    child_fourth: "mutationSpectrum",
+    child_fifth: "SNPnotes"
+  },
+  inDelDetection: {
+    parent: "inDelDetection",
+    child_first: "inDelDetectionAndStatistics",
+    child_second: "inDelLengthDistribution",
+    child_third: "inDelnotes"
+  },
+  snpIndexAnalysis: {
+    parent: "snpIndexAnalysis",
+    child_first: "snpIndexCalculation",
+    child_second: "snpIndexDistribution",
+    child_third: "regionalAnalysisOfTargetTraits",
+    child_fourth: "targetRegionGeneGo",
+    child_fifth: "targetRegionGeneKegg"
+  },
+  edAnalysis: {
+    parent: "edAnalysis",
+    child_first: "edCalculation",
+    child_second: "edDistribution",
+    child_third: "edTarget",
+    child_fourth: "edTargetGo",
+    child_fifth: "edTargetKegg"
+  },
+  gpsAnalysis: {
+    parent: "gpsAnalysis",
+    child_first: "gpsCalculation",
+    child_second: "gpsDistribution",
+    child_third: "gpsRegionalAnalysisOfTargetTraits",
+    child_fourth: "gpsTargetRegionGeneGo",
+    child_fifth: "gpsTargetRegionGeneKegg"
+  },
+  mutMapAnalysis: {
+    parent: "mutMapAnalysis",
+    child_first: "mutMapCalculation",
+    child_second: "mutMapDistribution",
+    child_third: "mutMapTarget",
+    child_fourth: "mutMapTargetGo",
+    child_fifth: "mutMapTargetKegg"
+  },
+  customCandidateArea: {
+    parent: "customCandidateArea",
+    child_first: "customCandidateArea",
+    child_second: "customCandidateGo",
+    child_third: "customCandidateKegg",
+    child_fourth: "targetSitePrimer",
+    child_fifth: "targetSequence"
+  }
+};
+
+const titleDataBsa = [
+  {
+    title: "2.1 数据处理与质控",
+    key: "first_node",
+    children: [
+      {
+        title: "数据整理",
+        key: "first_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "数据过滤",
+        key: "first_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "碱基平均质量分布",
+        key: "first_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "碱基平均错误率分布",
+        key: "first_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "碱基含量分布",
+        key: "first_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.2 比对分析",
+    key: "second_node",
+    children: [
+      {
+        title: "基因组整理",
+        key: "second_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "比对结果统计",
+        key: "second_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: " 比对深度和覆盖度结果统计",
+        key: "second_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.3 SNP检测",
+    key: "third_node",
+    children: [
+      {
+        title: "SNP检测及统计",
+        key: "third_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "SNP染色体上的分布",
+        key: "third_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "碱基偏好性",
+        key: "third_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "突变频谱",
+        key: "third_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "SNP注释及结果统计",
+        key: "third_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.4 InDel检测",
+    key: "fourth_node",
+    children: [
+      {
+        title: "InDel检测及统计",
+        key: "fourth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "InDel长度分布",
+        key: "fourth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "InDel注释及结果统计",
+        key: "fourth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.5 SNPindex分析",
+    key: "fifth_node",
+    children: [
+      {
+        title: "SNPindex计算",
+        key: "fifth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "SNPindex分布",
+        key: "fifth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标性状区域分析",
+        key: "fifth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标区域基因GO注释",
+        key: "fifth_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标区域基因KEGG注释",
+        key: "fifth_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.6 ED分析",
+    key: "sixth_node",
+    children: [
+      {
+        title: "ED计算",
+        key: "sixth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "ED分布",
+        key: "sixth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标性状区域分析",
+        key: "sixth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标区域基因GO注释",
+        key: "sixth_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标区域基因KEGG注释",
+        key: "sixth_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.7 GPS分析",
+    key: "seventh_node",
+    children: [
+      {
+        title: "GPS计算",
+        key: "seventh_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "GPS分布",
+        key: "seventh_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标性状区域分析",
+        key: "seventh_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标区域基因GO注释",
+        key: "seventh_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标区域基因KEGG注释",
+        key: "seventh_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.8 MutMap分析",
+    key: "eighth_node",
+    children: [
+      {
+        title: "MutMap计算",
+        key: "eighth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "MutMap分布",
+        key: "eighth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标性状区域分析",
+        key: "eighth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标区域基因GO注释",
+        key: "eighth_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "目标区域基因KEGG注释",
+        key: "righth_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  },
+  {
+    title: "2.9 候选区域分析",
+    key: "ninth_node",
+    children: [
+      {
+        title: "自定义候选区域",
+        key: "ninth_node_one",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "自定义候选区域GO注释",
+        key: "ninth_node_two",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "自定义候选区域KEGG注释",
+        key: "ninth_node_three",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "自定义候选区域引物设计",
+        key: "ninth_node_four",
+        color: "rgba(0, 0, 0, 0.6)"
+      },
+      {
+        title: "自定义候选区域序列提取",
+        key: "ninth_node_five",
+        color: "rgba(0, 0, 0, 0.6)"
+      }
+    ]
+  }
+  // {
+  //   title: "2.10 附录",
+  //   key: "tenth_node",
+  //   children: [
+  //     {
+  //       title: "数据库介绍",
+  //       key: "tenth_node_one",
+  //       color: "rgba(0, 0, 0, 0.6)"
+  //     },
+  //     {
+  //       title: "所用软件介绍",
+  //       key: "tenth_node_two",
+  //       color: "rgba(0, 0, 0, 0.6)"
+  //     },
+  //     {
+  //       title: "名词解释",
+  //       key: "tenth_node_three",
+  //       color: "rgba(0, 0, 0, 0.6)"
+  //     },
+  //     {
+  //       title: "常用术语",
+  //       key: "tenth_node_four",
+  //       color: "rgba(0, 0, 0, 0.6)"
+  //     },
+  //     {
+  //       title: "常见问题",
+  //       key: "tenth_node_five",
+  //       color: "rgba(0, 0, 0, 0.6)"
+  //     },
+  //     {
+  //       title: "参考文献",
+  //       key: "tenth_node_six",
+  //       color: "rgba(0, 0, 0, 0.6)"
+  //     }
+  //   ]
+  // }
+];
+
 export {
   columns1,
   columns2,
@@ -1771,5 +2137,7 @@ export {
   commonTerms_data1,
   commonTerms_columns3,
   commonTerms_data3,
-  transReferenceList
+  transReferenceList,
+  router_obj_bsa,
+  titleDataBsa
 };
