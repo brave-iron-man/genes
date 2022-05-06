@@ -1330,12 +1330,12 @@ class MutMapTargetKegg extends Component {
       project_info: {
         project_id: project_id,
         record_id: rnumber,
-        chapter: longChapter.mutmapTargetKegg
+        chapter: longChapter.mutMapTargetGo
       },
       analysis_type: "bsa",
       args_info: {
         source: xml_obj.xml,
-        prefix: "mutmapTargetKegg" + chart_type,
+        prefix: "mutMapTargetGo" + chart_type,
         size: [xml_obj.width, xml_obj.height]
       },
       method: "add_svg"
