@@ -214,9 +214,8 @@ const NewProject = props => {
 
   const [proArr, setProArr] = useState([]);
   const [tecArr, setTecArr] = useState([]);
-  const [opeArr, setOpeArr] = useState(
-    state.type === "editor" ? auditObj[state.product_en_class] : []
-  );
+  // const [auditObj, setAuditArr] = useState([]);
+  const [opeArr, setOpeArr] = useState([]);
 
   const [project, setProject] = useState(
     state.type === "editor" ? state.project_name : ""
@@ -257,7 +256,7 @@ const NewProject = props => {
           setGroup(res.data.content[0].en_name);
           if (state.type === "new") {
             setProduct(res.data.content[0].name);
-            setOpeArr(auditObj[res.data.content[0].en_name]);
+            // setOpeArr(auditObj[res.data.content[0].en_name]);
           }
         }
       })
@@ -269,7 +268,10 @@ const NewProject = props => {
     handleFetchPost(api.tech_support, { group: group })
       .then(res => {
         if (res.data.code === 2000) {
-          setTecArr(res.data.content);
+          // console.log(res.data);
+          // return false;
+          setTecArr(res.data.support);
+          setOpeArr(res.data.operator);
           // setTechnique(res.data.content[0].support);
         }
       })
@@ -303,7 +305,7 @@ const NewProject = props => {
         return val.name === value;
       });
       setGroup(proArr[index].en_name);
-      setOpeArr(auditObj[proArr[index].en_name]);
+      // setOpeArr(auditObj[proArr[index].en_name]);
     } else if (type === "account") {
       setAccErr("");
       setAccount(value);
