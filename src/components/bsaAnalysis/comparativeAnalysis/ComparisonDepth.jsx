@@ -599,6 +599,8 @@ class ComparisonDepth extends Component {
     storageRequest(params);
   };
 
+  monitoringCallback = () => {};
+
   render() {
     const {
       width,
@@ -624,6 +626,7 @@ class ComparisonDepth extends Component {
         <BsaHeaderComponent
           firstTitle="比对分析"
           secondTitle="比对深度和覆盖度结果统计"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

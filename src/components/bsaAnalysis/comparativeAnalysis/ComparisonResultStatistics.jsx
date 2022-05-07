@@ -104,6 +104,8 @@ class ComparisonResultStatistics extends Component {
     );
   };
 
+  monitoringCallback = () => {};
+
   render() {
     const {
       plainOptions,
@@ -116,7 +118,11 @@ class ComparisonResultStatistics extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <BsaHeaderComponent firstTitle="比对分析" secondTitle="比对结果统计" />
+        <BsaHeaderComponent
+          firstTitle="比对分析"
+          secondTitle="比对结果统计"
+          monitoringCallback={this.monitoringCallback}
+        />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>

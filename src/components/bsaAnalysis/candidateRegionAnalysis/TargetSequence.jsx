@@ -58,14 +58,30 @@ class TargetSequence extends Component {
   }
 
   componentDidMount() {
-    const { project_id } = this.state;
+    const { project_id, rnumber } = this.state;
+    let state = this.props.location.state;
     getRecordList(project_id, record_list => {
       this.setState({
         record_list: record_list
       });
     });
-    this.getData(this.state.rnumber);
+    if (state == undefined) {
+      this.getData(rnumber);
+    } else {
+      this.setState({
+        rnumber: state.record_id,
+        activeKey: "2"
+      });
+      this.getData(state.record_id);
+    }
   }
+
+  monitoringCallback = value => {
+    this.setState({
+      rnumber: value
+    });
+    this.getData(value);
+  };
 
   recordSelect = value => {
     this.setState({
@@ -207,6 +223,7 @@ class TargetSequence extends Component {
         <BsaHeaderComponent
           firstTitle="候选区域分析"
           secondTitle="自定义候选区域序列提取"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

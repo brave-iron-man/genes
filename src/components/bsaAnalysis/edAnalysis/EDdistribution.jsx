@@ -70,14 +70,30 @@ class EDdistribution extends Component {
 
   componentDidMount() {
     const { project_id, rnumber } = this.state;
+    let state = this.props.location.state;
     getRecordList(project_id, record_list => {
       this.setState({
         record_list: record_list
       });
     });
-    this.getData(rnumber);
-    this.getDetails("origin");
+    if (state == undefined) {
+      this.getData(rnumber);
+      this.getDetails("origin");
+    } else {
+      this.setState({
+        rnumber: state.record_id,
+        activeKey: "2"
+      });
+      this.getData(state.record_id);
+    }
   }
+
+  monitoringCallback = value => {
+    this.setState({
+      rnumber: value
+    });
+    this.getData(value);
+  };
 
   getDetails = rnumber => {
     const { project_id } = this.state;
@@ -121,7 +137,7 @@ class EDdistribution extends Component {
           obj.checked = chrlist.split(",").indexOf(item) !== -1 ? true : false;
           checkedList.push(obj);
         });
-
+        this.getDetails(res.data.jmap.base_record);
         this.setState({
           image_file: res.data.ED_file,
           isSpin: false,
@@ -137,9 +153,6 @@ class EDdistribution extends Component {
   elementChange = (value, element_name) => {
     const set_param = this.state.set_param;
     set_param[element_name] = value;
-    if (element_name == "base_record") {
-      this.getDetails(value);
-    }
     this.setState({
       set_param: set_param
     });
@@ -256,8 +269,9 @@ class EDdistribution extends Component {
     return (
       <div className="analysis-container">
         <BsaHeaderComponent
-          firstTitle="SNPindex分析"
-          secondTitle="SNPindex分布"
+          firstTitle="ED分析"
+          secondTitle="ED分布"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

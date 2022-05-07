@@ -65,8 +65,24 @@ class GPScalculation extends Component {
   }
 
   componentDidMount() {
-    this.getData(this.state.rnumber);
+    let state = this.props.location.state;
+    if (state == undefined) {
+      this.getData(this.state.rnumber);
+    } else {
+      this.setState({
+        rnumber: state.record_id,
+        activeKey: "2"
+      });
+      this.getData(state.record_id);
+    }
   }
+
+  monitoringCallback = value => {
+    this.setState({
+      rnumber: value
+    });
+    this.getData(value);
+  };
 
   recordSelect = value => {
     this.setState({
@@ -258,7 +274,11 @@ class GPScalculation extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <BsaHeaderComponent firstTitle="GPS分析" secondTitle="GPS计算" />
+        <BsaHeaderComponent
+          firstTitle="GPS分析"
+          secondTitle="GPS计算"
+          monitoringCallback={this.monitoringCallback}
+        />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <StorageReport

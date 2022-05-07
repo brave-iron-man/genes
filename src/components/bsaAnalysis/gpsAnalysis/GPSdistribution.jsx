@@ -75,14 +75,30 @@ class GPSdistribution extends Component {
 
   componentDidMount() {
     const { project_id, rnumber } = this.state;
+    let state = this.props.location.state;
     getRecordList(project_id, record_list => {
       this.setState({
         record_list: record_list
       });
     });
-    this.getData(rnumber);
-    this.getDetails("origin");
+    if (state == undefined) {
+      this.getData(rnumber);
+      this.getDetails("origin");
+    } else {
+      this.setState({
+        rnumber: state.record_id,
+        activeKey: "2"
+      });
+      this.getData(state.record_id);
+    }
   }
+
+  monitoringCallback = value => {
+    this.setState({
+      rnumber: value
+    });
+    this.getData(value);
+  };
 
   getDetails = rnumber => {
     const { project_id } = this.state;
@@ -128,6 +144,7 @@ class GPSdistribution extends Component {
           obj.checked = chrlist.split(",").indexOf(item) !== -1 ? true : false;
           checkedList.push(obj);
         });
+        this.getDetails(res.data.jmap.base_record);
         this.setState({
           reSet: true,
           xls_url: res.data.ratio_file.ratio_url || "",
@@ -150,9 +167,6 @@ class GPSdistribution extends Component {
   elementChange = (value, element_name) => {
     const set_param = this.state.set_param;
     set_param[element_name] = value;
-    if (element_name == "base_record") {
-      this.getDetails(value);
-    }
     this.setState({
       set_param: set_param
     });
@@ -275,7 +289,11 @@ class GPSdistribution extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <BsaHeaderComponent firstTitle="GPS分析" secondTitle="GPS分布" />
+        <BsaHeaderComponent
+          firstTitle="GPS分析"
+          secondTitle="GPS分布"
+          monitoringCallback={this.monitoringCallback}
+        />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <StorageReport

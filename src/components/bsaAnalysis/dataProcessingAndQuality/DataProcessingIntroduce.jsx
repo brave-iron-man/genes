@@ -1,11 +1,16 @@
 import React from "react";
 import { IconFont } from "../../common/IconFontComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
+const monitoringCallback = () => {};
 
 const DataProcessingIntroduce = () => {
   return (
     <div className="analysis-container">
-      <BsaHeaderComponent firstTitle="数据处理与质控" secondTitle="分析介绍" />
+      <BsaHeaderComponent
+        firstTitle="数据处理与质控"
+        secondTitle="分析介绍"
+        monitoringCallback={monitoringCallback}
+      />
       <div className="analysis-content">
         <div className="modal-content">
           <div className="introduce-title">

@@ -463,6 +463,8 @@ class SNPnotes extends Component {
     );
   };
 
+  monitoringCallback = () => {};
+
   render() {
     const {
       width,
@@ -501,6 +503,7 @@ class SNPnotes extends Component {
         <BsaHeaderComponent
           firstTitle="SNP检测"
           secondTitle="SNP注释及结果统计"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

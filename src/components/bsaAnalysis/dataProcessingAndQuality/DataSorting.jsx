@@ -104,6 +104,8 @@ class DataSorting extends Component {
     );
   };
 
+  monitoringCallback = () => {};
+
   render() {
     const {
       plainOptions,
@@ -119,6 +121,7 @@ class DataSorting extends Component {
         <BsaHeaderComponent
           firstTitle="数据整理与质控"
           secondTitle="数据整理"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

@@ -526,6 +526,7 @@ class BaseMassDistribution extends Component {
     };
     storageRequest(params);
   };
+  monitoringCallback = () => {};
 
   render() {
     const {
@@ -543,8 +544,9 @@ class BaseMassDistribution extends Component {
     return (
       <div className="analysis-container">
         <BsaHeaderComponent
-          firstTitle="原始数据处理与质控"
+          firstTitle="数据整理与质控"
           secondTitle="碱基平均质量分布"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-stats">

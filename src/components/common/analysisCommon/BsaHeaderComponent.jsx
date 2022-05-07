@@ -3,6 +3,7 @@ import { Button, message, Popover } from "antd";
 import { IconFont } from "../IconFontComponent";
 import "../../../style/headerComponent";
 import store from "../../../redux/config/Store";
+import BsaListenTaskComponet from "../../common/bsaComponent/BsaListenTaskComponent";
 
 class BsaHeaderComponent extends React.Component {
   presentationClick = () => {
@@ -19,6 +20,10 @@ class BsaHeaderComponent extends React.Component {
     );
   };
 
+  monitoringCallback = value => {
+    this.props.monitoringCallback(value);
+  };
+
   render() {
     return (
       <div className="process-header">
@@ -29,6 +34,15 @@ class BsaHeaderComponent extends React.Component {
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
+          <div style={{ position: "absolute", top: -6, right: 154 }}>
+            <BsaListenTaskComponet
+              project_id={
+                store.getState().bsaAnalysis.bsaAnalysis_data &&
+                store.getState().bsaAnalysis.bsaAnalysis_data.project_id
+              }
+              monitoringCallback={this.monitoringCallback}
+            />
+          </div>
           <Popover content="结果目录">
             <div
               className="presentation-button-result"

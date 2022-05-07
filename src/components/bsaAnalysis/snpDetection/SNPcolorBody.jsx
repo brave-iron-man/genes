@@ -59,6 +59,8 @@ class SNPcolorBody extends Component {
     window.location.href = this.state[`${type}_url`];
   };
 
+  monitoringCallback = () => {};
+
   render() {
     const { isFold, activeKey, image_file } = this.state;
     return (
@@ -66,6 +68,7 @@ class SNPcolorBody extends Component {
         <BsaHeaderComponent
           firstTitle="SNP检测"
           secondTitle="SNP染色体上的分布"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

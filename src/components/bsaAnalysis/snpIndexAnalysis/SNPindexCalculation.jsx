@@ -64,8 +64,24 @@ class SNPindexCalculation extends Component {
   }
 
   componentDidMount() {
-    this.getData(this.state.rnumber);
+    let state = this.props.location.state;
+    if (state == undefined) {
+      this.getData(this.state.rnumber);
+    } else {
+      this.setState({
+        rnumber: state.record_id,
+        activeKey: "2"
+      });
+      this.getData(state.record_id);
+    }
   }
+
+  monitoringCallback = value => {
+    this.setState({
+      rnumber: value
+    });
+    this.getData(value);
+  };
 
   recordSelect = value => {
     this.setState({
@@ -223,6 +239,7 @@ class SNPindexCalculation extends Component {
         <BsaHeaderComponent
           firstTitle="SNPindex分析"
           secondTitle="SNPindex计算"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

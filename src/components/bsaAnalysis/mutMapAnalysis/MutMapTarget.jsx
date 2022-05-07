@@ -82,14 +82,30 @@ class MutMapTarget extends Component {
 
   componentDidMount() {
     const { project_id, rnumber } = this.state;
+    let state = this.props.location.state;
     getRecordList(project_id, record_list => {
       this.setState({
         record_list: record_list
       });
     });
-    this.getData(rnumber);
-    this.getDetails("origin");
+    if (state == undefined) {
+      this.getData(rnumber);
+      this.getDetails("origin");
+    } else {
+      this.setState({
+        rnumber: state.record_id,
+        activeKey: "2"
+      });
+      this.getData(state.record_id);
+    }
   }
+
+  monitoringCallback = value => {
+    this.setState({
+      rnumber: value
+    });
+    this.getData(value);
+  };
 
   getDetails = rnumber => {
     const { project_id } = this.state;
@@ -138,6 +154,7 @@ class MutMapTarget extends Component {
         const zip_file = res.data.expre_file.zip_file;
         const table_data = res.data.candidate_region_file.show_data || [];
         const originalResponse = dataReorganization(table_data);
+        this.getDetails(res.data.jmap);
         this.setState(
           {
             xls_url: res.data.candidate_region_file.down_link || "",
@@ -169,9 +186,6 @@ class MutMapTarget extends Component {
   elementChange = (value, element_name) => {
     const set_param = this.state.set_param;
     set_param[element_name] = value;
-    if (element_name == "base_record") {
-      this.getDetails(value);
-    }
     this.setState({
       set_param: set_param
     });
@@ -308,8 +322,9 @@ class MutMapTarget extends Component {
     return (
       <div className="analysis-container">
         <BsaHeaderComponent
-          firstTitle="GPS分析"
+          firstTitle="MutMap分析"
           secondTitle="目标性状区域分析"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

@@ -456,6 +456,7 @@ class BaseErrorRateDistribution extends Component {
     };
     storageRequest(params);
   };
+  monitoringCallback = () => {};
 
   render() {
     const {
@@ -474,8 +475,9 @@ class BaseErrorRateDistribution extends Component {
     return (
       <div className="analysis-container">
         <BsaHeaderComponent
-          firstTitle="原始数据处理与质控"
+          firstTitle="数据整理与质控"
           secondTitle="碱基平均错误率分布"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

@@ -94,14 +94,30 @@ class RegionalAnalysisOfTargetTraits extends Component {
 
   componentDidMount() {
     const { project_id, rnumber } = this.state;
+    let state = this.props.location.state;
     getRecordList(project_id, record_list => {
       this.setState({
         record_list: record_list
       });
     });
-    this.getData(rnumber);
-    this.getDetails("origin");
+    if (state == undefined) {
+      this.getData(rnumber);
+      this.getDetails("origin");
+    } else {
+      this.setState({
+        rnumber: state.record_id,
+        activeKey: "2"
+      });
+      this.getData(state.record_id);
+    }
   }
+
+  monitoringCallback = value => {
+    this.setState({
+      rnumber: value
+    });
+    this.getData(value);
+  };
 
   getDetails = rnumber => {
     const { project_id, origin_param } = this.state;
@@ -181,6 +197,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
           new_jmap.chrlist = "";
           new_jmap.significant = 0.95;
         }
+        this.getDetails(new_jmap.base_record);
         this.setState(
           {
             xls_url: res.data.candidate_region_file.down_link || "",
@@ -216,9 +233,6 @@ class RegionalAnalysisOfTargetTraits extends Component {
     } else {
       const set_param = this.state.set_param;
       set_param[element_name] = value;
-      if (element_name == "base_record") {
-        this.getDetails(value);
-      }
       this.setState({
         set_param: set_param
       });
@@ -352,6 +366,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
         <BsaHeaderComponent
           firstTitle="SNPindex分析"
           secondTitle="目标性状区域分析"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

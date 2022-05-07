@@ -578,6 +578,8 @@ class InDelDetectionAndStatistics extends Component {
     );
   };
 
+  monitoringCallback = () => {};
+
   render() {
     const {
       width,
@@ -618,6 +620,7 @@ class InDelDetectionAndStatistics extends Component {
         <BsaHeaderComponent
           firstTitle="InDel检测"
           secondTitle="InDel检测及统计"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

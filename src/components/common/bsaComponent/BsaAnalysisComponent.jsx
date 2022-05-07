@@ -366,6 +366,227 @@ const longChapter = {
   targetSequence: "9_targetRegion/9.5_targetSequence"
 };
 
+let chapter_name = {
+  snpIndexCalc: {
+    name: "SNPindex计算",
+    parent: "SNPindex分析",
+    path: "/snpIndexAnalysis/snpIndexCalculation"
+  },
+  snpIndexPlot: {
+    name: "SNPindex分布",
+    parent: "SNPindex分析",
+    path: "/snpIndexAnalysis/snpIndexDistribution"
+  },
+  snpIndexTarget: {
+    name: "目标性状区域分析",
+    parent: "SNPindex分析",
+    path: "/snpIndexAnalysis/regionalAnalysisOfTargetTraits"
+  },
+  snpIndexTargetGo: {
+    name: "目标区域基因基因GO注释",
+    parent: "SNPindex分析",
+    path: "/snpIndexAnalysis/targetRegionGeneGo"
+  },
+  snpIndexTargetKegg: {
+    name: "目标区域基因基因KEGG注释",
+    parent: "SNPindex分析",
+    path: "/snpIndexAnalysis/targetRegionGeneKegg"
+  },
+  edCalc: {
+    name: "ED计算",
+    parent: "ED分析",
+    path: "/edAnalysis/edCalculation"
+  },
+  edPlot: {
+    name: "ED分布",
+    parent: "ED分析",
+    path: "/edAnalysis/edDistribution"
+  },
+  edTarget: {
+    name: "目标性状区域分析",
+    parent: "ED分析",
+    path: "/edAnalysis/edTarget"
+  },
+  edTargetGo: {
+    name: "目标区域基因GO注释",
+    parent: "ED分析",
+    path: "/edAnalysis/edTargetGo"
+  },
+  edTargetKegg: {
+    name: "目标区域基因KEGG注释",
+    parent: "ED分析",
+    path: "/edAnalysis/edTargetKegg"
+  },
+  gpsCalc: {
+    name: "GPS计算",
+    parent: "GPS分析",
+    path: "/gpsAnalysis/gpsCalculation"
+  },
+  gpsPlot: {
+    name: "GPS分布",
+    parent: "GPS分析",
+    path: "/gpsAnalysis/gpsDistribution"
+  },
+  gpsTarget: {
+    name: "目标性状区域分析",
+    parent: "GPS分析",
+    path: "/gpsAnalysis/gpsRegionalAnalysisOfTargetTraits"
+  },
+  gpsTargetGo: {
+    name: "目标区域基因GO注释",
+    parent: "GPS分析",
+    path: "/gpsAnalysis/gpsTargetRegionGeneGo"
+  },
+  gpsTargetKegg: {
+    name: "目标区域基因KEGG注释",
+    parent: "GPS分析",
+    path: "/gpsAnalysis/gpsTargetRegionGeneKegg"
+  },
+  mutmapCalc: {
+    name: "MutMap计算",
+    parent: "MutMap分析",
+    path: "/mutMapAnalysis/mutMapCalculation"
+  },
+  mutmapPlot: {
+    name: "MutMap分布",
+    parent: "MutMap分析",
+    path: "/mutMapAnalysis/mutMapDistribution"
+  },
+  mutmapTarget: {
+    name: "目标性状区域分析",
+    parent: "MutMap分析",
+    path: "/mutMapAnalysis/mutMapTarget"
+  },
+  mutmapTargetGo: {
+    name: "目标区域基因GO注释",
+    parent: "MutMap分析",
+    path: "/mutMapAnalysis/mutMapTargetGo"
+  },
+  mutmapTargetKegg: {
+    name: "目标区域基因KEGG注释",
+    parent: "MutMap分析",
+    path: "/mutMapAnalysis/mutMapTargetKegg"
+  },
+  targetRegion: {
+    name: "自定义候选区域",
+    parent: "候选区域分析",
+    path: "/candidateRegionAnalysis/customCandidateArea"
+  },
+  targetRegionGo: {
+    name: "自定义候选区域GO注释",
+    parent: "候选区域分析",
+    path: "/candidateRegionAnalysis/customCandidateGo"
+  },
+  targetRegionKegg: {
+    name: "自定义候选区域KEGG注释",
+    parent: "候选区域分析",
+    path: "/candidateRegionAnalysis/customCandidateKegg"
+  },
+  targetSitePrimer: {
+    name: "自定义候选区域引物设计",
+    parent: "候选区域分析",
+    path: "/candidateRegionAnalysis/targetSitePrimer"
+  },
+  targetSequence: {
+    name: "自定义候选区域序列提取",
+    parent: "候选区域分析",
+    path: "/candidateRegionAnalysis/targetSequence"
+  }
+};
+
+const uniqueFunc = (arr, uniId) => {
+  const res = new Map();
+  return arr.filter(item => !res.has(item[uniId]) && res.set(item[uniId], 1));
+};
+
+const bsaDataProcessing = (menuList, headerArr, listData) => {
+  const running = [],
+    successful = [],
+    failed = [];
+  listData.forEach(item => {
+    if (item.state == "running") {
+      running.push("running");
+    } else if (item.state == "successful") {
+      successful.push("successful");
+    } else {
+      failed.push("failed");
+    }
+  });
+  menuList.forEach(data => {
+    data.parentArr = [];
+    listData.forEach(item => {
+      item.name = chapter_name[item.chapter].name;
+      item.parent = chapter_name[item.chapter].parent;
+      item.path = chapter_name[item.chapter].path;
+      if (item.state == data.status) {
+        data.parentArr.push(item.parent);
+      }
+    });
+    data.parentArr = [...new Set(data.parentArr)];
+    data.parentArr.forEach(d => {
+      let obj = {};
+      obj.name = d;
+      data.arr.push(obj);
+    });
+  });
+  menuList.forEach(item => {
+    delete item.parentArr;
+  });
+  menuList.forEach(item => {
+    item.arr.forEach((data, index) => {
+      data.children = [];
+      data.chapter = index;
+      listData.forEach(d => {
+        if (d.state == item.status) {
+          if (d.parent == data.name) {
+            let obj = {};
+            obj.name = d.name;
+            obj.name_key = d.name + "@@" + d.record;
+            data.children.push(obj);
+          }
+        }
+      });
+      data.children = uniqueFunc(data.children, "name");
+    });
+  });
+
+  menuList.forEach(item => {
+    item.arr.forEach(data => {
+      data.children.forEach(value => {
+        value.children = [];
+        listData.forEach(d => {
+          if (d.state == item.status) {
+            if (data.name == d.parent) {
+              if (value.name == d.name) {
+                let obj = {};
+                obj.name = d.record;
+                obj.task_id = d.task_id;
+                obj.error_reason = d.error_reason;
+                obj.state = d.state;
+                obj.chapter = d.chapter;
+                obj.path = d.path;
+                value.children.push(obj);
+              }
+            }
+          }
+        });
+      });
+    });
+  });
+  headerArr[0].count = running.length;
+  headerArr[1].count = successful.length;
+  headerArr[2].count = failed.length;
+
+  menuList[0].count = running.length;
+  menuList[1].count = successful.length;
+  menuList[2].count = failed.length;
+  return {
+    menuList: menuList,
+    headerArr: headerArr,
+    listData: listData
+  };
+};
+
 export {
   SelectBsaComponent,
   InputBsaComponent,
@@ -377,5 +598,6 @@ export {
   SliderChartInputComponent,
   getRecordList,
   getAnalysisDetails,
-  longChapter
+  longChapter,
+  bsaDataProcessing
 };

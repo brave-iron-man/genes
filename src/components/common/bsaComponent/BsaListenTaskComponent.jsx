@@ -1,0 +1,162 @@
+import React, { Component } from "react";
+import { IconFontSymbol } from "../IconFontComponent";
+import { ListeningTaskMenu } from "../MenuComponent";
+import { bsaDataProcessing } from "./BsaAnalysisComponent";
+import { history } from "../../../App";
+import "../../../style/listTaskComponent";
+import { listData } from "./listData";
+
+const recordTitle = {
+  0: "分析记录（进行中）",
+  1: "分析记录（成功）",
+  2: "分析记录（失败）"
+};
+
+class BsaListenTaskComponent extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      headerArr: [
+        {
+          icon: "icon-wait",
+          count: 0,
+          class: "ltcs-ul-li-count"
+        },
+        {
+          icon: "icon-success2",
+          count: 0,
+          class: "ltcs-ul-li-count"
+        },
+        {
+          icon: "icon-fail1",
+          count: 0,
+          class: "ltcs-ul-li-count"
+        }
+      ],
+      menuList: [
+        {
+          status: "running",
+          count: 0,
+          arr: []
+        },
+        {
+          status: "successful",
+          count: 0,
+          arr: []
+        },
+        {
+          status: "failed",
+          count: 0,
+          arr: []
+        }
+      ],
+      tab: 1,
+      taskAlert: false
+    };
+  }
+
+  componentDidMount() {
+    document.onclick = e => {
+      e = window.event || e;
+      let parentEle = document.getElementById("listen-task-component-style");
+      if (!parentEle.contains(e.target)) {
+        this.setState({
+          taskAlert: false
+        });
+      }
+    };
+    const { menuList, headerArr } = this.state;
+    const params = bsaDataProcessing(menuList, headerArr, listData);
+    this.setState({
+      menuList: params.menuList,
+      headerArr: params.headerArr
+    });
+  }
+
+  componentWillUnmount() {
+    document.onclick = null;
+  }
+
+  // 记录切换
+  tabFn = tab => {
+    this.setState({
+      tab,
+      taskAlert: true
+    });
+  };
+
+  routeFn = params => {
+    if ("/bsaAnalysisProcess" + params.path == window.location.pathname) {
+      this.props.monitoringCallback(params.name);
+    } else {
+      history.push({
+        pathname: "/bsaAnalysisProcess" + params.path,
+        state: {
+          type: "bsaAnalysis",
+          record_id: params.name
+        }
+      });
+    }
+    sessionStorage.setItem(
+      "menuChangebsaAnalysisProcess",
+      JSON.stringify([params.path.split("/")[1]])
+    );
+    sessionStorage.setItem("bsaAnalysisProcess", params.path.split("/")[2]);
+  };
+
+  render() {
+    let { headerArr, menuList, tab, taskAlert } = this.state;
+    return (
+      <div
+        className="listen-task-component-style"
+        id="listen-task-component-style"
+      >
+        {/* 头部 */}
+        <ul className="lt-component-style-ul">
+          {headerArr.map((item, index) => (
+            <li
+              className="ltc-style-ul-li"
+              key={item.icon}
+              onClick={() => this.tabFn(index)}
+            >
+              <IconFontSymbol icon={item.icon} style={{ fontSize: 16 }} />
+              <span className={item.class}>
+                {item.count}
+                <div
+                  className={`ltcs-ul-li-row ${
+                    taskAlert && tab === index ? " ltcs-ul-li-row-active" : ""
+                  }`}
+                ></div>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {/* 内容 */}
+        <div
+          className={`lt-component-style-content ${
+            taskAlert ? " lt-component-style-content-active" : ""
+          }`}
+        >
+          <div className="ltc-style-content-title">{recordTitle[tab]}</div>
+          <div className="ltc-style-content-menu">
+            {menuList.map((item, index) => (
+              <div
+                className={`${tab === index ? "" : " hide"}`}
+                key={item.status}
+              >
+                <ListeningTaskMenu
+                  arr={item.arr}
+                  status={item.status}
+                  route={this.routeFn}
+                  deleteFn={this.delRecord}
+                  isBsa={true}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+export default BsaListenTaskComponent;

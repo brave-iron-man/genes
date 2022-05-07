@@ -462,6 +462,8 @@ class InDelnotes extends Component {
     );
   };
 
+  monitoringCallback = () => {};
+
   render() {
     const {
       width,
@@ -499,6 +501,7 @@ class InDelnotes extends Component {
         <BsaHeaderComponent
           firstTitle="InDel检测"
           secondTitle="InDel注释及结果统计"
+          monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

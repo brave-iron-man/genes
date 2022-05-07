@@ -104,6 +104,8 @@ class GenomeSorting extends Component {
     );
   };
 
+  monitoringCallback = () => {};
+
   render() {
     const {
       plainOptions,
@@ -116,7 +118,11 @@ class GenomeSorting extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <BsaHeaderComponent firstTitle="比对分析" secondTitle="基因组整理" />
+        <BsaHeaderComponent
+          firstTitle="比对分析"
+          secondTitle="基因组整理"
+          monitoringCallback={this.monitoringCallback}
+        />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>

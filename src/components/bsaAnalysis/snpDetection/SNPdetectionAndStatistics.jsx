@@ -578,6 +578,8 @@ class SNPdetectionAndStatistics extends Component {
     );
   };
 
+  monitoringCallback = () => {};
+
   render() {
     const {
       width,
@@ -615,7 +617,11 @@ class SNPdetectionAndStatistics extends Component {
             old_obj: old_obj
           }}
         />
-        <BsaHeaderComponent firstTitle="SNP检测" secondTitle="SNP检测及统计" />
+        <BsaHeaderComponent
+          firstTitle="SNP检测"
+          secondTitle="SNP检测及统计"
+          monitoringCallback={this.monitoringCallback}
+        />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">
             <StorageReport
