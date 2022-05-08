@@ -233,6 +233,9 @@ class RegionalAnalysisOfTargetTraits extends Component {
     } else {
       const set_param = this.state.set_param;
       set_param[element_name] = value;
+      if (element_name == "base_record") {
+        this.getDetails(value);
+      }
       this.setState({
         set_param: set_param
       });
