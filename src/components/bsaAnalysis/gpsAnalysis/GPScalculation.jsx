@@ -401,13 +401,13 @@ class GPScalculation extends Component {
                       }}
                     />
                   </div>
-                  <ButtonBsa
-                    {...{
-                      in_operation: in_operation,
-                      submitClick: this.submitClick
-                    }}
-                  />
                 </div>
+                <ButtonBsa
+                  {...{
+                    in_operation: in_operation,
+                    submitClick: this.submitClick
+                  }}
+                />
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">

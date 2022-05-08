@@ -265,7 +265,7 @@ class TargetSequence extends Component {
                     reSet={reSet}
                     downloadOptions={[
                       {
-                        down_format: "xls",
+                        down_format: "序列",
                         down_url: xls_url
                       }
                     ]}

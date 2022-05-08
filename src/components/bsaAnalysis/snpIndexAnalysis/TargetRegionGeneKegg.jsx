@@ -1289,7 +1289,6 @@ class TargetRegionGeneKegg extends Component {
       bar_width,
       chart_type,
       widthSecond,
-      heightSecond,
       chartSet
     } = this.state;
     if (chart_type == "bar") {
@@ -1304,7 +1303,7 @@ class TargetRegionGeneKegg extends Component {
     } else {
       svg = document.querySelector("#charts-factor");
       width = widthSecond;
-      height = heightSecond;
+      height = this.state.height;
     }
 
     if (svg == null) {

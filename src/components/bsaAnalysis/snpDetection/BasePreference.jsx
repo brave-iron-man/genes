@@ -36,6 +36,19 @@ import $ from "jquery";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
+const iconSelectedArr = [
+  {
+    icon: "icon-g_accumulation",
+    iconActive: "icon-accumulation",
+    name: "垂直柱状图"
+  },
+  {
+    icon: "icon-g_percentage_accumulation",
+    iconActive: "icon-strip",
+    name: "水平柱状图"
+  }
+];
+
 class BasePreference extends Component {
   constructor(props) {
     super(props);
@@ -736,6 +749,7 @@ class BasePreference extends Component {
                           <SelectIconArrComponent
                             title="图表类型"
                             selected={selected}
+                            iconSelectedArr={iconSelectedArr}
                             selectClick={this.selectClick}
                           />
                           <CheckboxComponent

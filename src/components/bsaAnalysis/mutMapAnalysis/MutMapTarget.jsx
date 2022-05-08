@@ -154,7 +154,7 @@ class MutMapTarget extends Component {
         const zip_file = res.data.expre_file.zip_file;
         const table_data = res.data.candidate_region_file.show_data || [];
         const originalResponse = dataReorganization(table_data);
-        this.getDetails(res.data.jmap);
+        this.getDetails(res.data.jmap.base_record);
         this.setState(
           {
             xls_url: res.data.candidate_region_file.down_link || "",
