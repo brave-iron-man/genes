@@ -69,7 +69,8 @@ class GPSdistribution extends Component {
       },
       record_list: [],
       checkedList: [],
-      image_file: {}
+      image_file: {},
+      dataVerification: { test1: true }
     };
   }
 
@@ -195,8 +196,18 @@ class GPSdistribution extends Component {
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
-    const { checkedList, set_param, project_id, record_list } = this.state;
+    const {
+      checkedList,
+      set_param,
+      project_id,
+      record_list,
+      dataVerification
+    } = this.state;
     let chrlist = [];
     checkedList.forEach(item => {
       if (item.checked) {
@@ -212,6 +223,10 @@ class GPSdistribution extends Component {
       message.warning("展示的染色体不能为空!");
       return false;
     }
+    if (!dataVerification.test1) {
+      return false;
+    }
+
     this.setState({
       in_operation: true
     });
@@ -458,10 +473,12 @@ class GPSdistribution extends Component {
                     </div>
                     <InputBsaComponent
                       {...{
-                        type: "number",
                         title: "窗口",
                         value: set_param.window,
                         placeholder: ">=100000 && 整数",
+                        min_number: 100000,
+                        callBackTest: this.callBackTest,
+                        test_name: "test1",
                         element_name: "window",
                         elementChange: this.elementChange
                       }}

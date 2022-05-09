@@ -55,7 +55,8 @@ class EDcalculation extends Component {
         f1tag: "",
         f2tag: "",
         depth: 5
-      }
+      },
+      dataVerification: { test1: true }
     };
   }
 
@@ -147,10 +148,17 @@ class EDcalculation extends Component {
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
-    const { project_id, set_param } = this.state;
+    const { project_id, set_param, dataVerification } = this.state;
     if (set_param.f1tag == set_param.f2tag) {
       message.warning("野生子代混池与突变子代混池不能相同！");
+      return false;
+    }
+    if (!dataVerification.test1) {
       return false;
     }
     this.setState({
@@ -329,6 +337,9 @@ class EDcalculation extends Component {
                         title: "子代深度",
                         value: set_param.depth,
                         placeholder: "默认5 取值范围：>=5 的整数",
+                        test_name: "test1",
+                        min_number: 5,
+                        callBackTest: this.callBackTest,
                         element_name: "depth",
                         elementChange: this.elementChange
                       }}

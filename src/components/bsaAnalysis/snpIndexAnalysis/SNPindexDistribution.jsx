@@ -74,7 +74,8 @@ class SNPindexDistribution extends Component {
       },
       record_list: [],
       checkedList: [],
-      snp_index_file: {}
+      snp_index_file: {},
+      dataVerification: { test1: true, test2: true }
     };
   }
 
@@ -147,7 +148,7 @@ class SNPindexDistribution extends Component {
           chrlist.forEach(item => {
             let obj = {};
             obj.name = item;
-            obj.checked = false;
+            obj.checked = true;
             checkedList.push(obj);
           });
           this.setState({
@@ -221,8 +222,18 @@ class SNPindexDistribution extends Component {
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
-    const { checkedList, set_param, project_id, record_list } = this.state;
+    const {
+      checkedList,
+      set_param,
+      project_id,
+      record_list,
+      dataVerification
+    } = this.state;
     let chrlist = [];
     checkedList.forEach(item => {
       if (item.checked) {
@@ -232,6 +243,13 @@ class SNPindexDistribution extends Component {
     set_param.chrlist = chrlist.toString();
     if (record_list.indexOf(set_param.base_record) == -1) {
       message.warning("当前SNPindex计算结果记录号已被删除！");
+      return false;
+    }
+    if (chrlist.length == 0) {
+      message.warning("展示的染色体必须勾选一个!");
+      return false;
+    }
+    if (!dataVerification.test1 || !dataVerification.test2) {
       return false;
     }
     this.setState({
@@ -445,20 +463,24 @@ class SNPindexDistribution extends Component {
                     </div>
                     <InputBsaComponent
                       {...{
-                        type: "number",
                         title: "窗口",
                         value: set_param.window,
                         placeholder: ">=100000 && 整数",
+                        test_name: "test1",
+                        min_number: 100000,
+                        callBackTest: this.callBackTest,
                         element_name: "window",
                         elementChange: this.elementChange
                       }}
                     />
                     <InputBsaComponent
                       {...{
-                        type: "number",
                         title: "步长",
                         value: set_param.step,
-                        placeholder: ">=100000 && 整数",
+                        test_name: "test2",
+                        min_number: 10000,
+                        placeholder: ">=10000 && 整数",
+                        callBackTest: this.callBackTest,
                         element_name: "step",
                         elementChange: this.elementChange
                       }}

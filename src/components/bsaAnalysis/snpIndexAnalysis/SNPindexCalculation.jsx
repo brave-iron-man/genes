@@ -59,7 +59,8 @@ class SNPindexCalculation extends Component {
         f2tag: "",
         depth1: 5,
         depth2: 5
-      }
+      },
+      dataVerification: { test1: true, test2: true }
     };
   }
 
@@ -151,14 +152,21 @@ class SNPindexCalculation extends Component {
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
-    const { project_id, set_param } = this.state;
+    const { project_id, set_param, dataVerification } = this.state;
     if (set_param.p1tag == set_param.p2tag) {
       message.warning("野生亲本与突变亲本不能相同！");
       return false;
     }
     if (set_param.f1tag == set_param.f2tag) {
       message.warning("野生子代混池与突变子代混池不能相同！");
+      return false;
+    }
+    if (!dataVerification.test1 || !dataVerification.test2) {
       return false;
     }
     this.setState({
@@ -356,7 +364,10 @@ class SNPindexCalculation extends Component {
                       {...{
                         title: "亲本深度",
                         value: set_param.depth1,
-                        placeholder: "默认5 取值范围：>=5 的整数",
+                        placeholder: "取值范围：>=5 的整数",
+                        min_number: 5,
+                        callBackTest: this.callBackTest,
+                        test_name: "test1",
                         element_name: "depth1",
                         elementChange: this.elementChange
                       }}
@@ -365,7 +376,10 @@ class SNPindexCalculation extends Component {
                       {...{
                         title: "子代深度",
                         value: set_param.depth2,
-                        placeholder: "默认5 取值范围：>=5 的整数",
+                        placeholder: "取值范围：>=5 的整数",
+                        test_name: "test2",
+                        min_number: 5,
+                        callBackTest: this.callBackTest,
                         element_name: "depth2",
                         elementChange: this.elementChange
                       }}

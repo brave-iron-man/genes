@@ -195,7 +195,8 @@ class CustomCandidateKegg extends Component {
       plot_data: {},
       second_y_max_length: 0,
       selected: [false, true],
-      selectedValue: ["v", "h"]
+      selectedValue: ["v", "h"],
+      dataVerification: { test1: true }
     };
   }
 
@@ -1478,10 +1479,17 @@ class CustomCandidateKegg extends Component {
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
-    const { project_id, set_param, record_list } = this.state;
+    const { project_id, set_param, record_list, dataVerification } = this.state;
     if (record_list.indexOf(set_param.base_record) == -1) {
       message.warning("当前自定义候选区域分析记录号已被删除！");
+      return false;
+    }
+    if (!dataVerification.test1) {
       return false;
     }
     this.setState({
@@ -1757,9 +1765,12 @@ class CustomCandidateKegg extends Component {
                     <InputBsaComponent
                       {...{
                         title: "Pathway数目",
-                        type: "number",
                         value: set_param.topN,
-                        placeholder: "取值范围[1,50] 默认50",
+                        placeholder: "取值范围[1,50]",
+                        test_name: "test1",
+                        min_number: 1,
+                        max_number: 50,
+                        callBackTest: this.callBackTest,
                         element_name: "topN",
                         elementChange: this.elementChange
                       }}

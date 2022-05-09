@@ -69,7 +69,8 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
         window: 400000
       },
       record_list: [],
-      image_file: {}
+      image_file: {},
+      dataVerification: { test1: true, test2: true }
     };
   }
 
@@ -170,14 +171,24 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
     if (element_name == "base_record") {
       this.getDetails(value);
     }
+    if (element_name == "type") {
+      if (value == "threshold" && set_param.ratio == undefined) {
+        set_param.ratio = 2;
+      }
+    }
     this.setState({
       set_param: set_param
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
-    const { set_param, project_id, record_list } = this.state;
+    const { set_param, project_id, record_list, dataVerification } = this.state;
     let param = { base_record: set_param.base_record, type: set_param.type };
+    const r = /^\+?[1-9][0-9]*$/;
     if (set_param.type == "topn") {
       param.topN = set_param.topN;
     } else if (set_param.type == "threshold") {
@@ -190,6 +201,31 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
     if (record_list.indexOf(set_param.base_record) == -1) {
       message.warning("当前GPS分布结果记录号已被删除！");
       return false;
+    }
+    if (param.type == "topn") {
+      if (!dataVerification.test1) {
+        return false;
+      }
+    }
+    if (param.type == "threshold") {
+      if (!dataVerification.test2) {
+        return false;
+      }
+    }
+    if (param.type == "custom") {
+      if (param.chr == "" || param.chr == undefined) {
+        message.warning("自定义区域不能为空！");
+        return false;
+      }
+
+      if (!r.test(param.start) || !Number(param.start) >= 1) {
+        message.warning("自定义开始必须大于等于1且为正整数！");
+        return false;
+      }
+      if (Number(param.end) < Number(param.start) || !r.test(param.end)) {
+        message.warning("自定义结束必须大于等于自定义开始且为正整数！");
+        return false;
+      }
     }
     this.setState({
       in_operation: true
@@ -432,10 +468,14 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                     {set_param.type == "topn" ? (
                       <InputBsaComponent
                         {...{
-                          type: "number",
                           title: "",
                           value: set_param.topN,
-                          placeholder: "",
+                          placeholder: "(1,100]",
+                          test_name: "test1",
+                          min_number_other: 1,
+                          max_number: 100,
+                          err_msg: "(1,100]",
+                          callBackTest: this.callBackTest,
                           element_name: "topN",
                           elementChange: this.elementChange
                         }}
@@ -443,10 +483,14 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                     ) : set_param.type == "threshold" ? (
                       <InputBsaComponent
                         {...{
-                          type: "number",
                           title: "",
                           value: set_param.ratio,
-                          placeholder: "",
+                          placeholder: "(0,4]",
+                          test_name: "test1",
+                          min_number_other: 0,
+                          max_number: 4,
+                          err_msg: "(0,4]",
+                          callBackTest: this.callBackTest,
                           element_name: "ratio",
                           elementChange: this.elementChange
                         }}
@@ -464,20 +508,24 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                         />
                         <InputBsaComponent
                           {...{
-                            type: "number",
                             title: "自定义开始",
                             value: set_param.start,
-                            placeholder: "",
+                            placeholder: ">=1 && 整数",
+                            test_name: "test3",
+                            min_number: 1,
+                            callBackTest: this.callBackTest,
                             element_name: "start",
                             elementChange: this.elementChange
                           }}
                         />
                         <InputBsaComponent
                           {...{
-                            type: "number",
                             title: "自定义结束",
                             value: set_param.end,
-                            placeholder: "",
+                            placeholder: ">=开始区域 && 整数",
+                            test_name: "test4",
+                            min_number: set_param.start,
+                            callBackTest: this.callBackTest,
                             element_name: "end",
                             elementChange: this.elementChange
                           }}

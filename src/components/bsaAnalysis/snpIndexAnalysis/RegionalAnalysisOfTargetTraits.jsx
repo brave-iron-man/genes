@@ -65,8 +65,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
         window: 0,
         step: 0,
         chr: "",
-        start: 0,
-        end: 0,
+        start: 1,
+        end: 2,
         base_record: "origin"
       },
       other_param: {
@@ -88,7 +88,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
         { name: "Chr3", checked: false },
         { name: "Chr4", checked: false }
       ],
-      snp_index_file: {}
+      snp_index_file: {},
+      dataVerification: { test1: true, test2: true }
     };
   }
 
@@ -161,7 +162,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
           chrlist.forEach(item => {
             let obj = {};
             obj.name = item;
-            obj.checked = false;
+            obj.checked = true;
             checkedList.push(obj);
           });
           this.setState({
@@ -262,9 +263,20 @@ class RegionalAnalysisOfTargetTraits extends Component {
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
-    const { checkedList, set_param, project_id, type, record_list } =
-      this.state;
+    const {
+      checkedList,
+      set_param,
+      project_id,
+      type,
+      record_list,
+      dataVerification
+    } = this.state;
+    const r = /^\+?[1-9][0-9]*$/;
     let chrlist = [];
     checkedList.forEach(item => {
       if (item.checked) {
@@ -272,18 +284,45 @@ class RegionalAnalysisOfTargetTraits extends Component {
       }
     });
     set_param.chrlist = chrlist.toString();
-    let param = {},
-      type1 = ["chr", "start", "end"],
-      type2 = ["significant"],
-      type_arr = type == "default" ? type1 : type2;
-    for (let key in set_param) {
-      if (type_arr.indexOf(key) == -1) {
-        param[key] = set_param[key];
-      }
+    let param = {};
+    param.base_record = set_param.base_record;
+    param.chrlist = set_param.chrlist;
+    param.step = set_param.step;
+    param.window = set_param.window;
+    if (type == "default") {
+      param.significant = set_param.significant;
+    } else {
+      param.chr = set_param.chr;
+      param.start = set_param.start;
+      param.end = set_param.end;
     }
     if (record_list.indexOf(set_param.base_record) == -1) {
       message.warning("当前SNPindex计算结果记录号已被删除！");
       return false;
+    }
+    if (set_param.chrlist.length == 0) {
+      message.warning("展示的染色体必须勾选一个!");
+      return false;
+    }
+
+    if (!dataVerification.test1 || !dataVerification.test2) {
+      return false;
+    }
+
+    if (type == "custom") {
+      if (param.chr == "" || param.chr == undefined) {
+        message.warning("自定义区域不能为空！");
+        return false;
+      }
+
+      if (!r.test(param.start) || !Number(param.start) >= 1) {
+        message.warning("自定义开始必须大于等于1且为正整数！");
+        return false;
+      }
+      if (Number(param.end) < Number(param.start) || !r.test(param.end)) {
+        message.warning("自定义结束必须大于等于自定义开始且为正整数！");
+        return false;
+      }
     }
     this.setState({
       in_operation: true
@@ -556,6 +595,9 @@ class RegionalAnalysisOfTargetTraits extends Component {
                         title: "窗口",
                         value: set_param.window,
                         placeholder: ">=100000 && 整数",
+                        test_name: "test1",
+                        min_number: 100000,
+                        callBackTest: this.callBackTest,
                         element_name: "window",
                         elementChange: this.elementChange
                       }}
@@ -564,7 +606,10 @@ class RegionalAnalysisOfTargetTraits extends Component {
                       {...{
                         title: "步长",
                         value: set_param.step,
-                        placeholder: ">=100000 && 整数",
+                        placeholder: ">=10000 && 整数",
+                        test_name: "test2",
+                        min_number: 10000,
+                        callBackTest: this.callBackTest,
                         element_name: "step",
                         elementChange: this.elementChange
                       }}
@@ -594,20 +639,24 @@ class RegionalAnalysisOfTargetTraits extends Component {
                         />
                         <InputBsaComponent
                           {...{
-                            type: "number",
                             title: "自定义开始",
                             value: set_param.start,
-                            placeholder: "",
+                            placeholder: ">=1 && 整数",
+                            test_name: "test3",
+                            min_number: 1,
+                            callBackTest: this.callBackTest,
                             element_name: "start",
                             elementChange: this.elementChange
                           }}
                         />
                         <InputBsaComponent
                           {...{
-                            type: "number",
                             title: "自定义结束",
                             value: set_param.end,
-                            placeholder: "",
+                            placeholder: ">=开始区域 && 整数",
+                            test_name: "test4",
+                            min_number: set_param.start,
+                            callBackTest: this.callBackTest,
                             element_name: "end",
                             elementChange: this.elementChange
                           }}

@@ -62,7 +62,8 @@ class CustomCandidateArea extends Component {
       snpindex: [],
       ed: [],
       gps: [],
-      mutmap: []
+      mutmap: [],
+      dataVerification: { test1: true, test2: true }
     };
   }
 
@@ -159,8 +160,28 @@ class CustomCandidateArea extends Component {
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
     const { project_id, set_param } = this.state;
+    const r = /^\+?[1-9][0-9]*$/;
+    if (set_param.chr == "") {
+      set_param.chr = null;
+      set_param.start = null;
+      set_param.end = null;
+    }
+    if (set_param != null) {
+      if (!r.test(param.start) || !Number(param.start) >= 1) {
+        message.warning("自定义开始必须大于等于1且为正整数！");
+        return false;
+      }
+      if (Number(param.end) < Number(param.start) || !r.test(param.end)) {
+        message.warning("自定义结束必须大于等于自定义开始且为正整数！");
+        return false;
+      }
+    }
     this.setState({
       in_operation: true
     });
@@ -366,7 +387,10 @@ class CustomCandidateArea extends Component {
                       {...{
                         title: "自定义开始",
                         value: set_param.start,
-                        placeholder: "取值范围：>=1 的整数",
+                        placeholder: ">=1 && 整数",
+                        test_name: "test1",
+                        min_number: 1,
+                        callBackTest: this.callBackTest,
                         element_name: "start",
                         elementChange: this.elementChange
                       }}
@@ -375,7 +399,10 @@ class CustomCandidateArea extends Component {
                       {...{
                         title: "自定义结束",
                         value: set_param.end,
-                        placeholder: "取值范围：>=开始 的整数",
+                        placeholder: ">=开始区域 && 整数",
+                        test_name: "test2",
+                        min_number: set_param.start,
+                        callBackTest: this.callBackTest,
                         element_name: "end",
                         elementChange: this.elementChange
                       }}

@@ -59,7 +59,8 @@ class MutMapCalculation extends Component {
         ftag: "",
         depth1: 5,
         depth2: 5
-      }
+      },
+      dataVerification: { test1: true, test2: true }
     };
   }
 
@@ -149,8 +150,15 @@ class MutMapCalculation extends Component {
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
-    const { project_id, set_param } = this.state;
+    const { project_id, set_param, dataVerification } = this.state;
+    if (!dataVerification.test1 || !dataVerification.test2) {
+      return false;
+    }
     this.setState({
       in_operation: true
     });
@@ -327,7 +335,10 @@ class MutMapCalculation extends Component {
                       {...{
                         title: "亲本深度",
                         value: set_param.depth1,
-                        placeholder: "默认5 取值范围：>=5 的整数",
+                        placeholder: "取值范围：>=5 的整数",
+                        min_number: 5,
+                        callBackTest: this.callBackTest,
+                        test_name: "test1",
                         element_name: "depth1",
                         elementChange: this.elementChange
                       }}
@@ -336,7 +347,10 @@ class MutMapCalculation extends Component {
                       {...{
                         title: "子代深度",
                         value: set_param.depth2,
-                        placeholder: "默认5 取值范围：>=5 的整数",
+                        placeholder: "取值范围：>=5 的整数",
+                        test_name: "test2",
+                        min_number: 5,
+                        callBackTest: this.callBackTest,
                         element_name: "depth2",
                         elementChange: this.elementChange
                       }}

@@ -53,7 +53,8 @@ class MutMapDistribution extends Component {
       },
       record_list: [],
       checkedList: [],
-      image_file: {}
+      image_file: {},
+      dataVerification: { test1: true, test2: true }
     };
   }
 
@@ -172,8 +173,18 @@ class MutMapDistribution extends Component {
     });
   };
 
+  callBackTest = (value, test_name) => {
+    this.state.dataVerification[test_name] = value;
+  };
+
   submitClick = () => {
-    const { checkedList, set_param, project_id, record_list } = this.state;
+    const {
+      checkedList,
+      set_param,
+      project_id,
+      record_list,
+      dataVerification
+    } = this.state;
     let chrlist = [];
     checkedList.forEach(item => {
       if (item.checked) {
@@ -187,6 +198,9 @@ class MutMapDistribution extends Component {
     }
     if (chrlist.length == 0) {
       message.warning("展示的染色体不能为空!");
+      return false;
+    }
+    if (!dataVerification.test1 || !dataVerification.test2) {
       return false;
     }
     this.setState({
@@ -358,20 +372,24 @@ class MutMapDistribution extends Component {
                     </div>
                     <InputBsaComponent
                       {...{
-                        type: "number",
                         title: "窗口",
                         value: set_param.window,
                         placeholder: ">=100000 && 整数",
+                        test_name: "test1",
+                        min_number: 100000,
+                        callBackTest: this.callBackTest,
                         element_name: "window",
                         elementChange: this.elementChange
                       }}
                     />
                     <InputBsaComponent
                       {...{
-                        type: "number",
                         title: "步长",
                         value: set_param.step,
-                        placeholder: ">=100000 && 整数",
+                        test_name: "test2",
+                        min_number: 10000,
+                        placeholder: ">=10000 && 整数",
+                        callBackTest: this.callBackTest,
                         element_name: "step",
                         elementChange: this.elementChange
                       }}

@@ -78,28 +78,102 @@ class SelectBsaComponent extends Component {
     );
   }
 }
-
+const r = /^\+?[1-9][0-9]*$/;
 class InputBsaComponent extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      err_status: false,
+      err_msg: ""
+    };
+  }
+  elementChange = e => {
+    const {
+      type,
+      element_name,
+      min_number,
+      test_name,
+      max_number,
+      min_number_other,
+      err_msg
+    } = this.props;
+    this.props.elementChange(
+      type == "number" ? Number(e.target.value) : e.target.value,
+      element_name
+    );
+    if (test_name) {
+      if (max_number) {
+        if (err_msg) {
+          if (
+            Number(e.target.value) > min_number_other &&
+            Number(e.target.value) <= max_number
+          ) {
+            this.setState({
+              err_status: false,
+              err_msg: ""
+            });
+            this.props.callBackTest(true, test_name);
+          } else {
+            this.setState({
+              err_status: true,
+              err_msg: `请输入${err_msg}之间的数字`
+            });
+            this.props.callBackTest(false, test_name);
+          }
+        } else {
+          if (
+            r.test(e.target.value) &&
+            Number(e.target.value) >= min_number &&
+            Number(e.target.value) <= max_number
+          ) {
+            this.setState({
+              err_status: false,
+              err_msg: ""
+            });
+            this.props.callBackTest(true, test_name);
+          } else {
+            this.setState({
+              err_status: true,
+              err_msg: `请输入[${min_number},${max_number}]范围内的整数`
+            });
+            this.props.callBackTest(false, test_name);
+          }
+        }
+      } else {
+        if (r.test(e.target.value) && Number(e.target.value) >= min_number) {
+          this.setState({
+            err_status: false,
+            err_msg: ""
+          });
+          this.props.callBackTest(true, test_name);
+        } else {
+          this.setState({
+            err_status: true,
+            err_msg: `请输入>=${min_number}的整数`
+          });
+          this.props.callBackTest(false, test_name);
+        }
+      }
+    }
+  };
   render() {
-    const { title, placeholder, value, element_name, type, disabled } =
-      this.props;
+    const { title, placeholder, value, type, disabled } = this.props;
+    const { err_status, err_msg } = this.state;
     return (
-      <div className="detail-container">
-        <div className="left-title">{title}</div>
-        <div className="right-select">
-          <Input
-            type={type == "number" ? "number" : "text"}
-            onChange={e =>
-              this.props.elementChange(
-                type == "number" ? Number(e.target.value) : e.target.value,
-                element_name
-              )
-            }
-            disabled={disabled}
-            placeholder={placeholder}
-            value={value}
-          />
+      <div className="bsa-set-input-error">
+        <div className="detail-container">
+          <div className="left-title">{title}</div>
+          <div className="right-select">
+            <Input
+              type={type == "number" ? "number" : "text"}
+              onChange={e => this.elementChange(e)}
+              disabled={disabled}
+              placeholder={placeholder}
+              value={value}
+            />
+          </div>
         </div>
+        {err_status && <div className="err-container">{err_msg}</div>}
       </div>
     );
   }
