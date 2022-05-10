@@ -809,7 +809,7 @@ class MutMapTargetGo extends Component {
     let xScale = d3
         .scaleLinear()
         .range([margin.left, margin.left + middleRect])
-        .domain([0, second_x_max + second_x_max * 0.1]),
+        .domain([0 - second_x_max * 0.1, second_x_max + second_x_max * 0.1]),
       yScale = d3
         .scaleBand()
         .domain(term)
