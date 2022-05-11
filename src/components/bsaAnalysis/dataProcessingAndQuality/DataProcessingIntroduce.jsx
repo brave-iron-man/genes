@@ -15,38 +15,14 @@ const DataProcessingIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>Alpha多样性指数</span>
+            <span>数据整理</span>
           </div>
           <div className="introduce-content">
             <div>
-              生态学家使用alpha多样性和beta多样性指数，分别表征物种在生境内和生境间的多样性，以综合评价其总体多样性(Whittaker，1972；Whittaker，1960)。这里我们先分析alpha多样性。alpha多样性是指局部均匀生境下的物种在丰富度(richness)、多样性(diversity)和均匀度(evenness)等方面的指标，也被称为生境内多样性(within-habitat
-              diversity)。
-            </div>
-            <div>
-              为了能较为全面的评估微生物群落的alpha多样，本流程以Chao1 (Chao,
-              1984)和Observed species指数表征丰富度，以Shannon (Shannon, 1948a,
-              b)和Simpson (Simpson, 1949)指数表征多样性，以Faith’s PD (Faith,
-              1992)指数表征基于进化的多样性，以Pielou’s evenness (Pielou,
-              1966)指数表征均匀度，以Good’s coverage (Good,
-              1953)指数表征覆盖度。对这些alpha多样性指数的计算方法可参见附表，或详见
-              <a
-                target="_blank"
-                rel="noopener noreferrer"
-                href="http://scikit-bio.org/docs/latest/generated/skbio.diversity.alpha.html#module-skbio.diversity.alpha"
-              >
-                http://scikit-bio.org/docs/latest/generated/skbio.diversity.alpha.html#module-skbio.diversity.alpha
-              </a>
-              。
-            </div>
-            <div>分析软件：QIIME2 (2019.4)，R语言，ggplot2包</div>
-            <div>
-              分析步骤：使用未抽平的ASV/OTU表，调用“qiime diversity
-              alpha-rarefaction”命令，设置参数“--p-steps 10 --p-min-depth 10
-              --p-iterations
-              10”，即最小抽平深度为10，参数“--p-max-depth”设为全体样本中最低测序深度样本序列量的95%，再在这一深度与最小深度之间均匀选取10个深度值，每个深度值抽平10次，计算所选的alpha多样性指数。选取最大抽平深度时的得分平均值作为alpha多样性指数。
-            </div>
-            <div>
-              对于有分组的样本(每组样本数≥3)，可使用R脚本将上表中数据绘制成箱线图，以直观地展示不同样本组之间的alpha多样性差异，并可通过Kruskal-Wallis秩和检验和dunn’test作为事后检验，验证差异的显著性(两组样本时Kruskal-Wallis检验与wilcoxon检验等价)。
+              样品经过上机测序，得到图像文件，由测序平台自带软件进行转化，生成 FASTQ 的原始数据（Raw
+              Data），即下机数据。我们对每个样品的下机数据（Raw
+              Data）分别进行统计，包括样品名、 Q30 、模糊碱基所占百分比、以及
+              Q20(%) 和 Q30(%) 。
             </div>
           </div>
         </div>
@@ -54,27 +30,20 @@ const DataProcessingIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>稀疏曲线</span>
+            <span>数据过滤</span>
           </div>
           <div className="introduce-content">
             <div>
-              显然，alpha多样性指数的大小是与使用的ASV/OTU表的抽平深度有关，为了探究样本alpha多样性随抽平深度的变化趋势，可绘制稀疏曲线(Rarefaction
-              Curve)。稀疏曲线是生态学领域的一种常用方法，通过从每个样本中随机抽取一定数量的序列(即在不超过现有样本测序量的某个深度下进行重抽样)，可以预测样本在一系列给定的测序深度下，所可能包含的物种总数及其中每个物种的相对丰度(Heck
-              et al., 1975; Kemp and Aller,
-              2004)。因此，通过绘制稀疏曲线，还可以在相同的测序深度下，比较不同样本中ASV/OTU数的多少，从而在一定程度上衡量每个样本的多样性高低。
-            </div>
-            <div>分析软件：QIIME2 (2019.4)</div>
-            <div>
-              在2.3.1分析过程中由“qiime diversity
-              alpha-rarefaction”命令产生alpha-rarefaction.qzv文件(关于QZV文件的介绍与使用请见附录)。通过将该文件拖入
+              测序数据包含一些带接头 、低质量的
+              Reads，这些序列会对后续的信息分析造成很大的干扰，因此需要对测序数据进行进一步过滤。采用FastQC（[
               <a
                 target="_blank"
                 rel="noopener noreferrer"
-                href="https://view.qiime2.org/"
+                href="http://www.bioinformatics.babraham.ac.uk/projects/fastqc"
               >
-                https://view.qiime2.org/
+                http://www.bioinformatics.babraham.ac.uk/projects/fastqc
               </a>
-              ，可实现可视化。
+              ]）对数据进行质量控制。
             </div>
           </div>
         </div>
@@ -82,17 +51,21 @@ const DataProcessingIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>物种累积曲线</span>
+            <span>碱基平均质量分布</span>
           </div>
           <div className="introduce-content">
             <div>
-              物种累积曲线(Species accumulation
-              curves)与稀疏曲线类似，用于衡量和预测群落中物种丰富度随样本量扩大而增加的幅度，被广泛用于判断样本量是否足够并估计群落丰富度(Chao
-              and Shen,
-              2004)。一般而言，在样本量较少时，随着新样本的加入，将有较大可能性发现大量的新物种，此时曲线将呈现急剧上升的形态；当样本量已经较大时，此时群落中的ASV/OTU总数将不再随着新样本的加入而显著增加，曲线也将趋于平缓。因此，可以利用物种累积曲线判断样本量是否足够大：若曲线始终保持上升趋势，则表明样本量不足，需要扩大采样规模；反之，则表明样本量已足以反映群落的物种组成。
+              测序错误率受测序仪本身、测序试剂、样品等多个因素共同影响。 对于
+              基因组测序 技术，测序错误率分布具有如下特点：
             </div>
             <div>
-              使用R脚本，对ASV/OTU丰度矩阵中每个样本所对应的ASV/OTU总数绘制Specaccum物种累积曲线。
+              测序错误率会随着测序序列的长度增加而升高，这是由测序过程中化学试剂的消耗导致的，是
+              Illumina 高通量测序平台都具有的特征；
+            </div>
+            <div>
+              我们用测序数据的单碱基质量分布图评价单个位置的碱基质量。一般而言，Reads
+              的 5’端和
+              3’端的碱基质量较低，中间部分的碱基质量较高。大部分序列的碱基质量在20以上，代表测序质量较好。
             </div>
           </div>
         </div>
@@ -100,24 +73,23 @@ const DataProcessingIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>丰度等级曲线</span>
+            <span>碱基平均错误率分布</span>
           </div>
           <div className="introduce-content">
             <div>
-              与稀疏曲线不同，丰度等级曲线(Rank abundance
-              curve)将每个样本/分组中的ASV/OTU按其丰度大小沿横坐标依次排列，并以各自的丰度值为纵坐标，用折线或曲线将各ASV/OTU互相连接，从而反映各样本中ASV/OTU丰度的分布规律(详见
-              <a
-                target="_blank"
-                rel="noopener noreferrer"
-                href="https://en.wikipedia.org/wiki/Rank_abundance_curve"
-              >
-                https://en.wikipedia.org/wiki/Rank_abundance_curve
-              </a>
-              )。对于微生物群落样本，该曲线可以直观地反映群落中高丰度和稀有ASV/OTU的数量。
+              测序错误率是由每个碱基的测序 Phred 值（Phred score, Qphred）通过公式一转化得到的。主要用来评价测序数据的预期出现测序错误的概率。
             </div>
+          </div>
+        </div>
+
+        <div className="modal-content">
+          <div className="introduce-title">
+            <IconFont icon="icon-content" />
+            <span>碱基含量分布</span>
+          </div>
+          <div className="introduce-content">
             <div>
-              将各样本/各分组的ASV/OTU按其丰度从大到小沿横坐标依次排列后，将丰度值经Log2对数转换（Log10转化,
-              百分比转化或不转化）后的值作为纵坐标，在R软件中编写脚本绘制各样本或各分组的丰度等级曲线。
+              碱基含量（Base content）分布主要用于检测测序数据是否存在AT、GC分离现象。理论上每个测序循环中的GC含量相等、AT含量相等，且在整个测序过程基本稳定不变，呈水平线。但在现有的高通量测序技术中，对基于Illumina测序平台的基因组测序中，基因组片段化过程中前几个位置的核苷酸组成表现出一定的偏好性，而这种偏好性与测序的物种和实验室环境无关，但会影响基因组测序的均一化程度。除此之外，其余位置四种碱基的出现频率应该是接近的。
             </div>
           </div>
         </div>

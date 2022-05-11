@@ -15,38 +15,47 @@ const SNPdetectionIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>Alpha多样性指数</span>
+            <span>分析介绍</span>
           </div>
           <div className="introduce-content">
             <div>
-              生态学家使用alpha多样性和beta多样性指数，分别表征物种在生境内和生境间的多样性，以综合评价其总体多样性(Whittaker，1972；Whittaker，1960)。这里我们先分析alpha多样性。alpha多样性是指局部均匀生境下的物种在丰富度(richness)、多样性(diversity)和均匀度(evenness)等方面的指标，也被称为生境内多样性(within-habitat
-              diversity)。
+              SNP(单核苷酸多态性)主要是指在基因组水平上由单个核苷酸的变异所引起的DNA序列多态性，包括单个碱基的转换、颠换等。采用GATK软件（Zhu
+              P Fau He等，2015）来进行SNP的检测，具体操作步骤如下：
             </div>
             <div>
-              为了能较为全面的评估微生物群落的alpha多样，本流程以Chao1 (Chao,
-              1984)和Observed species指数表征丰富度，以Shannon (Shannon, 1948a,
-              b)和Simpson (Simpson, 1949)指数表征多样性，以Faith’s PD (Faith,
-              1992)指数表征基于进化的多样性，以Pielou’s evenness (Pielou,
-              1966)指数表征均匀度，以Good’s coverage (Good,
-              1953)指数表征覆盖度。对这些alpha多样性指数的计算方法可参见附表，或详见
-              <a
-                target="_blank"
-                rel="noopener noreferrer"
-                href="http://scikit-bio.org/docs/latest/generated/skbio.diversity.alpha.html#module-skbio.diversity.alpha"
-              >
-                http://scikit-bio.org/docs/latest/generated/skbio.diversity.alpha.html#module-skbio.diversity.alpha
-              </a>
-              。
-            </div>
-            <div>分析软件：QIIME2 (2019.4)，R语言，ggplot2包</div>
-            <div>
-              分析步骤：使用未抽平的ASV/OTU表，调用“qiime diversity
-              alpha-rarefaction”命令，设置参数“--p-steps 10 --p-min-depth 10
-              --p-iterations
-              10”，即最小抽平深度为10，参数“--p-max-depth”设为全体样本中最低测序深度样本序列量的95%，再在这一深度与最小深度之间均匀选取10个深度值，每个深度值抽平10次，计算所选的alpha多样性指数。选取最大抽平深度时的得分平均值作为alpha多样性指数。
+              (1) InDel附近的alignments 通常不可靠，需要利用已知的InDel信息进行
+              realignment。分两步：第一步利用GATK
+              软件包中的RealignerTargetCreator命令，输出一个包含所有可能的InDels的文件；第二步利用IndelRealigner命令对所有InDels附近的reads
+              进行重新比对，以提高SNP预测的准确率。
             </div>
             <div>
-              对于有分组的样本(每组样本数≥3)，可使用R脚本将上表中数据绘制成箱线图，以直观地展示不同样本组之间的alpha多样性差异，并可通过Kruskal-Wallis秩和检验和dunn’test作为事后检验，验证差异的显著性(两组样本时Kruskal-Wallis检验与wilcoxon检验等价)。
+              (2)
+              采用UnifiedGenotyper程序获得样品的SNP位点，stand_call_conf设置为30，stand_emit_conf设置为10；
+            </div>
+            <div>
+              为了保证 SNP
+              位点的可靠性，进一步对获得的SNP位点进行过滤，过滤标准如下：
+            </div>
+            <div>(1) Fisher test of strand bias (FS) ≤ 60；</div>
+            <div>(2) HaplotypeScore≤ 13.0；</div>
+            <div>(3) Mapping Quality (MQ)≥ 40；</div>
+            <div>(4) Quality Depth(QD) ≥ 2；</div>
+            <div>(5) ReadPosRankSum≥ -8.0；</div>
+            <div>(6) MQRankSum&gt; -12.5；</div>
+            <div>(7) alternative allele called in ≥ 4 reads</div>
+            <div>(8) 去除存在缺失的位点。</div>
+          </div>
+        </div>
+
+        <div className="modal-content">
+          <div className="introduce-title">
+            <IconFont icon="icon-content" />
+            <span>SNP检测及统计</span>
+          </div>
+          <div className="introduce-content">
+            <div>
+              为了定位目标性状，每组性状相关样本一起call
+              群体SNP，经过上面条件的过滤对最终得到群体SNP在每个样本中的数目，并绘制每条染色体上SNP的分布图。
             </div>
           </div>
         </div>
@@ -54,27 +63,11 @@ const SNPdetectionIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>稀疏曲线</span>
+            <span>SNP染色体上的分布</span>
           </div>
           <div className="introduce-content">
             <div>
-              显然，alpha多样性指数的大小是与使用的ASV/OTU表的抽平深度有关，为了探究样本alpha多样性随抽平深度的变化趋势，可绘制稀疏曲线(Rarefaction
-              Curve)。稀疏曲线是生态学领域的一种常用方法，通过从每个样本中随机抽取一定数量的序列(即在不超过现有样本测序量的某个深度下进行重抽样)，可以预测样本在一系列给定的测序深度下，所可能包含的物种总数及其中每个物种的相对丰度(Heck
-              et al., 1975; Kemp and Aller,
-              2004)。因此，通过绘制稀疏曲线，还可以在相同的测序深度下，比较不同样本中ASV/OTU数的多少，从而在一定程度上衡量每个样本的多样性高低。
-            </div>
-            <div>分析软件：QIIME2 (2019.4)</div>
-            <div>
-              在2.3.1分析过程中由“qiime diversity
-              alpha-rarefaction”命令产生alpha-rarefaction.qzv文件(关于QZV文件的介绍与使用请见附录)。通过将该文件拖入
-              <a
-                target="_blank"
-                rel="noopener noreferrer"
-                href="https://view.qiime2.org/"
-              >
-                https://view.qiime2.org/
-              </a>
-              ，可实现可视化。
+              根据SNP检测及统计得到的SNP，以滑窗方式进行绘制每条染色体上SNP的分布图。
             </div>
           </div>
         </div>
@@ -82,17 +75,12 @@ const SNPdetectionIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>物种累积曲线</span>
+            <span>碱基偏好性</span>
           </div>
           <div className="introduce-content">
             <div>
-              物种累积曲线(Species accumulation
-              curves)与稀疏曲线类似，用于衡量和预测群落中物种丰富度随样本量扩大而增加的幅度，被广泛用于判断样本量是否足够并估计群落丰富度(Chao
-              and Shen,
-              2004)。一般而言，在样本量较少时，随着新样本的加入，将有较大可能性发现大量的新物种，此时曲线将呈现急剧上升的形态；当样本量已经较大时，此时群落中的ASV/OTU总数将不再随着新样本的加入而显著增加，曲线也将趋于平缓。因此，可以利用物种累积曲线判断样本量是否足够大：若曲线始终保持上升趋势，则表明样本量不足，需要扩大采样规模；反之，则表明样本量已足以反映群落的物种组成。
-            </div>
-            <div>
-              使用R脚本，对ASV/OTU丰度矩阵中每个样本所对应的ASV/OTU总数绘制Specaccum物种累积曲线。
+              为更加深入的研究突变的特征，根据突变前后碱基的类型可以看出不同类型的
+              SNP突变位点前后不同碱基的偏好性。
             </div>
           </div>
         </div>
@@ -100,24 +88,25 @@ const SNPdetectionIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>丰度等级曲线</span>
+            <span>突变频谱</span>
           </div>
           <div className="introduce-content">
             <div>
-              与稀疏曲线不同，丰度等级曲线(Rank abundance
-              curve)将每个样本/分组中的ASV/OTU按其丰度大小沿横坐标依次排列，并以各自的丰度值为纵坐标，用折线或曲线将各ASV/OTU互相连接，从而反映各样本中ASV/OTU丰度的分布规律(详见
-              <a
-                target="_blank"
-                rel="noopener noreferrer"
-                href="https://en.wikipedia.org/wiki/Rank_abundance_curve"
-              >
-                https://en.wikipedia.org/wiki/Rank_abundance_curve
-              </a>
-              )。对于微生物群落样本，该曲线可以直观地反映群落中高丰度和稀有ASV/OTU的数量。
+              基因组SNP
+              突变可以分成6类。以T:A&gt;C:G为例，此种类型SNP突变包括T&gt;C和A&gt;G。由于测序数据既可比对到参考基因组的正链，也可比对到参考基因组的负链，当T&gt;C类型突变出现在参考基因组正链上，A&gt;G类型突变即在参考基因组负链的相同位置，所以将T&gt;C和A&gt;G划分成一类。
             </div>
+          </div>
+        </div>
+
+        <div className="modal-content">
+          <div className="introduce-title">
+            <IconFont icon="icon-content" />
+            <span>SNP注释及结果统计</span>
+          </div>
+          <div className="introduce-content">
             <div>
-              将各样本/各分组的ASV/OTU按其丰度从大到小沿横坐标依次排列后，将丰度值经Log2对数转换（Log10转化,
-              百分比转化或不转化）后的值作为纵坐标，在R软件中编写脚本绘制各样本或各分组的丰度等级曲线。
+              采用ANNOVAR（Wang K, Li
+              M等，2010）软件结合本项目的参考基因组注释信息对变异位点进行注释，ANNOVAR会根据基因组的基因和功能区域的分布进行分析，对每个SNP所在的位置和功能进行统计，并对每个变异类型的功能进行统计。
             </div>
           </div>
         </div>

@@ -3,7 +3,7 @@ import { Tabs, Icon, Collapse, message, Spin } from "antd";
 import Highcharts from "highcharts";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { perSeqQuality_data } from "../../../utils/collapseData";
+import { baseErrorRateDistribution_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
@@ -548,7 +548,7 @@ class BaseErrorRateDistribution extends Component {
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
-                    collapseData={perSeqQuality_data}
+                    collapseData={baseErrorRateDistribution_data}
                     isTrans={true}
                   />
                 </div>

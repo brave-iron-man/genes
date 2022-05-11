@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message, Spin } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { rawSummary_data } from "../../../utils/collapseData";
+import { edTarget_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
@@ -423,7 +423,7 @@ class EDtarget extends Component {
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
-                    collapseData={rawSummary_data}
+                    collapseData={edTarget_data}
                     isTrans={true}
                   />
                 </div>

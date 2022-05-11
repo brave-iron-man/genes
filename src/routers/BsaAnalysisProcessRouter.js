@@ -160,6 +160,21 @@ const AsyncTargetSitePrimer = asyncProcessComponent(() =>
 const AsyncTargetSequence = asyncProcessComponent(() =>
   import("../components/bsaAnalysis/candidateRegionAnalysis/TargetSequence")
 );
+const AsyncSNPindexIntroduce = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/snpIndexAnalysis/SNPindexIntroduce")
+);
+const AsyncEDAnalysisIntroduce = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/edAnalysis/EDAnalysisIntroduce")
+);
+const AsyncGPSAnalysisIntroduce = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/gpsAnalysis/GPSAnalysisIntroduce")
+);
+const AsyncMutMapAnalysisIntroduce = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/mutMapAnalysis/MutMapAnalysisIntroduce")
+);
+const AsyncCandidateIntroduce = asyncProcessComponent(() =>
+  import("../components/bsaAnalysis/candidateRegionAnalysis/CandidateIntroduce")
+);
 
 class BsaAnalysisProcessRouter extends React.Component {
   render() {
@@ -394,6 +409,31 @@ class BsaAnalysisProcessRouter extends React.Component {
           path="/bsaAnalysisProcess/candidateRegionAnalysis/targetSequence"
           exact
           component={AsyncTargetSequence}
+        />
+        <Route
+          path="/bsaAnalysisProcess/snpIndexAnalysis/snpIndexIntroduce"
+          exact
+          component={AsyncSNPindexIntroduce}
+        />
+        <Route
+          path="/bsaAnalysisProcess/edAnalysis/edAnalysisIntroduce"
+          exact
+          component={AsyncEDAnalysisIntroduce}
+        />
+        <Route
+          path="/bsaAnalysisProcess/gpsAnalysis/gpsAnalysisIntroduce"
+          exact
+          component={AsyncGPSAnalysisIntroduce}
+        />
+        <Route
+          path="/bsaAnalysisProcess/mutMapAnalysis/mutMapAnalysisIntroduce"
+          exact
+          component={AsyncMutMapAnalysisIntroduce}
+        />
+        <Route
+          path="/bsaAnalysisProcess/candidateRegionAnalysis/candidateIntroduce"
+          exact
+          component={AsyncCandidateIntroduce}
         />
       </Switch>
     );

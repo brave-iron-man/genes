@@ -4,7 +4,7 @@ import Highcharts from "highcharts";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
-import { perBaseSeqContent_data } from "../../../utils/collapseData";
+import { baseContentDistribution_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import {
@@ -871,7 +871,7 @@ class BaseContentDistribution extends Component {
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
-                    collapseData={perBaseSeqContent_data}
+                    collapseData={baseContentDistribution_data}
                     isTrans={true}
                   />
                 </div>

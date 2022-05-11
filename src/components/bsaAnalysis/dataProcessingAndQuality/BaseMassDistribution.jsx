@@ -13,7 +13,7 @@ import { longChapter } from "../../common/bsaComponent/BsaAnalysisComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-import { perBaseQuality_data } from "../../../utils/collapseData";
+import { baseMassDistribution_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
@@ -606,7 +606,7 @@ class BaseMassDistribution extends Component {
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
-                    collapseData={perBaseQuality_data}
+                    collapseData={baseMassDistribution_data}
                     isTrans={true}
                   />
                 </div>

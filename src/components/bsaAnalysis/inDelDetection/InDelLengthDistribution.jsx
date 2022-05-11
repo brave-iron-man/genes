@@ -3,7 +3,7 @@ import { Tabs, Icon, Collapse, message, Spin } from "antd";
 import Highcharts from "highcharts";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { perSeqQuality_data } from "../../../utils/collapseData";
+import { inDelLengthDistribution_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
@@ -753,7 +753,7 @@ class InDelLengthDistribution extends Component {
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
-                    collapseData={perSeqQuality_data}
+                    collapseData={inDelLengthDistribution_data}
                     isTrans={true}
                   />
                 </div>

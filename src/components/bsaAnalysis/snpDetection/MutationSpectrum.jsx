@@ -3,7 +3,7 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import * as d3 from "d3";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { perSeqQuality_data } from "../../../utils/collapseData";
+import { mutationSpectrum_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import {
@@ -828,7 +828,7 @@ class MutationSpectrum extends Component {
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
-                    collapseData={perSeqQuality_data}
+                    collapseData={mutationSpectrum_data}
                     isTrans={true}
                   />
                 </div>

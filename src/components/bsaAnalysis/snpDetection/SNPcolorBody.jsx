@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { perSeqQuality_data } from "../../../utils/collapseData";
+import { SNPcolorBody_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
@@ -117,7 +117,7 @@ class SNPcolorBody extends Component {
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
-                    collapseData={perSeqQuality_data}
+                    collapseData={SNPcolorBody_data}
                     isTrans={true}
                   />
                 </div>

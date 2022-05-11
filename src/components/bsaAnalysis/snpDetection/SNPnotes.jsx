@@ -5,7 +5,7 @@ import Highcharts3D from "highcharts/highcharts-3d";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { perSeqQuality_data } from "../../../utils/collapseData";
+import { SNPnotes_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
@@ -609,7 +609,7 @@ class SNPnotes extends Component {
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
-                    collapseData={perSeqQuality_data}
+                    collapseData={SNPnotes_data}
                     isTrans={true}
                   />
                 </div>

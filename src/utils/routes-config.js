@@ -310,6 +310,12 @@ const BsaAnalysisProcessRouters = [
     icon: "icon-SNPindex",
     childRoutes: [
       {
+        path: "/snpIndexIntroduce",
+        name: "分析介绍",
+        key: "snpIndexIntroduce",
+        selected: false
+      },
+      {
         path: "/snpIndexCalculation",
         name: "SNPindex计算",
         key: "snpIndexCalculation",
@@ -347,6 +353,12 @@ const BsaAnalysisProcessRouters = [
     key: "edAnalysis",
     icon: "icon-ED",
     childRoutes: [
+      {
+        path: "/edAnalysisIntroduce",
+        name: "分析介绍",
+        key: "edAnalysisIntroduce",
+        selected: false
+      },
       {
         path: "/edCalculation",
         name: "ED计算",
@@ -386,6 +398,12 @@ const BsaAnalysisProcessRouters = [
     icon: "icon-GPS",
     childRoutes: [
       {
+        path: "/gpsAnalysisIntroduce",
+        name: "分析介绍",
+        key: "gpsAnalysisIntroduce",
+        selected: false
+      },
+      {
         path: "/gpsCalculation",
         name: "GPS计算",
         key: "gpsCalculation",
@@ -424,6 +442,12 @@ const BsaAnalysisProcessRouters = [
     icon: "icon-Mutmap",
     childRoutes: [
       {
+        path: "/mutMapAnalysisIntroduce",
+        name: "分析介绍",
+        key: "mutMapAnalysisIntroduce",
+        selected: false
+      },
+      {
         path: "/mutMapCalculation",
         name: "MutMap计算",
         key: "mutMapCalculation",
@@ -461,6 +485,12 @@ const BsaAnalysisProcessRouters = [
     key: "candidateRegionAnalysis",
     icon: "icon-customize",
     childRoutes: [
+      {
+        path: "/candidateIntroduce",
+        name: "分析介绍",
+        key: "candidateIntroduce",
+        selected: false
+      },
       {
         path: "/customCandidateArea",
         name: "自定义候选区域",

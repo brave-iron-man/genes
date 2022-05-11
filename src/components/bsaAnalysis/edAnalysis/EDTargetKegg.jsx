@@ -3,7 +3,7 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import * as d3 from "d3";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import { rawSummary_data } from "../../../utils/collapseData";
+import { edTargetKegg_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
@@ -1745,7 +1745,7 @@ class EDTargetKegg extends Component {
               <TabPane tab="图表说明" key="1">
                 <div className="right-process-overview">
                   <CollapseComponent
-                    collapseData={rawSummary_data}
+                    collapseData={edTargetKegg_data}
                     isTrans={true}
                   />
                 </div>
