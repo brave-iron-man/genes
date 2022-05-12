@@ -546,12 +546,12 @@ let chapter_name = {
     parent: "候选区域分析",
     path: "/candidateRegionAnalysis/customCandidateArea"
   },
-  targetRegionGo: {
+  targetGo: {
     name: "自定义候选区域GO注释",
     parent: "候选区域分析",
     path: "/candidateRegionAnalysis/customCandidateGo"
   },
-  targetRegionKegg: {
+  targetKegg: {
     name: "自定义候选区域KEGG注释",
     parent: "候选区域分析",
     path: "/candidateRegionAnalysis/customCandidateKegg"
@@ -576,22 +576,29 @@ const uniqueFunc = (arr, uniId) => {
 const bsaDataProcessing = (menuList, headerArr, listData) => {
   const running = [],
     successful = [],
-    failed = [];
+    failed = [],
+    inqueue = [];
   listData.forEach(item => {
     if (item.state == "running") {
       running.push("running");
     } else if (item.state == "successful") {
       successful.push("successful");
-    } else {
+    } else if (item.state == "failed") {
       failed.push("failed");
+    } else if (item.state == "inqueue") {
+      inqueue.push("inqueue");
     }
   });
+
+  console.log(inqueue);
   menuList.forEach(data => {
     data.parentArr = [];
     listData.forEach(item => {
-      item.name = chapter_name[item.chapter].name;
-      item.parent = chapter_name[item.chapter].parent;
-      item.path = chapter_name[item.chapter].path;
+      if (chapter_name[item.chapter] != undefined) {
+        item.name = chapter_name[item.chapter].name;
+        item.parent = chapter_name[item.chapter].parent;
+        item.path = chapter_name[item.chapter].path;
+      }
       if (item.state == data.status) {
         data.parentArr.push(item.parent);
       }
@@ -647,13 +654,16 @@ const bsaDataProcessing = (menuList, headerArr, listData) => {
       });
     });
   });
-  headerArr[0].count = running.length;
-  headerArr[1].count = successful.length;
-  headerArr[2].count = failed.length;
+  headerArr[0].count = inqueue.length;
+  headerArr[1].count = running.length;
+  headerArr[2].count = successful.length;
+  headerArr[3].count = failed.length;
 
-  menuList[0].count = running.length;
-  menuList[1].count = successful.length;
-  menuList[2].count = failed.length;
+  menuList[0].count = inqueue.length;
+  menuList[1].count = running.length;
+  menuList[2].count = successful.length;
+  menuList[3].count = failed.length;
+
   return {
     menuList: menuList,
     headerArr: headerArr,

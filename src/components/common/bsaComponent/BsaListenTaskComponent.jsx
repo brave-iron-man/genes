@@ -3,13 +3,15 @@ import { IconFontSymbol } from "../IconFontComponent";
 import { ListeningTaskMenu } from "../MenuComponent";
 import { bsaDataProcessing } from "./BsaAnalysisComponent";
 import { history } from "../../../App";
+import store from "../../../redux/config/Store";
+import { handleFetchGet } from "../../../request/request";
 import "../../../style/listTaskComponent";
-import { listData } from "./listData";
 
 const recordTitle = {
   0: "分析记录（进行中）",
-  1: "分析记录（成功）",
-  2: "分析记录（失败）"
+  1: "分析记录（排队中）",
+  2: "分析记录（成功）",
+  3: "分析记录（失败）"
 };
 
 class BsaListenTaskComponent extends Component {
@@ -18,10 +20,16 @@ class BsaListenTaskComponent extends Component {
     this.state = {
       headerArr: [
         {
+          icon: "icon-queue",
+          count: 0,
+          class: "ltcs-ul-li-count"
+        },
+        {
           icon: "icon-wait",
           count: 0,
           class: "ltcs-ul-li-count"
         },
+
         {
           icon: "icon-success2",
           count: 0,
@@ -34,6 +42,11 @@ class BsaListenTaskComponent extends Component {
         }
       ],
       menuList: [
+        {
+          status: "inqueue",
+          count: 0,
+          arr: []
+        },
         {
           status: "running",
           count: 0,
@@ -51,7 +64,10 @@ class BsaListenTaskComponent extends Component {
         }
       ],
       tab: 1,
-      taskAlert: false
+      taskAlert: false,
+      project_id:
+        store.getState().bsaAnalysis.bsaAnalysis_data &&
+        store.getState().bsaAnalysis.bsaAnalysis_data.project_id
     };
   }
 
@@ -65,11 +81,16 @@ class BsaListenTaskComponent extends Component {
         });
       }
     };
-    const { menuList, headerArr } = this.state;
-    const params = bsaDataProcessing(menuList, headerArr, listData);
-    this.setState({
-      menuList: params.menuList,
-      headerArr: params.headerArr
+    const { menuList, headerArr, project_id } = this.state;
+    handleFetchGet(`bsa/task_state/${project_id}`).then(res => {
+      if (res.data.code === 2000) {
+        const task_list = res.data.task_list || [];
+        const params = bsaDataProcessing(menuList, headerArr, task_list);
+        this.setState({
+          menuList: params.menuList,
+          headerArr: params.headerArr
+        });
+      }
     });
   }
 

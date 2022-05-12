@@ -6,7 +6,14 @@
   "description": "",
   "glyphs": [
     {
-      "icon_id": "29066329",
+      "icon_id": "29667337",
+      "name": "queue",
+      "font_class": "queue",
+      "unicode": "e982",
+      "unicode_decimal": 59778
+    },
+    {
+      "icon_id": "29088731",
       "name": "BSA",
       "font_class": "BSA",
       "unicode": "e981",

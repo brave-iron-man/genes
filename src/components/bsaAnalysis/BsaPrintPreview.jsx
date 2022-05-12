@@ -2031,7 +2031,7 @@ class BsaPrintPreview extends React.Component {
                         针对这个项目，每组性状相关样本一起call
                         群体SNP，在进行SNP-index计算之前需要对群体SNP做进一步的过滤，过滤步骤如下：
                       </p>
-                      <p>
+                      <div>
                         <Table
                           columns={[
                             {
@@ -2048,7 +2048,7 @@ class BsaPrintPreview extends React.Component {
                           pagination={false}
                           rowKey={(record, index) => `tableKey${index}`}
                         />
-                      </p>
+                      </div>
                       <p>
                         按照上面表中列举出的标准过滤最终得到SNP-index结果见SNP.index.xls。
                       </p>
@@ -3341,8 +3341,28 @@ class BsaPrintPreview extends React.Component {
                       </span>
                     </h3>
                     <div className="details-contents-body-contents">
-                      <p>待补充</p>
-
+                      <p>
+                        分别计算每一个多态性位点的SNP-index。针对本项目，每组性状相关样本一起call
+                        群体SNP，在进行SNP-index计算之前需要对群体SNP做进一步的过滤，过滤步骤如下见表：
+                      </p>
+                      <div>
+                        <Table
+                          columns={[
+                            {
+                              title: "序号",
+                              dataIndex: "orderId"
+                            },
+                            {
+                              title: "过滤条件",
+                              dataIndex: "sort"
+                            }
+                          ]}
+                          dataSource={snp_data}
+                          bordered
+                          pagination={false}
+                          rowKey={(record, index) => `tableKey${index}`}
+                        />
+                      </div>
                       {this.state.mutmapCalc_table.length !== 0 && (
                         <div className="table-details">
                           <div className="analysis-result">
@@ -3386,7 +3406,10 @@ class BsaPrintPreview extends React.Component {
                       </span>
                     </h3>
                     <div className="details-contents-body-contents">
-                      <p>待补充</p>
+                      <p>
+                        为直观反映子代SNP-index在染色体上的分布情况，对SNP-index在染色体上的分布进行作图，结果见Figure_Plot/*.all.slide.png。图中的黑色折线即为以窗口形式展现的SNPindex分布，滑窗分析每个窗口中的SNP-index，以参考基因组的位置为横坐标，画出SNP-index
+                        在每一条染色体上的分布图。
+                      </p>
 
                       <div className="image-details">
                         <div className="analysis-result">
@@ -3442,7 +3465,15 @@ class BsaPrintPreview extends React.Component {
                       </span>
                     </h3>
                     <div className="details-contents-body-contents">
-                      <p>待补充</p>
+                      <p>
+                        在进行测序前，由于对所有混池样本的性状进行选择，选取极端性状的混池进行测序，即SNP-index
+                        值越大，则该位点的SNP
+                        与目标性状的连锁强度越高，与目标性状的关联度越高；反之，则该位点的SNP
+                        与目标性状的连锁强度越低，与目标性状的关联度越低。
+                      </p>
+                      <p>
+                        选取SNP-index值为1的位点作为性状相关的候选位点，得到Target.snp.vcf，对这些SNP位点做注释，统计注释到非同义突变的基因，最终的结果文件见BSA.results.xls。
+                      </p>
 
                       {this.state.mutmapTarget_table.length !== 0 && (
                         <div className="table-details">

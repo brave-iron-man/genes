@@ -28,8 +28,7 @@ const MutMapAnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
-              SNP-index 的概念最早由日本学者Takag 等人于 2013
-              年提出，主要用于筛选与性状基因相关联的候选区域。基于Mutmap
+              MutMap方法其实是一种特殊的BSA，通过化学诱变剂EMS制造各种各样的突变体，然后选择与目的性状相关的突变体与亲本杂交（比如我们要研究与株高相关的基因，从诱变得到的一大堆突变体中，我们可以挑选矮株），得到F2代，从F2代中选择突变表型个体进行混池测序。然后将测序得到的reads比对到亲本基因组上，计算SNP-index。由于F2子代个体应该是所研究性状突变位点的纯合个体，因此SNP-index应该为1。而其他与性状无关的SNP位点，SNP-index大约为0.5。与突变位点邻近的SNP位点，由于连锁效应，SNP-index也会增加，即＞0.5。因此我们从SNP-index图可以看到一个峰，性状相关候选基因就位于该区域内。基于Mutmap
               的SNP-index 计算原理见下图：
             </div>
             <div style={{ textAlign: "center", marginTop: "20px" }}>
