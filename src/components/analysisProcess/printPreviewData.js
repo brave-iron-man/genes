@@ -1361,6 +1361,21 @@ const software_columns = [
     align: "center"
   }
 ];
+
+const bsa_software_columns = [
+  {
+    title: "软件",
+    dataIndex: "name",
+    key: "name",
+    align: "center"
+  },
+  {
+    title: "功能",
+    dataIndex: "code",
+    key: "code",
+    align: "center"
+  }
+];
 const software_data = [
   {
     key: "1",
@@ -1463,6 +1478,49 @@ const software_data = [
     name: "KAAS",
     code: "KEGG 注释",
     des: "Bi-directional Best Hit (BBH)"
+  }
+];
+
+const bsa_software_data = [
+  {
+    key: "1",
+    name: "fastqc",
+    code: "数据质量评估"
+  },
+  {
+    key: "2",
+    name: "fastp",
+    code: "去接头、低质量数据"
+  },
+  {
+    key: "3",
+    name: "BWA",
+    code: "序列比对"
+  },
+  {
+    key: "4",
+    name: "Picard-tools",
+    code: "格式转化"
+  },
+  {
+    key: "5",
+    name: "GATK",
+    code: "变异检测"
+  },
+  {
+    key: "6",
+    name: "ANNOVAR",
+    code: "变异注释"
+  },
+  {
+    key: "7",
+    name: "CNVnator",
+    code: "鉴定CNV"
+  },
+  {
+    key: "8",
+    name: "BreakDancer",
+    code: "BreakDancer"
   }
 ];
 
@@ -1740,6 +1798,44 @@ const transReferenceList = [
     key: "12",
     detail:
       "[12] Rogers MF, Thomas J, Reddy AS, Ben-Hur A: SpliceGrapher: detecting patterns of alternative splicing from RNA-Seq data in the context of gene models and EST data. Genome Biol. 2012, 13(1):R4."
+  }
+];
+
+const bsaReferenceList = [
+  {
+    key: "1",
+    detail:
+      "[[1]McKenna A, Hanna M, Banks E. The Genome Analysis Toolkit: a MapReduce framework for analyzing next-generation DNA sequencing data. 2010 GENOME RESEARCH 20:1297-303."
+  },
+  {
+    key: "2",
+    detail:
+      "[2] Wang K, Li M, Hakonarson H. ANNOVAR: Functional annotation of genetic variants from next-generation sequencing data, Nucleic Acids Research, 38:e164, 2010. "
+  },
+  {
+    key: "3",
+    detail:
+      "[3] Kumar P, Henikoff S, Ng PC. Predicting the effects of coding non-synonymous variants on protein function using the SIFT algorithm[J]. Nat Protoc. 2009;4(7):1073-81."
+  },
+  {
+    key: "4",
+    detail:
+      "[4] Adzhubei IA, Schmidt S, Peshkin L, Ramensky VE, Gerasimova A, Bork P, Kondrashov AS, Sunyaev SR[J]. Nat Methods  2010 7(4):248-249."
+  },
+  {
+    key: "5",
+    detail:
+      "[5] Schwarz JM, Cooper DN, Schuelke M, Seelow D.  MutationTaster2: mutation prediction for the deep-sequencing age.    Nat Methods. 2014 Apr;11(4):361-2."
+  },
+  {
+    key: "6",
+    detail:
+      "[6] Hiroki Takagi1, Akira Abe, Kentaro Yoshida. QTL-seq: rapid mapping of quantitative trait loci in rice by whole genome resequencing of DNA from two bulked populations.  The Plant Journal 2013 74, 174–183."
+  },
+  {
+    key: "7",
+    detail:
+      "[7] Akira Abe, Shunichi Kosugi, Kentaro Yoshida.  Genome sequencing reveals agronomically important loci in rice using MutMap. nature biotechnology  2012 , 30 (2) :174."
   }
 ];
 
@@ -2094,7 +2190,7 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "常用术语",
+        title: "结果文件查看说明",
         key: "tenth_node_four",
         color: "rgba(0, 0, 0, 0.6)"
       },
@@ -2139,5 +2235,8 @@ export {
   commonTerms_data3,
   transReferenceList,
   router_obj_bsa,
-  titleDataBsa
+  titleDataBsa,
+  bsa_software_data,
+  bsa_software_columns,
+  bsaReferenceList
 };

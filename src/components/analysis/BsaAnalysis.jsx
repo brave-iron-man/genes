@@ -45,11 +45,8 @@ const featureArr = [
     ]
   },
   {
-    title: "图表丰富 交互炫酷",
-    children: [
-      "本可视化系统包含条形图、韦恩图、热图、网络图等多种交互图表类型，多种图表样式还能自由切换哦！图形结果支持png、pdf等多种常见高清/无损图像格式导出，图片查看还支持全屏、缩放、360度旋转。您还可以轻松享受Nature、Science等国际顶级期刊的专业配色方案、一键式快捷出图！我们还贴心地提供了数据排序、搜索、导出等多种功能，让您的分析眼中有图，心中有数！",
-      "此外，我们还精心设计了三栏式布局：左侧导航栏可直达每个分析模块；中间的图表展示栏让您的结果在C位；右侧的参数设置栏，让您的分析调整随心所欲！"
-    ]
+    title: "四种分析方法 一键输出",
+    children: []
   },
   {
     title: "样品名修改 实时响应",
@@ -70,7 +67,6 @@ class BsaAnalysis extends Component {
     this.transIndex();
   }
 
-  // 真核有参转录组分析
   transIndex = () => {
     handleFetchGet(api.bsa_index).then(res => {
       if (res.data.code === 2000) {
@@ -217,7 +213,7 @@ class BsaAnalysis extends Component {
               key="1"
             >
               <div className="da-footer-feature">
-                {/* {featureArr.map((item, index) => (
+                {featureArr.map((item, index) => (
                   <ul className="daf-feature-ul" key={item.title}>
                     <li className="daf-feature-ul-title">
                       {index + 1}. {item.title}
@@ -228,7 +224,7 @@ class BsaAnalysis extends Component {
                       </li>
                     ))}
                   </ul>
-                ))} */}
+                ))}
               </div>
             </TabPane>
             <TabPane
@@ -241,18 +237,15 @@ class BsaAnalysis extends Component {
               key="2"
             >
               <div className="da-footer-process">
-                {/* <p className="daf-process-title">
-                  首先对原始下机数据（Raw
-                  Data）进行过滤，将过滤后得到的高质量序列(Clean
-                  Data)比对到该物种的参考基因组上。根据比对结果，计算每个基因的表达量。在此基础上，进一步对样品进行表达差异分析、富集分析和聚类分析。对比对上的
-                  Reads 进行拼接，还原出转录本序列。
+                <p className="daf-process-title">
+                  首先对高通量测序的原始下机数据根据序列质量进行初步评估与过滤，获得高质量数据。将高质量数据比对到参考基因组，统计比对信息。鉴定变异位点，统计变异的信息，绘制具备论文发表水准的变异位点分布图，全方位、客观地呈现以上分析结果。对变异的信息做注释，并以图表的形式展示相应的注释结果。定位控制性状的候选区间，对候选位点做注释，对相应的候选基因做GO、KEGG注释。并在候选区间内开发分子标记，设计引物。
                 </p>
                 <div className="daf-process-img">
                   <img
-                    src={require("../../image/transcriptome_process.png")}
+                    src={require("../../image/bsaPrint_img.png")}
                     style={{ width: "60%" }}
                   />
-                </div> */}
+                </div>
               </div>
             </TabPane>
             <TabPane
