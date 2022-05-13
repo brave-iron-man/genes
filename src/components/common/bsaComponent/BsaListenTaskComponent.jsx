@@ -5,7 +5,6 @@ import { ListeningTaskMenu } from "../MenuComponent";
 import { bsaDataProcessing } from "./BsaAnalysisComponent";
 import { history } from "../../../App";
 import store from "../../../redux/config/Store";
-import processApi from "../../../fetch/processApi";
 import { handleFetchGet, handleFetchPostJson } from "../../../request/request";
 import "../../../style/listTaskComponent";
 import { deepcopy } from "../../../utils/tableMethods";
