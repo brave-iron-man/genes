@@ -33,7 +33,7 @@ const shareStatus = {
   sharing: "分享中"
 };
 
-const contractId = ["TRDEMO20200", "MbDEMO20200"];
+const contractId = ["TRDEMO20200", "MbDEMO20200", 'BSDEMO20220'];
 
 const shareColor = {
   分享成功: "success-color",
