@@ -54,7 +54,8 @@ class TargetSequence extends Component {
       set_param: {
         base_record: "origin"
       },
-      reSetTask: false
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -77,11 +78,27 @@ class TargetSequence extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   recordSelect = value => {
@@ -227,7 +244,8 @@ class TargetSequence extends Component {
       set_param,
       rnumber,
       record_list,
-      reSetTask
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -263,7 +281,8 @@ class TargetSequence extends Component {
                     rnumber: rnumber,
                     project_id: project_id,
                     recordSelect: this.recordSelect,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview left-process-overview">

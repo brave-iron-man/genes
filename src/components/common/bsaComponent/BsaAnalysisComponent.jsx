@@ -444,127 +444,152 @@ let chapter_name = {
   snpIndexCalc: {
     name: "SNPindex计算",
     parent: "SNPindex分析",
-    path: "/snpIndexAnalysis/snpIndexCalculation"
+    path: "/snpIndexAnalysis/snpIndexCalculation",
+    long_chapter: "5_snpIndex/5.1_snpIndexCalc"
   },
   snpIndexPlot: {
     name: "SNPindex分布",
     parent: "SNPindex分析",
-    path: "/snpIndexAnalysis/snpIndexDistribution"
+    path: "/snpIndexAnalysis/snpIndexDistribution",
+    long_chapter: "5_snpIndex/5.2_snpIndexPlot"
   },
   snpIndexTarget: {
     name: "目标性状区域分析",
     parent: "SNPindex分析",
-    path: "/snpIndexAnalysis/regionalAnalysisOfTargetTraits"
+    path: "/snpIndexAnalysis/regionalAnalysisOfTargetTraits",
+    long_chapter: "5_snpIndex/5.3_snpIndexTarget"
   },
   snpIndexTargetGo: {
     name: "目标区域基因基因GO注释",
     parent: "SNPindex分析",
-    path: "/snpIndexAnalysis/targetRegionGeneGo"
+    path: "/snpIndexAnalysis/targetRegionGeneGo",
+    long_chapter: "5_snpIndex/5.4_snpIndexTargetGo"
   },
   snpIndexTargetKegg: {
     name: "目标区域基因基因KEGG注释",
     parent: "SNPindex分析",
-    path: "/snpIndexAnalysis/targetRegionGeneKegg"
+    path: "/snpIndexAnalysis/targetRegionGeneKegg",
+    long_chapter: "5_snpIndex/5.5_snpIndexTargetKegg"
   },
   edCalc: {
     name: "ED计算",
     parent: "ED分析",
-    path: "/edAnalysis/edCalculation"
+    path: "/edAnalysis/edCalculation",
+    long_chapter: "6_ed/6.1_edCalc"
   },
   edPlot: {
     name: "ED分布",
     parent: "ED分析",
-    path: "/edAnalysis/edDistribution"
+    path: "/edAnalysis/edDistribution",
+    long_chapter: "6_ed/6.2_edPlot"
   },
   edTarget: {
     name: "目标性状区域分析",
     parent: "ED分析",
-    path: "/edAnalysis/edTarget"
+    path: "/edAnalysis/edTarget",
+    long_chapter: "6_ed/6.3_edTarget"
   },
   edTargetGo: {
     name: "目标区域基因GO注释",
     parent: "ED分析",
-    path: "/edAnalysis/edTargetGo"
+    path: "/edAnalysis/edTargetGo",
+    long_chapter: "6_ed/6.4_edTargetGo"
   },
   edTargetKegg: {
     name: "目标区域基因KEGG注释",
     parent: "ED分析",
-    path: "/edAnalysis/edTargetKegg"
+    path: "/edAnalysis/edTargetKegg",
+    long_chapter: "6_ed/6.5_edTargetKegg"
   },
   gpsCalc: {
     name: "GPS计算",
     parent: "GPS分析",
-    path: "/gpsAnalysis/gpsCalculation"
+    path: "/gpsAnalysis/gpsCalculation",
+    long_chapter: "7_gps/7.1_gpsCalc"
   },
   gpsPlot: {
     name: "GPS分布",
     parent: "GPS分析",
-    path: "/gpsAnalysis/gpsDistribution"
+    path: "/gpsAnalysis/gpsDistribution",
+    long_chapter: "7_gps/7.2_gpsPlot"
   },
   gpsTarget: {
     name: "目标性状区域分析",
     parent: "GPS分析",
-    path: "/gpsAnalysis/gpsRegionalAnalysisOfTargetTraits"
+    path: "/gpsAnalysis/gpsRegionalAnalysisOfTargetTraits",
+    long_chapter: "7_gps/7.3_gpsTarget"
   },
   gpsTargetGo: {
     name: "目标区域基因GO注释",
     parent: "GPS分析",
-    path: "/gpsAnalysis/gpsTargetRegionGeneGo"
+    path: "/gpsAnalysis/gpsTargetRegionGeneGo",
+    long_chapter: "7_gps/7.4_gpsTargetGo"
   },
   gpsTargetKegg: {
     name: "目标区域基因KEGG注释",
     parent: "GPS分析",
-    path: "/gpsAnalysis/gpsTargetRegionGeneKegg"
+    path: "/gpsAnalysis/gpsTargetRegionGeneKegg",
+    long_chapter: "7_gps/7.5_gpsTargetKegg"
   },
   mutmapCalc: {
     name: "MutMap计算",
     parent: "MutMap分析",
-    path: "/mutMapAnalysis/mutMapCalculation"
+    path: "/mutMapAnalysis/mutMapCalculation",
+    long_chapter: "8_mutmap/8.1_mutmapCalc"
   },
   mutmapPlot: {
     name: "MutMap分布",
     parent: "MutMap分析",
-    path: "/mutMapAnalysis/mutMapDistribution"
+    path: "/mutMapAnalysis/mutMapDistribution",
+    long_chapter: "8_mutmap/8.2_mutmapPlot"
   },
   mutmapTarget: {
     name: "目标性状区域分析",
     parent: "MutMap分析",
-    path: "/mutMapAnalysis/mutMapTarget"
+    path: "/mutMapAnalysis/mutMapTarget",
+    long_chapter: "8_mutmap/8.3_mutmapTarget"
   },
   mutmapTargetGo: {
     name: "目标区域基因GO注释",
     parent: "MutMap分析",
-    path: "/mutMapAnalysis/mutMapTargetGo"
+    path: "/mutMapAnalysis/mutMapTargetGo",
+    long_chapter: "8_mutmap/8.4_mutmapTargetGo"
   },
   mutmapTargetKegg: {
     name: "目标区域基因KEGG注释",
     parent: "MutMap分析",
-    path: "/mutMapAnalysis/mutMapTargetKegg"
+    path: "/mutMapAnalysis/mutMapTargetKegg",
+    long_chapter: "8_mutmap/8.5_mutmapTargetKegg"
   },
   targetRegion: {
     name: "自定义候选区域",
     parent: "候选区域分析",
-    path: "/candidateRegionAnalysis/customCandidateArea"
+    path: "/candidateRegionAnalysis/customCandidateArea",
+    long_chapter: "9_targetRegion/9.1_targetRegion"
   },
   targetGo: {
     name: "自定义候选区域GO注释",
     parent: "候选区域分析",
-    path: "/candidateRegionAnalysis/customCandidateGo"
+    path: "/candidateRegionAnalysis/customCandidateGo",
+    long_chapter: "9_targetRegion/9.2_targetGo"
   },
   targetKegg: {
     name: "自定义候选区域KEGG注释",
     parent: "候选区域分析",
-    path: "/candidateRegionAnalysis/customCandidateKegg"
+    path: "/candidateRegionAnalysis/customCandidateKegg",
+    long_chapter: "9_targetRegion/9.3_targetKegg"
   },
   targetSitePrimer: {
     name: "自定义候选区域引物设计",
     parent: "候选区域分析",
-    path: "/candidateRegionAnalysis/targetSitePrimer"
+    path: "/candidateRegionAnalysis/targetSitePrimer",
+    long_chapter: "9_targetRegion/9.4_targetSitePrimer"
   },
   targetSequence: {
     name: "自定义候选区域序列提取",
     parent: "候选区域分析",
-    path: "/candidateRegionAnalysis/targetSequence"
+    path: "/candidateRegionAnalysis/targetSequence",
+    long_chapter: "9_targetRegion/9.5_targetSequence"
   }
 };
 
@@ -644,6 +669,7 @@ const bsaDataProcessing = (menuList, headerArr, listData) => {
                 obj.error_reason = d.error_reason;
                 obj.state = d.state;
                 obj.chapter = d.chapter;
+                obj.long_chapter = chapter_name[d.chapter].long_chapter;
                 obj.path = d.path;
                 value.children.push(obj);
               }

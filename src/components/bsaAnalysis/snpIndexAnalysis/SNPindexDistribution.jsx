@@ -76,7 +76,8 @@ class SNPindexDistribution extends Component {
       checkedList: [],
       snp_index_file: {},
       dataVerification: { test1: true, test2: true },
-      reSetTask: false
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -100,11 +101,27 @@ class SNPindexDistribution extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   getDetails = rnumber => {
@@ -332,7 +349,8 @@ class SNPindexDistribution extends Component {
       snp_index_file,
       record_list,
       isSpin,
-      reSetTask
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -370,7 +388,8 @@ class SNPindexDistribution extends Component {
                     project_id: project_id,
                     recordSelect: this.recordSelect,
                     download_file: snp_index_file,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview image-chart-container">

@@ -61,7 +61,8 @@ class SNPindexCalculation extends Component {
         depth2: 5
       },
       reSetTask: false,
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reRecord: false
     };
   }
 
@@ -78,11 +79,27 @@ class SNPindexCalculation extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   recordSelect = value => {
@@ -251,7 +268,8 @@ class SNPindexCalculation extends Component {
       f_type,
       set_param,
       rnumber,
-      reSetTask
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -287,7 +305,8 @@ class SNPindexCalculation extends Component {
                     rnumber: rnumber,
                     project_id: project_id,
                     recordSelect: this.recordSelect,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview left-process-overview">

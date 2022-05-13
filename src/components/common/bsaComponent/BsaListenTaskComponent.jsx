@@ -1,11 +1,14 @@
 import React, { Component } from "react";
+import { message } from "antd";
 import { IconFontSymbol } from "../IconFontComponent";
 import { ListeningTaskMenu } from "../MenuComponent";
 import { bsaDataProcessing } from "./BsaAnalysisComponent";
 import { history } from "../../../App";
 import store from "../../../redux/config/Store";
-import { handleFetchGet } from "../../../request/request";
+import processApi from "../../../fetch/processApi";
+import { handleFetchGet, handleFetchPostJson } from "../../../request/request";
 import "../../../style/listTaskComponent";
+import { deepcopy } from "../../../utils/tableMethods";
 
 const recordTitle = {
   0: "分析记录（排队中）",
@@ -141,10 +144,16 @@ class BsaListenTaskComponent extends Component {
       this.props.project_id ||
       (store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id);
+    const menuListCopy = deepcopy(menuList);
+    const headerArrCopy = deepcopy(headerArr);
     handleFetchGet(`bsa/task_state/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         const task_list = res.data.task_list || [];
-        const params = bsaDataProcessing(menuList, headerArr, task_list);
+        const params = bsaDataProcessing(
+          menuListCopy,
+          headerArrCopy,
+          task_list
+        );
         this.setState({
           menuList: params.menuList,
           headerArr: params.headerArr
@@ -163,18 +172,23 @@ class BsaListenTaskComponent extends Component {
     document.onclick = null;
   }
 
-  delRecord = (params, status) => {
-    console.log(params);
-    return false;
-    handleFetchPostJson(processApi.del_record, {
-      // project_id: this.project_id,
-      // record: params.name,
-      // chapter: params.chapter,
-      // long_chapter: params.long_chapter
-    }).then(data => {
-      if (data.code === 2000) {
+  delRecord = params => {
+    const project_id =
+      this.props.project_id ||
+      (store.getState().bsaAnalysis.bsaAnalysis_data &&
+        store.getState().bsaAnalysis.bsaAnalysis_data.project_id);
+    handleFetchPostJson("bsa/del_record/", {
+      project_id: project_id,
+      rnumber: params.name,
+      chapter: params.chapter,
+      long_chapter: params.long_chapter
+    }).then(res => {
+      if (res.data.code === 2000) {
+        message.success("删除成功");
+        this.props.monitoringCallback(params.name, "del");
+        this.getTask();
       } else {
-        message.error(data.message);
+        message.error(res.data.message);
       }
     });
   };

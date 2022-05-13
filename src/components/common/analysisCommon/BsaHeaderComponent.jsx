@@ -20,8 +20,8 @@ class BsaHeaderComponent extends React.Component {
     );
   };
 
-  monitoringCallback = value => {
-    this.props.monitoringCallback(value);
+  monitoringCallback = (value, type) => {
+    this.props.monitoringCallback(value, type);
   };
 
   render() {

@@ -73,6 +73,12 @@ class BsaRecordComponent extends Component {
     });
   };
 
+  componentWillReceiveProps(props) {
+    if (props.reRecord) {
+      this.getRecordData(this.props.project_id);
+    }
+  }
+
   deleteClick = rnumber => {
     const obj =
       chapter_obj[

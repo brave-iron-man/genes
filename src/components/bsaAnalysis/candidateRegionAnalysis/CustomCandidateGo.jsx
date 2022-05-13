@@ -197,7 +197,8 @@ class CustomCandidateGo extends Component {
       selected: [false, true],
       selectedValue: ["v", "h"],
       dataVerification: { test1: true },
-      reSetTask: false
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -221,11 +222,27 @@ class CustomCandidateGo extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   resizeChange = name => {
@@ -1606,7 +1623,8 @@ class CustomCandidateGo extends Component {
       height,
       width,
       selected,
-      reSetTask
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1664,7 +1682,8 @@ class CustomCandidateGo extends Component {
                     exportFile: this.exportFile,
                     deleteCallback: this.deleteCallback,
                     graphChange: this.graphChange,
-                    chart_type: chart_type
+                    chart_type: chart_type,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview-other chart-container">

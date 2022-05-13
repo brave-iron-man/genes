@@ -1590,7 +1590,7 @@ export const inDelDetectionAndStatistics_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "纵坐标为SNP个数统计，横坐标分别为HOM_REF：与参考基因组一致的纯合基因型数目；HET：杂合基因型数目；HOM_ALT：与参考基因组不一致的纯合基因型数量。",
+        "纵坐标为InDel个数统计，横坐标分别为HOM_REF：与参考基因组一致的纯合基因型数目；HET：杂合基因型数目；HOM_ALT：与参考基因组不一致的纯合基因型数量。",
       table_notes: [
         "Sample：样品名称；",
         "HOM_REF：与参考基因组一致的纯合基因型数目；",

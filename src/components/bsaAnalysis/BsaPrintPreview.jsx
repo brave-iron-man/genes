@@ -3412,10 +3412,12 @@ class BsaPrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
-                        <div className="analysis-result">
-                          <span></span>
-                          分析结果:
-                        </div>
+                        {this.state.mutmapPlot_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.mutmapPlot_img.map(item => {
