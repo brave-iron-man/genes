@@ -134,6 +134,9 @@ class BsaListenTaskComponent extends Component {
       if (JSON.parse(res.data).requestid) {
         React.prototype.requestid = JSON.parse(res.data).requestid;
       } else {
+        if (JSON.parse(res.data).state == "successful") {
+          this.props.monitoringCallback(JSON.parse(res.data).rnumber, "del");
+        }
         this.getTask();
       }
     };
