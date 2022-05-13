@@ -64,10 +64,7 @@ class BsaListenTaskComponent extends Component {
         }
       ],
       tab: 1,
-      taskAlert: false,
-      project_id:
-        store.getState().bsaAnalysis.bsaAnalysis_data &&
-        store.getState().bsaAnalysis.bsaAnalysis_data.project_id
+      taskAlert: false
     };
   }
 
@@ -81,7 +78,11 @@ class BsaListenTaskComponent extends Component {
         });
       }
     };
-    const { menuList, headerArr, project_id } = this.state;
+    const project_id =
+      this.props.project_id ||
+      (store.getState().bsaAnalysis.bsaAnalysis_data &&
+        store.getState().bsaAnalysis.bsaAnalysis_data.project_id);
+    const { menuList, headerArr } = this.state;
     handleFetchGet(`bsa/task_state/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         const task_list = res.data.task_list || [];

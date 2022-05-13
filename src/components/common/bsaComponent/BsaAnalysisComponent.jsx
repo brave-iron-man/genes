@@ -590,7 +590,6 @@ const bsaDataProcessing = (menuList, headerArr, listData) => {
     }
   });
 
-  console.log(inqueue);
   menuList.forEach(data => {
     data.parentArr = [];
     listData.forEach(item => {

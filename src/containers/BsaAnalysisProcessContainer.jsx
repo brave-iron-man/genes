@@ -18,6 +18,20 @@ class BsaAnalysisProcessContainer extends Component {
   }
 
   componentDidMount() {
+    let url = "wss://www.genescloud.cn:9090/ws/bsa/connect";
+    React.prototype = {};
+    React.prototype.webSocket = new WebSocket(url);
+    React.prototype.webSocket.οnerrοr = () => {
+      React.prototype.webSocket = new WebSocket(url);
+    };
+    this.timeOut = setTimeout(() => {
+      React.prototype.webSocket.send("{}");
+    }, 500);
+
+    React.prototype.webSocket.onmessage = res => {
+      console.log(JSON.parse(res.data));
+      // React.prototype.request_id = JSON.parse(res.data).request_id;
+    };
     const hiddenProperty =
       "hidden" in document
         ? "hidden"
@@ -37,6 +51,10 @@ class BsaAnalysisProcessContainer extends Component {
       }
     };
     document.addEventListener(visibilityChangeEvent, onVisibilityChange);
+  }
+
+  componentWillUnmount() {
+    React.prototype.webSocket.close();
   }
 
   render() {
@@ -60,7 +78,7 @@ class BsaAnalysisProcessContainer extends Component {
           className="backend-center analysis-process-container"
           style={{ background: "rgba(245, 245, 245, 1" }}
         >
-          <BsaAnalysisProcessRouter />
+          <BsaAnalysisProcessRouter webSocket={this.webSocket} />
         </div>
         <LeftFloatBox
           qrcode={true}

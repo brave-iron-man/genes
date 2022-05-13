@@ -36,10 +36,7 @@ class BsaHeaderComponent extends React.Component {
         >
           <div style={{ position: "absolute", top: -6, right: 154 }}>
             <BsaListenTaskComponet
-              project_id={
-                store.getState().bsaAnalysis.bsaAnalysis_data &&
-                store.getState().bsaAnalysis.bsaAnalysis_data.project_id
-              }
+              project_id={this.props.project_id}
               monitoringCallback={this.monitoringCallback}
             />
           </div>
