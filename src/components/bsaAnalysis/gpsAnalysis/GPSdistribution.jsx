@@ -331,7 +331,8 @@ class GPSdistribution extends Component {
       loading,
       reSet,
       xls_url,
-      reSetTask
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
