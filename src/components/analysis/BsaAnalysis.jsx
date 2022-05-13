@@ -12,28 +12,36 @@ const { TabPane } = Tabs;
 // 结果示例
 const result = [
   {
-    title: "PCA分析",
-    img: require("./../../image/transcriptome_pca.png")
+    title: "SNP碱基偏好性分布图",
+    img: require("./../../image/snp_image.png")
   },
   {
-    title: "火山图",
-    img: require("./../../image/transcriptome_volcano.png")
+    title: "SNP染色体分布图",
+    img: require("./../../image/snpColorBody_image.png")
   },
   {
-    title: "聚类热图",
-    img: require("./../../image/transcriptome_heatmap.png")
+    title: "SNP突变频谱图",
+    img: require("./../../image/snp_image2.png")
   },
   {
-    title: "趋势分析图",
-    img: require("./../../image/transcriptome_trend.png")
+    title: "SNPindex定位结果图",
+    img: require("./../../image/snpIndex_image.png")
   },
   {
-    title: "富集分析气泡图",
-    img: require("./../../image/transcriptome_ enrichment.png")
+    title: "SNPindex Circos图",
+    img: require("./../../image/circos_image.png")
   },
   {
-    title: "蛋白互作网络图",
-    img: require("./../../image/transcriptome_ppi.png")
+    title: "ED值法定位结果图",
+    img: require("./../../image/ed_image.png")
+  },
+  {
+    title: "GPS法定位结果图",
+    img: require("./../../image/gps_image2.png")
+  },
+  {
+    title: "Mutmap SNPindex定位结果图",
+    img: require("./../../image/mutmap_image.png")
   }
 ];
 
@@ -156,7 +164,7 @@ class BsaAnalysis extends Component {
         </header>
         <section className="da-section">
           <img
-            src={this.state.analysis && this.state.analysis.app_image}
+            src={require("../../image/BSAanalyze.png")} //this.state.analysis && this.state.analysis.app_image}
             className="da-section-img"
           />
           <ul className="da-section-ul">
@@ -258,7 +266,7 @@ class BsaAnalysis extends Component {
               key="3"
             >
               <div className="da-footer-example">
-                {/* <Menu
+                <Menu
                   onSelect={this.onSelect}
                   defaultSelectedKeys={["0"]}
                   mode="inline"
@@ -273,7 +281,7 @@ class BsaAnalysis extends Component {
                 <div className="daf-example-img">
                   <div className="daf-example-item1">{this.state.title}</div>
                   <img src={this.state.img} className="daf-example-item2" />
-                </div> */}
+                </div>
               </div>
             </TabPane>
             <TabPane
