@@ -1384,7 +1384,7 @@ export const baseErrorRateDistribution_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标表示碱基所在的Reads的位置，纵坐标 为reads该位置上的平均错误率百分比。虚线左边为双端测序序列的R1端测序 Reads的错 误率分布情况，虚线右边为R2端测序reads 的错误率分布情。",
+        "横坐标表示碱基所在的Reads的位置，纵坐标 为reads该位置上的平均错误率百分比。虚线左边为双端测序序列的R1端测序 Reads的错 误率分布情况，虚线右边为R2端测序reads 的错误率分布情况。",
       table_notes: "无"
     }
   }
@@ -1416,7 +1416,7 @@ export const genomeSorting_data = [
       graphic_annotation: "无",
       table_notes: [
         "Min Sequence Length：基因组中最短序列长度；",
-        "Man Sequence Length：基因组中最长序列长度；",
+        "Max Sequence Length：基因组中最长序列长度；",
         "Total Sequence number：总序列数量；",
         "N20 ：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的 20% 时，最后一条序列的长度；",
         "N20 Number：N20的序列数量；",
@@ -1486,7 +1486,7 @@ export const SNPdetectionAndStatistics_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "纵坐标为SNP个数统计，横坐标分别为HOM_REF：与参考基因组一致的纯合基因型数目；HET：杂合基因型数目；HOM_ALT：与参考基因组不一致的纯合基因型数量。",
+        "纵坐标为InDel个数统计，横坐标分别为HOM_REF：与参考基因组一致的纯合基因型数目；HET：杂合基因型数目；HOM_ALT：与参考基因组不一致的纯合基因型数量。",
       table_notes: [
         "Sample：样品名称；",
         "HOM_REF：与参考基因组一致的纯合基因型数目；",
@@ -1614,8 +1614,8 @@ export const inDelLengthDistribution_data = [
       table_notes: [
         "Type：InDel类型，Insertion表示插入；Deletion表示缺失；",
         "Length：Indel的长度；",
-        "Count：对应长度的indel个数；",
-        "Percent：对应对应长度的indel个数占总Indel的比例。"
+        "Count：对应长度的Indel个数；",
+        "Percent：对应对应长度的Indel个数占总Indel的比例。"
       ]
     }
   }
@@ -1743,7 +1743,7 @@ export const targetRegionGeneGo_data = [
         "Total：富集到该GO条目的总基因数；",
         "Pvalue：富集显著性P值；",
         "adjustPvalue：P值校正值；",
-        "Target Gene：候选区域富集到该条目的基因ID。"
+        "Gene：候选区域富集到该条目的基因ID。"
       ]
     }
   }
@@ -1844,7 +1844,7 @@ export const edTargetGo_data = [
         "Total：富集到该GO条目的总基因数；",
         "Pvalue：富集显著性P值；",
         "adjustPvalue：P值校正值；",
-        "Target gene：候选区域富集到该条目的基因ID。"
+        "Gene：候选区域富集到该条目的基因ID。"
       ]
     }
   }
@@ -1898,12 +1898,13 @@ export const gpsCalculation_data = [
 export const gpsDistribution_data = [
   {
     title: "分析要求",
-    content: ""
+    content: "无"
   },
   {
     title: "图表注解",
     content: {
-      graphic_annotation: "无",
+      graphic_annotation:
+        "横坐标是染色体上的SNP位置，纵坐标是对应的-ln（p-value）值。",
       table_notes: [
         "Chrom：染色体编号；",
         "Region start：滑窗的起始位置；",
@@ -1953,7 +1954,7 @@ export const gpsTargetRegionGeneGo_data = [
         "Total：富集到该GO条目的总基因数；",
         "Pvalue：富集显著性P值；",
         "adjustPvalue：P值校正值；",
-        "Target gene：候选区域富集到该条目的基因ID。"
+        "Gene：候选区域富集到该条目的基因ID。"
       ]
     }
   }
@@ -1989,15 +1990,12 @@ export const gpsTargetRegionGeneKegg_data = [
 export const mutMapCalculation_data = [
   {
     title: "分析要求",
-    content: ""
+    content: "无"
   },
   {
     title: "图表注解",
     content: {
-      graphic_annotation: [
-        "柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）",
-        "因子图：横坐标为rich factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。"
-      ],
+      graphic_annotation: "无",
       table_notes: [
         "Chr：染色体编号；",
         "Posi：物理位置（bp）；",
@@ -2065,7 +2063,7 @@ export const mutMapTargetGo_data = [
         "Total：富集到该GO条目的总基因数；",
         "Pvalue：富集显著性P值；",
         "adjustPvalue：P值校正值；",
-        "Target gene：候选区域富集到该条目的基因ID。"
+        "Gene：候选区域富集到该条目的基因ID。"
       ]
     }
   }
@@ -2138,7 +2136,7 @@ export const customCandidateGo_data = [
         "Total：富集到该GO条目的总基因数；",
         "Pvalue：富集显著性P值；",
         "adjustPvalue：P值校正值；",
-        "Target gene：候选区域富集到该条目的基因ID。"
+        "Gene：候选区域富集到该条目的基因ID。"
       ]
     }
   }

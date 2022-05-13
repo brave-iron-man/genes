@@ -56,7 +56,8 @@ class EDcalculation extends Component {
         f2tag: "",
         depth: 5
       },
-      dataVerification: { test1: true }
+      dataVerification: { test1: true },
+      reSetTask: false
     };
   }
 
@@ -89,9 +90,17 @@ class EDcalculation extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -165,7 +174,8 @@ class EDcalculation extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.edCalc}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -231,7 +241,8 @@ class EDcalculation extends Component {
       xls_url,
       f_type,
       set_param,
-      rnumber
+      rnumber,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -239,6 +250,7 @@ class EDcalculation extends Component {
           firstTitle="ED分析"
           secondTitle="ED计算"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

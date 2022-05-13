@@ -70,7 +70,8 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
       },
       record_list: [],
       image_file: {},
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false
     };
   }
 
@@ -119,9 +120,17 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -231,7 +240,8 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.gpsTarget}${project_id}`, {
-      jmap: param
+      jmap: param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -303,7 +313,8 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
       image_file,
       record_list,
       isSpin,
-      zip_file
+      zip_file,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -311,6 +322,7 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
           firstTitle="GPS分析"
           secondTitle="目标性状区域分析"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

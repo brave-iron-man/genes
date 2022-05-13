@@ -75,7 +75,8 @@ class SNPindexDistribution extends Component {
       record_list: [],
       checkedList: [],
       snp_index_file: {},
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false
     };
   }
 
@@ -125,9 +126,17 @@ class SNPindexDistribution extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -256,7 +265,8 @@ class SNPindexDistribution extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.snpIndexPlot}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -321,7 +331,8 @@ class SNPindexDistribution extends Component {
       rnumber,
       snp_index_file,
       record_list,
-      isSpin
+      isSpin,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -329,6 +340,7 @@ class SNPindexDistribution extends Component {
           firstTitle="SNPindex分析"
           secondTitle="SNPindex分布"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

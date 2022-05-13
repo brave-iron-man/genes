@@ -196,7 +196,8 @@ class CustomCandidateKegg extends Component {
       second_y_max_length: 0,
       selected: [false, true],
       selectedValue: ["v", "h"],
-      dataVerification: { test1: true }
+      dataVerification: { test1: true },
+      reSetTask: false
     };
   }
 
@@ -1400,9 +1401,17 @@ class CustomCandidateKegg extends Component {
     this.getData(value);
   };
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -1496,7 +1505,8 @@ class CustomCandidateKegg extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.targetKegg}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -1597,7 +1607,8 @@ class CustomCandidateKegg extends Component {
       chart_type,
       height,
       width,
-      selected
+      selected,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1618,6 +1629,7 @@ class CustomCandidateKegg extends Component {
           firstTitle="候选区域分析"
           secondTitle="自定义候选区域KEGG注释"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div

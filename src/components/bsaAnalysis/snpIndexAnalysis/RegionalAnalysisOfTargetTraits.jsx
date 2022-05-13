@@ -89,7 +89,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
         { name: "Chr4", checked: false }
       ],
       snp_index_file: {},
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false
     };
   }
 
@@ -139,9 +140,17 @@ class RegionalAnalysisOfTargetTraits extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -328,7 +337,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.snpIndexTarget}${project_id}`, {
-      jmap: param
+      jmap: param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -401,7 +411,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
       record_list,
       isSpin,
       type,
-      zip_file
+      zip_file,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -409,6 +420,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
           firstTitle="SNPindex分析"
           secondTitle="目标性状区域分析"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

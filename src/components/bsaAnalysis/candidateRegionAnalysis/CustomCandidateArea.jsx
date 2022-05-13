@@ -63,7 +63,8 @@ class CustomCandidateArea extends Component {
       ed: [],
       gps: [],
       mutmap: [],
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false
     };
   }
 
@@ -96,9 +97,17 @@ class CustomCandidateArea extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -186,7 +195,8 @@ class CustomCandidateArea extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.targetRegion}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -255,7 +265,8 @@ class CustomCandidateArea extends Component {
       snpindex,
       ed,
       gps,
-      mutmap
+      mutmap,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -263,6 +274,7 @@ class CustomCandidateArea extends Component {
           firstTitle="候选区域分析"
           secondTitle="自定义候选区域"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

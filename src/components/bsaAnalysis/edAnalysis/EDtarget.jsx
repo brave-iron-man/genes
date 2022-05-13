@@ -31,6 +31,7 @@ import api from "../../../fetch/bsaAnalysisApi";
 import store from "../../../redux/config/Store";
 import Zmage from "react-zmage";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
+import { reset } from "echarts/lib/visual/seriesColor";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -72,7 +73,8 @@ class EDtarget extends Component {
       record_list: [],
       checkedList: [],
       image_file: {},
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false
     };
   }
 
@@ -121,9 +123,17 @@ class EDtarget extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -236,7 +246,8 @@ class EDtarget extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.edTarget}${project_id}`, {
-      jmap: param
+      jmap: param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -308,7 +319,8 @@ class EDtarget extends Component {
       image_file,
       record_list,
       isSpin,
-      zip_file
+      zip_file,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -316,6 +328,7 @@ class EDtarget extends Component {
           firstTitle="ED分析"
           secondTitle="目标性状区域分析"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -374,7 +387,7 @@ class EDtarget extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent
+                  {/* <TableTitleComponent
                     title="目标性状区域分析"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
@@ -393,8 +406,8 @@ class EDtarget extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
-                  />
-                  <div style={{ position: "relative", top: -150 }}>
+                  /> */}
+                  <div style={{ position: "relative", top: 0 }}>
                     <a
                       onClick={() => {
                         if (zip_file) {

@@ -18,7 +18,11 @@ class BsaAnalysisProcessContainer extends Component {
   }
 
   componentDidMount() {
-    let url = "wss://www.genescloud.cn:9090/ws/bsa/connect";
+    let url = `wss://${
+      window.location.origin.split("//")[1] == "localhost:3000"
+        ? "www.genescloud.cn:9090"
+        : window.location.origin.split("//")[1]
+    }/ws/bsa/connect`;
     React.prototype = {};
     React.prototype.webSocket = new WebSocket(url);
     React.prototype.webSocket.οnerrοr = () => {
@@ -28,10 +32,6 @@ class BsaAnalysisProcessContainer extends Component {
       React.prototype.webSocket.send("{}");
     }, 500);
 
-    React.prototype.webSocket.onmessage = res => {
-      console.log(JSON.parse(res.data));
-      // React.prototype.request_id = JSON.parse(res.data).request_id;
-    };
     const hiddenProperty =
       "hidden" in document
         ? "hidden"

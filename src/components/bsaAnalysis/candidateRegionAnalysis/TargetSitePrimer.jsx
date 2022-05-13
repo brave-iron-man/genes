@@ -55,7 +55,8 @@ class TargetSitePrimer extends Component {
       set_param: {
         base_record: "origin",
         type: "snps"
-      }
+      },
+      reSetTask: false
     };
   }
 
@@ -94,9 +95,17 @@ class TargetSitePrimer extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -152,7 +161,8 @@ class TargetSitePrimer extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.targetSitePrimer}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -218,7 +228,8 @@ class TargetSitePrimer extends Component {
       xls_url,
       set_param,
       rnumber,
-      record_list
+      record_list,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -226,6 +237,7 @@ class TargetSitePrimer extends Component {
           firstTitle="候选区域分析"
           secondTitle="自定义候选区域引物设计"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

@@ -64,7 +64,8 @@ class EDdistribution extends Component {
       },
       record_list: [],
       checkedList: [],
-      image_file: {}
+      image_file: {},
+      reSetTask: false
     };
   }
 
@@ -113,9 +114,17 @@ class EDdistribution extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -202,7 +211,8 @@ class EDdistribution extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.edPlot}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -267,7 +277,8 @@ class EDdistribution extends Component {
       rnumber,
       image_file,
       record_list,
-      isSpin
+      isSpin,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -275,6 +286,7 @@ class EDdistribution extends Component {
           firstTitle="ED分析"
           secondTitle="ED分布"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

@@ -8,11 +8,58 @@ import { handleFetchGet } from "../../../request/request";
 import "../../../style/listTaskComponent";
 
 const recordTitle = {
-  0: "分析记录（进行中）",
-  1: "分析记录（排队中）",
+  0: "分析记录（排队中）",
+  1: "分析记录（进行中）",
   2: "分析记录（成功）",
   3: "分析记录（失败）"
 };
+
+const headerArr = [
+  {
+    icon: "icon-queue",
+    count: 0,
+    class: "ltcs-ul-li-count"
+  },
+  {
+    icon: "icon-wait",
+    count: 0,
+    class: "ltcs-ul-li-count"
+  },
+
+  {
+    icon: "icon-success2",
+    count: 0,
+    class: "ltcs-ul-li-count"
+  },
+  {
+    icon: "icon-fail1",
+    count: 0,
+    class: "ltcs-ul-li-count"
+  }
+];
+
+const menuList = [
+  {
+    status: "inqueue",
+    count: 0,
+    arr: []
+  },
+  {
+    status: "running",
+    count: 0,
+    arr: []
+  },
+  {
+    status: "successful",
+    count: 0,
+    arr: []
+  },
+  {
+    status: "failed",
+    count: 0,
+    arr: []
+  }
+];
 
 class BsaListenTaskComponent extends Component {
   constructor(props) {
@@ -78,11 +125,22 @@ class BsaListenTaskComponent extends Component {
         });
       }
     };
+
+    this.getTask();
+    React.prototype.webSocket.onmessage = res => {
+      if (JSON.parse(res.data).requestid) {
+        React.prototype.requestid = JSON.parse(res.data).requestid;
+      } else {
+        this.getTask();
+      }
+    };
+  }
+
+  getTask = () => {
     const project_id =
       this.props.project_id ||
       (store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id);
-    const { menuList, headerArr } = this.state;
     handleFetchGet(`bsa/task_state/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         const task_list = res.data.task_list || [];
@@ -93,11 +151,33 @@ class BsaListenTaskComponent extends Component {
         });
       }
     });
+  };
+
+  componentWillReceiveProps(props) {
+    if (props.reSetTask) {
+      this.getTask();
+    }
   }
 
   componentWillUnmount() {
     document.onclick = null;
   }
+
+  delRecord = (params, status) => {
+    console.log(params);
+    return false;
+    handleFetchPostJson(processApi.del_record, {
+      // project_id: this.project_id,
+      // record: params.name,
+      // chapter: params.chapter,
+      // long_chapter: params.long_chapter
+    }).then(data => {
+      if (data.code === 2000) {
+      } else {
+        message.error(data.message);
+      }
+    });
+  };
 
   // 记录切换
   tabFn = tab => {

@@ -60,7 +60,8 @@ class MutMapCalculation extends Component {
         depth1: 5,
         depth2: 5
       },
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false
     };
   }
 
@@ -93,9 +94,17 @@ class MutMapCalculation extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -163,7 +172,8 @@ class MutMapCalculation extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.mutmapCalc}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -230,7 +240,8 @@ class MutMapCalculation extends Component {
       p_type,
       f_type,
       set_param,
-      rnumber
+      rnumber,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -238,6 +249,7 @@ class MutMapCalculation extends Component {
           firstTitle="MutMap分析"
           secondTitle="MutMap计算"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

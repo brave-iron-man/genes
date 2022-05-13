@@ -44,7 +44,7 @@ const SNPdetectionIntroduce = () => {
           <div className="introduce-content">
             <div>
               为了定位目标性状，每组性状相关样本一起call
-              群体INDEL，经过上面条件的过滤对最终得到群体SNP在每个样本中的数目，并进行INDEL的长度的分布分析。
+              群体INDEL，经过上面条件的过滤对最终得到群体InDel在每个样本中的数目，并进行INDEL的长度的分布分析。
             </div>
           </div>
         </div>

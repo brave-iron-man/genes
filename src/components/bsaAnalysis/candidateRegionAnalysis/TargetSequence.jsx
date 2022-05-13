@@ -53,7 +53,8 @@ class TargetSequence extends Component {
       record_list: ["origin"],
       set_param: {
         base_record: "origin"
-      }
+      },
+      reSetTask: false
     };
   }
 
@@ -92,9 +93,17 @@ class TargetSequence extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -150,7 +159,8 @@ class TargetSequence extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.targetSequence}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -216,7 +226,8 @@ class TargetSequence extends Component {
       xls_url,
       set_param,
       rnumber,
-      record_list
+      record_list,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -224,6 +235,7 @@ class TargetSequence extends Component {
           firstTitle="候选区域分析"
           secondTitle="自定义候选区域序列提取"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

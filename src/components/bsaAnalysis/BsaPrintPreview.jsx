@@ -3438,7 +3438,9 @@ class BsaPrintPreview extends React.Component {
                           );
                         })}
                         {this.state.mutmapPlot_img.length !== 0 && (
-                          <div className="image-tips image-tip1">待补充</div>
+                          <div className="image-tips image-tip1">
+                            圈图从外到内依次为：Ⅰ：染色体； Ⅱ：SNP_index分布（绿色：默认95%置信线）。
+                          </div>
                         )}
                       </div>
                     </div>

@@ -60,6 +60,7 @@ class SNPindexCalculation extends Component {
         depth1: 5,
         depth2: 5
       },
+      reSetTask: false,
       dataVerification: { test1: true, test2: true }
     };
   }
@@ -93,9 +94,17 @@ class SNPindexCalculation extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -173,7 +182,8 @@ class SNPindexCalculation extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.snpIndexCalc}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
         message.success("分析已提交请稍后查看！");
@@ -240,7 +250,8 @@ class SNPindexCalculation extends Component {
       p_type,
       f_type,
       set_param,
-      rnumber
+      rnumber,
+      reSetTask
     } = this.state;
     return (
       <div className="analysis-container">
@@ -248,6 +259,7 @@ class SNPindexCalculation extends Component {
           firstTitle="SNPindex分析"
           secondTitle="SNPindex计算"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

@@ -38,6 +38,7 @@ class BsaHeaderComponent extends React.Component {
             <BsaListenTaskComponet
               project_id={this.props.project_id}
               monitoringCallback={this.monitoringCallback}
+              reSetTask={this.props.reSetTask}
             />
           </div>
           <Popover content="结果目录">
