@@ -198,12 +198,15 @@ class CustomCandidateArea extends Component {
       set_param.start = null;
       set_param.end = null;
     }
-    if (set_param != null) {
-      if (!r.test(param.start) || !Number(param.start) >= 1) {
+    if (set_param.chr != null) {
+      if (!r.test(set_param.start) || !Number(set_param.start) >= 1) {
         message.warning("自定义开始必须大于等于1且为正整数！");
         return false;
       }
-      if (Number(param.end) < Number(param.start) || !r.test(param.end)) {
+      if (
+        Number(set_param.end) < Number(set_param.start) ||
+        !r.test(set_param.end)
+      ) {
         message.warning("自定义结束必须大于等于自定义开始且为正整数！");
         return false;
       }
