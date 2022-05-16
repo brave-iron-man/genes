@@ -105,7 +105,6 @@ class RegionalAnalysisOfTargetTraits extends Component {
     });
     if (state == undefined) {
       this.getData(rnumber);
-      this.getDetails("origin");
     } else {
       this.setState({
         rnumber: state.record_id,
