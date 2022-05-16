@@ -1369,7 +1369,7 @@ export const baseMassDistribution_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标是reads碱基位置（5’->3’），纵坐标是所有reads在该位点碱基Q值统计。红线代表中位数，蓝线代表平均数，黄线代表25%-75%区间，触须是10%-90%区间。一般而言，reads的5’端和3’端的碱基质量较低，中间部分的碱基质量较高。从图中可知，本次测序过滤后的数据平均质量很高。",
+        "横坐标是 Reads 中碱基位置（5’->3’），纵坐标是对应位点碱基 Q 值",
       table_notes: "无"
     }
   }
@@ -1486,7 +1486,7 @@ export const SNPdetectionAndStatistics_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "纵坐标为InDel个数统计，横坐标分别为HOM_REF：与参考基因组一致的纯合基因型数目；HET：杂合基因型数目；HOM_ALT：与参考基因组不一致的纯合基因型数量。",
+        "纵坐标为SNP个数统计，横坐标分别为HOM_REF：与参考基因组一致的纯合基因型数目；HET：杂合基因型数目；HOM_ALT：与参考基因组不一致的纯合基因型数量。",
       table_notes: [
         "Sample：样品名称；",
         "HOM_REF：与参考基因组一致的纯合基因型数目；",

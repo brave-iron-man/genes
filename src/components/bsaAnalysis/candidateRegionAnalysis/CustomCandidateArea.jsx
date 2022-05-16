@@ -51,7 +51,7 @@ class CustomCandidateArea extends Component {
       reSet: false,
       xls_url: "",
       set_param: {
-        snpindex: "无",
+        snpindex: "origin",
         ed: "无",
         gps: "无",
         mutmap: "无",
@@ -198,6 +198,19 @@ class CustomCandidateArea extends Component {
       set_param.start = null;
       set_param.end = null;
     }
+
+    if (
+      set_param.snpindex == null &&
+      set_param.ed == null &&
+      set_param.gps == null &&
+      set_param.mutmap == null
+    ) {
+      if (set_param.chr == null) {
+        message.warning("自定义区域不能为空");
+        return;
+      }
+    }
+
     if (set_param.chr != null) {
       if (!r.test(set_param.start) || !Number(set_param.start) >= 1) {
         message.warning("自定义开始必须大于等于1且为正整数！");
@@ -219,7 +232,9 @@ class CustomCandidateArea extends Component {
       requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -442,13 +457,13 @@ class CustomCandidateArea extends Component {
                       }}
                     />
                   </div>
-                  <ButtonBsa
-                    {...{
-                      in_operation: in_operation,
-                      submitClick: this.submitClick
-                    }}
-                  />
                 </div>
+                <ButtonBsa
+                  {...{
+                    in_operation: in_operation,
+                    submitClick: this.submitClick
+                  }}
+                />
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">

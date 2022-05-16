@@ -1003,7 +1003,7 @@ class MutationSpectrum extends Component {
                         <TitleModalComponent
                           modalTitle="标题样式"
                           bg_color={legendSet.legend_title_color}
-                          color_button="color-button-legendSet-title"
+                          color_button="color-button-legend-title"
                           title="legend_title"
                           title_font="legend_title_font"
                           title_size="legend_title_size"

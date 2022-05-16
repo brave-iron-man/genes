@@ -204,22 +204,30 @@ class BsaListenTaskComponent extends Component {
   };
 
   routeFn = params => {
-    if ("/bsaAnalysisProcess" + params.path == window.location.pathname) {
-      this.props.monitoringCallback(params.name);
+    if (params.state == "successful") {
+      if ("/bsaAnalysisProcess" + params.path == window.location.pathname) {
+        this.props.monitoringCallback(params.name);
+      } else {
+        history.push({
+          pathname: "/bsaAnalysisProcess" + params.path,
+          state: {
+            type: "bsaAnalysis",
+            record_id: params.name
+          }
+        });
+      }
+      sessionStorage.setItem(
+        "menuChangebsaAnalysisProcess",
+        JSON.stringify([params.path.split("/")[1]])
+      );
+      sessionStorage.setItem("bsaAnalysisProcess", params.path.split("/")[2]);
     } else {
-      history.push({
-        pathname: "/bsaAnalysisProcess" + params.path,
-        state: {
-          type: "bsaAnalysis",
-          record_id: params.name
-        }
-      });
+      if (params.state == "failed") {
+        message.error("这是一个运行失败的任务");
+      } else {
+        message.warning("任务正在运行中，请稍后再点击");
+      }
     }
-    sessionStorage.setItem(
-      "menuChangebsaAnalysisProcess",
-      JSON.stringify([params.path.split("/")[1]])
-    );
-    sessionStorage.setItem("bsaAnalysisProcess", params.path.split("/")[2]);
   };
 
   render() {

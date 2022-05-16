@@ -133,7 +133,7 @@ class CustomCandidateGo extends Component {
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
+        x_title: "GO Term",
         x_title_font: "Arial",
         x_title_size: 12,
         x_title_color: "#000000",
@@ -142,7 +142,7 @@ class CustomCandidateGo extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "-log10(p-value)",
         y_title_font: "Arial",
         y_title_size: 12,
         y_title_color: "#000000",
@@ -1524,7 +1524,9 @@ class CustomCandidateGo extends Component {
       requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -2030,6 +2032,8 @@ class CustomCandidateGo extends Component {
                             bg_color={xAxisSet.x_title_color}
                             color_button="color-button-xAxis-title"
                             title="x_title"
+                            isValue={true}
+                            inputValue={xAxisSet.x_title}
                             title_font="x_title_font"
                             title_size="x_title_size"
                             inputChartChange={(value, key) =>
@@ -2124,6 +2128,8 @@ class CustomCandidateGo extends Component {
                             color_button="color-button-yAxis-title"
                             title="y_title"
                             title_font="y_title_font"
+                            isValue={true}
+                            inputValue={yAxisSet.y_title}
                             title_size="y_title_size"
                             inputChartChange={(value, key) =>
                               this.formValueChange(value, key, "yAxisSet")

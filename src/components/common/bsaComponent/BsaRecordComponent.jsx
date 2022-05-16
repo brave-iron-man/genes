@@ -281,13 +281,13 @@ class BsaRecordComponent extends Component {
             </Dropdown>
           )}
 
-          {isReload ? (
+          {/* {isReload ? (
             <Tooltip placement="top" title="刷新分析记录号">
               <div className="sync-container">
                 <Icon type="sync" spin={spin} onClick={this.reload} />
               </div>
             </Tooltip>
-          ) : null}
+          ) : null} */}
           {isDownload ? (
             <Dropdown overlay={menu} placement="bottomCenter">
               <div

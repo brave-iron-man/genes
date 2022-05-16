@@ -67,24 +67,6 @@ const EDAnalysisIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>目标性状区域分析</span>
-          </div>
-          <div className="introduce-content">
-            <div>
-              在进行测序前，由于对所有混池样本的性状进行选择，选取极端性状的混池进行测序，即SNP-index
-              值越大，则该位点的SNP
-              与目标性状的连锁强度越高，与目标性状的关联度越高；反之，则该位点的SNP
-              与目标性状的连锁强度越低，与目标性状的关联度越低。
-            </div>
-            <div>
-              选取超过95百分位数阈值线的区域作为性状相关的候选区域，将这个范围内满足上面筛选条件的SNP挑选出来得到Target.snp.vcf，对这些SNP位点做注释，最终的结果文件见candidate_Region.txt。
-            </div>
-          </div>
-        </div>
-
-        <div className="modal-content">
-          <div className="introduce-title">
-            <IconFont icon="icon-content" />
             <span>目标区域GO富集分析</span>
           </div>
           <div className="introduce-content">

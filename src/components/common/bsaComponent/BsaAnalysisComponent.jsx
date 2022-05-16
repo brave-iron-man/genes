@@ -490,13 +490,13 @@ let chapter_name = {
     long_chapter: "6_ed/6.3_edTarget"
   },
   edTargetGo: {
-    name: "目标区域基因GO注释",
+    name: "目标区域GO富集分析",
     parent: "ED分析",
     path: "/edAnalysis/edTargetGo",
     long_chapter: "6_ed/6.4_edTargetGo"
   },
   edTargetKegg: {
-    name: "目标区域基因KEGG注释",
+    name: "目标区域KEGG富集分析",
     parent: "ED分析",
     path: "/edAnalysis/edTargetKegg",
     long_chapter: "6_ed/6.5_edTargetKegg"
@@ -520,13 +520,13 @@ let chapter_name = {
     long_chapter: "7_gps/7.3_gpsTarget"
   },
   gpsTargetGo: {
-    name: "目标区域基因GO注释",
+    name: "目标区域GO富集分析",
     parent: "GPS分析",
     path: "/gpsAnalysis/gpsTargetRegionGeneGo",
     long_chapter: "7_gps/7.4_gpsTargetGo"
   },
   gpsTargetKegg: {
-    name: "目标区域基因KEGG注释",
+    name: "目标区域KEGG富集分析",
     parent: "GPS分析",
     path: "/gpsAnalysis/gpsTargetRegionGeneKegg",
     long_chapter: "7_gps/7.5_gpsTargetKegg"
@@ -550,13 +550,13 @@ let chapter_name = {
     long_chapter: "8_mutmap/8.3_mutmapTarget"
   },
   mutmapTargetGo: {
-    name: "目标区域基因GO注释",
+    name: "目标区域GO富集分析",
     parent: "MutMap分析",
     path: "/mutMapAnalysis/mutMapTargetGo",
     long_chapter: "8_mutmap/8.4_mutmapTargetGo"
   },
   mutmapTargetKegg: {
-    name: "目标区域基因KEGG注释",
+    name: "目标区域KEGG富集分析",
     parent: "MutMap分析",
     path: "/mutMapAnalysis/mutMapTargetKegg",
     long_chapter: "8_mutmap/8.5_mutmapTargetKegg"

@@ -133,7 +133,7 @@ class EDTargetGo extends Component {
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
+        x_title: "GO Term",
         x_title_font: "Arial",
         x_title_size: 12,
         x_title_color: "#000000",
@@ -142,7 +142,7 @@ class EDTargetGo extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "-log10（p-value）",
         y_title_font: "Arial",
         y_title_size: 12,
         y_title_color: "#000000",
@@ -1526,7 +1526,9 @@ class EDTargetGo extends Component {
       requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -1645,7 +1647,7 @@ class EDTargetGo extends Component {
         />
         <BsaHeaderComponent
           firstTitle="ED分析"
-          secondTitle="目标区域基因GO注释"
+          secondTitle="目标区域GO富集分析"
           monitoringCallback={this.monitoringCallback}
           reSetTask={reSetTask}
         />
@@ -1736,14 +1738,14 @@ class EDTargetGo extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="目标区域基因GO注释"
+                    title="目标区域GO富集分析"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="目标区域基因GO注释"
+                    fileName="目标区域GO富集分析"
                     downloadOptions={[
                       {
                         down_format: "xls",
@@ -2031,6 +2033,8 @@ class EDTargetGo extends Component {
                           <TitleModalComponent
                             modalTitle="标题样式"
                             bg_color={xAxisSet.x_title_color}
+                            isValue={true}
+                            inputValue={xAxisSet.x_title}
                             color_button="color-button-xAxis-title"
                             title="x_title"
                             title_font="x_title_font"
@@ -2124,6 +2128,8 @@ class EDTargetGo extends Component {
                           <TitleModalComponent
                             modalTitle="标题样式"
                             bg_color={yAxisSet.y_title_color}
+                            isValue={true}
+                            inputValue={yAxisSet.y_title}
                             color_button="color-button-yAxis-title"
                             title="y_title"
                             title_font="y_title_font"

@@ -335,13 +335,13 @@ const BsaAnalysisProcessRouters = [
       },
       {
         path: "/targetRegionGeneGo",
-        name: "目标区域基因GO注释",
+        name: "目标区域GO富集分析",
         key: "targetRegionGeneGo",
         selected: false
       },
       {
         path: "/targetRegionGeneKegg",
-        name: "目标区域基因KEGG注释",
+        name: "目标区域KEGG富集分析",
         key: "targetRegionGeneKegg",
         selected: false
       }
@@ -379,13 +379,13 @@ const BsaAnalysisProcessRouters = [
       },
       {
         path: "/edTargetGo",
-        name: "目标区域基因GO注释",
+        name: "目标区域GO富集分析",
         key: "edTargetGo",
         selected: false
       },
       {
         path: "/edTargetKegg",
-        name: "目标区域基因KEGG注释",
+        name: "目标区域KEGG富集分析",
         key: "edTargetKegg",
         selected: false
       }
@@ -423,13 +423,13 @@ const BsaAnalysisProcessRouters = [
       },
       {
         path: "/gpsTargetRegionGeneGo",
-        name: "目标区域基因GO注释",
+        name: "目标区域GO富集分析",
         key: "gpsTargetRegionGeneGo",
         selected: false
       },
       {
         path: "/gpsTargetRegionGeneKegg",
-        name: "目标区域基因KEGG注释",
+        name: "目标区域KEGG富集分析",
         key: "gpsTargetRegionGeneKegg",
         selected: false
       }
@@ -467,13 +467,13 @@ const BsaAnalysisProcessRouters = [
       },
       {
         path: "/mutMapTargetGo",
-        name: "目标区域基因GO注释",
+        name: "目标区域GO富集分析",
         key: "mutMapTargetGo",
         selected: false
       },
       {
         path: "/mutMapTargetKegg",
-        name: "目标区域基因KEGG注释",
+        name: "目标区域KEGG富集分析",
         key: "mutMapTargetKegg",
         selected: false
       }
