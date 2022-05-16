@@ -250,7 +250,7 @@ class TargetSequence extends Component {
                   >
                     <a
                       onClick={() => {
-                        if (zip_file) {
+                        if (xls_url) {
                           window.location.href = xls_url;
                         } else {
                           message.error("暂无！");
