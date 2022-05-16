@@ -466,7 +466,7 @@ class EDtarget extends Component {
                   <div className="bsa-set-container">
                     <SelectBsaComponent
                       {...{
-                        title: "GPS分布结果",
+                        title: "ED计算结果",
                         selectArr: record_list,
                         value: set_param.base_record,
                         element_name: "base_record",
