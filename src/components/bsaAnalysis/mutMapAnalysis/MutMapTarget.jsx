@@ -525,7 +525,7 @@ class MutMapTarget extends Component {
                   <div className="bsa-set-container">
                     <SelectBsaComponent
                       {...{
-                        title: "mutmap计算结果",
+                        title: "MutMap计算结果",
                         selectArr: record_list,
                         value: set_param.base_record,
                         element_name: "base_record",
