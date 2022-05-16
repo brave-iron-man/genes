@@ -585,13 +585,13 @@ class ComparisonDepth extends Component {
     const params = {
       project_info: {
         project_id: project_id,
-        record_id: selectValue,
+        record_id: "origin",
         chapter: longChapter.comparisonDepth
       },
       analysis_type: "bsa",
       args_info: {
         source: xml_obj.xml,
-        prefix: "comparisonDepth" + drawType,
+        prefix: "comparisonDepth_" + drawType + "_" + selectValue,
         size: [xml_obj.width, xml_obj.height]
       },
       method: "add_svg"
