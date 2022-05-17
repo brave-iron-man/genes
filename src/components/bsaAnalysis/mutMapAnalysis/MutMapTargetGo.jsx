@@ -142,7 +142,7 @@ class MutMapTargetGo extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "-log10（P value）",
+        y_title: "-log10(P value)",
         y_title_font: "Arial",
         y_title_size: 12,
         y_title_color: "#000000",
