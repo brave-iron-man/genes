@@ -127,7 +127,7 @@ class TargetRegionGeneGo extends Component {
         bar_padding: 0.2
       },
       themeSet: {
-        main_title: "",
+        main_title: "GO Enrichment",
         main_title_font: "Arial",
         main_title_size: 12,
         main_title_color: "#000000"
@@ -142,7 +142,7 @@ class TargetRegionGeneGo extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "-log10（p-value）",
+        y_title: "-log10（P value）",
         y_title_font: "Arial",
         y_title_size: 12,
         y_title_color: "#000000",
@@ -1975,6 +1975,8 @@ class TargetRegionGeneGo extends Component {
                             modalTitle="主标题样式"
                             bg_color={themeSet.main_title_color}
                             color_button="color-button"
+                            isValue={true}
+                            inputValue={themeSet.main_title}
                             title="main_title"
                             title_font="main_title_font"
                             title_size="main_title_size"

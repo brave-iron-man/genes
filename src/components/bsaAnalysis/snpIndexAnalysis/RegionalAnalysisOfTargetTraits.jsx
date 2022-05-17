@@ -192,39 +192,24 @@ class RegionalAnalysisOfTargetTraits extends Component {
       }`
     ).then(res => {
       if (res.data.code === 2000) {
-        const chrlist = res.data.jmap.chrlist,
+        const chrlistArr = res.data.chrlist,
+          chrlist = res.data.jmap.chrlist,
           checkedList = [];
-        if (rnumber == "origin") {
-          chrlist.forEach(item => {
+        let arr = chrlist.split(",");
+        arr.forEach(item => {
+          let obj = {};
+          obj.name = item;
+          obj.checked = true;
+          checkedList.push(obj);
+        });
+        chrlistArr.forEach(item => {
+          if (arr.indexOf(item) < 0) {
             let obj = {};
             obj.name = item;
-            obj.checked = true;
+            obj.checked = false;
             checkedList.push(obj);
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        } else {
-          let arr = chrlist.split(",");
-          const checkedList = [];
-          arr.forEach(item => {
-            let obj = {};
-            obj.name = item;
-            obj.checked = true;
-            checkedList.push(obj);
-          });
-          this.state.checkedList.forEach(item => {
-            if (arr.indexOf(item.name) < 0) {
-              let obj = {};
-              obj.name = item.name;
-              obj.checked = false;
-              checkedList.push(obj);
-            }
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        }
+          }
+        });
         const snp_index_file = res.data.snp_index_file;
         const zip_file = res.data.expre_file.zip_file;
         const table_data = res.data.candidate_region_file.show_data || [];
@@ -249,6 +234,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
             zip_file: zip_file,
             isSpin: false,
             set_param: new_jmap,
+            checkedList: checkedList,
             type: new_jmap.start ? "custom" : "default"
           },
           () => {

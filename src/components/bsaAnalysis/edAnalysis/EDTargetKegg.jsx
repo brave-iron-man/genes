@@ -127,13 +127,13 @@ class EDTargetKegg extends Component {
         bar_padding: 0.2
       },
       themeSet: {
-        main_title: "",
+        main_title: "KEGG Enrichment",
         main_title_font: "Arial",
         main_title_size: 12,
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "KEGG Pathway",
+        x_title: "Pathway",
         x_title_font: "Arial",
         x_title_size: 12,
         x_title_color: "#000000",
@@ -142,7 +142,7 @@ class EDTargetKegg extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "-log10（p-value）",
+        y_title: "-log10（P value）",
         y_title_font: "Arial",
         y_title_size: 12,
         y_title_color: "#000000",
@@ -1974,6 +1974,8 @@ class EDTargetKegg extends Component {
                           <TitleModalComponent
                             modalTitle="主标题样式"
                             bg_color={themeSet.main_title_color}
+                            isValue={true}
+                            inputValue={themeSet.main_title}
                             color_button="color-button"
                             title="main_title"
                             title_font="main_title_font"

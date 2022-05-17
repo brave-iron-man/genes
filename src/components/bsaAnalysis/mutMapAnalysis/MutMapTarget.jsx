@@ -187,11 +187,20 @@ class MutMapTarget extends Component {
         const chrlistArr = res.data.chrlist,
           chrlist = res.data.jmap.chrlist,
           checkedList = [];
-        chrlistArr.forEach(item => {
+        let arr = chrlist.split(",");
+        arr.forEach(item => {
           let obj = {};
           obj.name = item;
-          obj.checked = chrlist.split(",").indexOf(item) !== -1 ? true : false;
+          obj.checked = true;
           checkedList.push(obj);
+        });
+        chrlistArr.forEach(item => {
+          if (arr.indexOf(item) < 0) {
+            let obj = {};
+            obj.name = item;
+            obj.checked = false;
+            checkedList.push(obj);
+          }
         });
         const zip_file = res.data.expre_file.zip_file;
         const table_data = res.data.candidate_region_file.show_data || [];

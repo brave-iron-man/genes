@@ -167,48 +167,32 @@ class SNPindexDistribution extends Component {
       }`
     ).then(res => {
       if (res.data.code === 2000) {
-        const chrlist = res.data.jmap.chrlist,
+        const chrlistArr = res.data.chrlist,
+          chrlist = res.data.jmap.chrlist,
           checkedList = [];
-        if (rnumber == "origin") {
-          chrlist.forEach(item => {
+        let arr = chrlist.split(",");
+        arr.forEach(item => {
+          let obj = {};
+          obj.name = item;
+          obj.checked = true;
+          checkedList.push(obj);
+        });
+        chrlistArr.forEach(item => {
+          if (arr.indexOf(item) < 0) {
             let obj = {};
             obj.name = item;
-            obj.checked = true;
+            obj.checked = false;
             checkedList.push(obj);
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        } else {
-          let arr = chrlist.split(",");
-          const checkedList = [];
-          arr.forEach(item => {
-            let obj = {};
-            obj.name = item;
-            obj.checked = true;
-            checkedList.push(obj);
-          });
-          this.state.checkedList.forEach(item => {
-            if (arr.indexOf(item.name) < 0) {
-              let obj = {};
-              obj.name = item.name;
-              obj.checked = false;
-              checkedList.push(obj);
-            }
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        }
+          }
+        });
+
         let new_jmap = deepcopy(res.data.jmap);
-        if (rnumber == "origin") {
-          new_jmap.chrlist = "";
-        }
         this.getDetails(new_jmap.base_record);
         this.setState({
           snp_index_file: res.data.snp_index_file,
           isSpin: false,
-          set_param: new_jmap
+          set_param: new_jmap,
+          checkedList: checkedList
         });
       } else {
         message.error(res.data.message);
