@@ -1645,7 +1645,7 @@ class CustomCandidateGo extends Component {
         />
         <BsaHeaderComponent
           firstTitle="候选区域分析"
-          secondTitle="自定义候选区域GO注释"
+          secondTitle="自定义区域GO富集分析"
           monitoringCallback={this.monitoringCallback}
           reSetTask={reSetTask}
         />
@@ -1736,7 +1736,7 @@ class CustomCandidateGo extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="自定义候选区域GO注释"
+                    title="自定义区域GO富集分析"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

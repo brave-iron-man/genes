@@ -3801,7 +3801,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="ninth_node_two"
                     >
-                      自定义候选区域GO注释
+                      自定义区域GO富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -3910,7 +3910,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="ninth_node_three"
                     >
-                      自定义候选区域KEGG注释
+                      自定义区域KEGG富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -3951,7 +3951,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            自定义候选区域KEGG注释表
+                            自定义区域KEGG富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table

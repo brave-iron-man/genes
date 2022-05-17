@@ -593,13 +593,13 @@ let chapter_name = {
     long_chapter: "9_targetRegion/9.1_targetRegion"
   },
   targetGo: {
-    name: "自定义候选区域GO注释",
+    name: "自定义区域GO富集分析",
     parent: "候选区域分析",
     path: "/candidateRegionAnalysis/customCandidateGo",
     long_chapter: "9_targetRegion/9.2_targetGo"
   },
   targetKegg: {
-    name: "自定义候选区域KEGG注释",
+    name: "自定义区域KEGG富集分析",
     parent: "候选区域分析",
     path: "/candidateRegionAnalysis/customCandidateKegg",
     long_chapter: "9_targetRegion/9.3_targetKegg"

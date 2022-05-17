@@ -2149,12 +2149,12 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "自定义候选区域GO注释",
+        title: "自定义区域GO富集分析",
         key: "ninth_node_two",
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "自定义候选区域KEGG注释",
+        title: "自定义区域KEGG富集分析",
         key: "ninth_node_three",
         color: "rgba(0, 0, 0, 0.6)"
       },

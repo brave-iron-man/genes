@@ -499,13 +499,13 @@ const BsaAnalysisProcessRouters = [
       },
       {
         path: "/customCandidateGo",
-        name: "自定义候选区域GO注释",
+        name: "自定义区域GO富集分析",
         key: "customCandidateGo",
         selected: false
       },
       {
         path: "/customCandidateKegg",
-        name: "自定义候选区域KEGG注释",
+        name: "自定义区域KEGG富集分析",
         key: "customCandidateKegg",
         selected: false
       },
