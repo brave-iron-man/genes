@@ -72,7 +72,8 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
       image_file: {},
       dataVerification: { test1: true, test2: true },
       reSetTask: false,
-      reRecord: false
+      reRecord: false,
+      customArr: []
     };
   }
 
@@ -94,6 +95,21 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
       this.getData(state.record_id);
     }
   }
+
+  getChrlist = rnumber => {
+    const { set_param, project_id } = this.state;
+    handleFetchGet(`${api.chrlists}${project_id}`).then(res => {
+      if (res.data.code == 2000) {
+        if (rnumber == "origin") {
+          set_param.chr = res.data.chrlist[0];
+        }
+        this.setState({
+          customArr: res.data.chrlist,
+          set_param: set_param
+        });
+      }
+    });
+  };
 
   monitoringCallback = (value, type) => {
     if (type == "del") {
@@ -182,6 +198,7 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
             this.setState({
               reSet: false
             });
+            this.getChrlist(rnumber);
           }
         );
       } else {
@@ -238,11 +255,6 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
       }
     }
     if (param.type == "custom") {
-      if (param.chr == "" || param.chr == undefined) {
-        message.warning("自定义区域不能为空！");
-        return false;
-      }
-
       if (!r.test(param.start) || !Number(param.start) >= 1) {
         message.warning("自定义开始必须大于等于1且为正整数！");
         return false;
@@ -333,7 +345,8 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
       isSpin,
       zip_file,
       reSetTask,
-      reRecord
+      reRecord,
+      customArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -529,19 +542,21 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                       />
                     ) : (
                       <div>
-                        <InputBsaComponent
+                        <SelectBsaComponent
                           {...{
-                            title: "自定义区域",
+                            title: "染色体",
+                            selectArr: customArr,
                             value: set_param.chr,
-                            placeholder: "",
                             element_name: "chr",
+                            isCustom: true,
                             elementChange: this.elementChange
                           }}
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义开始",
+                            title: "起始",
                             value: set_param.start,
+                            isCustom: true,
                             placeholder: ">=1 && 整数",
                             test_name: "test3",
                             min_number: 1,
@@ -552,8 +567,9 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义结束",
+                            title: "终止",
                             value: set_param.end,
+                            isCustom: true,
                             placeholder: ">=开始区域 && 整数",
                             test_name: "test4",
                             min_number: set_param.start,

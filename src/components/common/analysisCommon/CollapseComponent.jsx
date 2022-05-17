@@ -13,10 +13,11 @@ const customPanelStyle = {
 };
 
 const CollapseComponent = props => {
+  const pathname = window.location.pathname.split("/")[1];
   return (
     <Collapse
       bordered={false}
-      defaultActiveKey={[]}
+      defaultActiveKey={pathname == "bsaAnalysisProcess" ? [1, 2] : []}
       expandIcon={({ isActive }) => (
         <Icon type="caret-right" rotate={isActive ? 90 : 0} />
       )}

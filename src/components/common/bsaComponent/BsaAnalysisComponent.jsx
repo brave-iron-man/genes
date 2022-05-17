@@ -60,16 +60,28 @@ const renderOptionMethod = tableOptions => {
 
 class SelectBsaComponent extends Component {
   render() {
-    const { title, value, selectArr, element_name, otherSelectWidth } =
-      this.props;
+    const {
+      title,
+      value,
+      selectArr,
+      element_name,
+      otherSelectWidth,
+      isCustom
+    } = this.props;
     return (
       <div className="detail-container">
-        <div className="left-title">{title}</div>
+        <div
+          className="left-title"
+          style={isCustom && { width: "50px", marginLeft: "130px" }}
+        >
+          {title}
+        </div>
         <div className="right-select">
           <Select
             onChange={value => this.props.elementChange(value, element_name)}
             value={value}
             dropdownMatchSelectWidth={!otherSelectWidth}
+            style={isCustom && { width: "190px" }}
           >
             {renderOptionMethod(selectArr)}
           </Select>
@@ -157,12 +169,17 @@ class InputBsaComponent extends Component {
     }
   };
   render() {
-    const { title, placeholder, value, type, disabled } = this.props;
+    const { title, placeholder, value, type, disabled, isCustom } = this.props;
     const { err_status, err_msg } = this.state;
     return (
       <div className="bsa-set-input-error">
         <div className="detail-container">
-          <div className="left-title">{title}</div>
+          <div
+            className="left-title"
+            style={isCustom && { width: "50px", marginLeft: "130px" }}
+          >
+            {title}
+          </div>
           <div className="right-select">
             <Input
               type={type == "number" ? "number" : "text"}
@@ -170,10 +187,18 @@ class InputBsaComponent extends Component {
               disabled={disabled}
               placeholder={placeholder}
               value={value}
+              style={isCustom && { width: "190px" }}
             />
           </div>
         </div>
-        {err_status && <div className="err-container">{err_msg}</div>}
+        {err_status && (
+          <div
+            className="err-container"
+            style={isCustom && { marginLeft: "50px" }}
+          >
+            {err_msg}
+          </div>
+        )}
       </div>
     );
   }

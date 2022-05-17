@@ -82,12 +82,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
         depth2: 5
       },
       record_list: [],
-      checkedList: [
-        { name: "Chr1", checked: false },
-        { name: "Chr2", checked: false },
-        { name: "Chr3", checked: false },
-        { name: "Chr4", checked: false }
-      ],
+      checkedList: [],
+      customArr: [],
       snp_index_file: {},
       dataVerification: { test1: true, test2: true },
       reSetTask: false,
@@ -113,6 +109,21 @@ class RegionalAnalysisOfTargetTraits extends Component {
       this.getData(state.record_id);
     }
   }
+
+  getChrlist = rnumber => {
+    const { set_param, project_id } = this.state;
+    handleFetchGet(`${api.chrlists}${project_id}`).then(res => {
+      if (res.data.code == 2000) {
+        if (rnumber == "origin") {
+          set_param.chr = res.data.chrlist[0];
+        }
+        this.setState({
+          customArr: res.data.chrlist,
+          set_param: set_param
+        });
+      }
+    });
+  };
 
   monitoringCallback = (value, type) => {
     if (type == "del") {
@@ -244,6 +255,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
             this.setState({
               reSet: false
             });
+            this.getChrlist(rnumber);
           }
         );
       } else {
@@ -335,11 +347,6 @@ class RegionalAnalysisOfTargetTraits extends Component {
     }
 
     if (type == "custom") {
-      if (param.chr == "" || param.chr == undefined) {
-        message.warning("自定义区域不能为空！");
-        return false;
-      }
-
       if (!r.test(param.start) || !Number(param.start) >= 1) {
         message.warning("自定义开始必须大于等于1且为正整数！");
         return false;
@@ -349,6 +356,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
         return false;
       }
     }
+
     this.setState({
       in_operation: true
     });
@@ -431,7 +439,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
       type,
       zip_file,
       reSetTask,
-      reRecord
+      reRecord,
+      customArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -660,18 +669,20 @@ class RegionalAnalysisOfTargetTraits extends Component {
                     />
                     {type == "custom" ? (
                       <div>
-                        <InputBsaComponent
+                        <SelectBsaComponent
                           {...{
-                            title: "自定义区域",
+                            title: "染色体",
+                            selectArr: customArr,
                             value: set_param.chr,
-                            placeholder: "",
                             element_name: "chr",
+                            isCustom: true,
                             elementChange: this.elementChange
                           }}
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义开始",
+                            title: "起始",
+                            isCustom: true,
                             value: set_param.start,
                             placeholder: ">=1 && 整数",
                             test_name: "test3",
@@ -683,7 +694,8 @@ class RegionalAnalysisOfTargetTraits extends Component {
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义结束",
+                            title: "终止",
+                            isCustom: true,
                             value: set_param.end,
                             placeholder: ">=开始区域 && 整数",
                             test_name: "test4",
