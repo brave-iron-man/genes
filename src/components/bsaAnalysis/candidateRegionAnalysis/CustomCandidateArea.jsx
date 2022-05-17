@@ -469,7 +469,7 @@ class CustomCandidateArea extends Component {
                       {...{
                         title: "终止",
                         value: set_param.end,
-                        placeholder: ">=开始区域 && 整数",
+                        placeholder: ">=起始 && 整数",
                         test_name: "test2",
                         min_number: set_param.start,
                         callBackTest: this.callBackTest,

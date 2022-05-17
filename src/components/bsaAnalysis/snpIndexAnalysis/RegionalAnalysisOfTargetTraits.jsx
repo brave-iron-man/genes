@@ -697,7 +697,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
                             title: "终止",
                             isCustom: true,
                             value: set_param.end,
-                            placeholder: ">=开始区域 && 整数",
+                            placeholder: ">=起始 && 整数",
                             test_name: "test4",
                             min_number: set_param.start,
                             callBackTest: this.callBackTest,

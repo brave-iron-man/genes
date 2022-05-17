@@ -570,7 +570,7 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                             title: "终止",
                             value: set_param.end,
                             isCustom: true,
-                            placeholder: ">=开始区域 && 整数",
+                            placeholder: ">=起始 && 整数",
                             test_name: "test4",
                             min_number: set_param.start,
                             callBackTest: this.callBackTest,
