@@ -202,8 +202,8 @@ class GPScalculation extends Component {
       }
     });
     set_param.ftag = arr.toString();
-    if (arr.length == 0) {
-      message.warning("子代混池不能为空！");
+    if (arr.length < 2) {
+      message.warning("子代混池必须选择两个！");
       return false;
     }
     if (set_param.p1tag == set_param.p2tag) {
