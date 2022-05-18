@@ -4,6 +4,7 @@ import LeftNavBack from "../components/common/LeftNavBack";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
 import BsaAnalysisProcessRouter from "../routers/BsaAnalysisProcessRouter";
 import { BsaAnalysisProcessRouters } from "../utils/routes-config.js";
+import { storageFn } from "../utils/utils";
 import "../style/colpick.less";
 import "jquery-colpick";
 import "../style/analysisCommon";
@@ -24,12 +25,15 @@ class BsaAnalysisProcessContainer extends Component {
         : window.location.origin.split("//")[1]
     }/ws/bsa/connect`;
     React.prototype = {};
+    React.prototype.requestid = storageFn("token").split(".")[2];
     React.prototype.webSocket = new WebSocket(url);
     React.prototype.webSocket.οnerrοr = () => {
       React.prototype.webSocket = new WebSocket(url);
     };
     this.timeOut = setTimeout(() => {
-      React.prototype.webSocket.send("{}");
+      React.prototype.webSocket.send(
+        '{"requestid":' + '"' + storageFn("token").split(".")[2] + '"' + "}"
+      );
     }, 500);
 
     const hiddenProperty =

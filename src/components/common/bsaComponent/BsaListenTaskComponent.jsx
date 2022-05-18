@@ -130,9 +130,7 @@ class BsaListenTaskComponent extends Component {
 
     this.getTask();
     React.prototype.webSocket.onmessage = res => {
-      if (JSON.parse(res.data).requestid) {
-        React.prototype.requestid = JSON.parse(res.data).requestid;
-      } else {
+      if (JSON.parse(res.data).state) {
         if (JSON.parse(res.data).state == "successful") {
           this.props.monitoringCallback(JSON.parse(res.data).rnumber, "del");
         }
