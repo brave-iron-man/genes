@@ -215,7 +215,7 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
     }
     if (element_name == "type") {
       if (value == "threshold" && set_param.ratio == undefined) {
-        set_param.ratio = 2;
+        set_param.ratio = 0.8;
       }
     }
     this.setState({
@@ -533,8 +533,8 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                           placeholder: "(0,4]",
                           test_name: "test1",
                           min_number_other: 0,
-                          max_number: 4,
-                          err_msg: "(0,4]",
+                          max_number: 1,
+                          err_msg: "(0,1]",
                           callBackTest: this.callBackTest,
                           element_name: "ratio",
                           elementChange: this.elementChange
