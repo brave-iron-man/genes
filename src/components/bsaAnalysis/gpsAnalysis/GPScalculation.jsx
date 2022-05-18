@@ -203,7 +203,7 @@ class GPScalculation extends Component {
     });
     set_param.ftag = arr.toString();
     if (arr.length < 2) {
-      message.warning("子代混池必须选择两个！");
+      message.warning("子代混池至少选择两个！");
       return false;
     }
     if (set_param.p1tag == set_param.p2tag) {
