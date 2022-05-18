@@ -130,7 +130,7 @@ class ComparisonDepth extends Component {
       selectArr: [],
       categories: [],
       plot_data: [],
-      drawType: "cum", //hist
+      drawType: "hist", //hist
       originData: {},
       searchValue: "",
       plainOptions: [],
@@ -262,7 +262,7 @@ class ComparisonDepth extends Component {
     } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
-        type: drawType == "cum" ? "column" : "line"
+        type: drawType == "hist" ? "column" : "line"
       },
       colors: [chartSet.line_color],
       credits: { enabled: false },
@@ -304,7 +304,7 @@ class ComparisonDepth extends Component {
       },
       yAxis: {
         min: 0,
-        max: drawType == "cum" ? null : 1,
+        max: drawType == "hist" ? null : 1,
         title: {
           text: yAxisSet.y_title,
           style: {
@@ -672,10 +672,10 @@ class ComparisonDepth extends Component {
                       left: "250px"
                     }}
                   >
-                    <Option key="cum" value="cum">
+                    <Option key="hist" value="hist">
                       直方图
                     </Option>
-                    <Option key="hist" value="hist">
+                    <Option key="cum" value="cum">
                       累积分布图
                     </Option>
                   </Select>
