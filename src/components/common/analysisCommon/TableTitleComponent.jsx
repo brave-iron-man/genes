@@ -168,14 +168,14 @@ class TableTitleComponent extends Component {
     );
     return (
       <div className="table-titles-container">
-        <div className="title-text">
+        <div
+          className="title-text"
+          style={{ fontSize: "16px", fontWeight: 600, color: "#000000" }}
+        >
           {this.props.isBsa && (
             <span
               style={{
-                fontWeight: 600,
-                fontSize: "20px",
-                marginRight: "10px",
-                color: "#000000"
+                marginRight: "10px"
               }}
             >
               表
