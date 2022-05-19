@@ -43,8 +43,9 @@ class BaseMassDistribution extends Component {
         color_name: "first_color",
         add_grid: true,
         bar_width: "0.4",
-        line_color: "#000000",
-        box_color: "#000000"
+        line_color: "#1759e8",
+        box_color: "#9914db",
+        fillColor: "#f5ef84"
       },
       themeSet: {
         main_title: "",
@@ -291,6 +292,7 @@ class BaseMassDistribution extends Component {
           type: "boxplot",
           name: "value",
           color: chartSet.box_color,
+          fillColor: chartSet.fillColor,
           zIndex: 2,
           legend: false,
           data: series,
@@ -461,6 +463,11 @@ class BaseMassDistribution extends Component {
           "#color-button-chartSet2",
           "chartSet",
           "box_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet3",
+          "chartSet",
+          "fillColor"
         );
       });
     }
@@ -645,6 +652,11 @@ class BaseMassDistribution extends Component {
                             bg_color={chartSet.box_color}
                             color_button="color-button-chartSet2"
                             label_name="盒子颜色"
+                          />
+                          <ColpickComponent
+                            bg_color={chartSet.fillColor}
+                            color_button="color-button-chartSet3"
+                            label_name="填充颜色"
                           />
                           <CheckboxComponent
                             labelName="图表样式"

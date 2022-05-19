@@ -71,7 +71,7 @@ class SNPnotes extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       chartSet: {
-        color_name: "first_color",
+        color_name: "third_color",
         type: "one"
       },
       themeSet: {
