@@ -30,6 +30,7 @@ import {
 } from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/bsaAnalysisApi";
 import $ from "jquery";
+import { attr } from "highcharts";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -50,7 +51,7 @@ class MutationSpectrum extends Component {
       themeSet: {
         main_title: "SNP突变频谱分布图",
         main_title_font: "SimSun",
-        main_title_size: 12,
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -327,7 +328,8 @@ class MutationSpectrum extends Component {
       .text(themeSet.main_title)
       .attr("font-size", themeSet.main_title_size)
       .attr("font-family", themeSet.main_title_font)
-      .attr("fill", themeSet.main_title_color);
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-weight", 600);
 
     svg
       .append("g")

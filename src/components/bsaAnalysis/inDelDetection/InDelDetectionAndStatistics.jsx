@@ -56,7 +56,7 @@ class InDelDetectionAndStatistics extends Component {
       themeSet: {
         main_title: "群体 InDel 中每个样品的基因型统计图",
         main_title_font: "SimSun",
-        main_title_size: 12,
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -224,7 +224,8 @@ class InDelDetectionAndStatistics extends Component {
         style: {
           color: themeSet.main_title_color,
           fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
+          fontFamily: themeSet.main_title_font,
+          fontWeight: 600
         }
       },
       xAxis: {
@@ -312,7 +313,8 @@ class InDelDetectionAndStatistics extends Component {
           style: {
             fontSize: themeSet.main_title_size,
             fontFamily: themeSet.main_title_font,
-            color: themeSet.main_title_color
+            color: themeSet.main_title_color,
+            fontWeight: 600
           }
         }
       });
@@ -684,6 +686,7 @@ class InDelDetectionAndStatistics extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="群体 InDel 中每个样品的基因型统计结果"
+                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

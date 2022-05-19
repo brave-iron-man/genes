@@ -349,7 +349,14 @@ class EDdistribution extends Component {
                   }}
                 />
                 <div className="project-overview image-chart-container">
-                  <div style={{ textAlign: "center" }}>
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: "16px",
+                      color: "#000000"
+                    }}
+                  >
                     SNP&InDel在不同染色体上的ED值的N次方分布图
                   </div>
                   {isSpin ? (

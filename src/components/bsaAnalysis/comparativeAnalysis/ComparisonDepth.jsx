@@ -99,9 +99,9 @@ class ComparisonDepth extends Component {
         lineShape: "Solid"
       },
       themeSet: {
-        main_title: "",
+        main_title: "测序深度分布图", //测序覆盖度分布图
         main_title_font: "Arial",
-        main_title_size: 12,
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -196,6 +196,12 @@ class ComparisonDepth extends Component {
     });
     let selectArr = [];
     selectArr = Object.keys(plot_data);
+    const themeSet = this.state.themeSet;
+    if (value == "hist") {
+      themeSet.main_title = "测序深度分布图";
+    } else {
+      themeSet.main_title = "测序覆盖度分布图";
+    }
     this.setState(
       {
         plot_data: plot_data,
@@ -274,7 +280,8 @@ class ComparisonDepth extends Component {
         style: {
           color: themeSet.main_title_color,
           fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
+          fontFamily: themeSet.main_title_font,
+          fontWeight: 600
         }
       },
       xAxis: {
@@ -396,7 +403,8 @@ class ComparisonDepth extends Component {
           style: {
             fontSize: themeSet.main_title_size,
             fontFamily: themeSet.main_title_font,
-            color: themeSet.main_title_color
+            color: themeSet.main_title_color,
+            fontWeight: 600
           }
         }
       });
@@ -714,6 +722,7 @@ class ComparisonDepth extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="样品比对测序深度和覆盖度结果统计表"
+                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -842,6 +851,8 @@ class ComparisonDepth extends Component {
                           title="main_title"
                           title_font="main_title_font"
                           title_size="main_title_size"
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           inputChartChange={(value, key) => {
                             this.formValueChange(value, key, "themeSet");
                           }}

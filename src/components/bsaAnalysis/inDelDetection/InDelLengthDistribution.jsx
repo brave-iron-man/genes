@@ -59,7 +59,7 @@ class InDelLengthDistribution extends Component {
       themeSet: {
         main_title: "群体 InDel 的长度分布图",
         main_title_font: "SimSun",
-        main_title_size: 12,
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -248,7 +248,8 @@ class InDelLengthDistribution extends Component {
         style: {
           color: themeSet.main_title_color,
           fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
+          fontFamily: themeSet.main_title_font,
+          fontWeight: 600
         }
       },
       xAxis: {
@@ -369,7 +370,8 @@ class InDelLengthDistribution extends Component {
           style: {
             fontSize: themeSet.main_title_size,
             fontFamily: themeSet.main_title_font,
-            color: themeSet.main_title_color
+            color: themeSet.main_title_color,
+            fontWeight: 600
           }
         }
       });
@@ -719,6 +721,7 @@ class InDelLengthDistribution extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="群体 InDel 的长度统计结果"
+                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

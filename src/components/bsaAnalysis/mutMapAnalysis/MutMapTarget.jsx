@@ -463,7 +463,14 @@ class MutMapTarget extends Component {
                   }}
                 />
                 <div className="project-overview image-chart-container">
-                  <div style={{ textAlign: "center" }}>
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: "16px",
+                      color: "#000000"
+                    }}
+                  >
                     Mutmap分析法定位结果的Circos图
                   </div>
                   {isSpin ? (
@@ -493,6 +500,7 @@ class MutMapTarget extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="Mutmap法定位目标区域结果"
+                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

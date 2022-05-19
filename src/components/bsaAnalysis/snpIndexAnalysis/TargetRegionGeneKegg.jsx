@@ -130,7 +130,7 @@ class TargetRegionGeneKegg extends Component {
       themeSet: {
         main_title: "目标区域基因的KEGG富集结果图",
         main_title_font: "SimSun",
-        main_title_size: 12,
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -579,7 +579,8 @@ class TargetRegionGeneKegg extends Component {
         .attr("text-anchor", "middle")
         .attr("font-size", themeSet.main_title_size)
         .attr("font-family", themeSet.main_title_font)
-        .attr("color", themeSet.main_title_color);
+        .attr("color", themeSet.main_title_color)
+        .attr("font-weight", 600);
 
       svg
         .append("g")
@@ -1740,6 +1741,7 @@ class TargetRegionGeneKegg extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="目标区域基因KEGG富集分析结果"
+                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

@@ -141,6 +141,7 @@ class DataFiltering extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="高质量数据统计表"
+                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

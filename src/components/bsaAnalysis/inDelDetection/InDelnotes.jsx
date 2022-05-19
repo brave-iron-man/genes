@@ -77,7 +77,7 @@ class InDelnotes extends Component {
       themeSet: {
         main_title: "InDel 在全基因组上注释位置分布图", //InDel 在外显子上注释类型分布图
         main_title_font: "SimSun",
-        main_title_size: 12,
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       width: 0,
@@ -250,7 +250,8 @@ class InDelnotes extends Component {
         style: {
           color: themeSet.main_title_color,
           fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
+          fontFamily: themeSet.main_title_font,
+          fontWeight: 600
         }
       },
       exporting: {
@@ -307,7 +308,8 @@ class InDelnotes extends Component {
           style: {
             fontSize: themeSet.main_title_size,
             fontFamily: themeSet.main_title_font,
-            color: themeSet.main_title_color
+            color: themeSet.main_title_color,
+            fontWeight: 600
           }
         }
       });
@@ -579,6 +581,7 @@ class InDelnotes extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="群体 InDel 的注释结果统计"
+                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

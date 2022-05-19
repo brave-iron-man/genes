@@ -141,6 +141,7 @@ class DataSorting extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="样品原始下机数据统计表"
+                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

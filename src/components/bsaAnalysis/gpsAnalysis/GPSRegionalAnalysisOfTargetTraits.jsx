@@ -389,7 +389,16 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                   }}
                 />
                 <div className="project-overview image-chart-container">
-                  <div style={{ textAlign: "center" }}>GPS法定位结果图</div>
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: "16px",
+                      color: "#000000"
+                    }}
+                  >
+                    GPS法定位结果图
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />
@@ -417,6 +426,7 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="GPS法定位区间统计"
+                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
