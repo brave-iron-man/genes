@@ -253,7 +253,7 @@ class InDelLengthDistribution extends Component {
       },
       xAxis: {
         type: "category",
-        tickInterval: 10,
+        tickInterval: 5,
         title: {
           text: xAxisSet.x_title,
           style: {
