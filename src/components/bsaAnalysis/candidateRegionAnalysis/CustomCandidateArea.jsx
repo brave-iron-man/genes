@@ -87,6 +87,7 @@ class CustomCandidateArea extends Component {
     const { set_param, project_id } = this.state;
     handleFetchGet(`${api.chrlists}${project_id}`).then(res => {
       if (res.data.code == 2000) {
+        res.data.chrlist.unshift("无");
         if (rnumber == "origin") {
           set_param.chr = res.data.chrlist[0];
         }
@@ -213,7 +214,7 @@ class CustomCandidateArea extends Component {
   submitClick = () => {
     const { project_id, set_param } = this.state;
     const r = /^\+?[1-9][0-9]*$/;
-    if (set_param.chr == "") {
+    if (set_param.chr == "无") {
       set_param.chr = null;
       set_param.start = null;
       set_param.end = null;
@@ -226,7 +227,7 @@ class CustomCandidateArea extends Component {
       set_param.mutmap == null
     ) {
       if (set_param.chr == null) {
-        message.warning("自定义区域不能为空");
+        message.warning("自定义区域不能为无");
         return;
       }
     }
@@ -244,6 +245,7 @@ class CustomCandidateArea extends Component {
         return false;
       }
     }
+
     this.setState({
       in_operation: true
     });
