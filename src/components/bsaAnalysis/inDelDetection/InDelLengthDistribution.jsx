@@ -54,7 +54,7 @@ class InDelLengthDistribution extends Component {
         add_grid: true,
         line_color: "#1759e8",
         color_name: "first_color",
-        bar_padding: 0.8
+        bar_padding: 0.1
       },
       themeSet: {
         main_title: "",
@@ -817,7 +817,7 @@ class InDelLengthDistribution extends Component {
                           <SelectComponent
                             labelName="条形间距"
                             selectOptionsArr={[
-                              0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8
+                              0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8
                             ]}
                             value={chartSet.bar_padding}
                             selectChartChange={value =>
