@@ -317,14 +317,13 @@ class SNPindexCalculation extends Component {
                 />
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="SNPindex计算"
+                    title="各混池SNP index值计算结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="SNPindex计算"
                     downloadOptions={[
                       {
                         down_format: "xls",

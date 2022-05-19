@@ -48,8 +48,8 @@ class MutationSpectrum extends Component {
         rect_width: 450
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
+        main_title: "SNP突变频谱分布图",
+        main_title_font: "SimSun",
         main_title_size: 12,
         main_title_color: "#000000"
       },
@@ -684,7 +684,7 @@ class MutationSpectrum extends Component {
     let xml_obj = this.getXml();
     handleFetchPostJson("transformer/svg", {
       source: xml_obj.xml,
-      prefix: "突变频谱",
+      prefix: "SNP突变频谱分析",
       type: type,
       size: [xml_obj.width, xml_obj.height]
     })
@@ -775,7 +775,7 @@ class MutationSpectrum extends Component {
         />
         <BsaHeaderComponent
           firstTitle="SNP检测"
-          secondTitle="突变频谱"
+          secondTitle="SNP突变频谱分析"
           monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
@@ -903,6 +903,8 @@ class MutationSpectrum extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_font="main_title_font"

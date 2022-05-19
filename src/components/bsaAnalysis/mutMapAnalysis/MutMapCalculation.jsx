@@ -303,7 +303,7 @@ class MutMapCalculation extends Component {
                 />
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="MutMap计算"
+                    title="Mutmap分析法得到突变混池index值结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

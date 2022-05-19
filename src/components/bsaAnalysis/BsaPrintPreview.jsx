@@ -1068,7 +1068,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="second_node_one"
                     >
-                      基因组整理
+                      参考基因组整理
                       <span
                         onClick={() => {
                           this.directTo(
@@ -1093,7 +1093,7 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">基因组整理表</div>
+                          <div className="table-titles">参考基因组整理表</div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.ref_columns}
@@ -1458,7 +1458,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="third_node_three"
                     >
-                      碱基偏好性
+                      SNP突变碱基偏好性分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -1521,7 +1521,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="third_node_four"
                     >
-                      突变频谱
+                      SNP突变频谱分析
                       <span
                         onClick={() => {
                           this.directTo(

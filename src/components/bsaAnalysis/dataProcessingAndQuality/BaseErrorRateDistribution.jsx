@@ -41,8 +41,8 @@ class BaseErrorRateDistribution extends Component {
         line_color: "#1759e8"
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
+        main_title: "样品下机数据碱基平均错误率分布图",
+        main_title_font: "SimSun",
         main_title_size: 12,
         main_title_color: "#000000"
       },
@@ -607,6 +607,8 @@ class BaseErrorRateDistribution extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_font="main_title_font"

@@ -666,17 +666,17 @@ class ComparisonDepth extends Component {
                     value={this.state.drawType}
                     onChange={this.onDrawChange}
                     style={{
-                      width: "120px",
+                      width: "160px",
                       position: "absolute",
                       top: "63px",
                       left: "250px"
                     }}
                   >
                     <Option key="hist" value="hist">
-                      直方图
+                      测序深度分布图
                     </Option>
                     <Option key="cum" value="cum">
-                      累积分布图
+                      测序覆盖度分布图
                     </Option>
                   </Select>
                 </div>
@@ -713,7 +713,7 @@ class ComparisonDepth extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="比对深度和覆盖度结果统计"
+                    title="样品比对测序深度和覆盖度结果统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

@@ -1947,7 +1947,7 @@ const titleDataBsa = [
     key: "second_node",
     children: [
       {
-        title: "基因组整理",
+        title: "参考基因组整理",
         key: "second_node_one",
         color: "rgba(0, 0, 0, 0.6)"
       },
@@ -1978,12 +1978,12 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "碱基偏好性",
+        title: "SNP突变碱基偏好性分析",
         key: "third_node_three",
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "突变频谱",
+        title: "SNP突变频谱分析",
         key: "third_node_four",
         color: "rgba(0, 0, 0, 0.6)"
       },

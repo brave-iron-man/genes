@@ -385,6 +385,9 @@ class GPSdistribution extends Component {
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div style={{ textAlign: "center" }}>
+                    GPS结果在染色体上的分布图
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />
@@ -411,7 +414,7 @@ class GPSdistribution extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="GPS分布"
+                    title="GPS分析在染色体上的计算结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

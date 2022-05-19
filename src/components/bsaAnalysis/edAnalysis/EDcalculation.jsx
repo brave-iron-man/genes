@@ -304,7 +304,7 @@ class EDcalculation extends Component {
                 />
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="ED计算"
+                    title="两个混池ED计算结果统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

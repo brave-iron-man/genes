@@ -128,8 +128,8 @@ class TargetRegionGeneKegg extends Component {
         bar_padding: 0.2
       },
       themeSet: {
-        main_title: "KEGG Enrichment",
-        main_title_font: "Arial",
+        main_title: "目标区域基因的KEGG富集结果图",
+        main_title_font: "SimSun",
         main_title_size: 12,
         main_title_color: "#000000"
       },
@@ -1739,14 +1739,13 @@ class TargetRegionGeneKegg extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="目标区域KEGG富集分析"
+                    title="目标区域基因KEGG富集分析结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="目标区域KEGG富集分析"
                     downloadOptions={[
                       {
                         down_format: "xls",

@@ -44,12 +44,12 @@ class BaseMassDistribution extends Component {
         add_grid: true,
         bar_width: "0.4",
         line_color: "#1759e8",
-        box_color: "#9914db",
+        box_color: "#f50c52",
         fillColor: "#f5ef84"
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
+        main_title: "样品下机数据单碱基质量分布图",
+        main_title_font: "SimSun",
         main_title_size: 12,
         main_title_color: "#000000"
       },
@@ -682,6 +682,8 @@ class BaseMassDistribution extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_size="main_title_size"

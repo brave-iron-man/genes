@@ -209,7 +209,7 @@ const BsaAnalysisProcessRouters = [
       },
       {
         path: "/genomeSorting",
-        name: "基因组整理",
+        name: "参考基因组整理",
         key: "genomeSorting",
         selected: false
       },
@@ -253,13 +253,13 @@ const BsaAnalysisProcessRouters = [
       },
       {
         path: "/basePreference",
-        name: "碱基偏好性",
+        name: "SNP突变碱基偏好性分析",
         key: "basePreference",
         selected: false
       },
       {
         path: "/mutationSpectrum",
-        name: "突变频谱",
+        name: "SNP突变频谱分析",
         key: "mutationSpectrum",
         selected: false
       },

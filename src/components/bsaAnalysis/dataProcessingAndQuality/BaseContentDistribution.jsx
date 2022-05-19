@@ -98,8 +98,8 @@ class BaseContentDistribution extends Component {
         lineShape: "Solid"
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
+        main_title: "样品下机数据碱基含量分布图",
+        main_title_font: "SimSun",
         main_title_size: 12,
         main_title_color: "#000000"
       },
@@ -969,6 +969,8 @@ class BaseContentDistribution extends Component {
                       <div className="chart-adjustment-detail">
                         <TitleModalComponent
                           modalTitle="主标题样式"
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button"}
                           inputChartChange={value =>

@@ -65,8 +65,8 @@ class BasePreference extends Component {
         bar_padding: 0.2
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
+        main_title: "SNP突变碱基偏好性分布图",
+        main_title_font: "SimSun",
         main_title_size: 12,
         main_title_color: "#000000"
       },
@@ -516,7 +516,7 @@ class BasePreference extends Component {
     let xml_obj = this.getXml();
     handleFetchPostJson("transformer/svg", {
       source: xml_obj.xml,
-      prefix: "碱基偏好性",
+      prefix: "SNP突变碱基偏好性分析",
       type: type,
       size: [xml_obj.width, xml_obj.height]
     })
@@ -629,7 +629,7 @@ class BasePreference extends Component {
         />
         <BsaHeaderComponent
           firstTitle="SNP检测"
-          secondTitle="碱基偏好性"
+          secondTitle="SNP突变碱基偏好性分析"
           monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
@@ -790,6 +790,8 @@ class BasePreference extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_font="main_title_font"

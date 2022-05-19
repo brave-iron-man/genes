@@ -75,8 +75,8 @@ class SNPnotes extends Component {
         type: "one"
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
+        main_title: "SNP在全基因组上注释位置分布图", //SNP在外显子上注释类型分布图
+        main_title_font: "SimSun",
         main_title_size: 12,
         main_title_color: "#000000"
       },
@@ -136,9 +136,16 @@ class SNPnotes extends Component {
   };
 
   onDrawChange = value => {
+    const themeSet = this.state.themeSet;
+    if (value == "gene") {
+      themeSet.main_title = "SNP在全基因组上注释位置分布图";
+    } else {
+      themeSet.main_title = "SNP在外显子上注释类型分布图";
+    }
     this.setState(
       {
-        drawType: value
+        drawType: value,
+        themeSet: themeSet
       },
       () => {
         this.resizeChange();
@@ -574,7 +581,7 @@ class SNPnotes extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="SNP注释及结果统计"
+                    title="群体SNP的注释结果统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -676,6 +683,8 @@ class SNPnotes extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_font="main_title_font"

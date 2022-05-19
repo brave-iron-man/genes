@@ -469,6 +469,9 @@ class RegionalAnalysisOfTargetTraits extends Component {
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div style={{ textAlign: "center" }}>
+                    SNPindex法定位结果的Circos图
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />
@@ -497,14 +500,13 @@ class RegionalAnalysisOfTargetTraits extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="目标性状区域分析"
+                    title="性状定位目标区域结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="目标性状区域分析"
                     downloadOptions={[
                       {
                         down_format: "xls",

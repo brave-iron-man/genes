@@ -378,6 +378,9 @@ class SNPindexDistribution extends Component {
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div style={{ textAlign: "center" }}>
+                    SNPindex在染色体上的分布
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />

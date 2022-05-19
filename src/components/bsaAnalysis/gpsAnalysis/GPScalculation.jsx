@@ -351,7 +351,7 @@ class GPScalculation extends Component {
                 />
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="GPS计算"
+                    title="GPS分析法计算结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

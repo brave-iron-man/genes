@@ -12,7 +12,7 @@ const { TabPane } = Tabs;
 // 结果示例
 const result = [
   {
-    title: "SNP碱基偏好性分布图",
+    title: "SNPSNP突变碱基偏好性分析分布图",
     img: require("./../../image/snp_image.png")
   },
   {
@@ -20,7 +20,7 @@ const result = [
     img: require("./../../image/snpColorBody_image.png")
   },
   {
-    title: "SNP突变频谱图",
+    title: "SNPSNP突变频谱分析图",
     img: require("./../../image/snp_image2.png")
   },
   {

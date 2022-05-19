@@ -329,6 +329,9 @@ class MutMapDistribution extends Component {
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div style={{ textAlign: "center" }}>
+                    Mutmap分析法的SNPindex分布图
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />

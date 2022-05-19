@@ -75,8 +75,8 @@ class InDelnotes extends Component {
         type: "one"
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
+        main_title: "InDel 在全基因组上注释位置分布图", //InDel 在外显子上注释类型分布图
+        main_title_font: "SimSun",
         main_title_size: 12,
         main_title_color: "#000000"
       },
@@ -136,6 +136,12 @@ class InDelnotes extends Component {
   };
 
   onDrawChange = value => {
+    const themeSet = this.state.themeSet;
+    if (value == "variant") {
+      themeSet.main_title = "InDel 在全基因组上注释位置分布图";
+    } else {
+      themeSet.main_title = "InDel 在外显子上注释类型分布图";
+    }
     this.setState(
       {
         drawType: value
@@ -572,7 +578,7 @@ class InDelnotes extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="InDel注释及结果统计"
+                    title="群体 InDel 的注释结果统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -674,6 +680,8 @@ class InDelnotes extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_font="main_title_font"

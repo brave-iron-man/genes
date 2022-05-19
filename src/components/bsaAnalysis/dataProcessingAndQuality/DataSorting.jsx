@@ -140,7 +140,7 @@ class DataSorting extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="下机数据统计"
+                    title="样品原始下机数据统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

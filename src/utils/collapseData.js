@@ -1369,7 +1369,7 @@ export const baseMassDistribution_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标是 Reads 中碱基位置（5’->3’），纵坐标是对应位点碱基 Q 值",
+        "横坐标是reads碱基位置（5’->3’），纵坐标是所有reads在该位点碱基Q值统计。红线代表中位数，蓝线代表平均数，黄线代表25%-75%区间，触须是10%-90%区间。一般而言，reads的5’端和3’端的碱基质量较低，中间部分的碱基质量较高。",
       table_notes: "无"
     }
   }
@@ -1399,7 +1399,7 @@ export const baseContentDistribution_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标是reads中碱基位置（5’->3’），纵坐标是该位点某碱基所占的比例统计。",
+        "横坐标是reads中碱基位置（5’->3’），纵坐标是该位点某碱基所占的比例统计。对基于Illumina测序平台的基因组测序中，基因组片段化过程中前几个位置的核苷酸组成表现出一定的偏好性，而这种偏好性与测序的物种和实验室环境无关，但会影响基因组测序的均一化程度。除此之外，其余位置四种碱基的出现频率应该是接近的。因此，好的建库和测序样品的四条线应该平行且接近，前1-15碱基出现杂乱交织属于正常现象。",
       table_notes: "无"
     }
   }
@@ -1462,8 +1462,8 @@ export const comparisonDepth_data = [
     title: "图表注解",
     content: {
       graphic_annotation: [
-        "直方图: 为样品的测序深度分布图，横坐标代表测序深度，纵坐标代表在该测序深度下的碱基占所有碱基的比例。",
-        "累积分布图: 累计为在不同测序深度的累积碱基比例，横坐标代表测序深度，纵坐标代表超过该测序深度的碱基占所有碱基的比例。如测序深度为 1，纵坐标为 95，则代表 95% 的碱基其测序深度大于 1 ×。"
+        "测序深度分布图: 为样品的测序深度分布图，横坐标代表测序深度，纵坐标代表在该测序深度下的碱基占所有碱基的比例。",
+        "测序覆盖度分布图: 累计为在不同测序深度的累积碱基比例，横坐标代表测序深度，纵坐标代表超过该测序深度的碱基占所有碱基的比例。如测序深度为 1，纵坐标为 95，则代表 95% 的碱基其测序深度大于 1 ×。"
       ],
       table_notes: [
         "Sample：样品编号；",
@@ -1506,7 +1506,7 @@ export const SNPcolorBody_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标为基因组上的碱基位置，纵坐标为染色体上对应位置的平均覆盖深度取对数（log2X）得到的值。",
+        "横坐标为每条染色体上的碱基位置，纵坐标为染色体编号。颜色的变化代表在一定窗口内SNP的个数。",
       table_notes: "无"
     }
   }
@@ -1521,7 +1521,7 @@ export const basePreference_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标为突变位点前后的碱基位置，0为SNP突变位点，负数代表突变位点前的碱基，正数代表突变位点后的碱基，纵坐标为不同碱基对应的数量。",
+        "横坐标为突变位点前后的碱基位置，0为SNP突变位点的位置，负数代表突变位点向后数1-5个碱基，正数代表突变位点向前数1-5碱基，纵坐标为不同位置的碱基对应的数量。",
       table_notes: "无"
     }
   }
@@ -1675,13 +1675,12 @@ export const snpIndexCalculation_data = [
     content: {
       graphic_annotation: "无",
       table_notes: [
-        "Chr：位点所在染色体编号；",
-        "Pos：位点所在染色体上的物理位置（bp）；",
-        "Ref：该位点参考基因组上的等位基因；",
-        "Alt：该位点样本中存在的变异等位基因；",
-        "_genotype：样本中的基因型（0表示与参考基因组(Ref)一致的等位基因；1表示与参考基因组不一致（Alt）的等位基因）；",
-        "_index：样本中突变等位基因频率；",
-        "_depth：样本中该位点的测序深度。"
+        "Chr：SNP位点所在染色体上的编号；",
+        "Pos：SNP位点所在染色体上的物理位置（bp）；",
+        "F2DP：F2样本在该SNP位点上的总测序深度；",
+        "F2index：F2样本在该位点与野生亲本不一样的等位基因频率。",
+        "F1DP：F1样本在该SNP位点上的总测序深度；",
+        "F1index：F1样本在该位点与野生亲本不一样的等位基因频率。"
       ]
     }
   }
@@ -1696,7 +1695,7 @@ export const snpIndexDistribution_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标为各条染色体的名称及其长度，纵坐标代表SNP-index值，点即为SNP-index，红线为窗口下SNP-index的均值，橙色线为99%置信线，绿色线为95%置信线。",
+        "横坐标为各条染色体的名称及其长度，图中的纵坐标代表SNP-index值，点即为每一个SNP对应的SNP-index值，红线为一定窗口中SNP-index的均值，橙色线为99%置信线，绿色线为95%置信线。",
       table_notes: "无"
     }
   }
@@ -1713,11 +1712,10 @@ export const regionalAnalysisOfTargetTraits_data = [
       graphic_annotation:
         "圈图从外到内依次为：Ⅰ：染色体； Ⅱ：delta_index分布（绿色：95%置信线，黄色：99%置信线）； Ⅲ：蓝色线为野生混池的SNP-index分布；Ⅳ：绿色线为突变混池的SNP-index分布。",
       table_notes: [
-        "Seqnames：染色体编号；",
-        "Start：起始位置；",
-        "End：终止位置；",
-        "Width：区间大小；",
-        "Strand：DNA双链中 的正链和负链。"
+        " Chr ：染色体编号",
+        "Start ：起始碱基在染色体上的位置；",
+        "End：终止碱基在染色体上的位置；",
+        "Length（bp）：区间长度。"
       ]
     }
   }
@@ -1786,9 +1784,9 @@ export const edCalculation_data = [
     content: {
       graphic_annotation: "无",
       table_notes: [
-        "Pos：物理位置(bp)；",
-        "Value：对应点的ED值；",
-        "Chrom：染色体编号；"
+        " Chr ：染色体编号",
+        "Pos：在染色体上的位置；",
+        "Value ：对应碱基的ED值。"
       ]
     }
   }
@@ -1803,7 +1801,7 @@ export const edDistribution_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标为候选区域所在的染色体及其长度，纵坐标代表ED4值",
+        "横坐标为每个染色体上的碱基位置，纵坐标代表SNP或者InDel的ED值的N次方。",
       table_notes: "无"
     }
   }
@@ -1818,7 +1816,7 @@ export const edTarget_data = [
     title: "图表注解",
     content: {
       graphic_annotation:
-        "横坐标为候选区域所在的染色体及其长度，纵坐标代表ED4值。",
+        "横坐标为每个染色体上的碱基位置，纵坐标代表SNP或者InDel的ED值的N次方。每一个点代表一个SNP或者InDel，黑色是拟合线，橙色显示为阈值线。",
       table_notes: "无"
     }
   }
@@ -1887,9 +1885,9 @@ export const gpsCalculation_data = [
     content: {
       graphic_annotation: "无",
       table_notes: [
-        "Chrom：染色体编号；",
-        "Pos：物理位置(bp)；",
-        "Pvalue：是对应点的-ln（p-value）值，该值越大与性状越关联。"
+        " Chr：染色体编号；",
+        "Pos：在染色体上的位置；",
+        " Pvalue：Ridit（Relative to an identified distribution unit）是一种非参数检验分析方法。会对每个位点的等位基因频率进行计算，然后基于Ridit检验判断其是否显著偏离标准分布，得到一个P value值。位点的P value值越小，即代表这个位点与性状相关联的可能性越高。"
       ]
     }
   }
@@ -1997,10 +1995,10 @@ export const mutMapCalculation_data = [
     content: {
       graphic_annotation: "无",
       table_notes: [
-        "Chr：染色体编号；",
-        "Posi：物理位置（bp）；",
-        "_DP：样本中对应位点的测序深度；",
-        "_index：样本中突变等位基因频率。"
+        "Chr ：染色体编号",
+        "Pos：在染色体上的位置；",
+        "F2DP：F2样本在该SNP位点上的总测序深度；",
+        "F2index：F2样本在该位点与野生亲本不一样的等位基因频率。"
       ]
     }
   }
@@ -2033,11 +2031,10 @@ export const mutMapTarget_data = [
       graphic_annotation:
         "圈图从外到内依次为：Ⅰ：染色体； Ⅱ：SNP_index分布（绿色：默认95%置信线）。",
       table_notes: [
-        "seqnames：染色体编号；",
-        "start：起始位置；",
-        "end：终止位置；",
-        "width：区间大小；",
-        "strand：DNA双链中 的正链和负链。"
+        "Chr ：染色体编号",
+        "Start ：起始碱基在染色体上的位置；",
+        "End：终止碱基在染色体上的位置；",
+        "Length（bp）：区间长度。"
       ]
     }
   }
@@ -2106,11 +2103,10 @@ export const customCandidateArea_data = [
     content: {
       graphic_annotation: "无",
       table_notes: [
-        "seqnames：染色体编号；",
-        "start：起始位置；",
-        "end：终止位置；",
-        "width：区间大小；",
-        "strand：DNA双链中 的正链和负链。"
+        "Chr ：染色体编号",
+        "Start ：起始碱基在染色体上的位置；",
+        "End：终止碱基在染色体上的位置；",
+        "Length（bp）：区间长度。"
       ]
     }
   }

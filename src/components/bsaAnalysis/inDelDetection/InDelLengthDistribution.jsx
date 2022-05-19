@@ -57,8 +57,8 @@ class InDelLengthDistribution extends Component {
         bar_padding: 0.1
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
+        main_title: "群体 InDel 的长度分布图",
+        main_title_font: "SimSun",
         main_title_size: 12,
         main_title_color: "#000000"
       },
@@ -718,7 +718,7 @@ class InDelLengthDistribution extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="InDel长度分布"
+                    title="群体 InDel 的长度统计结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -840,6 +840,8 @@ class InDelLengthDistribution extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_font="main_title_font"
