@@ -722,7 +722,6 @@ class ComparisonDepth extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="样品比对测序深度和覆盖度结果统计表"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

@@ -368,7 +368,6 @@ class CustomCandidateArea extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="自定义候选区域信息"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

@@ -422,7 +422,6 @@ class GPSdistribution extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="GPS分析在染色体上的计算结果"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

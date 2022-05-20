@@ -141,7 +141,6 @@ class ComparisonResultStatistics extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="样品与参考基因组比对结果统计表"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

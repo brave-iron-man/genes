@@ -426,7 +426,6 @@ class GPSRegionalAnalysisOfTargetTraits extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="GPS法定位区间统计"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

@@ -584,7 +584,6 @@ class SNPnotes extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="群体SNP的注释结果统计"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

@@ -500,7 +500,6 @@ class MutMapTarget extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="Mutmap法定位目标区域结果"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

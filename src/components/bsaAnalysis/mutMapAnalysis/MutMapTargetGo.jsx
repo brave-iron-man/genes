@@ -1739,7 +1739,6 @@ class MutMapTargetGo extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    isBsa={true}
                     title="目标区域基因GO富集分析结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}

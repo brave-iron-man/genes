@@ -686,7 +686,6 @@ class SNPdetectionAndStatistics extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="群体SNP中每个样品的基因型统计结果"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

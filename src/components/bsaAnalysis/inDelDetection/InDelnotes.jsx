@@ -581,7 +581,6 @@ class InDelnotes extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="群体 InDel 的注释结果统计"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

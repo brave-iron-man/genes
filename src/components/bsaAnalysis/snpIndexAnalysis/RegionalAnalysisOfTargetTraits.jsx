@@ -508,7 +508,6 @@ class RegionalAnalysisOfTargetTraits extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="性状定位目标区域结果"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

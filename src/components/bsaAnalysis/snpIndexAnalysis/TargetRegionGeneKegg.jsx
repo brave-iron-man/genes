@@ -1741,7 +1741,6 @@ class TargetRegionGeneKegg extends Component {
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
                     title="目标区域基因KEGG富集分析结果"
-                    isBsa={true}
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
