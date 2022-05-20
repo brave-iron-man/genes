@@ -429,8 +429,8 @@ class EDtarget extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview">
-                  {/* <TableTitleComponent
-                    title="目标性状区域分析"
+                  <TableTitleComponent
+                    title="目标性状区域分析结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -448,8 +448,8 @@ class EDtarget extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     loading={loading}
-                  /> */}
-                  <div style={{ position: "relative", top: 0 }}>
+                  />
+                  <div style={{ position: "relative", top: -150 }}>
                     <a
                       onClick={() => {
                         if (zip_file) {
