@@ -168,19 +168,7 @@ class TableTitleComponent extends Component {
     );
     return (
       <div className="table-titles-container">
-        <div
-          className="title-text"
-          style={{ fontSize: "16px", fontWeight: 600, color: "#000000" }}
-        >
-          {this.props.isBsa && (
-            <span
-              style={{
-                marginRight: "10px"
-              }}
-            >
-              表
-            </span>
-          )}
+        <div className="title-text">
           {this.props.title ? this.props.title : "样本表格"}
         </div>
         <div className="search-content">
