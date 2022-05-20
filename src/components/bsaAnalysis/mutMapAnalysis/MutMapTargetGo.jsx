@@ -198,7 +198,8 @@ class MutMapTargetGo extends Component {
       selectedValue: ["v", "h"],
       dataVerification: { test1: true },
       reSetTask: false,
-      reRecord: false
+      reRecord: false,
+      isError: false
     };
   }
 
@@ -413,8 +414,13 @@ class MutMapTargetGo extends Component {
       rectWidth,
       rectHeight,
       maxlogPvalue,
-      category_color
+      category_color,
+      isError
     } = this.state;
+
+    if (isError) {
+      return;
+    }
 
     let data = this.dataMethod(plot_data);
     d3.selectAll(".charts-bar").select("svg").remove();
@@ -797,8 +803,13 @@ class MutMapTargetGo extends Component {
       second_x_max,
       number,
       rich,
-      middleRect
+      middleRect,
+      isError
     } = this.state;
+
+    if (isError) {
+      return;
+    }
 
     //基准大小为4
     const point_size = 8;
@@ -1445,6 +1456,9 @@ class MutMapTargetGo extends Component {
     ).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.go_data.json_data;
+        if (plot_data.message) {
+          message.warning(plot_data.message);
+        }
         const xls_table = res.data.go_data.xls_table;
         const table_data = xls_table.show_data || [];
         const originalResponse = dataReorganization(table_data);
@@ -1483,7 +1497,8 @@ class MutMapTargetGo extends Component {
             adjustPvalue: adjustPvalue,
             Pvalue: Pvalue,
             number: number,
-            rich: rich
+            rich: rich,
+            isError: plot_data.message ? true : false
           },
           () => {
             this.setState({
