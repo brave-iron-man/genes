@@ -1196,9 +1196,9 @@ class MutMapTargetGo extends Component {
         .attr("fill", yAxisSetSecond.y_title_color);
 
       d3.selectAll(".yAxis-text")
-        .attr("font-size", xAxisSetSecond.y_text_size)
-        .attr("font-family", xAxisSetSecond.y_text_font)
-        .attr("fill", xAxisSetSecond.y_text_color);
+        .attr("font-size", yAxisSetSecond.y_text_size)
+        .attr("font-family", yAxisSetSecond.y_text_font)
+        .attr("fill", yAxisSetSecond.y_text_color);
     }
   };
 
