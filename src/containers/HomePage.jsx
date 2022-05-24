@@ -44,7 +44,8 @@ const routeObj = {
   chart: "/chart/chartOverview",
   cloudClassroom: "/cloudClassroom",
   analysis: "/analysis/diversityAnalysis",
-  transcriptome: "/analysis/transcriptome"
+  transcriptome: "/analysis/transcriptome",
+  bsaAnalysis: "/analysis/bsaAnalysis"
 };
 
 const singleCube = [
@@ -208,6 +209,60 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
+            <div className="h-carousel-one carousel4">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <div
+                    style={{
+                      fontSize: "40px",
+                      fontFamily: "SourceHanSansCN-Regular, SourceHanSansCN",
+                      fontWeight: 400,
+                      color: "#FFFFFF"
+                    }}
+                  >
+                    BSA性状定位分析可视化系统
+                  </div>
+                  <div
+                    className="hc-one-left-item2"
+                    style={{ fontSize: "20px" }}
+                  >
+                    四种方法一键组合 候选区域调整得心应手
+                  </div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("bsaAnalysis")}
+                  >
+                    点击查看
+                  </div>
+                </div>
+                <div className="hc-one-analyze hc-one-analyze-transcriptome">
+                  <img
+                    src={require("../image/bsa_two.png")}
+                    alt="bsa_two.png"
+                    className="hco-analyze-transcriptome-two"
+                    style={{
+                      width: "395px",
+                      position: "relative",
+                      left: "-80px",
+                      top: "293px"
+                    }}
+                  />
+                  <img
+                    src={require("../image/bsa_one.gif")}
+                    alt="bsa_one.gif"
+                    className="hco-analyze-transcriptome-one"
+                    style={{ width: "570px" }}
+                  />
+                  <img
+                    src={require("../image/bsa_three.png")}
+                    alt="bsa_three.png"
+                    className="hco-analyze-transcriptome-three"
+                    style={{ width: "570px" }}
+                  />
+                </div>
+              </div>
+            </div>
+
             <div className="h-carousel-one carousel1">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
