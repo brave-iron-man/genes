@@ -1678,9 +1678,7 @@ export const snpIndexCalculation_data = [
         "Chr：SNP位点所在染色体上的编号；",
         "Pos：SNP位点所在染色体上的物理位置（bp）；",
         "F2DP：F2样本在该SNP位点上的总测序深度；",
-        "F2index：F2样本在该位点与野生亲本不一样的等位基因频率。",
-        "F1DP：F1样本在该SNP位点上的总测序深度；",
-        "F1index：F1样本在该位点与野生亲本不一样的等位基因频率。"
+        "F2index：F2样本在该位点与野生亲本不一样的等位基因频率。"
       ]
     }
   }

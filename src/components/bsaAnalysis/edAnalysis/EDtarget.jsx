@@ -551,7 +551,7 @@ class EDtarget extends Component {
                           title: "",
                           value: set_param.ratio,
                           placeholder: "(0,4]",
-                          test_name: "test1",
+                          test_name: "test2",
                           min_number_other: 0,
                           max_number: 4,
                           err_msg: "(0,4]",
