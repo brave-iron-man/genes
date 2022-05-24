@@ -143,6 +143,7 @@ class GPScalculation extends Component {
           jmap = res.data.jmap;
         let set_param = this.state.set_param;
         const p_type = group_info.p_type;
+        p_type.unshift("无");
         let new_set_param = Object.assign(set_param, jmap);
         const ftag_arr = res.data.ftag,
           ftag = jmap.ftag,
@@ -206,10 +207,13 @@ class GPScalculation extends Component {
       message.warning("子代混池至少选择两个！");
       return false;
     }
-    if (set_param.p1tag == set_param.p2tag) {
-      message.warning("野生亲本与突变亲本不能相同！");
-      return false;
+    if (set_param.p1tag != null && set_param.p2tag != null) {
+      if (set_param.p1tag == set_param.p2tag) {
+        message.warning("野生亲本与突变亲本不能相同！");
+        return false;
+      }
     }
+
     if (!dataVerification.test1 || !dataVerification.test2) {
       return false;
     }

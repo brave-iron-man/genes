@@ -143,6 +143,7 @@ class SNPindexCalculation extends Component {
         let set_param = this.state.set_param;
         const p_type = group_info.p_type,
           f_type = group_info.f_type;
+        p_type.unshift("无");
         let new_set_param = Object.assign(set_param, jmap);
         if (rnumber == "origin") {
           new_set_param.depth1 = 5;
@@ -188,10 +189,14 @@ class SNPindexCalculation extends Component {
 
   submitClick = () => {
     const { project_id, set_param, dataVerification } = this.state;
-    if (set_param.p1tag == set_param.p2tag) {
-      message.warning("野生亲本与突变亲本不能相同！");
-      return false;
+
+    if (set_param.p1tag != null && set_param.p2tag != null) {
+      if (set_param.p1tag == set_param.p2tag) {
+        message.warning("野生亲本与突变亲本不能相同！");
+        return false;
+      }
     }
+
     if (set_param.f1tag == set_param.f2tag) {
       message.warning("野生子代混池与突变子代混池不能相同！");
       return false;

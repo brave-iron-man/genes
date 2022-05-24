@@ -142,6 +142,7 @@ class MutMapCalculation extends Component {
           jmap = res.data.jmap;
         const p_type = group_info.p_type,
           f_type = group_info.f_type;
+        p_type.unshift("无");
         this.setState(
           {
             xls_url: pvalue_file.down_link || "",
