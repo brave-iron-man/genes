@@ -196,7 +196,9 @@ class EDcalculation extends Component {
     }).then(res => {
       if (res.data.code === 2000) {
         message.success(
-          `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
         );
         this.setState({
           in_operation: false
