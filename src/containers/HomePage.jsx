@@ -237,17 +237,6 @@ class HomePage extends Component {
                 </div>
                 <div className="hc-one-analyze hc-one-analyze-transcriptome">
                   <img
-                    src={require("../image/bsa_two.png")}
-                    alt="bsa_two.png"
-                    className="hco-analyze-transcriptome-two"
-                    style={{
-                      width: "395px",
-                      position: "relative",
-                      left: "-80px",
-                      top: "293px"
-                    }}
-                  />
-                  <img
                     src={require("../image/bsa_one.gif")}
                     alt="bsa_one.gif"
                     className="hco-analyze-transcriptome-one"
