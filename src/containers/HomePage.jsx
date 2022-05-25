@@ -217,10 +217,7 @@ class HomePage extends Component {
                     alt="图片"
                     className="hc-one-left-item1"
                   />
-                  <div
-                    className="hc-one-left-item2"
-                    style={{ fontSize: "20px" }}
-                  >
+                  <div className="hc-one-left-item2">
                     四种方法一键组合 候选区域调整得心应手
                   </div>
                   <div
