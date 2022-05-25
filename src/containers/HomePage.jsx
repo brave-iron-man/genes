@@ -212,16 +212,11 @@ class HomePage extends Component {
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
-                  <div
-                    style={{
-                      fontSize: "40px",
-                      fontFamily: "SourceHanSansCN-Regular, SourceHanSansCN",
-                      fontWeight: 400,
-                      color: "#FFFFFF"
-                    }}
-                  >
-                    BSA性状定位分析可视化系统
-                  </div>
+                  <img
+                    src={require("../image/bsa_title.png")}
+                    alt="图片"
+                    className="hc-one-left-item1"
+                  />
                   <div
                     className="hc-one-left-item2"
                     style={{ fontSize: "20px" }}
@@ -240,13 +235,13 @@ class HomePage extends Component {
                     src={require("../image/bsa_one.gif")}
                     alt="bsa_one.gif"
                     className="hco-analyze-transcriptome-one"
-                    style={{ width: "570px" }}
+                    style={{ width: "540px" }}
                   />
                   <img
                     src={require("../image/bsa_three.png")}
                     alt="bsa_three.png"
                     className="hco-analyze-transcriptome-three"
-                    style={{ width: "570px" }}
+                    style={{ width: "540px" }}
                   />
                 </div>
               </div>
