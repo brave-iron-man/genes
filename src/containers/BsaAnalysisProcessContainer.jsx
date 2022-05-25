@@ -16,6 +16,7 @@ class BsaAnalysisProcessContainer extends Component {
   constructor(props) {
     super(props);
     this.state = {};
+    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -29,6 +30,11 @@ class BsaAnalysisProcessContainer extends Component {
     React.prototype.webSocket = new WebSocket(url);
     React.prototype.webSocket.οnerrοr = () => {
       React.prototype.webSocket = new WebSocket(url);
+      this.timeOut = setTimeout(() => {
+        React.prototype.webSocket.send(
+          '{"requestid":' + '"' + storageFn("token").split(".")[2] + '"' + "}"
+        );
+      }, 500);
     };
     this.timeOut = setTimeout(() => {
       React.prototype.webSocket.send(
