@@ -75,7 +75,9 @@ class SNPindexDistribution extends Component {
       record_list: [],
       checkedList: [],
       snp_index_file: {},
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -89,7 +91,6 @@ class SNPindexDistribution extends Component {
     });
     if (state == undefined) {
       this.getData(rnumber);
-      this.getDetails("origin");
     } else {
       this.setState({
         rnumber: state.record_id,
@@ -99,11 +100,27 @@ class SNPindexDistribution extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   getDetails = rnumber => {
@@ -125,9 +142,17 @@ class SNPindexDistribution extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -142,48 +167,32 @@ class SNPindexDistribution extends Component {
       }`
     ).then(res => {
       if (res.data.code === 2000) {
-        const chrlist = res.data.jmap.chrlist,
+        const chrlistArr = res.data.chrlist,
+          chrlist = res.data.jmap.chrlist,
           checkedList = [];
-        if (rnumber == "origin") {
-          chrlist.forEach(item => {
+        let arr = chrlist.split(",");
+        arr.forEach(item => {
+          let obj = {};
+          obj.name = item;
+          obj.checked = true;
+          checkedList.push(obj);
+        });
+        chrlistArr.forEach(item => {
+          if (arr.indexOf(item) < 0) {
             let obj = {};
             obj.name = item;
-            obj.checked = true;
+            obj.checked = false;
             checkedList.push(obj);
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        } else {
-          let arr = chrlist.split(",");
-          const checkedList = [];
-          arr.forEach(item => {
-            let obj = {};
-            obj.name = item;
-            obj.checked = true;
-            checkedList.push(obj);
-          });
-          this.state.checkedList.forEach(item => {
-            if (arr.indexOf(item.name) < 0) {
-              let obj = {};
-              obj.name = item.name;
-              obj.checked = false;
-              checkedList.push(obj);
-            }
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        }
+          }
+        });
+
         let new_jmap = deepcopy(res.data.jmap);
-        if (rnumber == "origin") {
-          new_jmap.chrlist = "";
-        }
         this.getDetails(new_jmap.base_record);
         this.setState({
           snp_index_file: res.data.snp_index_file,
           isSpin: false,
-          set_param: new_jmap
+          set_param: new_jmap,
+          checkedList: checkedList
         });
       } else {
         message.error(res.data.message);
@@ -256,10 +265,15 @@ class SNPindexDistribution extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.snpIndexPlot}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -321,7 +335,9 @@ class SNPindexDistribution extends Component {
       rnumber,
       snp_index_file,
       record_list,
-      isSpin
+      isSpin,
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -329,6 +345,7 @@ class SNPindexDistribution extends Component {
           firstTitle="SNPindex分析"
           secondTitle="SNPindex分布"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -358,10 +375,21 @@ class SNPindexDistribution extends Component {
                     project_id: project_id,
                     recordSelect: this.recordSelect,
                     download_file: snp_index_file,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: "16px",
+                      color: "#000000"
+                    }}
+                  >
+                    SNPindex在染色体上的分布
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />

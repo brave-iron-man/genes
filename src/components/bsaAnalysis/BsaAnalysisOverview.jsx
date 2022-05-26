@@ -124,6 +124,7 @@ class BsaAnalysisOverview extends Component {
         ];
         let thirdTable = columnsDataIndex(data.para_info);
         let fourthTable = columnsDataIndex(data.genome_info);
+
         this.setState({
           first_data,
           downloadOptions,
@@ -194,7 +195,7 @@ class BsaAnalysisOverview extends Component {
       thirdColumns,
       third_data
     } = this.state;
-    const { state } = this.props.location;
+    const state = this.props.location.state;
     return (
       <div className="analysis-container">
         <BsaHeaderComponent

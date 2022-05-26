@@ -93,6 +93,16 @@ class SNPcolorBody extends Component {
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: 16,
+                      color: "#000000"
+                    }}
+                  >
+                    SNP在染色体上的密度分布图
+                  </div>
                   <Zmage
                     src={image_file.preview + `?key=${new Date().getTime()}`}
                     style={{ width: "90%" }}

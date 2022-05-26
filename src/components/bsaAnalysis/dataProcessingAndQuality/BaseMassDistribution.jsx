@@ -43,13 +43,14 @@ class BaseMassDistribution extends Component {
         color_name: "first_color",
         add_grid: true,
         bar_width: "0.4",
-        line_color: "#000000",
-        box_color: "#000000"
+        line_color: "#1759e8",
+        box_color: "#f50c52",
+        fillColor: "#f5ef84"
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
-        main_title_size: 12,
+        main_title: "样品下机数据单碱基质量分布图",
+        main_title_font: "SimSun",
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -206,7 +207,8 @@ class BaseMassDistribution extends Component {
         style: {
           color: themeSet.main_title_color,
           fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
+          fontFamily: themeSet.main_title_font,
+          fontWeight: 600
         }
       },
       xAxis: {
@@ -291,6 +293,7 @@ class BaseMassDistribution extends Component {
           type: "boxplot",
           name: "value",
           color: chartSet.box_color,
+          fillColor: chartSet.fillColor,
           zIndex: 2,
           legend: false,
           data: series,
@@ -346,7 +349,8 @@ class BaseMassDistribution extends Component {
           style: {
             fontSize: themeSet.main_title_size,
             fontFamily: themeSet.main_title_font,
-            color: themeSet.main_title_color
+            color: themeSet.main_title_color,
+            fontWeight: 600
           }
         }
       });
@@ -461,6 +465,11 @@ class BaseMassDistribution extends Component {
           "#color-button-chartSet2",
           "chartSet",
           "box_color"
+        );
+        this.bindColpickMethods(
+          "#color-button-chartSet3",
+          "chartSet",
+          "fillColor"
         );
       });
     }
@@ -646,6 +655,11 @@ class BaseMassDistribution extends Component {
                             color_button="color-button-chartSet2"
                             label_name="盒子颜色"
                           />
+                          <ColpickComponent
+                            bg_color={chartSet.fillColor}
+                            color_button="color-button-chartSet3"
+                            label_name="填充颜色"
+                          />
                           <CheckboxComponent
                             labelName="图表样式"
                             checkboxName="添加网格线"
@@ -670,6 +684,8 @@ class BaseMassDistribution extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_size="main_title_size"

@@ -75,7 +75,7 @@ const SNPdetectionIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>碱基偏好性</span>
+            <span>SNP突变碱基偏好性分析</span>
           </div>
           <div className="introduce-content">
             <div>
@@ -88,7 +88,7 @@ const SNPdetectionIntroduce = () => {
         <div className="modal-content">
           <div className="introduce-title">
             <IconFont icon="icon-content" />
-            <span>突变频谱</span>
+            <span>SNP突变频谱分析</span>
           </div>
           <div className="introduce-content">
             <div>

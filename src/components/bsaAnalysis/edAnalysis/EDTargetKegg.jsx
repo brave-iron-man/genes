@@ -127,13 +127,13 @@ class EDTargetKegg extends Component {
         bar_padding: 0.2
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
-        main_title_size: 12,
+        main_title: "目标区域基因的KEGG富集结果图",
+        main_title_font: "SimSun",
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
-        x_title: "",
+        x_title: "Pathway",
         x_title_font: "Arial",
         x_title_size: 12,
         x_title_color: "#000000",
@@ -142,7 +142,7 @@ class EDTargetKegg extends Component {
         x_text_color: "#000000"
       },
       yAxisSet: {
-        y_title: "",
+        y_title: "-log10(P value)",
         y_title_font: "Arial",
         y_title_size: 12,
         y_title_color: "#000000",
@@ -196,7 +196,10 @@ class EDTargetKegg extends Component {
       second_y_max_length: 0,
       selected: [false, true],
       selectedValue: ["v", "h"],
-      dataVerification: { test1: true }
+      dataVerification: { test1: true },
+      reSetTask: false,
+      reRecord: false,
+      isError: false
     };
   }
 
@@ -220,11 +223,27 @@ class EDTargetKegg extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   resizeChange = name => {
@@ -395,8 +414,12 @@ class EDTargetKegg extends Component {
       rectWidth,
       rectHeight,
       maxlogPvalue,
-      category_color
+      category_color,
+      isError
     } = this.state;
+    if (isError) {
+      return;
+    }
 
     let data = this.dataMethod(plot_data);
     d3.selectAll(".charts-bar").select("svg").remove();
@@ -560,8 +583,8 @@ class EDTargetKegg extends Component {
         .attr("text-anchor", "middle")
         .attr("font-size", themeSet.main_title_size)
         .attr("font-family", themeSet.main_title_font)
-        .attr("color", themeSet.main_title_color);
-
+        .attr("color", themeSet.main_title_color)
+        .attr("font-weight", 600);
       svg
         .append("g")
         .attr("class", "bar-xAxis-title-container")
@@ -778,8 +801,12 @@ class EDTargetKegg extends Component {
       second_x_max,
       number,
       rich,
-      middleRect
+      middleRect,
+      isError
     } = this.state;
+    if (isError) {
+      return;
+    }
 
     //基准大小为4
     const point_size = 8;
@@ -903,7 +930,7 @@ class EDTargetKegg extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(10,${
+        `translate(20,${
           (height - margin.top - margin.bottom) / 2 + margin.top
         }) rotate(-90)`
       )
@@ -1177,9 +1204,9 @@ class EDTargetKegg extends Component {
         .attr("fill", yAxisSetSecond.y_title_color);
 
       d3.selectAll(".yAxis-text")
-        .attr("font-size", xAxisSetSecond.y_text_size)
-        .attr("font-family", xAxisSetSecond.y_text_font)
-        .attr("fill", xAxisSetSecond.y_text_color);
+        .attr("font-size", yAxisSetSecond.y_text_size)
+        .attr("font-family", yAxisSetSecond.y_text_font)
+        .attr("fill", yAxisSetSecond.y_text_color);
     }
   };
 
@@ -1400,9 +1427,17 @@ class EDTargetKegg extends Component {
     this.getData(value);
   };
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -1418,6 +1453,9 @@ class EDTargetKegg extends Component {
     ).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.kegg_data.json_data;
+        if (plot_data.message) {
+          message.warning(plot_data.message);
+        }
         const xls_table = res.data.kegg_data.xls_data;
         const table_data = xls_table.show_data || [];
         const originalResponse = dataReorganization(table_data);
@@ -1456,7 +1494,8 @@ class EDTargetKegg extends Component {
             adjustPvalue: adjustPvalue,
             Pvalue: Pvalue,
             number: number,
-            rich: rich
+            rich: rich,
+            isError: plot_data.message ? true : false
           },
           () => {
             this.setState({
@@ -1496,10 +1535,15 @@ class EDTargetKegg extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.edTargetKegg}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -1597,7 +1641,9 @@ class EDTargetKegg extends Component {
       chart_type,
       height,
       width,
-      selected
+      selected,
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -1616,8 +1662,9 @@ class EDTargetKegg extends Component {
         />
         <BsaHeaderComponent
           firstTitle="ED分析"
-          secondTitle="目标区域基因KEGG注释"
+          secondTitle="目标区域KEGG富集分析"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div
@@ -1654,7 +1701,8 @@ class EDTargetKegg extends Component {
                     exportFile: this.exportFile,
                     deleteCallback: this.deleteCallback,
                     graphChange: this.graphChange,
-                    chart_type: chart_type
+                    chart_type: chart_type,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview-other chart-container">
@@ -1705,14 +1753,13 @@ class EDTargetKegg extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="目标区域基因KEGG注释"
+                    title="目标区域基因KEGG富集分析结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="目标区域基因KEGG注释"
                     downloadOptions={[
                       {
                         down_format: "xls",
@@ -1941,6 +1988,8 @@ class EDTargetKegg extends Component {
                           <TitleModalComponent
                             modalTitle="主标题样式"
                             bg_color={themeSet.main_title_color}
+                            isValue={true}
+                            inputValue={themeSet.main_title}
                             color_button="color-button"
                             title="main_title"
                             title_font="main_title_font"
@@ -2000,6 +2049,8 @@ class EDTargetKegg extends Component {
                           <TitleModalComponent
                             modalTitle="标题样式"
                             bg_color={xAxisSet.x_title_color}
+                            isValue={true}
+                            inputValue={xAxisSet.x_title}
                             color_button="color-button-xAxis-title"
                             title="x_title"
                             title_font="x_title_font"
@@ -2093,6 +2144,8 @@ class EDTargetKegg extends Component {
                           <TitleModalComponent
                             modalTitle="标题样式"
                             bg_color={yAxisSet.y_title_color}
+                            isValue={true}
+                            inputValue={yAxisSet.y_title}
                             color_button="color-button-yAxis-title"
                             title="y_title"
                             title_font="y_title_font"

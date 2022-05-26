@@ -70,7 +70,9 @@ class GPSdistribution extends Component {
       record_list: [],
       checkedList: [],
       image_file: {},
-      dataVerification: { test1: true }
+      dataVerification: { test1: true },
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -84,7 +86,6 @@ class GPSdistribution extends Component {
     });
     if (state == undefined) {
       this.getData(rnumber);
-      this.getDetails("origin");
     } else {
       this.setState({
         rnumber: state.record_id,
@@ -94,11 +95,27 @@ class GPSdistribution extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   getDetails = rnumber => {
@@ -119,9 +136,17 @@ class GPSdistribution extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -139,11 +164,20 @@ class GPSdistribution extends Component {
         const chrlistArr = res.data.chrlist,
           chrlist = res.data.jmap.chrlist,
           checkedList = [];
-        chrlistArr.forEach(item => {
+        let arr = chrlist.split(",");
+        arr.forEach(item => {
           let obj = {};
           obj.name = item;
-          obj.checked = chrlist.split(",").indexOf(item) !== -1 ? true : false;
+          obj.checked = true;
           checkedList.push(obj);
+        });
+        chrlistArr.forEach(item => {
+          if (arr.indexOf(item) < 0) {
+            let obj = {};
+            obj.name = item;
+            obj.checked = false;
+            checkedList.push(obj);
+          }
         });
         this.getDetails(res.data.jmap.base_record);
         this.setState({
@@ -231,10 +265,15 @@ class GPSdistribution extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.gpsPlot}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -303,7 +342,9 @@ class GPSdistribution extends Component {
       columns,
       loading,
       reSet,
-      xls_url
+      xls_url,
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -311,6 +352,7 @@ class GPSdistribution extends Component {
           firstTitle="GPS分析"
           secondTitle="GPS分布"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -340,10 +382,21 @@ class GPSdistribution extends Component {
                     project_id: project_id,
                     recordSelect: this.recordSelect,
                     download_file: image_file,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: "16px",
+                      color: "#000000"
+                    }}
+                  >
+                    GPS结果在染色体上的分布图
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />
@@ -370,7 +423,7 @@ class GPSdistribution extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="GPS分布"
+                    title="GPS分析在染色体上的计算结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

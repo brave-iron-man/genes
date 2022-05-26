@@ -12,46 +12,58 @@ const { TabPane } = Tabs;
 // 结果示例
 const result = [
   {
-    title: "PCA分析",
-    img: require("./../../image/transcriptome_pca.png")
+    title: "SNPSNP突变碱基偏好性分析分布图",
+    img: require("./../../image/snp_image.png")
   },
   {
-    title: "火山图",
-    img: require("./../../image/transcriptome_volcano.png")
+    title: "SNP染色体分布图",
+    img: require("./../../image/snpColorBody_image.png")
   },
   {
-    title: "聚类热图",
-    img: require("./../../image/transcriptome_heatmap.png")
+    title: "SNPSNP突变频谱分析图",
+    img: require("./../../image/snp_image2.png")
   },
   {
-    title: "趋势分析图",
-    img: require("./../../image/transcriptome_trend.png")
+    title: "SNPindex定位结果图",
+    img: require("./../../image/snpIndex_image.png")
   },
   {
-    title: "富集分析气泡图",
-    img: require("./../../image/transcriptome_ enrichment.png")
+    title: "SNPindex Circos图",
+    img: require("./../../image/circos_image.png")
   },
   {
-    title: "蛋白互作网络图",
-    img: require("./../../image/transcriptome_ppi.png")
+    title: "ED值法定位结果图",
+    img: require("./../../image/ed_image.png")
+  },
+  {
+    title: "GPS法定位结果图",
+    img: require("./../../image/gps_image2.png")
+  },
+  {
+    title: "Mutmap SNPindex定位结果图",
+    img: require("./../../image/mutmap_image.png")
   }
 ];
 
 const featureArr = [
   {
-    title: "分组方案 任意调整",
+    title: "内容全面，分析方法多，阈值线任意调整",
     children: [
-      "本可视化系统可根据大家需要，随心创建分组方案，自由选择分组样品，灵活设置分析参数，在派森诺基因云做分析就是这么任性！"
+      "BSA云平台可视化系统主要包括九个模块：测序数据整理与质控、比对分析、SNP检测、Indel检测、SNP-index分析、ED分析、GPS分析、Mutmap分析以及自定义候选区域分析。全面覆盖了BSA生信分析内容。",
+      "每一个项目采用4种分析方法（分别是QTL-seq分析即SNPindex分析法、ED值分析、GPS（Graded Pool-seq）分析、Mutmap分析）。每一种分析方法灵活设置分析参数，比如深度参数，不同分析方法的定位结果的阈值线也可以根据需要进行任意调整，在派森诺基因云做分析就是这么任性！",
+      "此外，我们还精心设计了三栏式布局：左侧导航栏可直达每个分析模块；中间的图表展示栏让您的结果在C位；右侧的参数设置栏，让您的分析调整随心所欲！"
     ]
   },
   {
-    title: "四种分析方法 一键输出",
-    children: []
+    title: "一键组合取多种分析方法定位结果的交集，候选区域尽情自定义",
+    children: [
+      "不同分析方法有不同的定位区间，为了缩小定位区间找到更加精确的结果，需要对不同分析方法的定位结果取交集，所以该可视化系统中专门开发了”候选区域分析”章节，一键选择随意组合不同分析方法取定位结果的交集。该系统也支持用户自定义候选区间，进而对自定义候选区域进行基因注释、引物设计、序列提取等操作。"
+    ]
   },
   {
-    title: "样品名修改 实时响应",
+    title: "图表丰富 交互炫酷",
     children: [
-      "本平台分析系统交互分析图中，样品名可以实时修改，让您的结果图片调整更加灵活。"
+      "本可视化系统包含条形图、散点图、饼状图、Circos圈图等多种交互图表类型，多种图表样式还能自由切换哦！图形结果支持png、pdf等多种常见高清/无损图像格式导出，图片查看还支持全屏、缩放、360度旋转。您还可以轻松享受Nature、Science等国际顶级期刊的专业配色方案、一键式快捷出图！我们还贴心地提供了数据排序、搜索、导出等多种功能，让您的分析眼中有图，心中有数！"
     ]
   }
 ];
@@ -156,7 +168,7 @@ class BsaAnalysis extends Component {
         </header>
         <section className="da-section">
           <img
-            src={this.state.analysis && this.state.analysis.app_image}
+            src={require("../../image/BSAanalyze.png")} //this.state.analysis && this.state.analysis.app_image}
             className="da-section-img"
           />
           <ul className="da-section-ul">
@@ -258,7 +270,7 @@ class BsaAnalysis extends Component {
               key="3"
             >
               <div className="da-footer-example">
-                {/* <Menu
+                <Menu
                   onSelect={this.onSelect}
                   defaultSelectedKeys={["0"]}
                   mode="inline"
@@ -273,7 +285,7 @@ class BsaAnalysis extends Component {
                 <div className="daf-example-img">
                   <div className="daf-example-item1">{this.state.title}</div>
                   <img src={this.state.img} className="daf-example-item2" />
-                </div> */}
+                </div>
               </div>
             </TabPane>
             <TabPane

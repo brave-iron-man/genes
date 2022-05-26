@@ -54,9 +54,9 @@ class InDelDetectionAndStatistics extends Component {
         add_grid: true
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
-        main_title_size: 12,
+        main_title: "群体 InDel 中每个样品的基因型统计图",
+        main_title_font: "SimSun",
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -224,7 +224,8 @@ class InDelDetectionAndStatistics extends Component {
         style: {
           color: themeSet.main_title_color,
           fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
+          fontFamily: themeSet.main_title_font,
+          fontWeight: 600
         }
       },
       xAxis: {
@@ -312,7 +313,8 @@ class InDelDetectionAndStatistics extends Component {
           style: {
             fontSize: themeSet.main_title_size,
             fontFamily: themeSet.main_title_font,
-            color: themeSet.main_title_color
+            color: themeSet.main_title_color,
+            fontWeight: 600
           }
         }
       });
@@ -683,7 +685,7 @@ class InDelDetectionAndStatistics extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="InDel检测及统计"
+                    title="群体 InDel 中每个样品的基因型统计结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -791,6 +793,8 @@ class InDelDetectionAndStatistics extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_font="main_title_font"

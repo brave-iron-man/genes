@@ -72,7 +72,10 @@ class EDtarget extends Component {
       record_list: [],
       checkedList: [],
       image_file: {},
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false,
+      reRecord: false,
+      customArr: []
     };
   }
 
@@ -86,7 +89,6 @@ class EDtarget extends Component {
     });
     if (state == undefined) {
       this.getData(rnumber);
-      this.getDetails("origin");
     } else {
       this.setState({
         rnumber: state.record_id,
@@ -96,11 +98,42 @@ class EDtarget extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
+  getChrlist = rnumber => {
+    const { set_param, project_id } = this.state;
+    handleFetchGet(`${api.chrlists}${project_id}`).then(res => {
+      if (res.data.code == 2000) {
+        if (rnumber == "origin") {
+          set_param.chr = res.data.chrlist[0];
+        }
+        this.setState({
+          customArr: res.data.chrlist,
+          set_param: set_param
+        });
+      }
     });
-    this.getData(value);
+  };
+
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   getDetails = rnumber => {
@@ -121,9 +154,17 @@ class EDtarget extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -159,6 +200,7 @@ class EDtarget extends Component {
             this.setState({
               reSet: false
             });
+            this.getChrlist(rnumber);
           }
         );
       } else {
@@ -218,11 +260,6 @@ class EDtarget extends Component {
       }
     }
     if (param.type == "custom") {
-      if (param.chr == "" || param.chr == undefined) {
-        message.warning("自定义区域不能为空！");
-        return false;
-      }
-
       if (!r.test(param.start) || !Number(param.start) >= 1) {
         message.warning("自定义开始必须大于等于1且为正整数！");
         return false;
@@ -236,10 +273,15 @@ class EDtarget extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.edTarget}${project_id}`, {
-      jmap: param
+      jmap: param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -308,7 +350,10 @@ class EDtarget extends Component {
       image_file,
       record_list,
       isSpin,
-      zip_file
+      zip_file,
+      reSetTask,
+      reRecord,
+      customArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -316,6 +361,7 @@ class EDtarget extends Component {
           firstTitle="ED分析"
           secondTitle="目标性状区域分析"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -345,10 +391,21 @@ class EDtarget extends Component {
                     project_id: project_id,
                     recordSelect: this.recordSelect,
                     download_file: image_file,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: "16px",
+                      color: "#000000"
+                    }}
+                  >
+                    ED值法定位结果图
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />
@@ -375,7 +432,7 @@ class EDtarget extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="目标性状区域分析"
+                    title="目标性状区域分析结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -433,7 +490,7 @@ class EDtarget extends Component {
                   <div className="bsa-set-container">
                     <SelectBsaComponent
                       {...{
-                        title: "GPS分布结果",
+                        title: "ED计算结果",
                         selectArr: record_list,
                         value: set_param.base_record,
                         element_name: "base_record",
@@ -496,7 +553,7 @@ class EDtarget extends Component {
                           title: "",
                           value: set_param.ratio,
                           placeholder: "(0,4]",
-                          test_name: "test1",
+                          test_name: "test2",
                           min_number_other: 0,
                           max_number: 4,
                           err_msg: "(0,4]",
@@ -507,19 +564,21 @@ class EDtarget extends Component {
                       />
                     ) : (
                       <div>
-                        <InputBsaComponent
+                        <SelectBsaComponent
                           {...{
-                            title: "自定义区域",
+                            title: "染色体",
+                            selectArr: customArr,
                             value: set_param.chr,
-                            placeholder: "",
                             element_name: "chr",
+                            isCustom: true,
                             elementChange: this.elementChange
                           }}
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义开始",
+                            title: "起始",
                             value: set_param.start,
+                            isCustom: true,
                             placeholder: ">=1 && 整数",
                             test_name: "test3",
                             min_number: 1,
@@ -530,9 +589,10 @@ class EDtarget extends Component {
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义结束",
+                            title: "终止",
                             value: set_param.end,
-                            placeholder: ">=开始区域 && 整数",
+                            isCustom: true,
+                            placeholder: ">=起始 && 整数",
                             test_name: "test4",
                             min_number: set_param.start,
                             callBackTest: this.callBackTest,

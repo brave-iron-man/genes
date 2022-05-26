@@ -16,14 +16,6 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
-import {
-  checkBoxChangeMethod,
-  searchMethod,
-  debounce,
-  dataReorganization
-} from "../../../utils/tableMethods";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import api from "../../../fetch/bsaAnalysisApi";
 import store from "../../../redux/config/Store";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
@@ -41,19 +33,14 @@ class TargetSequence extends Component {
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id,
       in_operation: false,
-      searchValue: "",
-      plainOptions: [],
-      columns: [],
-      dataSource: [],
-      columns_backend: [],
-      originalData: [],
-      loading: false,
-      reSet: false,
       xls_url: "",
       record_list: ["origin"],
       set_param: {
         base_record: "origin"
-      }
+      },
+      reSetTask: false,
+      reRecord: false,
+      show_data: []
     };
   }
 
@@ -76,11 +63,27 @@ class TargetSequence extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   recordSelect = value => {
@@ -92,9 +95,17 @@ class TargetSequence extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -109,27 +120,13 @@ class TargetSequence extends Component {
     ).then(res => {
       if (res.data.code === 2000) {
         const fasta_file = res.data.fasta_file;
-        const table_data = fasta_file.show_data || [];
-        const originalResponse = dataReorganization(table_data);
+        const show_data = fasta_file.show_data || [];
         const jmap = res.data.jmap;
-        this.setState(
-          {
-            xls_url: fasta_file.down_link || "",
-            loading: false,
-            reSet: true,
-            columns: originalResponse.columns,
-            originalData: originalResponse.data,
-            columns_backend: originalResponse.columns,
-            plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data,
-            set_param: jmap
-          },
-          () => {
-            this.setState({
-              reSet: false
-            });
-          }
-        );
+        this.setState({
+          xls_url: fasta_file.down_link || "",
+          show_data: show_data,
+          set_param: jmap
+        });
       } else {
         message.error(res.data.message);
       }
@@ -150,10 +147,15 @@ class TargetSequence extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.targetSequence}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -161,33 +163,6 @@ class TargetSequence extends Component {
         message.error(res.data.message);
       }
     });
-  };
-
-  searchChangeDebounce = debounce(value => {
-    this.searchChange(value);
-  });
-
-  searchChange = value => {
-    const arr = [];
-    searchMethod(this.state.originalData, this.state.columns, value, arr);
-    this.setState({
-      searchValue: value,
-      dataSource: arr
-    });
-  };
-
-  checkBoxChange = value => {
-    const new_columns = [];
-    const columns_backend = this.state.columns_backend;
-    checkBoxChangeMethod(value, columns_backend, new_columns);
-    this.setState(
-      {
-        columns: new_columns
-      },
-      () => {
-        this.searchChange(this.state.searchValue);
-      }
-    );
   };
 
   storageButton = () => {
@@ -208,15 +183,13 @@ class TargetSequence extends Component {
       activeKey,
       project_id,
       in_operation,
-      plainOptions,
-      dataSource,
-      columns,
-      loading,
-      reSet,
-      xls_url,
       set_param,
       rnumber,
-      record_list
+      record_list,
+      reSetTask,
+      reRecord,
+      show_data,
+      xls_url
     } = this.state;
     return (
       <div className="analysis-container">
@@ -224,6 +197,7 @@ class TargetSequence extends Component {
           firstTitle="候选区域分析"
           secondTitle="自定义候选区域序列提取"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -251,30 +225,43 @@ class TargetSequence extends Component {
                     rnumber: rnumber,
                     project_id: project_id,
                     recordSelect: this.recordSelect,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title="自定义候选区域序列提取"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    dataSource={dataSource}
-                    columns={columns}
-                    reSet={reSet}
-                    downloadOptions={[
-                      {
-                        down_format: "序列",
-                        down_url: xls_url
-                      }
-                    ]}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
+                  <div
+                    style={{
+                      background: "rgba(0, 0, 0, 0.25)",
+                      height: "450px",
+                      overflow: "auto",
+                      padding: "10px 20px",
+                      borderRadius: "10px"
+                    }}
+                  >
+                    {show_data.map((item, index) => {
+                      return <p key={index}>{item}</p>;
+                    })}
+                  </div>
+                  <div
+                    style={{
+                      position: "relative",
+                      top: 10,
+                      paddingBottom: "20px"
+                    }}
+                  >
+                    <a
+                      onClick={() => {
+                        if (xls_url) {
+                          window.location.href = xls_url;
+                        } else {
+                          message.error("暂无！");
+                        }
+                      }}
+                    >
+                      点击下载文件
+                    </a>
+                  </div>
                 </div>
               </TabPane>
             </Tabs>

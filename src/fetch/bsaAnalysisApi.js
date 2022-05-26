@@ -1,4 +1,5 @@
 export default {
+  chrlists: "bsa/chrlists/",
   bsa_inner: "bsa/project_info/",
   project_info: "bsa/project_info/",
   share_project: "bsa/share_project/",

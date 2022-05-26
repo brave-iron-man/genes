@@ -82,14 +82,12 @@ class RegionalAnalysisOfTargetTraits extends Component {
         depth2: 5
       },
       record_list: [],
-      checkedList: [
-        { name: "Chr1", checked: false },
-        { name: "Chr2", checked: false },
-        { name: "Chr3", checked: false },
-        { name: "Chr4", checked: false }
-      ],
+      checkedList: [],
+      customArr: [],
       snp_index_file: {},
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -103,7 +101,6 @@ class RegionalAnalysisOfTargetTraits extends Component {
     });
     if (state == undefined) {
       this.getData(rnumber);
-      this.getDetails("origin");
     } else {
       this.setState({
         rnumber: state.record_id,
@@ -113,11 +110,42 @@ class RegionalAnalysisOfTargetTraits extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
+  getChrlist = rnumber => {
+    const { set_param, project_id } = this.state;
+    handleFetchGet(`${api.chrlists}${project_id}`).then(res => {
+      if (res.data.code == 2000) {
+        if (rnumber == "origin") {
+          set_param.chr = res.data.chrlist[0];
+        }
+        this.setState({
+          customArr: res.data.chrlist,
+          set_param: set_param
+        });
+      }
     });
-    this.getData(value);
+  };
+
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   getDetails = rnumber => {
@@ -139,9 +167,17 @@ class RegionalAnalysisOfTargetTraits extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -156,39 +192,24 @@ class RegionalAnalysisOfTargetTraits extends Component {
       }`
     ).then(res => {
       if (res.data.code === 2000) {
-        const chrlist = res.data.jmap.chrlist,
+        const chrlistArr = res.data.chrlist,
+          chrlist = res.data.jmap.chrlist,
           checkedList = [];
-        if (rnumber == "origin") {
-          chrlist.forEach(item => {
+        let arr = chrlist.split(",");
+        arr.forEach(item => {
+          let obj = {};
+          obj.name = item;
+          obj.checked = true;
+          checkedList.push(obj);
+        });
+        chrlistArr.forEach(item => {
+          if (arr.indexOf(item) < 0) {
             let obj = {};
             obj.name = item;
-            obj.checked = true;
+            obj.checked = false;
             checkedList.push(obj);
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        } else {
-          let arr = chrlist.split(",");
-          const checkedList = [];
-          arr.forEach(item => {
-            let obj = {};
-            obj.name = item;
-            obj.checked = true;
-            checkedList.push(obj);
-          });
-          this.state.checkedList.forEach(item => {
-            if (arr.indexOf(item.name) < 0) {
-              let obj = {};
-              obj.name = item.name;
-              obj.checked = false;
-              checkedList.push(obj);
-            }
-          });
-          this.setState({
-            checkedList: checkedList
-          });
-        }
+          }
+        });
         const snp_index_file = res.data.snp_index_file;
         const zip_file = res.data.expre_file.zip_file;
         const table_data = res.data.candidate_region_file.show_data || [];
@@ -213,12 +234,14 @@ class RegionalAnalysisOfTargetTraits extends Component {
             zip_file: zip_file,
             isSpin: false,
             set_param: new_jmap,
+            checkedList: checkedList,
             type: new_jmap.start ? "custom" : "default"
           },
           () => {
             this.setState({
               reSet: false
             });
+            this.getChrlist(rnumber);
           }
         );
       } else {
@@ -310,11 +333,6 @@ class RegionalAnalysisOfTargetTraits extends Component {
     }
 
     if (type == "custom") {
-      if (param.chr == "" || param.chr == undefined) {
-        message.warning("自定义区域不能为空！");
-        return false;
-      }
-
       if (!r.test(param.start) || !Number(param.start) >= 1) {
         message.warning("自定义开始必须大于等于1且为正整数！");
         return false;
@@ -324,14 +342,18 @@ class RegionalAnalysisOfTargetTraits extends Component {
         return false;
       }
     }
+
     this.setState({
       in_operation: true
     });
     handleFetchPostJson(`${api.snpIndexTarget}${project_id}`, {
-      jmap: param
+      jmap: param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -401,7 +423,10 @@ class RegionalAnalysisOfTargetTraits extends Component {
       record_list,
       isSpin,
       type,
-      zip_file
+      zip_file,
+      reSetTask,
+      reRecord,
+      customArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -409,6 +434,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
           firstTitle="SNPindex分析"
           secondTitle="目标性状区域分析"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -438,10 +464,21 @@ class RegionalAnalysisOfTargetTraits extends Component {
                     project_id: project_id,
                     recordSelect: this.recordSelect,
                     download_file: snp_index_file,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: "16px",
+                      color: "#000000"
+                    }}
+                  >
+                    SNPindex法定位结果的Circos图
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />
@@ -470,14 +507,13 @@ class RegionalAnalysisOfTargetTraits extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="目标性状区域分析"
+                    title="性状定位目标区域结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="目标性状区域分析"
                     downloadOptions={[
                       {
                         down_format: "xls",
@@ -628,18 +664,20 @@ class RegionalAnalysisOfTargetTraits extends Component {
                     />
                     {type == "custom" ? (
                       <div>
-                        <InputBsaComponent
+                        <SelectBsaComponent
                           {...{
-                            title: "自定义区域",
+                            title: "染色体",
+                            selectArr: customArr,
                             value: set_param.chr,
-                            placeholder: "",
                             element_name: "chr",
+                            isCustom: true,
                             elementChange: this.elementChange
                           }}
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义开始",
+                            title: "起始",
+                            isCustom: true,
                             value: set_param.start,
                             placeholder: ">=1 && 整数",
                             test_name: "test3",
@@ -651,9 +689,10 @@ class RegionalAnalysisOfTargetTraits extends Component {
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义结束",
+                            title: "终止",
+                            isCustom: true,
                             value: set_param.end,
-                            placeholder: ">=开始区域 && 整数",
+                            placeholder: ">=起始 && 整数",
                             test_name: "test4",
                             min_number: set_param.start,
                             callBackTest: this.callBackTest,

@@ -61,7 +61,9 @@ class GPScalculation extends Component {
         depth1: 5,
         depth2: 5
       },
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -78,11 +80,27 @@ class GPScalculation extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   recordSelect = value => {
@@ -94,9 +112,17 @@ class GPScalculation extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -117,6 +143,7 @@ class GPScalculation extends Component {
           jmap = res.data.jmap;
         let set_param = this.state.set_param;
         const p_type = group_info.p_type;
+        p_type.unshift("无");
         let new_set_param = Object.assign(set_param, jmap);
         const ftag_arr = res.data.ftag,
           ftag = jmap.ftag,
@@ -176,14 +203,17 @@ class GPScalculation extends Component {
       }
     });
     set_param.ftag = arr.toString();
-    if (arr.length == 0) {
-      message.warning("子代混池不能为空！");
+    if (arr.length < 2) {
+      message.warning("子代混池至少选择两个！");
       return false;
     }
-    if (set_param.p1tag == set_param.p2tag) {
-      message.warning("野生亲本与突变亲本不能相同！");
-      return false;
+    if (set_param.p1tag != null && set_param.p2tag != null) {
+      if (set_param.p1tag == set_param.p2tag) {
+        message.warning("野生亲本与突变亲本不能相同！");
+        return false;
+      }
     }
+
     if (!dataVerification.test1 || !dataVerification.test2) {
       return false;
     }
@@ -191,10 +221,15 @@ class GPScalculation extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.gpsCalc}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -278,7 +313,9 @@ class GPScalculation extends Component {
       p_type,
       set_param,
       rnumber,
-      checkedList
+      checkedList,
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -286,6 +323,7 @@ class GPScalculation extends Component {
           firstTitle="GPS分析"
           secondTitle="GPS计算"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -313,12 +351,13 @@ class GPScalculation extends Component {
                     rnumber: rnumber,
                     project_id: project_id,
                     recordSelect: this.recordSelect,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="GPS计算"
+                    title="GPS分析法计算结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

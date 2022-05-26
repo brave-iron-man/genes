@@ -20,8 +20,8 @@ class BsaHeaderComponent extends React.Component {
     );
   };
 
-  monitoringCallback = value => {
-    this.props.monitoringCallback(value);
+  monitoringCallback = (value, type) => {
+    this.props.monitoringCallback(value, type);
   };
 
   render() {
@@ -36,11 +36,9 @@ class BsaHeaderComponent extends React.Component {
         >
           <div style={{ position: "absolute", top: -6, right: 154 }}>
             <BsaListenTaskComponet
-              project_id={
-                store.getState().bsaAnalysis.bsaAnalysis_data &&
-                store.getState().bsaAnalysis.bsaAnalysis_data.project_id
-              }
+              project_id={this.props.project_id}
               monitoringCallback={this.monitoringCallback}
+              reSetTask={this.props.reSetTask}
             />
           </div>
           <Popover content="结果目录">

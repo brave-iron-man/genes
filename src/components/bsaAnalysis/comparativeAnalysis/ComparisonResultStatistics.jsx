@@ -140,7 +140,7 @@ class ComparisonResultStatistics extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="比对深度和覆盖度结果统计"
+                    title="样品与参考基因组比对结果统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

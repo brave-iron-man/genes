@@ -77,7 +77,10 @@ class MutMapTarget extends Component {
       record_list: [],
       checkedList: [],
       image_file: {},
-      dataVerification: { test1: true, test2: true, test3: true, test4: true }
+      dataVerification: { test1: true, test2: true, test3: true, test4: true },
+      reSetTask: false,
+      reRecord: false,
+      customArr: []
     };
   }
 
@@ -91,7 +94,6 @@ class MutMapTarget extends Component {
     });
     if (state == undefined) {
       this.getData(rnumber);
-      this.getDetails("origin");
     } else {
       this.setState({
         rnumber: state.record_id,
@@ -101,11 +103,42 @@ class MutMapTarget extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
+  getChrlist = rnumber => {
+    const { set_param, project_id } = this.state;
+    handleFetchGet(`${api.chrlists}${project_id}`).then(res => {
+      if (res.data.code == 2000) {
+        if (rnumber == "origin") {
+          set_param.chr = res.data.chrlist[0];
+        }
+        this.setState({
+          customArr: res.data.chrlist,
+          set_param: set_param
+        });
+      }
     });
-    this.getData(value);
+  };
+
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   getDetails = rnumber => {
@@ -126,9 +159,17 @@ class MutMapTarget extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -146,11 +187,20 @@ class MutMapTarget extends Component {
         const chrlistArr = res.data.chrlist,
           chrlist = res.data.jmap.chrlist,
           checkedList = [];
-        chrlistArr.forEach(item => {
+        let arr = chrlist.split(",");
+        arr.forEach(item => {
           let obj = {};
           obj.name = item;
-          obj.checked = chrlist.split(",").indexOf(item) !== -1 ? true : false;
+          obj.checked = true;
           checkedList.push(obj);
+        });
+        chrlistArr.forEach(item => {
+          if (arr.indexOf(item) < 0) {
+            let obj = {};
+            obj.name = item;
+            obj.checked = false;
+            checkedList.push(obj);
+          }
         });
         const zip_file = res.data.expre_file.zip_file;
         const table_data = res.data.candidate_region_file.show_data || [];
@@ -176,6 +226,7 @@ class MutMapTarget extends Component {
             this.setState({
               reSet: false
             });
+            this.getChrlist(rnumber);
           }
         );
       } else {
@@ -256,11 +307,6 @@ class MutMapTarget extends Component {
     }
 
     if (param.type == "custom") {
-      if (param.chr == "" || param.chr == undefined) {
-        message.warning("自定义区域不能为空！");
-        return false;
-      }
-
       if (!r.test(param.start) || !Number(param.start) >= 1) {
         message.warning("自定义开始必须大于等于1且为正整数！");
         return false;
@@ -275,10 +321,15 @@ class MutMapTarget extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.mutmapTarget}${project_id}`, {
-      jmap: param
+      jmap: param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -368,7 +419,10 @@ class MutMapTarget extends Component {
       record_list,
       isSpin,
       zip_file,
-      checkedList
+      checkedList,
+      reSetTask,
+      reRecord,
+      customArr
     } = this.state;
     return (
       <div className="analysis-container">
@@ -376,6 +430,7 @@ class MutMapTarget extends Component {
           firstTitle="MutMap分析"
           secondTitle="目标性状区域分析"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -405,10 +460,21 @@ class MutMapTarget extends Component {
                     project_id: project_id,
                     recordSelect: this.recordSelect,
                     download_file: image_file,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: "16px",
+                      color: "#000000"
+                    }}
+                  >
+                    Mutmap分析法定位结果的Circos图
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />
@@ -435,7 +501,7 @@ class MutMapTarget extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="目标性状区域分析"
+                    title="Mutmap法定位目标区域结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -493,7 +559,7 @@ class MutMapTarget extends Component {
                   <div className="bsa-set-container">
                     <SelectBsaComponent
                       {...{
-                        title: "GPS分布结果",
+                        title: "MutMap计算结果",
                         selectArr: record_list,
                         value: set_param.base_record,
                         element_name: "base_record",
@@ -609,18 +675,20 @@ class MutMapTarget extends Component {
                       />
                     ) : (
                       <div>
-                        <InputBsaComponent
+                        <SelectBsaComponent
                           {...{
-                            title: "自定义区域",
+                            title: "染色体",
+                            selectArr: customArr,
                             value: set_param.chr,
-                            placeholder: "",
                             element_name: "chr",
+                            isCustom: true,
                             elementChange: this.elementChange
                           }}
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义开始",
+                            title: "起始",
+                            isCustom: true,
                             value: set_param.start,
                             placeholder: ">=1 && 整数",
                             test_name: "test5",
@@ -632,9 +700,10 @@ class MutMapTarget extends Component {
                         />
                         <InputBsaComponent
                           {...{
-                            title: "自定义结束",
+                            title: "终止",
                             value: set_param.end,
-                            placeholder: ">=开始区域 && 整数",
+                            isCustom: true,
+                            placeholder: ">=起始 && 整数",
                             test_name: "test6",
                             min_number: set_param.start,
                             callBackTest: this.callBackTest,

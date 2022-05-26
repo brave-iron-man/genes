@@ -56,7 +56,9 @@ class EDcalculation extends Component {
         f2tag: "",
         depth: 5
       },
-      dataVerification: { test1: true }
+      dataVerification: { test1: true },
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -73,11 +75,27 @@ class EDcalculation extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   recordSelect = value => {
@@ -89,9 +107,17 @@ class EDcalculation extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -165,10 +191,15 @@ class EDcalculation extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.edCalc}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -231,7 +262,9 @@ class EDcalculation extends Component {
       xls_url,
       f_type,
       set_param,
-      rnumber
+      rnumber,
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -239,6 +272,7 @@ class EDcalculation extends Component {
           firstTitle="ED分析"
           secondTitle="ED计算"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -266,12 +300,13 @@ class EDcalculation extends Component {
                     rnumber: rnumber,
                     project_id: project_id,
                     recordSelect: this.recordSelect,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="ED计算"
+                    title="两个混池ED计算结果统计"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

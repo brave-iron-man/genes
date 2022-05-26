@@ -60,7 +60,9 @@ class SNPindexCalculation extends Component {
         depth1: 5,
         depth2: 5
       },
-      dataVerification: { test1: true, test2: true }
+      reSetTask: false,
+      dataVerification: { test1: true, test2: true },
+      reRecord: false
     };
   }
 
@@ -77,11 +79,27 @@ class SNPindexCalculation extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   recordSelect = value => {
@@ -93,9 +111,17 @@ class SNPindexCalculation extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -117,7 +143,12 @@ class SNPindexCalculation extends Component {
         let set_param = this.state.set_param;
         const p_type = group_info.p_type,
           f_type = group_info.f_type;
+        p_type.unshift("无");
         let new_set_param = Object.assign(set_param, jmap);
+        if (rnumber == "origin") {
+          new_set_param.depth1 = 5;
+          new_set_param.depth2 = 5;
+        }
         this.setState(
           {
             xls_url: expre_file.down_link || "",
@@ -158,10 +189,14 @@ class SNPindexCalculation extends Component {
 
   submitClick = () => {
     const { project_id, set_param, dataVerification } = this.state;
-    if (set_param.p1tag == set_param.p2tag) {
-      message.warning("野生亲本与突变亲本不能相同！");
-      return false;
+
+    if (set_param.p1tag != null && set_param.p2tag != null) {
+      if (set_param.p1tag == set_param.p2tag) {
+        message.warning("野生亲本与突变亲本不能相同！");
+        return false;
+      }
     }
+
     if (set_param.f1tag == set_param.f2tag) {
       message.warning("野生子代混池与突变子代混池不能相同！");
       return false;
@@ -173,10 +208,15 @@ class SNPindexCalculation extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.snpIndexCalc}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -240,7 +280,9 @@ class SNPindexCalculation extends Component {
       p_type,
       f_type,
       set_param,
-      rnumber
+      rnumber,
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -248,6 +290,7 @@ class SNPindexCalculation extends Component {
           firstTitle="SNPindex分析"
           secondTitle="SNPindex计算"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -275,19 +318,19 @@ class SNPindexCalculation extends Component {
                     rnumber: rnumber,
                     project_id: project_id,
                     recordSelect: this.recordSelect,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="SNPindex计算"
+                    title="各混池SNP index值计算结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="SNPindex计算"
                     downloadOptions={[
                       {
                         down_format: "xls",

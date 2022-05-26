@@ -120,7 +120,7 @@ class GenomeSorting extends Component {
       <div className="analysis-container">
         <BsaHeaderComponent
           firstTitle="比对分析"
-          secondTitle="基因组整理"
+          secondTitle="参考基因组整理"
           monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
@@ -140,14 +140,13 @@ class GenomeSorting extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="数据整理表"
+                    title="参考基因组基本信息统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
                     columns={columns}
                     reSet={reSet}
-                    fileName="数据整理表"
                     downloadOptions={[
                       {
                         down_format: "xls",

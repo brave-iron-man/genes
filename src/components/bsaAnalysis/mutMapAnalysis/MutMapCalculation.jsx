@@ -60,7 +60,9 @@ class MutMapCalculation extends Component {
         depth1: 5,
         depth2: 5
       },
-      dataVerification: { test1: true, test2: true }
+      dataVerification: { test1: true, test2: true },
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -77,11 +79,27 @@ class MutMapCalculation extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   recordSelect = value => {
@@ -93,9 +111,17 @@ class MutMapCalculation extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -116,6 +142,7 @@ class MutMapCalculation extends Component {
           jmap = res.data.jmap;
         const p_type = group_info.p_type,
           f_type = group_info.f_type;
+        p_type.unshift("无");
         this.setState(
           {
             xls_url: pvalue_file.down_link || "",
@@ -163,10 +190,15 @@ class MutMapCalculation extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.mutmapCalc}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -230,7 +262,9 @@ class MutMapCalculation extends Component {
       p_type,
       f_type,
       set_param,
-      rnumber
+      rnumber,
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -238,6 +272,7 @@ class MutMapCalculation extends Component {
           firstTitle="MutMap分析"
           secondTitle="MutMap计算"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -265,12 +300,13 @@ class MutMapCalculation extends Component {
                     rnumber: rnumber,
                     project_id: project_id,
                     recordSelect: this.recordSelect,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="MutMap计算"
+                    title="Mutmap分析法得到突变混池index值结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}

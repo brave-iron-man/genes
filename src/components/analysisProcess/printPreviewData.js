@@ -1947,7 +1947,7 @@ const titleDataBsa = [
     key: "second_node",
     children: [
       {
-        title: "基因组整理",
+        title: "参考基因组整理",
         key: "second_node_one",
         color: "rgba(0, 0, 0, 0.6)"
       },
@@ -1978,12 +1978,12 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "碱基偏好性",
+        title: "SNP突变碱基偏好性分析",
         key: "third_node_three",
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "突变频谱",
+        title: "SNP突变频谱分析",
         key: "third_node_four",
         color: "rgba(0, 0, 0, 0.6)"
       },
@@ -2035,12 +2035,12 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "目标区域基因GO注释",
+        title: "目标区域GO富集分析",
         key: "fifth_node_four",
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "目标区域基因KEGG注释",
+        title: "目标区域KEGG富集分析",
         key: "fifth_node_five",
         color: "rgba(0, 0, 0, 0.6)"
       }
@@ -2066,12 +2066,12 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "目标区域基因GO注释",
+        title: "目标区域GO富集分析",
         key: "sixth_node_four",
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "目标区域基因KEGG注释",
+        title: "目标区域KEGG富集分析",
         key: "sixth_node_five",
         color: "rgba(0, 0, 0, 0.6)"
       }
@@ -2097,12 +2097,12 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "目标区域基因GO注释",
+        title: "目标区域GO富集分析",
         key: "seventh_node_four",
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "目标区域基因KEGG注释",
+        title: "目标区域KEGG富集分析",
         key: "seventh_node_five",
         color: "rgba(0, 0, 0, 0.6)"
       }
@@ -2128,12 +2128,12 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "目标区域基因GO注释",
+        title: "目标区域GO富集分析",
         key: "eighth_node_four",
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "目标区域基因KEGG注释",
+        title: "目标区域KEGG富集分析",
         key: "eighth_node_five",
         color: "rgba(0, 0, 0, 0.6)"
       }
@@ -2149,12 +2149,12 @@ const titleDataBsa = [
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "自定义候选区域GO注释",
+        title: "自定义区域GO富集分析",
         key: "ninth_node_two",
         color: "rgba(0, 0, 0, 0.6)"
       },
       {
-        title: "自定义候选区域KEGG注释",
+        title: "自定义区域KEGG富集分析",
         key: "ninth_node_three",
         color: "rgba(0, 0, 0, 0.6)"
       },

@@ -64,7 +64,9 @@ class EDdistribution extends Component {
       },
       record_list: [],
       checkedList: [],
-      image_file: {}
+      image_file: {},
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -78,7 +80,6 @@ class EDdistribution extends Component {
     });
     if (state == undefined) {
       this.getData(rnumber);
-      this.getDetails("origin");
     } else {
       this.setState({
         rnumber: state.record_id,
@@ -88,11 +89,27 @@ class EDdistribution extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   getDetails = rnumber => {
@@ -113,9 +130,17 @@ class EDdistribution extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -131,11 +156,20 @@ class EDdistribution extends Component {
         const chrlistArr = res.data.chrlist,
           chrlist = res.data.jmap.chrlist,
           checkedList = [];
-        chrlistArr.forEach(item => {
+        let arr = chrlist.split(",");
+        arr.forEach(item => {
           let obj = {};
           obj.name = item;
-          obj.checked = chrlist.split(",").indexOf(item) !== -1 ? true : false;
+          obj.checked = true;
           checkedList.push(obj);
+        });
+        chrlistArr.forEach(item => {
+          if (arr.indexOf(item) < 0) {
+            let obj = {};
+            obj.name = item;
+            obj.checked = false;
+            checkedList.push(obj);
+          }
         });
         this.getDetails(res.data.jmap.base_record);
         this.setState({
@@ -202,10 +236,15 @@ class EDdistribution extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.edPlot}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -267,7 +306,9 @@ class EDdistribution extends Component {
       rnumber,
       image_file,
       record_list,
-      isSpin
+      isSpin,
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -275,6 +316,7 @@ class EDdistribution extends Component {
           firstTitle="ED分析"
           secondTitle="ED分布"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -304,10 +346,21 @@ class EDdistribution extends Component {
                     project_id: project_id,
                     recordSelect: this.recordSelect,
                     download_file: image_file,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview image-chart-container">
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: "16px",
+                      color: "#000000"
+                    }}
+                  >
+                    SNP&InDel在不同染色体上的ED值的N次方分布图
+                  </div>
                   {isSpin ? (
                     <div className="charts" style={{ paddingTop: "25%" }}>
                       <Spin size="large" tip="loading" />
@@ -344,7 +397,7 @@ class EDdistribution extends Component {
                   <div className="bsa-set-container">
                     <SelectBsaComponent
                       {...{
-                        title: "SNPindex计算结果",
+                        title: "ED计算结果",
                         selectArr: record_list,
                         value: set_param.base_record,
                         element_name: "base_record",

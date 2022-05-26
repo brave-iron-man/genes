@@ -781,8 +781,8 @@ class BsaPrintPreview extends React.Component {
                       <p>
                         样品经过上机测序，得到图像文件，由测序平台自带软件进行转化，生成 FASTQ 的原始数据（Raw
                         Data），即下机数据。我们对每个样品的下机数据（Raw
-                        Data）分别进行统计，包括样品名、 Q30 、模糊碱基所占百分比、以及
-                        Q20(%) 和 Q30(%) 。 分析结果：
+                        Data）分别进行统计，包括样品名、 GC含量 、模糊碱基所占百分比、以及
+                        Q20(%) 和 Q30(%) 。
                       </p>
                       {this.state.rawSummary_table.length !== 0 && (
                         <div className="table-details">
@@ -836,7 +836,6 @@ class BsaPrintPreview extends React.Component {
                       <p>
                         测序数据包含一些带接头 、低质量的
                         Reads，这些序列会对后续的信息分析造成很大的干扰，因此需要对测序数据进行进一步过滤。采用FastQC（[http://www.bioinformatics.babraham.ac.uk/projects/fastqc]）对数据进行质量控制。
-                        分析结果：
                       </p>
 
                       {this.state.cleanSummary_table.length !== 0 && (
@@ -1069,7 +1068,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="second_node_one"
                     >
-                      基因组整理
+                      参考基因组整理
                       <span
                         onClick={() => {
                           this.directTo(
@@ -1094,7 +1093,7 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">基因组整理表</div>
+                          <div className="table-titles">参考基因组整理表</div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.ref_columns}
@@ -1459,7 +1458,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="third_node_three"
                     >
-                      碱基偏好性
+                      SNP突变碱基偏好性分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -1522,7 +1521,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="third_node_four"
                     >
-                      突变频谱
+                      SNP突变频谱分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -2238,7 +2237,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="fifth_node_four"
                     >
-                      目标区域基因GO注释
+                      目标区域GO富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -2287,7 +2286,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域基因GO注释表
+                            目标区域GO富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -2349,7 +2348,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="fifth_node_five"
                     >
-                      目标区域基因KEGG注释
+                      目标区域KEGG富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -2390,7 +2389,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域基因KEGG注释表
+                            目标区域KEGG富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -2666,7 +2665,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="sixth_node_four"
                     >
-                      目标区域基因GO注释
+                      目标区域GO富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -2715,7 +2714,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域基因GO注释表
+                            目标区域GO富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -2776,7 +2775,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="sixth_node_five"
                     >
-                      目标区域基因KEGG注释
+                      目标区域KEGG富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -2817,7 +2816,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域基因KEGG注释表
+                            目标区域KEGG富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3110,7 +3109,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="seventh_node_four"
                     >
-                      目标区域基因GO注释
+                      目标区域GO富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -3159,7 +3158,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域基因GO注释表
+                            目标区域GO富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3220,7 +3219,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="seventh_node_five"
                     >
-                      目标区域基因KEGG注释
+                      目标区域KEGG富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -3261,7 +3260,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域基因KEGG注释表
+                            目标区域KEGG富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3412,10 +3411,12 @@ class BsaPrintPreview extends React.Component {
                       </p>
 
                       <div className="image-details">
-                        <div className="analysis-result">
-                          <span></span>
-                          分析结果:
-                        </div>
+                        {this.state.mutmapPlot_img.length !== 0 && (
+                          <div className="analysis-result">
+                            <span></span>
+                            分析结果:
+                          </div>
+                        )}
                         <div className="image-tips"></div>
                         <div className="image-title"></div>
                         {this.state.mutmapPlot_img.map(item => {
@@ -3438,7 +3439,9 @@ class BsaPrintPreview extends React.Component {
                           );
                         })}
                         {this.state.mutmapPlot_img.length !== 0 && (
-                          <div className="image-tips image-tip1">待补充</div>
+                          <div className="image-tips image-tip1">
+                            圈图从外到内依次为：Ⅰ：染色体； Ⅱ：SNP_index分布（绿色：默认95%置信线）。
+                          </div>
                         )}
                       </div>
                     </div>
@@ -3529,7 +3532,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="eighth_node_four"
                     >
-                      目标区域基因GO注释
+                      目标区域GO富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -3577,7 +3580,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域基因GO注释表
+                            目标区域GO富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3639,7 +3642,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="eighth_node_five"
                     >
-                      目标区域基因KEGG注释
+                      目标区域KEGG富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -3680,7 +3683,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域基因KEGG注释表
+                            目标区域KEGG富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3798,7 +3801,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="ninth_node_two"
                     >
-                      自定义候选区域GO注释
+                      自定义区域GO富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -3907,7 +3910,7 @@ class BsaPrintPreview extends React.Component {
                       className="details-contents-body-title"
                       id="ninth_node_three"
                     >
-                      自定义候选区域KEGG注释
+                      自定义区域KEGG富集分析
                       <span
                         onClick={() => {
                           this.directTo(
@@ -3948,7 +3951,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            自定义候选区域KEGG注释表
+                            自定义区域KEGG富集分析表
                           </div>
                           <div className="table-bodys">
                             <Table

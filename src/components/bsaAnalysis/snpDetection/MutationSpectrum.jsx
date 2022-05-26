@@ -30,6 +30,7 @@ import {
 } from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/bsaAnalysisApi";
 import $ from "jquery";
+import { attr } from "highcharts";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -48,9 +49,9 @@ class MutationSpectrum extends Component {
         rect_width: 450
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
-        main_title_size: 12,
+        main_title: "SNP突变频谱分布图",
+        main_title_font: "SimSun",
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -327,7 +328,8 @@ class MutationSpectrum extends Component {
       .text(themeSet.main_title)
       .attr("font-size", themeSet.main_title_size)
       .attr("font-family", themeSet.main_title_font)
-      .attr("fill", themeSet.main_title_color);
+      .attr("fill", themeSet.main_title_color)
+      .attr("font-weight", 600);
 
     svg
       .append("g")
@@ -684,7 +686,7 @@ class MutationSpectrum extends Component {
     let xml_obj = this.getXml();
     handleFetchPostJson("transformer/svg", {
       source: xml_obj.xml,
-      prefix: "突变频谱",
+      prefix: "SNP突变频谱分析",
       type: type,
       size: [xml_obj.width, xml_obj.height]
     })
@@ -775,7 +777,7 @@ class MutationSpectrum extends Component {
         />
         <BsaHeaderComponent
           firstTitle="SNP检测"
-          secondTitle="突变频谱"
+          secondTitle="SNP突变频谱分析"
           monitoringCallback={this.monitoringCallback}
         />
         <div className="analysis-process-content">
@@ -903,6 +905,8 @@ class MutationSpectrum extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_font="main_title_font"
@@ -1003,7 +1007,7 @@ class MutationSpectrum extends Component {
                         <TitleModalComponent
                           modalTitle="标题样式"
                           bg_color={legendSet.legend_title_color}
-                          color_button="color-button-legendSet-title"
+                          color_button="color-button-legend-title"
                           title="legend_title"
                           title_font="legend_title_font"
                           title_size="legend_title_size"

@@ -54,12 +54,12 @@ class InDelLengthDistribution extends Component {
         add_grid: true,
         line_color: "#1759e8",
         color_name: "first_color",
-        bar_padding: 0.8
+        bar_padding: 0.1
       },
       themeSet: {
-        main_title: "",
-        main_title_font: "Arial",
-        main_title_size: 12,
+        main_title: "群体 InDel 的长度分布图",
+        main_title_font: "SimSun",
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -248,12 +248,13 @@ class InDelLengthDistribution extends Component {
         style: {
           color: themeSet.main_title_color,
           fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
+          fontFamily: themeSet.main_title_font,
+          fontWeight: 600
         }
       },
       xAxis: {
         type: "category",
-        tickInterval: 10,
+        tickInterval: 5,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -369,7 +370,8 @@ class InDelLengthDistribution extends Component {
           style: {
             fontSize: themeSet.main_title_size,
             fontFamily: themeSet.main_title_font,
-            color: themeSet.main_title_color
+            color: themeSet.main_title_color,
+            fontWeight: 600
           }
         }
       });
@@ -718,7 +720,7 @@ class InDelLengthDistribution extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="InDel长度分布"
+                    title="群体 InDel 的长度统计结果"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -817,7 +819,7 @@ class InDelLengthDistribution extends Component {
                           <SelectComponent
                             labelName="条形间距"
                             selectOptionsArr={[
-                              0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8
+                              0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8
                             ]}
                             value={chartSet.bar_padding}
                             selectChartChange={value =>
@@ -840,6 +842,8 @@ class InDelLengthDistribution extends Component {
                         <TitleModalComponent
                           modalTitle="主标题样式"
                           bg_color={themeSet.main_title_color}
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           color_button="color-button"
                           title="main_title"
                           title_font="main_title_font"

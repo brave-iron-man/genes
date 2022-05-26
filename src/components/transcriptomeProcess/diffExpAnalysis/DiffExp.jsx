@@ -409,7 +409,6 @@ class DiffExp extends Component {
           }
         );
         if (compare_name) {
-          console.log(compare_name, this.state);
           this.getMethod(other, resource.compare_name);
         }
       } else {

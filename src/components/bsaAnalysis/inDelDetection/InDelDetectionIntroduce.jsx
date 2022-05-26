@@ -29,7 +29,7 @@ const SNPdetectionIntroduce = () => {
               位点进行过滤，过滤标准如下：
             </div>
             <div>(1) Fisher Test of Strand Bias(FS)≤200；</div>
-            <div>(2) Read depth（DP）&gtl;4;</div>
+            <div>(2) Read depth（DP）≥4;</div>
             <div>(3) Quality Depth (QD)≥2；</div>
             <div>(4) ReadPosRankSum ≥ -20；</div>
             <div>(5) 去除有缺失的位点。</div>
@@ -44,7 +44,7 @@ const SNPdetectionIntroduce = () => {
           <div className="introduce-content">
             <div>
               为了定位目标性状，每组性状相关样本一起call
-              群体INDEL，经过上面条件的过滤对最终得到群体SNP在每个样本中的数目，并进行INDEL的长度的分布分析。
+              群体INDEL，经过上面条件的过滤对最终得到群体InDel在每个样本中的数目，并进行INDEL的长度的分布分析。
             </div>
           </div>
         </div>

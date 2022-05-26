@@ -55,7 +55,9 @@ class TargetSitePrimer extends Component {
       set_param: {
         base_record: "origin",
         type: "snps"
-      }
+      },
+      reSetTask: false,
+      reRecord: false
     };
   }
 
@@ -78,11 +80,27 @@ class TargetSitePrimer extends Component {
     }
   }
 
-  monitoringCallback = value => {
-    this.setState({
-      rnumber: value
-    });
-    this.getData(value);
+  monitoringCallback = (value, type) => {
+    if (type == "del") {
+      this.setState(
+        {
+          reRecord: true
+        },
+        () => {
+          this.setState({
+            reRecord: false
+          });
+        }
+      );
+      if (value == this.state.rnumber) {
+        this.getData("origin");
+      }
+    } else {
+      this.setState({
+        rnumber: value
+      });
+      this.getData(value);
+    }
   };
 
   recordSelect = value => {
@@ -94,9 +112,17 @@ class TargetSitePrimer extends Component {
   };
 
   deleteCallback = () => {
-    this.setState({
-      rnumber: "origin"
-    });
+    this.setState(
+      {
+        rnumber: "origin",
+        reSetTask: true
+      },
+      () => {
+        this.setState({
+          reSetTask: false
+        });
+      }
+    );
     this.getData("origin");
   };
 
@@ -152,10 +178,15 @@ class TargetSitePrimer extends Component {
       in_operation: true
     });
     handleFetchPostJson(`${api.targetSitePrimer}${project_id}`, {
-      jmap: set_param
+      jmap: set_param,
+      requestid: React.prototype.requestid
     }).then(res => {
       if (res.data.code === 2000) {
-        message.success("分析已提交请稍后查看！");
+        message.success(
+          res.data.message
+            ? res.data.message
+            : `分析任务已提交，请稍侯刷新，记录号为：${res.data.rnumber}`
+        );
         this.setState({
           in_operation: false
         });
@@ -218,7 +249,9 @@ class TargetSitePrimer extends Component {
       xls_url,
       set_param,
       rnumber,
-      record_list
+      record_list,
+      reSetTask,
+      reRecord
     } = this.state;
     return (
       <div className="analysis-container">
@@ -226,6 +259,7 @@ class TargetSitePrimer extends Component {
           firstTitle="候选区域分析"
           secondTitle="自定义候选区域引物设计"
           monitoringCallback={this.monitoringCallback}
+          reSetTask={reSetTask}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -253,7 +287,8 @@ class TargetSitePrimer extends Component {
                     rnumber: rnumber,
                     project_id: project_id,
                     recordSelect: this.recordSelect,
-                    deleteCallback: this.deleteCallback
+                    deleteCallback: this.deleteCallback,
+                    reRecord: reRecord
                   }}
                 />
                 <div className="project-overview left-process-overview">

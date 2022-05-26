@@ -99,9 +99,9 @@ class ComparisonDepth extends Component {
         lineShape: "Solid"
       },
       themeSet: {
-        main_title: "",
+        main_title: "测序深度分布图", //测序覆盖度分布图
         main_title_font: "Arial",
-        main_title_size: 12,
+        main_title_size: 16,
         main_title_color: "#000000"
       },
       xAxisSet: {
@@ -130,7 +130,7 @@ class ComparisonDepth extends Component {
       selectArr: [],
       categories: [],
       plot_data: [],
-      drawType: "cum", //hist
+      drawType: "hist", //hist
       originData: {},
       searchValue: "",
       plainOptions: [],
@@ -196,6 +196,12 @@ class ComparisonDepth extends Component {
     });
     let selectArr = [];
     selectArr = Object.keys(plot_data);
+    const themeSet = this.state.themeSet;
+    if (value == "hist") {
+      themeSet.main_title = "测序深度分布图";
+    } else {
+      themeSet.main_title = "测序覆盖度分布图";
+    }
     this.setState(
       {
         plot_data: plot_data,
@@ -262,7 +268,7 @@ class ComparisonDepth extends Component {
     } = this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
-        type: drawType == "cum" ? "column" : "line"
+        type: drawType == "hist" ? "column" : "line"
       },
       colors: [chartSet.line_color],
       credits: { enabled: false },
@@ -274,7 +280,8 @@ class ComparisonDepth extends Component {
         style: {
           color: themeSet.main_title_color,
           fontSize: themeSet.main_title_size,
-          fontFamily: themeSet.main_title_font
+          fontFamily: themeSet.main_title_font,
+          fontWeight: 600
         }
       },
       xAxis: {
@@ -304,7 +311,7 @@ class ComparisonDepth extends Component {
       },
       yAxis: {
         min: 0,
-        max: drawType == "cum" ? null : 1,
+        max: drawType == "hist" ? null : 1,
         title: {
           text: yAxisSet.y_title,
           style: {
@@ -396,7 +403,8 @@ class ComparisonDepth extends Component {
           style: {
             fontSize: themeSet.main_title_size,
             fontFamily: themeSet.main_title_font,
-            color: themeSet.main_title_color
+            color: themeSet.main_title_color,
+            fontWeight: 600
           }
         }
       });
@@ -585,13 +593,13 @@ class ComparisonDepth extends Component {
     const params = {
       project_info: {
         project_id: project_id,
-        record_id: selectValue,
+        record_id: "origin",
         chapter: longChapter.comparisonDepth
       },
       analysis_type: "bsa",
       args_info: {
         source: xml_obj.xml,
-        prefix: "comparisonDepth" + drawType,
+        prefix: "comparisonDepth_" + drawType + "_" + selectValue,
         size: [xml_obj.width, xml_obj.height]
       },
       method: "add_svg"
@@ -666,17 +674,17 @@ class ComparisonDepth extends Component {
                     value={this.state.drawType}
                     onChange={this.onDrawChange}
                     style={{
-                      width: "120px",
+                      width: "160px",
                       position: "absolute",
                       top: "63px",
                       left: "250px"
                     }}
                   >
-                    <Option key="cum" value="cum">
-                      直方图
-                    </Option>
                     <Option key="hist" value="hist">
-                      累积分布图
+                      测序深度分布图
+                    </Option>
+                    <Option key="cum" value="cum">
+                      测序覆盖度分布图
                     </Option>
                   </Select>
                 </div>
@@ -713,7 +721,7 @@ class ComparisonDepth extends Component {
               >
                 <div className="project-overview left-process-overview">
                   <TableTitleComponent
-                    title="比对深度和覆盖度结果统计"
+                    title="样品比对测序深度和覆盖度结果统计表"
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
@@ -842,6 +850,8 @@ class ComparisonDepth extends Component {
                           title="main_title"
                           title_font="main_title_font"
                           title_size="main_title_size"
+                          isValue={true}
+                          inputValue={themeSet.main_title}
                           inputChartChange={(value, key) => {
                             this.formValueChange(value, key, "themeSet");
                           }}

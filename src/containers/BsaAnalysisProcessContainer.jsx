@@ -4,6 +4,7 @@ import LeftNavBack from "../components/common/LeftNavBack";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
 import BsaAnalysisProcessRouter from "../routers/BsaAnalysisProcessRouter";
 import { BsaAnalysisProcessRouters } from "../utils/routes-config.js";
+import { storageFn } from "../utils/utils";
 import "../style/colpick.less";
 import "jquery-colpick";
 import "../style/analysisCommon";
@@ -15,9 +16,32 @@ class BsaAnalysisProcessContainer extends Component {
   constructor(props) {
     super(props);
     this.state = {};
+    this.timeOut = null;
   }
 
   componentDidMount() {
+    let url = `wss://${
+      window.location.origin.split("//")[1] == "localhost:3000"
+        ? "www.genescloud.cn:9090"
+        : window.location.origin.split("//")[1]
+    }/ws/bsa/connect`;
+    React.prototype = {};
+    React.prototype.requestid = storageFn("token").split(".")[2];
+    React.prototype.webSocket = new WebSocket(url);
+    React.prototype.webSocket.οnerrοr = () => {
+      React.prototype.webSocket = new WebSocket(url);
+      this.timeOut = setTimeout(() => {
+        React.prototype.webSocket.send(
+          '{"requestid":' + '"' + storageFn("token").split(".")[2] + '"' + "}"
+        );
+      }, 500);
+    };
+    this.timeOut = setTimeout(() => {
+      React.prototype.webSocket.send(
+        '{"requestid":' + '"' + storageFn("token").split(".")[2] + '"' + "}"
+      );
+    }, 500);
+
     const hiddenProperty =
       "hidden" in document
         ? "hidden"
@@ -37,6 +61,10 @@ class BsaAnalysisProcessContainer extends Component {
       }
     };
     document.addEventListener(visibilityChangeEvent, onVisibilityChange);
+  }
+
+  componentWillUnmount() {
+    React.prototype.webSocket.close();
   }
 
   render() {
@@ -60,7 +88,7 @@ class BsaAnalysisProcessContainer extends Component {
           className="backend-center analysis-process-container"
           style={{ background: "rgba(245, 245, 245, 1" }}
         >
-          <BsaAnalysisProcessRouter />
+          <BsaAnalysisProcessRouter webSocket={this.webSocket} />
         </div>
         <LeftFloatBox
           qrcode={true}
