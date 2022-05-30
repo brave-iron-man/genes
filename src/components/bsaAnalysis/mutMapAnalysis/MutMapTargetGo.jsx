@@ -1456,8 +1456,8 @@ class MutMapTargetGo extends Component {
     ).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.go_data.json_data;
-        if (plot_data.message) {
-          message.warning(plot_data.message);
+        if (plot_data.messages) {
+          message.warning(plot_data.messages);
         }
         const xls_table = res.data.go_data.xls_table;
         const table_data = xls_table.show_data || [];
@@ -1498,7 +1498,7 @@ class MutMapTargetGo extends Component {
             Pvalue: Pvalue,
             number: number,
             rich: rich,
-            isError: plot_data.message ? true : false
+            isError: plot_data.messages ? true : false
           },
           () => {
             this.setState({

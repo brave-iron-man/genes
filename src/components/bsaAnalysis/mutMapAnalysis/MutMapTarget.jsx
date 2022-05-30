@@ -144,6 +144,7 @@ class MutMapTarget extends Component {
   getDetails = rnumber => {
     const { project_id } = this.state;
     getAnalysisDetails(project_id, rnumber, response => {
+      response.p1tag = response.p1tag == null ? "无" : response.p1tag;
       this.setState({
         other_param: response
       });

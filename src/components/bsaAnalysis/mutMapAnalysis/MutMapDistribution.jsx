@@ -46,7 +46,7 @@ class MutMapDistribution extends Component {
         step: 0
       },
       other_param: {
-        p1tag: "",
+        p1tag: "无",
         f2tag: "",
         depth1: 5,
         depth2: 5
@@ -105,6 +105,7 @@ class MutMapDistribution extends Component {
   getDetails = rnumber => {
     const { project_id } = this.state;
     getAnalysisDetails(project_id, rnumber, response => {
+      response.p1tag = response.p1tag == null ? "无" : response.p1tag;
       this.setState({
         other_param: response
       });
