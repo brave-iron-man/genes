@@ -145,10 +145,6 @@ class SNPindexCalculation extends Component {
           f_type = group_info.f_type;
         p_type.unshift("无");
         let new_set_param = Object.assign(set_param, jmap);
-        if (rnumber == "origin") {
-          new_set_param.depth1 = 5;
-          new_set_param.depth2 = 5;
-        }
         this.setState(
           {
             xls_url: expre_file.down_link || "",

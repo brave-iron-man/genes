@@ -68,10 +68,6 @@ class SNPindexDistribution extends Component {
         depth1: 5,
         depth2: 5
       },
-      origin_param: {
-        depth1: 5,
-        depth2: 5
-      },
       record_list: [],
       checkedList: [],
       snp_index_file: {},
@@ -124,13 +120,12 @@ class SNPindexDistribution extends Component {
   };
 
   getDetails = rnumber => {
-    const { project_id, origin_param } = this.state;
+    const { project_id } = this.state;
     getAnalysisDetails(project_id, rnumber, response => {
       response.p1tag = response.p1tag == null ? "无" : response.p1tag;
       response.p2tag = response.p2tag == null ? "无" : response.p2tag;
       this.setState({
-        other_param:
-          rnumber == "origin" ? Object.assign(origin_param, response) : response
+        other_param: response
       });
     });
   };
