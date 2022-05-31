@@ -803,7 +803,7 @@ class ComparisonDepth extends Component {
                               )
                             }
                           />
-                          {drawType == "hist" && (
+                          {drawType == "cum" && (
                             <div>
                               <SelectComponent
                                 labelName="线条宽度"
