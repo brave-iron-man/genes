@@ -756,8 +756,8 @@ class BsaPrintPreview extends React.Component {
                     实验建库流程
                   </h3>
                   <div className="details-contents-body">
-                    <p>概述</p>
-                    <p>
+                    <p style={{ fontWeight: 600, fontSize: 16 }}>概述</p>
+                    <p style={{ textIndent: "2em" }}>
                       从DNA提取到上机测序，需要严谨、可靠的样本检测、质控流程，在每一环节都对样本质量严格控制，才能确保测序数据的真实可信。
                     </p>
                     <div className="image-container">
@@ -765,49 +765,75 @@ class BsaPrintPreview extends React.Component {
                         src={require("../../image/database_bsa_process.png")}
                         alt=""
                       />
-                      <p>实验建库流程图</p>
+                      <p style={{ marginTop: "10px" }}>实验建库流程图</p>
                     </div>
-                    <p>基因组总DNA提取</p>
-                    <p>
+                    <p
+                      style={{
+                        fontWeight: 600,
+                        fontSize: 16,
+                        marginTop: "10px"
+                      }}
+                    >
+                      基因组总DNA提取
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
                       对于各种不同来源的基因组样本，根据过往项目经验，选用最合适的基因组总DNA提取方法，并通过0.8%琼脂糖凝胶电泳检测DNA提取质量，同时采用紫外分光光度计对DNA进行定量。
                     </p>
-                    <p>测序文库制备</p>
-                    <p>
+                    <p
+                      style={{
+                        fontWeight: 600,
+                        fontSize: 16,
+                        marginTop: "10px"
+                      }}
+                    >
+                      测序文库制备
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
                       以Illumina NovaSeq测序为例，采用Illumina公司的TruSeq DNA PCR-free prep kit试剂的标准建库流程制备测序文库。
                     </p>
-                    <p>
+                    <p style={{ textIndent: "2em" }}>
                       1) 首先对提取的DNA采用超声随机打断，进行序列末端修复，通过试剂盒中的End Repair Mix2切除DNA序列5’端的突出碱基，同时添加一个磷酸基团、补齐3’端的缺失碱基；
                     </p>
-                    <p>
+                    <p style={{ textIndent: "2em" }}>
                       2) 在DNA序列的3’端添加A碱基以防止DNA片段自连，同时保证目标序列能与测序接头相连（测序接头3’端有一个突出的T碱基）；
                     </p>
-                    <p>
+                    <p style={{ textIndent: "2em" }}>
                       3) 在序列5’端添加含有文库特异性标签（即Index序列）的测序接头，使DNA分子能被固定在Flow Cell上；
                     </p>
-                    <p>
+                    <p style={{ textIndent: "2em" }}>
                       4) 采用BECKMAN AMPure XP Beads，通过磁珠筛选去除接头自连片段，纯化添加接头后的文库体系；
                     </p>
-                    <p>
+                    <p style={{ textIndent: "2em" }}>
                       5) 对上述连上接头的DNA片段进行PCR扩增，从而富集测序文库模板，并采用BECKMAN AMPure XP Beads再次纯化文库富集产物；
                     </p>
-                    <p>
+                    <p style={{ textIndent: "2em" }}>
                       6) 通过2%琼脂糖凝胶电泳，对文库做最终的片段选择与纯化。文库插入片段在~450bp。
                     </p>
-                    <p>上机进行高通量测序</p>
-                    <p>
+                    <p
+                      style={{
+                        fontWeight: 600,
+                        fontSize: 16,
+                        marginTop: "10px"
+                      }}
+                    >
+                      上机进行高通量测序
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
                       1) 上机测序前，需要先对文库在Agilent
                       Bioanalyzer上进行质检，采用Agilent High Sensitivity DNA
                       Kit。合格的文库有且只有单一的峰，且无接头二聚体。
                     </p>
-                    <p>
+                    <p style={{ textIndent: "2em" }}>
                       2) 之后，采用Quant-iT PicoGreen dsDNA Assay Kit在Promega
                       QuantiFluor荧光定量系统上对文库进行定量，合格的文库浓度应在2nM以上。
                     </p>
-                    <p>
+                    <p style={{ textIndent: "2em" }}>
                       3)
                       将合格的各上机测序文库（Index序列不可重复）梯度稀释后，根据所需测序量按相应比例混合，并经NaOH变性为单链进行上机测序；
                     </p>
-                    <p>4) 使用NovaSeq测序仪进行2×150bp的双端测序。</p>
+                    <p style={{ textIndent: "2em" }}>
+                      4) 使用NovaSeq测序仪进行2×150bp的双端测序。
+                    </p>
                   </div>
                 </div>
                 <div className="details-contents">
