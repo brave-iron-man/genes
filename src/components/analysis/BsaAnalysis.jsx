@@ -12,23 +12,23 @@ const { TabPane } = Tabs;
 // 结果示例
 const result = [
   {
-    title: "SNPSNP突变碱基偏好性分析分布图",
+    title: "SNP碱基偏好性分布图",
     img: require("./../../image/snp_image.png")
   },
   {
-    title: "SNP染色体分布图",
+    title: "SNP在染色体上的分布图",
     img: require("./../../image/snpColorBody_image.png")
   },
   {
-    title: "SNPSNP突变频谱分析图",
+    title: "SNP碱基突变频谱图",
     img: require("./../../image/snp_image2.png")
   },
   {
-    title: "SNPindex定位结果图",
+    title: "SNPindex定位结果染色体分布图",
     img: require("./../../image/snpIndex_image.png")
   },
   {
-    title: "SNPindex Circos图",
+    title: "SNPindex定位结果Circos图",
     img: require("./../../image/circos_image.png")
   },
   {
@@ -168,7 +168,7 @@ class BsaAnalysis extends Component {
         </header>
         <section className="da-section">
           <img
-            src={require("../../image/BSAanalyze.png")} //this.state.analysis && this.state.analysis.app_image}
+            src={this.state.analysis && this.state.analysis.app_image}
             className="da-section-img"
           />
           <ul className="da-section-ul">

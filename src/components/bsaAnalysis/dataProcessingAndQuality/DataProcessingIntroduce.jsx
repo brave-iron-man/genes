@@ -20,8 +20,8 @@ const DataProcessingIntroduce = () => {
           <div className="introduce-content">
             <div>
               样品经过上机测序，得到图像文件，由测序平台自带软件进行转化，生成 FASTQ 的原始数据（Raw
-              Data），即下机数据。我们对每个样品的下机数据（Raw
-              Data）分别进行统计，包括样品名、 Q30 、模糊碱基所占百分比、以及
+              Data），即下机原始数据。我们对每个样品的下机数据（Raw
+              Data）分别进行统计，包括样品名、 GC含量 、模糊碱基所占百分比、以及
               Q20(%) 和 Q30(%) 。
             </div>
           </div>

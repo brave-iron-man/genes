@@ -40,7 +40,7 @@ const EDAnalysisIntroduce = () => {
           </div>
           <div className="introduce-content">
             <div>
-              为直观反映子代ED值在染色体上的分布情况，对SNP和Indel的ED4值在染色体上的分布分别进行作图。以参考基因组的位置为横坐标，ED4作为纵坐标作图。
+              为直观反映子代ED值在染色体上的分布情况，对SNP和InDel的ED值的N次方在染色体上的分布分别进行作图。以参考基因组的位置为横坐标，ED值的N次方作为纵坐标作图。
             </div>
           </div>
         </div>
