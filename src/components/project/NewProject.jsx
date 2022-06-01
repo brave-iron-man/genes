@@ -76,12 +76,14 @@ const supportArr =
   location.origin === "https://www.genescloud.cn"
     ? [
         { name: "多样性技术支持", value: "md_support" },
-        { name: "转录组技术支持", value: "trans_support" }
+        { name: "转录组技术支持", value: "trans_support" },
+        { name: "基因组技术支持", value: "genome_support" }
       ]
     : [
         { name: "多样性测试技术支持", value: "mdexp_support" },
         { name: "开发测试技术支持", value: "test_support" },
-        { name: "转录组测试技术支持", value: "trexp_support" }
+        { name: "转录组测试技术支持", value: "trexp_support" },
+        { name: "基因组测试技术支持", value: "gexp_support" }
       ];
 const arr = [
   {
@@ -187,7 +189,8 @@ const auditObj = {
     { name: "王杰" }
     // { name: "焦秋实" },
     // { name: "康兴宇" }
-  ]
+  ],
+  BS: [{ name: "张林君" }]
 };
 const NewProject = props => {
   const state = props.location.state;
@@ -213,9 +216,8 @@ const NewProject = props => {
 
   const [proArr, setProArr] = useState([]);
   const [tecArr, setTecArr] = useState([]);
-  const [opeArr, setOpeArr] = useState(
-    state.type === "editor" ? auditObj[state.product_en_class] : []
-  );
+  // const [auditObj, setAuditArr] = useState([]);
+  const [opeArr, setOpeArr] = useState([]);
 
   const [project, setProject] = useState(
     state.type === "editor" ? state.project_name : ""
@@ -256,7 +258,7 @@ const NewProject = props => {
           setGroup(res.data.content[0].en_name);
           if (state.type === "new") {
             setProduct(res.data.content[0].name);
-            setOpeArr(auditObj[res.data.content[0].en_name]);
+            // setOpeArr(auditObj[res.data.content[0].en_name]);
           }
         }
       })
@@ -268,7 +270,10 @@ const NewProject = props => {
     handleFetchPost(api.tech_support, { group: group })
       .then(res => {
         if (res.data.code === 2000) {
-          setTecArr(res.data.content);
+          // console.log(res.data);
+          // return false;
+          setTecArr(res.data.support);
+          setOpeArr(res.data.operator);
           // setTechnique(res.data.content[0].support);
         }
       })
@@ -302,7 +307,7 @@ const NewProject = props => {
         return val.name === value;
       });
       setGroup(proArr[index].en_name);
-      setOpeArr(auditObj[proArr[index].en_name]);
+      // setOpeArr(auditObj[proArr[index].en_name]);
     } else if (type === "account") {
       setAccErr("");
       setAccount(value);

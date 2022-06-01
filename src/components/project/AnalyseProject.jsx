@@ -33,7 +33,7 @@ const shareStatus = {
   sharing: "分享中"
 };
 
-const contractId = ["TRDEMO20200", "MbDEMO20200"];
+const contractId = ["TRDEMO20200", "MbDEMO20200", 'BSDEMO20220'];
 
 const shareColor = {
   分享成功: "success-color",
@@ -540,6 +540,9 @@ export default class AnalyseProject extends Component {
               val.analysis_project_class.analysis_apply_name ===
               "真核有参转录组分析"
                 ? "transcriptome"
+                : val.analysis_project_class.analysis_apply_name ===
+                  "BSA性状定位分析"
+                ? "bsaAnalysis"
                 : "inner"
             }/${val.analysis_project_id}`}
             // onClick={() =>
@@ -978,7 +981,9 @@ export default class AnalyseProject extends Component {
         project_id: val.analysis_project_id,
         dataSource: val.analysis_project_datasource,
         project_state:
-          type === "common" || type === "com_transcriptome"
+          type === "common" ||
+          type === "com_transcriptome" ||
+          type === "com_bsaAnalysis"
             ? "successed"
             : status(val.analysis_project_state).alias,
         img: val.analysis_project_class.applysis_apply_pngpath
@@ -1033,6 +1038,9 @@ export default class AnalyseProject extends Component {
               item.analysis_project_class.analysis_apply_name ===
               "微生物群落多样性组成谱分析"
                 ? "common"
+                : item.analysis_project_class.analysis_apply_name ===
+                  "BSA性状定位分析"
+                ? "com_bsaAnalysis"
                 : "com_transcriptome"
             }/${item.analysis_project_id}`}
             className="plot-project-id"

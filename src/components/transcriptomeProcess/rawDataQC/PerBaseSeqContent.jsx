@@ -123,7 +123,7 @@ class PerBaseSeqContent extends Component {
         x_text_size: 12,
         x_text_font: "Arial",
         x_text_color: "#000000",
-        x_text_rotate: "90"
+        x_text_rotate: -45
       },
       yAxisSet: {
         y_title: "",
@@ -330,7 +330,7 @@ class PerBaseSeqContent extends Component {
           style: {
             color: yAxisSet.y_title_color,
             fontSize: yAxisSet.y_title_size,
-            fontFamily: yAxisSet.y_text_font
+            fontFamily: yAxisSet.y_title_font
           }
         },
         labels: {
@@ -554,7 +554,7 @@ class PerBaseSeqContent extends Component {
         title: {
           style: {
             fontSize: yAxisSet.y_title_size,
-            fontFamily: yAxisSet.y_text_font
+            fontFamily: yAxisSet.y_title_font
           }
         },
         labels: {
@@ -1046,6 +1046,9 @@ class PerBaseSeqContent extends Component {
                           color_button={"color-button-xAxis-text"}
                           type="tag"
                           isRotate={true}
+                          isOtherRotate={[
+                            -90, -60, -45, -30, 0, 30, 45, 60, 90
+                          ]}
                           rotateValue={xAxisSet.x_text_rotate}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}

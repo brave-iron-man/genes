@@ -1,0 +1,123 @@
+.bsa-record-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  .left-record-container {
+    display: flex;
+    align-items: center;
+    .title {
+      font-size: 15px;
+      color: rgba(0, 0, 0, 0.6);
+      font-family: PingFang;
+    }
+    .record-input-container {
+      .ant-select {
+        width: 145px;
+      }
+    }
+  }
+  .right-reload-download-container {
+    .sync-container {
+      font-size: 18px;
+      margin-right: 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 2px;
+      background: rgb(240, 240, 240);
+    }
+  }
+}
+
+.bsa-set-container {
+  padding-left: 10px;
+  margin-bottom: 30px;
+  margin-top: 20px;
+  .detail-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    .left-title {
+      font-size: 14px;
+      font-family: "PingFang";
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.4);
+      text-align: left;
+      width: 130px;
+      display: inline-block;
+    }
+    .right-select {
+      .ant-select {
+        width: 240px;
+      }
+      .ant-input {
+        width: 240px;
+      }
+      .ant-radio-group {
+        width: 250px;
+        .ant-radio-wrapper {
+          margin-right: 6px;
+        }
+      }
+    }
+  }
+  .bsa-sort-container {
+    display: flex;
+    margin-bottom: 20px;
+    .left-name {
+      font-size: 14px;
+      font-family: "PingFang";
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.4);
+      text-align: left;
+      width: 130px;
+      display: inline-block;
+    }
+    .right-sort {
+      border: 1px solid #ddd;
+      height: 150px;
+      padding: 10px;
+      overflow: auto;
+      width: 240px;
+      border-radius: 10px;
+    }
+  }
+}
+
+.bsa-button-container {
+  width: 99%;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 30px;
+  margin-top: 20px;
+  .bsa-form-content-button {
+    cursor: pointer;
+    width: 86px;
+    height: 36px;
+    background: linear-gradient(
+      270deg,
+      rgba(0, 92, 255, 1) 0%,
+      rgba(20, 191, 255, 1) 100%
+    );
+    border-radius: 2px;
+    text-align: center;
+    font-size: 14px;
+    font-family: "PingFang";
+    font-weight: bold;
+    color: rgba(255, 255, 255, 1);
+    line-height: 36px;
+  }
+}
+
+.bsa-set-input-error {
+  .err-container {
+    color: red;
+    padding-left: 130px;
+    position: relative;
+    top: -10px;
+  }
+}

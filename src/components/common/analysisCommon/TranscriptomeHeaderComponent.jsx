@@ -9,12 +9,13 @@ class TranscriptomeHeaderComponent extends React.Component {
   presentationClick = () => {
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
-      `/transPrintPreview?project_id=${store.getState().transcriptome
-        .transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data
-          .project_id}&type=${store.getState().transcriptome
-        .transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.type}`,
+      `/transPrintPreview?project_id=${
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.project_id
+      }&type=${
+        store.getState().transcriptome.transcriptome_data &&
+        store.getState().transcriptome.transcriptome_data.type
+      }`,
       "_blank"
     );
   };
@@ -34,6 +35,7 @@ class TranscriptomeHeaderComponent extends React.Component {
               project_id={this.props.project_id}
             />
           </div>
+
           <Popover content="结果目录">
             <div
               className="presentation-button-result"

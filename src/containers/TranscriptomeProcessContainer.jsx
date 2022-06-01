@@ -56,15 +56,12 @@ class TranscriptomeProcessContainer extends Component {
           />
         </div>
         {/* 中间内容 */}
-        {/* <div className="tp-container-center"> */}
         <div
           className="backend-center analysis-process-container"
-          // className="tpc-center-content analysis-process-container"
           style={{ background: "rgba(245, 245, 245, 1" }}
         >
           <TranscriptomeProcessRouter />
         </div>
-        {/* </div> */}
         <GlobalIntelligentAnalysis
           project_id={
             this.props.location.state && this.props.location.state.project_id
@@ -77,11 +74,11 @@ class TranscriptomeProcessContainer extends Component {
           boxStyle={{ right: 20, bottom: 50 }}
           feedbackStyle={{
             width: 40,
-            height: 40,
+            height: 40
           }}
           subFeedbackStyle={{ fontSize: 24 }}
           fdTooltipStyle={{
-            right: 44,
+            right: 44
           }}
         />
       </div>

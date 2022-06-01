@@ -30,31 +30,6 @@ const backendRoutes = [
       }
     ]
   },
-  // {
-  //   path: "/applyWrap",
-  //   name: "应用中心",
-  //   key: "applyWrap",
-  //   childRoutes: [
-  //     {
-  //       path: "/drawTool",
-  //       name: "云图汇",
-  //       key: "drawTool",
-  //       selected: false
-  //     },
-  //     {
-  //       path: "/analysisProcess",
-  //       name: "云分析",
-  //       key: "analysisProcess",
-  //       selected: false
-  //     },
-  //     {
-  //       path: "/genecollege",
-  //       name: "云学院",
-  //       key: "genecollege",
-  //       selected: false
-  //     }
-  //   ]
-  // },
   {
     path: "/mailWrap",
     name: "消息中心",
@@ -158,6 +133,395 @@ const AnalysisRoutes = [
     key: "transcriptome",
     icon: "icon-transcription",
     selected: false
+  },
+  {
+    path: "/bsaAnalysis",
+    name: "BSA性状定位分析",
+    key: "bsaAnalysis",
+    icon_symbol: "icon-BSA",
+    selected: false
+  }
+];
+
+const BsaAnalysisProcessRouters = [
+  {
+    path: "/bsaAnalysisOverview",
+    name: "项目概况",
+    key: "bsaAnalysisOverview",
+    icon: "icon-project-overview",
+    selected: false
+  },
+  {
+    path: "/dataProcessing",
+    name: "数据整理与质控",
+    key: "dataProcessing",
+    icon: "icon-qc",
+    childRoutes: [
+      {
+        path: "/dataProcessingIntroduce",
+        name: "分析介绍",
+        key: "dataProcessingIntroduce",
+        selected: false
+      },
+      {
+        path: "/dataSorting",
+        name: "数据整理",
+        key: "dataSorting",
+        selected: false
+      },
+      {
+        path: "/dataFiltering",
+        name: "数据过滤",
+        key: "dataFiltering",
+        selected: false
+      },
+      {
+        path: "/baseMassDistribution",
+        name: "碱基平均质量分布",
+        key: "baseMassDistribution",
+        selected: false
+      },
+      {
+        path: "/baseErrorRateDistribution",
+        name: "碱基平均错误率分布",
+        key: "baseErrorRateDistribution",
+        selected: false
+      },
+      {
+        path: "/baseContentDistribution",
+        name: "碱基含量分布",
+        key: "baseContentDistribution",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/comparativeAnalysis",
+    name: "比对分析",
+    key: "comparativeAnalysis",
+    icon: "icon-comparison",
+    childRoutes: [
+      {
+        path: "/comparativeAnalysisIntroduce",
+        name: "分析介绍",
+        key: "comparativeAnalysisIntroduce",
+        selected: false
+      },
+      {
+        path: "/genomeSorting",
+        name: "参考基因组整理",
+        key: "genomeSorting",
+        selected: false
+      },
+      {
+        path: "/comparisonResultStatistics",
+        name: "比对结果统计",
+        key: "comparisonResultStatistics",
+        selected: false
+      },
+      {
+        path: "/comparisonDepth",
+        name: "比对深度和覆盖度结果统计",
+        key: "comparisonDepth",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/snpDetection",
+    name: "SNP检测",
+    key: "snpDetection",
+    icon: "icon-SNP",
+    childRoutes: [
+      {
+        path: "/SNPdetectionIntroduce",
+        name: "分析介绍",
+        key: "SNPdetectionIntroduce",
+        selected: false
+      },
+      {
+        path: "/SNPdetectionAndStatistics",
+        name: "SNP检测及统计",
+        key: "SNPdetectionAndStatistics",
+        selected: false
+      },
+      {
+        path: "/SNPcolorBody",
+        name: "SNP染色体上的分布",
+        key: "SNPcolorBody",
+        selected: false
+      },
+      {
+        path: "/basePreference",
+        name: "SNP突变碱基偏好性分析",
+        key: "basePreference",
+        selected: false
+      },
+      {
+        path: "/mutationSpectrum",
+        name: "SNP突变频谱分析",
+        key: "mutationSpectrum",
+        selected: false
+      },
+      {
+        path: "/SNPnotes",
+        name: "SNP注释及结果统计",
+        key: "SNPnotes",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/inDelDetection",
+    name: "InDel检测",
+    key: "inDelDetection",
+    icon: "icon-INdel",
+    childRoutes: [
+      {
+        path: "/inDelDetectionIntroduce",
+        name: "分析介绍",
+        key: "inDelDetectionIntroduce",
+        selected: false
+      },
+      {
+        path: "/inDelDetectionAndStatistics",
+        name: "InDel检测及统计",
+        key: "inDelDetectionAndStatistics",
+        selected: false
+      },
+      {
+        path: "/inDelLengthDistribution",
+        name: "InDel长度分布",
+        key: "inDelLengthDistribution",
+        selected: false
+      },
+      {
+        path: "/inDelnotes",
+        name: "InDel注释及结果统计",
+        key: "inDelnotes",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/snpIndexAnalysis",
+    name: "SNPindex分析",
+    key: "snpIndexAnalysis",
+    icon: "icon-SNPindex",
+    childRoutes: [
+      {
+        path: "/snpIndexIntroduce",
+        name: "分析介绍",
+        key: "snpIndexIntroduce",
+        selected: false
+      },
+      {
+        path: "/snpIndexCalculation",
+        name: "SNPindex计算",
+        key: "snpIndexCalculation",
+        selected: false
+      },
+      {
+        path: "/snpIndexDistribution",
+        name: "SNPindex分析",
+        key: "snpIndexDistribution",
+        selected: false
+      },
+      {
+        path: "/regionalAnalysisOfTargetTraits",
+        name: "目标性状区域分析",
+        key: "regionalAnalysisOfTargetTraits",
+        selected: false
+      },
+      {
+        path: "/targetRegionGeneGo",
+        name: "目标区域GO富集分析",
+        key: "targetRegionGeneGo",
+        selected: false
+      },
+      {
+        path: "/targetRegionGeneKegg",
+        name: "目标区域KEGG富集分析",
+        key: "targetRegionGeneKegg",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/edAnalysis",
+    name: "ED分析",
+    key: "edAnalysis",
+    icon: "icon-ED",
+    childRoutes: [
+      {
+        path: "/edAnalysisIntroduce",
+        name: "分析介绍",
+        key: "edAnalysisIntroduce",
+        selected: false
+      },
+      {
+        path: "/edCalculation",
+        name: "ED计算",
+        key: "edCalculation",
+        selected: false
+      },
+      {
+        path: "/edDistribution",
+        name: "ED分布",
+        key: "edDistribution",
+        selected: false
+      },
+      {
+        path: "/edTarget",
+        name: "目标性状区域分析",
+        key: "edTarget",
+        selected: false
+      },
+      {
+        path: "/edTargetGo",
+        name: "目标区域GO富集分析",
+        key: "edTargetGo",
+        selected: false
+      },
+      {
+        path: "/edTargetKegg",
+        name: "目标区域KEGG富集分析",
+        key: "edTargetKegg",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/gpsAnalysis",
+    name: "GPS分析",
+    key: "gpsAnalysis",
+    icon: "icon-GPS",
+    childRoutes: [
+      {
+        path: "/gpsAnalysisIntroduce",
+        name: "分析介绍",
+        key: "gpsAnalysisIntroduce",
+        selected: false
+      },
+      {
+        path: "/gpsCalculation",
+        name: "GPS计算",
+        key: "gpsCalculation",
+        selected: false
+      },
+      {
+        path: "/gpsDistribution",
+        name: "GPS分布",
+        key: "gpsDistribution",
+        selected: false
+      },
+      {
+        path: "/gpsRegionalAnalysisOfTargetTraits",
+        name: "目标性状区域分析",
+        key: "gpsRegionalAnalysisOfTargetTraits",
+        selected: false
+      },
+      {
+        path: "/gpsTargetRegionGeneGo",
+        name: "目标区域GO富集分析",
+        key: "gpsTargetRegionGeneGo",
+        selected: false
+      },
+      {
+        path: "/gpsTargetRegionGeneKegg",
+        name: "目标区域KEGG富集分析",
+        key: "gpsTargetRegionGeneKegg",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/mutMapAnalysis",
+    name: "MutMap分析",
+    key: "mutMapAnalysis",
+    icon: "icon-Mutmap",
+    childRoutes: [
+      {
+        path: "/mutMapAnalysisIntroduce",
+        name: "分析介绍",
+        key: "mutMapAnalysisIntroduce",
+        selected: false
+      },
+      {
+        path: "/mutMapCalculation",
+        name: "MutMap计算",
+        key: "mutMapCalculation",
+        selected: false
+      },
+      {
+        path: "/mutMapDistribution",
+        name: "MutMap分布",
+        key: "mutMapDistribution",
+        selected: false
+      },
+      {
+        path: "/mutMapTarget",
+        name: "目标性状区域分析",
+        key: "mutMapTarget",
+        selected: false
+      },
+      {
+        path: "/mutMapTargetGo",
+        name: "目标区域GO富集分析",
+        key: "mutMapTargetGo",
+        selected: false
+      },
+      {
+        path: "/mutMapTargetKegg",
+        name: "目标区域KEGG富集分析",
+        key: "mutMapTargetKegg",
+        selected: false
+      }
+    ]
+  },
+  {
+    path: "/candidateRegionAnalysis",
+    name: "候选区域分析",
+    key: "candidateRegionAnalysis",
+    icon: "icon-customize",
+    childRoutes: [
+      {
+        path: "/candidateIntroduce",
+        name: "分析介绍",
+        key: "candidateIntroduce",
+        selected: false
+      },
+      {
+        path: "/customCandidateArea",
+        name: "自定义候选区域",
+        key: "customCandidateArea",
+        selected: false
+      },
+      {
+        path: "/customCandidateGo",
+        name: "自定义区域GO富集分析",
+        key: "customCandidateGo",
+        selected: false
+      },
+      {
+        path: "/customCandidateKegg",
+        name: "自定义区域KEGG富集分析",
+        key: "customCandidateKegg",
+        selected: false
+      },
+      {
+        path: "/targetSitePrimer",
+        name: "自定义候选区域引物设计",
+        key: "targetSitePrimer",
+        selected: false
+      },
+      {
+        path: "/targetSequence",
+        name: "自定义候选区域序列提取",
+        key: "targetSequence",
+        selected: false
+      }
+    ]
   }
 ];
 
@@ -1030,5 +1394,6 @@ export {
   projectManageRoutes,
   projectManageOperateRoutes,
   projectManageTecRoutes,
-  videoRoutes
+  videoRoutes,
+  BsaAnalysisProcessRouters
 };

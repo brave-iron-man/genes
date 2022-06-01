@@ -1317,3 +1317,886 @@ export const diffExpTf_data = [
     }
   }
 ];
+
+export const dataSorting_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Sample：样品名；",
+        "Reads_Num.：Reads总数；",
+        "Total_Bases(bp)： 碱基总数；",
+        "N(%)：模糊碱基所占百分比；",
+        "GC (%)：GC含量；",
+        "Q20(%)：碱基识别准确率在99%以上的碱基所占百分比；",
+        "Q30(%)：碱基识别准确率在99.9%以上的碱基所占百分比。"
+      ]
+    }
+  }
+];
+
+export const dataFiltering_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Sample：样品名；",
+        "HQ_Reads：高质量序列read数；",
+        "HQ_Reads (%)：高质量序列 reads 占测序 reads 的百分比；",
+        "HQ_Data (bp)：高质量碱基数；",
+        "HQ_ Data (%)： 高质量碱基数占测序总碱基数的百分比。"
+      ]
+    }
+  }
+];
+
+export const baseMassDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标是reads碱基位置（5’->3’），纵坐标是所有reads在该位点碱基Q值统计。红线代表中位数，蓝线代表平均数，黄线代表25%-75%区间，触须是10%-90%区间。一般而言，reads的5’端和3’端的碱基质量较低，中间部分的碱基质量较高。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const baseErrorRateDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标表示碱基所在的Reads的位置，纵坐标 为reads该位置上的平均错误率百分比。虚线左边为双端测序序列的R1端测序 Reads的错 误率分布情况，虚线右边为R2端测序reads 的错误率分布情况。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const baseContentDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标是reads中碱基位置（5’->3’），纵坐标是该位点某碱基所占的比例统计。对基于Illumina测序平台的基因组测序中，基因组片段化过程中前几个位置的核苷酸组成表现出一定的偏好性，而这种偏好性与测序的物种和实验室环境无关，但会影响基因组测序的均一化程度。除此之外，其余位置四种碱基的出现频率应该是接近的。因此，好的建库和测序样品的四条线应该平行且接近，前1-15碱基出现杂乱交织属于正常现象。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const genomeSorting_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Min Sequence Length：基因组中最短序列长度；",
+        "Max Sequence Length：基因组中最长序列长度；",
+        "Total Sequence number：总序列数量；",
+        "N20 ：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的 20% 时，最后一条序列的长度；",
+        "N20 Number：N20的序列数量；",
+        "N50：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的 50% 时，最后一条序列的长度；",
+        "N50 Number：N50的序列数量；",
+        "N90：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的 90% 时，最后一条序列的长度。",
+        "N90 Number：N90的序列数量；",
+        "N number：不确定碱基数量；",
+        "N rate：不确定碱基数量占拼接序列长度的比例；",
+        "Total sequence length (bp)：基因组长度；",
+        "GC content：GC含量；",
+        "Sequences greater than 1kb：序列长度大于1 kb以上的序列数量；"
+      ]
+    }
+  }
+];
+
+export const comparisonResultStatistics_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Sample：样本名；",
+        "Total_reads：总 reads 数量；",
+        "Mapped_reads：比对至参考基因组上的reads数量（包括单端比对和双端比对）；",
+        "Mapping_rate：比对率，比对至参考基因组上的reads数量占总 reads 数量的百分比。"
+      ]
+    }
+  }
+];
+
+export const comparisonDepth_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "测序深度分布图: 为样品的测序深度分布图，横坐标代表测序深度，纵坐标代表在该测序深度下的碱基占所有碱基的比例。",
+        "测序覆盖度分布图: 累计为在不同测序深度的累积碱基比例，横坐标代表测序深度，纵坐标代表超过该测序深度的碱基占所有碱基的比例。如测序深度为 1，纵坐标为 95，则代表 95% 的碱基其测序深度大于 1 ×。"
+      ],
+      table_notes: [
+        "Sample：样品编号；",
+        "Average_sequencing_depth：平均测序深度，即比对至参考基因组的碱基总数除以基因组大小；",
+        "Coverage：参考基因组中至少被 1 条序列覆盖的位点占基因的百分比；",
+        "Coverage_at_least_4：参考基因组中至少被 4 条序列覆盖的位点占基因的百分比；",
+        "Coverage_at_least_10X：参考基因组中至少被10条序列覆盖的位点占基因的百分比；",
+        "Coverage_at_least_20X：参考基因组中至少被20条序列覆盖的位点占基因的百分比。"
+      ]
+    }
+  }
+];
+
+export const SNPdetectionAndStatistics_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "纵坐标为SNP个数统计，横坐标分别为HOM_REF：与参考基因组一致的纯合基因型数目；HET：杂合基因型数目；HOM_ALT：与参考基因组不一致的纯合基因型数量。",
+      table_notes: [
+        "Sample：样品名称；",
+        "HOM_REF：与参考基因组一致的纯合基因型数目；",
+        "HET：杂合基因型数目；",
+        "HOM_ALT：与参考基因组不一致的纯合基因型数量。"
+      ]
+    }
+  }
+];
+
+export const SNPcolorBody_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标为每条染色体上的碱基位置，纵坐标为染色体编号。颜色的变化代表在一定窗口内SNP的个数。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const basePreference_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标为突变位点前后的碱基位置，0为SNP突变位点的位置，负数代表突变位点向后数1-5个碱基，正数代表突变位点向前数1-5碱基，纵坐标为不同位置的碱基对应的数量。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const mutationSpectrum_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "红色表示杂合突变位点个数，蓝色表示纯合突变位点个数。其中Ts表示转换（嘌呤-嘌呤；嘧啶-嘧啶的突变）的SNP数量比例；Tv表示颠换（嘌呤-嘧啶；嘧啶-嘌呤的突变）的SNP数量比例。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const SNPnotes_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "饼图中不同颜色表示SNP注释中不同注释及其占比，可分为全基因组和外显子区域分别统计。",
+      table_notes: [
+        "Type：类型；",
+        "Exonic total：所有外显子区域；",
+        "Synonymous SNV：同义突变的SNP；",
+        "Nonsynonymous SNV：非同义突变的SNP；",
+        "Stopgain：导致获得终止密码子的SNP；",
+        "Stoploss：导致丢失终止密码子的SNP；",
+        "Unknown：未知功能的位点；",
+        "Splicing：splicing junction 2 bp 的区域；",
+        "ncRNA total：所有非编码RNA区域；",
+        "ncRNA_exonic：非编码RNA外显子区域；",
+        "ncRNA_ splicing：非编码RNA splicing junction 2 bp 的区域；",
+        "ncRNA_ exonic;splicing：非编码RNA外显子上splicing junction 2 bp 的区域；",
+        "ncRNA_intronic：非编码RNA内含子区域；",
+        "Intronic：内含子区域；",
+        "Intergenic：基因间区域；",
+        "UTR 3’：3’ UTR 区域；",
+        "UTR 5’：5’ UTR 区域；",
+        "UTR 5’;UTR 3’：上一个基因的5’ UTR 下一个基因的3’ UTR 区域；",
+        "Upstream：	转录起始位点上游 1 kb 的区域；",
+        "Downstream：转录终止位点下游 1 kb 的区域；",
+        "Upstream;Downstream：转录起始位点上游和下游的区域",
+        "Number：相应的SNP个数；",
+        "Percentage：不同类型的SNP占所有SNP的百分比。"
+      ]
+    }
+  }
+];
+
+export const inDelDetectionAndStatistics_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "纵坐标为InDel个数统计，横坐标分别为HOM_REF：与参考基因组一致的纯合基因型数目；HET：杂合基因型数目；HOM_ALT：与参考基因组不一致的纯合基因型数量。",
+      table_notes: [
+        "Sample：样品名称；",
+        "HOM_REF：与参考基因组一致的纯合基因型数目；",
+        "HET： 杂合基因型数目；",
+        "HOM_ALT：与参考基因组不一致的纯合基因型数量。"
+      ]
+    }
+  }
+];
+
+export const inDelLengthDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标为InDel的长度分布（正值表示Insertion的长度，负值表示Deletion的长度），纵坐标为长度对应的InDel的数量。",
+      table_notes: [
+        "Type：InDel类型，Insertion表示插入；Deletion表示缺失；",
+        "Length：Indel的长度；",
+        "Count：对应长度的Indel个数；",
+        "Percent：对应对应长度的Indel个数占总Indel的比例。"
+      ]
+    }
+  }
+];
+
+export const inDelnotes_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "饼图中不同颜色表示InDel注释中不同注释及其占比，可分为全基因组和外显子区域分别统计。",
+      table_notes: [
+        "Type：类型；",
+        "Exonic total：外显子区域；",
+        "Frameshift deletion：移码缺失导致蛋白编码基因的读框改变，长度为3的非整数倍；",
+        "Frameshift insertion：移码插入导致蛋白编码基因的读框改变，长度为 3 的非整数倍；",
+        "Nonframeshift deletion：非移码缺失，不改变蛋白编码基因的读框，长度为 3 的整数倍；",
+        "Nonframeshift insertion：非移码插入，不改变蛋白编码基因的读框，长度为 3 的整数倍；",
+        "Nonframeshift substitution：非移码突变；",
+        "Stopgain：导致获得终止密码子的InDel；",
+        "Stoploss：导致丢失终止密码子的InDel；",
+        "Unknown：未知功能的位点；",
+        "Splicing：splicing junction 2 bp 的区域；",
+        "ncRNA total：所有非编码RNA区域；",
+        "ncRNA_exonic：非编码RNA外显子区域；",
+        "ncRNA_ exonic;splicing：非编码RNA外显子上splicing junction 2 bp 的区域；",
+        "ncRNA_ splicing：非编码RNA splicing junction 2 bp 的区域；",
+        "ncRNA_intronic：非编码RNA内含子区域；",
+        "ncRNA_UTR 5’：非编码RNA的5’ UTR 区域；",
+        "Intronic：内含子区域；",
+        "Intergenic：基因间区域；",
+        "UTR 5’：5’ UTR 区域；",
+        "UTR 5’：3’ UTR 区域；",
+        "UTR 5’;UTR 5’：上一个基因的5’ UTR 下一个基因的3’ UTR 区域；",
+        "Upstream：转录起始位点上游 1 kb 的区域；",
+        "Downstream：转录终止位点下游 1 kb 的区域；",
+        "Upstream;Downstream：转录起始位点上游和下游的区域。",
+        "Total：注释的InDel总数；",
+        "Number：相应的InDel个数；",
+        "Percentage：不同类型的InDel占所有InDel的百分比。"
+      ]
+    }
+  }
+];
+
+export const snpIndexCalculation_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Chr：SNP位点所在染色体上的编号；",
+        "Pos：SNP位点所在染色体上的物理位置（bp）；",
+        "F2DP：F2样本在该SNP位点上的总测序深度；",
+        "F2index：F2样本在该位点与野生亲本不一样的等位基因频率。"
+      ]
+    }
+  }
+];
+
+export const snpIndexDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标为各条染色体的名称及其长度，图中的纵坐标代表SNP-index值，点即为每一个SNP对应的SNP-index值，红线为一定窗口中SNP-index的均值，橙色线为99%置信线，绿色线为95%置信线。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const regionalAnalysisOfTargetTraits_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "圈图从外到内依次为：Ⅰ：染色体； Ⅱ：delta_index分布（绿色：95%置信线，黄色：99%置信线）； Ⅲ：蓝色线为野生混池的SNP-index分布；Ⅳ：绿色线为突变混池的SNP-index分布。",
+      table_notes: [
+        " Chr ：染色体编号",
+        "Start ：起始碱基在染色体上的位置；",
+        "End：终止碱基在染色体上的位置；",
+        "Length（bp）：区间长度。"
+      ]
+    }
+  }
+];
+
+export const targetRegionGeneGo_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为GO Term，横坐标为GO Term富集的-log10（p-value）。",
+        "因子图：横坐标为rich factor（候选区域注释到GO Term的基因个数/注释到该GO Term的总基因数），纵坐标为GO Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "GO.ID: GO编号；",
+        "Catergory：GO Term所处的分类；",
+        "Term：GO条目；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该GO条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该条目的基因ID。"
+      ]
+    }
+  }
+];
+
+export const targetRegionGeneKegg_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）",
+        "因子图：横坐标为rich factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "PathwayID: KEGG Pathway编号",
+        "Pathway：Pathway描述；",
+        "level1/level2：Pathway在level1或level2水平的分类；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该Pathway条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该patuway的基因ID；",
+        "URL：Pathway通路图的链接。"
+      ]
+    }
+  }
+];
+
+export const edCalculation_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        " Chr ：染色体编号",
+        "Pos：在染色体上的位置；",
+        "Value ：对应碱基的ED值。"
+      ]
+    }
+  }
+];
+
+export const edDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标为每个染色体上的碱基位置，纵坐标代表SNP或者InDel的ED值的N次方。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const edTarget_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标为每个染色体上的碱基位置，纵坐标代表SNP或者InDel的ED值的N次方。每一个点代表一个SNP或者InDel，黑色是拟合线，橙色显示为阈值线。",
+      table_notes: "无"
+    }
+  }
+];
+
+export const edTargetGo_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为GO Term，横坐标为GO Term富集的-log10（p-value）。",
+        "因子图：横坐标为rich factor（候选区域注释到GO Term的基因个数/注释到该GO Term的总基因数），纵坐标为GO Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "GO.ID: GO编号；",
+        "Catergory：GO Term所处的分类；",
+        "Term：GO条目；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该GO条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该条目的基因ID。"
+      ]
+    }
+  }
+];
+
+export const edTargetKegg_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）。",
+        "因子图：横坐标为rich factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "PathwayID: KEGG Pathway编号",
+        "Pathway：Pathway描述；",
+        "level1/level2：Pathway在level1或level2水平的分类；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该Pathway条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该patuway的基因ID；",
+        "URL：Pathway通路图的链接。"
+      ]
+    }
+  }
+];
+
+export const gpsCalculation_data = [
+  {
+    title: "分析要求",
+    content: ""
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        " Chr：染色体编号；",
+        "Pos：在染色体上的位置；",
+        " Pvalue：Ridit（Relative to an identified distribution unit）是一种非参数检验分析方法。会对每个位点的等位基因频率进行计算，然后基于Ridit检验判断其是否显著偏离标准分布，得到一个P value值。位点的P value值越小，即代表这个位点与性状相关联的可能性越高。"
+      ]
+    }
+  }
+];
+
+export const gpsDistribution_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标是染色体上的SNP位置，纵坐标是对应的-ln（p-value）值。",
+      table_notes: [
+        "Chrom：染色体编号；",
+        "Region start：滑窗的起始位置；",
+        "Region end：滑窗的终止位置；",
+        "Ratio：采用滑窗法进行降噪处理，即计算滑窗（400kb）内-ln（p-value）值大于10的位点数与滑窗内总位点数的比值，该值越大与性状越关联。"
+      ]
+    }
+  }
+];
+
+export const gpsRegionalAnalysisOfTargetTraits_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "横坐标是染色体上的SNP位置，纵坐标是对应的Ratio值（采用滑窗法进行降噪处理，即计算滑窗（400kb）内-ln（p-value）值大于10的位点数与滑窗内总位点数的比值，该值越大与性状越关联）。",
+      table_notes: [
+        "Chrom：染色体编号；",
+        "Region_start：候选区域的起始位置；",
+        "Region_end：候选区域的终止位置。"
+      ]
+    }
+  }
+];
+
+export const gpsTargetRegionGeneGo_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为GO Term，横坐标为GO Term富集的-log10（p-value）。",
+        "因子图：横坐标为rich factor（候选区域注释到GO Term的基因个数/注释到该GO Term的总基因数），纵坐标为GO Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "GO.ID: GO编号；",
+        "Catergory：GO Term所处的分类；",
+        "Term：GO条目；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该GO条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该条目的基因ID。"
+      ]
+    }
+  }
+];
+
+export const gpsTargetRegionGeneKegg_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）",
+        "因子图：横坐标为rich factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "PathwayID: KEGG Pathway编号",
+        "Pathway：Pathway描述；",
+        "level1/level2：Pathway在level1或level2水平的分类；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该Pathway条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该patuway的基因ID；",
+        "URL：Pathway通路图的链接。"
+      ]
+    }
+  }
+];
+
+export const mutMapCalculation_data = [
+  {
+    title: "分析要求",
+    content: "无"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Chr ：染色体编号",
+        "Pos：在染色体上的位置；",
+        "F2DP：F2样本在该SNP位点上的总测序深度；",
+        "F2index：F2样本在该位点与野生亲本不一样的等位基因频率。"
+      ]
+    }
+  }
+];
+
+export const mutMapDistribution_data = [
+  {
+    title: "分析要求",
+    content: ""
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "横坐标为各条染色体的名称及其长度，纵坐标代表SNP-index值，点即为SNP-index，红线为窗口下SNP-index的均值，粉色线为99百分位数对应的阈值线，橙色线为95百分位数对应的阈值线。"
+      ],
+      table_notes: "无"
+    }
+  }
+];
+
+export const mutMapTarget_data = [
+  {
+    title: "分析要求",
+    content: ""
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation:
+        "圈图从外到内依次为：Ⅰ：染色体； Ⅱ：SNP_index分布（绿色：默认95%置信线）。",
+      table_notes: [
+        "Chr ：染色体编号",
+        "Start ：起始碱基在染色体上的位置；",
+        "End：终止碱基在染色体上的位置；",
+        "Length（bp）：区间长度。"
+      ]
+    }
+  }
+];
+
+export const mutMapTargetGo_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为GO Term，横坐标为GO Term富集的-log10（p-value）。",
+        "因子图：横坐标为rich factor（候选区域注释到GO Term的基因个数/注释到该GO Term的总基因数），纵坐标为GO Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "GO.ID: GO编号；",
+        "Catergory：GO Term所处的分类；",
+        "Term：GO条目；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该GO条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该条目的基因ID。"
+      ]
+    }
+  }
+];
+
+export const mutMapTargetKegg_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）",
+        "因子图：横坐标为rich factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "PathwayID: KEGG Pathway编号",
+        "Pathway：Pathway描述；",
+        "level1/level2：Pathway在level1或level2水平的分类；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该Pathway条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该patuway的基因ID；",
+        "URL：Pathway通路图的链接。"
+      ]
+    }
+  }
+];
+
+export const customCandidateArea_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "Chr ：染色体编号",
+        "Start ：起始碱基在染色体上的位置；",
+        "End：终止碱基在染色体上的位置；",
+        "Length（bp）：区间长度。"
+      ]
+    }
+  }
+];
+
+export const customCandidateGo_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为GO Term，横坐标为GO Term富集的-log10（p-value）。",
+        "因子图：横坐标为rich factor（候选区域注释到GO Term的基因个数/注释到该GO Term的总基因数），纵坐标为GO Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "GO.ID: GO编号；",
+        "Catergory：GO Term所处的分类；",
+        "Term：GO条目；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该GO条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该条目的基因ID。"
+      ]
+    }
+  }
+];
+
+export const customCandidateKegg_data = [
+  {
+    title: "分析要求",
+    content: "选择的候选区域结果，所选择的基因数目大于0"
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: [
+        "柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）",
+        "因子图：横坐标为rich factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。"
+      ],
+      table_notes: [
+        "PathwayID: KEGG Pathway编号",
+        "Pathway：Pathway描述；",
+        "level1/level2：Pathway在level1或level2水平的分类；",
+        "Target：候选区域内富集到该GO条目的基因数；",
+        "Total：富集到该Pathway条目的总基因数；",
+        "Pvalue：富集显著性P值；",
+        "adjustPvalue：P值校正值；",
+        "Gene：候选区域富集到该patuway的基因ID；",
+        "URL：Pathway通路图的链接。"
+      ]
+    }
+  }
+];
+
+export const targetSitePrimer_data = [
+  {
+    title: "分析要求",
+    content: ""
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes: [
+        "ID：位点ID；",
+        "FORWARD PRIMER1/2/3(5'-3'):三对引物分别对应的前引物序列；",
+        "Tm(C)：退火温度；",
+        "Size：产物大小；",
+        "REVERSE PRIMER1/2/3(5'-3'):三对引物分别对应的后引物序列；",
+        "PRODUCT1/2/3 size(bp):3对引物分别对应的扩增产物大小（默认每个位点会根据引物设计软件输出3对引物，各自的产物分别对应PRODUCT1/2/3）；",
+        "Start(bp):扩增产物的起始物理位置（bp）；",
+        "End(bp):扩增产物的终止物理位置（bp）。"
+      ]
+    }
+  }
+];
+
+export const targetSequence_data = [
+  {
+    title: "分析要求",
+    content: ""
+  },
+  {
+    title: "图表注解",
+    content: {
+      graphic_annotation: "无",
+      table_notes:
+        "ChrID_Start_End：对应自定义输入的染色体编号、输入的起止物理位置。"
+    }
+  }
+];

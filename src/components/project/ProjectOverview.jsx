@@ -225,9 +225,9 @@ const Process = props => {
                           />
                           {/* <div className={`${result.fund.icon}`}></div> */}
                           <div
-                            className={`pplbp-fund-txt ${result &&
-                              result.fund &&
-                              result.fund.class}`}
+                            className={`pplbp-fund-txt ${
+                              result && result.fund && result.fund.class
+                            }`}
                           >
                             {result && result.fund && result.fund.txt}
                           </div>
@@ -249,9 +249,9 @@ const Process = props => {
                           />
                           {/* <div className={`${result.analysis.icon}`}></div> */}
                           <div
-                            className={`pplbp-analyze-txt ${result &&
-                              result.analysis &&
-                              result.analysis.class}`}
+                            className={`pplbp-analyze-txt ${
+                              result && result.analysis && result.analysis.class
+                            }`}
                           >
                             {result && result.analysis && result.analysis.txt}
                           </div>
@@ -273,9 +273,9 @@ const Process = props => {
                           />
                           {/* <div className={`${result.success.icon}`}></div> */}
                           <div
-                            className={`pplbp-finish-txt ${result &&
-                              result.success &&
-                              result.success.class}`}
+                            className={`pplbp-finish-txt ${
+                              result && result.success && result.success.class
+                            }`}
                           >
                             {result && result.success && result.success.txt}
                           </div>
@@ -315,22 +315,10 @@ export default class ProjectOverview extends Component {
                   plotBool: res.data && res.data.data_list.length ? true : false
                 }
               : {};
-          // if (
-          //   obj.name === "analysisProcess" &&
-          //   localStorage.getItem("role") !== "support"
-          // ) {
-          //   this.setState({
-          //     ...plotObj,
-          //     [obj.name]: res.data.data_list.filter(
-          //       (item, index) => item.datasource !== "未知"
-          //     )
-          //   });
-          // } else {
           this.setState({
             ...plotObj,
             [obj.name]: res.data.data_list
           });
-          // }
         }
       })
       .catch(err => {});
@@ -348,6 +336,7 @@ export default class ProjectOverview extends Component {
         img: val.icon
       };
     }
+
     history.push({
       pathname: "/project/projectList/detail",
       state: {
@@ -360,6 +349,8 @@ export default class ProjectOverview extends Component {
             ? type
             : val.analysis_project_id.substr(0, 2) === "TR"
             ? "transcriptome"
+            : val.analysis_project_id.substr(0, 2) === "BS"
+            ? "bsaAnalysis"
             : type,
         project_id: type === "plot" ? val.project_id : val.analysis_project_id,
         project_state:

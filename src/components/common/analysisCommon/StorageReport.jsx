@@ -5,7 +5,7 @@ import { handleFetchPostJson } from "../../../request/request";
 const storageRequest = params => {
   params["project_info"]["user_name"] = localStorage.getItem("userName");
   if (params.args_info !== null) {
-    if (params.args_info.source) {
+    if (params.args_info && params.args_info.source) {
       params["args_info"]["type"] = "png";
     }
   }

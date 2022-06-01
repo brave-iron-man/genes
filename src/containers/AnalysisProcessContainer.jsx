@@ -59,18 +59,9 @@ class AnalysisProcessContainer extends Component {
         {/* 中间内容 */}
 
         <div
-          className="backend-center analysis-process-container "
+          className="backend-center analysis-process-container"
           style={{ background: "rgba(245, 245, 245, 1" }}
         >
-          <div
-            style={{
-              position: "fixed",
-              right: 195,
-              top: 108,
-              // height: "calc(100% - 108px)",
-              zIndex: 9,
-            }}
-          ></div>
           <AnalysisProcessRouter />
         </div>
         <LeftFloatBox
@@ -80,11 +71,11 @@ class AnalysisProcessContainer extends Component {
           boxStyle={{ right: 20, bottom: 50 }}
           feedbackStyle={{
             width: 40,
-            height: 40,
+            height: 40
           }}
           subFeedbackStyle={{ fontSize: 24 }}
           fdTooltipStyle={{
-            right: 44,
+            right: 44
           }}
         />
       </div>
@@ -94,13 +85,13 @@ class AnalysisProcessContainer extends Component {
 
 const mapStateToProps = state => {
   return {
-    visible: state.modifyData.modify_data,
+    visible: state.modifyData.modify_data
   };
 };
 
 const mapDispatchToProps = dispatch => {
   return {
-    modifyModalAction: bindActionCreators(modifyModal, dispatch),
+    modifyModalAction: bindActionCreators(modifyModal, dispatch)
   };
 };
 

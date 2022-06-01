@@ -137,12 +137,18 @@ export default class LeftNav extends Component {
                       />
                     )}
                     <span>
-                      {this.props.navType !== "backend" && (
-                        <IconFont
-                          icon={val.icon}
-                          style={{ marginRight: "7px" }}
-                        />
-                      )}
+                      {this.props.navType !== "backend" &&
+                        (val.icon_symbol ? (
+                          <IconFontSymbol
+                            icon={val.icon_symbol}
+                            style={{ marginRight: "7px", fontSize: "15px" }}
+                          />
+                        ) : (
+                          <IconFont
+                            icon={val.icon}
+                            style={{ marginRight: "7px" }}
+                          />
+                        ))}
                       {val.name}
                     </span>
                     {val.icon2 && (

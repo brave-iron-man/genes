@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import { Button, message, Popover } from "antd";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
@@ -11,15 +10,15 @@ import store from "../../../redux/config/Store";
 
 class HeaderComponent extends React.Component {
   presentationClick = () => {
-    // message.warning("敬请期待，暂未上线！");
-    // this.props.modifyModalAction(true);
-    // history.push("/printPreview");
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
-      `/printPreview?project_id=${store.getState().paramData.param_data &&
-        store.getState().paramData.param_data
-          .project_id}&type=${store.getState().paramData.param_data &&
-        store.getState().paramData.param_data.type}`,
+      `/printPreview?project_id=${
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.project_id
+      }&type=${
+        store.getState().paramData.param_data &&
+        store.getState().paramData.param_data.type
+      }`,
       "_blank"
     );
   };

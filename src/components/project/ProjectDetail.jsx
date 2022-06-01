@@ -24,6 +24,7 @@ import cloudApi from "../../fetch/newCloudPlot";
 import manageApi from "../../fetch/manageApi";
 import processApi from "../../fetch/processApi";
 import traApi from "../../fetch/transcriptome";
+import bsaApi from "../../fetch/bsaAnalysisApi";
 import {
   handleFetchGet,
   handleFetchPostJson,
@@ -45,16 +46,23 @@ const transcriptomeType = [
   "com_transcriptome",
   "tec_transcriptome"
 ];
+const bsaType = ["bsaAnalysis", "com_bsaAnalysis", "tec_bsaAnalysis"];
+
 const typeApi = {
   inner: manageApi.user_inner,
   common: processApi.shared_project,
+
   transcriptome: traApi.project_info,
   tec_transcriptome: manageApi.trans_inner,
-  com_transcriptome: manageApi.shared_trans
+  com_transcriptome: manageApi.shared_trans,
+
+  bsaAnalysis: bsaApi.project_info,
+  tec_bsaAnalysis: bsaApi.bsa_inner,
+  com_bsaAnalysis: bsaApi.share_project
 };
 
 // 满足新建文件夹条件
-const newFolder = ["technique", "tec_transcriptome"];
+const newFolder = ["technique", "tec_transcriptome", "tec_bsaAnalysis"];
 
 // 面包屑内容
 const breadcrumbType = {
@@ -62,13 +70,19 @@ const breadcrumbType = {
   analysis: ["项目概况", "云分析", "分析详情"],
   inner: ["项目概况", "云分析", "分析详情"],
   technique: ["项目概况", "云分析", "分析详情"],
+  common: ["项目概况", "云分析", "分析详情"],
+
   transcriptome: ["项目概况", "云分析", "分析详情"],
   com_transcriptome: ["项目概况", "云分析", "分析详情"],
   tec_transcriptome: ["项目概况", "云分析", "分析详情"],
-  common: ["项目概况", "云分析", "分析详情"]
+
+  bsaAnalysis: ["项目概况", "云分析", "分析详情"],
+  com_bsaAnalysis: ["项目概况", "云分析", "分析详情"],
+  tec_bsaAnalysis: ["项目概况", "云分析", "分析详情"]
 };
 
 const routeType = ["transcriptome", "com_transcriptome", "tec_transcriptome"];
+const routerType_bsa = ["bsaAnalysis", "com_bsaAnalysis", "tec_bsaAnalysis"];
 const plotRoute = [
   "NR",
   "RDA",
@@ -193,6 +207,7 @@ const goObj = {
       }`
     );
   },
+
   transcriptome: () => {
     history.push("/project/projectList/listAnalysis");
   },
@@ -200,6 +215,20 @@ const goObj = {
     history.push("/project/projectList/listAnalysis");
   },
   tec_transcriptome: () => {
+    history.push(
+      `/project/projectManage/${
+        localStorage.getItem("role") === "support" ? "technique" : "operate"
+      }`
+    );
+  },
+
+  bsaAnalysis: () => {
+    history.push("/project/projectList/listAnalysis");
+  },
+  com_bsaAnalysis: () => {
+    history.push("/project/projectList/listAnalysis");
+  },
+  tec_bsaAnalysis: () => {
     history.push(
       `/project/projectManage/${
         localStorage.getItem("role") === "support" ? "technique" : "operate"
@@ -584,11 +613,13 @@ class EditableTable extends Component {
     if (this.blankType && this.blankProjectId) {
       if (
         this.blankType !== "technique" &&
-        this.blankType !== "tec_transcriptome"
+        this.blankType !== "tec_transcriptome" &&
+        this.blankType !== "tec_bsaAnalysis"
       ) {
         if (
           this.blankType === "com_transcriptome" ||
-          this.blankType === "common"
+          this.blankType === "common" ||
+          this.blankType == "com_bsaAnalysis"
         ) {
           this.setState({
             getStatus: "完成",
@@ -599,7 +630,8 @@ class EditableTable extends Component {
         }
       } else if (
         this.blankType === "technique" ||
-        this.blankType === "tec_transcriptome"
+        this.blankType === "tec_transcriptome" ||
+        this.blankType == "tec_bsaAnalysis"
       ) {
         this.supProject(this.blankProjectId);
       }
@@ -620,7 +652,8 @@ class EditableTable extends Component {
     } else if (
       (this.blankType &&
         this.blankType !== "technique" &&
-        this.blankType !== "tec_transcriptome") ||
+        this.blankType !== "tec_transcriptome" &&
+        this.blankType !== "tec_bsaAnalysis") ||
       (state && (state.type === "inner" || state.type === "common"))
     ) {
       this.commonDatafile();
@@ -634,12 +667,29 @@ class EditableTable extends Component {
     } else if (
       (this.blankType &&
         this.blankType !== "technique" &&
-        this.blankType !== "tec_transcriptome") ||
+        this.blankType !== "tec_transcriptome" &&
+        this.blankType !== "tec_bsaAnalysis") ||
       (state &&
         (state.type === "transcriptome" || state.type === "com_transcriptome"))
     ) {
       this.commonDatafile();
       this.transcriptomeFn();
+    } else if (
+      this.blankType == "tec_bsaAnalysis" ||
+      (state && state.type === "tec_bsaAnalysis")
+    ) {
+      this.projectAnalysisFile();
+      this.bsaAnalysisFn();
+    } else if (
+      (this.blankType &&
+        this.blankType !== "technique" &&
+        this.blankType !== "tec_transcriptome" &&
+        this.blankType !== "tec_bsaAnalysis") ||
+      (state &&
+        (state.type == "bsaAnalysis" || state.type === "com_bsaAnalysis"))
+    ) {
+      this.commonDatafile();
+      this.bsaAnalysisFn();
     }
   }
 
@@ -677,6 +727,23 @@ class EditableTable extends Component {
 
   // 转录组参数
   transcriptomeFn = () => {
+    const { state } = this.props.location;
+    handleFetchPostJson(typeApi[this.blankType || state.type], {
+      project_id: (state && state.project_id) || this.blankProjectId
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let table = columnsDataIndex(data.para_info);
+          this.setState({
+            traColumns: table.columns,
+            traData: table.dataSource
+          });
+        }
+      })
+      .catch(err => {});
+  };
+
+  bsaAnalysisFn = () => {
     const { state } = this.props.location;
     handleFetchPostJson(typeApi[this.blankType || state.type], {
       project_id: (state && state.project_id) || this.blankProjectId
@@ -1291,10 +1358,28 @@ class EditableTable extends Component {
             message.error("暂无样本信息文件！");
             return;
           }
+          // if (
+          //   this.blankType == "bsaAnalysis" ||
+          //   (state && state.type == "bsaAnalysis")
+          // ) {
+          //   history.push({
+          //     pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
+          //     state: {
+          //       type: this.blankType || (state && state.type),
+          //       project_id: this.blankProjectId || (state && state.project_id),
+          //       sample_info_file: this.state.sample_info_file,
+          //       data_source: state && state.dataSource
+          //     }
+          //   });
+          // } else {
           history.push({
             pathname:
-              routeType.indexOf(state.type || this.blankType) !== -1
+              routeType.indexOf((state && state.type) || this.blankType) !== -1
                 ? "/transcriptomeProcess/transcriptomeOverview"
+                : routerType_bsa.indexOf(
+                    (state && state.type) || this.blankType
+                  ) !== -1
+                ? "/bsaAnalysisProcess/bsaAnalysisOverview"
                 : "/analysisProcess/projectOverview",
             state: {
               type: this.blankType || (state && state.type),
@@ -1303,6 +1388,7 @@ class EditableTable extends Component {
               data_source: state && state.dataSource
             }
           });
+          // }
         } else {
           this.startFlow();
         }
@@ -1319,16 +1405,32 @@ class EditableTable extends Component {
       (!state || (state && state.project_state !== "successed"))
     )
       return;
+    // if (
+    //   this.blankType == "bsaAnalysis" ||
+    //   (state && state.type == "bsaAnalysis")
+    // ) {
+    //   history.push({
+    //     pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
+    //     state: {
+    //       type: this.blankType || (state && state.type),
+    //       project_id: this.blankProjectId || (state && state.project_id)
+    //     }
+    //   });
+    // } else {
     history.push({
       pathname:
         routeType.indexOf((state && state.type) || this.blankType) !== -1
           ? "/transcriptomeProcess/transcriptomeOverview"
+          : routerType_bsa.indexOf((state && state.type) || this.blankType) !==
+            -1
+          ? "/bsaAnalysisProcess/bsaAnalysisOverview"
           : "/analysisProcess/projectOverview",
       state: {
         type: this.blankType || (state && state.type),
         project_id: this.blankProjectId || (state && state.project_id)
       }
     });
+    // }
   };
 
   // 启动云分析(外部项目)
@@ -1661,6 +1763,17 @@ class EditableTable extends Component {
                 : " hide"
             }`}
           />
+          <img
+            src={require("../../image/BSAanalyze.png")}
+            className={`center-img${
+              this.blankType === "tec_bsaAnalysis" ||
+              this.blankType === "com_bsaAnalysis" ||
+              this.blankType === "bsaAnalysis" ||
+              (state && !state.img && state.type === "tec_bsaAnalysis")
+                ? " show"
+                : " hide"
+            }`}
+          />
           <div className="center-item2">
             <div className="id">
               {this.blankProjectId || (state && state.project_id)}
@@ -1673,9 +1786,18 @@ class EditableTable extends Component {
               this.blankType === "transcriptome" ||
               this.blankType === "com_transcriptome" ||
               this.blankType === "tec_transcriptome" ||
+              this.blankType == "bsaAnalysis" ||
+              this.blankType === "com_bsaAnalysis" ||
+              this.blankType === "tec_bsaAnalysis" ||
               (state &&
                 (state.type === "technique" ||
                   state.type === "tec_transcriptome")) ? (
+                <span className={`status-item2${status[project_state].class}`}>
+                  {getStatus || (state && state.status)}
+                </span>
+              ) : state &&
+                (state.type === "bsaAnalysis" ||
+                  state.type === "tec_bsaAnalysis") ? (
                 <span className={`status-item2${status[project_state].class}`}>
                   {getStatus || (state && state.status)}
                 </span>
@@ -1694,13 +1816,19 @@ class EditableTable extends Component {
           this.blankType === "transcriptome" ||
           this.blankType === "com_transcriptome" ||
           this.blankType === "tec_transcriptome" ||
+          this.blankType === "bsaAnalysis" ||
+          this.blankType === "com_bsaAnalysis" ||
+          this.blankType === "tec_bsaAnalysis" ||
           (state &&
             (state.type === "common" ||
               state.type === "inner" ||
               state.type === "technique" ||
               state.type === "transcriptome" ||
               state.type === "com_transcriptome" ||
-              state.type === "tec_transcriptome")) ? (
+              state.type === "tec_transcriptome" ||
+              state.type === "com_bsaAnalysis" ||
+              state.type === "tec_bsaAnalysis" ||
+              state.type == "bsaAnalysis")) ? (
             <div
               onClick={this.resultPreviewTec}
               className={`center-item3${
@@ -1785,9 +1913,11 @@ class EditableTable extends Component {
               className={`btn-item3${
                 this.blankType === "technique" ||
                 this.blankType === "tec_transcriptome" ||
+                this.blankType == "tec_bsaAnalysis" ||
                 (state &&
                   (state.type === "technique" ||
-                    state.type === "tec_transcriptome"))
+                    state.type === "tec_transcriptome" ||
+                    state.type === "tec_bsaanalysis"))
                   ? " btn-upload"
                   : " hide"
               }`}
@@ -1934,6 +2064,28 @@ class EditableTable extends Component {
               (this.blankType &&
                 transcriptomeType.indexOf(this.blankType) !== -1) ||
               (state && transcriptomeType.indexOf(state.type) !== -1)
+                ? " show"
+                : " hide"
+            }`}
+          >
+            {traData.length ? (
+              <Table
+                columns={traColumns}
+                dataSource={traData}
+                bordered
+                pagination={false}
+                showHeader={false}
+                rowKey={(record, index) => `tableKey${index}`}
+              />
+            ) : (
+              "暂无数据"
+            )}
+          </div>
+
+          <div
+            className={`set-item${
+              (this.blankType && bsaType.indexOf(this.blankType) !== -1) ||
+              (state && bsaType.indexOf(state.type) !== -1)
                 ? " show"
                 : " hide"
             }`}

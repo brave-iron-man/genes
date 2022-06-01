@@ -72,7 +72,8 @@ class HorizontalGroupBarPlot extends Component {
         color_name: "first_color",
         cellHeight: 15,
         bar_height: 8,
-        width_coefficient: 0.24
+        width_coefficient: 0.24,
+        background_color: "#dddddd"
       },
       themeParam: {
         main_title: "",
@@ -101,7 +102,10 @@ class HorizontalGroupBarPlot extends Component {
       panelParam: {
         panel_color: "#cccccc",
         panel_width: 30,
-        rotate: false
+        rotate: false,
+        panel_text_color: "#000000",
+        panel_text_size: 15,
+        panel_text_font: "Arial"
       },
       width: 0,
       height: 0,
@@ -144,13 +148,8 @@ class HorizontalGroupBarPlot extends Component {
   }
 
   previewData = project_id => {
-    let {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      panelParam
-    } = this.state;
+    let { chartParam, themeParam, xaxisParam, yaxisParam, panelParam } =
+      this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
@@ -381,7 +380,7 @@ class HorizontalGroupBarPlot extends Component {
   };
 
   updateMethodTag = type => {
-    const { xaxisParam, yaxisParam } = this.state;
+    const { xaxisParam, yaxisParam, panelParam } = this.state;
     if (type == "xaxisParam") {
       d3.selectAll(".xAxis-text")
         .attr("fill", xaxisParam.x_text_color)
@@ -392,12 +391,23 @@ class HorizontalGroupBarPlot extends Component {
         .attr("fill", yaxisParam.y_text_color)
         .attr("font-family", yaxisParam.y_text_font)
         .attr("font-size", yaxisParam.y_text_size);
+    } else if (type === "panelParam") {
+      d3.select(".right-text-container")
+        .selectAll("text")
+        .attr("fill", panelParam.panel_text_color)
+        .attr("font-family", panelParam.panel_text_font)
+        .attr("font-size", panelParam.panel_text_size);
     }
   };
 
   updateMethod = (type, name) => {
-    const { themeParam, xaxisParam, yaxisParam, panelParam } = this.state;
-    if (type == "themeParam") {
+    const { chartParam, themeParam, xaxisParam, yaxisParam, panelParam } =
+      this.state;
+    if (type == "chartParam") {
+      d3.selectAll(".rect-container")
+        .selectAll("rect")
+        .attr("fill", chartParam.background_color);
+    } else if (type == "themeParam") {
       d3.select(".main-title-text")
         .text(themeParam.main_title)
         .attr("fill", themeParam.main_title_color)
@@ -441,7 +451,21 @@ class HorizontalGroupBarPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    const { themeParam, xaxisParam, yaxisParam, panelParam } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, panelParam } =
+      this.state;
+    this.colorSelect(
+      chartParam,
+      "background_color",
+      ".background-color",
+      "chartParam"
+    );
+    this.colorSelect(
+      panelParam,
+      "panel_text_color",
+      ".panel-text-color",
+      "panelParam",
+      "tag"
+    );
     this.colorSelect(panelParam, "panel_color", ".panel-color", "panelParam");
     this.colorSelect(
       themeParam,
@@ -703,7 +727,7 @@ class HorizontalGroupBarPlot extends Component {
       .attr("y", 0)
       .attr("width", scale_arr.length * scale_num + 20)
       .attr("height", rect_height)
-      .attr("fill", "#dddddd");
+      .attr("fill", chartParam.background_color);
 
     svg
       .append("g")
@@ -1094,12 +1118,9 @@ class HorizontalGroupBarPlot extends Component {
       })
       .attr("rotate", panelParam.rotate ? 0 : 90)
       .attr("text-anchor", "middle")
-      .attr(
-        "fill",
-        panelParam.panel_color === "#cccccc" ? "#000000" : "#FFFFFF"
-      )
-      .attr("font-family", "Arial")
-      .attr("font-size", "15px");
+      .attr("fill", panelParam.panel_text_color)
+      .attr("font-family", panelParam.panel_text_font)
+      .attr("font-size", panelParam.panel_text_size);
   };
 
   downloadButton = value => {
@@ -1294,6 +1315,13 @@ class HorizontalGroupBarPlot extends Component {
                     modalContent: this.modalContent
                   }}
                 />
+                <ColorColpickComponent
+                  {...{
+                    classType: "background-color",
+                    colpick_color: chartParam.background_color,
+                    title: "背景颜色"
+                  }}
+                />
                 <ChartSliderInputPlot
                   {...{
                     param: chartParam,
@@ -1468,6 +1496,18 @@ class HorizontalGroupBarPlot extends Component {
                       { name: "垂直", value: false }
                     ],
                     formValueChange: this.formValueChange
+                  }}
+                />
+                <TagStyleComponent
+                  {...{
+                    param: panelParam,
+                    param_name: "panelParam",
+                    text_font: "panel_text_font",
+                    text_size: "panel_text_size",
+                    formValueChange: this.formValueChange,
+                    classType: "panel-text-color",
+                    color_key: "panel_text_color",
+                    isTag: true
                   }}
                 />
               </CommonSetList>

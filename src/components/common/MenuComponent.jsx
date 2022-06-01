@@ -11,13 +11,13 @@ class ListeningTaskMenu extends Component {
   componentDidMount() {
     // 显示隐藏错误信息
     $(".listening-task-component-style")
-      .on("mouseenter", ".ltcsm-first-second-submenu-wrap", function() {
+      .on("mouseenter", ".ltcsm-first-second-submenu-wrap", function () {
         $(this)
           .children(".ltcsmf-second-submenu-error")
           .stop(true, false)
           .slideDown(150);
       })
-      .on("mouseleave", ".ltcsm-first-second-submenu-wrap", function() {
+      .on("mouseleave", ".ltcsm-first-second-submenu-wrap", function () {
         $(this)
           .children(".ltcsmf-second-submenu-error")
           .stop(true, false)
@@ -25,7 +25,7 @@ class ListeningTaskMenu extends Component {
       });
   }
   render() {
-    const { arr, status, route, deleteFn } = this.props;
+    const { arr, status, route, deleteFn, isBsa } = this.props;
     return (
       <div className="listening-task-component-style">
         <Menu
@@ -40,7 +40,7 @@ class ListeningTaskMenu extends Component {
             >
               {item.children.map((child, i) => (
                 <SubMenu
-                  key={child.name}
+                  key={isBsa ? child.name_key : child.name}
                   title={child.name}
                   className="ltcs-menu-first-second"
                 >

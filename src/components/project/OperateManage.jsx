@@ -484,7 +484,6 @@ export default class OperateMange extends Component {
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    console.log(dateStrings);
     let searchBtn = false;
     if (!dateStrings[0]) {
       this.operatorList({

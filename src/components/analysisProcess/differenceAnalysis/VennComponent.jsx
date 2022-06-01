@@ -1,8 +1,9 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Radio, message, Button, Checkbox } from "antd";
+import { Tabs, Icon, Collapse, Radio, message, Button, Checkbox, Input } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
 import PubSub from "pubsub-js";
+import ExportJsonExcel from "js-export-excel";
 import { history } from "../../../App";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
@@ -52,6 +53,8 @@ import "../../../style/venn";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+const { TextArea } = Input;
+
 const numberRe = /^([1]|(0(\.[0-9]{0,3})?))$/;
 const fontFamilyArr = [
   { name: "Arial", value: "Arial" },
@@ -175,6 +178,33 @@ const vennExport = [
 const long_chapter = "5_comparison/5.1_venn";
 const chapter = "venn";
 
+// 导出数据转换
+const transformExcelExport = params => {
+  if (!params || (params && !params.length)) {
+    message.warning("暂无数据！");
+    return;
+  }
+  let arr = [];
+  let option = {};
+  option.fileName = `数据信息`;
+  params.forEach(item => {
+    arr.push({
+      value: item
+    });
+  });
+  option.datas = [
+    {
+      sheetData: [...arr],
+      sheetName: "sheet",
+      sheetFilter: ["value"],
+      sheetHeader: ["数据"]
+    }
+  ];
+
+  let toExcel = new ExportJsonExcel(option); //new
+  toExcel.saveExcel(); //保存
+};
+
 class FlowerComponent extends Component {
   constructor(props) {
     super(props);
@@ -265,7 +295,8 @@ class FlowerComponent extends Component {
       treat: "",
       resultArr: [],
       isFoldL: false,
-      delGroup: ""
+      delGroup: "",
+      vennValue: ""
     };
 
     this.project_id =
@@ -273,7 +304,7 @@ class FlowerComponent extends Component {
       store.getState().paramData.param_data.project_id;
   }
 
-  componentDidMount() {
+  componentDidMount () {
     this.container = document.getElementById("flower-venn");
     let requestParams = {};
     let { state } = this.props.location;
@@ -312,8 +343,8 @@ class FlowerComponent extends Component {
         requestParams =
           data.state === "successful"
             ? {
-                record: data.name
-              }
+              record: data.name
+            }
             : {};
         recordParams = data.state === "successful" ? data.name : "origin";
       }
@@ -329,7 +360,7 @@ class FlowerComponent extends Component {
     });
     $(window).bind("resize", this.resizeFn);
   }
-  componentWillUnmount() {
+  componentWillUnmount () {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
     removeColPickMethod();
@@ -709,13 +740,14 @@ class FlowerComponent extends Component {
       labelColors: labelColors,
       series: venn_data,
       fnClickCallback: function () {
-        // var value = "";
-        // this.list.forEach(val => {
-        //   value += val + "\n";
-        // });
-        // _this.setState({
-        //   vennValue: value
-        // });
+        var value = "";
+        this.list.forEach(val => {
+          value += val + "\n";
+        });
+        _this.list = this.list;
+        _this.setState({
+          vennValue: value
+        });
       }
     });
     $("#venn-container-module-export").css("visibility", "hidden");
@@ -832,8 +864,7 @@ class FlowerComponent extends Component {
       .text(themeSet.main_title)
       .attr(
         "transform",
-        `translate(${width / 2}, ${
-          parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
+        `translate(${width / 2}, ${parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
         })`
       )
       .attr("font-size", themeSet.main_title_size)
@@ -1218,14 +1249,14 @@ class FlowerComponent extends Component {
 
           iconSelectedArr[0].disabled =
             json_data.venn_data.length &&
-            json_data.venn_data.length >= 2 &&
-            json_data.venn_data.length <= 6
+              json_data.venn_data.length >= 2 &&
+              json_data.venn_data.length <= 6
               ? false
               : true;
           iconSelectedArr[1].disabled =
             json_data.venn_data.length &&
-            json_data.venn_data.length >= 2 &&
-            json_data.venn_data.length <= 6
+              json_data.venn_data.length >= 2 &&
+              json_data.venn_data.length <= 6
               ? false
               : true;
           json_data.flower_data.forEach((item, index) => {
@@ -1461,7 +1492,7 @@ class FlowerComponent extends Component {
     this.vennPlot(params, "exist");
   };
 
-  render() {
+  render () {
     const {
       tableTitle,
       plainOptions,
@@ -1486,14 +1517,15 @@ class FlowerComponent extends Component {
       downloadOptions,
       runBool,
       freq,
-      delGroup
+      delGroup,
+      vennValue
     } = this.state;
     return (
       <div className="analysis-container">
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="ASV/OTU韦恩图"
-          // detail={{ ...this.props.param_data.callbackParams }}
+        // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -1559,16 +1591,82 @@ class FlowerComponent extends Component {
                       }}
                       className={chartSet.plot_mode === "flower" ? "" : "hide"}
                     ></div>
+
                     <div
-                      id="venn-container"
                       style={{
-                        position: "absolute",
-                        left: "50%",
-                        top: "50%",
-                        transform: "translate(-50%, -50%)"
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center'
                       }}
-                      className={chartSet.plot_mode !== "flower" ? "" : "hide"}
-                    ></div>
+                      className={chartSet.plot_mode !== "flower" ? "" : "hide"}>
+
+                      <div
+                        id="venn-container"
+                        style={{
+
+                          // position: "absolute",
+                          // left: "50%",
+                          // top: "50%",
+                          // transform: "translate(-50%, -50%)"
+                        }}
+                      ></div>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: '80%',
+                          marginTop: 20,
+                          marginBottom: 20
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            lineHeight: 1,
+                            paddingLeft: 5,
+                            marginBottom: 10,
+                            borderLeft: "3px solid #53a9ff"
+                          }}
+                        >
+                          点击Venn图中数字显示关联元素
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              fontSize: 12,
+                              padding: "3px 5px",
+                              marginLeft: 10,
+                              color: "#53a9ff",
+                              cursor: "pointer",
+                              borderRadius: 4,
+                              border: "1px solid #53a9ff"
+                            }}
+                            onClick={() => transformExcelExport(this.list)}
+                          >
+                            <Icon
+                              type="vertical-align-bottom"
+                              style={{
+                                fontSize: 16
+                              }}
+                            />
+                            下载
+                          </div>
+                        </div>
+                        <TextArea
+                          value={vennValue}
+                          disabled={true}
+                          style={{
+                            resize: "none",
+                            height: 100,
+                            fontWeight: "bold",
+                            color: "rgba(0, 0, 0, 0.5)"
+                          }}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </TabPane>
@@ -1607,7 +1705,6 @@ class FlowerComponent extends Component {
               foldCallBack={this.foldCallBack}
             />
             <Tabs
-              activeKey={activeKey}
               activeKey={activeKey}
               onChange={key => {
                 this.setState({

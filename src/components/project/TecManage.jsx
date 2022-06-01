@@ -15,11 +15,7 @@ import ExportJsonExcel from "js-export-excel";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import AddNotes from "../common/AddNotes";
 import ProjectManageFiles from "../common/ProjectManageFiles";
-import {
-  handleFetchGet,
-  handleFetchPost,
-  handleFetchPatch
-} from "../../request/request";
+import { handleFetchGet, handleFetchPost } from "../../request/request";
 import FilterComponent from "../common/FilterComponent";
 import { colorStatus } from "../../utils/utils";
 import { history } from "../../App";
@@ -340,7 +336,9 @@ export default class TecMange extends Component {
                 href: `/project/projectList/detail/${
                   item.product_class === "微生物群落多样性组成谱分析"
                     ? "technique"
-                    : "tec_transcriptome"
+                    : item.product_class === "真核有参转录组分析"
+                    ? "tec_transcriptome"
+                    : "tec_bsaAnalysis"
                 }/${item.project_id}`
               };
 
@@ -620,7 +618,6 @@ export default class TecMange extends Component {
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    console.log(dateStrings);
     let searchBtn = false;
     if (!dateStrings[0]) {
       this.supportList({
@@ -844,7 +841,9 @@ export default class TecMange extends Component {
         type:
           val.product_class === "微生物群落多样性组成谱分析"
             ? "technique"
-            : "tec_transcriptome",
+            : item.product_class === "真核有参转录组分析"
+            ? "tec_transcriptome"
+            : "tec_bsaAnalysis",
         status: val.data_state,
         project_id: val.project_id,
         project_state: status(val.data_state).alias
@@ -991,7 +990,6 @@ export default class TecMange extends Component {
           ) : (
             ""
           )}
-
           {this.state.tablevisible ? (
             <ProjectManageFiles
               {...{
@@ -999,7 +997,8 @@ export default class TecMange extends Component {
                 iproject_id: iproject_id,
                 product_class: product_class,
                 // visible: this.state.tablevisible,
-                hideModal: this.tableModal
+                hideModal: this.tableModal,
+                project_id: this.state.select_id
               }}
             />
           ) : (
