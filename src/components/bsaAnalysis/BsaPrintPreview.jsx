@@ -21,7 +21,9 @@ import {
   bsa_software_data,
   commonTerm_data,
   commonTerm_columns,
-  bsaReferenceList
+  bsaReferenceList,
+  analysis_data,
+  analysis_columns
 } from "../analysisProcess/printPreviewData";
 import "../../style/printPreview";
 import api from "../../fetch/bsaAnalysisApi";
@@ -36,6 +38,7 @@ const snp_data = [
   { orderId: 2, sort: "去除亲本深度低于5x的位点" },
   { orderId: 3, sort: "去除子代混池深度低于5x的位点" }
 ];
+
 const appendixPage_one = require("../../image/appendixPage-one.png");
 const appendixPage_three = require("../../image/appendixPage-three.png");
 
@@ -229,26 +232,38 @@ class BsaPrintPreview extends React.Component {
           if (
             nodes.id === "project_detail" ||
             nodes.id === "analysis_process" ||
-            nodes.id === "project_detail_database"
+            nodes.id === "project_detail_database" ||
+            nodes.id == "project_detail_other"
           ) {
             const project_detail = document.querySelector(".project_detail"),
               analysis_process = document.querySelector(".analysis_process"),
               project_detail_database = document.querySelector(
                 ".project_detail_database"
+              ),
+              project_detail_other = document.querySelector(
+                ".project_detail_other"
               );
             if (nodes.id === "project_detail") {
               project_detail.style.cssText = "color:rgba(29,106,242,1)";
               analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
               project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
             } else if (nodes.id == "analysis_process") {
               project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
               analysis_process.style.cssText = "color:rgba(29,106,242,1)";
               project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
-            } else {
+              project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else if (nodes.id == "project_detail_database") {
               project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
               analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
               project_detail_database.style.cssText =
                 "color:rgba(29,106,242,1)";
+              project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else {
+              project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+              analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_other.style.cssText = "color:rgba(29,106,242,1)";
             }
             for (let j = 0; j < titleDataBsa.length; j++) {
               for (let n = 0; n < titleDataBsa[j].children.length; n++) {
@@ -270,12 +285,16 @@ class BsaPrintPreview extends React.Component {
               project_detail_database = document.querySelector(
                 ".project_detail_database"
               ),
+              project_detail_other = document.querySelector(
+                ".project_detail_other"
+              ),
               height =
                 document.querySelector(".right-contents").offsetHeight - 50;
 
             project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
             analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
             project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+            project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
 
             if (
               document.querySelector(`.${nodes.id}`).offsetTop > height ||
@@ -734,7 +753,7 @@ class BsaPrintPreview extends React.Component {
                     className="details-contents-title details-contents-body-title"
                     id="project_detail"
                   >
-                    项目信息
+                    1.1 项目信息
                   </h3>
                   <div className="details-contents-body">
                     <Table
@@ -747,12 +766,34 @@ class BsaPrintPreview extends React.Component {
                     />
                   </div>
                 </div>
+
+                <div className="details-contents">
+                  <h3
+                    className="details-contents-title details-contents-body-title"
+                    id="project_detail_other"
+                  >
+                    1.2 分析项目及基本要求
+                  </h3>
+                  <div className="details-contents-body">
+                    <Table
+                      columns={analysis_columns}
+                      dataSource={analysis_data}
+                      bordered
+                      pagination={false}
+                    />
+                    <p style={{ marginTop: "10px" }}>
+                      备注：A类为标准分析，B类为个性化分析。
+                    </p>
+                    <p>B类个性化分析需额外收取费用。</p>
+                  </div>
+                </div>
+
                 <div className="details-contents">
                   <h3
                     className="details-contents-title details-contents-body-title"
                     id="project_detail_database"
                   >
-                    实验建库流程
+                    1.3 实验建库流程
                   </h3>
                   <div className="details-contents-body">
                     <p style={{ fontWeight: 600, fontSize: 16 }}>概述</p>
@@ -840,7 +881,7 @@ class BsaPrintPreview extends React.Component {
                     className="details-contents-title details-contents-body-title"
                     id="analysis_process"
                   >
-                    分析流程
+                    1.4 分析流程
                   </h3>
                   <div className="details-contents-body">
                     <p>
@@ -4918,7 +4959,13 @@ class BsaPrintPreview extends React.Component {
                         className="project_detail"
                         onClick={() => this.scrollClick("project_detail")}
                       >
-                        项目信息
+                        1.1 项目信息
+                      </p>
+                      <p
+                        className="project_detail_other"
+                        onClick={() => this.scrollClick("project_detail_other")}
+                      >
+                        1.2 分析项目及基本要求
                       </p>
                       <p
                         className="project_detail_database"
@@ -4926,13 +4973,13 @@ class BsaPrintPreview extends React.Component {
                           this.scrollClick("project_detail_database")
                         }
                       >
-                        实验建库流程
+                        1.3 实验建库流程
                       </p>
                       <p
                         className="analysis_process"
                         onClick={() => this.scrollClick("analysis_process")}
                       >
-                        分析流程
+                        1.4 分析流程
                       </p>
                     </div>
                   </div>
