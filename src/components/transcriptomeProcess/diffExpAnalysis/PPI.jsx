@@ -498,6 +498,7 @@ class PPI extends Component {
           ];
           this.setState(
             {
+              reSet: false,
               nodeTable,
               relateTable,
               downloadOptions,
@@ -527,6 +528,7 @@ class PPI extends Component {
               height: this.container.clientHeight
             },
             () => {
+             
               if (data.res.json_data.plot_data[params.compare_group].messages) {
                 message.warning(
                   data.res.json_data.plot_data[params.compare_group].messages
@@ -534,6 +536,9 @@ class PPI extends Component {
                 return;
               }
               this.drawFn();
+              this.setState({
+                reSet: true
+              })
             }
           );
         } else {
