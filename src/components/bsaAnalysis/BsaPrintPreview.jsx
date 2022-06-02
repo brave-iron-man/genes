@@ -274,7 +274,8 @@ class BsaPrintPreview extends React.Component {
             if (
               analysis_process.getBoundingClientRect().top - 94 <= 40 ||
               project_detail.getBoundingClientRect().top - 94 <= 40 ||
-              project_detail_database.getBoundingClientRect().top - 94 <= 40
+              project_detail_database.getBoundingClientRect().top - 94 <= 40 ||
+              project_detail_other.getBoundingClientRect().top - 94 <= 40
             ) {
               analysis_process.scrollIntoView({
                 block: "center"
