@@ -893,10 +893,7 @@ class BsaPrintPreview extends React.Component {
                     </p>
 
                     <div className="image-container">
-                      <img
-                        src={require("../../image/bsaPrint_img.png")}
-                        alt=""
-                      />
+                      <img src={require("../../image/bsaPrint_img.png")} />
                     </div>
                   </div>
                 </div>
@@ -927,9 +924,9 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        样品经过上机测序，得到图像文件，由测序平台自带软件进行转化，生成 FASTQ 的原始数据（Raw
+                        样品经过上机测序，得到图像文件，由测序平台自带软件进行转化，生成FASTQ的原始数据（Raw
                         Data），即下机原始数据。我们对每个样品的下机数据（Raw
-                        Data）分别进行统计，包括样品名、 GC含量 、模糊碱基所占百分比、以及
+                        Data）分别进行统计，包括样品名、GC含量、模糊碱基所占百分比、以及
                         Q20(%) 和 Q30(%) 。
                       </p>
                       {this.state.rawSummary_table.length !== 0 && (
@@ -951,11 +948,11 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Sample：样品名； Reads_Num.：Reads总数；
-                            Total_Bases(bp)： 碱基总数；
-                            N(%)：模糊碱基所占百分比； GC (%)：GC含量；
+                            Sample：样品名； Reads_Num：Reads总数；
+                            Total_Bases(bp)：碱基总数；
+                            N(%)：模糊碱基所占百分比；GC (%)：GC含量；
                             Q20(%)：碱基识别准确率在99%以上的碱基所占百分比；
-                            Q30(%)：碱基识别准确率在99.9%以上的碱基所占百分比。
+                            Q30(%)：碱基识别准确率在99.9%以上的碱基所占百分比；
                           </div>
                         </div>
                       )}
@@ -1013,10 +1010,10 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Sample：样品名； HQ_Reads：高质量序列read数；
+                            Sample：样品名；HQ_Reads：高质量序列read数；
                             HQ_Reads (%)：高质量序列 reads 占测序 reads
-                            的百分比； HQ_Data (bp)：高质量碱基数； HQ_ Data
-                            (%)： 高质量碱基数占测序总碱基数的百分比。
+                            的百分比；HQ_Data (bp)：高质量碱基数；HQ_Data
+                            (%)：高质量碱基数占测序总碱基数的百分比。
                           </div>
                         </div>
                       )}
@@ -1116,7 +1113,7 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        测序错误率是由每个碱基的测序 Phred 值（Phred score, Qphred）通过公式一转化得到的。主要用来评价测序数据的预期出现测序错误的概率。
+                        测序错误率是由每个碱基的测序Phred值（Phred score,Qphred）通过公式一转化得到的。主要用来评价测序数据的预期出现测序错误的概率。
                       </p>
                       <div className="image-details">
                         {this.state.perSeqQuality_img.length !== 0 && (
@@ -1266,21 +1263,21 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Min Sequence Length：基因组中最短序列长度； Man
-                            Sequence Length：基因组中最长序列长度； Total
-                            Sequence number：总序列数量； N20
-                            ：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的
-                            20% 时，最后一条序列的长度； N20
+                            Min Sequence Length：基因组中最短序列长度；Man
+                            Sequence Length：基因组中最长序列长度；Total
+                            Sequence number：总序列数量；
+                            N20：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的
+                            20% 时，最后一条序列的长度；N20
                             Number：N20的序列数量；
                             N50：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的
                             50% 时，最后一条序列的长度； N50
                             Number：N50的序列数量；
                             N90：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的
                             90% 时，最后一条序列的长度。 N90
-                            Number：N90的序列数量； N number：不确定碱基数量； N
-                            rate：不确定碱基数量占拼接序列长度的比例； Total
-                            sequence length (bp)：基因组长度； GC
-                            content：GC含量； Sequences greater than
+                            Number：N90的序列数量；N number：不确定碱基数量；
+                            rate：不确定碱基数量占拼接序列长度的比例；Total
+                            sequence length (bp)：基因组长度；GC
+                            content：GC含量；Sequences greater than
                             1kb：序列长度大于1 kb以上的序列数量；
                           </div>
                         </div>
@@ -1350,7 +1347,7 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Sample：样本名； Total_reads：总 reads 数量；
+                            Sample：样本名；Total_reads：总 reads 数量；
                             Mapped_reads：比对至参考基因组上的reads数量（包括单端比对和双端比对）；
                             Mapping_rate：比对率，比对至参考基因组上的reads数量占总
                             reads 数量的百分比。
@@ -1796,23 +1793,22 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Type：类型； Exonic total：所有外显子区域；
-                            Synonymous SNV：同义突变的SNP； Nonsynonymous
+                            Type：类型；Exonic total：所有外显子区域；
+                            Synonymous SNV：同义突变的SNP；Nonsynonymous
                             SNV：非同义突变的SNP；
                             Stopgain：导致获得终止密码子的SNP；
                             Stoploss：导致丢失终止密码子的SNP；
-                            Unknown：未知功能的位点； Splicing：splicing
-                            junction 2 bp 的区域； ncRNA
-                            total：所有非编码RNA区域；
-                            ncRNA_exonic：非编码RNA外显子区域； ncRNA_
+                            Unknown：未知功能的位点；Splicing：splicing junction
+                            2 bp 的区域；ncRNA total：所有非编码RNA区域；
+                            ncRNA_exonic：非编码RNA外显子区域；ncRNA_
                             splicing：非编码RNA splicing junction 2 bp 的区域；
                             ncRNA_ exonic;splicing：非编码RNA外显子上splicing
                             junction 2 bp 的区域；
                             ncRNA_intronic：非编码RNA内含子区域；
-                            Intronic：内含子区域； Intergenic：基因间区域； UTR
-                            3’：3’ UTR 区域； UTR 5’：5’ UTR 区域； UTR 5’;UTR
+                            Intronic：内含子区域；Intergenic：基因间区域；UTR
+                            3’：3’ UTR 区域；UTR 5’：5’ UTR 区域； UTR 5’;UTR
                             3’：上一个基因的5’ UTR 下一个基因的3’ UTR 区域；
-                            Upstream： 转录起始位点上游 1 kb 的区域；
+                            Upstream：转录起始位点上游 1 kb 的区域；
                             Downstream：转录终止位点下游 1 kb 的区域；
                             Upstream;Downstream：转录起始位点上游和下游的区域
                             Number：相应的SNP个数；
@@ -1914,9 +1910,9 @@ class BsaPrintPreview extends React.Component {
                           </div>
                           <div className="table-tips-other">
                             Sample：样品名称；
-                            HOM_REF：与参考基因组一致的纯合基因型数目； HET：
-                            杂合基因型数目；
-                            HOM_ALT：与参考基因组不一致的纯合基因型数量。
+                            HOM_REF：与参考基因组一致的纯合基因型数目；
+                            HET：杂合基因型数目；
+                            HOM_ALT：与参考基因组不一致的纯合基因型数量；
                           </div>
                         </div>
                       )}
@@ -2084,30 +2080,30 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Type：类型； Exonic total：外显子区域；
+                            Type：类型；Exonic total：外显子区域；
                             Frameshift deletion：移码缺失导致蛋白编码基因的读框改变，长度为3的非整数倍；
-                            Frameshift insertion：移码插入导致蛋白编码基因的读框改变，长度为 3 的非整数倍；
-                            Nonframeshift deletion：非移码缺失，不改变蛋白编码基因的读框，长度为 3 的整数倍；
-                            Nonframeshift insertion：非移码插入，不改变蛋白编码基因的读框，长度为 3 的整数倍；
+                            Frameshift insertion：移码插入导致蛋白编码基因的读框改变，长度为3的非整数倍；
+                            Nonframeshift deletion：非移码缺失，不改变蛋白编码基因的读框，长度为3的整数倍；
+                            Nonframeshift insertion：非移码插入，不改变蛋白编码基因的读框，长度为3的整数倍；
                             Nonframeshift substitution：非移码突变；
                             Stopgain：导致获得终止密码子的InDel；
                             Stoploss：导致丢失终止密码子的InDel；
                             Unknown：未知功能的位点；
-                            Splicing：splicing junction 2 bp 的区域； ncRNA
+                            Splicing：splicing junction2bp的区域； ncRNA
                             total：所有非编码RNA区域；
                             ncRNA_exonic：非编码RNA外显子区域； ncRNA_
                             exonic;splicing：非编码RNA外显子上splicing junction
                             2 bp 的区域； ncRNA_ splicing：非编码RNA splicing
                             junction 2 bp 的区域；
                             ncRNA_intronic：非编码RNA内含子区域；
-                            ncRNA_UTR 5’：非编码RNA的5’ UTR 区域；
+                            ncRNA_UTR 5’：非编码RNA的5’UTR区域；
                             Intronic：内含子区域； Intergenic：基因间区域；
-                            UTR 5’：5’ UTR 区域； UTR 5’：3’ UTR 区域；
+                            UTR 5’：5’ UTR 区域； UTR 5’：3’UTR区域；
                             UTR 5’;UTR 5’：上一个基因的5’ UTR 下一个基因的3’ UTR
-                            区域； Upstream：转录起始位点上游 1 kb 的区域；
-                            Downstream：转录终止位点下游 1 kb 的区域；
+                            区域； Upstream：转录起始位点上游1kb的区域；
+                            Downstream：转录终止位点下游1kb的区域；
                             Upstream;Downstream：转录起始位点上游和下游的区域。
-                            Total：注释的InDel总数； Number：相应的InDel个数；
+                            Total：注释的InDel总数；Number：相应的InDel个数；
                             Percentage：不同类型的InDel占所有InDel的百分比；
                           </div>
                         </div>
@@ -2399,7 +2395,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.snpIndexTarget_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            圈图从外到内依次为：Ⅰ：染色体； Ⅱ：delta_index分布（绿色：95%置信线，黄色：99%置信线）； Ⅲ：蓝色线为野生混池的SNP-index分布；Ⅳ：绿色线为突变混池的SNP-index分布。
+                            圈图从外到内依次为：Ⅰ：染色体；Ⅱ：delta_index分布（绿色：95%置信线，黄色：99%置信线）；Ⅲ：蓝色线为野生混池的SNP-index分布；Ⅳ：绿色线为突变混池的SNP-index分布。
                           </div>
                         )}
                       </div>
@@ -2479,12 +2475,12 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            GO.ID：GO编号；Catergory：GO Term所处的分类；,
+                            GO.ID：GO编号；Catergory：GO Term所处的分类；
                             Term：GO条目；
                             Target：候选区域内富集到该GO条目的基因数；
                             Total：富集到该GO条目的总基因数；
                             Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Gene：候选区域富集到该条目的基因ID。
+                            Gene：候选区域富集到该条目的基因ID；
                           </div>
                         </div>
                       )}
