@@ -21,7 +21,9 @@ import {
   bsa_software_data,
   commonTerm_data,
   commonTerm_columns,
-  bsaReferenceList
+  bsaReferenceList,
+  analysis_data,
+  analysis_columns
 } from "../analysisProcess/printPreviewData";
 import "../../style/printPreview";
 import api from "../../fetch/bsaAnalysisApi";
@@ -33,10 +35,10 @@ const apiType = {
 
 const snp_data = [
   { orderId: 1, sort: "保留两个亲本基因型纯合且不一致的SNP位点" },
-  { orderId: 2, sort: "去除亲本深度低于8x的位点" },
-  { orderId: 3, sort: "去除子代混池深度低于8x的位点" },
-  { orderId: 4, sort: "筛选出任一混池SNP-index值大于0.3的位点" }
+  { orderId: 2, sort: "去除亲本深度低于5x的位点" },
+  { orderId: 3, sort: "去除子代混池深度低于5x的位点" }
 ];
+
 const appendixPage_one = require("../../image/appendixPage-one.png");
 const appendixPage_three = require("../../image/appendixPage-three.png");
 
@@ -229,16 +231,39 @@ class BsaPrintPreview extends React.Component {
         ) {
           if (
             nodes.id === "project_detail" ||
-            nodes.id === "analysis_process"
+            nodes.id === "analysis_process" ||
+            nodes.id === "project_detail_database" ||
+            nodes.id == "project_detail_other"
           ) {
             const project_detail = document.querySelector(".project_detail"),
-              analysis_process = document.querySelector(".analysis_process");
+              analysis_process = document.querySelector(".analysis_process"),
+              project_detail_database = document.querySelector(
+                ".project_detail_database"
+              ),
+              project_detail_other = document.querySelector(
+                ".project_detail_other"
+              );
             if (nodes.id === "project_detail") {
               project_detail.style.cssText = "color:rgba(29,106,242,1)";
               analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
-            } else {
+              project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else if (nodes.id == "analysis_process") {
               project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
               analysis_process.style.cssText = "color:rgba(29,106,242,1)";
+              project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else if (nodes.id == "project_detail_database") {
+              project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+              analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_database.style.cssText =
+                "color:rgba(29,106,242,1)";
+              project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else {
+              project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+              analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_other.style.cssText = "color:rgba(29,106,242,1)";
             }
             for (let j = 0; j < titleDataBsa.length; j++) {
               for (let n = 0; n < titleDataBsa[j].children.length; n++) {
@@ -247,7 +272,8 @@ class BsaPrintPreview extends React.Component {
             }
             if (
               analysis_process.getBoundingClientRect().top - 94 <= 40 ||
-              project_detail.getBoundingClientRect().top - 94 <= 40
+              project_detail.getBoundingClientRect().top - 94 <= 40 ||
+              project_detail_database.getBoundingClientRect().top - 94 <= 40
             ) {
               analysis_process.scrollIntoView({
                 block: "center"
@@ -256,11 +282,19 @@ class BsaPrintPreview extends React.Component {
           } else {
             const project_detail = document.querySelector(".project_detail"),
               analysis_process = document.querySelector(".analysis_process"),
+              project_detail_database = document.querySelector(
+                ".project_detail_database"
+              ),
+              project_detail_other = document.querySelector(
+                ".project_detail_other"
+              ),
               height =
                 document.querySelector(".right-contents").offsetHeight - 50;
 
             project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
             analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+            project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+            project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
 
             if (
               document.querySelector(`.${nodes.id}`).offsetTop > height ||
@@ -719,7 +753,7 @@ class BsaPrintPreview extends React.Component {
                     className="details-contents-title details-contents-body-title"
                     id="project_detail"
                   >
-                    项目信息
+                    1.1 项目信息
                   </h3>
                   <div className="details-contents-body">
                     <Table
@@ -732,12 +766,122 @@ class BsaPrintPreview extends React.Component {
                     />
                   </div>
                 </div>
+
+                <div className="details-contents">
+                  <h3
+                    className="details-contents-title details-contents-body-title"
+                    id="project_detail_other"
+                  >
+                    1.2 分析项目及基本要求
+                  </h3>
+                  <div className="details-contents-body">
+                    <Table
+                      columns={analysis_columns}
+                      dataSource={analysis_data}
+                      bordered
+                      pagination={false}
+                    />
+                    <p style={{ marginTop: "10px" }}>
+                      备注：A类为标准分析，B类为个性化分析。
+                    </p>
+                    <p>B类个性化分析需额外收取费用。</p>
+                  </div>
+                </div>
+
+                <div className="details-contents">
+                  <h3
+                    className="details-contents-title details-contents-body-title"
+                    id="project_detail_database"
+                  >
+                    1.3 实验建库流程
+                  </h3>
+                  <div className="details-contents-body">
+                    <p style={{ fontWeight: 600, fontSize: 16 }}>概述</p>
+                    <p style={{ textIndent: "2em" }}>
+                      从DNA提取到上机测序，需要严谨、可靠的样本检测、质控流程，在每一环节都对样本质量严格控制，才能确保测序数据的真实可信。
+                    </p>
+                    <div className="image-container">
+                      <img
+                        src={require("../../image/database_bsa_process.png")}
+                        alt=""
+                      />
+                      <p style={{ marginTop: "10px" }}>实验建库流程图</p>
+                    </div>
+                    <p
+                      style={{
+                        fontWeight: 600,
+                        fontSize: 16,
+                        marginTop: "10px"
+                      }}
+                    >
+                      基因组总DNA提取
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      对于各种不同来源的基因组样本，根据过往项目经验，选用最合适的基因组总DNA提取方法，并通过0.8%琼脂糖凝胶电泳检测DNA提取质量，同时采用紫外分光光度计对DNA进行定量。
+                    </p>
+                    <p
+                      style={{
+                        fontWeight: 600,
+                        fontSize: 16,
+                        marginTop: "10px"
+                      }}
+                    >
+                      测序文库制备
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      以Illumina NovaSeq测序为例，采用Illumina公司的TruSeq DNA PCR-free prep kit试剂的标准建库流程制备测序文库。
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      1) 首先对提取的DNA采用超声随机打断，进行序列末端修复，通过试剂盒中的End Repair Mix2切除DNA序列5’端的突出碱基，同时添加一个磷酸基团、补齐3’端的缺失碱基；
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      2) 在DNA序列的3’端添加A碱基以防止DNA片段自连，同时保证目标序列能与测序接头相连（测序接头3’端有一个突出的T碱基）；
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      3) 在序列5’端添加含有文库特异性标签（即Index序列）的测序接头，使DNA分子能被固定在Flow Cell上；
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      4) 采用BECKMAN AMPure XP Beads，通过磁珠筛选去除接头自连片段，纯化添加接头后的文库体系；
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      5) 对上述连上接头的DNA片段进行PCR扩增，从而富集测序文库模板，并采用BECKMAN AMPure XP Beads再次纯化文库富集产物；
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      6) 通过2%琼脂糖凝胶电泳，对文库做最终的片段选择与纯化。文库插入片段在~450bp。
+                    </p>
+                    <p
+                      style={{
+                        fontWeight: 600,
+                        fontSize: 16,
+                        marginTop: "10px"
+                      }}
+                    >
+                      上机进行高通量测序
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      1) 上机测序前，需要先对文库在Agilent
+                      Bioanalyzer上进行质检，采用Agilent High Sensitivity DNA
+                      Kit。合格的文库有且只有单一的峰，且无接头二聚体。
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      2) 之后，采用Quant-iT PicoGreen dsDNA Assay Kit在Promega
+                      QuantiFluor荧光定量系统上对文库进行定量，合格的文库浓度应在2nM以上。
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      3)
+                      将合格的各上机测序文库（Index序列不可重复）梯度稀释后，根据所需测序量按相应比例混合，并经NaOH变性为单链进行上机测序；
+                    </p>
+                    <p style={{ textIndent: "2em" }}>
+                      4) 使用NovaSeq测序仪进行2×150bp的双端测序。
+                    </p>
+                  </div>
+                </div>
                 <div className="details-contents">
                   <h3
                     className="details-contents-title details-contents-body-title"
                     id="analysis_process"
                   >
-                    分析流程
+                    1.4 分析流程
                   </h3>
                   <div className="details-contents-body">
                     <p>
@@ -835,7 +979,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         测序数据包含一些带接头 、低质量的
-                        Reads，这些序列会对后续的信息分析造成很大的干扰，因此需要对测序数据进行进一步过滤。采用FastQC（[http://www.bioinformatics.babraham.ac.uk/projects/fastqc]）对数据进行质量控制。
+                        Reads，这些序列会对后续的信息分析造成很大的干扰，因此需要对测序数据进行进一步过滤。采用FastQC（[
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.bioinformatics.babraham.ac.uk/projects/fastqc"
+                        >
+                          http://www.bioinformatics.babraham.ac.uk/projects/fastqc
+                        </a>
+                        ]）对数据进行质量控制。
                       </p>
 
                       {this.state.cleanSummary_table.length !== 0 && (
@@ -1150,7 +1302,15 @@ class BsaPrintPreview extends React.Component {
                       <p>
                         采用bwa（0.7.12-r1039）(Li,H.,and R. Durbin等，2009)
                         mem程序将经过过滤后得到的高质量数据比对到参考基因组上，比对的参数均按照bwamem的默认参数。采用picard
-                        1.107软件http://www.psc.edu/index.php/user-resources/software/picard对sam文件进行排序并转换为bam文件，采用“FixMateInformation”命令确保所有的Paired-end
+                        1.107软件
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.psc.edu/index.php/user-resources/software/picard"
+                        >
+                          http://www.psc.edu/index.php/user-resources/software/picard
+                        </a>
+                        对sam文件进行排序并转换为bam文件，采用“FixMateInformation”命令确保所有的Paired-end
                         reads信息之间的一致性。测序数据的生成过程涉及到文库的扩增和簇的形成，这两个步骤容易产生一些
                         Duplicates（即PCR Duplicates和Optical
                         Duplicates），这些Duplicates不能作为变异检测的证据。采用Picard软件包中的
@@ -2254,8 +2414,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -2366,8 +2533,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -2682,8 +2856,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -2793,8 +2974,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -3126,8 +3314,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -3237,8 +3432,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -3549,8 +3751,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -3660,8 +3869,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -3818,8 +4034,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -3928,8 +4151,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -4815,13 +5045,27 @@ class BsaPrintPreview extends React.Component {
                         className="project_detail"
                         onClick={() => this.scrollClick("project_detail")}
                       >
-                        项目信息
+                        1.1 项目信息
+                      </p>
+                      <p
+                        className="project_detail_other"
+                        onClick={() => this.scrollClick("project_detail_other")}
+                      >
+                        1.2 分析项目及基本要求
+                      </p>
+                      <p
+                        className="project_detail_database"
+                        onClick={() =>
+                          this.scrollClick("project_detail_database")
+                        }
+                      >
+                        1.3 实验建库流程
                       </p>
                       <p
                         className="analysis_process"
                         onClick={() => this.scrollClick("analysis_process")}
                       >
-                        分析流程
+                        1.4 分析流程
                       </p>
                     </div>
                   </div>

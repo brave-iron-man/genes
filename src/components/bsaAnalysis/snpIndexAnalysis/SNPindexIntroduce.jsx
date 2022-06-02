@@ -7,9 +7,8 @@ const snpIndexIntroduce_img = require("../../../image/snpIndexIntroduce_img.png"
 
 const first_data = [
   { orderId: 1, sort: "保留两个亲本基因型纯合且不一致的SNP位点" },
-  { orderId: 2, sort: "去除亲本深度低于8x的位点" },
-  { orderId: 3, sort: "去除子代混池深度低于8x的位点" },
-  { orderId: 4, sort: "筛选出任一混池SNP-index值大于0.3的位点" }
+  { orderId: 2, sort: "去除亲本深度低于5x的位点" },
+  { orderId: 3, sort: "去除子代混池深度低于5x的位点" }
 ];
 
 const monitoringCallback = () => {};
@@ -107,7 +106,7 @@ const SNPindexIntroduce = () => {
               为直观反映子代SNP-index在染色体上的分布情况，对SNP-index在染色体上的分布进行作图。图中的红色折线即为以窗口形式展现的SNP-index分布，滑窗分析每个窗口中的SNP-index。计算两个子代混池的
               SNP-index 的差值，即得到 △(SNP-index) = SNP-index(极端性状 A) –
               SNP-index（极端性状
-              B）。进行10000次置换检验，选取95%（绿色）、99%（橙色）置信水平作为筛选的阈值，图中的红色折线即为以窗口形式展现的△(SNP-index)分布，置信水平99%以上的窗口作为候选区间。
+              B）。进行10000次置换检验，选取95%（绿色）、99%（橙色）置信水平作为筛选的阈值，图中的红色折线即为以窗口形式展现的△(SNP-index)分布，置信水平以上的窗口作为候选区间。
             </div>
           </div>
         </div>
@@ -125,7 +124,7 @@ const SNPindexIntroduce = () => {
               与目标性状的连锁强度越低，与目标性状的关联度越低。
             </div>
             <div>
-              选取超过95百分位数阈值线的区域作为性状相关的候选区域，将这个范围内满足上面筛选条件的SNP挑选出来得到Target.snp.vcf，对这些SNP位点做注释，最终的结果文件见candidate_Region.txt。
+              默认选取超过95百分位数阈值线的区域作为性状相关的候选区域，将这个范围内满足上面筛选条件的SNP&InDel挑选出来得到region.snps.vcf&region.indels.vcf，对这些变异位点做注释，最终的结果文件见candidate_region.txt。
             </div>
           </div>
         </div>
@@ -162,7 +161,7 @@ const SNPindexIntroduce = () => {
             </div>
             <div>
               我们使用topGO进行GO富集分析，分析时利用GO term
-              注释的候选区域基因对每个term
+              注释的候选区域内SNP&InDel所在的基因对每个term
               的基因列表和基因数目进行计算，然后通过超几何分布方法计算P-value（显著富集的标准为P-value
               &lt; 0.05），找出与整个基因组背景相比，候选区域基因显著富集的GO
               term ，从而确定基因行使的主要生物学功能。
@@ -194,7 +193,7 @@ const SNPindexIntroduce = () => {
             </div>
             <div>
               我们使用clusterprofiler进行KEGG富集分析，分析时利用KEGG pathway
-              注释的候选区域基因对每个pathway的基因列表和基因数目进行计算，然后通过超几何分布方法计算P-value（显著富集的标准为P-value
+              注释的候选区域内SNP&InDel所在的基因对每个pathway的基因列表和基因数目进行计算，然后通过超几何分布方法计算P-value（显著富集的标准为P-value
               &lt; 0.05），找出与整个基因组背景相比，候选区域基因显著富集的KEGG
               pathway ，从而确定基因行使的主要生物学功能。
             </div>
