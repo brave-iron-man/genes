@@ -2403,28 +2403,28 @@ const analysis_data = [
     orderId: 28,
     item: "Mutmap计算及分布",
     type: "A",
-    analysis: "✅"
+    analysis: "✓"
   },
   {
     key: "29",
     orderId: 29,
     item: "Mutmap法定位区域分析",
     type: "A",
-    analysis: "✅"
+    analysis: "✔️"
   },
   {
     key: "30",
     orderId: 30,
     item: "Mutmap法目标区域GO富集分析",
     type: "A",
-    analysis: "✅"
+    analysis: "√"
   },
   {
     key: "31",
     orderId: 31,
     item: "Mutmap法目标区域KEGG富集分析",
     type: "A",
-    analysis: "✅"
+    analysis: "✔"
   },
   {
     key: "32",
