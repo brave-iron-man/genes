@@ -979,7 +979,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         测序数据包含一些带接头 、低质量的
-                        Reads，这些序列会对后续的信息分析造成很大的干扰，因此需要对测序数据进行进一步过滤。采用FastQC（[http://www.bioinformatics.babraham.ac.uk/projects/fastqc]）对数据进行质量控制。
+                        Reads，这些序列会对后续的信息分析造成很大的干扰，因此需要对测序数据进行进一步过滤。采用FastQC（[
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.bioinformatics.babraham.ac.uk/projects/fastqc"
+                        >
+                          http://www.bioinformatics.babraham.ac.uk/projects/fastqc
+                        </a>
+                        ]）对数据进行质量控制。
                       </p>
 
                       {this.state.cleanSummary_table.length !== 0 && (
@@ -1294,7 +1302,15 @@ class BsaPrintPreview extends React.Component {
                       <p>
                         采用bwa（0.7.12-r1039）(Li,H.,and R. Durbin等，2009)
                         mem程序将经过过滤后得到的高质量数据比对到参考基因组上，比对的参数均按照bwamem的默认参数。采用picard
-                        1.107软件http://www.psc.edu/index.php/user-resources/software/picard对sam文件进行排序并转换为bam文件，采用“FixMateInformation”命令确保所有的Paired-end
+                        1.107软件
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.psc.edu/index.php/user-resources/software/picard"
+                        >
+                          http://www.psc.edu/index.php/user-resources/software/picard
+                        </a>
+                        对sam文件进行排序并转换为bam文件，采用“FixMateInformation”命令确保所有的Paired-end
                         reads信息之间的一致性。测序数据的生成过程涉及到文库的扩增和簇的形成，这两个步骤容易产生一些
                         Duplicates（即PCR Duplicates和Optical
                         Duplicates），这些Duplicates不能作为变异检测的证据。采用Picard软件包中的
@@ -2398,8 +2414,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -2510,8 +2533,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -2826,8 +2856,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -2937,8 +2974,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -3270,8 +3314,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -3381,8 +3432,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -3693,8 +3751,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -3804,8 +3869,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -3962,8 +4034,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -4072,8 +4151,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
