@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Upload, message } from "antd";
+import { Input, Upload, message, Tooltip, Icon } from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
@@ -216,7 +216,20 @@ class UploadfileComponentWord extends Component {
           {this.props.error}
         </div>
         {/* 查看数据 */}
-        <div className="subtitle">查看数据</div>
+        <div className="subtitle">
+          查看数据
+          <Tooltip placement="top" title="下框仅展示部分上传数据">
+            <Icon
+              type="question-circle"
+              style={{
+                marginLeft: "5px",
+                fontSize: "14px",
+                cursor: "pointer",
+                color: "rgba(0, 0, 0, 0.4)"
+              }}
+            />
+          </Tooltip>
+        </div>
         <div className="table" style={{ border: "none" }}>
           <TextArea
             disabled={true}

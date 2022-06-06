@@ -723,6 +723,7 @@ class CorHeatmap extends Component {
               isFontweight2={isFontweight2}
               callBackFile={this.callBackFile}
               isNotGroup={true}
+              tooltipTxt="下框仅展示部分上传数据"
             />
 
             <AdjustmentListContainer tab={tab}>

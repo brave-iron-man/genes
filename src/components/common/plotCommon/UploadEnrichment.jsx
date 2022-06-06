@@ -1,5 +1,14 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message, Select, Modal, Icon } from "antd";
+import {
+  Input,
+  Table,
+  Upload,
+  message,
+  Select,
+  Modal,
+  Icon,
+  Tooltip
+} from "antd";
 import api from "../../../fetch/fetch";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { storageFn } from "../../../utils/utils";
@@ -885,6 +894,17 @@ class UploadEnrichment extends Component {
         {/* 查看数据 */}
         <div className="subtitle" style={{ marginTop: "-15px" }}>
           查看数据
+          <Tooltip placement="top" title="下框仅展示部分上传数据">
+            <Icon
+              type="question-circle"
+              style={{
+                marginLeft: "5px",
+                fontSize: "14px",
+                cursor: "pointer",
+                color: "rgba(0, 0, 0, 0.4)"
+              }}
+            />
+          </Tooltip>
         </div>
 
         <ul className="table-ul" style={{ marginTop: "-10px" }}>

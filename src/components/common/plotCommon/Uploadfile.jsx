@@ -526,7 +526,19 @@ class Uploadfile extends Component {
                 }}
               />
             </Tooltip>
-          ) : null}
+          ) : (
+            <Tooltip placement="top" title="下框仅展示部分上传数据">
+              <Icon
+                type="question-circle"
+                style={{
+                  marginLeft: "5px",
+                  fontSize: "14px",
+                  cursor: "pointer",
+                  color: "rgba(0, 0, 0, 0.4)"
+                }}
+              />
+            </Tooltip>
+          )}
         </div>
 
         <ul className="table-ul" style={{ marginTop: "-10px" }}>
