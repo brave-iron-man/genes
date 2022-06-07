@@ -96,6 +96,9 @@ class ListenTaskComponent extends Component {
     this.recordAnalysisPubSub = PubSub.subscribe(
       "delRecordAnalysis",
       (type, data) => {
+        console.log(type);
+        console.log(data);
+        console.log(789);
         this.taskState();
       }
     );

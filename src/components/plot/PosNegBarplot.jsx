@@ -792,7 +792,7 @@ export default class PosNegBarplot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={submitState} />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -840,7 +840,7 @@ export default class PosNegBarplot extends Component {
                       status={submitState}
                     />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetComponent
                     familyArr={familyStaticArr}
@@ -897,7 +897,7 @@ export default class PosNegBarplot extends Component {
                       status={submitState}
                     />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateArr={rotateArr}
@@ -960,7 +960,7 @@ export default class PosNegBarplot extends Component {
                       status={submitState}
                     />
                   }
-                  disabled={storageFn("token") && submitState ? false : true}
+                  // disabled={storageFn("token") && submitState ? false : true}
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}

@@ -123,6 +123,7 @@ class GlobalIntelligentAnalysis extends Component {
     this.intelligentAnalysisPubSub = PubSub.subscribe(
       "analysisTaskState",
       (type, data) => {
+        console.log(123);
         if (data.type === "intelligent") {
           let arr = this.state.dataSource.filter(
             item => !(item.status === "successful" || item.status === "failed")
