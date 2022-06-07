@@ -504,17 +504,10 @@ export default class Flowerplot extends Component {
 
   // 显示类别设置
   classCheckFn = e => {
-    if (e.target.checked) {
-      this.setState({
-        show_class: "True",
-        class_check: e.target.checked
-      });
-    } else {
-      this.setState({
-        show_class: "False",
-        class_check: e.target.checked
-      });
-    }
+    this.setState({
+      class_check: e.target.checked,
+      show_class: e.target.checked ? "True" : "False"
+    });
   };
 
   //类别字体
@@ -532,17 +525,10 @@ export default class Flowerplot extends Component {
   };
   // 显示数值标签
   numberCheckFn = e => {
-    if (e.target.checked) {
-      this.setState({
-        show_number: "True",
-        number_check: e.target.checked
-      });
-    } else {
-      this.setState({
-        show_number: "False",
-        number_check: e.target.checked
-      });
-    }
+    this.setState({
+      number_check: e.target.checked,
+      show_number: e.target.checked ? "True" : "False"
+    });
   };
 
   //数值字体
@@ -561,17 +547,10 @@ export default class Flowerplot extends Component {
 
   // 显示数值标签
   centerCheckFn = e => {
-    if (e.target.checked) {
-      this.setState({
-        show_center_number: "True",
-        center_check: e.target.checked
-      });
-    } else {
-      this.setState({
-        show_center_number: "False",
-        center_check: e.target.checked
-      });
-    }
+    this.setState({
+      center_check: e.target.checked,
+      show_center_number: e.target.checked ? "True" : "False"
+    });
   };
 
   //中心标签字体
@@ -584,7 +563,7 @@ export default class Flowerplot extends Component {
   //中心标签字号
   centerFontsizeFn = value => {
     this.setState({
-      cente_fontsize: value
+      center_fontsize: value
     });
   };
 
@@ -599,27 +578,36 @@ export default class Flowerplot extends Component {
       maintitle_fontsize: this.state.maintitle_fontsize,
       maintitle_color: this.state.maintitle_color,
       show_class: this.state.show_class,
-      class_font: this.state.show_class ? this.state.class_font : "Arial",
-      class_fontsize: this.state.show_class ? this.state.class_fontsize : "12",
-      class_color: this.state.show_class ? this.state.class_color : "#666666",
+      class_font: this.state.class_font,
+      class_fontsize: this.state.class_fontsize,
+      class_color: this.state.class_color,
       show_number: this.state.show_number,
-      number_font: this.state.show_number ? this.state.number_font : "Arial",
-      number_fontsize: this.state.show_number
-        ? this.state.number_fontsize
-        : "12",
-      number_color: this.state.show_number
-        ? this.state.number_color
-        : "#666666",
+      number_font: this.state.number_font,
+      number_fontsize: this.state.number_fontsize,
+      number_color: this.state.number_color,
       show_center_number: this.state.show_center_number,
-      center_font: this.state.show_center_number
-        ? this.state.center_font
-        : "Arial",
-      center_fontsize: this.state.show_center_number
-        ? this.state.center_fontsize
-        : "12",
-      center_color: this.state.show_center_number
-        ? this.state.center_color
-        : "#666666"
+      center_font: this.state.center_font,
+      center_fontsize: this.state.center_fontsize,
+      center_color: this.state.center_color
+      // class_font: this.state.show_class ? this.state.class_font : "Arial",
+      // class_fontsize: this.state.show_class ? this.state.class_fontsize : "12",
+      // class_color: this.state.show_class ? this.state.class_color : "#666666",
+      // number_font: this.state.show_number ? this.state.number_font : "Arial",
+      // number_fontsize: this.state.show_number
+      //   ? this.state.number_fontsize
+      //   : "12",
+      // number_color: this.state.show_number
+      //   ? this.state.number_color
+      //   : "#666666",
+      // center_font: this.state.show_center_number
+      //   ? this.state.center_font
+      //   : "Arial",
+      // center_fontsize: this.state.show_center_number
+      //   ? this.state.center_fontsize
+      //   : "12",
+      // center_color: this.state.show_center_number
+      //   ? this.state.center_color
+      //   : "#666666"
     };
     return params;
   };
@@ -639,15 +627,18 @@ export default class Flowerplot extends Component {
         zoomInState: this.state.zoomInState,
         project_path: this.state.project_path,
         maintitle_colorrgb: this.state.maintitle_colorrgb,
-        class_colorrgb: this.state.class_check
-          ? this.state.class_colorrgb
-          : "RGB(102, 102, 102)",
-        number_colorrgb: this.state.number_check
-          ? this.state.number_colorrgb
-          : "RGB(102, 102, 102)",
-        center_colorrgb: this.state.center_check
-          ? this.state.center_colorrgb
-          : "RGB(102, 102, 102)"
+        class_colorrgb: this.state.class_colorrgb,
+        number_colorrgb: this.state.number_colorrgb,
+        center_colorrgb: this.state.center_colorrgb
+        // class_colorrgb: this.state.class_check
+        //   ? this.state.class_colorrgb
+        //   : "RGB(102, 102, 102)",
+        // number_colorrgb: this.state.number_check
+        //   ? this.state.number_colorrgb
+        //   : "RGB(102, 102, 102)",
+        // center_colorrgb: this.state.center_check
+        //   ? this.state.center_colorrgb
+        //   : "RGB(102, 102, 102)"
       }
     };
     storageFn("plot", JSON.stringify(plotparams));
@@ -1095,6 +1086,7 @@ export default class Flowerplot extends Component {
                       value={this.state.class_font}
                       onChange={this.classFontFn}
                       className="family-item2"
+                      disabled={!this.state.class_check}
                     >
                       {this.state.classFont.map(val => (
                         <Option key={val}>{val}</Option>
@@ -1105,6 +1097,7 @@ export default class Flowerplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
+                      disabled={!this.state.class_check}
                       value={this.state.class_fontsize}
                       onChange={this.classFontsizeFn}
                       className="size-item2"
@@ -1126,7 +1119,21 @@ export default class Flowerplot extends Component {
                         <div className="color-template-val">
                           {this.state.class_colorrgb}
                         </div>
-                        <div className="tagSet-one-color color-template-icon">
+                        <div
+                          className={`tagSet-one-color color-template-icon ${
+                            this.state.class_check ? "" : " hide"
+                          }`}
+                        >
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                        <div
+                          className={`color-template-icon ${
+                            this.state.class_check ? " hide" : ""
+                          }`}
+                        >
                           <img
                             src={require("../../image/color_template.png")}
                             alt=""
@@ -1150,6 +1157,7 @@ export default class Flowerplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
+                      disabled={!this.state.number_check}
                       value={this.state.number_font}
                       onChange={this.numberFontFn}
                       className="family-item2"
@@ -1163,6 +1171,7 @@ export default class Flowerplot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
+                      disabled={!this.state.number_check}
                       value={this.state.number_fontsize}
                       onChange={this.numberFontsizeFn}
                       className="size-item2"
@@ -1184,7 +1193,21 @@ export default class Flowerplot extends Component {
                         <div className="color-template-val">
                           {this.state.number_colorrgb}
                         </div>
-                        <div className="tagSet-two-color color-template-icon">
+                        <div
+                          className={`tagSet-two-color color-template-icon ${
+                            this.state.number_check ? "" : " hide"
+                          }`}
+                        >
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                        <div
+                          className={`color-template-icon ${
+                            this.state.number_check ? " hide" : ""
+                          }`}
+                        >
                           <img
                             src={require("../../image/color_template.png")}
                             alt=""
@@ -1208,6 +1231,7 @@ export default class Flowerplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
+                      disabled={!this.state.center_check}
                       value={this.state.center_font}
                       onChange={this.centerFontFn}
                       className="family-item2"
@@ -1221,6 +1245,7 @@ export default class Flowerplot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
+                      disabled={!this.state.center_check}
                       value={this.state.center_fontsize}
                       onChange={this.centerFontsizeFn}
                       className="size-item2"
@@ -1242,7 +1267,21 @@ export default class Flowerplot extends Component {
                         <div className="color-template-val">
                           {this.state.center_colorrgb}
                         </div>
-                        <div className="tagSet-three-color color-template-icon">
+                        <div
+                          className={`tagSet-three-color color-template-icon ${
+                            this.state.center_check ? "" : " hide"
+                          }`}
+                        >
+                          <img
+                            src={require("../../image/color_template.png")}
+                            alt=""
+                          />
+                        </div>
+                        <div
+                          className={`color-template-icon ${
+                            this.state.center_check ? " hide" : ""
+                          }`}
+                        >
                           <img
                             src={require("../../image/color_template.png")}
                             alt=""
