@@ -52,6 +52,20 @@ const sortArr = [
     value: "desc"
   }
 ];
+const positionArr = [
+  {
+    name: "靠左",
+    value: "left"
+  },
+  {
+    name: "居中",
+    value: "inside"
+  },
+  {
+    name: "靠右",
+    value: "right"
+  }
+];
 const rotateArr = [0, 30, 45, 60, 90];
 const xPositionArr = ["top", "bottom"];
 
@@ -77,6 +91,7 @@ export default class PosNegBarplot extends Component {
 
     sort: "",
     color_name: "NPG",
+    position: "left",
     colorsArr: discreteColorsCollection["NPG"],
 
     main_title: "",
@@ -558,6 +573,7 @@ export default class PosNegBarplot extends Component {
 
       sort,
       color_name,
+      position,
 
       main_title,
       main_title_font,
@@ -658,7 +674,8 @@ export default class PosNegBarplot extends Component {
             formatter: "{b}",
             color: y_label_color,
             fontFamily: y_label_font,
-            fontSize: y_label_size
+            fontSize: y_label_size,
+            position: position
           },
           itemStyle: {
             opacity: 1
@@ -689,6 +706,7 @@ export default class PosNegBarplot extends Component {
 
       sort,
       color_name,
+      position,
 
       main_title,
       main_title_font,
@@ -831,6 +849,8 @@ export default class PosNegBarplot extends Component {
                     }}
                     radioChange={value => this.selectChange(value, "sort")}
                   />
+                  
+                  
                 </Panel>
                 <Panel
                   key="themeSet"
@@ -991,6 +1011,21 @@ export default class PosNegBarplot extends Component {
                       width: 210,
                       background: "#fff"
                     }}
+                  />
+                  <RadioWordwrap
+                    value={position}
+                    labelName="位置"
+                    radioArr={positionArr}
+                    radioStyle={{
+                      paddingLeft: 25,
+                      marginTop: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10
+                    }}
+                    radioChange={value => this.selectChange(value, "position")}
                   />
                 </Panel>
               </Collapse>
