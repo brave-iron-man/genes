@@ -9,7 +9,8 @@ import {
   Checkbox,
   Radio,
   Switch,
-  message
+  message,
+  Tooltip
 } from "antd";
 import {
   columnsData,
@@ -1459,7 +1460,20 @@ export default class PieNetwork extends Component {
                 </div>
               </div>
               {/* 查看数据 */}
-              <div className="subtitle">查看数据</div>
+              <div className="subtitle">
+                查看数据
+                <Tooltip placement="top" title="下框仅展示部分上传数据">
+                  <Icon
+                    type="question-circle"
+                    style={{
+                      marginLeft: "5px",
+                      fontSize: "14px",
+                      cursor: "pointer",
+                      color: "rgba(0, 0, 0, 0.4)"
+                    }}
+                  />
+                </Tooltip>
+              </div>
               <ul className="table-ul">
                 <li
                   onClick={() => this.tabBable(0)}

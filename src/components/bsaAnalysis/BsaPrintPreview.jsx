@@ -21,7 +21,9 @@ import {
   bsa_software_data,
   commonTerm_data,
   commonTerm_columns,
-  bsaReferenceList
+  bsaReferenceList,
+  analysis_data,
+  analysis_columns
 } from "../analysisProcess/printPreviewData";
 import "../../style/printPreview";
 import api from "../../fetch/bsaAnalysisApi";
@@ -36,6 +38,7 @@ const snp_data = [
   { orderId: 2, sort: "去除亲本深度低于5x的位点" },
   { orderId: 3, sort: "去除子代混池深度低于5x的位点" }
 ];
+
 const appendixPage_one = require("../../image/appendixPage-one.png");
 const appendixPage_three = require("../../image/appendixPage-three.png");
 
@@ -115,6 +118,7 @@ class BsaPrintPreview extends React.Component {
       targetSitePrimer_columns: [],
       targetSequence_table: [],
       targetSequence_columns: [],
+      targetSequence_data: [],
 
       perBaseQuality_img: [],
       perSeqQuality_img: [],
@@ -229,26 +233,38 @@ class BsaPrintPreview extends React.Component {
           if (
             nodes.id === "project_detail" ||
             nodes.id === "analysis_process" ||
-            nodes.id === "project_detail_database"
+            nodes.id === "project_detail_database" ||
+            nodes.id == "project_detail_other"
           ) {
             const project_detail = document.querySelector(".project_detail"),
               analysis_process = document.querySelector(".analysis_process"),
               project_detail_database = document.querySelector(
                 ".project_detail_database"
+              ),
+              project_detail_other = document.querySelector(
+                ".project_detail_other"
               );
             if (nodes.id === "project_detail") {
               project_detail.style.cssText = "color:rgba(29,106,242,1)";
               analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
               project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
             } else if (nodes.id == "analysis_process") {
               project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
               analysis_process.style.cssText = "color:rgba(29,106,242,1)";
               project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
-            } else {
+              project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else if (nodes.id == "project_detail_database") {
               project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
               analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
               project_detail_database.style.cssText =
                 "color:rgba(29,106,242,1)";
+              project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
+            } else {
+              project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
+              analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+              project_detail_other.style.cssText = "color:rgba(29,106,242,1)";
             }
             for (let j = 0; j < titleDataBsa.length; j++) {
               for (let n = 0; n < titleDataBsa[j].children.length; n++) {
@@ -258,7 +274,8 @@ class BsaPrintPreview extends React.Component {
             if (
               analysis_process.getBoundingClientRect().top - 94 <= 40 ||
               project_detail.getBoundingClientRect().top - 94 <= 40 ||
-              project_detail_database.getBoundingClientRect().top - 94 <= 40
+              project_detail_database.getBoundingClientRect().top - 94 <= 40 ||
+              project_detail_other.getBoundingClientRect().top - 94 <= 40
             ) {
               analysis_process.scrollIntoView({
                 block: "center"
@@ -270,12 +287,16 @@ class BsaPrintPreview extends React.Component {
               project_detail_database = document.querySelector(
                 ".project_detail_database"
               ),
+              project_detail_other = document.querySelector(
+                ".project_detail_other"
+              ),
               height =
                 document.querySelector(".right-contents").offsetHeight - 50;
 
             project_detail.style.cssText = "color:rgba(0,0,0,0.6)";
             analysis_process.style.cssText = "color:rgba(0,0,0,0.6)";
             project_detail_database.style.cssText = "color:rgba(0,0,0,0.6)";
+            project_detail_other.style.cssText = "color:rgba(0,0,0,0.6)";
 
             if (
               document.querySelector(`.${nodes.id}`).offsetTop > height ||
@@ -588,6 +609,8 @@ class BsaPrintPreview extends React.Component {
           targetSitePrimer_columns: targetSitePrimer.columns,
           targetSequence_table: targetSequence.data,
           targetSequence_columns: targetSequence.columns,
+          targetSequence_data:
+            dataSource["9_targetRegion"]["9.5_targetSequence"].table_data,
 
           perBaseQuality_img: perBaseQuality_img,
           perSeqQuality_img: perSeqQuality_img,
@@ -734,7 +757,7 @@ class BsaPrintPreview extends React.Component {
                     className="details-contents-title details-contents-body-title"
                     id="project_detail"
                   >
-                    项目信息
+                    1.1 项目信息
                   </h3>
                   <div className="details-contents-body">
                     <Table
@@ -747,12 +770,34 @@ class BsaPrintPreview extends React.Component {
                     />
                   </div>
                 </div>
+
+                <div className="details-contents">
+                  <h3
+                    className="details-contents-title details-contents-body-title"
+                    id="project_detail_other"
+                  >
+                    1.2 分析项目及基本要求
+                  </h3>
+                  <div className="details-contents-body">
+                    <Table
+                      columns={analysis_columns}
+                      dataSource={analysis_data}
+                      bordered
+                      pagination={false}
+                    />
+                    <p style={{ marginTop: "10px" }}>
+                      备注：A类为标准分析，B类为个性化分析。
+                    </p>
+                    <p>B类个性化分析需额外收取费用。</p>
+                  </div>
+                </div>
+
                 <div className="details-contents">
                   <h3
                     className="details-contents-title details-contents-body-title"
                     id="project_detail_database"
                   >
-                    实验建库流程
+                    1.3 实验建库流程
                   </h3>
                   <div className="details-contents-body">
                     <p style={{ fontWeight: 600, fontSize: 16 }}>概述</p>
@@ -840,7 +885,7 @@ class BsaPrintPreview extends React.Component {
                     className="details-contents-title details-contents-body-title"
                     id="analysis_process"
                   >
-                    分析流程
+                    1.4 分析流程
                   </h3>
                   <div className="details-contents-body">
                     <p>
@@ -848,10 +893,7 @@ class BsaPrintPreview extends React.Component {
                     </p>
 
                     <div className="image-container">
-                      <img
-                        src={require("../../image/bsaPrint_img.png")}
-                        alt=""
-                      />
+                      <img src={require("../../image/bsaPrint_img.png")} />
                     </div>
                   </div>
                 </div>
@@ -882,9 +924,9 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        样品经过上机测序，得到图像文件，由测序平台自带软件进行转化，生成 FASTQ 的原始数据（Raw
-                        Data），即下机数据。我们对每个样品的下机数据（Raw
-                        Data）分别进行统计，包括样品名、 GC含量 、模糊碱基所占百分比、以及
+                        样品经过上机测序，得到图像文件，由测序平台自带软件进行转化，生成FASTQ的原始数据（Raw
+                        Data），即下机原始数据。我们对每个样品的下机数据（Raw
+                        Data）分别进行统计，包括样品名、GC含量、模糊碱基所占百分比、以及
                         Q20(%) 和 Q30(%) 。
                       </p>
                       {this.state.rawSummary_table.length !== 0 && (
@@ -893,7 +935,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">数据整理表</div>
+                          <div className="table-titles">
+                            样品原始下机数据统计表
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.rawSummary_columns}
@@ -904,11 +948,11 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Sample：样品名； Reads_Num.：Reads总数；
-                            Total_Bases(bp)： 碱基总数；
-                            N(%)：模糊碱基所占百分比； GC (%)：GC含量；
+                            Sample：样品名； Reads_Num：Reads总数；
+                            Total_Bases(bp)：碱基总数；
+                            N(%)：模糊碱基所占百分比；GC (%)：GC含量；
                             Q20(%)：碱基识别准确率在99%以上的碱基所占百分比；
-                            Q30(%)：碱基识别准确率在99.9%以上的碱基所占百分比。
+                            Q30(%)：碱基识别准确率在99.9%以上的碱基所占百分比；
                           </div>
                         </div>
                       )}
@@ -938,7 +982,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         测序数据包含一些带接头 、低质量的
-                        Reads，这些序列会对后续的信息分析造成很大的干扰，因此需要对测序数据进行进一步过滤。采用FastQC（[http://www.bioinformatics.babraham.ac.uk/projects/fastqc]）对数据进行质量控制。
+                        Reads，这些序列会对后续的信息分析造成很大的干扰，因此需要对测序数据进行进一步过滤。采用FastQC（[
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.bioinformatics.babraham.ac.uk/projects/fastqc"
+                        >
+                          http://www.bioinformatics.babraham.ac.uk/projects/fastqc
+                        </a>
+                        ]）对数据进行质量控制。
                       </p>
 
                       {this.state.cleanSummary_table.length !== 0 && (
@@ -947,7 +999,7 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">数据过滤表</div>
+                          <div className="table-titles">高质量数据统计表</div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.cleanSummary_columns}
@@ -958,10 +1010,10 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Sample：样品名； HQ_Reads：高质量序列read数；
+                            Sample：样品名；HQ_Reads：高质量序列read数；
                             HQ_Reads (%)：高质量序列 reads 占测序 reads
-                            的百分比； HQ_Data (bp)：高质量碱基数； HQ_ Data
-                            (%)： 高质量碱基数占测序总碱基数的百分比。
+                            的百分比；HQ_Data (bp)：高质量碱基数；HQ_Data
+                            (%)：高质量碱基数占测序总碱基数的百分比。
                           </div>
                         </div>
                       )}
@@ -995,8 +1047,10 @@ class BsaPrintPreview extends React.Component {
                       </p>
                       <p>
                         测序错误率会随着测序序列的长度增加而升高，这是由测序过程中化学试剂的消耗导致的，是
-                        Illumina
-                        高通量测序平台都具有的特征；我们用测序数据的单碱基质量分布图评价单个位置的碱基质量。一般而言，Reads
+                        Illumina 高通量测序平台都具有的特征；
+                      </p>
+                      <p>
+                        我们用测序数据的单碱基质量分布图评价单个位置的碱基质量。一般而言，Reads
                         的 5’端和
                         3’端的碱基质量较低，中间部分的碱基质量较高。大部分序列的碱基质量在20以上，代表测序质量较好。
                       </p>
@@ -1030,7 +1084,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.perBaseQuality_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标是reads碱基位置（5’-&gt;3’），纵坐标是所有reads在该位点碱基Q值统计。红线代表中位数，蓝线代表平均数，黄线代表25%-75%区间，触须是10%-90%区间。一般而言，reads的5’端和3’端的碱基质量较低，中间部分的碱基质量较高。从图中可知，本次测序过滤后的数据平均质量很高。
+                            横坐标是reads碱基位置（5’-&gt;3’），纵坐标是所有reads在该位点碱基Q值统计。红线代表中位数，蓝线代表平均数，黄线代表25%-75%区间，触须是10%-90%区间。一般而言，reads的5’端和3’端的碱基质量较低，中间部分的碱基质量较高。
                           </div>
                         )}
                       </div>
@@ -1059,7 +1113,7 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        测序错误率是由每个碱基的测序 Phred 值（Phred score, Qphred）通过公式一转化得到的。主要用来评价测序数据的预期出现测序错误的概率。
+                        测序错误率是由每个碱基的测序Phred值（Phred score,Qphred）通过公式一转化得到的。主要用来评价测序数据的预期出现测序错误的概率。
                       </p>
                       <div className="image-details">
                         {this.state.perSeqQuality_img.length !== 0 && (
@@ -1094,7 +1148,7 @@ class BsaPrintPreview extends React.Component {
                             横坐标表示碱基所在的Reads的位置，纵坐标
                             为reads该位置上的平均错误率百分比。虚线左边为双端测序序列的R1端测序
                             Reads的错 误率分布情况，虚线右边为R2端测序reads
-                            的错误率分布情。
+                            的错误率分布情况。
                           </div>
                         )}
                       </div>
@@ -1156,7 +1210,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.perBaseSeqContent_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标是reads中碱基位置（5’-&gt;3’），纵坐标是该位点某碱基所占的比例统计。
+                            横坐标是reads中碱基位置（5’-&gt;3’），纵坐标是该位点某碱基所占的比例统计。对基于Illumina测序平台的基因组测序中，基因组片段化过程中前几个位置的核苷酸组成表现出一定的偏好性，而这种偏好性与测序的物种和实验室环境无关，但会影响基因组测序的均一化程度。除此之外，其余位置四种碱基的出现频率应该是接近的。因此，好的建库和测序样品的四条线应该平行且接近，前1-15碱基出现杂乱交织属于正常现象。
                           </div>
                         )}
                       </div>
@@ -1196,7 +1250,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">参考基因组整理表</div>
+                          <div className="table-titles">
+                            参考基因组基本信息统计表
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.ref_columns}
@@ -1207,21 +1263,21 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Min Sequence Length：基因组中最短序列长度； Man
-                            Sequence Length：基因组中最长序列长度； Total
-                            Sequence number：总序列数量； N20
-                            ：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的
-                            20% 时，最后一条序列的长度； N20
+                            Min Sequence Length：基因组中最短序列长度；Man
+                            Sequence Length：基因组中最长序列长度；Total
+                            Sequence number：总序列数量；
+                            N20：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的
+                            20% 时，最后一条序列的长度；N20
                             Number：N20的序列数量；
                             N50：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的
                             50% 时，最后一条序列的长度； N50
                             Number：N50的序列数量；
                             N90：将所有序列按照长度从长到短排列，将序列长度按照该顺序依次相加，当相加的长度达到序列总长度的
                             90% 时，最后一条序列的长度。 N90
-                            Number：N90的序列数量； N number：不确定碱基数量； N
-                            rate：不确定碱基数量占拼接序列长度的比例； Total
-                            sequence length (bp)：基因组长度； GC
-                            content：GC含量； Sequences greater than
+                            Number：N90的序列数量；N number：不确定碱基数量；
+                            rate：不确定碱基数量占拼接序列长度的比例；Total
+                            sequence length (bp)：基因组长度；GC
+                            content：GC含量；Sequences greater than
                             1kb：序列长度大于1 kb以上的序列数量；
                           </div>
                         </div>
@@ -1253,7 +1309,15 @@ class BsaPrintPreview extends React.Component {
                       <p>
                         采用bwa（0.7.12-r1039）(Li,H.,and R. Durbin等，2009)
                         mem程序将经过过滤后得到的高质量数据比对到参考基因组上，比对的参数均按照bwamem的默认参数。采用picard
-                        1.107软件http://www.psc.edu/index.php/user-resources/software/picard对sam文件进行排序并转换为bam文件，采用“FixMateInformation”命令确保所有的Paired-end
+                        1.107软件
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.psc.edu/index.php/user-resources/software/picard"
+                        >
+                          http://www.psc.edu/index.php/user-resources/software/picard
+                        </a>
+                        对sam文件进行排序并转换为bam文件，采用“FixMateInformation”命令确保所有的Paired-end
                         reads信息之间的一致性。测序数据的生成过程涉及到文库的扩增和簇的形成，这两个步骤容易产生一些
                         Duplicates（即PCR Duplicates和Optical
                         Duplicates），这些Duplicates不能作为变异检测的证据。采用Picard软件包中的
@@ -1270,7 +1334,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">比对结果统计表</div>
+                          <div className="table-titles">
+                            样品与参考基因组比对结果统计表
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.mappingStat_columns}
@@ -1281,7 +1347,7 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Sample：样本名； Total_reads：总 reads 数量；
+                            Sample：样本名；Total_reads：总 reads 数量；
                             Mapped_reads：比对至参考基因组上的reads数量（包括单端比对和双端比对）；
                             Mapping_rate：比对率，比对至参考基因组上的reads数量占总
                             reads 数量的百分比。
@@ -1324,7 +1390,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            比对深度和覆盖度结果统计
+                            样品比对测序深度和覆盖度结果统计表
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -1372,12 +1438,10 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.mappingDepthCov_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            直方图为样品的测序深度分布图
-                            横坐标代表测序深度，纵坐标代表在该测序深度下的碱基占所有碱基的比例。
-                            累积分布图累计为在不同测序深度的累积碱基比例
-                            横坐标代表测序深度，纵坐标代表超过该测序深度的碱基占所有碱基的比例。如测序深度为
+                            测序深度分布图：为样品的测序深度分布图，横坐标代表测序深度，纵坐标代表在该测序深度下的碱基占所有碱基的比例；
+                            测序覆盖度分布图：累计为在不同测序深度的累积碱基比例，横坐标代表测序深度，纵坐标代表超过该测序深度的碱基占所有碱基的比例。如测序深度为
                             1，纵坐标为 95，则代表 95% 的碱基其测序深度大于 1
-                            ×。
+                            ×；
                           </div>
                         )}
                       </div>
@@ -1445,7 +1509,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">SNP检测及统计表</div>
+                          <div className="table-titles">
+                            群体SNP中每个样品的基因型统计结果
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.snpStat_columns}
@@ -1549,7 +1615,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.snpChrDistribution_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标为基因组上的碱基位置，纵坐标为染色体上对应位置的平均覆盖深度取对数（log2X）得到的值。
+                            横坐标为每条染色体上的碱基位置，纵坐标为染色体编号。颜色的变化代表在一定窗口内SNP的个数。
                           </div>
                         )}
                       </div>
@@ -1612,7 +1678,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.baseBias_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标为突变位点前后的碱基位置，0为SNP突变位点，负数代表突变位点前的碱基。
+                            横坐标为突变位点前后的碱基位置，0为SNP突变位点的位置，负数代表突变位点向后数1-5个碱基，正数代表突变位点向前数1-5碱基，纵坐标为不同位置的碱基对应的数量。
                           </div>
                         )}
                       </div>
@@ -1715,7 +1781,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            SNP注释及结果统计表
+                            群体SNP的注释结果统计
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -1727,27 +1793,26 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Type：类型； Exonic total：所有外显子区域；
-                            Synonymous SNV：同义突变的SNP； Nonsynonymous
+                            Type：类型；Exonic total：所有外显子区域；
+                            Synonymous SNV：同义突变的SNP；Nonsynonymous
                             SNV：非同义突变的SNP；
                             Stopgain：导致获得终止密码子的SNP；
                             Stoploss：导致丢失终止密码子的SNP；
-                            Unknown：未知功能的位点； Splicing：splicing
-                            junction 2 bp 的区域； ncRNA
-                            total：所有非编码RNA区域；
-                            ncRNA_exonic：非编码RNA外显子区域； ncRNA_
+                            Unknown：未知功能的位点；Splicing：splicing junction
+                            2 bp 的区域；ncRNA total：所有非编码RNA区域；
+                            ncRNA_exonic：非编码RNA外显子区域；ncRNA_
                             splicing：非编码RNA splicing junction 2 bp 的区域；
                             ncRNA_ exonic;splicing：非编码RNA外显子上splicing
                             junction 2 bp 的区域；
                             ncRNA_intronic：非编码RNA内含子区域；
-                            Intronic：内含子区域； Intergenic：基因间区域； UTR
-                            3’：3’ UTR 区域； UTR 5’：5’ UTR 区域； UTR 5’;UTR
+                            Intronic：内含子区域；Intergenic：基因间区域；UTR
+                            3’：3’ UTR 区域；UTR 5’：5’ UTR 区域； UTR 5’;UTR
                             3’：上一个基因的5’ UTR 下一个基因的3’ UTR 区域；
-                            Upstream： 转录起始位点上游 1 kb 的区域；
+                            Upstream：转录起始位点上游 1 kb 的区域；
                             Downstream：转录终止位点下游 1 kb 的区域；
                             Upstream;Downstream：转录起始位点上游和下游的区域
                             Number：相应的SNP个数；
-                            Percentage：不同类型的SNP占所有SNP的百分比。
+                            Percentage：不同类型的SNP占所有SNP的百分比；
                           </div>
                         </div>
                       )}
@@ -1831,7 +1896,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">InDel检测及统计</div>
+                          <div className="table-titles">
+                            群体 InDel 中每个样品的基因型统计结果
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.indelStat_columns}
@@ -1843,9 +1910,9 @@ class BsaPrintPreview extends React.Component {
                           </div>
                           <div className="table-tips-other">
                             Sample：样品名称；
-                            HOM_REF：与参考基因组一致的纯合基因型数目； HET：
-                            杂合基因型数目；
-                            HOM_ALT：与参考基因组不一致的纯合基因型数量。
+                            HOM_REF：与参考基因组一致的纯合基因型数目；
+                            HET：杂合基因型数目；
+                            HOM_ALT：与参考基因组不一致的纯合基因型数量；
                           </div>
                         </div>
                       )}
@@ -1912,7 +1979,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">InDel长度分布表</div>
+                          <div className="table-titles">
+                            群体 InDel 的长度统计结果
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={
@@ -1999,7 +2068,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            InDel注释及结果统计
+                            群体 InDel 的注释结果统计
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -2011,31 +2080,31 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Type：类型； Exonic total：外显子区域；
+                            Type：类型；Exonic total：外显子区域；
                             Frameshift deletion：移码缺失导致蛋白编码基因的读框改变，长度为3的非整数倍；
-                            Frameshift insertion：移码插入导致蛋白编码基因的读框改变，长度为 3 的非整数倍；
-                            Nonframeshift deletion：非移码缺失，不改变蛋白编码基因的读框，长度为 3 的整数倍；
-                            Nonframeshift insertion：非移码插入，不改变蛋白编码基因的读框，长度为 3 的整数倍；
+                            Frameshift insertion：移码插入导致蛋白编码基因的读框改变，长度为3的非整数倍；
+                            Nonframeshift deletion：非移码缺失，不改变蛋白编码基因的读框，长度为3的整数倍；
+                            Nonframeshift insertion：非移码插入，不改变蛋白编码基因的读框，长度为3的整数倍；
                             Nonframeshift substitution：非移码突变；
                             Stopgain：导致获得终止密码子的InDel；
                             Stoploss：导致丢失终止密码子的InDel；
                             Unknown：未知功能的位点；
-                            Splicing：splicing junction 2 bp 的区域； ncRNA
+                            Splicing：splicing junction2bp的区域； ncRNA
                             total：所有非编码RNA区域；
                             ncRNA_exonic：非编码RNA外显子区域； ncRNA_
                             exonic;splicing：非编码RNA外显子上splicing junction
                             2 bp 的区域； ncRNA_ splicing：非编码RNA splicing
                             junction 2 bp 的区域；
                             ncRNA_intronic：非编码RNA内含子区域；
-                            ncRNA_UTR 5’：非编码RNA的5’ UTR 区域；
+                            ncRNA_UTR 5’：非编码RNA的5’UTR区域；
                             Intronic：内含子区域； Intergenic：基因间区域；
-                            UTR 5’：5’ UTR 区域； UTR 5’：3’ UTR 区域；
+                            UTR 5’：5’ UTR 区域； UTR 5’：3’UTR区域；
                             UTR 5’;UTR 5’：上一个基因的5’ UTR 下一个基因的3’ UTR
-                            区域； Upstream：转录起始位点上游 1 kb 的区域；
-                            Downstream：转录终止位点下游 1 kb 的区域；
+                            区域； Upstream：转录起始位点上游1kb的区域；
+                            Downstream：转录终止位点下游1kb的区域；
                             Upstream;Downstream：转录起始位点上游和下游的区域。
-                            Total：注释的InDel总数； Number：相应的InDel个数；
-                            Percentage：不同类型的InDel占所有InDel的百分比。
+                            Total：注释的InDel总数；Number：相应的InDel个数；
+                            Percentage：不同类型的InDel占所有InDel的百分比；
                           </div>
                         </div>
                       )}
@@ -2104,7 +2173,6 @@ class BsaPrintPreview extends React.Component {
                         <img
                           src={require("../../image/snpIndexIntroduce_img.png")}
                           style={{ width: "50%" }}
-                          alt=""
                         />
                       </p>
                       <p>
@@ -2160,7 +2228,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">SNPindex计算</div>
+                          <div className="table-titles">
+                            各混池SNP index值计算结果
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.snpIndexCalc_columns}
@@ -2171,13 +2241,10 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Chr：位点所在染色体编号；
-                            Pos：位点所在染色体上的物理位置（bp）；
-                            Ref：该位点参考基因组上的等位基因；
-                            Alt：该位点样本中存在的变异等位基因；
-                            _genotype：样本中的基因型（0表示与参考基因组(Ref)一致的等位基因；1表示与参考基因组不一致（Alt）的等位基因）；
-                            _index：样本中突变等位基因频率；
-                            _depth：样本中该位点的测序深度。
+                            Chr：SNP位点所在染色体上的编号；
+                            Pos：SNP位点所在染色体上的物理位置（bp）；
+                            F2DP：F2样本在该SNP位点上的总测序深度；
+                            F2index：F2样本在该位点与野生亲本不一样的等位基因频率。
                           </div>
                         </div>
                       )}
@@ -2242,7 +2309,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.snpIndexPlot_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标为各条染色体的名称及其长度，纵坐标代表SNP-index值，点即为SNP-index，红线为窗口下SNP-index的均值，橙色线为99%置信线，绿色线为95%置信线。
+                            横坐标为各条染色体的名称及其长度，图中的纵坐标代表SNP-index值，点即为每一个SNP对应的SNP-index值，红线为一定窗口中SNP-index的均值，橙色线为99%置信线，绿色线为95%置信线。
                           </div>
                         )}
                       </div>
@@ -2286,7 +2353,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">目标性状区域分析表</div>
+                          <div className="table-titles">
+                            性状定位目标区域结果
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.snpIndexTarget_columns}
@@ -2297,9 +2366,7 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Seqnames：染色体编号； Start：起始位置；
-                            End：终止位置； Width：区间大小； Strand：DNA双链中
-                            的正链和负链。
+                            Chr：染色体编号；Start：起始碱基在染色体上的位置；End：终止碱基在染色体上的位置；Length（bp）：区间长度。
                           </div>
                         </div>
                       )}
@@ -2328,7 +2395,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.snpIndexTarget_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            圈图从外到内依次为：Ⅰ：染色体； Ⅱ：delta_index分布（绿色：95%置信线，黄色：99%置信线）； Ⅲ：蓝色线为野生混池的SNP-index分布；Ⅳ：绿色线为突变混池的SNP-index分布。
+                            圈图从外到内依次为：Ⅰ：染色体；Ⅱ：delta_index分布（绿色：95%置信线，黄色：99%置信线）；Ⅲ：蓝色线为野生混池的SNP-index分布；Ⅳ：绿色线为突变混池的SNP-index分布。
                           </div>
                         )}
                       </div>
@@ -2357,8 +2424,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -2389,7 +2463,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域GO富集分析表
+                            目标区域基因GO富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -2401,12 +2475,12 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            GO.ID: GO编号； Catergory：GO Term所处的分类；
+                            GO.ID：GO编号；Catergory：GO Term所处的分类；
                             Term：GO条目；
                             Target：候选区域内富集到该GO条目的基因数；
                             Total：富集到该GO条目的总基因数；
                             Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Target Gene：候选区域富集到该条目的基因ID。
+                            Gene：候选区域富集到该条目的基因ID；
                           </div>
                         </div>
                       )}
@@ -2435,11 +2509,11 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.snpIndexTargetGo_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图： 纵坐标为GO Term，横坐标为GO
-                            Term富集的-log10（p-value）。 因子图： 横坐标为rich
+                            柱状图：纵坐标为GO Term，横坐标为GO
+                            Term富集的-log10（p-value）；因子图：横坐标为rich
                             factor（候选区域注释到GO Term的基因个数/注释到该GO
                             Term的总基因数），纵坐标为GO
-                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -2469,8 +2543,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -2492,7 +2573,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域KEGG富集分析表
+                            目标区域基因KEGG富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -2504,7 +2585,7 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            PathwayID: KEGG Pathway编号 Pathway：Pathway描述；
+                            PathwayID：KEGG Pathway编号 Pathway：Pathway描述；
                             level1/level2：Pathway在level1或level2水平的分类；
                             Target：候选区域内富集到该GO条目的基因数；
                             Total：富集到该Pathway条目的总基因数；
@@ -2539,10 +2620,8 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.snpIndexTargetKegg_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图：
-                            纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）
-                            因子图： 横坐标为rich
-                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）；因子图：横坐标为rich
+                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -2598,7 +2677,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">ED计算表</div>
+                          <div className="table-titles">
+                            两个混池ED计算结果统计
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.edCalc_columns}
@@ -2609,8 +2690,7 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Pos：物理位置(bp)； Value：对应点的ED值；
-                            Chrom：染色体编号；
+                            Chr：染色体编号；Pos：在染色体上的位置；Value：对应碱基的ED值；
                           </div>
                         </div>
                       )}
@@ -2668,7 +2748,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.edPlot_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标为各条染色体的名称及其长度，纵坐标代表ED和ED4值。
+                            横坐标为每个染色体上的碱基位置，纵坐标代表SNP或者InDel的ED值的N次方。
                           </div>
                         )}
                       </div>
@@ -2715,7 +2795,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">目标性状区域分析表</div>
+                          <div className="table-titles">
+                            目标性状区域分析结果
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.edTarget_columns}
@@ -2726,9 +2808,8 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Chrom：染色体编号；
-                            Region_start：候选区域的起始位置；
-                            Region_end：候选区域的终止位置。
+                            Chrom：染色体编号； start：候选区域的起始位置；
+                            end：候选区域的终止位置。
                           </div>
                         </div>
                       )}
@@ -2756,7 +2837,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.edTarget_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            横坐标为候选区域所在的染色体及其长度，纵坐标代表ED4值。
+                            横坐标为每个染色体上的碱基位置，纵坐标代表SNP或者InDel的ED值的N次方。每一个点代表一个SNP或者InDel，黑色是拟合线，橙色显示为阈值线。
                           </div>
                         )}
                       </div>
@@ -2785,8 +2866,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -2817,7 +2905,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域GO富集分析表
+                            目标区域基因GO富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -2829,12 +2917,8 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            GO.ID: GO编号； Catergory：GO Term所处的分类；
-                            Term：GO条目；
-                            Target：候选区域内富集到该GO条目的基因数；
-                            Total：富集到该GO条目的总基因数；
-                            Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Target Gene：候选区域富集到该条目的基因ID。
+                            GO.ID：GO编号；Catergory：GO
+                            Term所处的分类；Term：GO条目；Target：候选区域内富集到该GO条目的基因数；Total：富集到该GO条目的总基因数；Pvalue：富集显著性P值；adjustPvalue：P值校正值；Gene：候选区域富集到该条目的基因ID。
                           </div>
                         </div>
                       )}
@@ -2862,11 +2946,11 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.edTargetGo_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图： 纵坐标为GO Term，横坐标为GO
-                            Term富集的-log10（p-value）。 因子图： 横坐标为rich
+                            柱状图：纵坐标为GO Term，横坐标为GO
+                            Term富集的-log10（p-value）；因子图：横坐标为rich
                             factor（候选区域注释到GO Term的基因个数/注释到该GO
                             Term的总基因数），纵坐标为GO
-                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -2896,8 +2980,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -2919,7 +3010,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域KEGG富集分析表
+                            目标区域基因KEGG富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -2931,13 +3022,8 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            PathwayID: KEGG Pathway编号 Pathway：Pathway描述；
-                            level1/level2：Pathway在level1或level2水平的分类；
-                            Target：候选区域内富集到该GO条目的基因数；
-                            Total：富集到该Pathway条目的总基因数；
-                            Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Gene：候选区域富集到该patuway的基因ID；
-                            URL：Pathway通路图的链接。
+                            PathwayID：KEGG
+                            Pathway编号；Pathway：Pathway描述；level1/level2：Pathway在level1或level2水平的分类；Target：候选区域内富集到该GO条目的基因数；Total：富集到该Pathway条目的总基因数；Pvalue：富集显著性P值；adjustPvalue：P值校正值；Gene：候选区域富集到该patuway的基因ID；URL：Pathway通路图的链接；
                           </div>
                         </div>
                       )}
@@ -2965,10 +3051,8 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.edTargetKegg_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图：
-                            纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）
-                            因子图： 横坐标为rich
-                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）；因子图：横坐标为rich
+                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -3026,7 +3110,7 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">GPS计算表</div>
+                          <div className="table-titles">GPS分析法计算结果</div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.gpsCalc_columns}
@@ -3037,8 +3121,9 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Chrom：染色体编号； Pos：物理位置(bp)；
-                            Pvalue：是对应点的-ln（p-value）值，该值越大与性状越关联。
+                            Chr：染色体编号；Pos：在染色体上的位置；Pvalue：Ridit（Relative
+                            to an identified distribution
+                            unit）是一种非参数检验分析方法。会对每个位点的等位基因频率进行计算，然后基于Ridit检验判断其是否显著偏离标准分布，得到一个Pvalue值。位点的Pvalue值越小，即代表这个位点与性状相关联的可能性越高。
                           </div>
                         </div>
                       )}
@@ -3079,7 +3164,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">GPS分布表</div>
+                          <div className="table-titles">
+                            GPS分析在染色体上的计算结果
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.gpsPlot_columns}
@@ -3090,9 +3177,9 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Chrom：染色体编号； Region start：滑窗的起始位置；
-                            Region end：滑窗的终止位置；
-                            Ratio：采用滑窗法进行降噪处理，即计算滑窗（400kb）内-ln（p-value）值大于10的位点数与滑窗内总位点数的比值，该值越大与性状越关联。
+                            Chrom：染色体编号；Region
+                            start：滑窗的起始位置；Region
+                            end：滑窗的终止位置；Ratio：采用滑窗法进行降噪处理，即计算滑窗（400kb）内-ln（p-value）值大于10的位点数与滑窗内总位点数的比值，该值越大与性状越关联。
                           </div>
                         </div>
                       )}
@@ -3120,7 +3207,9 @@ class BsaPrintPreview extends React.Component {
                           );
                         })}
                         {this.state.gpsPlot_img.length !== 0 && (
-                          <div className="image-tips image-tip1"></div>
+                          <div className="image-tips image-tip1">
+                            横坐标是染色体上的SNP位置，纵坐标是对应的-ln（p-value）值。
+                          </div>
                         )}
                       </div>
                     </div>
@@ -3158,7 +3247,7 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">目标性状区域分析表</div>
+                          <div className="table-titles">GPS法定位区间统计</div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.gpsTarget_columns}
@@ -3169,9 +3258,7 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            Chrom：染色体编号；
-                            Region_start：候选区域的起始位置；
-                            Region_end：候选区域的终止位置。
+                            Chrom：染色体编号；start：候选区域的起始位置；end：候选区域的终止位置。
                           </div>
                         </div>
                       )}
@@ -3229,8 +3316,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -3261,7 +3355,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域GO富集分析表
+                            目标区域基因GO富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3273,12 +3367,8 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            GO.ID: GO编号； Catergory：GO Term所处的分类；
-                            Term：GO条目；
-                            Target：候选区域内富集到该GO条目的基因数；
-                            Total：富集到该GO条目的总基因数；
-                            Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Target Gene：候选区域富集到该条目的基因ID。
+                            GO.ID：GO编号；Catergory：GO Term所处的分类；
+                            Term：GO条目；Target：候选区域内富集到该GO条目的基因数；Total：富集到该GO条目的总基因数；Pvalue：富集显著性P值；adjustPvalue：P值校正值；Gene：候选区域富集到该条目的基因ID。
                           </div>
                         </div>
                       )}
@@ -3306,11 +3396,11 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.gpsTargetGo_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图： 纵坐标为GO Term，横坐标为GO
-                            Term富集的-log10（p-value）。 因子图： 横坐标为rich
+                            柱状图：纵坐标为GO Term，横坐标为GO
+                            Term富集的-log10（p-value）；因子图：横坐标为rich
                             factor（候选区域注释到GO Term的基因个数/注释到该GO
                             Term的总基因数），纵坐标为GO
-                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -3340,8 +3430,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -3363,7 +3460,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域KEGG富集分析表
+                            目标区域基因KEGG富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3375,13 +3472,8 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            PathwayID: KEGG Pathway编号 Pathway：Pathway描述；
-                            level1/level2：Pathway在level1或level2水平的分类；
-                            Target：候选区域内富集到该GO条目的基因数；
-                            Total：富集到该Pathway条目的总基因数；
-                            Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Gene：候选区域富集到该patuway的基因ID；
-                            URL：Pathway通路图的链接。
+                            PathwayID：KEGG
+                            Pathway编号；Pathway：Pathway描述；level1/level2：Pathway在level1或level2水平的分类；Target：候选区域内富集到该GO条目的基因数；Total：富集到该Pathway条目的总基因数；Pvalue：富集显著性P值；adjustPvalue：P值校正值；Gene：候选区域富集到该patuway的基因ID；URL：Pathway通路图的链接。
                           </div>
                         </div>
                       )}
@@ -3409,10 +3501,8 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.gpsTargetKegg_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图：
-                            纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）
-                            因子图： 横坐标为rich
-                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）；因子图：横坐标为rich
+                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -3471,7 +3561,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">MutMap计算表</div>
+                          <div className="table-titles">
+                            Mutmap分析法得到突变混池index值结果
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.mutmapCalc_columns}
@@ -3481,7 +3573,9 @@ class BsaPrintPreview extends React.Component {
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
-                          <div className="table-tips-other">待补充</div>
+                          <div className="table-tips-other">
+                            Chr：染色体编号；Pos：在染色体上的位置；F2DP：F2样本在该SNP位点上的总测序深度；F2index：F2样本在该位点与野生亲本不一样的等位基因频率；
+                          </div>
                         </div>
                       )}
                     </div>
@@ -3543,7 +3637,7 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.mutmapPlot_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            圈图从外到内依次为：Ⅰ：染色体； Ⅱ：SNP_index分布（绿色：默认95%置信线）。
+                            横坐标为各条染色体的名称及其长度，纵坐标代表SNP-index值，点即为SNP-index，红线为窗口下SNP-index的均值，粉色线为99百分位数对应的阈值线，橙色线为95百分位数对应的阈值线。
                           </div>
                         )}
                       </div>
@@ -3587,7 +3681,9 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">目标性状区域分析表</div>
+                          <div className="table-titles">
+                            Mutmap法定位目标区域结果
+                          </div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.mutmapTarget_columns}
@@ -3597,7 +3693,9 @@ class BsaPrintPreview extends React.Component {
                               rowKey={(record, index) => `tableKey${index}`}
                             />
                           </div>
-                          <div className="table-tips-other">待补充</div>
+                          <div className="table-tips-other">
+                            Chr：染色体编号；Start：起始碱基在染色体上的位置；End：终止碱基在染色体上的位置；Length（bp）：区间长度。
+                          </div>
                         </div>
                       )}
 
@@ -3624,7 +3722,9 @@ class BsaPrintPreview extends React.Component {
                           );
                         })}
                         {this.state.mutmapTarget_img.length !== 0 && (
-                          <div className="image-tips image-tip1">待补充</div>
+                          <div className="image-tips image-tip1">
+                            圈图从外到内依次为：Ⅰ：染色体； Ⅱ：SNP_index分布（绿色：默认95%置信线）。
+                          </div>
                         )}
                       </div>
                     </div>
@@ -3652,8 +3752,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -3683,7 +3790,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域GO富集分析表
+                            目标区域基因GO富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3695,12 +3802,8 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            GO.ID: GO编号； Catergory：GO Term所处的分类；
-                            Term：GO条目；
-                            Target：候选区域内富集到该GO条目的基因数；
-                            Total：富集到该GO条目的总基因数；
-                            Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Target Gene：候选区域富集到该条目的基因ID。
+                            GO.ID：GO编号；Catergory：GO
+                            Term所处的分类；Term：GO条目；Target：候选区域内富集到该GO条目的基因数；Total：富集到该GO条目的总基因数；Pvalue：富集显著性P值；adjustPvalue：P值校正值；Gene：候选区域富集到该条目的基因ID；
                           </div>
                         </div>
                       )}
@@ -3729,11 +3832,11 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.mutmapTargetGo_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图： 纵坐标为GO Term，横坐标为GO
-                            Term富集的-log10（p-value）。 因子图： 横坐标为rich
+                            柱状图：纵坐标为GO Term，横坐标为GO
+                            Term富集的-log10（p-value）；因子图：横坐标为rich
                             factor（候选区域注释到GO Term的基因个数/注释到该GO
                             Term的总基因数），纵坐标为GO
-                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -3763,8 +3866,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -3786,7 +3896,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            目标区域KEGG富集分析表
+                            目标区域基因KEGG富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3798,13 +3908,9 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            PathwayID: KEGG Pathway编号 Pathway：Pathway描述；
-                            level1/level2：Pathway在level1或level2水平的分类；
-                            Target：候选区域内富集到该GO条目的基因数；
-                            Total：富集到该Pathway条目的总基因数；
-                            Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Gene：候选区域富集到该patuway的基因ID；
-                            URL：Pathway通路图的链接。
+                            PathwayID：KEGG
+                            Pathway编号；Pathway：Pathway描述；level1/level2：Pathway在level1或level2水平的分类；Target：候选区域内富集到该GO条目的基因数；Total：富集到该Pathway条目的总基因数；
+                            Pvalue：富集显著性P值；adjustPvalue：P值校正值；Gene：候选区域富集到该patuway的基因ID；URL：Pathway通路图的链接。
                           </div>
                         </div>
                       )}
@@ -3833,10 +3939,8 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.mutmapTargetKegg_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图：
-                            纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）
-                            因子图： 横坐标为rich
-                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）；因子图：横坐标为rich
+                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -3879,7 +3983,7 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">自定义候选区域表</div>
+                          <div className="table-titles">自定义候选区域信息</div>
                           <div className="table-bodys">
                             <Table
                               columns={this.state.targetRegion_columns}
@@ -3890,9 +3994,7 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            seqnames：染色体编号； start：起始位置；
-                            end：终止位置； width：区间大小； strand：DNA双链中
-                            的正链和负链。
+                            Chr：染色体编号；Start：起始碱基在染色体上的位置；End：终止碱基在染色体上的位置；Length（bp）：区间长度；
                           </div>
                         </div>
                       )}
@@ -3921,8 +4023,15 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        基因本体论联合会建立的数据库（Gene
-                        Ontology，http://geneontology.org/）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
+                        基因本体论联合会建立的数据库（Gene Ontology，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://geneontology.org/"
+                        >
+                          http://geneontology.org/
+                        </a>
+                        ）。GO的产生主要是为了解决同一基因在不同数据库定义的混乱性以及不同物种的同一基因在功能定义上的混乱性。它是一个国际标准化的基因功能分类体系，提供了一套动态更新的标准词汇表（Controlled
                         Vocabulary）来全面描述生物体中基因和基因产物的属性。GO涵盖三个方面，分别描述基因的分子功能（Molecular
                         Function）、细胞的组件作用（Cellular
                         Component）、参与的生物学过程（Biological
@@ -3952,7 +4061,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            差异表达转录因子分布表
+                            自定义区域基因GO富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -3964,12 +4073,8 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            GO.ID: GO编号； Catergory：GO Term所处的分类；
-                            Term：GO条目；
-                            Target：候选区域内富集到该GO条目的基因数；
-                            Total：富集到该GO条目的总基因数；
-                            Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Target Gene：候选区域富集到该条目的基因ID。
+                            GO.ID：GO编号；Catergory：GO
+                            Term所处的分类；Term：GO条目；Target：候选区域内富集到该GO条目的基因数；Total：富集到该GO条目的总基因数；Pvalue：富集显著性P值；adjustPvalue：P值校正值；Gene：候选区域富集到该条目的基因ID。
                           </div>
                         </div>
                       )}
@@ -3997,11 +4102,11 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.targetGo_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图： 纵坐标为GO Term，横坐标为GO
-                            Term富集的-log10（p-value）。 因子图： 横坐标为rich
+                            柱状图：纵坐标为GO Term，横坐标为GO
+                            Term富集的-log10（p-value）；因子图：横坐标为rich
                             factor（候选区域注释到GO Term的基因个数/注释到该GO
                             Term的总基因数），纵坐标为GO
-                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            Term，图中点的大小表示相应term中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -4031,8 +4136,15 @@ class BsaPrintPreview extends React.Component {
                     <div className="details-contents-body-contents">
                       <p>
                         京都基因与基因组百科全书（Kyoto Encyclopedia of Genes
-                        and
-                        Genomes，http://www.kegg.jp/）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
+                        and Genomes，
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="http://www.kegg.jp/"
+                        >
+                          http://www.kegg.jp/
+                        </a>
+                        ）是一个整合了基因组、化学和系统功能信息的数据库。把从已经完整测序的基因组中得到的基因目录与更高级别的细胞、物种和生态系统水平的系统功能关联起来是KEGG数据库的特色之一。KEGG
                         注释主要包括：（1）KO （KEGG
                         Ortholog）注释，即将分子网络的相关信息进行跨物种注释；（2）KEGG
                         Pathway
@@ -4054,7 +4166,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            自定义区域KEGG富集分析表
+                            自定义区域基因KEGG富集分析结果
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -4066,13 +4178,8 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            PathwayID: KEGG Pathway编号 Pathway：Pathway描述；
-                            level1/level2：Pathway在level1或level2水平的分类；
-                            Target：候选区域内富集到该GO条目的基因数；
-                            Total：富集到该Pathway条目的总基因数；
-                            Pvalue：富集显著性P值； adjustPvalue：P值校正值；
-                            Gene：候选区域富集到该patuway的基因ID；
-                            URL：Pathway通路图的链接。
+                            PathwayID：KEGG
+                            Pathway编号；Pathway：Pathway描述；level1/level2：Pathway在level1或level2水平的分类；Target：候选区域内富集到该GO条目的基因数；Total：富集到该Pathway条目的总基因数；Pvalue：富集显著性P值；adjustPvalue：P值校正值；Gene：候选区域富集到该patuway的基因ID；URL：Pathway通路图的链接；
                           </div>
                         </div>
                       )}
@@ -4100,10 +4207,8 @@ class BsaPrintPreview extends React.Component {
                         })}
                         {this.state.targetKegg_img.length !== 0 && (
                           <div className="image-tips image-tip1">
-                            柱状图：
-                            纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）
-                            因子图： 横坐标为rich
-                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低。
+                            柱状图：纵坐标为Pathway，横坐标为Pathway富集的-log10（p-value）；因子图：横坐标为rich
+                            factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低；
                           </div>
                         )}
                       </div>
@@ -4132,7 +4237,7 @@ class BsaPrintPreview extends React.Component {
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
-                        利用 primer3 v2.3.6 (Untergasser et al. 2012)分别对筛选到的位点两端设计引物；扩增目 标片段长度控制在 100~400 bp。
+                        利用primer3 v2.3.6 (Untergasser et al. 2012)分别对筛选到的位点两端设计引物；扩增目 标片段长度控制在 100~400 bp。
                       </p>
 
                       {this.state.targetSitePrimer_table.length !== 0 && (
@@ -4142,7 +4247,7 @@ class BsaPrintPreview extends React.Component {
                             分析结果:
                           </div>
                           <div className="table-titles">
-                            自定义候选区域引物设计表
+                            自定义候选区域引物设计
                           </div>
                           <div className="table-bodys">
                             <Table
@@ -4154,14 +4259,12 @@ class BsaPrintPreview extends React.Component {
                             />
                           </div>
                           <div className="table-tips-other">
-                            ID：位点ID； FORWARD
-                            PRIMER1/2/3(5'-3'):三对引物分别对应的前引物序列；
-                            Tm(C)：退火温度； Size：产物大小； REVERSE
-                            PRIMER1/2/3(5'-3'):三对引物分别对应的后引物序列；
+                            ID：位点ID；FORWARD
+                            PRIMER1/2/3(5'-3')：三对引物分别对应的前引物序列；
+                            Tm(C)：退火温度；Size：产物大小；REVERSE
+                            PRIMER1/2/3(5'-3')：三对引物分别对应的后引物序列；
                             PRODUCT1/2/3
-                            size(bp):3对引物分别对应的扩增产物大小（默认每个位点会根据引物设计软件输出3对引物，各自的产物分别对应PRODUCT1/2/3）；
-                            Start(bp):扩增产物的起始物理位置（bp）；
-                            End(bp):扩增产物的终止物理位置（bp）。
+                            size(bp)：3对引物分别对应的扩增产物大小（默认每个位点会根据引物设计软件输出3对引物，各自的产物分别对应PRODUCT1/2/3）；Start(bp)：扩增产物的起始物理位置（bp）；End(bp)：扩增产物的终止物理位置（bp）；
                           </div>
                         </div>
                       )}
@@ -4199,17 +4302,20 @@ class BsaPrintPreview extends React.Component {
                             <span></span>
                             分析结果:
                           </div>
-                          <div className="table-titles">
-                            自定义候选区域序列提取表
-                          </div>
-                          <div className="table-bodys">
-                            <Table
-                              columns={this.state.targetSequence_columns}
-                              dataSource={this.state.targetSequence_table}
-                              bordered
-                              pagination={false}
-                              rowKey={(record, index) => `tableKey${index}`}
-                            />
+                          <div
+                            style={{
+                              background: "rgba(0, 0, 0, 0.15)",
+                              height: "370px",
+                              overflow: "auto",
+                              padding: "10px 20px",
+                              borderRadius: "10px"
+                            }}
+                          >
+                            {this.state.targetSequence_data.map(
+                              (item, index) => {
+                                return <p key={index}>{item}</p>;
+                              }
+                            )}
                           </div>
                           <div className="table-tips-other">
                             ChrID_Start_End：对应自定义输入的染色体编号、输入的起止物理位置。
@@ -4918,7 +5024,13 @@ class BsaPrintPreview extends React.Component {
                         className="project_detail"
                         onClick={() => this.scrollClick("project_detail")}
                       >
-                        项目信息
+                        1.1 项目信息
+                      </p>
+                      <p
+                        className="project_detail_other"
+                        onClick={() => this.scrollClick("project_detail_other")}
+                      >
+                        1.2 分析项目及基本要求
                       </p>
                       <p
                         className="project_detail_database"
@@ -4926,13 +5038,13 @@ class BsaPrintPreview extends React.Component {
                           this.scrollClick("project_detail_database")
                         }
                       >
-                        实验建库流程
+                        1.3 实验建库流程
                       </p>
                       <p
                         className="analysis_process"
                         onClick={() => this.scrollClick("analysis_process")}
                       >
-                        分析流程
+                        1.4 分析流程
                       </p>
                     </div>
                   </div>

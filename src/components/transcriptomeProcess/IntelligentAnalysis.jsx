@@ -988,10 +988,12 @@ export default class IntelligentAnalysis extends Component {
                   />
                   <IntelligenteAlternativeScheme
                     labelName="比较方案"
+                    labelNameStyle={{marginRight: 4}}
                     showNewGroup={this.showNewGroup}
                     selectValue={compare_name}
                     selectArr={compareDetailSelect}
                     displayArr={compare_detail}
+                    alternativeContainer={{marginTop: 10}}
                     alternativeChange={this.alternativeChange}
                   />
                   <NewComparisonScheme

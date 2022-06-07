@@ -100,7 +100,7 @@ class ComparisonDepth extends Component {
       },
       themeSet: {
         main_title: "测序深度分布图", //测序覆盖度分布图
-        main_title_font: "Arial",
+        main_title_font: "SimSun",
         main_title_size: 16,
         main_title_color: "#000000"
       },

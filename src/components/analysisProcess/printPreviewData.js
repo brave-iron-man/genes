@@ -2208,6 +2208,252 @@ const titleDataBsa = [
   }
 ];
 
+const analysis_data = [
+  {
+    key: "1",
+    orderId: 1,
+    item: "原始数据整理及质量评估",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "2",
+    orderId: 2,
+    item: "原始数据质控",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "3",
+    orderId: 3,
+    item: "高质量数据获取",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "4",
+    orderId: 4,
+    item: "参考基因组整理",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "5",
+    orderId: 5,
+    item: "序列比对",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "6",
+    orderId: 6,
+    item: "序列比对结果统计",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "7",
+    orderId: 7,
+    item: "测序深度和覆盖度统计",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "8",
+    orderId: 8,
+    item: "群体SNP检测与统计",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "9",
+    orderId: 9,
+    item: "SNP在染色体上的分布",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "10",
+    orderId: 10,
+    item: "SNP的碱基偏好性分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "11",
+    orderId: 11,
+    item: "SNP的突变频谱分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "12",
+    orderId: 12,
+    item: "SNP的注释与统计",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "13",
+    orderId: 13,
+    item: "群体InDel检测与统计",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "14",
+    orderId: 14,
+    item: "群体InDel的长度分布分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "15",
+    orderId: 15,
+    item: "InDel的注释与统计",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "16",
+    orderId: 16,
+    item: "SNPindex计算及分布",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "17",
+    orderId: 17,
+    item: "SNPindex法定位区域分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "18",
+    orderId: 18,
+    item: "SNPindex法目标区域GO富集分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "19",
+    orderId: 19,
+    item: "SNPindex法目标区域KEGG富集分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "20",
+    orderId: 20,
+    item: "ED值计算及分布",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "21",
+    orderId: 21,
+    item: "ED值法定位区域分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "22",
+    orderId: 22,
+    item: "ED值法目标区域GO富集分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "23",
+    orderId: 23,
+    item: "ED值法目标区域KEGG富集分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "24",
+    orderId: 24,
+    item: "GPS计算及分布",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "25",
+    orderId: 25,
+    item: "GPS法定位区域分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "26",
+    orderId: 26,
+    item: "GPS法目标区域GO富集分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "27",
+    orderId: 27,
+    item: "GPS法目标区域KEGG富集分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "28",
+    orderId: 28,
+    item: "Mutmap计算及分布",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "29",
+    orderId: 29,
+    item: "Mutmap法定位区域分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "30",
+    orderId: 30,
+    item: "Mutmap法目标区域GO富集分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "31",
+    orderId: 31,
+    item: "Mutmap法目标区域KEGG富集分析",
+    type: "A",
+    analysis: "✓"
+  },
+  {
+    key: "32",
+    orderId: 32,
+    item: "定位基因结构图",
+    type: "B",
+    analysis: ""
+  }
+];
+
+const analysis_columns = [
+  {
+    title: "序号",
+    dataIndex: "orderId"
+  },
+  {
+    title: "分析项目",
+    dataIndex: "item"
+  },
+  {
+    title: "类型",
+    dataIndex: "type"
+  },
+  {
+    title: "分析",
+    dataIndex: "analysis"
+  }
+];
+
 export {
   columns1,
   columns2,
@@ -2238,5 +2484,7 @@ export {
   titleDataBsa,
   bsa_software_data,
   bsa_software_columns,
-  bsaReferenceList
+  bsaReferenceList,
+  analysis_data,
+  analysis_columns
 };
