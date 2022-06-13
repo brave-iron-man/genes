@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Checkbox, message } from "antd";
+import { Checkbox, message, Spin } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import Uploadfile from "../common/plotCommon/Uploadfile";
@@ -172,7 +172,9 @@ class HeatMapPlot extends Component {
       modalVisible_group: false,
       chartOpen: false,
       old_obj1: {},
-      old_obj2: {}
+      old_obj2: {},
+      isGetData: false,
+      isLoading: false
     };
     this.timeOut = null;
   }
@@ -636,6 +638,20 @@ class HeatMapPlot extends Component {
     params.data_file = plot_file_path;
     params.group_file = plot_file_path2;
     params.plot_param = plot_param;
+    params.group = false;
+    if (plot_param.clustering == "cols_rows") {
+      params.clustering_method_rows = "average";
+      params.clustering_method_cols = "average";
+    } else if (plot_param.clustering == "rows") {
+      params.clustering_method_rows = "average";
+      params.clustering_method_cols = "none";
+    } else if (plot_param.clustering == "cols") {
+      params.clustering_method_rows = "none";
+      params.clustering_method_cols = "average";
+    } else {
+      params.clustering_method_rows = "none";
+      params.clustering_method_cols = "none";
+    }
     return params;
   };
 
@@ -733,7 +749,10 @@ class HeatMapPlot extends Component {
       xaxisParam,
       yaxisParam,
       legendParam,
-      project_id
+      project_id,
+      plot_file_path,
+      plot_file_path2,
+      isGetData
     } = this.state;
     let params = {};
     params.project_id = project_id;
@@ -749,10 +768,101 @@ class HeatMapPlot extends Component {
         checkAll: this.state.checkAll
       }
     );
+    params.data_file = plot_file_path;
+    params.group_file = plot_file_path2;
     params.plot_param = plot_param;
+    params.group = false;
+    if (plot_param.clustering == "cols_rows") {
+      params.clustering_method_rows = "average";
+      params.clustering_method_cols = "average";
+    } else if (plot_param.clustering == "rows") {
+      params.clustering_method_rows = "average";
+      params.clustering_method_cols = "none";
+    } else if (plot_param.clustering == "cols") {
+      params.clustering_method_rows = "none";
+      params.clustering_method_cols = "average";
+    } else {
+      params.clustering_method_rows = "none";
+      params.clustering_method_cols = "none";
+    }
     handleFetchPut(cloudApi.InteHeatMap, params).then(res => {
       if (res.data.code === 2000) {
-        this.saveArg();
+        if (isGetData) {
+          if (res.data.plot_data.error_info) {
+            message.error(res.data.plot_data.error_info);
+            this.setState({
+              submitState: 0,
+              submitTxt: "提交绘图"
+            });
+          } else {
+            let dataJson = res.data.plot_data || {};
+            let data;
+            let margin = this.state.margin;
+
+            if (dataJson.grouporder && dataJson.grouporder.length !== 0) {
+              data = dataJsonMethod(dataJson, dataJson.grouporder);
+            } else {
+              data = dataJsonMethod(dataJson);
+            }
+
+            let yLabel_length = [],
+              xLabel_length = [];
+            data.yLabel.forEach(item => {
+              yLabel_length.push(item.length);
+            });
+            data.xLabel.forEach(item => {
+              xLabel_length.push(item.length);
+            });
+            let max_length = d3.max(yLabel_length, d => {
+              return d;
+            });
+            let max_x_length = d3.max(xLabel_length, d => {
+              return d;
+            });
+            let group_max_length = d3.max(data.groupArr, d => {
+              return d.group.length;
+            });
+            margin.right = max_length * 10 + group_max_length * 16 + 100;
+            margin.bottom = max_x_length * 10 + 80;
+            let chartParam = this.state.chartParam;
+            chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
+            this.setState(
+              {
+                yLines: data.yLabel,
+                xLines: data.xLabel,
+                plainOptions: data.yLabel,
+                checkedList: data.yLabel,
+                heatMapData: data.heatMapData,
+                colJSON: data.colJSON,
+                rowJSON: data.rowJSON,
+                groupArr: data.groupArr,
+                uniqueArr: data.uniqueArr,
+                max_length: max_length,
+                max_x_length: max_x_length,
+                group_max_length: group_max_length,
+                renameArr: data.xLabel,
+                chartParam: chartParam,
+                is_group: dataJson.group.length == 0 ? true : false,
+                groupHeight: dataJson.group.length == 0 ? -2 : 20,
+                // submitState: 1,
+                // submitTxt: "提交绘图",
+                // tab: 1,
+                // chartOpen: true,
+                project_id: res.data.project_id,
+                uploadRender: "re",
+                isGetData: false,
+                isLoading: false
+              },
+              () => {
+                this.saveArg();
+                this.resizeChange();
+                this.state.uploadRender = "";
+              }
+            );
+          }
+        } else {
+          this.saveArg();
+        }
       } else {
         message.error(res.data.message);
       }
@@ -891,7 +1001,14 @@ class HeatMapPlot extends Component {
         if (name == "color_name" || name == "group_color") {
           this.resizeChange(name);
         } else {
-          this.drawChart();
+          if (name == "clustering") {
+            this.setState({
+              isGetData: true,
+              isLoading: true
+            });
+          } else {
+            this.drawChart();
+          }
         }
       }
     } else if (param == "themeParam") {
@@ -2327,7 +2444,8 @@ class HeatMapPlot extends Component {
       legendState,
       is_group,
       old_obj1,
-      old_obj2
+      old_obj2,
+      isLoading
     } = this.state;
 
     return (
@@ -2377,23 +2495,32 @@ class HeatMapPlot extends Component {
                 textAlign: "center"
               }}
             >
-              <div className="plot-content-img-download">
-                <div className="charts"></div>
-                <div className="tips-content">
-                  <div>
-                    <span>样品</span>
-                    <span className="hour-tips"></span>
-                  </div>
-                  <div>
-                    <span>物种</span>
-                    <span className="data-tips"></span>
-                  </div>
-                  <div>
-                    <span>数值</span>
-                    <span className="value-tips"></span>
+              {isLoading ? (
+                <div
+                  className="loading-container"
+                  style={{ position: "relative", top: "200px" }}
+                >
+                  <Spin tip="Loading..." />
+                </div>
+              ) : (
+                <div className="plot-content-img-download">
+                  <div className="charts"></div>
+                  <div className="tips-content">
+                    <div>
+                      <span>样品</span>
+                      <span className="hour-tips"></span>
+                    </div>
+                    <div>
+                      <span>物种</span>
+                      <span className="data-tips"></span>
+                    </div>
+                    <div>
+                      <span>数值</span>
+                      <span className="value-tips"></span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
