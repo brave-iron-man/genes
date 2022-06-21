@@ -95,6 +95,10 @@ class ChartOverview extends Component {
       {
         value: "注释类",
         checked: false
+      },
+      {
+        value: "Circos图",
+        checked: false
       }
     ],
     productArr: [
@@ -282,12 +286,8 @@ class ChartOverview extends Component {
 
   selectChartFn = (value, name) => {
     const { dashboard } = this.props.args;
-    const {
-      searchValue,
-      productValue,
-      funClassValue,
-      hotRecenValue
-    } = this.state;
+    const { searchValue, productValue, funClassValue, hotRecenValue } =
+      this.state;
     this.setState({
       [name]: value
     });

@@ -23,7 +23,8 @@ const menuOrder = [
   "树状图",
   "桑基图",
   "词云图",
-  "注释类"
+  "注释类",
+  "Circos图"
 ];
 
 class LeftNav extends Component {
@@ -31,9 +32,10 @@ class LeftNav extends Component {
     super(props);
     let open = "",
       defaultOpenKeys;
-    let keys = props.props.location.pathname.split("/")[
-      props.props.location.pathname.split("/").length - 1
-    ];
+    let keys =
+      props.props.location.pathname.split("/")[
+        props.props.location.pathname.split("/").length - 1
+      ];
     props.data.forEach(item => {
       if (keys == item.plot_en_name) {
         open = item.tool_type;
@@ -80,9 +82,10 @@ class LeftNav extends Component {
 
   componentWillReceiveProps(props) {
     let { chartArr } = this.state;
-    let path_key = props.props.location.pathname.split("/")[
-      props.props.location.pathname.split("/").length - 1
-    ];
+    let path_key =
+      props.props.location.pathname.split("/")[
+        props.props.location.pathname.split("/").length - 1
+      ];
     if (path_key == "chartOverview") {
       this.setState({
         openKeysArr: []
