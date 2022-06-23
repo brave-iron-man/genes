@@ -257,9 +257,15 @@ const AsyncDensityPlot = asyncComponent(() =>
 const AsyncGroupBoxPlot = asyncComponent(() =>
   import("../components/plot/GroupBoxPlot")
 );
-const AsyncLineRegPlot = asyncComponent(() =>
-  import("../components/plot/LineRegPlot")
+const AsyncChrCircos = asyncComponent(() =>
+  import("../components/plot/ChrCircos")
 );
+
+
+
+const AsyncLineRegPlot = asyncComponent(() =>
+    import("../components/plot/LineRegPlot")
+  );
 const AsyncRingPlot = asyncComponent(() =>
   import("../components/plot/RingPlot")
 );
@@ -560,6 +566,12 @@ class ChartRouter extends React.Component {
         />
         <Route exact path="/chart/GroupBoxPlot" component={AsyncGroupBoxPlot} />
         <Route exact path="/chart/LineRegPlot" component={AsyncLineRegPlot} />
+
+      
+        <Route exact path="/chart/ChrCircos" component={AsyncChrCircos} />
+
+
+
         <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
         <Route
           exact

@@ -23,7 +23,8 @@ const menuOrder = [
   "树状图",
   "桑基图",
   "词云图",
-  "注释类"
+  "注释类",
+  "Circos图"
 ];
 
 class LeftNav extends Component {

@@ -133,5 +133,7 @@ export default {
   ActiveChordPlot_other: "plottool/ActiveChordPlot",
   InteHeatMap: "plottool/InteHeatMap",
   InteStripBarplot: "InteStripBarplot",
-  InteStripBarplot_other: "plottool/InteStripBarplot"
+  InteStripBarplot_other: "plottool/InteStripBarplot",
+
+  CircosPlot:"plottool/ChrCircos",
 };
