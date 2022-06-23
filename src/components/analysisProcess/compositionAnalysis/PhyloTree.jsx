@@ -1542,7 +1542,6 @@ class PhyloTree extends Component {
                         selectChange={value =>
                           this.selectChange("tax_glom", value)
                         }
-                        isValue={true}
                       />
                       <InputAddonComponent
                         {...{
@@ -2262,7 +2261,7 @@ class PhyloTree extends Component {
                                 {...{
                                   labelName: "物种数目",
                                   inputValue: chartSet.bar_top,
-                                  placeholder: "取值范围：5-50",
+                                  placeholder: "：5-50",
                                   onChange: e =>
                                     this.selectChartChange(
                                       e.target.value,

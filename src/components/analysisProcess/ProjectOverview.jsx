@@ -19,7 +19,7 @@ import api from "../../fetch/manageApi";
 import { handleFetchPostJson } from "../../request/request";
 const { TabPane } = Tabs;
 
-class ProjectOverview extends Component {
+class Project extends Component {
   constructor(props) {
     super(props);
     this.state = {
