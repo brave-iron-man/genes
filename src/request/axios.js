@@ -20,7 +20,7 @@ if (process.env.NODE_ENV === "development") {
   bindRedirect =
     "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2Fwxbind";
 } else if (process.env.NODE_ENV === "production") {
-  baseURL = "https://www.genescloud.cn/api/v1/";
+  baseURL = "/api/v1/";
   loginRedirect = "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2FwxLogin";
   bindRedirect = "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2Fwxbind";
 }

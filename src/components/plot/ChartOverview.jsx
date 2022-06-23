@@ -286,12 +286,8 @@ class ChartOverview extends Component {
 
   selectChartFn = (value, name) => {
     const { dashboard } = this.props.args;
-    const {
-      searchValue,
-      productValue,
-      funClassValue,
-      hotRecenValue
-    } = this.state;
+    const { searchValue, productValue, funClassValue, hotRecenValue } =
+      this.state;
     this.setState({
       [name]: value
     });

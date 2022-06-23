@@ -403,11 +403,7 @@ class HorizontalGroupBarPlot extends Component {
   updateMethod = (type, name) => {
     const { chartParam, themeParam, xaxisParam, yaxisParam, panelParam } =
       this.state;
-    if (type == "chartParam") {
-      d3.selectAll(".rect-container")
-        .selectAll("rect")
-        .attr("fill", chartParam.background_color);
-    } else if (type == "themeParam") {
+    if (type == "themeParam") {
       d3.select(".main-title-text")
         .text(themeParam.main_title)
         .attr("fill", themeParam.main_title_color)
@@ -445,7 +441,13 @@ class HorizontalGroupBarPlot extends Component {
       if (name == "color_name") {
         this.resizeChange("color_name");
       } else {
-        this.createChart();
+        if (name == "background_color") {
+          d3.selectAll(".rect-container")
+            .selectAll("rect")
+            .attr("fill", chartParam.background_color);
+        } else {
+          this.createChart();
+        }
       }
     }
   };
