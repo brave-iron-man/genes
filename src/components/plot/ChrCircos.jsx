@@ -21,8 +21,7 @@ import {
   NodeSizeInput,
   SelectComponent,
   PureFileUploadComponent,
-  TableSubmitComponent,
-  MultiCheckedIconComponent
+  TableSubmitComponent
 } from "../common/plotCommon/PlotComponent";
 
 import {
@@ -38,17 +37,19 @@ import fetch from "../../fetch/fetch";
 
 import $ from "jquery";
 
+import "../../style/circosSet";
+
 const { Panel } = Collapse;
 
 let timer = null;
 const viewModel = [
   {
     name: "显示",
-    value: "1"
+    value: "true"
   },
   {
     name: "不显示",
-    value: "0"
+    value: "false"
   }
 ];
 const colorWayModel = [
@@ -118,6 +119,20 @@ const markersArr = [
   {
     name: <IconFont icon="icon-L" style={{ color: "#aaa" }} />,
     value: "d"
+  }
+];
+const dirArr = [
+  {
+    name: "顺时针",
+    value: "clockwise"
+  },
+  {
+    name: "环绕",
+    value: "inside"
+  },
+  {
+    name: "水平",
+    value: "downward"
   }
 ];
 const imageArr = [
@@ -221,12 +236,62 @@ export default class ChrCircos extends Component {
     } else if (sessionStorage.getItem("ChrCircos")) {
       this.setState({
         loading: false,
-        ...JSON.parse(sessionStorage.getItem("ChrCircos"))
+        project_id: "",
+        submitState: 0,
+        sample_path: "",
+        cloudFile: false,
+        plot_file_path: "",
+        tableVisible: false,
+        uploadState: false,
+        isFontweight: false,
+        submitTxt: "提交绘图",
+        updateTxt: "更新绘图",
+
+        columns: [],
+        dataSource: [],
+        plotImg: "",
+        downloadUrl: {},
+        submitStatus: true,
+
+        show_axis: "true", //刻度线
+        show_text: "true", //标签
+        chr_color: "#999",
+        chr_facing: "clockwise", //标签朝向
+        track_margin: "10", //轨道间距
+        chr_margin: "5", //染色体间距
+        chr_margin: "10", //轨道间距
+
+        point_shape: "scatter", //散点形状
+        point_size: "5", //散点大小
+        point_name: "#FF3333", //散点颜色
+
+        line_width: "1", //线宽
+        line_dash: "solid", //线条类型
+        color_name: "#3366FF", //线条颜色
+
+        barplot_width: "0.5", //barplot宽度系数
+        color_name: "NPG", //主题配色
+
+        heatmap_border: "#FFFFFF", //格子边框色
+        color_name: "NPG", //主题配色
+
+        barSwitch1: false,
+        barSwitch2: false,
+        barSwitch3: false,
+        barSwitch4: false,
+        barSwitch5: false,
+        barSwitch6: false,
+
+        color_name: "NPG",
+        settings_style: "color",
+        markersize: 4,
+        lineShape: "0",
+        axis_line_width: 8,
+        space_line_width: 10,
+        dataValue: [], //data数据
+        data_def: "value"
       });
-    } else {
-      this.sampleFn("default");
     }
-    this.collapseChange(["1"]);
   }
 
   componentDidUpdate() {
@@ -570,58 +635,7 @@ export default class ChrCircos extends Component {
         this.setState({
           loading: false
         });
-        message.error("更新失败！");
       });
-  };
-
-  // 下载
-  downloadButton = type => {
-    let { downloadUrl } = this.state;
-    if (!downloadUrl[type]) {
-      message.warning("暂无数据！");
-      return;
-    }
-    location.href = downloadUrl[type].down_url;
-  };
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
-  };
-  onChange = e => {
-    console.log("radio checked", e.target.value);
-    this.setState({
-      value: e.target.value
-    });
-  };
-
-  // 选择类
-  selectChange = (value, name, type) => {
-    if (name === "x_bins") {
-      if (!xRe.test(value)) return;
-    }
-    this.setState({
-      [name]: name === "ci" ? JSON.parse(value) : value
-    });
-  };
-
-  inputChange = (value, name) => {
-    if (name === "s") {
-      if (!sRe.test(value)) return;
-    } else if (name === "linewidth") {
-      if (!lRe.test(value)) return;
-    } else if (name === "alpha") {
-      if (!opacityRe.test(value)) return;
-    }
-    this.setState({
-      [name]: value
-    });
   };
 
   inputBlur = (value, type) => {
@@ -666,7 +680,6 @@ export default class ChrCircos extends Component {
       chr_facing,
       chr_color,
 
-      dirArr,
       chartColor,
       settings_style,
       color_name,
@@ -699,6 +712,19 @@ export default class ChrCircos extends Component {
       show_text,
       chr_facing,
       chr_color,
+      track_margin,
+      chr_margin,
+
+      point_shape,
+      point_size,
+      point_name,
+
+      line_width,
+      line_dash,
+      color_name,
+      barplot_width,
+
+      heatmap_border,
 
       shading_model,
       barSwitch1,
@@ -708,9 +734,7 @@ export default class ChrCircos extends Component {
       barSwitch5,
       barSwitch6,
       map_sideline_color,
-      direction,
-      dirArr,
-      color_name,
+
       markersize,
       lineShape,
       axis_line_width,
@@ -738,7 +762,7 @@ export default class ChrCircos extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="线性回归图"
+              title="Circos图"
               helpTitle="查看帮助"
               downloadState={true}
               downloadButton={this.downloadButton}
@@ -806,16 +830,21 @@ export default class ChrCircos extends Component {
               tooltipTxt="下框仅展示部分上传数据"
               onCancel={() => this.selectChange(true, "tableVisible")}
             />
-            {/* 示例数据 */}
-            <TableModal
-              title="示例数据"
-              img={lineRegImg}
-              modalStyle={{
-                marginBottom: 15
+            <RadioWordwrap
+              value={chr_facing}
+              labelName="方向"
+              radioArr={dirArr}
+              radioStyle={{
+                paddingLeft: 25,
+                marginTop: 25,
+                marginBottom: 25
               }}
-              visible={tableVisible}
-              modalClass="table-modal-style--width"
-              onCancel={() => this.selectChange(false, "tableVisible")}
+              labelNameStyle={{
+                display: "block",
+                width: 86,
+                marginRight: 0
+              }}
+              radioChange={value => this.selectChange(value, "chr_facing")}
             />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
@@ -833,15 +862,15 @@ export default class ChrCircos extends Component {
                   // disabled={storageFn("token") && updateState ? false : true}
                 >
                   <Collapse
+                    defaultActiveKey={["1"]}
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
                     onChange={key => this.collapseChange(key)}
                     bordered={false}
-                    defaultActiveKey="1"
                   >
                     <Panel
-                      forceRender={false}
+                      forceRender={true}
                       className="collapse2"
                       header="外圈设置"
                       key="1"
@@ -949,6 +978,7 @@ export default class ChrCircos extends Component {
                                                 }}
                                                 multiChange={this.selectChartChange}
                                             /> */}
+
                       <SelectComponent
                         labelName="数据"
                         value={data_def}
@@ -988,25 +1018,25 @@ export default class ChrCircos extends Component {
                           marginRight: 30
                         }}
                       />
-                      {/* <CustomColorComponent
-                                                colorBg={map_sideline_color}
-                                                labelName="边框颜色"
-                                                colorClass="chartSet-first-sideline-color"
-                                                customColorStyle={{
-                                                    marginTop: 25,
-                                                    paddingLeft: 25,
-                                                    marginBottom: 25
-                                                }}
-                                                labelNameStyle={{
-                                                    display: "block",
-                                                    width: 86,
-                                                    marginRight: 0
-                                                }}
-                                                customTemplatStyle={{
-                                                    width: 210,
-                                                    background: "#fff"
-                                                }}
-                                            /> */}
+                      <CustomColorComponent
+                        colorBg={heatmap_border}
+                        labelName="边框颜色"
+                        colorClass="chartSet-first-sideline-color"
+                        customColorStyle={{
+                          marginTop: 25,
+                          paddingLeft: 25,
+                          marginBottom: 25
+                        }}
+                        labelNameStyle={{
+                          display: "block",
+                          width: 86,
+                          marginRight: 0
+                        }}
+                        customTemplatStyle={{
+                          width: 210,
+                          background: "#fff"
+                        }}
+                      />
 
                       <SwitchComponnet
                         checked={barSwitch2}
@@ -1025,7 +1055,7 @@ export default class ChrCircos extends Component {
                         }}
                       />
                       {/* <CustomColorComponent
-                                                colorBg={map_sideline_color}
+                                                colorBg={point_name}
                                                 labelName="颜色"
                                                 colorClass="chartSet-map-sideline-color"
                                                 customColorStyle={{
@@ -1044,7 +1074,7 @@ export default class ChrCircos extends Component {
                                             /> */}
                       <SelectComponent
                         labelName="形状"
-                        value={markers}
+                        value={point_shape}
                         selectArr={markersArr}
                         labelNameStyle={{
                           display: "inline-block",
@@ -1064,7 +1094,7 @@ export default class ChrCircos extends Component {
                       />
                       <InputAddonComponent
                         labelName="大小"
-                        value={markersize}
+                        value={point_size}
                         inputAddonStyle={{
                           paddingLeft: 25,
                           marginTop: 25,
@@ -1100,7 +1130,7 @@ export default class ChrCircos extends Component {
                         }}
                       />
                       {/* <CustomColorComponent
-                                                colorBg={map_sideline_color}
+                                                colorBg={color_name}
                                                 labelName="颜色"
                                                 colorClass="chartSet-map-sideline-color"
                                                 customColorStyle={{
@@ -1118,7 +1148,7 @@ export default class ChrCircos extends Component {
                                                 }}
                                             /> */}
                       <LineStyleComponent
-                        value={lineShape}
+                        value={line_dash}
                         selectChange={value =>
                           this.selectChange(value, "lineShape")
                         }
@@ -1134,7 +1164,7 @@ export default class ChrCircos extends Component {
                         step={0.1}
                         sliderMax={10}
                         labelName="线条粗细"
-                        sliderValue={Number(axis_line_width)}
+                        sliderValue={Number(line_width)}
                         sliderChange={value =>
                           this.selectChange(value, "axis_line_width", "slider")
                         }
@@ -1244,7 +1274,7 @@ export default class ChrCircos extends Component {
                         }}
                       />
                       {/* <CustomColorComponent
-                                                colorBg={map_sideline_color}
+                                                colorBg={point_name}
                                                 labelName="颜色"
                                                 colorClass="chartSet-map-sideline-color"
                                                 customColorStyle={{
@@ -1263,7 +1293,7 @@ export default class ChrCircos extends Component {
                                             /> */}
                       <SelectComponent
                         labelName="形状"
-                        value={markers}
+                        value={point_shape}
                         selectArr={markersArr}
                         labelNameStyle={{
                           display: "inline-block",
@@ -1283,7 +1313,7 @@ export default class ChrCircos extends Component {
                       />
                       <InputAddonComponent
                         labelName="大小"
-                        value={markersize}
+                        value={point_size}
                         inputAddonStyle={{
                           paddingLeft: 25,
                           marginTop: 25,
