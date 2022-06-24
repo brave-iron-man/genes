@@ -7,6 +7,8 @@ import React, {
 } from "react";
 import { Select, Input, message } from "antd";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
+import { MultiEmailComponent } from "./../common/plotCommon/PlotComponent";
+import { RadioWordwrap } from "./../common/analysisCommon/FormComponent";
 import api from "../../fetch/manageApi";
 import { history } from "../../App";
 import { handleFetchGet, handleFetchPost } from "../../request/request";
@@ -14,6 +16,7 @@ import { emailRe, userLenRe, reD } from "../../utils/utils";
 import "../../style/newProject";
 const { Option } = Select;
 const { TextArea } = Input;
+
 const SelectComponent = props => {
   if (props.type === "editor" && props.name === "account") return "";
   return (
@@ -72,6 +75,16 @@ const TextAreaComponent = props => {
   );
 };
 
+const radioArr = [
+  {
+    name: "否",
+    value: false
+  },
+  {
+    name: "是",
+    value: true
+  }
+];
 const supportArr =
   location.origin === "https://www.genescloud.cn"
     ? [
@@ -112,9 +125,15 @@ const arr = [
     class: "np-ul-li"
   },
   {
-    txt: "邮箱",
+    txt: "用户邮箱",
     type: "input",
     name: "email",
+    class: "np-ul-li"
+  },
+  {
+    txt: "销售邮箱",
+    type: "input",
+    name: "sales_email",
     class: "np-ul-li"
   },
   {
@@ -127,6 +146,12 @@ const arr = [
     txt: "开题单号",
     type: "input",
     name: "opening",
+    class: "np-ul-li"
+  },
+  {
+    txt: "补充分析",
+    type: "radio",
+    name: "is_supply",
     class: "np-ul-li"
   },
   {
@@ -228,6 +253,9 @@ const NewProject = props => {
   const [email, setEmail] = useState(
     state.type === "editor" ? state.email : ""
   );
+  const [sales_email, setSalesEmail] = useState(
+    state.type === "editor" ? state.sales_email : ""
+  );
   const [contract, setContract] = useState(
     state.type === "editor" ? state.contract_id : ""
   );
@@ -235,9 +263,14 @@ const NewProject = props => {
     state.type === "editor" ? state.iproject_id : ""
   );
 
+  const [is_supply, setIsSupply] = useState(
+    state.type === "editor" ? state.is_supply : false
+  );
+
   const [proErr, setProErr] = useState("");
   const [nameErr, setNameErr] = useState("");
   const [emailErr, setEmailErr] = useState("");
+  const [salesEmailErr, setSalesEmailErr] = useState("");
   const [conErr, setConErr] = useState("");
   const [openingErr, setOpeningErr] = useState("");
   const [accErr, setAccErr] = useState("");
@@ -336,9 +369,16 @@ const NewProject = props => {
       if (emailRe.test(e.target.value)) {
         setEmailErr("");
       } else {
-        setEmailErr("请输入正确的邮箱！");
+        setEmailErr("请输入正确的用户邮箱！");
       }
       setEmail(e.target.value);
+    } else if (type === "sales_email") {
+      if (emailRe.test(e.target.value)) {
+        setSalesEmailErr("");
+      } else {
+        setSalesEmailErr("请输入正确的销售邮箱！");
+      }
+      setSalesEmail(e.target.value);
     } else if (type === "contract") {
       setConErr("");
       setContract(e.target.value.replace(/\s/g, ""));
@@ -346,6 +386,10 @@ const NewProject = props => {
       setOpeningErr("");
       setOpening(e.target.value.replace(/\s/g, ""));
     }
+  };
+
+  const radioChange = (value, type) => {
+    setIsSupply(value);
   };
 
   // 描述和备注
@@ -368,6 +412,7 @@ const NewProject = props => {
       !name ||
       (name && nameErr) ||
       !emailRe.test(email) ||
+      !emailRe.test(sales_email) ||
       // !email ||
       // (email && emailErr) ||
       !contract ||
@@ -383,7 +428,10 @@ const NewProject = props => {
         setNameErr("请输入平台用户名！");
       }
       if (!email) {
-        setEmailErr("请输入邮箱！");
+        setEmailErr("请输入用户邮箱！");
+      }
+      if (!sales_email) {
+        setSalesEmailErr("请输入销售邮箱！");
       }
       if (!contract) {
         setConErr("请输入合同编号！");
@@ -411,6 +459,7 @@ const NewProject = props => {
         project_intro: describe,
         username: name,
         email: email,
+        sales_email: sales_email,
         operator: operate,
         operator_note: info,
         tech_support: technique
@@ -496,23 +545,33 @@ const NewProject = props => {
                   }
                 />
               ) : item.type === "input" ? (
-                <InputComponent
-                  txt={item.txt}
-                  name={item.name}
-                  input={input}
-                  placeholder={item.placeholder}
-                  value={
-                    item.name === "project"
-                      ? project
-                      : item.name === "name"
-                      ? name
-                      : item.name === "email"
-                      ? email
-                      : item.name === "contract"
-                      ? contract
-                      : opening
-                  }
-                />
+                item.name === "sales_email" ? (
+                  <MultiEmailComponent
+                    labelName="销售邮箱"
+                    starStatus={true}
+                    labelStyle={{ marginRight: 59 }}
+                  />
+                ) : (
+                  <InputComponent
+                    txt={item.txt}
+                    name={item.name}
+                    input={input}
+                    placeholder={item.placeholder}
+                    value={
+                      item.name === "project"
+                        ? project
+                        : item.name === "name"
+                        ? name
+                        : item.name === "email"
+                        ? email
+                        : item.name === "contract"
+                        ? contract
+                        : item.name === "sales_email"
+                        ? sales_email
+                        : opening
+                    }
+                  />
+                )
               ) : item.type === "textarea" ? (
                 <TextAreaComponent
                   txt={item.txt}
@@ -521,7 +580,16 @@ const NewProject = props => {
                   value={item.name === "describe" ? describe : info}
                 />
               ) : (
-                ""
+                <RadioWordwrap
+                  labelName={item.txt}
+                  radioArr={radioArr}
+                  value={is_supply}
+                  labelNameStyle={{
+                    marginRight: 69,
+                    fontSize: 14
+                  }}
+                  radioChange={value => radioChange(value, item.name)}
+                />
               )}
             </li>
             <li
@@ -537,6 +605,8 @@ const NewProject = props => {
                 ? nameErr
                 : item.name === "email"
                 ? emailErr
+                : item.name === "sales_email"
+                ? salesEmailErr
                 : item.name === "contract"
                 ? conErr
                 : item.name === "opening"

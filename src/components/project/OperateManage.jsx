@@ -48,8 +48,12 @@ const selectArr = [
   },
   {
     id: "email",
-    name: "邮箱"
+    name: "用户邮箱"
   },
+  // {
+  //   id: "sales_mail",
+  //   name: "销售邮箱"
+  // },
   {
     id: "tech_support",
     name: "技术支持"
@@ -107,8 +111,14 @@ const columns = [
   },
   {
     width: 200,
-    title: "邮箱",
+    title: "用户邮箱",
     dataIndex: "email",
+    sorter: true
+  },
+  {
+    width: 200,
+    title: "销售邮箱",
+    dataIndex: "sales_mail",
     sorter: true
   },
   {
@@ -177,7 +187,8 @@ const plainOptions = [
   "产品类型",
   "项目名称",
   "用户名",
-  "邮箱",
+  "用户邮箱",
+  "销售邮箱",
   "技术支持",
   "创建时间",
   "释放时间",
@@ -282,6 +293,7 @@ export default class OperateMange extends Component {
           project_name: item.project_name,
           project_user: item.project_user,
           email: item.email,
+          sales_mail: <span>{item.sales_mail || "--"}</span>,
           tech_support: item.tech_support,
           create_time: item.project_createtime,
           release_time: item.release_time ? item.release_time : "--",

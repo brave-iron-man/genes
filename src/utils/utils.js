@@ -57,6 +57,12 @@ export const excludeOther = /[^0-9a-zA-Z`~!@#$%^&*()_+<>?:"{},.\/;'[\]]/;
 export const emailRe =
   /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
 
+// 判断是否有多个空格
+export const isEmpty = /\s+/;
+
+// 邮箱输入字符
+export const emailInputRe = /^[a-zA-Z0-9_@\-\.]*$/;
+
 // 文件夹名
 export const folder = /^[a-zA-Z0-9-_\u4e00-\u9fa5\.]+$/;
 
