@@ -1525,7 +1525,7 @@ export default class ChrCircos extends Component {
                       />
                       <CustomColorComponent
                         colorBg={track_color}
-                        labelName="  "
+                        labelName=""
                         colorClass="chartSet-map-sideline-color"
                         customColorStyle={{
                           marginTop: 25,
