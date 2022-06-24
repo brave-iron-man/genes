@@ -121,19 +121,27 @@ const markersArr = [
         value: "square"
     },
     {
-        name: <IconFont icon="icon-F" style={{ color: "#aaa" }} />,
+        name: <IconFont icon="icon-Wireframe_square" style={{ color: "#aaa" }} />,
         value: "square1"
     },
     {
-        name: <IconFont icon="icon-P" style={{ color: "#aaa" }} />,
+        name: <IconFont icon="icon-wireframe_circle" style={{ color: "#aaa" }} />,
         value: "scatter1"
     },
     {
-        name: <IconFont icon="icon-icon-test" style={{ color: "#aaa" }} />,
+        name: <IconFont icon="icon-plus" style={{ color: "#aaa" }} />,
         value: "cross"
     },
     {
-        name: <IconFont icon="icon-L" style={{ color: "#aaa" }} />,
+        name: <IconFont icon="icon-Wireframe_triangle" style={{ color: "#aaa" }} />,
+        value: "triangle1"
+    },
+    {
+        name: <IconFont icon="icon-multiplication_sign" style={{ color: "#aaa" }} />,
+        value: "triangle1"
+    },
+    {
+        name: <IconFont icon="icon-asterisk" style={{ color: "#aaa" }} />,
         value: "triangle1"
     }
 ];
