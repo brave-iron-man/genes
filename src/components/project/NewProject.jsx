@@ -11,7 +11,11 @@ import { MultiEmailComponent } from "./../common/plotCommon/PlotComponent";
 import { RadioWordwrap } from "./../common/analysisCommon/FormComponent";
 import api from "../../fetch/manageApi";
 import { history } from "../../App";
-import { handleFetchGet, handleFetchPost } from "../../request/request";
+import {
+  handleFetchGet,
+  handleFetchPost,
+  handleFetchPostJson
+} from "../../request/request";
 import { emailRe, userLenRe, reD } from "../../utils/utils";
 import "../../style/newProject";
 const { Option } = Select;
@@ -133,7 +137,7 @@ const arr = [
   {
     txt: "销售邮箱",
     type: "input",
-    name: "sales_email",
+    name: "sales_mail",
     class: "np-ul-li"
   },
   {
@@ -219,6 +223,7 @@ const auditObj = {
 };
 const NewProject = props => {
   const state = props.location.state;
+
   const [click, setClick] = useState(true);
   const [group, setGroup] = useState(
     state.type === "editor" ? state.product_en_class : ""
@@ -253,8 +258,8 @@ const NewProject = props => {
   const [email, setEmail] = useState(
     state.type === "editor" ? state.email : ""
   );
-  const [sales_email, setSalesEmail] = useState(
-    state.type === "editor" ? state.sales_email : ""
+  const [sales_mail, setSalesMail] = useState(
+    state.type === "editor" ? state.sales_mail : ""
   );
   const [contract, setContract] = useState(
     state.type === "editor" ? state.contract_id : ""
@@ -267,10 +272,18 @@ const NewProject = props => {
     state.type === "editor" ? state.is_supply : false
   );
 
+  const [emailList, setEmailList] = useState(
+    state.type === "editor"
+      ? state.sales_mail
+        ? state.sales_mail.split(";")
+        : []
+      : []
+  );
+
   const [proErr, setProErr] = useState("");
   const [nameErr, setNameErr] = useState("");
   const [emailErr, setEmailErr] = useState("");
-  const [salesEmailErr, setSalesEmailErr] = useState("");
+  const [salesMailErr, setSalesMailErr] = useState("");
   const [conErr, setConErr] = useState("");
   const [openingErr, setOpeningErr] = useState("");
   const [accErr, setAccErr] = useState("");
@@ -372,14 +385,16 @@ const NewProject = props => {
         setEmailErr("请输入正确的用户邮箱！");
       }
       setEmail(e.target.value);
-    } else if (type === "sales_email") {
-      if (emailRe.test(e.target.value)) {
-        setSalesEmailErr("");
-      } else {
-        setSalesEmailErr("请输入正确的销售邮箱！");
-      }
-      setSalesEmail(e.target.value);
-    } else if (type === "contract") {
+    }
+    // else if (type === "sales_mail") {
+    //   if (emailRe.test(e.target.value)) {
+    //     setSalesMailErr("");
+    //   } else {
+    //     setSalesMailErr("请输入正确的销售邮箱！");
+    //   }
+    //   setSalesMail(e.target.value);
+    // }
+    else if (type === "contract") {
       setConErr("");
       setContract(e.target.value.replace(/\s/g, ""));
     } else {
@@ -405,6 +420,13 @@ const NewProject = props => {
     }
   };
 
+  const salesMailCallback = arr => {
+    setSalesMailErr("");
+    if (arr) {
+      setSalesMail(arr.join(";"));
+    }
+  };
+
   // 确定
   const sure = () => {
     if (
@@ -412,7 +434,8 @@ const NewProject = props => {
       !name ||
       (name && nameErr) ||
       !emailRe.test(email) ||
-      !emailRe.test(sales_email) ||
+      !sales_mail ||
+      // !emailRe.test(sales_mail) ||
       // !email ||
       // (email && emailErr) ||
       !contract ||
@@ -430,8 +453,8 @@ const NewProject = props => {
       if (!email) {
         setEmailErr("请输入用户邮箱！");
       }
-      if (!sales_email) {
-        setSalesEmailErr("请输入销售邮箱！");
+      if (!sales_mail) {
+        setSalesMailErr("请输入销售邮箱！");
       }
       if (!contract) {
         setConErr("请输入合同编号！");
@@ -459,15 +482,17 @@ const NewProject = props => {
         project_intro: describe,
         username: name,
         email: email,
-        sales_email: sales_email,
+        is_supply: is_supply,
+        sales_mail: sales_mail,
         operator: operate,
         operator_note: info,
         tech_support: technique
       };
+
       if (state.type === "editor") {
-        handleFetchPost(api.update, {
-          project_id: state.project_id,
-          ...params
+        handleFetchPostJson(api.update, {
+          ...params,
+          project_id: state.project_id
         })
           .then(res => {
             if (res.data.code === 2000) {
@@ -483,10 +508,10 @@ const NewProject = props => {
             setClick(true);
           });
       } else {
-        handleFetchPost(api.project, {
+        handleFetchPostJson(api.project, {
+          ...params,
           group: group,
-          support_account: accEnname,
-          ...params
+          support_account: accEnname
         })
           .then(res => {
             if (res.data.code === 2000) {
@@ -545,11 +570,13 @@ const NewProject = props => {
                   }
                 />
               ) : item.type === "input" ? (
-                item.name === "sales_email" ? (
+                item.name === "sales_mail" ? (
                   <MultiEmailComponent
                     labelName="销售邮箱"
                     starStatus={true}
+                    emailList={emailList}
                     labelStyle={{ marginRight: 59 }}
+                    callback={salesMailCallback}
                   />
                 ) : (
                   <InputComponent
@@ -566,8 +593,6 @@ const NewProject = props => {
                         ? email
                         : item.name === "contract"
                         ? contract
-                        : item.name === "sales_email"
-                        ? sales_email
                         : opening
                     }
                   />
@@ -605,8 +630,8 @@ const NewProject = props => {
                 ? nameErr
                 : item.name === "email"
                 ? emailErr
-                : item.name === "sales_email"
-                ? salesEmailErr
+                : item.name === "sales_mail"
+                ? salesMailErr
                 : item.name === "contract"
                 ? conErr
                 : item.name === "opening"

@@ -77,7 +77,7 @@ const columns = [
     title: "项目编号",
     dataIndex: "project_id",
     fixed: "left",
-    width: 210,
+    width: 260,
     sorter: true
   },
   {
@@ -282,11 +282,24 @@ export default class OperateMange extends Component {
 
   dataFn = data => {
     let arr = [];
+    let isSupply = false;
     data.length &&
       data.forEach((item, index) => {
+        if (item.is_supply) {
+          isSupply = true;
+        }
         arr.push({
           key: item.project_id,
-          project_id: item.project_id,
+          project_id: (
+            <span style={{ display: "flex", alignItems: "center" }}>
+              {item.project_id}
+              <img
+                className={`${item.is_supply ? "" : " hide"}`}
+                src={require("./../../image/svgFile/replenish.svg")}
+                style={{ width: 40, marginLeft: 5 }}
+              />
+            </span>
+          ),
           contract_id: item.contract_id,
           iproject_id: item.iproject_id,
           product_class: item.product_class,
@@ -357,7 +370,10 @@ export default class OperateMange extends Component {
           )
         });
       });
+    let columns = JSON.parse(JSON.stringify(this.state.columns));
+    columns[0].width = isSupply ? 260 : 210;
     this.setState({
+      columns,
       data: arr,
       copyData: arr,
       checked: false,

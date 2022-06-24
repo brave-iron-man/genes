@@ -182,7 +182,7 @@ const columns = [
     dataIndex: "tech_note"
   },
   {
-    width: 84,
+    width: 120,
     title: "操作",
     dataIndex: "operate",
     fixed: "right"
@@ -327,8 +327,13 @@ export default class TecMange extends Component {
 
   dataFn = res => {
     let arr = [];
+    let isSupply = false;
+    let columns = JSON.parse(JSON.stringify(this.state.columns));
     res.results.length &&
       res.results.forEach((item, index) => {
+        if (item.is_supply) {
+          isSupply = true;
+        }
         let obj =
           item.data_state !== "拷贝成功"
             ? {}
@@ -362,6 +367,11 @@ export default class TecMange extends Component {
               }}
             >
               {item.project_id}
+              <img
+                className={`${item.is_supply ? "" : " hide"}`}
+                src={require("./../../image/svgFile/replenish.svg")}
+                style={{ width: 40, marginLeft: 5 }}
+              />
             </a>
           ),
           contract_id: item.contract_id,
@@ -475,11 +485,55 @@ export default class TecMange extends Component {
                   </a>
                 </Tooltip>
               </Popconfirm>
+              <span
+                className={`vertical ${item.is_supply ? "" : " hide"}`}
+                style={{ margin: "0 10px" }}
+              >
+                |
+              </span>
+              <Popconfirm
+                placement="top"
+                title="确定要释放吗？"
+                okText="确定"
+                cancelText="取消"
+                disabled={
+                  item.is_supply &&
+                  item.check_state === "通过" &&
+                  (item.release_state === "待释放" ||
+                    item.release_state === "释放失败")
+                    ? false
+                    : true
+                }
+                onConfirm={() => {
+                  this.release({
+                    project_id: item.project_id,
+                    username: item.project_user
+                  });
+                }}
+              >
+                <Tooltip placement="top" title="释放项目">
+                  <img
+                    src={require("./../../image/svgFile/is_supply.svg")}
+                    style={{ width: 13 }}
+                    alt="is_supply.svg"
+                    className={`${item.is_supply ? "" : " hide"} ${
+                      item.check_state === "通过" &&
+                      (item.release_state === "待释放" ||
+                        item.release_state === "释放失败")
+                        ? "release-active"
+                        : "release"
+                    }`}
+                  />
+                </Tooltip>
+              </Popconfirm>
             </span>
           )
         });
       });
+    columns[columns.length - 1].width = isSupply ? 120 : 84;
+    columns[0].width = isSupply ? 260 : 210;
     this.setState({
+      columns,
       data: arr,
       copyData: arr,
       checked: false,
@@ -851,6 +905,32 @@ export default class TecMange extends Component {
     });
   };
 
+  // 释放
+  release = obj => {
+    handleFetchPost(api.release, {
+      ...obj
+    })
+      .then(res => {
+        if (res.data.code === 2000) {
+          let params = this.state.searchBtn
+            ? {
+                range: this.state.range,
+                content: this.state.content,
+                order_fileds: this.state.order_fileds,
+                order_regulation: this.state.order_regulation
+              }
+            : {};
+          this.supportList({
+            ...params,
+            page: this.state.page,
+            page_size: this.state.page_size
+          });
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(err => {});
+  };
   render() {
     // 设置rowSelection
     const rowSelection = {
