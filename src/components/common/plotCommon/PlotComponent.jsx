@@ -3221,17 +3221,28 @@ class MultiEmailComponent extends Component {
     inputWidth: 20,
     inputColor: "#555",
     inputValueList: [],
-    tooltipStatus: true,
-    pasteStatus: false,
-    keyupStatus: true
+    tooltipStatus: true
   };
 
-  componentDidMount() {
-    console.log(this.txtRef.current.clientWidth);
-  }
-
+  pasteStatus = false;
+  spaceEnter = false;
   txtRef = createRef();
   emailBoxRef = createRef();
+
+  componentDidMount() {
+    let obj = {};
+    let list = this.props.emailList || [];
+    if (list.length) {
+      obj.tooltipStatus = false;
+    }
+    this.setState({
+      ...obj,
+      inputValueList: [...list]
+    });
+  }
+  componentWillUnmount() {
+    clearTimeout(this.state.timer);
+  }
 
   pasteResult = value => {
     let index = 0;
@@ -3240,30 +3251,24 @@ class MultiEmailComponent extends Component {
         inputValue: ""
       },
       () => {
-        let list = [];
-        let color = "";
-        let pasteRule = true;
-        let pasteValue = "";
+        let obj = {};
+        let inputValueList = [...this.state.inputValueList];
         let arr = value.replace(/\s+/g, " ").split(" ");
         for (let i = 0; i < arr.length; i++) {
           index = i;
           if (emailRe.test(arr[i]) && arr.length) {
-            list.push(arr[i]);
-            pasteRule = true;
+            inputValueList.push(arr[i]);
           } else {
-            color = "#f00";
-            pasteRule = false;
-            pasteValue = arr.splice(index).join(";");
-            return;
+            obj.inputColor = "#f00";
+            obj.inputValue = arr.splice(index).join(";");
+            break;
           }
         }
-
-        if (!pasteRule) {
-          this.setState({
-            inputColor: color,
-            inputValue: pasteValue
-          });
-        }
+        this.setState({
+          ...obj,
+          inputValueList
+        });
+        this.props.callback(inputValueList);
       }
     );
   };
@@ -3274,15 +3279,25 @@ class MultiEmailComponent extends Component {
       if (value) {
         if (this.txtRef.current.clientWidth < 346 - 20) {
           inputWidth = this.txtRef.current.clientWidth + 20;
-        } else if (this.txtRef.current.clientWidth > 346) {
+        } else if (this.txtRef.current.clientWidth > 346 - 20) {
           inputWidth = this.txtRef.current.clientWidth + 15;
         }
       } else {
         inputWidth = 20;
       }
-      this.setState({
-        inputWidth
-      });
+      this.setState(
+        {
+          inputWidth
+        },
+        () => {
+          if (this.state.inputWidth > 346 - 20) {
+            setTimeout(() => {
+              clearTimeout(this.state.timer);
+              this.emailBoxRef.current.scrollLeft = this.state.inputWidth + 50;
+            }, 200);
+          }
+        }
+      );
       clearTimeout(this.state.timer);
     });
   };
@@ -3290,74 +3305,97 @@ class MultiEmailComponent extends Component {
   inputResult = value => {
     if (!value) return;
     if (value && !emailRe.test(value)) {
-      this.state.inputColor = "#f00";
+      this.setState({
+        inputColor: "#f00"
+      });
     } else {
-      this.state.inputWidth = 20;
-      this.state.inputValueList.push(value);
-      this.state.inputValue = "";
-      this.emailBoxRef.value.scrollLeft = 0;
-      this.state.timer = setTimeout(() => {
-        this.emailBoxRef.value.scrollTop =
-          this.emailBoxRef.value.scrollHeight + 200;
-        clearTimeout(this.state.timer);
-      }, 200);
-
-      // context.emit(
-      //   "emailChange",
-      //   state.inputValueList.join(";"),
-      //   props.emailType
-      // );
+      let inputValueList = [...this.state.inputValueList];
+      inputValueList.push(value);
+      this.setState(
+        {
+          inputValue: "",
+          inputWidth: 20,
+          inputValueList
+        },
+        () => {
+          this.emailBoxRef.current.scrollLeft = 0;
+          this.state.timer = setTimeout(() => {
+            this.emailBoxRef.current.scrollTop =
+              this.emailBoxRef.current.scrollHeight + 200;
+            clearTimeout(this.state.timer);
+          }, 200);
+          this.props.callback(this.state.inputValueList);
+        }
+      );
     }
   };
 
   inputChange = e => {
-    if (this.state.inputValueList.length >= 4) return;
-    this.state.keyupStatus = false;
-    this.state.inputValue = this.state.pasteStatus
+    let obj = {};
+    let { inputValueList } = this.state;
+    let value = this.pasteStatus
       ? e.target.value
       : e.target.value.replace(/\s/g, "");
-    if (isEmpty.test(this.state.inputValue) && this.state.pasteStatus) {
-      this.pasteResult(this.state.inputValue);
+    if (!this.spaceEnter) {
+      obj.inputColor = "#555";
     }
-    this.state.pasteStatus = false;
-    this.inputWidthChange(e.target.value);
-  };
-
-  keyupChange = e => {
-    let bool =
-      (e.target.value && !this.state.inputValueList.length) ||
-      this.state.inputValueList.length;
-    this.state.tooltipStatus = !bool;
-    if (this.state.keyupStatus && this.state.inputValueList.length < 4) {
-      this.state.inputValue = e.target.value;
-      inputWidthChange(e.target.value);
-    }
+    this.setState(
+      {
+        ...obj,
+        inputValue: value,
+        tooltipStatus: !value && !inputValueList.length
+      },
+      () => {
+        if (this.pasteStatus) {
+          this.pasteResult(value);
+        }
+        this.pasteStatus = false;
+        this.inputWidthChange(value);
+      }
+    );
   };
 
   keydownChange = e => {
-    if (this.state.inputValueList.length >= 4) return;
-    this.state.keyupStatus = true;
     if (e.keyCode === 32 || e.keyCode === 13) {
+      this.spaceEnter = true;
       this.inputResult(e.target.value);
     } else {
-      this.state.inputColor = "#555";
+      this.spaceEnter = false;
     }
   };
 
   pasteChange = (e, type) => {
     if (type === "paste") {
-      this.state.inputValue = "";
-      this.state.pasteStatus = true;
+      this.setState({
+        inputValue: ""
+      });
+      this.pasteStatus = true;
     } else if (type === "blur") {
       this.inputResult(e.target.value);
     } else {
-      this.state.inputColor = "#555";
+      this.setState({
+        inputColor: "#555"
+      });
     }
   };
 
-  componentWillUnmount() {
-    clearTimeout(this.state.timer);
-  }
+  delEmail = index => {
+    let inputValueList = [...this.state.inputValueList];
+    inputValueList.splice(index, 1);
+    this.setState(
+      {
+        inputValueList
+      },
+      () => {
+        this.props.callback(this.state.inputValueList);
+        if (!this.state.inputValueList.length && !this.state.inputValue) {
+          this.setState({
+            tooltipStatus: true
+          });
+        }
+      }
+    );
+  };
 
   render() {
     const {
@@ -3405,7 +3443,10 @@ class MultiEmailComponent extends Component {
             {inputValueList.map((item, index) => (
               <div className="box-content-list" key={index}>
                 {item}
-                <span className="content-list-icon">
+                <span
+                  className="content-list-icon"
+                  onClick={() => this.delEmail(index)}
+                >
                   <Icon type="close" />
                 </span>
               </div>
@@ -3416,12 +3457,11 @@ class MultiEmailComponent extends Component {
               value={inputValue}
               id="box-content-input"
               className="box-content-input"
-              styele={{
+              style={{
                 width: inputWidth,
                 color: inputColor
               }}
               onChange={this.inputChange}
-              onKeyUp={this.keyupChange}
               onKeyDown={this.keydownChange}
               onBlur={e => this.pasteChange(e, "blur")}
               onFocus={e => this.pasteChange(e, "focus")}
