@@ -1,4 +1,4 @@
-import React, { Component, useState, useEffect, createRef } from "react";
+import React, { Component, useState, useEffect } from "react";
 import {
   Menu,
   Icon,
@@ -19,14 +19,8 @@ import {
 import { Link } from "react-router-dom";
 import $ from "jquery";
 
-import {
-  storageFn,
-  fontSizeArr,
-  fontFamilyArr,
-  emailRe,
-  isEmpty
-} from "../../../utils/utils";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
+import { storageFn, fontSizeArr, fontFamilyArr } from "../../../utils/utils";
 import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import { coloArr } from "../../common/analysisCommon/FormComponent";
 import { colorRgb } from "../../../utils/tableMethods";
@@ -1091,7 +1085,7 @@ class TableSubmitComponent extends Component {
         <div
           className={`fu-component-style-submit ${submitHide ? " hide" : ""}`}
         >
-          <YunbeiCountContainer />
+          <YunbeiCountContainer/>
           <div
             onClick={submitImg}
             className={`fuc-style-submit-btn ${this.submitClass[submitState]}`}
@@ -1670,7 +1664,7 @@ class ThemeSetComponent extends Component {
       titleStyle,
       inputStyle,
       inputChange,
-      inputDefault,
+      inputDefaul,
       sizeDefault,
       familyValue,
       selectChange,
@@ -1685,7 +1679,7 @@ class ThemeSetComponent extends Component {
       colorTemplateStyle,
       labelNameOtherStyle
     } = this.props;
-    const inputValueObj = inputDefault
+    const inputValueObj = inputDefaul
       ? {
           defaultValue: inputValue
         }
@@ -3212,7 +3206,6 @@ const TitleTooltipFnComponent = React.memo(props => {
     </div>
   );
 });
-
 // 多邮箱输入
 class MultiEmailComponent extends Component {
   state = {
@@ -3433,7 +3426,6 @@ class MultiEmailComponent extends Component {
     );
   }
 }
-
 export {
   MultiCheckedIconOtherComponent,
   gradientColorsCollectionOther,
