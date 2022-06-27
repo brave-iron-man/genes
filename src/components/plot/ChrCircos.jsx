@@ -1,6 +1,8 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message, Spin, Select } from "antd";
 import Zmage from "react-zmage";
+import $ from "jquery";
+
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFont } from "../common/IconFontComponent";
 
@@ -10,7 +12,6 @@ import {
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
   TableModal,
   CloudTitleComponent,
@@ -21,7 +22,8 @@ import {
   NodeSizeInput,
   SelectComponent,
   PureFileUploadComponent,
-  TableSubmitComponent
+  TableSubmitComponent,
+  MultiCheckedSvgIconComponent
 } from "../common/plotCommon/PlotComponent";
 
 import {
@@ -32,11 +34,12 @@ import {
 
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
+import { chrCircosType } from "./../../utils/jsonSet";
+import { chrCircosChartType } from "./../../utils/arraySet";
+import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
+
 import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
-
-import $ from "jquery";
-import { containStroke } from "echarts-gl";
 
 const { Panel } = Collapse;
 
@@ -119,44 +122,6 @@ const colorValue = {
 };
 
 const markersArr = [
-<<<<<<< HEAD
-    {
-        name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
-        value: "scatter"
-    },
-    {
-        name: <IconFont icon="icon-T" style={{ color: "#aaa" }} />,
-        value: "triangle"
-    },
-    {
-        name: <IconFont icon="icon-S" style={{ color: "#aaa" }} />,
-        value: "square"
-    },
-    {
-        name: <IconFont icon="icon-Wireframe_square" style={{ color: "#aaa" }} />,
-        value: "square1"
-    },
-    {
-        name: <IconFont icon="icon-wireframe_circle" style={{ color: "#aaa" }} />,
-        value: "scatter1"
-    },
-    {
-        name: <IconFont icon="icon-plus" style={{ color: "#aaa" }} />,
-        value: "cross"
-    },
-    {
-        name: <IconFont icon="icon-Wireframe_triangle" style={{ color: "#aaa" }} />,
-        value: "triangle1"
-    },
-    {
-        name: <IconFont icon="icon-multiplication_sign" style={{ color: "#aaa" }} />,
-        value: "triangle1"
-    },
-    {
-        name: <IconFont icon="icon-asterisk" style={{ color: "#aaa" }} />,
-        value: "triangle1"
-    }
-=======
   {
     name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
     value: "scatter"
@@ -185,7 +150,6 @@ const markersArr = [
     name: <IconFont icon="icon-L" style={{ color: "#aaa" }} />,
     value: "triangle1"
   }
->>>>>>> 45eb6ad56da97f407405a44acf69d8eeab027d31
 ];
 const dirArr = [
   {
@@ -284,13 +248,23 @@ export default class ChrCircos extends Component {
     data_def: "value",
 
     dataWidthValue: [], //宽度数据
-    data_width: "value3"
+    data_width: "value3",
+
+    switchList: [false, false, false, false, false, false],
+    plot_data: [],
+    plotData: [
+      { ...chrCircosType.scatter },
+      { ...chrCircosType.line },
+      { ...chrCircosType.barplot },
+      { ...JSON.parse(JSON.stringify(chrCircosType.heatmap)) },
+      { ...chrCircosType.scatter },
+      { ...chrCircosType.barplot }
+    ]
   };
 
   componentDidMount() {
     const { state } = this.props.location;
     if (state && state.project_id) {
-      console.log(111);
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
@@ -304,7 +278,6 @@ export default class ChrCircos extends Component {
     } else {
       this.sampleFn("default");
     }
-    this.collapseChange(["1"]);
   }
 
   componentDidUpdate() {
@@ -397,6 +370,7 @@ export default class ChrCircos extends Component {
           let obj = {};
           if (type === "default") {
             const tableObj = columnsData(data.data);
+            this.plotDataFn(data.data_colnames);
             obj = {
               downloadUrl: {
                 ...data.sample_data
@@ -573,9 +547,9 @@ export default class ChrCircos extends Component {
             groupShow: group_show,
             project_id: data.project_id,
             plotImg:
-              data.plot_data.png.preview + "?random=" + new Date().getTime(),
-            submitStatus:
-              plot_data.length && plot_data[0].length !== 2 ? true : false
+              data.plot_data.png.preview + "?random=" + new Date().getTime()
+            // submitStatus:
+            //   plot_data.length && plot_data[0].length !== 2 ? true : false
           };
           message.success("绘图成功！");
         } else {
@@ -651,6 +625,16 @@ export default class ChrCircos extends Component {
         });
         message.error("更新失败！");
       });
+  };
+
+  plotDataFn = data => {
+    let { plotData } = this.state;
+    plotData.forEach((item, index) => {
+      plotData[index].value = index !== 3 ? data[0] : [...data];
+    });
+    this.setState({
+      plotData
+    });
   };
 
   // 下载
@@ -1032,20 +1016,28 @@ export default class ChrCircos extends Component {
                       />
                       <div className={`${barSwitch1 ? "" : " hide"}`}>
                         {/* <MultiCheckedIconComponent
-                                                labelName="图表类型"
-                                                imgArr={imgArr}
-                                                labelNameStyle={{
-                                                    display: "block",
-                                                    width: 86,
-                                                    marginRight: 20
-                                                }}
-                                                multiCheckedIconStyle={{
-                                                    paddingLeft: 25,
-                                                    marginTop: 25,
-                                                    marginBottom: 25
-                                                }}
-                                                multiChange={this.selectChartChange}
-                                            /> */}
+                            labelName="图表类型"
+                            imgArr={imgArr}
+                            labelNameStyle={{
+                                display: "block",
+                                width: 86,
+                                marginRight: 20
+                            }}
+                            multiCheckedIconStyle={{
+                                paddingLeft: 25,
+                                marginTop: 25,
+                                marginBottom: 25
+                            }}
+                            multiChange={this.selectChartChange}
+                        /> */}
+
+                        <MultiCheckedSvgIconComponent
+                          iconType="image"
+                          iconName="chart_type"
+                          iconValue="scatter"
+                          labelName="图表类型"
+                          iconArr={chrCircosChartType}
+                        />
 
                         <SelectComponent
                           labelName="数据"
