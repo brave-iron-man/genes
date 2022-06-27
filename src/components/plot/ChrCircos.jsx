@@ -119,6 +119,44 @@ const colorValue = {
 };
 
 const markersArr = [
+<<<<<<< HEAD
+    {
+        name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
+        value: "scatter"
+    },
+    {
+        name: <IconFont icon="icon-T" style={{ color: "#aaa" }} />,
+        value: "triangle"
+    },
+    {
+        name: <IconFont icon="icon-S" style={{ color: "#aaa" }} />,
+        value: "square"
+    },
+    {
+        name: <IconFont icon="icon-Wireframe_square" style={{ color: "#aaa" }} />,
+        value: "square1"
+    },
+    {
+        name: <IconFont icon="icon-wireframe_circle" style={{ color: "#aaa" }} />,
+        value: "scatter1"
+    },
+    {
+        name: <IconFont icon="icon-plus" style={{ color: "#aaa" }} />,
+        value: "cross"
+    },
+    {
+        name: <IconFont icon="icon-Wireframe_triangle" style={{ color: "#aaa" }} />,
+        value: "triangle1"
+    },
+    {
+        name: <IconFont icon="icon-multiplication_sign" style={{ color: "#aaa" }} />,
+        value: "triangle1"
+    },
+    {
+        name: <IconFont icon="icon-asterisk" style={{ color: "#aaa" }} />,
+        value: "triangle1"
+    }
+=======
   {
     name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
     value: "scatter"
@@ -147,6 +185,7 @@ const markersArr = [
     name: <IconFont icon="icon-L" style={{ color: "#aaa" }} />,
     value: "triangle1"
   }
+>>>>>>> 45eb6ad56da97f407405a44acf69d8eeab027d31
 ];
 const dirArr = [
   {
