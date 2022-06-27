@@ -83,7 +83,7 @@ const spaceModel = [
   }
 ];
 
-const colorValue = {
+const colorIcon = {
   AAAS: "first_color",
   NPG: "seventh_color",
   NEJM: "third_color",
@@ -99,6 +99,23 @@ const colorValue = {
   Gwr: "thirteenth_color",
   matlablike: "fourteenth_color",
   Bwr: "fifteenth_color"
+};
+const colorValue = {
+  first_color: "AAAS",
+  seventh_color: "NPG",
+  third_color: "NEJM",
+  fourth_color: "JAMA",
+  fifth_color: "report",
+  sixth_color: "DEF",
+  second_color: "Lancet",
+  eighth_color: "BrBG",
+  ninth_color: "PiYG",
+  tenth_color: "RdBu",
+  eleventh_color: "bl2rd",
+  twelfth_color: "gnbu",
+  thirteenth_color: "Gwr",
+  fourteenth_color: "matlablike",
+  fifteenth_color: "Bwr"
 };
 
 const markersArr = [
@@ -316,7 +333,6 @@ export default class ChrCircos extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    console.log($(type).colpick);
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -346,6 +362,7 @@ export default class ChrCircos extends Component {
               downloadUrl: {
                 ...data.sample_data
               },
+              dataValue: data.data_colnames,
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path,
@@ -626,12 +643,15 @@ export default class ChrCircos extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    if (name === "x_bins") {
-      if (!xRe.test(value)) return;
+    console.log(value);
+    console.log(name);
+    let obj = {};
+    if (name === "color_name") {
+      obj[name] = colorValue[value];
+    } else {
+      obj[name] = value;
     }
-    this.setState({
-      [name]: name === "ci" ? JSON.parse(value) : value
-    });
+    this.setState(obj);
   };
 
   inputChange = (value, name) => {
@@ -772,7 +792,7 @@ export default class ChrCircos extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="Circos图"
+              title="染色体Circos图"
               helpTitle="查看帮助"
               downloadState={true}
               downloadButton={this.downloadButton}
@@ -1010,11 +1030,15 @@ export default class ChrCircos extends Component {
                           }
                         />
                         <SelectIconColumnStyle
-                          value={colorValue[color_name]}
+                          value={colorIcon[color_name]}
                           labelName="热图颜色"
                           colorBool={true}
                           selectChartChange={value =>
-                            this.selectChange(value, "color_name")
+                            this.selectChange(
+                              value,
+                              "color_name",
+                              "selectColor"
+                            )
                           }
                           selectBoxStyle={{
                             marginTop: 25,
@@ -1238,11 +1262,15 @@ export default class ChrCircos extends Component {
                       />
                       <div className={`${barSwitch4 ? "" : " hide"}`}>
                         <SelectIconColumnStyle
-                          value={colorValue[color_name]}
+                          value={colorIcon[color_name]}
                           labelName="柱形颜色"
                           colorBool={true}
                           selectChartChange={value =>
-                            this.selectChange(value, "color_name")
+                            this.selectChange(
+                              value,
+                              "color_name",
+                              "selectColor"
+                            )
                           }
                           selectBoxStyle={{
                             marginTop: 25,
@@ -1419,11 +1447,15 @@ export default class ChrCircos extends Component {
                       />
                       <div className={`${barSwitch6 ? "" : " hide"}`}>
                         <SelectIconColumnStyle
-                          value={colorValue[color_name]}
+                          value={colorIcon[color_name]}
                           labelName="柱形颜色"
                           colorBool={true}
                           selectChartChange={value =>
-                            this.selectChange(value, "color_name")
+                            this.selectChange(
+                              value,
+                              "color_name",
+                              "selectColor"
+                            )
                           }
                           selectBoxStyle={{
                             marginTop: 25,
