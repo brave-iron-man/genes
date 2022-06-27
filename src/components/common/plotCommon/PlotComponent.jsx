@@ -2382,7 +2382,7 @@ class MultiCheckedSvgIconComponent extends Component {
                 {iconType === "image" ? (
                   <img
                     src={iconValue === item.value ? item.iconActive : item.icon}
-                    style={{ width: 36 }}
+                    style={{ width: 38 }}
                   />
                 ) : iconType === "simple" ? (
                   <IconFont

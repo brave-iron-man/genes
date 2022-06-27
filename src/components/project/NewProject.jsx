@@ -129,6 +129,18 @@ const arr = [
     class: "np-ul-li"
   },
   {
+    txt: "用户姓名",
+    type: "input",
+    name: "full_name",
+    class: "np-ul-li"
+  },
+  {
+    txt: "客户单位",
+    type: "input",
+    name: "user_company",
+    class: "np-ul-li"
+  },
+  {
     txt: "用户邮箱",
     type: "input",
     name: "email",
@@ -272,6 +284,14 @@ const NewProject = props => {
     state.type === "editor" ? state.is_supply : false
   );
 
+  const [full_name, setFullName] = useState(
+    state.type === "editor" ? state.full_name : ""
+  );
+
+  const [user_company, setUserCompany] = useState(
+    state.type === "editor" ? state.user_company : ""
+  );
+
   const [emailList, setEmailList] = useState(
     state.type === "editor"
       ? state.sales_mail
@@ -282,6 +302,8 @@ const NewProject = props => {
 
   const [proErr, setProErr] = useState("");
   const [nameErr, setNameErr] = useState("");
+  const [fullNameErr, setFullNameErr] = useState("");
+  const [userCompanyErr, setUserCompanyErr] = useState("");
   const [emailErr, setEmailErr] = useState("");
   const [salesMailErr, setSalesMailErr] = useState("");
   const [conErr, setConErr] = useState("");
@@ -378,6 +400,12 @@ const NewProject = props => {
       }
     } else if (type === "name") {
       setName(e.target.value);
+    } else if (type === "full_name") {
+      setFullNameErr("");
+      setFullName(e.target.value);
+    } else if (type === "user_company") {
+      setUserCompanyErr("");
+      setUserCompany(e.target.value);
     } else if (type === "email") {
       if (emailRe.test(e.target.value)) {
         setEmailErr("");
@@ -432,6 +460,8 @@ const NewProject = props => {
     if (
       !project ||
       !name ||
+      !full_name ||
+      !user_company ||
       (name && nameErr) ||
       !emailRe.test(email) ||
       !sales_mail ||
@@ -449,6 +479,12 @@ const NewProject = props => {
       }
       if (!name) {
         setNameErr("请输入平台用户名！");
+      }
+      if (!full_name) {
+        setFullNameErr("请输入客户姓名！");
+      }
+      if (!user_company) {
+        setUserCompanyErr("请输入客户单位！");
       }
       if (!email) {
         setEmailErr("请输入用户邮箱！");
@@ -483,6 +519,8 @@ const NewProject = props => {
         username: name,
         email: email,
         is_supply: is_supply,
+        full_name: full_name,
+        user_company: user_company,
         sales_mail: sales_mail,
         operator: operate,
         operator_note: info,
@@ -589,6 +627,10 @@ const NewProject = props => {
                         ? project
                         : item.name === "name"
                         ? name
+                        : item.name === "full_name"
+                        ? full_name
+                        : item.name === "user_company"
+                        ? user_company
                         : item.name === "email"
                         ? email
                         : item.name === "contract"
@@ -628,6 +670,10 @@ const NewProject = props => {
                 ? proErr
                 : item.name === "name"
                 ? nameErr
+                : item.name === "full_name"
+                ? fullNameErr
+                : item.name === "user_company"
+                ? userCompanyErr
                 : item.name === "email"
                 ? emailErr
                 : item.name === "sales_mail"

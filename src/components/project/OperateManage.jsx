@@ -44,7 +44,7 @@ const selectArr = [
   },
   {
     id: "project_user",
-    name: "用户名"
+    name: "云平台用户名"
   },
   {
     id: "email",
@@ -105,9 +105,19 @@ const columns = [
   },
   {
     width: 150,
-    title: "用户名",
+    title: "平台用户名",
     dataIndex: "project_user",
     sorter: true
+  },
+  {
+    width: 150,
+    title: "客户姓名",
+    dataIndex: "full_name"
+  },
+  {
+    width: 200,
+    title: "客户单位",
+    dataIndex: "user_company"
   },
   {
     width: 200,
@@ -306,7 +316,21 @@ export default class OperateMange extends Component {
           project_name: item.project_name,
           project_user: item.project_user,
           email: item.email,
-          sales_mail: <span>{item.sales_mail || "--"}</span>,
+          full_name: (
+            <span style={{ wordBreak: "break-all" }}>
+              {item.full_name || "--"}
+            </span>
+          ),
+          user_company: (
+            <span style={{ wordBreak: "break-all" }}>
+              {item.user_company || "--"}
+            </span>
+          ),
+          sales_mail: (
+            <span style={{ wordBreak: "break-all" }}>
+              {item.sales_mail || "--"}
+            </span>
+          ),
           tech_support: item.tech_support,
           create_time: item.project_createtime,
           release_time: item.release_time ? item.release_time : "--",
