@@ -131,42 +131,44 @@ const colorValue = {
 };
 
 const markersArr = [
-    {
-        name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
-        value: "scatter"
-    },
-    {
-        name: <IconFont icon="icon-T" style={{ color: "#aaa" }} />,
-        value: "triangle"
-    },
-    {
-        name: <IconFont icon="icon-S" style={{ color: "#aaa" }} />,
-        value: "square"
-    },
-    {
-        name: <IconFont icon="icon-Wireframe_square" style={{ color: "#aaa" }} />,
-        value: "square1"
-    },
-    {
-        name: <IconFont icon="icon-wireframe_circle" style={{ color: "#aaa" }} />,
-        value: "scatter1"
-    },
-    {
-        name: <IconFont icon="icon-plus" style={{ color: "#aaa" }} />,
-        value: "cross"
-    },
-    {
-        name: <IconFont icon="icon-Wireframe_triangle" style={{ color: "#aaa" }} />,
-        value: "triangle1"
-    },
-    {
-        name: <IconFont icon="icon-multiplication_sign" style={{ color: "#aaa" }} />,
-        value: "triangle1"
-    },
-    {
-        name: <IconFont icon="icon-asterisk" style={{ color: "#aaa" }} />,
-        value: "triangle1"
-    }
+  {
+    name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
+    value: "scatter"
+  },
+  {
+    name: <IconFont icon="icon-T" style={{ color: "#aaa" }} />,
+    value: "triangle"
+  },
+  {
+    name: <IconFont icon="icon-S" style={{ color: "#aaa" }} />,
+    value: "square"
+  },
+  {
+    name: <IconFont icon="icon-Wireframe_square" style={{ color: "#aaa" }} />,
+    value: "square1"
+  },
+  {
+    name: <IconFont icon="icon-wireframe_circle" style={{ color: "#aaa" }} />,
+    value: "scatter1"
+  },
+  {
+    name: <IconFont icon="icon-plus" style={{ color: "#aaa" }} />,
+    value: "cross"
+  },
+  {
+    name: <IconFont icon="icon-Wireframe_triangle" style={{ color: "#aaa" }} />,
+    value: "triangle1"
+  },
+  {
+    name: (
+      <IconFont icon="icon-multiplication_sign" style={{ color: "#aaa" }} />
+    ),
+    value: "triangle1"
+  },
+  {
+    name: <IconFont icon="icon-asterisk" style={{ color: "#aaa" }} />,
+    value: "triangle1"
+  }
 ];
 const dirArr = [
   {
@@ -366,7 +368,6 @@ export default class ChrCircos extends Component {
         } else {
           stateObj[name] = "#" + hex;
         }
-        console.log(stateObj);
         this.setState(stateObj);
         $(el).colpickHide();
       }
@@ -689,26 +690,36 @@ export default class ChrCircos extends Component {
     console.log(value, index, data, key);
     let obj = {};
     obj[data] = [...this.state[data]];
-    if (type === "chartType") {
+
+    // 图层设置开关
+    if (data === "switchStatusList") {
+      obj[data][index] = value;
+      if (value) {
+        // 开关打开组件重新渲染时重新调取颜色方法
+        this.collapseChange(["2"]);
+      }
+    } else if (type === "chartType") {
+      // 图表类型
       let chartObj = JSON.parse(JSON.stringify(chrCircosType[value]));
       chartObj.value = value === "heatmap" ? [...dataValue] : dataValue[0];
       obj[data][index] = chartObj;
-    } else if (data === "switchStatusList") {
-      obj[data][index] = value;
     } else {
       if (key === "color_name") {
+        // 热图颜色
         obj[data][index][key] = colorValue[value];
-      }
-      if (key === "barplot_width_type") {
+      } else if (key === "barplot_width_type") {
+        // 宽度系数
         obj[key] = value;
         obj[data][index].barplot_width = value === "width" ? 0.5 : dataValue[0];
       } else {
+        // 其他选项
         obj[data][index][key] = value;
       }
     }
     console.log(obj);
     this.setState(obj, () => {
       if (type === "chartType") {
+        // 组件重新渲染时调取颜色范方法
         this.collapseChange(["2"]);
       }
     });
@@ -1094,9 +1105,7 @@ export default class ChrCircos extends Component {
                                 }}
                               />
                             </Fragment>
-                          ) : (
-                            ""
-                          )}
+                          ) : null}
 
                           {/* 第二、三、四层公共部分 */}
                           {switchStatusList[index] &&
@@ -1396,7 +1405,7 @@ export default class ChrCircos extends Component {
                                     value,
                                     index,
                                     "plotData",
-                                    "data_width"
+                                    "barplot_width"
                                   )
                                 }
                               />
