@@ -27,3 +27,21 @@ export const chrCircosType = {
     color_name: "NPG"
   }
 };
+
+// chrCircos图宽度系数
+export const barplotWidthDisplay = {
+  width: ["flex", "none"],
+  custom: ["none", "flex"]
+};
+
+// chrCircos图着色方式
+export const trackColorDisplay = {
+  1: ["flex", "none"],
+  0: ["none", "flex"]
+};
+
+// chrCircos图间距
+export const chrMarginDisplay = {
+  track_margin: ["flex", "none"],
+  chr_margin: ["none", "flex"]
+};
