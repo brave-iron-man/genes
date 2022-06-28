@@ -264,6 +264,8 @@ export default class ChrCircos extends Component {
     } else {
       this.sampleFn("default");
     }
+
+    this.collapseChange(["1", "2"]);
   }
 
   componentDidUpdate() {
@@ -698,7 +700,11 @@ export default class ChrCircos extends Component {
       }
     }
     console.log(obj);
-    this.setState(obj);
+    this.setState(obj, () => {
+      if (type === "chartType") {
+        this.collapseChange(["2"]);
+      }
+    });
   };
 
   inputChange = (value, name) => {
@@ -890,6 +896,7 @@ export default class ChrCircos extends Component {
               >
                 <Panel
                   key="chartSet"
+                  forceRender={true}
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
