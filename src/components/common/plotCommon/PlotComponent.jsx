@@ -2286,7 +2286,7 @@ class LineStyleComponent extends Component {
   }
 }
 
-// 移动模式
+// 多个图表类型icon切换
 class MultiCheckedIconComponent extends Component {
   render() {
     const {
@@ -2344,8 +2344,75 @@ class MultiCheckedIconComponent extends Component {
     );
   }
 }
+// 多个图表类型icon/svg切换
+class MultiCheckedSvgIconComponent extends Component {
+  render() {
+    const {
+      iconArr,
+      iconType,
+      iconStyle,
+      iconValue,
+      iconName,
+      labelName,
+      multiChange,
+      labelNameStyle,
+      iconContainerStyle,
+      multiCheckedIconWrap,
+      multiCheckedIconStyle
+    } = this.props;
+    return (
+      <div
+        className="muti-checked-icon-component"
+        style={{ ...multiCheckedIconStyle }}
+      >
+        <span className="mc-icon-component-label" style={{ ...labelNameStyle }}>
+          {labelName}
+        </span>
+        <div
+          className="mc-icon-component-wrap"
+          style={{ ...multiCheckedIconWrap }}
+        >
+          {iconArr.map((item, index) => (
+            <Tooltip title={item.title} key={item.title}>
+              <span
+                onClick={() => multiChange(item.value, iconName, index)}
+                className="mci-component-wrap_span"
+                style={{ ...iconContainerStyle }}
+              >
+                {iconType === "image" ? (
+                  <img
+                    src={iconValue === item.value ? item.iconActive : item.icon}
+                    style={{ width: 38 }}
+                  />
+                ) : iconType === "simple" ? (
+                  <IconFont
+                    icon={item.icon}
+                    style={{
+                      fontSize: 30,
+                      ...iconStyle
+                    }}
+                  />
+                ) : (
+                  <IconFontSymbol
+                    icon={
+                      iconValue === item.value ? item.iconActive : item.icon
+                    }
+                    style={{
+                      fontSize: 30,
+                      ...iconStyle
+                    }}
+                  />
+                )}
+              </span>
+            </Tooltip>
+          ))}
+        </div>
+      </div>
+    );
+  }
+}
 
-// 移动模式
+// 多个图表类型icon切换
 class MultiCheckedIconOtherComponent extends Component {
   render() {
     const {
@@ -3473,6 +3540,7 @@ class MultiEmailComponent extends Component {
 }
 export {
   MultiCheckedIconOtherComponent,
+  MultiCheckedSvgIconComponent,
   gradientColorsCollectionOther,
   disGraColorsCollectionOther,
   MultiCheckedIconComponent,

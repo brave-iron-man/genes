@@ -1,29 +1,47 @@
-// circos图散点图的字段
-export const circosScatter = {
-  value: "",
-  point_shape: "",
-  point_size: 5,
-  color_name: "#FF3333"
+// chrCircos图图表类型
+export const chrCircosType = {
+  scatter: {
+    value: "",
+    type: "scatter",
+    point_shape: "scatter",
+    point_size: 5,
+    color_name: "#FF3333"
+  },
+  line: {
+    value: "",
+    type: "line",
+    line_width: 1,
+    line_dash: "solid",
+    color_name: "#3366FF"
+  },
+  barplot: {
+    value: "",
+    type: "barplot",
+    barplot_width: 0.5,
+    color_name: "NPG"
+  },
+  heatmap: {
+    value: [],
+    type: "heatmap",
+    heatmap_border: "#FFFFFF",
+    color_name: "NPG"
+  }
 };
 
-// circos图折线图的字段
-export const circosLine = {
-  value: "",
-  line_width: 1,
-  line_dash: "solid",
-  color_name: "#3366FF"
+// chrCircos图宽度系数
+export const barplotWidthDisplay = {
+  width: ["flex", "none"],
+  custom: ["none", "flex"]
 };
 
-// circos图柱状图的字段
-export const circosBar = {
-  value: "",
-  barplot_width: 0.5,
-  color_name: "NPG"
+// chrCircos图着色方式
+export const trackColorDisplay = {
+  1: ["flex", "none"],
+  0: ["none", "flex"]
 };
 
-// circos图热图的字段
-export const circosHeatmap = {
-  value: [],
-  heatmap_border: "#FFFFFF",
-  color_name: "NPG"
+// chrCircos图间距
+export const chrMarginDisplay = {
+  track_margin: ["flex", "none"],
+  chr_margin: ["none", "flex"]
 };
