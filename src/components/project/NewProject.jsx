@@ -129,7 +129,7 @@ const arr = [
     class: "np-ul-li"
   },
   {
-    txt: "用户姓名",
+    txt: "客户姓名",
     type: "input",
     name: "full_name",
     class: "np-ul-li"

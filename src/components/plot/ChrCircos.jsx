@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { Component, Fragment } from "react";
 import { Collapse, Icon, message, Spin, Select } from "antd";
 import Zmage from "react-zmage";
 import $ from "jquery";
@@ -44,6 +44,9 @@ import fetch from "../../fetch/fetch";
 const { Panel } = Collapse;
 
 let timer = null;
+
+const scatterLine = ["scatter", "line"];
+
 const viewModel = [
   {
     name: "显示",
@@ -54,6 +57,7 @@ const viewModel = [
     value: "false"
   }
 ];
+
 const barplotwidth = [
   {
     name: "宽度系数",
@@ -182,7 +186,14 @@ imageArr.forEach(item => {
   lineShapeArr.push(obj);
 });
 
-const switchTxt = ["第一层", "第二层", "第三层", "第四层", "第五层", "第六层"];
+const switchTitle = [
+  "第一层",
+  "第二层",
+  "第三层",
+  "第四层",
+  "第五层",
+  "第六层"
+];
 export default class ChrCircos extends Component {
   state = {
     tab: 0,
@@ -205,8 +216,6 @@ export default class ChrCircos extends Component {
     plotImg: "",
     downloadUrl: {},
     submitStatus: true,
-
-    chart_type: "heatmap",
 
     show_axis: "true", //刻度线
     show_text: "true", //标签
@@ -249,7 +258,7 @@ export default class ChrCircos extends Component {
     dataWidthValue: [], //宽度数据
     data_width: "value3",
 
-    switchList: [false, false, false, false, false, false],
+    switchStatusList: [true, false, false, false, false, false],
     plot_data: [],
     plotData: [
       { ...JSON.parse(JSON.stringify(chrCircosType.heatmap)) },
@@ -322,21 +331,12 @@ export default class ChrCircos extends Component {
         );
       });
     }
-    if (key.includes("xAxisSet")) {
+    if (key.includes("3")) {
       this.setState({}, () => {
         this.bindColpickMethods(
           "#xAxisSet-title-color",
           "xAxisSet",
           "x_title_color"
-        );
-      });
-    }
-    if (key.includes("yAxisSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#yAxisSet-title-color",
-          "yAxisSet",
-          "y_title_color"
         );
       });
     }
@@ -676,6 +676,18 @@ export default class ChrCircos extends Component {
     this.setState(obj);
   };
 
+  multiSelectChange = (value, type, index) => {
+    console.log(value, type, index);
+    let obj = {};
+    obj[type] = [...this.state[type]];
+    if (type === "plotData") {
+      obj[type][index].type = value;
+    } else {
+      obj[type][index] = value;
+    }
+    this.setState(obj);
+  };
+
   inputChange = (value, name) => {
     if (name === "s") {
       if (!sRe.test(value)) return;
@@ -760,7 +772,8 @@ export default class ChrCircos extends Component {
       submitStatus,
       updateTxt,
 
-      chart_type,
+      plotData,
+      switchStatusList,
 
       show_axis,
       show_text,
@@ -1001,332 +1014,368 @@ export default class ChrCircos extends Component {
                       </div>
                     </Panel>
                     <Panel className="collapse2" header="图层设置" key="2">
-                      <SwitchComponnet
-                        checked={barSwitch1}
-                        labelName="第一层"
-                        switchChange={checked =>
-                          this.selectChange(checked, "barSwitch1")
-                        }
-                        // switchBoxStyle={{
-                        //     marginTop: 15
-                        // }}
-                        labelNameStyle={{
-                          fontWeight: 600,
-                          marginRight: 0
-                        }}
-                      />
-                      <div className={`${barSwitch1 ? "" : " hide"}`}>
-                        <MultiCheckedSvgIconComponent
-                          iconType="image"
-                          iconName="chart_type"
-                          labelName="图表类型"
-                          iconValue={chart_type}
-                          multiChange={(value, name) =>
-                            this.selectChange(value, name)
-                          }
-                          iconContainerStyle={{
-                            marginRight: 14
-                          }}
-                          iconArr={chrCircosChartType}
-                          multiCheckedIconStyle={{
-                            marginTop: 25,
-                            paddingLeft: 25
-                          }}
-                        />
+                      {plotData.map((item, index) => (
+                        <Fragment key={index}>
+                          <SwitchComponnet
+                            checked={switchStatusList[index]}
+                            labelName={switchTitle[index]}
+                            switchChange={checked =>
+                              this.multiSelectChange(
+                                checked,
+                                "switchStatusList",
+                                index
+                              )
+                            }
+                            switchBoxStyle={{
+                              marginTop: 15
+                            }}
+                            labelNameStyle={{
+                              fontWeight: 600,
+                              marginRight: 0
+                            }}
+                          />
+                          <MultiCheckedSvgIconComponent
+                            iconType="image"
+                            iconName="plotData"
+                            labelName="图表类型"
+                            iconValue={item.type}
+                            multiChange={(value, name) =>
+                              this.multiSelectChange(value, name, index)
+                            }
+                            iconContainerStyle={{
+                              marginRight: 14
+                            }}
+                            iconArr={chrCircosChartType}
+                            multiCheckedIconStyle={{
+                              display: switchStatusList[index]
+                                ? "flex"
+                                : "none",
+                              marginTop: 25,
+                              paddingLeft: 25
+                            }}
+                          />
 
-                        {/* 第一层 */}
-                        <CustomColorComponent
-                          colorBg={heatmap_border}
-                          labelName="边框颜色"
-                          colorClass="chartSet-first-sideline-color"
-                          customColorStyle={{
-                            marginTop: 25,
-                            paddingLeft: 25,
-                            marginBottom: 25
-                          }}
-                          labelNameStyle={{
-                            display: "block",
-                            width: 86,
-                            marginRight: 0
-                          }}
-                          customTemplatStyle={{
-                            width: 210,
-                            background: "#fff"
-                          }}
-                        />
-                        <SelectIconColumnStyle
-                          value={colorIcon[color_name]}
-                          labelName="热图颜色"
-                          colorBool={true}
-                          selectChartChange={value =>
-                            this.selectChange(
-                              value,
-                              "color_name",
-                              "selectColor"
-                            )
-                          }
-                          selectBoxStyle={{
-                            marginTop: 25,
-                            paddingLeft: 25
-                          }}
-                          selectStyle={{
-                            width: 190
-                          }}
-                          labelNameStyle={{
-                            marginRight: 30
-                          }}
-                        />
-                        <CustomColorComponent
-                          colorBg={heatmap_border}
-                          labelName="边框颜色"
-                          colorClass="chartSet-first-sideline-color"
-                          customColorStyle={{
-                            marginTop: 25,
-                            paddingLeft: 25,
-                            marginBottom: 25
-                          }}
-                          labelNameStyle={{
-                            display: "block",
-                            width: 86,
-                            marginRight: 0
-                          }}
-                          customTemplatStyle={{
-                            width: 210,
-                            background: "#fff"
-                          }}
-                        />
+                          {/* 第一层 */}
+                          {switchStatusList[index] &&
+                          item.type === "heatmap" ? (
+                            <Fragment>
+                              <SelectIconColumnStyle
+                                value={colorIcon[item.color_name]}
+                                labelName="热图颜色"
+                                colorBool={true}
+                                selectChartChange={value =>
+                                  this.selectChange(
+                                    value,
+                                    Object.keys(item)[3],
+                                    index
+                                  )
+                                }
+                                selectBoxStyle={{
+                                  marginTop: 25,
+                                  paddingLeft: 25
+                                }}
+                                selectStyle={{
+                                  width: 190
+                                }}
+                                labelNameStyle={{
+                                  marginRight: 30
+                                }}
+                              />
+                              <CustomColorComponent
+                                colorBg={heatmap_border}
+                                labelName="边框颜色"
+                                colorClass="chartSet-first-sideline-color"
+                                customColorStyle={{
+                                  marginTop: 25,
+                                  paddingLeft: 25,
+                                  marginBottom: 25
+                                }}
+                                labelNameStyle={{
+                                  display: "block",
+                                  width: 86,
+                                  marginRight: 0
+                                }}
+                                customTemplatStyle={{
+                                  width: 210,
+                                  background: "#fff"
+                                }}
+                              />
+                            </Fragment>
+                          ) : (
+                            ""
+                          )}
 
-                        {/* 第二层 */}
-                        <SelectComponent
-                          labelName="数据"
-                          value={data_def}
-                          selectArr={dataValue}
-                          selectBox={{
-                            paddingLeft: 25,
-                            marginTop: 25
-                          }}
-                          selectStyle={{
-                            width: 230,
-                            height: 32
-                          }}
-                          labelNameStyle={{
-                            display: "block",
-                            width: 86,
-                            marginRight: 0
-                          }}
-                          selectChange={value =>
-                            this.selectChange(value, "gg_theme")
-                          }
-                        />
-                        <CustomColorComponent
-                          colorBg={point_name}
-                          labelName="颜色"
-                          colorClass="chartSet-map-sideline-color"
-                          customColorStyle={{
-                            marginTop: 25,
-                            paddingLeft: 25
-                          }}
-                          labelNameStyle={{
-                            display: "block",
-                            width: 86,
-                            marginRight: 0
-                          }}
-                          customTemplatStyle={{
-                            width: 210,
-                            background: "#fff"
-                          }}
-                        />
+                          {/* 第二、三、四层公共部分 */}
+                          {switchStatusList[index] &&
+                          item.type !== "heatmap" ? (
+                            <SelectComponent
+                              labelName="数据"
+                              value={data_def}
+                              selectArr={dataValue}
+                              selectBox={{
+                                paddingLeft: 25,
+                                marginTop: 25
+                              }}
+                              selectStyle={{
+                                width: 230,
+                                height: 32
+                              }}
+                              labelNameStyle={{
+                                display: "block",
+                                width: 86,
+                                marginRight: 0
+                              }}
+                              selectChange={value =>
+                                this.selectChange(value, "gg_theme")
+                              }
+                            />
+                          ) : (
+                            ""
+                          )}
 
-                        {/* 第二层 */}
-                        <SelectComponent
-                          labelName="形状"
-                          value={point_shape}
-                          selectArr={markersArr}
-                          labelNameStyle={{
-                            display: "inline-block",
-                            width: 86,
-                            marginRight: 0
-                          }}
-                          selectStyle={{
-                            width: 210
-                          }}
-                          selectBox={{
-                            marginTop: 25,
-                            paddingLeft: 25
-                          }}
-                          selectChange={value =>
-                            this.selectChange(value, "point_shape")
-                          }
-                        />
-                        <InputAddonComponent
-                          labelName="大小"
-                          value={point_size}
-                          inputAddonStyle={{
-                            paddingLeft: 25,
-                            marginTop: 25,
-                            marginBottom: 25
-                          }}
-                          inputStyle={{
-                            width: 210,
-                            marginLeft: 0
-                          }}
-                          labelNameStyle={{
-                            display: "block",
-                            width: 86
-                          }}
-                          placeholder="取值范围[1-10]，默认值5"
-                          onChange={e =>
-                            this.inputChange(e.target.value, "point_size")
-                          }
-                        />
+                          {/* 第二、三层公共部分 */}
+                          {switchStatusList[index] &&
+                          scatterLine.indexOf(item.type) !== -1 ? (
+                            <CustomColorComponent
+                              colorBg={point_name}
+                              labelName="颜色"
+                              colorClass="chartSet-map-sideline-color"
+                              customColorStyle={{
+                                marginTop: 25,
+                                paddingLeft: 25
+                              }}
+                              labelNameStyle={{
+                                display: "block",
+                                width: 86,
+                                marginRight: 0
+                              }}
+                              customTemplatStyle={{
+                                width: 210,
+                                background: "#fff"
+                              }}
+                            />
+                          ) : (
+                            ""
+                          )}
 
-                        {/* 第三层 */}
-                        <LineStyleComponent
-                          value={line_dash}
-                          selectChange={value =>
-                            this.selectChange(value, "line_dash")
-                          }
-                          labelNameStyle={{
-                            marginRight: 30
-                          }}
-                          selectStyle={{
-                            width: 210
-                          }}
-                        />
-                        <NodeSizeInput
-                          endMax={10}
-                          step={1}
-                          sliderMax={10}
-                          labelName="线条粗细"
-                          sliderValue={Number(line_width)}
-                          sliderChange={value =>
-                            this.selectChange(value, "line_width", "slider")
-                          }
-                          inputValue={line_width.toString()}
-                          inputBlur={e =>
-                            this.inputBlur(e.target.value, "line_width")
-                          }
-                          inputChange={e =>
-                            this.inputChange(
-                              e.target.value,
-                              "line_width",
-                              "input"
-                            )
-                          }
-                          radioStyle={{
-                            display: "none"
-                          }}
-                          iconStyle={{
-                            display: "none"
-                          }}
-                          nodeSizeStyle={{
-                            marginTop: 30,
-                            paddingLeft: 25
-                          }}
-                          nodeSizeWrap={{
-                            marginTop: -7,
-                            marginLeft: -10
-                          }}
-                          labelNameStyle={{
-                            marginRight: 0
-                          }}
-                          inputStyle={{ width: 62 }}
-                          sliderStyle={{
-                            width: 225
-                          }}
-                          inputWrapStyle={{
-                            width: 225
-                          }}
-                        />
+                          {/* 第二层 */}
+                          {switchStatusList[index] &&
+                          item.type === "scatter" ? (
+                            <Fragment>
+                              <SelectComponent
+                                labelName="形状"
+                                value={point_shape}
+                                selectArr={markersArr}
+                                labelNameStyle={{
+                                  display: "inline-block",
+                                  width: 86,
+                                  marginRight: 0
+                                }}
+                                selectStyle={{
+                                  width: 210
+                                }}
+                                selectBox={{
+                                  marginTop: 25,
+                                  paddingLeft: 25
+                                }}
+                                selectChange={value =>
+                                  this.selectChange(value, "point_shape")
+                                }
+                              />
+                              <InputAddonComponent
+                                labelName="大小"
+                                value={point_size}
+                                inputAddonStyle={{
+                                  paddingLeft: 25,
+                                  marginTop: 25,
+                                  marginBottom: 25
+                                }}
+                                inputStyle={{
+                                  width: 210,
+                                  marginLeft: 0
+                                }}
+                                labelNameStyle={{
+                                  display: "block",
+                                  width: 86
+                                }}
+                                placeholder="取值范围[1-10]，默认值5"
+                                onChange={e =>
+                                  this.inputChange(e.target.value, "point_size")
+                                }
+                              />
+                            </Fragment>
+                          ) : (
+                            ""
+                          )}
 
-                        {/* 第四层 */}
-                        <SelectIconColumnStyle
-                          value={colorIcon[color_name]}
-                          labelName="柱形颜色"
-                          colorBool={true}
-                          selectChartChange={value =>
-                            this.selectChange(
-                              value,
-                              "color_name",
-                              "selectColor"
-                            )
-                          }
-                          selectBoxStyle={{
-                            marginTop: 25,
-                            paddingLeft: 25
-                          }}
-                          selectStyle={{
-                            width: 190
-                          }}
-                          labelNameStyle={{
-                            marginRight: 30
-                          }}
-                        />
-                        <RadioWordwrap
-                          value={barplot_width}
-                          labelName="宽度"
-                          radioArr={barplotwidth}
-                          radioStyle={{
-                            // display: group_status ? "flex" : "none",
-                            paddingLeft: 25,
-                            marginBottom: 25,
-                            paddingTop: 25
-                          }}
-                          labelNameStyle={{
-                            display: "block",
-                            width: 86,
-                            marginRight: 0
-                          }}
-                          radioChange={value =>
-                            this.selectChange(value, "barplot_width")
-                          }
-                        />
-                        <InputAddonComponent
-                          labelName=" "
-                          value={barplot_width}
-                          inputAddonStyle={{
-                            paddingLeft: 25,
-                            marginTop: 25,
-                            marginBottom: 25
-                          }}
-                          inputStyle={{
-                            width: 210,
-                            marginLeft: 0
-                          }}
-                          labelNameStyle={{
-                            display: "block",
-                            width: 86
-                          }}
-                          placeholder="取值范围[0-1]，默认值0.5"
-                          onChange={e =>
-                            this.inputChange(e.target.value, "barplot_width")
-                          }
-                        />
+                          {/* 第三层 */}
+                          {switchStatusList[index] && item.type === "line" ? (
+                            <Fragment>
+                              <LineStyleComponent
+                                value={line_dash}
+                                selectChange={value =>
+                                  this.selectChange(value, "line_dash")
+                                }
+                                labelNameStyle={{
+                                  marginRight: 30
+                                }}
+                                selectStyle={{
+                                  width: 210
+                                }}
+                              />
+                              <NodeSizeInput
+                                endMax={10}
+                                step={1}
+                                sliderMax={10}
+                                labelName="线条粗细"
+                                sliderValue={Number(line_width)}
+                                sliderChange={value =>
+                                  this.selectChange(
+                                    value,
+                                    "line_width",
+                                    "slider"
+                                  )
+                                }
+                                inputValue={line_width.toString()}
+                                inputBlur={e =>
+                                  this.inputBlur(e.target.value, "line_width")
+                                }
+                                inputChange={e =>
+                                  this.inputChange(
+                                    e.target.value,
+                                    "line_width",
+                                    "input"
+                                  )
+                                }
+                                radioStyle={{
+                                  display: "none"
+                                }}
+                                iconStyle={{
+                                  display: "none"
+                                }}
+                                nodeSizeStyle={{
+                                  marginTop: 30,
+                                  paddingLeft: 25
+                                }}
+                                nodeSizeWrap={{
+                                  marginTop: -7,
+                                  marginLeft: -10
+                                }}
+                                labelNameStyle={{
+                                  marginRight: 0
+                                }}
+                                inputStyle={{ width: 62 }}
+                                sliderStyle={{
+                                  width: 225
+                                }}
+                                inputWrapStyle={{
+                                  width: 225
+                                }}
+                              />
+                            </Fragment>
+                          ) : (
+                            ""
+                          )}
 
-                        <SelectComponent
-                          labelName=" "
-                          value={data_width}
-                          selectArr={dataWidthValue}
-                          selectBox={{
-                            paddingLeft: 25,
-                            marginTop: 25
-                          }}
-                          selectStyle={{
-                            width: 230,
-                            height: 32
-                          }}
-                          labelNameStyle={{
-                            display: "block",
-                            width: 86,
-                            marginRight: 0
-                          }}
-                          selectChange={value =>
-                            this.selectChange(value, "gg_theme")
-                          }
-                        />
-                      </div>
+                          {/* 第四层 */}
+                          {switchStatusList[index] &&
+                          item.type === "barplot" ? (
+                            <Fragment>
+                              <SelectIconColumnStyle
+                                value={colorIcon[color_name]}
+                                labelName="柱形颜色"
+                                colorBool={true}
+                                selectChartChange={value =>
+                                  this.selectChange(
+                                    value,
+                                    "color_name",
+                                    "selectColor"
+                                  )
+                                }
+                                selectBoxStyle={{
+                                  marginTop: 25,
+                                  paddingLeft: 25
+                                }}
+                                selectStyle={{
+                                  width: 190
+                                }}
+                                labelNameStyle={{
+                                  marginRight: 30
+                                }}
+                              />
+                              <RadioWordwrap
+                                value={barplot_width}
+                                labelName="宽度"
+                                radioArr={barplotwidth}
+                                radioStyle={{
+                                  // display: group_status ? "flex" : "none",
+                                  paddingLeft: 25,
+                                  marginBottom: 25,
+                                  paddingTop: 25
+                                }}
+                                labelNameStyle={{
+                                  display: "block",
+                                  width: 86,
+                                  marginRight: 0
+                                }}
+                                radioChange={value =>
+                                  this.selectChange(value, "barplot_width")
+                                }
+                              />
+                              <InputAddonComponent
+                                labelName=""
+                                value={barplot_width}
+                                inputAddonStyle={{
+                                  paddingLeft: 25,
+                                  marginTop: 25,
+                                  marginBottom: 25
+                                }}
+                                inputStyle={{
+                                  width: 210,
+                                  marginLeft: 0
+                                }}
+                                labelNameStyle={{
+                                  display: "block",
+                                  width: 86
+                                }}
+                                placeholder="取值范围[0-1]，默认值0.5"
+                                onChange={e =>
+                                  this.inputChange(
+                                    e.target.value,
+                                    "barplot_width"
+                                  )
+                                }
+                              />
 
-                      <SwitchComponnet
+                              <SelectComponent
+                                labelName=""
+                                value={data_width}
+                                selectArr={dataWidthValue}
+                                selectBox={{
+                                  paddingLeft: 25,
+                                  marginTop: 25
+                                }}
+                                selectStyle={{
+                                  width: 230,
+                                  height: 32
+                                }}
+                                labelNameStyle={{
+                                  display: "block",
+                                  width: 86,
+                                  marginRight: 0
+                                }}
+                                selectChange={value =>
+                                  this.selectChange(value, "gg_theme")
+                                }
+                              />
+                            </Fragment>
+                          ) : (
+                            ""
+                          )}
+                        </Fragment>
+                      ))}
+
+                      {/* <SwitchComponnet
                         checked={barSwitch2}
                         labelName="第二层"
                         switchChange={checked =>
@@ -1789,6 +1838,7 @@ export default class ChrCircos extends Component {
                           />
                         </div>
                       </div>
+                    */}
                     </Panel>
                     <Panel className="collapse2" header="背景设置" key="3">
                       <RadioWordwrap

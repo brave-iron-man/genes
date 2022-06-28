@@ -366,6 +366,8 @@ export default class OperateMange extends Component {
                 cancelText="取消"
                 disabled={
                   item.check_state === "通过" &&
+                  item.full_name &&
+                  item.user_company &&
                   (item.release_state === "待释放" ||
                     item.release_state === "释放失败")
                     ? false
@@ -386,6 +388,16 @@ export default class OperateMange extends Component {
                       ? "release-active"
                       : "release"
                   }`}
+                  onClick={() => {
+                    if (
+                      item.check_state === "通过" &&
+                      (item.release_state === "待释放" ||
+                        item.release_state === "释放失败") &&
+                      (!item.full_name || !item.user_company)
+                    ) {
+                      message.warning("请先补充客户姓名和客户单位！");
+                    }
+                  }}
                 >
                   释放
                 </a>
