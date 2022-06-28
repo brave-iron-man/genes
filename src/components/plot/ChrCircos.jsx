@@ -44,11 +44,11 @@ let timer = null;
 const viewModel = [
   {
     name: "显示",
-    value: "true"
+    value: true
   },
   {
     name: "不显示",
-    value: "false"
+    value: false
   }
 ];
 const barplotwidth = [
@@ -102,7 +102,6 @@ const colorValue = {
 };
 
 const markersArr = [
-<<<<<<< HEAD
     {
         name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
         value: "scatter"
@@ -139,36 +138,6 @@ const markersArr = [
         name: <IconFont icon="icon-asterisk" style={{ color: "#aaa" }} />,
         value: "triangle1"
     }
-=======
-  {
-    name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
-    value: "scatter"
-  },
-  {
-    name: <IconFont icon="icon-T" style={{ color: "#aaa" }} />,
-    value: "triangle"
-  },
-  {
-    name: <IconFont icon="icon-S" style={{ color: "#aaa" }} />,
-    value: "square"
-  },
-  {
-    name: <IconFont icon="icon-F" style={{ color: "#aaa" }} />,
-    value: "square1"
-  },
-  {
-    name: <IconFont icon="icon-P" style={{ color: "#aaa" }} />,
-    value: "scatter1"
-  },
-  {
-    name: <IconFont icon="icon-icon-test" style={{ color: "#aaa" }} />,
-    value: "cross"
-  },
-  {
-    name: <IconFont icon="icon-L" style={{ color: "#aaa" }} />,
-    value: "triangle1"
-  }
->>>>>>> 45eb6ad56da97f407405a44acf69d8eeab027d31
 ];
 const dirArr = [
   {
@@ -228,8 +197,8 @@ export default class ChrCircos extends Component {
     downloadUrl: {},
     submitStatus: true,
 
-    show_axis: "true", //刻度线
-    show_text: "true", //标签
+    show_axis: true, //刻度线
+    show_text: true, //标签
     chr_color: "#999",
     chr_facing: "clockwise", //标签朝向
     track_margin: "10", //轨道间距

@@ -136,4 +136,6 @@ export default {
   InteStripBarplot_other: "plottool/InteStripBarplot",
 
   CircosPlot:"plottool/ChrCircos",
+  CirHeatmap:"plottool/CirHeatmap",
+  GroupCirHeatmap:"plottool/GroupCirHeatmap",
 };
