@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="18px" height="18px" viewBox="0 0 18 18" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>big_gap</title>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="环形热图--图表调整显示" transform="translate(-1826.000000, -445.000000)" fill="#CCCCCC">
+            <g id="图表设置" transform="translate(1484.000000, 188.000000)">
+                <g id="缺口" transform="translate(130.000000, 257.000000)">
+                    <path d="M221,18 C216.029437,18 212,13.9705627 212,9 C212,4.02943725 216.029437,0 221,0 L221,6 L221,6 C219.343146,6 218,7.34314575 218,9 C218,10.6568542 219.343146,12 221,12 C222.656854,12 224,10.6568542 224,9 L230,9 L230,9 C230,13.9705627 225.970563,18 221,18 Z" id="big_gap"></path>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
